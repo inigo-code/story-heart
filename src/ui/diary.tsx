@@ -4,12 +4,12 @@ import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { book as findBook } from '@/lib/catalog';
 import { SHELVES, entry, remove, shelve, useDiary } from '@/lib/diary';
 import type { BookRef, Entry, Shelf } from '@/lib/diary';
 
-import { Cover, artFor, tintOf } from './cover';
-import type { CoverArt } from './cover';
+import { tintOf } from './cover';
+import { openLog } from './log';
+import { RefCover, artOf } from './refCover';
 import { Tap, tick } from './motion';
 import { Icon, T } from './parts';
 import type { IconName } from './parts';
@@ -19,19 +19,12 @@ import { toast } from './toast';
 // The diary's pieces: a book's cover whatever its source, the shelf sheet (Story Heart's own: three books stood side
 // by side, and the one you pick slides onto its shelf), the Continue card and a shelf's tile.
 
+export { RefCover, artOf };
+
 const RM = ReduceMotion.System;
 
 export const SHELF_ICON: Record<Shelf, IconName> = { want: 'bookmark', reading: 'auto-stories', read: 'task-alt' };
 export const shelfName = (s: Shelf) => SHELVES.find((x) => x.id === s)!.label;
-
-/** A free book keeps its designed cover; any other book gets one drawn from its key, shown until its picture loads. */
-export function artOf(b: BookRef): CoverArt {
-  return (b.freeId && findBook(b.freeId)?.art) || artFor(b.key);
-}
-
-export function RefCover({ b, width, flat }: { b: BookRef; width: number; flat?: boolean }) {
-  return <Cover width={width} title={b.title} author={b.authors.split(',')[0]} uri={b.cover} art={artOf(b)} flat={flat} />;
-}
 
 export const progressLine = (e: Entry) =>
   e.shelf === 'read' ? 'Finished' : e.page && e.book.pages ? `Page ${e.page} of ${e.book.pages}` : e.percent > 0 ? `${Math.round(e.percent * 100)}% read` : 'Not started';
@@ -106,6 +99,7 @@ function Sheet({ b }: { b: BookRef }) {
     const was = e?.shelf;
     shelve(b, s);
     setTimeout(close, 260);
+    if (s === 'read' && was !== 'read') setTimeout(() => openLog(b.key, true), 520);
     toast(was ? `Moved to ${shelfName(s)}` : `On ${shelfName(s)}`, { label: 'Open', run: () => router.push({ pathname: '/entry/[id]', params: { id: b.key } }) }, SHELF_ICON[s]);
   };
   return (

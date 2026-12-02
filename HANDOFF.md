@@ -83,8 +83,13 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
 - What's new is still id 1 (nothing has been released); bump it with the first update after a release.
 - On the web, expo-sqlite needs a wasm asset and cross-origin isolation; the preview uses `storage.web.ts` instead, and
   the diary rides on it.
-- Milestone 2 next: the log sheet (start, finish, rating, review), quotes saved to the Quotes tab, and the diary's
-  SQLite tables.
+- **Milestone 2 done (2026-12-02):** finishing a book opens "You finished it" (`src/ui/log.tsx`: stars in halves, a
+  review, start and finish days); a book's page shows Your thoughts, its quotes and the diary with earlier readings
+  and "Read it again"; quotes are kept with page and note (`quote` page, `src/ui/quote.tsx`) and the Quotes tab lists,
+  searches and filters them by book. Checked in the web preview. The diary stays one kv-store value until milestone 9
+  (PLAN.md section 6). Sharing a quote as a card waits for milestone 8's story images.
+- Milestone 3 next: the reader spike (foliate-js or epub.js in a WebView, Tamil at 200%), then the English library and
+  the reader with tracking.
 - Milestone 7 (new): your own libraries (OPDS, Kavita, Audiobookshelf), files and watched folders, comics (CBZ, CBR, CB7,
   CBT), the other ebook formats, and free comics. Milestones 8 to 10 are the old 7 to 9. Section 3 of PLAN.md lists
   every format and source.

@@ -3,9 +3,10 @@ import { useSyncExternalStore } from 'react';
 import type { Book } from './catalog';
 import { storage } from './storage';
 
-// The diary: every book the reader keeps, on one of three shelves (want to read, reading, read), with progress and
-// dates. It lives on the phone in one stored value (SQLite underneath, through the kv store); milestone 9 moves it to
-// tables that sync. A book comes from the free library, Open Library, Google Books, or is added by hand.
+// The diary: every book the reader keeps, on one of three shelves (want to read, reading, read), with progress, dates,
+// a rating and review, earlier readings, and the quotes kept from it. It lives on the phone in one stored value (SQLite
+// underneath, through the kv store); milestone 9 moves it to tables that sync. A book comes from the free library, Open
+// Library, Google Books, or is added by hand.
 
 export type Shelf = 'want' | 'reading' | 'read';
 
@@ -39,10 +40,20 @@ export type Entry = {
   addedAt: number;
   startedAt?: number;
   finishedAt?: number;
+  /** Out of five, in halves. Kept for this reading; earlier readings keep their own. */
+  rating?: number;
+  review?: string;
+  /** Earlier finished readings, newest first, when the book is read again. */
+  past?: Reading[];
   updatedAt: number;
 };
 
-type State = { entries: Record<string, Entry> };
+export type Reading = { startedAt?: number; finishedAt?: number; rating?: number; review?: string };
+
+/** A line kept from a book: typed from a paper book, or (from milestone 3) held in the reader. */
+export type Quote = { id: string; bookKey: string; book: BookRef; text: string; page?: string; note?: string; createdAt: number; updatedAt: number };
+
+type State = { entries: Record<string, Entry>; quotes: Record<string, Quote> };
 
 const KEY = 'diary';
 let state: State = load();
@@ -51,9 +62,9 @@ const listeners = new Set<() => void>();
 function load(): State {
   try {
     const raw = storage.getItemSync(KEY);
-    return raw ? { entries: {}, ...(JSON.parse(raw) as Partial<State>) } : { entries: {} };
+    return raw ? { entries: {}, quotes: {}, ...(JSON.parse(raw) as Partial<State>) } : { entries: {}, quotes: {} };
   } catch {
-    return { entries: {} };
+    return { entries: {}, quotes: {} };
   }
 }
 
@@ -68,7 +79,7 @@ function save(next: State) {
 }
 
 function put(e: Entry) {
-  save({ entries: { ...state.entries, [e.id]: e } });
+  save({ ...state, entries: { ...state.entries, [e.id]: e } });
 }
 
 export function fromCatalog(b: Book): BookRef {
@@ -114,8 +125,48 @@ export function remove(id: string): () => void {
   if (!e) return () => {};
   const rest = { ...state.entries };
   delete rest[id];
-  save({ entries: rest });
+  save({ ...state, entries: rest });
   return () => put(e);
+}
+
+/** The log of this reading: dates, rating and review. Dates keep their order (a start never after the finish). */
+export function logReading(id: string, log: Reading) {
+  const e = state.entries[id];
+  if (!e) return;
+  const next: Entry = { ...e, ...log, updatedAt: Date.now() };
+  if (next.startedAt && next.finishedAt && next.startedAt > next.finishedAt) next.startedAt = next.finishedAt;
+  if (next.review !== undefined) next.review = next.review.trim() || undefined;
+  put(next);
+}
+
+/** Read a finished book again: this reading joins the past ones, and the book goes back to Reading at the start. */
+export function readAgain(id: string) {
+  const e = state.entries[id];
+  if (!e) return;
+  const done: Reading = { startedAt: e.startedAt, finishedAt: e.finishedAt, rating: e.rating, review: e.review };
+  const now = Date.now();
+  put({ ...e, past: [done, ...(e.past ?? [])], shelf: 'reading', percent: 0, page: e.book.pages ? 0 : undefined, startedAt: now, finishedAt: undefined, rating: undefined, review: undefined, updatedAt: now });
+}
+
+// ---- Quotes ----
+
+export function saveQuote(q: Omit<Quote, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }): Quote {
+  const now = Date.now();
+  const old = q.id ? state.quotes[q.id] : undefined;
+  const id = q.id ?? `q${now.toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  const next: Quote = { ...q, id, text: q.text.trim(), page: q.page?.trim() || undefined, note: q.note?.trim() || undefined, createdAt: old?.createdAt ?? now, updatedAt: now };
+  save({ ...state, quotes: { ...state.quotes, [id]: next } });
+  return next;
+}
+
+/** Delete a quote. Returns an undo. */
+export function removeQuote(id: string): () => void {
+  const q = state.quotes[id];
+  if (!q) return () => {};
+  const rest = { ...state.quotes };
+  delete rest[id];
+  save({ ...state, quotes: rest });
+  return () => save({ ...state, quotes: { ...state.quotes, [id]: q } });
 }
 
 export function useDiary() {
@@ -128,10 +179,14 @@ export function useDiary() {
     () => state,
   );
   const all = Object.values(s.entries).sort((a, b) => b.updatedAt - a.updatedAt);
+  const quotes = Object.values(s.quotes).sort((a, b) => b.createdAt - a.createdAt);
   return {
     all,
     on: (shelf: Shelf) => all.filter((e) => e.shelf === shelf),
     get: (key: string) => s.entries[key],
+    quotes,
+    quotesOf: (key: string) => quotes.filter((q) => q.bookKey === key),
+    quote: (id: string) => s.quotes[id],
   };
 }
 

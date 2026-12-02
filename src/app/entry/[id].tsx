@@ -1,17 +1,19 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
-import { Platform, ScrollView, TextInput, View } from 'react-native';
+import { Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { recall, remove, setProgress, shelve, useDiary } from '@/lib/diary';
+import { readAgain, recall, remove, setProgress, shelve, useDiary } from '@/lib/diary';
 import type { BookRef, Entry } from '@/lib/diary';
 import { tintOf } from '@/ui/cover';
-import { RefCover, SHELF_ICON, artOf, chooseShelf, progressLine, shelfName } from '@/ui/diary';
+import { RefCover, SHELF_ICON, artOf, chooseShelf, shelfName } from '@/ui/diary';
+import { Stars, openLog, ratingWord } from '@/ui/log';
 import { Rise, Tap, tick } from '@/ui/motion';
+import { QuoteCard } from '@/ui/quote';
 import { Button, Icon, RoundButton, T } from '@/ui/parts';
-import { C, F, GUTTER, R } from '@/ui/theme';
+import { C, F, GUTTER, R, fontFor } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
 // A book in the diary: its cover on the book's colour, which shelf it's on, and how far along. Progress is kept by
@@ -84,7 +86,7 @@ function Progress({ e }: { e: Entry }) {
     setProgress(e.id, p);
     pop.set(withSpring(1, { damping: 6, stiffness: 300, velocity: 8, reduceMotion: RM }));
     const done = (p.percent ?? (pages && p.page !== undefined ? p.page / pages : 0)) >= 1;
-    if (done && before !== 'read') toast('Finished. It’s on your Read shelf', undefined, 'task-alt');
+    if (done && before !== 'read') setTimeout(() => openLog(e.id, true), 350);
   };
   const input = [
     { fontFamily: F.sansSemi, fontSize: 17, color: C.ink, minWidth: 64, height: 44, borderRadius: 12, backgroundColor: C.band, textAlign: 'center' as const, paddingHorizontal: 10 },
@@ -160,6 +162,82 @@ function Progress({ e }: { e: Entry }) {
   );
 }
 
+/** The rating and review of this reading, or an invitation to add them. */
+function Thoughts({ e }: { e: Entry }) {
+  const has = e.rating || e.review;
+  if (!has)
+    return (
+      <Tap
+        onPress={() => openLog(e.id)}
+        accessibilityRole="button"
+        scale={0.98}
+        style={{ marginTop: 26, padding: 16, borderRadius: R.card, backgroundColor: C.band, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <Stars value={0} size={20} />
+        <T v="label" style={{ flex: 1 }}>
+          {e.shelf === 'read' ? 'Rate and review' : 'A few words so far'}
+        </T>
+        <Icon name="chevron-right" color={C.mute} />
+      </Tap>
+    );
+  return (
+    <Tap onPress={() => openLog(e.id)} accessibilityRole="button" accessibilityHint="Change your rating and review" scale={0.99} style={{ marginTop: 30 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <T v="section" accessibilityRole="header">
+          Your thoughts
+        </T>
+        <T v="metaM" color={C.ink2}>
+          Edit
+        </T>
+      </View>
+      {e.rating ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 }}>
+          <Stars value={e.rating} size={22} />
+          <T v="label">{ratingWord(e.rating)}</T>
+        </View>
+      ) : null}
+      {e.review ? (
+        <T style={{ fontFamily: fontFor(F.italic, e.review), fontSize: 18, lineHeight: 27, color: C.ink, marginTop: 10 }} numberOfLines={8}>
+          {e.review}
+        </T>
+      ) : null}
+    </Tap>
+  );
+}
+
+/** The quotes kept from this book, and a way to keep another. */
+function BookQuotes({ e }: { e: Entry }) {
+  const router = useRouter();
+  const { quotesOf } = useDiary();
+  const list = quotesOf(e.id);
+  const add = () => router.push({ pathname: '/quote', params: { book: e.id } });
+  return (
+    <View style={{ marginTop: 30 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <T v="section" accessibilityRole="header">
+          {list.length ? `Quotes · ${list.length}` : 'Quotes'}
+        </T>
+        <RoundButton name="add" label="Keep a quote from this book" onPress={add} />
+      </View>
+      {list.length ? (
+        <View style={{ gap: 12, marginTop: 12 }}>
+          {list.map((q) => (
+            <QuoteCard key={q.id} q={q} showBook={false} />
+          ))}
+        </View>
+      ) : (
+        <Tap onPress={add} accessibilityRole="button" scale={0.98} style={{ marginTop: 12, padding: 16, borderRadius: R.card, backgroundColor: C.paper, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <T style={{ fontFamily: F.display, fontSize: 40, lineHeight: 40, color: tintOf(artOf(e.book)), marginTop: 6 }} importantForAccessibility="no">
+            “
+          </T>
+          <T v="bodyM" color={C.ink2} style={{ flex: 1 }}>
+            A line that stayed with you? Keep it here with its page.
+          </T>
+        </Tap>
+      )}
+    </View>
+  );
+}
+
 export default function EntryPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
@@ -216,7 +294,7 @@ export default function EntryPage() {
                   onPress={() => {
                     tick();
                     shelve(e.book, 'read');
-                    toast('Finished. It’s on your Read shelf', undefined, 'task-alt');
+                    setTimeout(() => openLog(e.id, true), 250);
                   }}
                   accessibilityRole="button"
                   scale={0.98}
@@ -226,13 +304,35 @@ export default function EntryPage() {
                 </Tap>
               ) : null}
 
-              <View style={{ marginTop: 26, borderTopWidth: 1, borderTopColor: C.line }}>
+              {e.shelf !== 'want' ? <Thoughts e={e} /> : null}
+              <BookQuotes e={e} />
+
+              <T v="section" accessibilityRole="header" style={{ marginTop: 30 }}>
+                Diary
+              </T>
+              <View style={{ marginTop: 8, borderTopWidth: 1, borderTopColor: C.line }}>
                 {dates.map(([k, v]) => (
-                  <View key={k} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.line }}>
+                  <Pressable
+                    key={k}
+                    disabled={k === 'Added'}
+                    onPress={() => openLog(e.id)}
+                    accessibilityRole={k === 'Added' ? undefined : 'button'}
+                    style={({ pressed }) => ({ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.line, backgroundColor: pressed ? C.press : 'transparent' })}>
                     <T v="meta" color={C.ink2}>
                       {k}
                     </T>
                     <T v="metaM">{v}</T>
+                  </Pressable>
+                ))}
+                {(e.past ?? []).map((r, i) => (
+                  <View key={i} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.line }}>
+                    <T v="meta" color={C.ink2}>
+                      {i === 0 ? 'Read before' : 'And before that'}
+                    </T>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                      {r.rating ? <Stars value={r.rating} size={13} /> : null}
+                      <T v="metaM">{fmt(r.finishedAt) || 'Finished'}</T>
+                    </View>
                   </View>
                 ))}
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.line }}>
@@ -242,9 +342,19 @@ export default function EntryPage() {
                   <T v="metaM">{{ free: 'Story Heart’s free library', openlibrary: 'Open Library', googlebooks: 'Google Books', hand: 'Added by you' }[b.source]}</T>
                 </View>
               </View>
-              <T v="meta" color={C.mute} style={{ marginTop: 18 }}>
-                {`${progressLine(e)}. Ratings, notes and quotes come next.`}
-              </T>
+              {e.shelf === 'read' ? (
+                <Button
+                  kind="quiet"
+                  icon="replay"
+                  label="Read it again"
+                  style={{ marginTop: 14 }}
+                  onPress={() => {
+                    tick();
+                    readAgain(e.id);
+                    toast('Back on Reading now. Your first reading is kept.', undefined, 'replay');
+                  }}
+                />
+              ) : null}
             </>
           ) : (
             <>

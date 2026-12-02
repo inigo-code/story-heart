@@ -5,6 +5,7 @@ import { Platform, TextInput, View } from 'react-native';
 import { SHELVES, shelve } from '@/lib/diary';
 import type { Shelf } from '@/lib/diary';
 import { RefCover, SHELF_ICON } from '@/ui/diary';
+import { openLog } from '@/ui/log';
 import { tick } from '@/ui/motion';
 import { Button, Chip, Page, T } from '@/ui/parts';
 import { C, F, GUTTER, R } from '@/ui/theme';
@@ -63,6 +64,7 @@ export default function AddByHand() {
           shelve(book, shelf);
           toast(`On ${SHELVES.find((s) => s.id === shelf)!.label}`, undefined, SHELF_ICON[shelf]);
           router.replace({ pathname: '/entry/[id]', params: { id: key } });
+          if (shelf === 'read') setTimeout(() => openLog(key, true), 450);
         }}
       />
     </Page>

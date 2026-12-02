@@ -324,8 +324,10 @@ Everything has a client id and an updated time for sync.
 
 Milestone 1 keeps the diary (`books` and `reads`: shelf, dates, page and percent) as one JSON value in the kv store
 (`src/lib/diary.ts`; SQLite underneath on the phone, localStorage in the web preview), keyed by source (`free:`, `ol:`,
-`gb:`, `me:`). It moves to these tables, with a one-time copy, in milestone 2 or at the latest milestone 9, before
-sync; the keys carry over as client ids.
+`gb:`, `me:`). Milestone 2 adds ratings, reviews, earlier readings and
+quotes to the same value. It moves to these tables, with a one-time copy, at milestone 9, before sync (decided at
+milestone 2: one value is quick at a diary's size, and keeps the web preview working); the keys carry over as client
+ids.
 
 In Supabase (after sign-in): the same tables keyed to the user, except `downloads`, plus `entitlements` (Premium,
 written only by the server). Row-level security on every table, so each person sees only their own rows. Friends'

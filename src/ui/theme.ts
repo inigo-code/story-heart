@@ -21,6 +21,8 @@ export const C = {
   free: '#1F7A4D',
   freeSoft: '#E6F3EC',
   white: '#FFFFFF',
+  /** Paper: the ground of a kept quote, and the library's open-book spreads. */
+  paper: '#FBF6EC',
 } as const;
 
 /**

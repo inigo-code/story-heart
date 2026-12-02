@@ -1,24 +1,113 @@
-import { View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import type { ReactNode } from 'react';
+import { Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 
 import { book } from '@/lib/catalog';
+import { useDiary } from '@/lib/diary';
+import type { Quote } from '@/lib/diary';
 import { BookCover } from '@/ui/books';
-import { Rise } from '@/ui/motion';
-import { Icon, T, TabPage } from '@/ui/parts';
+import { Rise, tick } from '@/ui/motion';
+import { Button, Icon, RoundButton, T, TabPage } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
+import { QuoteCard } from '@/ui/quote';
+import { RefCover } from '@/ui/refCover';
 import { C, F, GUTTER, R, lift } from '@/ui/theme';
 
-// Quotes (milestone 2): every saved line and highlight, searchable, grouped by book. Until the first is saved, the
-// page shows what one looks like, with a line from a public-domain book.
+// Quotes: every kept line, newest first, searchable, and narrowed to one book by its cover along the top. Until the
+// first is kept, the page shows what one looks like, with a line from a public-domain book.
+
+const matches = (q: Quote, words: string[]) => {
+  const hay = `${q.text} ${q.note ?? ''} ${q.book.title} ${q.book.authors}`.toLowerCase();
+  return words.every((w) => hay.includes(w));
+};
 
 export default function Quotes() {
+  const router = useRouter();
+  const { quotes } = useDiary();
+  const [find, setFind] = useState('');
+  const [only, setOnly] = useState<string | null>(null);
+  const add = <RoundButton name="add" label="Keep a quote" onPress={() => router.push('/quote')} />;
+  if (!quotes.length) return <FirstQuote action={add} />;
+
+  const books = [...new Map(quotes.map((q) => [q.bookKey, q.book])).values()];
+  const words = find.toLowerCase().split(/\s+/).filter(Boolean);
+  const shown = quotes.filter((q) => (!only || q.bookKey === only) && matches(q, words));
+  return (
+    <TabPage title="Quotes" actions={add}>
+      <View style={{ marginHorizontal: GUTTER, height: 48, borderRadius: 14, backgroundColor: C.band, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 10 }}>
+        <Icon name="search" size={21} color={C.ink2} />
+        <TextInput
+          value={find}
+          onChangeText={setFind}
+          placeholder={`Search ${quotes.length} ${quotes.length === 1 ? 'quote' : 'quotes'}`}
+          placeholderTextColor={C.mute}
+          selectionColor={C.flame}
+          accessibilityLabel="Search quotes"
+          style={[{ flex: 1, fontFamily: F.sans, fontSize: 16, color: C.ink, paddingVertical: 0 }, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null]}
+        />
+      </View>
+
+      {books.length > 1 ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 14, gap: 10, alignItems: 'flex-end' }}>
+          <Pressable
+            onPress={() => {
+              tick();
+              setOnly(null);
+            }}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: !only }}
+            style={{ height: 36, paddingHorizontal: 14, borderRadius: R.pill, justifyContent: 'center', backgroundColor: !only ? C.ink : C.band }}>
+            <T v="label" color={!only ? C.white : C.ink} style={{ fontSize: 13.5 }}>
+              All
+            </T>
+          </Pressable>
+          {books.map((b) => {
+            const on = only === b.key;
+            return (
+              <Pressable
+                key={b.key}
+                onPress={() => {
+                  tick();
+                  setOnly(on ? null : b.key);
+                }}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: on }}
+                accessibilityLabel={b.title}
+                style={{ transform: [{ translateY: on ? -4 : 0 }], opacity: only && !on ? 0.55 : 1 }}>
+                <RefCover b={b} width={26} flat />
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      ) : null}
+
+      <View style={{ paddingHorizontal: GUTTER, paddingTop: 16, gap: 14 }}>
+        {shown.map((q, i) => (
+          <Rise key={q.id} i={Math.min(i, 6)}>
+            <QuoteCard q={q} />
+          </Rise>
+        ))}
+        {!shown.length ? (
+          <T v="meta" color={C.ink2} style={{ textAlign: 'center', paddingTop: 30 }}>
+            No quote has those words
+          </T>
+        ) : null}
+      </View>
+    </TabPage>
+  );
+}
+
+function FirstQuote({ action }: { action: ReactNode }) {
+  const router = useRouter();
   const g = book('gitanjali')!;
   const steps: { icon: IconName; line: string }[] = [
-    { icon: 'touch-app', line: 'Hold a line while reading to save it' },
-    { icon: 'edit-note', line: 'Or type one from a paper book' },
-    { icon: 'ios-share', line: 'Share it as a card' },
+    { icon: 'edit-note', line: 'Type one from a paper book, with its page' },
+    { icon: 'touch-app', line: 'Hold a line in the reader to keep it (soon)' },
+    { icon: 'ios-share', line: 'Share it as a card (soon)' },
   ];
   return (
-    <TabPage title="Quotes">
+    <TabPage title="Quotes" actions={action}>
       <Rise i={0}>
         <T v="body" color={C.ink2} style={{ paddingHorizontal: GUTTER }}>
           The lines that stayed with you, with their page and your note.
@@ -59,6 +148,9 @@ export default function Quotes() {
             </T>
           </View>
         ))}
+      </Rise>
+      <Rise i={3} style={{ paddingHorizontal: GUTTER, marginTop: 20 }}>
+        <Button label="Keep your first quote" icon="format-quote" onPress={() => router.push('/quote')} />
       </Rise>
     </TabPage>
   );

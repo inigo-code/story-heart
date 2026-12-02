@@ -1,0 +1,55 @@
+import { useRouter } from 'expo-router';
+import { View } from 'react-native';
+
+import type { Quote } from '@/lib/diary';
+
+import { tintOf } from './cover';
+import { TapCard } from './motion';
+import { T } from './parts';
+import { RefCover, artOf } from './refCover';
+import { C, F, R, fontFor, hasTamil } from './theme';
+
+// A kept quote, as a slip of paper: the book's colour in its big opening mark and the thread down its edge, the line in
+// the serif, the reader's note under it in italic, and the book at its foot.
+
+export function QuoteCard({ q, showBook = true }: { q: Quote; showBook?: boolean }) {
+  const router = useRouter();
+  const tint = tintOf(artOf(q.book));
+  const tamil = hasTamil(q.text);
+  const long = q.text.length > 220;
+  const size = tamil ? 17 : long ? 18 : 21;
+  return (
+    <TapCard
+      onPress={() => router.push({ pathname: '/quote', params: { id: q.id } })}
+      accessibilityLabel={`“${q.text}” ${q.book.title}${q.page ? `, page ${q.page}` : ''}. Edit`}
+      style={{ borderRadius: R.card, backgroundColor: C.paper, overflow: 'hidden' }}>
+      <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, backgroundColor: tint }} />
+      <View pointerEvents="none" style={{ paddingLeft: 22, paddingRight: 20, paddingTop: 14, paddingBottom: 18 }}>
+        <T style={{ fontFamily: F.display, fontSize: 52, lineHeight: 44, color: tint, marginBottom: -12 }} accessibilityElementsHidden importantForAccessibility="no">
+          “
+        </T>
+        <T style={{ fontFamily: fontFor(F.serif, q.text), fontSize: size, lineHeight: Math.round(size * (tamil ? 1.7 : 1.38)), color: C.ink, letterSpacing: tamil ? 0 : -0.15 }}>{q.text}</T>
+        {q.note ? (
+          <T style={{ fontFamily: fontFor(F.italic, q.note), fontSize: 15.5, lineHeight: 22, color: C.ink2, marginTop: 10 }} numberOfLines={4}>
+            {q.note}
+          </T>
+        ) : null}
+        {showBook ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: 'rgba(0,0,0,0.07)' }}>
+            <RefCover b={q.book} width={26} flat />
+            <View style={{ flex: 1 }}>
+              <T v="metaM" numberOfLines={1}>
+                {q.book.title}
+              </T>
+              <T v="meta" color={C.ink2} numberOfLines={1} style={{ fontSize: 12.5 }}>
+                {[q.book.authors.split(',')[0], q.page ? `page ${q.page}` : null].filter(Boolean).join(' · ')}
+              </T>
+            </View>
+          </View>
+        ) : q.page ? (
+          <T v="meta" color={C.ink2} style={{ marginTop: 10 }}>{`Page ${q.page}`}</T>
+        ) : null}
+      </View>
+    </TapCard>
+  );
+}

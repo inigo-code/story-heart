@@ -12,19 +12,20 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
 - `index.ts`: the entry.
 - `src/app/`: the routes. `(tabs)/` holds Home (`index`), Library, Podcasts and Quotes in a floating tab bar; pushed
   pages: `search`, `book/[id]` (a free book), `entry/[id]` (a book in the diary), `shelf` (My shelves), `add` (a book
-  by hand), `collection/[id]`, `streak`, `show/[id]`, `chart`, `podcast-search`, `profile` (You and settings), `about`.
+  by hand), `quote` (keep or edit a quote), `collection/[id]`, `streak`, `show/[id]`, `chart`, `podcast-search`, `profile` (You and settings), `about`.
 - `src/lib/`: no UI. `settings.ts` (one kv-store value), `storage.ts` (expo-sqlite kv-store; `storage.web.ts` for the
   web preview), `whatsNew.ts`, `heartAppsList.ts`, `problemReport.ts` and `problemLog.ts` (master copies in
   Heart Apps\Tools\expo\problem-report).
 - `src/lib/catalog.ts`: the hand-picked free books (each with its designed cover), collections and genres.
-- `src/lib/diary.ts`: the reader's books on three shelves, with progress and dates (one kv-store value until the
-  tables of PLAN.md section 6). `booksearch.ts`: any book from Open Library, then Google Books (no keys; dev builds
+- `src/lib/diary.ts`: the reader's books on three shelves, with progress, dates, rating and review, earlier readings,
+  and quotes (one kv-store value until the tables of PLAN.md section 6). `booksearch.ts`: any book from Open Library, then Google Books (no keys; dev builds
   fall back to a few public-domain books when the network is closed). `progress.ts`: minutes a day and the streak.
   `podcasts.ts`: Apple's public charts, lookup and search, and each show's RSS feed.
 - `src/ui/`: `theme.ts` (tokens `C`, fonts `F`, `fontFor`, type scale, radii), `parts.tsx` (text, icons, buttons,
   round header buttons, page frames, rows, chips, tags), `cover.tsx` (real and designed covers, `artFor`, `tintOf`),
   `books.tsx` (tiles, rows, stacks, collection cards), `goal.tsx` (ring, streak, week), `motion.tsx` (`Tap`, `Rise`,
-  `tick`), `diary.tsx` (the shelf sheet `chooseShelf`, Continue card, shelf tiles), `celebrate.tsx` and `flame.tsx`
+  `tick`), `diary.tsx` (the shelf sheet `chooseShelf`, Continue card, shelf tiles), `refCover.tsx` (a diary book's cover),
+  `log.tsx` (`Stars`, the log sheet `openLog`), `quote.tsx` (`QuoteCard`), `celebrate.tsx` and `flame.tsx`
   (the streak), `podcast.tsx`, `welcome.tsx`, `icons.tsx` (Material Icons rounded and outlined), `toast.tsx`, `whatsNew.tsx`.
 - `assets/fonts/`: static cuts made by `tools/fonts/make_fonts.py` from `assets/fonts/source/` (variable fonts, OFL).
 - `scripts/make-icons.mjs`: the launcher, adaptive, splash, favicon and Play icons from the story flame.

@@ -82,7 +82,11 @@ apps, build your own version of it and don't fail to be creative"). What is Stor
   Home are counters in the serif with the newest covers peeking over their foot; an empty diary is three blank spines
   leaning on a plank and "What are you reading?".
 - **Progress** is a big serif percent and a bar the reader drags (or a page number typed); reaching the end moves the
-  book to Read.
+  book to Read and opens "You finished it": five stars in halves that spring as they fill, a word for the rating ("I
+  really liked it"), the review in the serif, and the days it was started and finished.
+- **Quotes are slips of paper:** warm paper (`C.paper`), a thread of the book's colour down the left edge, a big
+  opening mark in that colour, the line in the serif and the reader's note in italic. A quote is written straight onto
+  its slip. On the Quotes tab the books' covers along the top narrow the list to one book.
 - **Designed covers** for books and podcast artwork that have none: a strong colour, one shape, a title band.
 - **On air:** a chart's number one is a big card in its colour with the flame; the rest rank in the serif, the top
   three in the flame's orange; Follow is a plus that springs into a tick.
