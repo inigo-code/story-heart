@@ -90,7 +90,7 @@ export function EpisodeRow({ ep, rank, image }: { ep: Episode; rank?: number; im
   return (
     <Pressable
       onPress={() => router.push(`/show/${ep.showId}`)}
-      accessibilityRole="button"
+      accessibilityRole="link"
       accessibilityLabel={`${ep.title}, from ${ep.show}, ${ep.minutes} minutes`}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 10, backgroundColor: pressed ? C.press : 'transparent', borderRadius: R.md })}>
       <Artwork show={{ title: ep.show, image: ep.image ?? image }} size={58} />

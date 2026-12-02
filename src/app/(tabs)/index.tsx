@@ -123,7 +123,7 @@ function TodayCard({ b }: { b: Book }) {
     <Tap
       scale={0.985}
       onPress={open}
-      accessibilityRole="button"
+      accessibilityRole="link"
       accessibilityLabel={`Today’s free book: ${b.roman ?? b.title}, ${b.authorRoman ?? b.author}`}
       style={[{ marginHorizontal: GUTTER, marginTop: 16, height: 222, borderRadius: R.hero, backgroundColor: bg, overflow: 'hidden', flexDirection: 'row' }, lift]}>
       <View style={{ flex: 1, padding: 20, paddingRight: 8 }}>

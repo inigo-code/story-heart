@@ -73,7 +73,7 @@ export default function Streak() {
                 {practised}
               </T>
               <T v="small" color={C.ink2}>
-                days read
+                {practised === 1 ? 'day read' : 'days read'}
               </T>
             </View>
           </View>
