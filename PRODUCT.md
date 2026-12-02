@@ -55,10 +55,11 @@ Version 1 (confirmed 2026-12-02):
 - **Your own files on the phone** (requested 2026-12-02): books, comics and audiobooks, opened one at a time or by adding a whole folder, which Story Heart keeps in the library and watches for new files. A folder of MP3s is one audiobook.
 - **Free comics** (requested 2026-12-02): public-domain comics alongside the free books and audiobooks, from sources whose terms allow it (checked at stage 5).
 - **Formats** (requested 2026-12-02), with everything opened in the one reader or player:
-  - Ebooks: EPUB, MOBI, AZW3, FB2, TXT and PDF.
-  - Comics: CBZ, CBR, CB7, CBT and PDF, with a page view, two-page spreads and right-to-left reading for manga.
-  - Audio: MP3, M4A, M4B (with its chapters), AAC, OGG, Opus, FLAC and WAV.
-  - Files locked with DRM (Kindle, Adobe, Audible) can't be opened; Story Heart says so plainly.
+  - Ebooks (wide support, requested 2026-12-02): EPUB 2 and 3 (fixed layout and read-along audio too), KEPUB, MOBI, AZW, AZW3, PRC, FB2, FBZ, TXT, RTF, HTML, Markdown, DOCX, ODT, PDF, DjVu, and any of these inside a ZIP.
+  - Comics: CBZ, CBR, CB7, CBT, PDF, fixed-layout EPUB and folders of images (JPG, PNG, WebP, AVIF, GIF), with a page view, two-page spreads, right-to-left for manga and a vertical scroll for webtoons.
+  - Audio: MP3, M4A, M4B, AAC, OGG Vorbis, Opus, FLAC, WAV, AIFF, ALAC, WebM and MKA audio, AMR, and with an extra decoder WMA, APE, AC3 and other less common formats; chapters from the file (M4B, MP3 and Ogg chapter marks), from CUE sheets, from M3U playlists, or one file per chapter in a folder.
+  - Podcasts: the same audio formats, plus Podcasting 2.0 chapters and transcripts where a show provides them.
+  - Files locked with DRM (Kindle, Kobo, Adobe, Audible) can't be opened; Story Heart says so plainly.
 - **Stream or download** everything that comes from a server, a free source or a podcast: downloads carry on in the background, can wait for Wi-Fi, and finished ones can be cleared from a storage page. New podcast episodes can download by themselves (off by default).
 - **Premium, ready but not on sale:** the account and data are built for it from day one, and it goes on sale in version 1.1. It has a monthly and a yearly plan with a free trial, is bought in the app, and is restored on any phone by signing in. What it adds and its price are in PLAN.md's decisions table.
 - **Tracking by itself:** reading in the app moves the book to Reading, updates progress, counts minutes read and listened, and on the last page asks for a rating. It works the same for every source: the free library, the reader's files and servers, and podcasts.

@@ -50,13 +50,15 @@ following video playlists as shows. What was found and decided:
   and reader.
 - **The reader's own files** move from "later" into version 1: single files through Android's file picker, or whole
   folders through Android's folder access (no storage permission either way), watched for new files.
-- **One reader for many formats.** foliate-js (MIT, the engine of the Foliate reader) reads EPUB, MOBI, AZW3, FB2 and CBZ
-  in a WebView; it becomes the first candidate for the milestone 3 spike, with epub.js as the fallback. PDF goes to
-  pdf.js or a native viewer. CBR and CB7 need RAR and 7z unpacking: libarchive compiled to WebAssembly in the same
-  WebView, or a native module, decided by a spike.
-- **Audio formats** come with Android's own media player (Media3, under `expo-audio`): MP3, M4A, M4B, AAC, OGG, Opus,
-  FLAC and WAV. M4B chapters are read from the file; a folder of MP3s becomes one audiobook, its files as chapters.
-- **DRM** (Kindle, Adobe, Audible) can't be opened, legally or technically; the app says so plainly.
+- **One reader for many formats.** foliate-js (MIT, the engine of the Foliate reader) reads EPUB, KEPUB, MOBI, AZW,
+  AZW3, PRC, FB2 and FBZ in a WebView; it becomes the first candidate for the milestone 3 spike, with epub.js as the
+  fallback. Documents (TXT, RTF, HTML, Markdown, DOCX, ODT) are turned into a simple EPUB on the phone, so they get the
+  same reader. PDF goes to pdf.js or a native viewer, DjVu to djvu.js once its licence is checked. Comic archives
+  (ZIP, RAR, 7z, TAR) are opened by libarchive compiled to WebAssembly, or a native module, decided by a spike.
+- **Audio formats** come with Android's own media player (Media3, under `expo-audio`): MP3, M4A, M4B, AAC, Ogg Vorbis,
+  Opus, FLAC, WAV, AIFF, ALAC, WebM and MKA audio. Media3's FFmpeg extension adds WMA, APE, WavPack and AC3 if its size
+  is worth it. Chapters come from the file, CUE sheets, M3U playlists or one file per chapter.
+- **DRM** (Kindle, Kobo, Adobe, Audible) can't be opened, legally or technically; the app says so plainly.
 - **Free comics:** public-domain comic archives (Comic Book Plus, Digital Comic Museum) are checked at stage 5 for terms
   and automated access before any is offered.
 - **Sign-in details** stay on the phone, in its secure storage. They are never synced or put in a backup; on a new
@@ -177,20 +179,26 @@ automatically, and Tamil books. The sources were checked the same day, and what 
   the Heart Apps list.
 - An `entitlements` table and a "Premium" flag in the code from day one, with nothing for sale yet.
 
-**What Story Heart opens:**
+**What Story Heart opens** (wide format support, Inigo, 2026-12-02):
 
-| Kind | Where it comes from | Formats | How |
-| --- | --- | --- | --- |
-| Ebooks | Free library, the reader's servers, files and folders | EPUB, MOBI, AZW3, FB2, TXT, PDF | foliate-js reader; pdf.js or a native viewer for PDF |
-| Comics | Free comics, the reader's servers (Kavita, Komga, Ubooquity), files and folders | CBZ, CBR, CB7, CBT, PDF | Page viewer: fit, zoom, two-page spreads, right-to-left; CBR and CB7 through libarchive (spike) |
-| Audiobooks | LibriVox, Audiobookshelf, files and folders | MP3, M4A, M4B, AAC, OGG, Opus, FLAC, WAV | The one player; M4B chapters from the file, a folder of files as chapters |
-| Read-aloud | Any ebook | Any of the ebook formats with text | The phone's voices |
-| Podcasts | Podcast Index, any RSS link (private feeds too), Audiobookshelf | MP3, M4A, AAC, Opus | The one player; stream or download |
-| Not possible | Kindle, Adobe and Audible files with DRM | | Said plainly, never worked around |
+| Kind | Formats | How |
+| --- | --- | --- |
+| Ebooks, reflowing | EPUB 2 and 3, KEPUB, MOBI, AZW, AZW3 (KF8), PRC, FB2, FBZ | foliate-js in a WebView: one reader with the same fonts, page themes, highlights, bookmarks and read-aloud for all |
+| Ebooks, documents | TXT, RTF, HTML and XHTML, Markdown, DOCX, ODT | Turned into a simple EPUB on the phone when opened (mammoth for DOCX, the ODT and RTF text, `marked` for Markdown), then read in the same reader |
+| Ebooks, pages | PDF, DjVu, fixed-layout EPUB | pdf.js (or a native PDF module, from the spike) and a DjVu viewer (djvu.js, its licence checked against the app's before use); zoom, page thumbnails, search where the file has text |
+| Read-along | EPUB 3 with media overlays | The book's own recorded audio plays with the text highlighted as it goes |
+| Comics | CBZ, CBR, CB7, CBT, PDF, fixed-layout EPUB, a folder of images (JPG, PNG, WebP, AVIF, GIF) | Comic viewer: fit, zoom, two-page spreads, right-to-left for manga, vertical scroll for webtoons; archives opened by libarchive (ZIP, RAR 4 and 5, 7z, TAR), decided by a spike |
+| Inside archives | Any book or comic above inside a ZIP (`.fb2.zip`, `.epub.zip`) | Unpacked on open |
+| Audiobooks | MP3, M4A, M4B, AAC, OGG Vorbis, Opus, FLAC, WAV, AIFF, ALAC, WebM and MKA audio, AMR | Android's media player (Media3, under `expo-audio`) |
+| Audiobooks, less common | WMA, APE, WavPack, AC3, E-AC3, DTS | Media3's FFmpeg decoder extension, if its size (a few MB) is worth it; decided at milestone 5 |
+| Chapters | M4B and MP4 chapters, MP3 ID3 chapter frames, Ogg and Opus chapter comments, CUE sheets, M3U and M3U8 playlists, a folder with one file per chapter, Audiobookshelf's chapters | Read when the book is added; the player jumps by chapter |
+| Read-aloud | Every ebook format with text (not scans) | The phone's voices |
+| Podcasts | MP3, M4A, AAC, Opus, OGG; Podcasting 2.0 chapters (JSON) and transcripts (SRT, VTT, JSON) | The one player; a transcript view that follows the episode |
+| Not possible | Kindle, Kobo, Adobe and Audible files with DRM; CHM and LIT (old Windows help and Microsoft Reader books) | Said plainly, never worked around; CHM and LIT may come later if a reader asks |
 
 **Version 1.1:** Premium on sale; friends and the web version; Goodreads and StoryGraph CSV import.
 
-**Later:** a "currently reading" widget (a Premium extra), barcode scanning, DJVU, Jellyfin audiobooks, more
+**Later:** a "currently reading" widget (a Premium extra), barcode scanning, CHM and LIT, Jellyfin audiobooks, more
 Indian languages, syncing downloaded files between phones (each phone downloads its own copy; positions and progress
 do sync).
 
@@ -418,8 +426,11 @@ All of `Inigo's Playbook.md` section 0 applies. In particular:
 | Own libraries | OPDS for all (Kavita, Ubooquity, Calibre-Web, Calibre, Komga); Kavita's and Audiobookshelf's APIs for progress; free |
 | Server sign-in details | Secure storage on the phone only; never synced or backed up |
 | Plain HTTP servers | Home-network addresses only, after a warning |
-| Reader engine for many formats | foliate-js first (EPUB, MOBI, AZW3, FB2, CBZ), epub.js as the fallback; the milestone 3 spike decides |
-| CBR and CB7 | libarchive in WebAssembly, or a native module if that is too slow on a mid-range phone |
+| Reader engine for many formats | foliate-js first (EPUB, KEPUB, MOBI, AZW, AZW3, PRC, FB2, FBZ), epub.js as the fallback; the milestone 3 spike decides |
+| Documents (TXT, RTF, HTML, Markdown, DOCX, ODT) | Turned into a simple EPUB on the phone, so one reader serves them all |
+| DjVu | djvu.js, if its licence fits the app's; otherwise a native viewer, or later |
+| Comic archives (ZIP, RAR, 7z, TAR) | libarchive in WebAssembly, or a native module if that is too slow on a mid-range phone |
+| Rare audio (WMA, APE, WavPack, AC3) | Media3's FFmpeg extension, if its few MB are worth it (milestone 5) |
 | Free comics | Comic Book Plus or Digital Comic Museum, only if their terms allow an app; checked at stage 5 |
 | Automatic podcast downloads | Off by default; Wi-Fi only when on |
 | Statistics | Worked out on the phone; free: books, pages, minutes, streaks, goal; Premium: reading speed, genres, year against year |
@@ -468,9 +479,12 @@ creating any account.
 - [ ] Progress made in Story Heart shows in Kavita and in Audiobookshelf, and theirs shows in Story Heart
 - [ ] No server password or API key appears in the database, a backup file, Supabase or the logs
 - [ ] A plain-HTTP address outside the home network is refused with a plain explanation
-- [ ] An EPUB, MOBI, AZW3, FB2, TXT and PDF each open from the phone, and nothing asks for storage permission
-- [ ] A CBZ, CBR and CB7 each open in the comic viewer, and a manga reads right to left
-- [ ] An MP3, M4A, M4B (with chapters), OGG, Opus and FLAC each play; a folder of MP3s plays as one audiobook
+- [ ] An EPUB, KEPUB, MOBI, AZW3, FB2, TXT, RTF, HTML, Markdown, DOCX, ODT, PDF and DjVu each open from the phone, and nothing asks for storage permission
+- [ ] A fixed-layout EPUB keeps its pages, and an EPUB 3 with media overlays plays its audio with the text highlighted
+- [ ] A CBZ, CBR (RAR 4 and 5), CB7, CBT, a folder of images and an `.fb2.zip` each open; a manga reads right to left and a webtoon scrolls
+- [ ] An MP3, M4A, M4B, AAC, Ogg Vorbis, Opus, FLAC, WAV, AIFF and ALAC file each play; chapters come from an M4B, an MP3 with chapter frames, a CUE sheet and an M3U
+- [ ] A folder of MP3s plays as one audiobook, in the right order
+- [ ] A podcast with Podcasting 2.0 chapters and a transcript shows both
 - [ ] A watched folder shows a file added to it the next time the app opens
 - [ ] A DRM-locked file says plainly that it can't be opened
 - [ ] A download finishes with the app closed, and waits for Wi-Fi when that is chosen
