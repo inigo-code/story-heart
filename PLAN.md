@@ -245,7 +245,7 @@ automatically, and Tamil books. The sources were checked the same day, and what 
 | Tap and gestures | Nine tap zones, each set to next, previous, menu, bookmark or read aloud; volume keys turn pages; swipe up and down edges for brightness and size |
 | Auto-scroll | Moon+ Reader's modes: rolling blind, by pixel, by line and by page, with the speed changed while it runs |
 | Read aloud | The phone's voices, the spoken sentence highlighted and followed, speed and pitch, a sleep timer, lock-screen controls, carrying on with the screen off |
-| Look up | Long-press a word for the dictionary (the phone's own, or an installed one such as GoldenDict), translate, search the web or Wikipedia |
+| Look up | Long-press a word, then Look up: a sheet inside the reader. English from Open English WordNet built into the app (offline, private); Tamil words, and English ones it lacks, from Wiktionary (only the word is sent). No other app, browser or web search (Inigo, 2026-12-02). Translate comes later, also inside the app |
 | Notes | Highlights in five colours, notes on them, bookmarks; all into Quotes; export to Markdown (Premium: PDF and the designed share cards) |
 | Find your way | Table of contents, full-text search, a progress slider with chapter marks, "time left in chapter and book" from the reader's own speed |
 | Status line | Time, battery, page, chapter and progress at the foot, each one optional |

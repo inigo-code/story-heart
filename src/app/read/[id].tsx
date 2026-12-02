@@ -8,10 +8,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { readBookBytes, readBookParts } from '@/lib/bookFiles';
 import { book as findBook, type Book } from '@/lib/catalog';
 import { entry, fromCatalog, saveQuote, setProgress, shelve } from '@/lib/diary';
+import { canLookUp, lookUp, SOURCES, type Answer } from '@/lib/dictionary';
 import { download, isDownloaded, removeDownload, useDownloads } from '@/lib/downloads';
 import { positionOf, savePosition } from '@/lib/positions';
 import { addMinutes } from '@/lib/progress';
 import { setSettings, useSettings } from '@/lib/settings';
+import { cleanWord } from '@/lib/wiktionary';
 import type { Place, ReaderHandle, ReaderMessage, TocItem } from '@/reader/bridge';
 import { readerFontCSS } from '@/reader/fonts';
 import { LEADINGS, SIZES, THEMES, chapterName, pageLook, themeOf, type ReaderLook, type ReaderTheme } from '@/reader/look';
@@ -21,7 +23,7 @@ import { openLog } from '@/ui/log';
 import { Tap, tick } from '@/ui/motion';
 import { Button, Icon, RoundButton, T } from '@/ui/parts';
 import { Track } from '@/ui/track';
-import { C, F, GUTTER, R } from '@/ui/theme';
+import { C, F, GUTTER, R, TAMIL_LEADING, fontFor, hasTamil } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
 // The reader (milestone 3): a free book, downloaded to the phone, read in pages or one long scroll. The page is quiet,
@@ -56,7 +58,8 @@ function Reader({ b }: { b: Book }) {
   const [place, setPlace] = useState<Place | null>(null);
   const [toc, setToc] = useState<TocItem[]>([]);
   const [chrome, setChrome] = useState(false);
-  const [sheet, setSheet] = useState<null | 'contents' | 'look'>(null);
+  const [sheet, setSheet] = useState<null | 'contents' | 'look' | 'define'>(null);
+  const [answer, setAnswer] = useState<{ word: string; found: Answer | null } | null>(null);
   const [picked, setPicked] = useState<{ text: string; cfi: string } | null>(null);
   const [scrub, setScrub] = useState<number | null>(null);
   const busy = useDownloads().busy(b.id);
@@ -188,6 +191,15 @@ function Reader({ b }: { b: Book }) {
     toast('Kept in Quotes', undefined, 'format-quote');
   };
 
+  const define = () => {
+    if (!picked) return;
+    tick();
+    const word = picked.text;
+    setAnswer({ word, found: null });
+    setSheet('define');
+    lookUp(word).then((found) => setAnswer((a) => (a?.word === word ? { word, found } : a)));
+  };
+
   const setLook = (patch: Partial<ReaderLook>) => {
     tick();
     setSettings({ reader: { ...look, ...patch } });
@@ -272,6 +284,14 @@ function Reader({ b }: { b: Book }) {
 
       {reading && picked ? (
         <Animated.View entering={FadeIn.duration(160).reduceMotion(RM)} exiting={FadeOut.duration(120).reduceMotion(RM)} style={[styles.keep, { bottom: insets.bottom + (chrome ? 150 : 56) }]}>
+          {canLookUp(picked.text) ? (
+            <Tap onPress={define} accessibilityRole="button" accessibilityLabel="Look up this word" scale={0.96} style={[styles.keepButton, { backgroundColor: theme.bar, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: theme.line }]}>
+              <Icon name="menu-book" color={theme.fg} size={20} />
+              <T v="label" color={theme.fg}>
+                Look up
+              </T>
+            </Tap>
+          ) : null}
           <Tap onPress={keep} accessibilityRole="button" accessibilityLabel="Keep this line as a quote" scale={0.96} style={styles.keepButton}>
             <Icon name="format-quote" color={C.white} size={20} filled />
             <T v="label" color={C.white}>
@@ -300,6 +320,8 @@ function Reader({ b }: { b: Book }) {
               />
             ) : sheet === 'look' ? (
               <LookSheet look={look} theme={theme} setLook={setLook} />
+            ) : sheet === 'define' && answer ? (
+              <DefineSheet word={answer.word} found={answer.found} theme={theme} />
             ) : null}
           </Pressable>
         </Pressable>
@@ -374,6 +396,75 @@ function Contents({ toc, theme, current, name, onPick }: { toc: TocItem[]; theme
         )}
       </ScrollView>
     </>
+  );
+}
+
+/** A word's meanings, in the page's colours, with where they come from. */
+function DefineSheet({ word, found, theme }: { word: string; found: Answer | null; theme: ReaderTheme }) {
+  const head = (w: string) => (
+    <T color={theme.fg} accessibilityRole="header" style={{ fontFamily: fontFor(F.serif, w), fontSize: 28, lineHeight: Math.round(34 * (hasTamil(w) ? TAMIL_LEADING : 1)) }}>
+      {w}
+    </T>
+  );
+  if (!found || !found.defs.length)
+    return (
+      <View style={{ paddingHorizontal: GUTTER, paddingBottom: 12, gap: 8 }}>
+        {head(cleanWord(word))}
+        <T v="body" color={theme.mute} accessibilityLiveRegion="polite">
+          {!found ? 'Looking it up' : found.offline ? 'Looking up this word needs the internet.' : 'This word isn’t in the dictionary.'}
+        </T>
+      </View>
+    );
+  const sources = [...new Set(found.defs.map((d) => d.source))].map((s) => `${SOURCES[s].name}, ${SOURCES[s].licence}`);
+  return (
+    <ScrollView contentContainerStyle={{ paddingHorizontal: GUTTER, paddingBottom: 8, gap: 22 }}>
+      {found.defs.map((d, i) => (
+        <View key={`${d.word}${i}`} style={{ gap: 12 }}>
+          <View>
+            {head(d.word)}
+            {d.say ? (
+              <T v="meta" color={theme.mute}>
+                {`/${d.say}/`}
+              </T>
+            ) : null}
+          </View>
+          {d.meanings.map((m) => (
+            <View key={m.pos} style={{ gap: 8 }}>
+              {m.pos ? (
+                <T v="metaM" color={theme.mute}>
+                  {m.pos}
+                </T>
+              ) : null}
+              {m.senses.map((s, n) => (
+                <View key={n} style={{ flexDirection: 'row', gap: 10 }}>
+                  <T v="body" color={theme.mute} style={{ minWidth: 14 }}>
+                    {`${n + 1}`}
+                  </T>
+                  <View style={{ flex: 1, gap: 3 }}>
+                    <T v="body" color={theme.fg}>
+                      {s.def}
+                    </T>
+                    {s.ex ? (
+                      <T color={theme.mute} style={{ fontFamily: fontFor(F.italic, s.ex), fontSize: 15.5, lineHeight: 22 }}>
+                        {s.ex}
+                      </T>
+                    ) : null}
+                    {s.also?.length ? (
+                      <T v="meta" color={theme.mute}>
+                        {`Also ${s.also.join(', ')}`}
+                      </T>
+                    ) : null}
+                  </View>
+                </View>
+              ))}
+            </View>
+          ))}
+        </View>
+      ))}
+      <T v="small" color={theme.mute}>
+        {`From ${sources.join(' and ')}`}
+      </T>
+    </ScrollView>
   );
 }
 
@@ -474,6 +565,6 @@ const styles = StyleSheet.create({
   quiet: { position: 'absolute', left: 0, right: 0, alignItems: 'center', justifyContent: 'center' },
   top: { position: 'absolute', top: 0, left: 0, right: 0, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 10, borderBottomWidth: StyleSheet.hairlineWidth },
   bottom: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: GUTTER, paddingTop: 14, borderTopWidth: StyleSheet.hairlineWidth },
-  keep: { position: 'absolute', alignSelf: 'center' },
+  keep: { position: 'absolute', alignSelf: 'center', flexDirection: 'row', gap: 10 },
   keepButton: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 46, paddingHorizontal: 20, borderRadius: 23, backgroundColor: C.ink },
 });

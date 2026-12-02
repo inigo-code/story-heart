@@ -95,7 +95,10 @@ apps, build your own version of it and don't fail to be creative"). What is Stor
 - **The reader** keeps out of the way: four pages (Paper, Sepia, Night, Black), the chapter above and "min left in
   chapter" and the percent below in quiet type; a tap in the middle brings round buttons in the page's colours, the
   place slider and Contents and Type and page sheets in the page's colours too. What is chosen there is marked in the
-  page's ink, never the flame's orange. A selected line offers "Keep this line" and goes onto a slip in Quotes.
+  page's ink, never the flame's orange. A selected line offers "Keep this line" and goes onto a slip in Quotes; a selected word or short phrase also offers
+  "Look up", a sheet in the page's colours: the word in the serif, its pronunciation, each part of speech with numbered
+  senses, an example in italic, a few other words for it, and the source and licence at the foot. Android's own
+  selection menu (Share, Web search) never shows.
 - **Designed covers** for books and podcast artwork that have none: a strong colour, one shape, a title band.
 - **On air:** a chart's number one is a big card in its colour with the flame; the rest rank in the serif, the top
   three in the flame's orange; Follow is a plus that springs into a tick.

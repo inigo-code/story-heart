@@ -21,3 +21,5 @@ __pycache__/
 .impeccable/questions
 .impeccable/mocks
 .claude/launch.json
+# Open English WordNet download (make_dictionary.py says where from)
+tools/dictionary/source/

@@ -22,6 +22,8 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
   fall back to a few public-domain books when the network is closed). `progress.ts`: minutes a day and the streak.
   `podcasts.ts`: Apple's public charts, lookup and search, and each show's RSS feed. `downloads.ts` and `bookFiles.ts`
   (`.web.ts` for the preview): free books downloaded to the phone. `positions.ts`: where the reader left each book.
+  `dictionary.ts`: the reader's Look up, English from `assets/dictionary/en.db` (Open English WordNet, built by
+  `tools/dictionary/make_dictionary.py`), else `wiktionary.ts` (Tamil, and what WordNet lacks; `.web.ts`: Wiktionary only).
 - `src/reader/`: the reader. `page.ts` is generated (don't edit): `reader/main.js` and `vendor/foliate-js` bundled by
   `scripts/make-reader.mjs`. `ReaderView.tsx` (a WebView; `.web.tsx` an iframe), `bridge.ts` (the messages), `look.ts`
   (themes, sizes), `fonts.ts` (the page's @font-face rules).
@@ -46,6 +48,7 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
 npm run typecheck && npm run lint
 npx expo start --web
 python -I tools/fonts/make_fonts.py
+python -I tools/dictionary/make_dictionary.py   # after downloading a new Open English WordNet edition
 node scripts/make-reader.mjs        # after changing reader/main.js or vendor/foliate-js
 node scripts/make-icons.mjs --preview design/icon-preview.png
 ```

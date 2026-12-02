@@ -126,8 +126,12 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
   a resting finger can select (vendor README). A long press selects (checked by
   hand on the emulator; adb's injected presses never select). Android put its own menu on the selection (Copy, Share,
   Select all, Web search and other apps), which broke "everything stays in the app": the reader's WebView now passes
-  `menuItems={[]}`, so no menu shows and "Keep this line" is the one thing to do with a selection. Next: a dictionary on
-  a long press (Inigo, 2026-12-02), once its source is chosen.
+  `menuItems={[]}`, so no menu shows and "Keep this line" is the one thing to do with a selection. Then the dictionary
+  (Inigo chose offline plus Wiktionary, 2026-12-02): Look up beside Keep this line opens a sheet; English from Open
+  English WordNet 2025 (CC BY 4.0) in `assets/dictionary/en.db` (19.9 MB, about 8 MB in the APK, copied to the phone's
+  storage on first use), with irregular forms and simple endings (walked, studies, stopped); Tamil and anything missing
+  from English Wiktionary (CC BY-SA). Checked in the web preview (Wiktionary, English and Tamil); on the phone the
+  database is in the APK (`res/I2.db`), but Look up still needs a hand test there, as adb can't select text.
 - Milestone 3, still to do: the English library built by script (PLAN.md section 5) in place of the hand-picked shelf,
   highlights in colours with notes, bookmarks, full-text search, the dictionary on a long press, volume keys, keeping
   the screen on, the reader's own reading speed for time left, and a storage page listing downloads.
