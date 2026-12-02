@@ -28,7 +28,7 @@ export type Settings = {
 
 const DEFAULTS: Settings = {
   onboarded: false,
-  langs: ['ta', 'en'],
+  langs: ['en', 'ta'],
   interests: [],
   dailyMinutes: 15,
   goal: 0,

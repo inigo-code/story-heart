@@ -35,8 +35,8 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
   of Story Heart.
 - The notification icon was rendered from the `story()` glyph in `Tools\expo\notification-icons.mjs`; rerun that
   script to confirm it matches.
-- The free books on the home and in the library come from `src/lib/catalog.ts`, a hand-picked shelf of eleven real
-  books. Milestones 3 and 4 replace it with the built catalogue; check its Tamil titles and facts (Inigo).
+- The free books on the home and in the library come from `src/lib/catalog.ts`, a hand-picked shelf of nineteen real
+  books (thirteen English, six Tamil). Milestones 3 and 4 replace it with the built catalogue; check its Tamil titles and facts (Inigo).
 - English covers load from standardebooks.org; this cloud container can't reach it, so its previews show printed
   covers. Check real covers on a phone.
 - Taps on Read, Listen, search and goals show "comes in a later update" toasts until their milestones.

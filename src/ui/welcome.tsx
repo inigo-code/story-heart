@@ -23,12 +23,12 @@ const GOALS = [
   { min: 60, line: 'Lost in a book' },
 ];
 
-const FAN = ['gitanjali', 'sivagamiyin-sabatham', 'ponniyin-selvan', 'pride-and-prejudice', 'thirukkural'];
+const FAN = ['sherlock-holmes', 'ponniyin-selvan', 'pride-and-prejudice', 'frankenstein', 'jungle-book'];
 
 export function Welcome() {
   const insets = useSafeAreaInsets();
   const [step, setStep] = useState(0);
-  const [langs, setLangs] = useState<Lang[]>(['ta', 'en']);
+  const [langs, setLangs] = useState<Lang[]>(['en', 'ta']);
   const [likes, setLikes] = useState<string[]>([]);
   const [minutes, setMinutes] = useState(15);
   const finish = (skip = false) =>
@@ -57,14 +57,14 @@ export function Welcome() {
             <>
               <Rise i={0}>
                 <T v="title" accessibilityRole="header" style={{ fontSize: 28, lineHeight: 34 }}>
-                  What do you like to read?
+                  What do you like?
                 </T>
                 <T v="body" color={K.ink2} style={{ marginTop: 6 }}>
-                  We&apos;ll start your shelf with these. Pick as many as you like.
+                  Books, audiobooks or podcasts: we&apos;ll start your shelf with these. Pick as many as you like.
                 </T>
               </Rise>
               <Rise i={1} style={{ flexDirection: 'row', gap: 12, marginTop: 6 }}>
-                {(['ta', 'en'] as Lang[]).map((l) => {
+                {(['en', 'ta'] as Lang[]).map((l) => {
                   const on = langs.includes(l);
                   return (
                     <Tap
@@ -232,8 +232,8 @@ function Hello({ onStart, onSkip }: { onStart: () => void; onSkip: () => void })
             Every story you read and hear, in one place
           </T>
           <T v="body" color={K.ink2} style={{ fontSize: 16, lineHeight: 24 }}>
-            Free books and audiobooks in Tamil and English, podcasts, and a diary that keeps itself. No ads, and no account
-            needed.
+            Free books and audiobooks, podcasts, and a diary that keeps itself, for whatever you read and listen to. In
+            English and Tamil, with no ads and no account needed.
           </T>
         </Rise>
         <Rise i={6} style={{ gap: 4 }}>

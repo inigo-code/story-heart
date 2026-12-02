@@ -21,10 +21,20 @@ import { toast } from '@/ui/toast';
 type Filter = 'all' | Lang;
 const FILTERS: { id: Filter; label: string }[] = [
   { id: 'all', label: 'All' },
-  { id: 'ta', label: 'தமிழ்' },
   { id: 'en', label: 'English' },
+  { id: 'ta', label: 'தமிழ்' },
 ];
-const FEATURED = ['ponniyin-selvan', 'gitanjali', 'silappathikaram', 'sherlock-holmes'];
+const FEATURED = ['pride-and-prejudice', 'ponniyin-selvan', 'frankenstein', 'sherlock-holmes', 'sivagamiyin-sabatham', 'meditations'];
+
+// The library's shelves, by what a book is; a shelf with nothing in the chosen language stays hidden.
+const SHELVES: { title: string; tags: string[] }[] = [
+  { title: 'Novels that last', tags: ['Novels', 'Romance'] },
+  { title: 'Mystery and adventure', tags: ['Mystery and crime', 'Adventure'] },
+  { title: 'Science fiction and fantasy', tags: ['Science fiction', 'Fantasy'] },
+  { title: 'Tamil books', tags: ['Tamil literature'] },
+  { title: 'Poetry and philosophy', tags: ['Poetry', 'Philosophy'] },
+  { title: 'For young readers', tags: ['Children’s books'] },
+];
 
 export default function Library() {
   const insets = useSafeAreaInsets();
@@ -96,15 +106,8 @@ export default function Library() {
           </ScrollView>
         </Rise>
 
-        {filter !== 'en' ? (
-          <Rise i={3}>
-            <SectionHead title="Tamil classics and novels" />
-            <BookRow books={shown.filter((b) => b.lang === 'ta')} />
-          </Rise>
-        ) : null}
-
         {listen.length ? (
-          <Rise i={4}>
+          <Rise i={3}>
             <SectionHead title="Listen free" />
             <T v="meta" color={K.ink2} style={{ marginTop: 2 }}>
               Read by LibriVox volunteers. Any other book can be read aloud by your phone.
@@ -113,15 +116,19 @@ export default function Library() {
           </Rise>
         ) : null}
 
-        {filter !== 'ta' ? (
-          <Rise i={5}>
-            <SectionHead title="English classics" />
-            <BookRow books={shown.filter((b) => b.lang === 'en')} />
-          </Rise>
-        ) : null}
+        {SHELVES.map((sh, i) => {
+          const books = shown.filter((b) => b.tags.some((t) => sh.tags.includes(t)));
+          if (!books.length || (filter === 'ta' && sh.title === 'Tamil books')) return null;
+          return (
+            <Rise key={sh.title} i={4 + i}>
+              <SectionHead title={sh.title} />
+              <BookRow books={books} />
+            </Rise>
+          );
+        })}
 
         <T v="meta" color={K.mute} style={{ textAlign: 'center', marginTop: 8, paddingHorizontal: 12 }}>
-          From Tamil Wikisource, Project Madurai, Standard Ebooks and LibriVox. Public domain and nationalised books only.
+          From Standard Ebooks, LibriVox, Tamil Wikisource and Project Madurai. Public domain and nationalised books only.
         </T>
       </ScrollView>
     </View>

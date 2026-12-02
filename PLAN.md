@@ -36,6 +36,14 @@ compares it with the other apps'. Both previews are the canvas's third board. **
 and 24 dp. When the Expo app is made here, keep `assets/`, `scripts/` and `store/` (resvg then
 comes from the app's own node_modules; until then the script borrows Kural Heart's).
 
+### For every reader, 2026-12-02
+Inigo found the first-day redesign too Tamil-centred: "Don't make it all about Tamil literature. I wanted the Tamil
+books too. The app should be used by every reader, listener." So English leads where a language must come first
+(the welcome, the library's pills), the home's free book changes daily from the reader's own likes (`picksFor`,
+`todaysPick`), listeners get a "Listen free" row on the home, the library is shelved by kind of book (novels, mystery
+and adventure, science fiction and fantasy, poetry and philosophy, young readers, and Tamil books as one shelf among
+them), and the hand-picked catalogue has thirteen English books and six Tamil ones.
+
 ### Gate 3 and stage 4 (milestone 0), 2026-12-02
 Inigo asked to start app development after seeing the premium Endpapers board, which is taken as gate 3 approval of
 look A as rebuilt by `design/directions/make_premium.py`. `DESIGN.md` is written from that board. The repo

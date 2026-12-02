@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BOOKS, COLLECTIONS } from '@/lib/catalog';
+import { BOOKS, COLLECTIONS, picksFor, todaysPick } from '@/lib/catalog';
 import type { Book } from '@/lib/catalog';
 import { useSettings } from '@/lib/settings';
 import { BookCover, BookRow, CollectionCard } from '@/ui/books';
@@ -30,10 +30,13 @@ export default function Shelf() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const s = useSettings();
-  const mine = BOOKS.filter((b) => s.langs.includes(b.lang));
-  // Tamil first when the reader reads Tamil: the free Tamil library is what no other app has.
-  const start = mine.find((b) => b.id === 'ponniyin-selvan') ?? mine[0] ?? BOOKS[0];
-  const picks = mine.filter((b) => b.id !== start.id);
+  const mine = picksFor(s.langs, s.interests);
+  // A different free book each day, from what the reader said they like.
+  const start = todaysPick(mine, s.interests) ?? BOOKS[0];
+  const picks = mine.filter((b) => b.id !== start.id).slice(0, 10);
+  const listen = mine.filter((b) => b.audiobook && b.id !== start.id).slice(0, 8);
+  // Collections with a book in the reader's languages, those that match their likes first.
+  const collections = COLLECTIONS.filter((c) => c.books.some((id) => mine.some((b) => b.id === id)));
   const soon = () => toast('Search comes in the next update', undefined, 'search');
 
   return (
@@ -78,16 +81,26 @@ export default function Shelf() {
           <BookRow books={picks} />
         </Rise>
 
-        <Rise i={4}>
+        {listen.length ? (
+          <Rise i={4}>
+            <SectionHead title="Listen free" action="Podcasts" onAction={() => router.navigate('/podcasts')} />
+            <T v="meta" color={K.ink2} style={{ marginTop: 2 }}>
+              Audiobooks read by volunteers. Your phone can read any other book aloud.
+            </T>
+            <BookRow books={listen} />
+          </Rise>
+        ) : null}
+
+        <Rise i={5}>
           <SectionHead title="Collections" />
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -GUTTER }} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 10, gap: 12 }}>
-            {COLLECTIONS.map((c) => (
+            {collections.map((c) => (
               <CollectionCard key={c.id} c={c} />
             ))}
           </ScrollView>
         </Rise>
 
-        <Rise i={5}>
+        <Rise i={6}>
           <Tap
             onPress={() => toast('Goals come with the diary, in the next update', undefined, 'flag')}
             accessibilityRole="button"
@@ -117,16 +130,16 @@ function StartCard({ b }: { b: Book }) {
     <Tap scale={0.985} onPress={open} accessibilityRole="button" accessibilityLabel={`Start ${b.roman ?? b.title}`} style={{ backgroundColor: b.tone.soft, borderRadius: R.panel, padding: 16, flexDirection: 'row', gap: 16 }}>
       <BookCover b={b} width={104} />
       <View style={{ flex: 1, minWidth: 0 }}>
-        <T v="cardTitle" numberOfLines={2}>
+        <T v="cardTitle" numberOfLines={3}>
           {b.title}
         </T>
         <T v="meta" color={K.ink2} style={{ marginTop: 2 }}>
           {`${b.authorRoman ?? b.author} · ${b.parts}`}
         </T>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 8 }}>
-          <Icon name="lock-open" size={14} color={K.leaf} />
+          <Icon name="today" size={14} color={K.leaf} />
           <T v="small" color={K.leaf}>
-            Free to read and keep
+            Today&apos;s free book, yours to keep
           </T>
         </View>
         <View style={{ flex: 1, minHeight: 12 }} />

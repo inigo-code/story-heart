@@ -10,10 +10,12 @@ import { toast } from '@/ui/toast';
 // audiobooks. Until then, the search and the kinds of shows a reader can look for.
 
 const KINDS: { label: string; icon: IconName; bg: string; fg: string }[] = [
-  { label: 'Tamil shows', icon: 'translate', bg: K.madderSoft, fg: K.madder },
   { label: 'Books and authors', icon: 'auto-stories', bg: K.indigoSoft, fg: K.indigo },
-  { label: 'History', icon: 'account-balance', bg: K.turmericSoft, fg: '#8A5E05' },
   { label: 'Stories', icon: 'nights-stay', bg: K.leafSoft, fg: K.leaf },
+  { label: 'History', icon: 'account-balance', bg: K.turmericSoft, fg: '#8A5E05' },
+  { label: 'Science', icon: 'science', bg: K.madderSoft, fg: K.madder },
+  { label: 'Learning', icon: 'school', bg: K.leafSoft, fg: K.leaf },
+  { label: 'In Tamil', icon: 'translate', bg: K.indigoSoft, fg: K.indigo },
 ];
 
 export default function Podcasts() {
