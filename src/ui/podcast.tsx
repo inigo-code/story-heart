@@ -2,15 +2,18 @@ import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
-import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import Svg from 'react-native-svg';
 
 import type { Episode, Show } from '@/lib/podcasts';
 
-import { Shapes, artFor } from './cover';
-import { Tap, TapCard } from './motion';
+import { following, setFollowing } from '@/lib/podcasts';
+
+import { Shapes, artFor, tintOf } from './cover';
+import { Flame } from './flame';
+import { Tap, TapCard, tick } from './motion';
 import { Icon, T } from './parts';
-import { C, F, fontFor, hasTamil } from './theme';
+import { C, F, R, fontFor, hasTamil, lift } from './theme';
 import { toast } from './toast';
 
 // Podcast pieces, after Apple Podcasts and Spotify: square artwork, numbered top shows, numbered top episodes, and
@@ -186,6 +189,87 @@ export function EpisodeRow({ ep, rank, image }: { ep: Episode; rank?: number; im
         }}>
         <Icon name="play-arrow" size={22} filled />
       </Tap>
+    </TapCard>
+  );
+}
+
+/** Follow, as a plus that turns into a tick with a little spring; kept on the phone. */
+export function FollowToggle({ id, light }: { id: string; light?: boolean }) {
+  const [on, setOn] = useState(() => following().includes(id));
+  const s = useSharedValue(1);
+  const a = useAnimatedStyle(() => ({ transform: [{ scale: s.get() }] }));
+  return (
+    <Tap
+      onPress={() => {
+        tick();
+        const ids = following();
+        setFollowing(on ? ids.filter((x) => x !== id) : [...ids, id]);
+        setOn(!on);
+        s.set(withSequence(withTiming(0.7, { duration: 80 }), withSpring(1, { damping: 7, stiffness: 260, reduceMotion: ReduceMotion.System })));
+      }}
+      accessibilityRole="button"
+      accessibilityState={{ selected: on }}
+      accessibilityLabel={on ? 'Following' : 'Follow'}
+      scale={0.9}
+      style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.flame : light ? 'rgba(255,255,255,0.16)' : C.band }}>
+      <Animated.View style={a}>
+        <Icon name={on ? 'check' : 'add'} size={22} color={on || light ? C.white : C.ink} />
+      </Animated.View>
+    </Tap>
+  );
+}
+
+/** One place in a chart: the rank in the serif, artwork, name, publisher and Follow. */
+export function ChartRow({ show, rank }: { show: Show; rank: number }) {
+  const router = useRouter();
+  return (
+    <TapCard onPress={() => router.push(`/show/${show.id}`)} accessibilityLabel={`Number ${rank}, ${show.title}, ${show.author}`} scale={0.99} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 }}>
+      <View pointerEvents="none" style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <T style={{ fontFamily: F.title, fontSize: 20, lineHeight: 24, width: 30, textAlign: 'right', color: rank <= 3 ? C.flame : C.ink2 }}>{rank}</T>
+        <Artwork show={show} size={56} />
+        <View style={{ flex: 1 }}>
+          <T v="label" numberOfLines={1} style={{ fontSize: 15 }}>
+            {show.title}
+          </T>
+          <T v="meta" color={C.ink2} numberOfLines={1}>
+            {show.author}
+          </T>
+        </View>
+      </View>
+      <FollowToggle id={show.id} />
+    </TapCard>
+  );
+}
+
+/** The chart's number one as a big card in its own colour: artwork, name, publisher, and Follow. */
+export function OnAirHero({ show, where }: { show: Show; where: string }) {
+  const router = useRouter();
+  const bg = tintOf(artFor(show.title));
+  return (
+    <TapCard
+      onPress={() => router.push(`/show/${show.id}`)}
+      accessibilityLabel={`Number one in ${where}: ${show.title}, ${show.author}`}
+      style={[{ borderRadius: R.hero, backgroundColor: bg, padding: 16, flexDirection: 'row', gap: 16, overflow: 'hidden' }, lift]}>
+      <View pointerEvents="none">
+        <Artwork show={show} size={128} />
+      </View>
+      <View pointerEvents="box-none" style={{ flex: 1, justifyContent: 'space-between' }}>
+        <View pointerEvents="none" style={{ gap: 4 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Flame size={18} flicker />
+            <T v="small" color="rgba(255,255,255,0.85)">{`No. 1 in ${where}`}</T>
+          </View>
+          <T v="title" color={C.white} numberOfLines={3} style={{ fontSize: 22, lineHeight: 26 }}>
+            {show.title}
+          </T>
+          <T v="meta" color="rgba(255,255,255,0.75)" numberOfLines={1}>
+            {show.author}
+          </T>
+        </View>
+        <View pointerEvents="box-none" style={{ alignSelf: 'flex-start' }}>
+          <FollowToggle id={show.id} light />
+        </View>
+      </View>
     </TapCard>
   );
 }

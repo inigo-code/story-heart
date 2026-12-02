@@ -1,48 +1,71 @@
-import Constants from 'expo-constants';
+import { XMLParser } from 'fast-xml-parser';
 
 import { storage } from './storage';
 
-// Podcasts: the built-in lists (top shows, top episodes, categories, curated lists), search and a show's episodes,
-// all from the Podcast Index through our own edge function (supabase/functions/podcasts), which holds the key and
-// secret. Answers are cached on the phone, so the lists still show offline. Following a show is kept on the phone.
+// Podcasts: what is trending, by country and genre, from Apple Podcasts' public charts (no key, the same source the
+// open-source AntennaPod uses for its discovery), a show's feed found with Apple's public lookup, and its episodes
+// read straight from that RSS feed on the phone. Search uses Apple's public podcast search. Nothing about the reader
+// is sent: only the country and genre being browsed, or the words searched. Answers are cached, so lists still show
+// offline. Following a show is kept on the phone.
 //
-// Until the edge function is deployed (`extra.podcastsUrl` in app.json), development builds show demonstration shows
-// with made-up names, so the screens can be checked; release builds say podcasts are coming.
+// The Podcast Index (supabase/functions/podcasts, once deployed) can add trending by language later.
+//
+// If the charts can't be reached in a development build (the cloud preview blocks Apple), demonstration shows with
+// made-up names stand in, so the screens can still be checked; release builds say there's no connection.
 
-export type Show = { id: string; title: string; author: string; image?: string; description?: string; categories: string[]; lang: string };
+export type Show = { id: string; title: string; author: string; image?: string; description?: string; categories: string[]; feedUrl?: string };
 export type Episode = { id: string; title: string; show: string; showId: string; image?: string; date: number; minutes: number; audio?: string };
 
-export type ListKind = { id: string; title: string; sub?: string; cat?: string; lang?: string };
-
-/** The categories offered as pills, by the Podcast Index's own category names. */
-export const CATEGORIES: { id: string; label: string; cat?: string; lang?: string }[] = [
+/** Apple Podcasts genre ids, by the names Story Heart shows. Sub-genres (Books, Self-Improvement) are real charts too. */
+export const GENRES: { id: string; label: string; genre?: number }[] = [
   { id: 'all', label: 'All' },
-  { id: 'books', label: 'Books', cat: 'Books' },
-  { id: 'learning', label: 'Learning', cat: 'Education,Science,History' },
-  { id: 'stories', label: 'Stories', cat: 'Fiction,Drama' },
-  { id: 'self', label: 'Self-help', cat: 'Self-Improvement' },
-  { id: 'business', label: 'Business', cat: 'Business' },
-  { id: 'crime', label: 'True crime', cat: 'True Crime' },
-  { id: 'tamil', label: 'தமிழ்', lang: 'ta' },
+  { id: 'books', label: 'Books', genre: 1482 },
+  { id: 'self', label: 'Self-improvement', genre: 1500 },
+  { id: 'history', label: 'History', genre: 1487 },
+  { id: 'science', label: 'Science', genre: 1533 },
+  { id: 'crime', label: 'True crime', genre: 1488 },
+  { id: 'fiction', label: 'Fiction', genre: 1483 },
+  { id: 'business', label: 'Business', genre: 1321 },
+  { id: 'education', label: 'Education', genre: 1304 },
+  { id: 'comedy', label: 'Comedy', genre: 1303 },
+  { id: 'society', label: 'Society & culture', genre: 1324 },
+  { id: 'health', label: 'Health', genre: 1512 },
+  { id: 'religion', label: 'Spirituality', genre: 1314 },
+  { id: 'tech', label: 'Technology', genre: 1318 },
+  { id: 'news', label: 'News', genre: 1489 },
+  { id: 'kids', label: 'Kids & family', genre: 1305 },
+  { id: 'sports', label: 'Sports', genre: 1545 },
+  { id: 'arts', label: 'Arts', genre: 1301 },
 ];
 
-/** The curated lists under the charts, each a query the edge function answers. */
-export const LISTS: ListKind[] = [
-  { id: 'books', title: 'For readers', sub: 'Books, authors and the craft of writing', cat: 'Books' },
-  { id: 'learning', title: 'Learn something', sub: 'Science, history and ideas', cat: 'Education,Science,History' },
-  { id: 'stories', title: 'Stories to listen to', sub: 'Fiction and audio drama', cat: 'Fiction,Drama' },
-  { id: 'self', title: 'Mind and habits', sub: 'Self-help, done calmly', cat: 'Self-Improvement' },
-  { id: 'business', title: 'Money and work', cat: 'Business' },
-  { id: 'tamil', title: 'In Tamil', lang: 'ta' },
+/** Countries whose charts a reader can browse; the phone's own region comes first. */
+export const COUNTRIES: { cc: string; name: string }[] = [
+  { cc: 'in', name: 'India' },
+  { cc: 'us', name: 'United States' },
+  { cc: 'gb', name: 'United Kingdom' },
+  { cc: 'au', name: 'Australia' },
+  { cc: 'ca', name: 'Canada' },
+  { cc: 'sg', name: 'Singapore' },
+  { cc: 'my', name: 'Malaysia' },
+  { cc: 'lk', name: 'Sri Lanka' },
+  { cc: 'ae', name: 'United Arab Emirates' },
+  { cc: 'ie', name: 'Ireland' },
+  { cc: 'nz', name: 'New Zealand' },
+  { cc: 'za', name: 'South Africa' },
 ];
 
-const URL_BASE = (Constants.expoConfig?.extra as { podcastsUrl?: string } | undefined)?.podcastsUrl;
+/** The phone's region, if it is one of the countries above; India otherwise. */
+export function homeCountry(): string {
+  try {
+    const region = new Intl.Locale(Intl.DateTimeFormat().resolvedOptions().locale).maximize().region?.toLowerCase();
+    if (region && COUNTRIES.some((c) => c.cc === region)) return region;
+  } catch {
+    // Older engines without Intl.Locale: fall through.
+  }
+  return 'in';
+}
 
-/** Whether real podcast lists are available (the edge function is configured), or demonstration ones (development). */
-export const PODCASTS_LIVE = !!URL_BASE;
-export const PODCASTS_DEMO = !URL_BASE && __DEV__;
-
-const DAY = 24 * 60 * 60 * 1000;
+const HOUR = 60 * 60 * 1000;
 
 async function cached<T>(key: string, maxAge: number, get: () => Promise<T>): Promise<T> {
   const k = `pod:${key}`;
@@ -68,39 +91,142 @@ async function cached<T>(key: string, maxAge: number, get: () => Promise<T>): Pr
   }
 }
 
-async function call<T>(params: Record<string, string | number | undefined>): Promise<T> {
-  const q = Object.entries(params)
-    .filter(([, v]) => v !== undefined && v !== '')
-    .map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`)
-    .join('&');
-  const res = await fetch(`${URL_BASE}?${q}`);
+async function json<T>(url: string): Promise<T> {
+  const res = await fetch(url);
   if (!res.ok) throw new Error(`podcasts ${res.status}`);
   return (await res.json()) as T;
 }
 
-/** Top shows, overall or for a category or language. */
-export function topShows(opts: { cat?: string; lang?: string; max?: number } = {}): Promise<Show[]> {
-  if (!URL_BASE) return PODCASTS_DEMO ? Promise.resolve(demoShows(opts)) : Promise.resolve([]);
-  return cached(`top:${opts.cat ?? ''}:${opts.lang ?? ''}`, DAY / 4, () => call<Show[]>({ op: 'trending', cat: opts.cat, lang: opts.lang, max: opts.max ?? 20 }));
-}
+const big = (url?: string) => url?.replace(/\/\d+x\d+(bb)?\.(jpg|png|webp)$/, '/600x600bb.$2');
 
-/** The newest episodes of the top shows. */
-export function topEpisodes(opts: { cat?: string; lang?: string } = {}): Promise<Episode[]> {
-  if (!URL_BASE) return PODCASTS_DEMO ? Promise.resolve(demoEpisodes(opts)) : Promise.resolve([]);
-  return cached(`eps:${opts.cat ?? ''}:${opts.lang ?? ''}`, DAY / 4, () => call<Episode[]>({ op: 'recent', cat: opts.cat, lang: opts.lang, max: 10 }));
-}
+type ChartEntry = {
+  'im:name'?: { label: string };
+  'im:artist'?: { label: string };
+  'im:image'?: { label: string }[];
+  id?: { attributes?: { 'im:id'?: string } };
+  category?: { attributes?: { label?: string } };
+  summary?: { label: string };
+};
 
-export function searchShows(term: string): Promise<Show[]> {
-  if (!URL_BASE) return Promise.resolve(PODCASTS_DEMO ? DEMO.filter((s) => s.title.toLowerCase().includes(term.toLowerCase())) : []);
-  return call<Show[]>({ op: 'search', q: term });
-}
-
-export function show(id: string): Promise<{ show: Show; episodes: Episode[] } | null> {
-  if (!URL_BASE) {
-    const s = PODCASTS_DEMO ? DEMO.find((x) => x.id === id) : undefined;
-    return Promise.resolve(s ? { show: s, episodes: demoEpisodes({}).filter((e) => e.showId === id).concat(moreEpisodes(s)) } : null);
+/** A chart's shows: the top `limit` in a country, overall or in one genre. */
+export async function chart(cc: string, genre?: number, limit = 50): Promise<Show[]> {
+  try {
+    return await cached(`chart:${cc}:${genre ?? 0}:${limit}`, 6 * HOUR, async () => {
+      const url = `https://itunes.apple.com/${cc}/rss/toppodcasts/limit=${limit}${genre ? `/genre=${genre}` : ''}/json`;
+      const data = await json<{ feed?: { entry?: ChartEntry | ChartEntry[] } }>(url);
+      const entries = data.feed?.entry ? (Array.isArray(data.feed.entry) ? data.feed.entry : [data.feed.entry]) : [];
+      return entries
+        .map((e) => ({
+          id: e.id?.attributes?.['im:id'] ?? '',
+          title: e['im:name']?.label ?? '',
+          author: e['im:artist']?.label ?? '',
+          image: big(e['im:image']?.[e['im:image'].length - 1]?.label),
+          description: e.summary?.label,
+          categories: e.category?.attributes?.label ? [e.category.attributes.label] : [],
+        }))
+        .filter((s) => s.id && s.title);
+    });
+  } catch (e) {
+    if (__DEV__) return demoShows(genre);
+    throw e;
   }
-  return cached(`show:${id}`, DAY / 8, () => call<{ show: Show; episodes: Episode[] }>({ op: 'show', id }));
+}
+
+type LookupResult = { collectionId?: number; trackId?: number; collectionName?: string; artistName?: string; artworkUrl600?: string; artworkUrl100?: string; feedUrl?: string; genres?: string[] };
+
+function fromLookup(r: LookupResult): Show {
+  return {
+    id: String(r.collectionId ?? r.trackId ?? ''),
+    title: r.collectionName ?? '',
+    author: r.artistName ?? '',
+    image: r.artworkUrl600 ?? big(r.artworkUrl100),
+    categories: (r.genres ?? []).filter((g) => g !== 'Podcasts'),
+    feedUrl: r.feedUrl,
+  };
+}
+
+/** Shows by name or topic, from Apple's public podcast search. */
+export async function searchShows(term: string, cc = homeCountry()): Promise<Show[]> {
+  try {
+    const data = await json<{ results?: LookupResult[] }>(`https://itunes.apple.com/search?media=podcast&entity=podcast&limit=30&country=${cc}&term=${encodeURIComponent(term)}`);
+    return (data.results ?? []).map(fromLookup).filter((s) => s.id && s.feedUrl);
+  } catch (e) {
+    if (__DEV__) return DEMO.filter((s) => s.title.toLowerCase().includes(term.toLowerCase()));
+    throw e;
+  }
+}
+
+/** Shows in a language Apple has no chart for, found by searching for it in a country's store (Tamil shows in India). */
+export function languageShows(word: string, cc = 'in'): Promise<Show[]> {
+  return cached(`lang:${word}:${cc}`, 24 * HOUR, () => searchShows(word, cc));
+}
+
+// ---------- A show and its episodes, from its own RSS feed ----------
+
+const xml = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@', textNodeName: '#text', removeNSPrefix: false });
+
+function text(v: unknown): string {
+  if (v == null) return '';
+  if (typeof v === 'string' || typeof v === 'number') return String(v);
+  if (typeof v === 'object' && '#text' in (v as object)) return String((v as { '#text': unknown })['#text']);
+  return '';
+}
+
+/** "1:02:03", "62:03" or seconds, as minutes. */
+function minutesOf(d: unknown) {
+  const s = text(d).trim();
+  if (!s) return 0;
+  const parts = s.split(':').map(Number);
+  const secs = parts.reduce((a, b) => a * 60 + (Number.isFinite(b) ? b : 0), 0);
+  return Math.max(1, Math.round(secs / 60));
+}
+
+const strip = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+
+type RssItem = Record<string, unknown>;
+
+/** A show by its Apple id: its feed found once with Apple's lookup, then its episodes read from the feed. */
+export async function show(id: string, cc = homeCountry()): Promise<{ show: Show; episodes: Episode[] } | null> {
+  try {
+    return await cached(`show:${id}`, 2 * HOUR, async () => {
+      const found = await json<{ results?: LookupResult[] }>(`https://itunes.apple.com/lookup?id=${encodeURIComponent(id)}&entity=podcast&country=${cc}`);
+      const r = found.results?.[0];
+      if (!r?.feedUrl) throw new Error('no feed');
+      const base = fromLookup(r);
+      const res = await fetch(r.feedUrl);
+      if (!res.ok) throw new Error(`feed ${res.status}`);
+      const doc = xml.parse(await res.text()) as { rss?: { channel?: Record<string, unknown> } };
+      const ch = doc.rss?.channel ?? {};
+      const items = (Array.isArray(ch.item) ? ch.item : ch.item ? [ch.item] : []) as RssItem[];
+      const channelImage = (ch['itunes:image'] as { '@href'?: string } | undefined)?.['@href'];
+      const episodes: Episode[] = items.slice(0, 60).map((it, i) => ({
+        id: text(it.guid) || `${id}-${i}`,
+        title: text(it.title),
+        show: base.title,
+        showId: id,
+        image: (it['itunes:image'] as { '@href'?: string } | undefined)?.['@href'] ?? channelImage ?? base.image,
+        date: Date.parse(text(it.pubDate)) || 0,
+        minutes: minutesOf(it['itunes:duration']),
+        audio: (it.enclosure as { '@url'?: string } | undefined)?.['@url'],
+      }));
+      return { show: { ...base, description: strip(text(ch.description) || text(ch['itunes:summary'])).slice(0, 600) }, episodes };
+    });
+  } catch (e) {
+    if (__DEV__) {
+      const s = DEMO.find((x) => x.id === id);
+      return s ? { show: s, episodes: demoEpisodes(s) } : null;
+    }
+    throw e;
+  }
+}
+
+/** The newest episodes across the top few shows of a chart. */
+export async function freshEpisodes(shows: Show[], count = 6): Promise<Episode[]> {
+  const got = await Promise.all(shows.slice(0, count).map((s) => show(s.id).catch(() => null)));
+  return got
+    .map((g) => g?.episodes[0])
+    .filter((e): e is Episode => !!e)
+    .sort((a, b) => b.date - a.date);
 }
 
 // ---------- Following (on the phone) ----------
@@ -123,46 +249,40 @@ export function setFollowing(ids: string[]) {
   }
 }
 
-// ---------- Demonstration data (development builds only; every name is made up) ----------
+// ---------- Demonstration data (development builds, when the charts can't be reached; every name is made up) ----------
 
 const DEMO: Show[] = [
-  { id: 'd1', title: 'The Reading Room', author: 'Demo Studio', categories: ['Books'], lang: 'en', description: 'Writers talk about the books that made them. A demonstration show.' },
-  { id: 'd2', title: 'Margins and Footnotes', author: 'Demo Studio', categories: ['Books'], lang: 'en', description: 'Short talks on classic novels. A demonstration show.' },
-  { id: 'd3', title: 'Plain History', author: 'Demo Studio', categories: ['History', 'Education'], lang: 'en', description: 'One past event, told plainly, in twenty minutes. A demonstration show.' },
-  { id: 'd4', title: 'Small Hours Stories', author: 'Demo Studio', categories: ['Fiction'], lang: 'en', description: 'Quiet stories for late at night. A demonstration show.' },
-  { id: 'd5', title: 'Thinking Slowly', author: 'Demo Studio', categories: ['Self-Improvement'], lang: 'en', description: 'Calm habits, one at a time. A demonstration show.' },
-  { id: 'd6', title: 'Money, Simply', author: 'Demo Studio', categories: ['Business'], lang: 'en', description: 'Money questions, answered simply. A demonstration show.' },
-  { id: 'd7', title: 'Case Files Weekly', author: 'Demo Studio', categories: ['True Crime'], lang: 'en', description: 'Old cases, carefully told. A demonstration show.' },
-  { id: 'd8', title: 'Science in Ten', author: 'Demo Studio', categories: ['Science', 'Education'], lang: 'en', description: 'One idea from science in ten minutes. A demonstration show.' },
-  { id: 'd9', title: 'சிறுகதை மாலை', author: 'Demo Studio', categories: ['Fiction'], lang: 'ta', description: 'தமிழ்ச் சிறுகதைகள், மாலை நேரத்துக்கு. A demonstration show.' },
-  { id: 'd10', title: 'கவிதை நேரம்', author: 'Demo Studio', categories: ['Books'], lang: 'ta', description: 'தமிழ்க் கவிதைகள் வாசிப்பு. A demonstration show.' },
+  { id: 'd1', title: 'The Reading Room', author: 'Demo Studio', categories: ['Books'], description: 'Writers talk about the books that made them. A demonstration show.' },
+  { id: 'd2', title: 'Margins and Footnotes', author: 'Demo Studio', categories: ['Books'], description: 'Short talks on classic novels. A demonstration show.' },
+  { id: 'd3', title: 'Plain History', author: 'Demo Studio', categories: ['History'], description: 'One past event, told plainly. A demonstration show.' },
+  { id: 'd4', title: 'Small Hours Stories', author: 'Demo Studio', categories: ['Fiction'], description: 'Quiet stories for late at night. A demonstration show.' },
+  { id: 'd5', title: 'Thinking Slowly', author: 'Demo Studio', categories: ['Self-Improvement'], description: 'Calm habits, one at a time. A demonstration show.' },
+  { id: 'd6', title: 'Money, Simply', author: 'Demo Studio', categories: ['Business'], description: 'Money questions, answered simply. A demonstration show.' },
+  { id: 'd7', title: 'Case Files Weekly', author: 'Demo Studio', categories: ['True Crime'], description: 'Old cases, carefully told. A demonstration show.' },
+  { id: 'd8', title: 'Science in Ten', author: 'Demo Studio', categories: ['Science'], description: 'One idea from science in ten minutes. A demonstration show.' },
+  { id: 'd9', title: 'சிறுகதை மாலை', author: 'Demo Studio', categories: ['Fiction'], description: 'தமிழ்ச் சிறுகதைகள். A demonstration show.' },
+  { id: 'd10', title: 'Laughing Matters', author: 'Demo Studio', categories: ['Comedy'], description: 'A demonstration show.' },
+  { id: 'd11', title: 'Daily Brief', author: 'Demo Studio', categories: ['News'], description: 'A demonstration show.' },
+  { id: 'd12', title: 'Little Listeners', author: 'Demo Studio', categories: ['Kids & Family'], description: 'A demonstration show.' },
 ];
 
-function demoShows({ cat, lang }: { cat?: string; lang?: string }) {
-  const cats = cat?.split(',');
-  return DEMO.filter((s) => (!lang || s.lang === lang) && (!cats || s.categories.some((c) => cats.includes(c))));
+function demoShows(genre?: number): Show[] {
+  const name = GENRES.find((g) => g.genre === genre)?.label;
+  const map: Record<string, string> = { 'Self-improvement': 'Self-Improvement', 'True crime': 'True Crime', 'Kids & family': 'Kids & Family' };
+  const want = name ? (map[name] ?? name) : undefined;
+  const list = want ? DEMO.filter((s) => s.categories.includes(want)) : DEMO;
+  return (list.length ? list : DEMO).slice(0, 12);
 }
 
-const EP_TITLES = ['Why we still read the classics', 'The first line', 'A year of reading slowly', 'On rereading', 'Libraries we loved', 'Letters and diaries', 'The art of the short story', 'Ten minutes on habits'];
+const EP = ['Why we still read the classics', 'The first line', 'A year of reading slowly', 'On rereading', 'Libraries we loved', 'Letters and diaries', 'The art of the short story', 'Ten minutes on habits'];
 
-function demoEpisodes(opts: { cat?: string; lang?: string }): Episode[] {
-  return demoShows(opts).map((s, i) => ({
-    id: `${s.id}e1`,
-    title: s.lang === 'ta' ? `${s.title}: பகுதி ${i + 3}` : EP_TITLES[i % EP_TITLES.length]!,
-    show: s.title,
-    showId: s.id,
-    date: Date.now() - (i + 1) * 9 * 60 * 60 * 1000,
-    minutes: 18 + ((i * 7) % 40),
-  }));
-}
-
-function moreEpisodes(s: Show): Episode[] {
-  return [2, 3, 4, 5].map((n) => ({
+function demoEpisodes(s: Show): Episode[] {
+  return [0, 1, 2, 3, 4].map((n) => ({
     id: `${s.id}e${n}`,
-    title: s.lang === 'ta' ? `பகுதி ${n}` : `${EP_TITLES[(n + s.title.length) % EP_TITLES.length]} (part ${n})`,
+    title: EP[(n + s.title.length) % EP.length]!,
     show: s.title,
     showId: s.id,
-    date: Date.now() - n * 7 * DAY,
-    minutes: 20 + n * 6,
+    date: Date.now() - (n * 6 + s.title.length) * HOUR,
+    minutes: 18 + ((n * 7 + s.title.length) % 40),
   }));
 }

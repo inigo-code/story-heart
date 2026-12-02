@@ -13,7 +13,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, Defs, Path, RadialGradient, Stop } from 'react-native-svg';
 
 import { counts, dayKey, onCelebrate, useProgress } from '@/lib/progress';
 
@@ -114,7 +114,7 @@ function Celebration({ streak, onDone }: { streak: number; onDone: () => void })
     return () => clearTimeout(h);
   }, [lamp, rise, words]);
 
-  const lampStyle = useAnimatedStyle(() => ({ opacity: lamp.get() * 0.5 }));
+  const lampStyle = useAnimatedStyle(() => ({ opacity: lamp.get() * 0.8 }));
   const flameStyle = useAnimatedStyle(() => ({ opacity: Math.min(1, rise.get() * 1.5), transform: [{ translateY: (1 - rise.get()) * 70 }, { scale: 0.3 + rise.get() * 0.7 }] }));
   const wordStyle = useAnimatedStyle(() => ({ opacity: words.get(), transform: [{ translateY: (1 - words.get()) * 14 }] }));
 
@@ -129,7 +129,18 @@ function Celebration({ streak, onDone }: { streak: number; onDone: () => void })
 
   return (
     <View style={{ flex: 1, backgroundColor: NIGHT, paddingTop: insets.top + 10, paddingBottom: insets.bottom + 18 }}>
-      <Animated.View pointerEvents="none" style={[styles.lamp, lampStyle]} />
+      <Animated.View pointerEvents="none" style={[styles.lamp, lampStyle]}>
+        <Svg width={720} height={720}>
+          <Defs>
+            <RadialGradient id="lamp" cx="50%" cy="50%" r="50%">
+              <Stop offset="0" stopColor="#FFC27A" stopOpacity={0.9} />
+              <Stop offset="0.35" stopColor={C.flame} stopOpacity={0.35} />
+              <Stop offset="1" stopColor={C.flame} stopOpacity={0} />
+            </RadialGradient>
+          </Defs>
+          <Circle cx={360} cy={360} r={360} fill="url(#lamp)" />
+        </Svg>
+      </Animated.View>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
         <View style={{ width: 240, height: 230, alignItems: 'center', justifyContent: 'flex-end' }}>
           <Animated.View style={[{ position: 'absolute', top: 0 }, flameStyle]}>
@@ -186,5 +197,5 @@ export function CelebrationHost() {
 }
 
 const styles = StyleSheet.create({
-  lamp: { position: 'absolute', top: -260, alignSelf: 'center', width: 620, height: 620, borderRadius: 310, backgroundColor: C.flame },
+  lamp: { position: 'absolute', top: -330, alignSelf: 'center', width: 720, height: 720 },
 });

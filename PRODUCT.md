@@ -36,7 +36,7 @@ Story Heart is free at its core, with no ads and no tracking. An optional **Prem
   - **Tamil:** Tamil Wikisource (including the nationalised books the Tamil Virtual Academy donated), Project Madurai, and the Tamil Virtual Academy's nationalised books.
   - Every source's terms are read at stage 5, and Project Madurai is asked for permission first, as its homepage requests.
 - Downloads are saved on the phone, so a downloaded book or episode reads and plays with no connection.
-- Podcasts come from the **Podcast Index** (a free, open directory) and each show's own RSS feed, in any language, including Tamil shows (confirmed 2026-12-02).
+- Podcasts come from **Apple Podcasts' public charts and search** (top shows by country, India by default, and by genre; no key, as the open-source AntennaPod does) and each show's own RSS feed, read on the phone, in any language, including Tamil shows. The **Podcast Index** (through our edge function) can add trending by language later (2026-12-02).
 - Premium is sold through **Google Play Billing** in the Play build and is tied to the reader's account, so signing in on the GitHub or F-Droid build unlocks it there too. Inigo sets up the Play payments profile and decides any GST registration (confirmed 2026-12-02).
 - Backend: Supabase free plan with row-level security on every table, on a **third Supabase account** that Inigo creates (confirmed 2026-12-02).
 

@@ -52,7 +52,7 @@ function TabBar({ state, navigateToTab }: BarProps) {
           if (!tab) return null;
           const on = state.routes[state.index]?.name === r.name;
           return (
-            <Animated.View key={r.key} layout={LinearTransition.springify().damping(18).stiffness(220)} style={{ flexGrow: on ? 1 : 0 }}>
+            <Animated.View key={r.key} layout={LinearTransition.springify().damping(18).stiffness(220)}>
               <Pressable
                 onPress={() => {
                   if (on) return;
@@ -62,11 +62,11 @@ function TabBar({ state, navigateToTab }: BarProps) {
                 accessibilityRole="tab"
                 accessibilityState={{ selected: on }}
                 accessibilityLabel={tab.label}
-                style={{ height: 46, minWidth: 50, borderRadius: 23, paddingHorizontal: on ? 16 : 13, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: on ? CREAM : 'transparent' }}>
+                style={{ height: 46, minWidth: 44, borderRadius: 23, paddingHorizontal: on ? 14 : 11, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: on ? CREAM : 'transparent' }}>
                 <TabIcon name={tab.icon} on={on} />
                 {on ? (
                   <Animated.View entering={FadeIn.duration(220)}>
-                    <T v="label" color={C.ink} allowFontScaling={false} numberOfLines={1} style={{ fontSize: 14 }}>
+                    <T v="label" color={C.ink} allowFontScaling={false} numberOfLines={1} style={{ fontSize: 13.5 }}>
                       {tab.label}
                     </T>
                   </Animated.View>
@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
     backgroundColor: C.ink,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: 8,
-    gap: 2,
   },
 });

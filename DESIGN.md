@@ -63,6 +63,22 @@ Static cuts per weight (`tools/fonts/make_fonts.py`); never set `fontWeight`.
   with Save and Read free, an "Audiobook" or "Read aloud" card, then a white sheet with About, the facts and more books.
 - Onboarding (Headway): a fan of covers on the band, one sentence, then one question a screen with big answers.
 
+## Story Heart's own signatures
+
+The reference apps are lessons, never templates (Inigo, 2026-12-02: "Don't copy things as it is from the reference
+apps, build your own version of it and don't fail to be creative"). What is Story Heart's alone:
+- **First lines.** Home's hero is "Today's first line": only a free book's opening sentence, and "Which book is it?";
+  Reveal swings the cover in. Every book page shows its first line in italic on the book's colour.
+- **A shelf of days.** The streak is books, not fire: the celebration is reading by lamplight (a book opens and turns
+  its pages, the story flame rises from its gutter, "Day 4" in the serif, and the day drops onto this week's shelf as a
+  spine). The streak page is a bookcase calendar: each week a shelf, each day read a spine, taller for longer.
+- **The story flame** is the app's own mark, and it is the streak's flame everywhere.
+- **The ink tab bar:** one ink pill; the open tab unfolds into a cream capsule with its name; search lives inside it.
+- **A bookmark ribbon** drops onto a cover when the book goes on Want to Read.
+- **Designed covers** for books and podcast artwork that have none: a strong colour, one shape, a title band.
+- **On air:** a chart's number one is a big card in its colour with the flame; the rest rank in the serif, the top
+  three in the flame's orange; Follow is a plus that springs into a tick.
+
 ## Motion
 
 Covers and cards sink a little under the finger and spring back; sections rise into place once, 70 ms apart; choices

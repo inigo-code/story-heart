@@ -31,6 +31,10 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
   tab bar becomes Story Heart's own; (4) "first lines": Home's hero and each book page lead with the book's opening
   line, and saving drops a bookmark ribbon onto the cover; (5) labels and tags lifted from Apple Books ("More to
   explore", the FREE tag) are replaced; (6) podcasts get their own "on air" look. `git log` shows what landed.
+  Landed: all six, plus real podcast charts (`src/lib/podcasts.ts`: Apple's public charts by country and genre, Apple
+  lookup and search, episodes from each show's RSS feed; `chart` and `podcast-search` pages). Not yet checked against
+  live Apple data: this cloud container blocks Apple's hosts, so the preview shows the demo shows; check on a phone.
+  Still to redo in our own way: the FREE tags under covers (`books.tsx`), the library's featured cards.
 
 - **In progress (2026-12-02, Inigo's requests):** (1) good animations, from Mobbin references; (2) streak animations
   after Duolingo (celebration screen, streak page with calendar); (3) the reader's features after Moon+ Reader (into

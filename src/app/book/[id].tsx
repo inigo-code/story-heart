@@ -1,7 +1,9 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
+import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BOOKS, book as findBook } from '@/lib/catalog';
@@ -9,13 +11,32 @@ import { BookCover, BookRow } from '@/ui/books';
 import { tintOf } from '@/ui/cover';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { Button, Icon, RoundButton, SectionHead, T } from '@/ui/parts';
-import { C, F, GUTTER, R } from '@/ui/theme';
+import { C, F, GUTTER, R, fontFor, hasTamil } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
 // A book's page, as Apple Books lays one out: the page takes the cover's colour, the cover leads, then a card to read
 // and one to listen, then the white sheet with what the book is about and more like it.
 
 const GLASS = 'rgba(0,0,0,0.18)';
+
+/** A bookmark ribbon that drops from the cover's top edge when the book goes on Want to Read, and lifts away after. */
+function Ribbon({ on }: { on: boolean }) {
+  const t = useSharedValue(on ? 1 : 0);
+  useEffect(() => {
+    t.set(withSpring(on ? 1 : 0, { damping: 10, stiffness: 140, reduceMotion: ReduceMotion.System }));
+  }, [on, t]);
+  const a = useAnimatedStyle(() => ({ transform: [{ translateY: -66 + t.get() * 66 }], opacity: t.get() > 0.02 ? 1 : 0 }));
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', top: 0, right: 22, width: 26, height: 74, overflow: 'hidden' }}>
+      <Animated.View style={a}>
+        <Svg width={26} height={74} viewBox="0 0 26 74">
+          <Path d="M0 0 H26 V74 L13 62 L0 74 Z" fill={C.flame} />
+          <Path d="M4 0 V66" stroke="rgba(255,255,255,0.35)" strokeWidth={1.5} />
+        </Svg>
+      </Animated.View>
+    </View>
+  );
+}
 
 export default function BookPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -43,7 +64,10 @@ export default function BookPage() {
       <StatusBar style="light" />
       <ScrollView style={{ marginTop: insets.top + 56 }} contentContainerStyle={{ paddingTop: 4 }} showsVerticalScrollIndicator={false}>
         <Rise i={0} style={{ alignItems: 'center' }}>
-          <BookCover b={b} width={172} />
+          <View>
+            <BookCover b={b} width={172} />
+            <Ribbon on={saved} />
+          </View>
         </Rise>
 
         <Rise i={1} style={{ alignItems: 'center', paddingHorizontal: GUTTER + 6, paddingTop: 24 }}>
@@ -65,6 +89,16 @@ export default function BookPage() {
             {[b.tags.find((t) => t !== 'Classics' && t !== 'Tamil literature') ?? b.kind, b.year, b.licence].filter(Boolean).join(' · ')}
           </T>
         </Rise>
+
+        {b.firstLine ? (
+          <Rise i={2} style={{ marginHorizontal: GUTTER, marginTop: 22 }}>
+            <T
+              color={C.white}
+              style={{ fontFamily: fontFor(F.italic, b.firstLine), fontSize: hasTamil(b.firstLine) ? 17 : 20, lineHeight: hasTamil(b.firstLine) ? 30 : 28 }}>
+              {`“${b.firstLine}”`}
+            </T>
+          </Rise>
+        ) : null}
 
         <Rise i={2} style={{ marginHorizontal: 18, marginTop: 22, backgroundColor: GLASS, borderRadius: R.card, padding: 16, gap: 14 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 }}>

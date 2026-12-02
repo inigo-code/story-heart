@@ -1,17 +1,19 @@
+import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Modal, Pressable, ScrollView, View } from 'react-native';
 
-import { CATEGORIES, LISTS, PODCASTS_DEMO, PODCASTS_LIVE, topEpisodes, topShows } from '@/lib/podcasts';
-import type { Episode, ListKind, Show } from '@/lib/podcasts';
+import { COUNTRIES, GENRES, chart, freshEpisodes, homeCountry, languageShows } from '@/lib/podcasts';
+import type { Episode, Show } from '@/lib/podcasts';
+import { useSettings } from '@/lib/settings';
 import { Rise, tick } from '@/ui/motion';
-import { Icon, RoundButton, SectionHead, T, TabPage } from '@/ui/parts';
-import { EpisodeRow, Shimmer, ShowTile } from '@/ui/podcast';
+import { Icon, SectionHead, T, TabPage } from '@/ui/parts';
+import { ChartRow, EpisodeRow, OnAirHero, Shimmer, ShowTile } from '@/ui/podcast';
 import { C, GUTTER, R } from '@/ui/theme';
-import { toast } from '@/ui/toast';
 
-// Podcasts, after Apple Podcasts and Spotify: a search, category pills, numbered top shows, numbered top episodes, and
-// curated lists, all built in from the Podcast Index. Followed shows and their new episodes join the top once the
-// player arrives (milestone 6). Stream or download, any RSS link, and Audiobookshelf's podcasts come with it.
+// Podcasts: what's on air where the reader is. The chart for their country (India by default, or wherever the phone
+// says), by genre: its number one as a big card, the next nine as a ranked list, the top 100 a tap away; fresh
+// episodes from the top shows; a shelf for each genre; and Tamil shows. Charts come from Apple Podcasts' public charts,
+// episodes from each show's own feed.
 
 /** Loads `load()` for `key`; while a new key loads, the old answer is hidden (null), so placeholders show. */
 function useLoad<T>(load: () => Promise<T>, key: string): { data: T | null; failed: boolean } {
@@ -29,76 +31,86 @@ function useLoad<T>(load: () => Promise<T>, key: string): { data: T | null; fail
   return state.key === key ? state : { data: null, failed: false };
 }
 
-function ShowRow({ shows, size = 150, ranked }: { shows: Show[] | null; size?: number; ranked?: boolean }) {
-  return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 14, gap: 14 }}>
-      {shows
-        ? shows.map((s, i) => <ShowTile key={s.id} show={s} rank={ranked ? i + 1 : undefined} size={size} />)
-        : Array.from({ length: 3 }, (_, i) => (
-            <View key={i} style={{ gap: 8 }}>
-              <Shimmer width={size} height={size} />
-              <Shimmer width={size * 0.7} height={12} radius={6} />
-            </View>
-          ))}
-    </ScrollView>
-  );
-}
-
-function CuratedList({ list }: { list: ListKind }) {
-  const { data } = useLoad(() => topShows({ cat: list.cat, lang: list.lang, max: 12 }), list.id);
+function Shelf({ title, load, k }: { title: string; load: () => Promise<Show[]>; k: string }) {
+  const { data } = useLoad(load, k);
   if (data && !data.length) return null;
   return (
     <Rise style={{ marginTop: 28 }}>
-      <SectionHead title={list.title} sub={list.sub} />
-      <ShowRow shows={data} size={128} />
+      <SectionHead title={title} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 14, gap: 14 }}>
+        {data
+          ? data.slice(0, 12).map((s) => <ShowTile key={s.id} show={s} size={128} />)
+          : Array.from({ length: 3 }, (_, i) => <Shimmer key={i} width={128} height={128} />)}
+      </ScrollView>
     </Rise>
   );
 }
 
-export default function Podcasts() {
-  const [cat, setCat] = useState('all');
-  const c = CATEGORIES.find((x) => x.id === cat)!;
-  const top = useLoad(() => topShows({ cat: c.cat, lang: c.lang, max: 15 }), `top:${cat}`);
-  const eps = useLoad(() => topEpisodes({ cat: c.cat, lang: c.lang }), `eps:${cat}`);
-  const later = () => toast('Following by link comes with the player, in a later update', undefined, 'podcasts');
-
-  if (!PODCASTS_LIVE && !PODCASTS_DEMO) {
-    return (
-      <TabPage title="Podcasts">
-        <View style={{ marginHorizontal: GUTTER, borderRadius: R.hero, backgroundColor: '#1B2B5E', padding: 22 }}>
-          <T v="title" color={C.white}>
-            Podcasts are on their way
-          </T>
-          <T v="body" color="rgba(255,255,255,0.8)" style={{ marginTop: 8 }}>
-            Top shows, lists for readers, any RSS link and your Audiobookshelf, in the same player as audiobooks.
-          </T>
+function RowsSkeleton({ n = 4 }: { n?: number }) {
+  return (
+    <>
+      {Array.from({ length: n }, (_, i) => (
+        <View key={i} style={{ flexDirection: 'row', gap: 12, paddingVertical: 8, alignItems: 'center' }}>
+          <Shimmer width={30} height={18} radius={6} />
+          <Shimmer width={56} height={56} />
+          <View style={{ flex: 1, gap: 8 }}>
+            <Shimmer width="75%" height={13} radius={6} />
+            <Shimmer width="45%" height={11} radius={6} />
+          </View>
         </View>
-      </TabPage>
-    );
-  }
+      ))}
+    </>
+  );
+}
+
+export default function Podcasts() {
+  const router = useRouter();
+  const settings = useSettings();
+  const [cc, setCc] = useState(homeCountry);
+  const [picking, setPicking] = useState(false);
+  const [g, setG] = useState('all');
+  const genre = GENRES.find((x) => x.id === g)!;
+  const where = COUNTRIES.find((c) => c.cc === cc)?.name ?? 'India';
+  const top = useLoad(() => chart(cc, genre.genre, 50), `top:${cc}:${g}`);
+  const eps = useLoad<Episode[]>(() => (top.data ? freshEpisodes(top.data, 6) : Promise.resolve([])), `eps:${cc}:${g}:${top.data ? 'y' : 'n'}`);
+  const tamil = cc === 'in' || settings.interests.includes('Tamil literature');
 
   return (
-    <TabPage title="Podcasts" actions={<RoundButton name="add-link" label="Add a show by its RSS link" onPress={later} />}>
+    <TabPage
+      title="Podcasts"
+      actions={
+        <Pressable
+          onPress={() => setPicking(true)}
+          accessibilityRole="button"
+          accessibilityLabel={`Charts for ${where}. Change country`}
+          style={({ pressed }) => ({ height: 40, borderRadius: 20, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: pressed ? C.press : C.band })}>
+          <Icon name="public" size={18} />
+          <T v="label" style={{ fontSize: 14 }}>
+            {where}
+          </T>
+          <Icon name="expand-more" size={18} color={C.ink2} />
+        </Pressable>
+      }>
       <Pressable
-        onPress={later}
+        onPress={() => router.push('/podcast-search')}
         accessibilityRole="search"
         accessibilityLabel="Search podcasts"
         style={({ pressed }) => ({ marginHorizontal: GUTTER, height: 50, borderRadius: 14, backgroundColor: pressed ? C.press : C.band, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 10 })}>
         <Icon name="search" size={21} color={C.ink2} />
         <T v="body" color={C.mute}>
-          Shows, topics, or an RSS link
+          Any show or topic
         </T>
       </Pressable>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 8, paddingTop: 14 }}>
-        {CATEGORIES.map((x) => {
-          const on = x.id === cat;
+        {GENRES.map((x) => {
+          const on = x.id === g;
           return (
             <Pressable
               key={x.id}
               onPress={() => {
                 tick();
-                setCat(x.id);
+                setG(x.id);
               }}
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
@@ -111,44 +123,91 @@ export default function Podcasts() {
         })}
       </ScrollView>
 
-      <Rise style={{ marginTop: 24 }} key={`top-${cat}`}>
-        <SectionHead title="Top shows" sub={cat === 'all' ? 'What people are listening to this week' : undefined} />
-        <ShowRow shows={top.data} ranked />
+      <Rise style={{ marginTop: 24, paddingHorizontal: GUTTER }} key={`top-${cc}-${g}`}>
+        <T v="section" accessibilityRole="header">
+          {g === 'all' ? `On air in ${where}` : `${genre.label}, on air in ${where}`}
+        </T>
+        <T v="meta" color={C.ink2} style={{ marginTop: 2 }}>
+          What people are listening to this week
+        </T>
+        <View style={{ marginTop: 14 }}>{top.data?.[0] ? <OnAirHero show={top.data[0]} where={where} /> : top.failed ? null : <Shimmer width="100%" height={160} radius={22} />}</View>
+        <View style={{ marginTop: 10 }}>{top.data ? top.data.slice(1, 10).map((s, i) => <ChartRow key={s.id} show={s} rank={i + 2} />) : top.failed ? null : <RowsSkeleton />}</View>
+        {top.data && top.data.length > 10 ? (
+          <Pressable
+            onPress={() => router.push({ pathname: '/chart', params: { cc, g } })}
+            accessibilityRole="button"
+            style={({ pressed }) => ({ marginTop: 8, height: 46, borderRadius: R.pill, borderWidth: 1, borderColor: C.outline, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? C.press : C.white })}>
+            <T v="label" style={{ fontSize: 14 }}>{`See the top ${top.data.length}`}</T>
+          </Pressable>
+        ) : null}
+        {top.failed ? (
+          <View style={{ backgroundColor: C.band, borderRadius: R.card, padding: 18, gap: 6 }}>
+            <T v="label">No connection</T>
+            <T v="meta" color={C.ink2}>
+              Check your internet and try again. Downloaded episodes still play.
+            </T>
+          </View>
+        ) : null}
       </Rise>
 
-      {eps.data?.length || !eps.data ? (
-        <Rise style={{ marginTop: 28, paddingHorizontal: GUTTER }} key={`eps-${cat}`}>
+      {eps.data?.length ? (
+        <Rise style={{ marginTop: 28, paddingHorizontal: GUTTER }}>
           <T v="section" accessibilityRole="header">
-            Top episodes
+            Fresh episodes
+          </T>
+          <T v="meta" color={C.ink2} style={{ marginTop: 2 }}>
+            The newest from the shows on air
           </T>
           <View style={{ marginTop: 8 }}>
-            {eps.data
-              ? eps.data.slice(0, 5).map((e: Episode, i: number) => <EpisodeRow key={e.id} ep={e} rank={i + 1} image={top.data?.find((s) => s.id === e.showId)?.image} />)
-              : Array.from({ length: 3 }, (_, i) => (
-                  <View key={i} style={{ flexDirection: 'row', gap: 14, paddingVertical: 10 }}>
-                    <Shimmer width={58} height={58} />
-                    <View style={{ flex: 1, gap: 8, justifyContent: 'center' }}>
-                      <Shimmer width="80%" height={13} radius={6} />
-                      <Shimmer width="50%" height={11} radius={6} />
-                    </View>
-                  </View>
-                ))}
+            {eps.data.map((e) => (
+              <EpisodeRow key={e.id} ep={e} />
+            ))}
           </View>
         </Rise>
       ) : null}
 
-      {cat === 'all' ? LISTS.map((l) => <CuratedList key={l.id} list={l} />) : null}
+      {g === 'all' ? (
+        <>
+          {tamil ? <Shelf title="Tamil shows" k={`ta:${cc}`} load={() => languageShows('tamil', 'in')} /> : null}
+          {GENRES.filter((x) => ['books', 'self', 'history', 'science', 'crime', 'fiction', 'comedy', 'business'].includes(x.id)).map((x) => (
+            <Shelf key={x.id} title={x.label} k={`shelf:${cc}:${x.id}`} load={() => chart(cc, x.genre, 12)} />
+          ))}
+        </>
+      ) : null}
 
-      {top.failed ? (
-        <T v="meta" color={C.ink2} style={{ textAlign: 'center', marginTop: 24, paddingHorizontal: GUTTER + 10 }}>
-          No connection. Check your internet and try again; downloaded episodes still play.
-        </T>
-      ) : null}
-      {PODCASTS_DEMO ? (
-        <T v="meta" color={C.mute} style={{ textAlign: 'center', marginTop: 26, paddingHorizontal: GUTTER + 10 }}>
-          Demonstration shows with made-up names, until the podcast service is set up.
-        </T>
-      ) : null}
+      <T v="meta" color={C.mute} style={{ textAlign: 'center', marginTop: 28, paddingHorizontal: GUTTER + 10 }}>
+        Charts from Apple Podcasts. Episodes come from each show’s own feed.
+      </T>
+
+      <Modal visible={picking} transparent animationType="fade" onRequestClose={() => setPicking(false)}>
+        <Pressable onPress={() => setPicking(false)} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }}>
+          <Pressable style={{ backgroundColor: C.page, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 10, paddingBottom: 30 }}>
+            <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: C.line, marginBottom: 10 }} />
+            <T v="section" style={{ paddingHorizontal: GUTTER, marginBottom: 6 }}>
+              Charts for
+            </T>
+            <ScrollView style={{ maxHeight: 420 }}>
+              {COUNTRIES.map((c) => (
+                <Pressable
+                  key={c.cc}
+                  onPress={() => {
+                    tick();
+                    setCc(c.cc);
+                    setPicking(false);
+                  }}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: c.cc === cc }}
+                  style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', paddingHorizontal: GUTTER, height: 52, backgroundColor: pressed ? C.press : 'transparent' })}>
+                  <T v="bodyM" style={{ flex: 1 }}>
+                    {c.name}
+                  </T>
+                  {c.cc === cc ? <Icon name="check" color={C.flame} /> : null}
+                </Pressable>
+              ))}
+            </ScrollView>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </TabPage>
   );
 }
