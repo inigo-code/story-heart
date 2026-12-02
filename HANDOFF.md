@@ -24,6 +24,14 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
 
 ## Open work
 
+- **In progress (2026-12-02): make it Story Heart's own.** Inigo: "Don't copy things as it is from the reference apps,
+  build your own version of it and don't fail to be creative." The references stay as lessons, not templates. Plan, in
+  order: (1) the streak becomes a shelf of days, not Duolingo's flame screen: the celebration opens a book, and each
+  day read is a spine on a shelf, coloured by the book read; (2) the streak page becomes a bookshelf calendar; (3) the
+  tab bar becomes Story Heart's own; (4) "first lines": Home's hero and each book page lead with the book's opening
+  line, and saving drops a bookmark ribbon onto the cover; (5) labels and tags lifted from Apple Books ("More to
+  explore", the FREE tag) are replaced; (6) podcasts get their own "on air" look. `git log` shows what landed.
+
 - **In progress (2026-12-02, Inigo's requests):** (1) good animations, from Mobbin references; (2) streak animations
   after Duolingo (celebration screen, streak page with calendar); (3) the reader's features after Moon+ Reader (into
   PLAN.md section 3 for milestone 3); (4) podcast lists built in (top shows, top episodes, categories, curated lists),
