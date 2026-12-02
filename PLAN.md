@@ -36,31 +36,36 @@ compares it with the other apps'. Both previews are the canvas's third board. **
 and 24 dp. When the Expo app is made here, keep `assets/`, `scripts/` and `store/` (resvg then
 comes from the app's own node_modules; until then the script borrows Kural Heart's).
 
-### Your own libraries and YouTube playlists, 2026-12-02
-Inigo asked for online libraries like Kavita, Ubooquity and Audiobookshelf, and for turning YouTube playlists into
-podcasts. What was found and decided:
+### Everything a reader reads and hears, 2026-12-02
+Inigo listed what Story Heart must cover: the reader's own books, comics and audiobooks; free books, comics and
+audiobooks; podcasts; the reader's own servers (OPDS, Audiobookshelf); ebook formats (EPUB, PDF, MOBI and others);
+comic formats (CBR, CBZ and others); audio formats (MP3, M4A and others); streaming and downloading; tracking and
+statistics. All of it is now in scope, as "What Story Heart opens" in section 3 sets out. He dropped the idea of
+following video playlists as shows. What was found and decided:
 - **OPDS covers most self-hosted libraries.** Kavita, Ubooquity, Calibre-Web, Calibre's content server, Komga and COPS all
   publish OPDS catalogues (Atom feeds with download links, often with search), so one OPDS client reaches them all.
   Kavita and Audiobookshelf also have their own APIs, which let Story Heart send reading and listening progress back,
   so a reader can move between Story Heart and the server's own apps.
 - **Audiobookshelf** serves audiobooks, podcasts and ebooks; Story Heart streams or downloads them with the same player
   and reader.
-- **Your own files** move from "later" into version 1, since the reader and player already handle them: EPUB, PDF, CBZ,
-  MP3 and M4B through Android's file picker (no storage permission).
-- **Comics** come with Kavita, Ubooquity and Komga, so the reader gains a page viewer for CBZ. CBR (RAR) needs a
-  native unpacker and waits.
+- **The reader's own files** move from "later" into version 1: single files through Android's file picker, or whole
+  folders through Android's folder access (no storage permission either way), watched for new files.
+- **One reader for many formats.** foliate-js (MIT, the engine of the Foliate reader) reads EPUB, MOBI, AZW3, FB2 and CBZ
+  in a WebView; it becomes the first candidate for the milestone 3 spike, with epub.js as the fallback. PDF goes to
+  pdf.js or a native viewer. CBR and CB7 need RAR and 7z unpacking: libarchive compiled to WebAssembly in the same
+  WebView, or a native module, decided by a spike.
+- **Audio formats** come with Android's own media player (Media3, under `expo-audio`): MP3, M4A, M4B, AAC, OGG, Opus,
+  FLAC and WAV. M4B chapters are read from the file; a folder of MP3s becomes one audiobook, its files as chapters.
+- **DRM** (Kindle, Adobe, Audible) can't be opened, legally or technically; the app says so plainly.
+- **Free comics:** public-domain comic archives (Comic Book Plus, Digital Comic Museum) are checked at stage 5 for terms
+  and automated access before any is offered.
 - **Sign-in details** stay on the phone, in its secure storage. They are never synced or put in a backup; on a new
   phone the reader types the password again. Story Heart contacts only the servers the reader adds.
 - **Home servers:** HTTPS by default. Plain HTTP is allowed only for addresses on the home network (private IP ranges
   and `.local` names), after a plain warning. Android blocks plain HTTP unless the app allows it everywhere, so the app
   allows it and its own code keeps to that rule. Certificates the reader installs on the phone are trusted, for servers
   with their own certificate. Check at milestone 7 whether Android's local network permission applies to the target SDK.
-- **YouTube playlists:** YouTube's terms forbid downloading videos, separating their audio, playing them in the
-  background and blocking their ads, and Google Play removes apps that do (NewPipe-style apps are not on Play). A
-  rejection could also put Inigo's developer account, which holds every Heart App, at risk. So a followed playlist or
-  channel lists its videos from YouTube's public feed and plays them in YouTube's official embedded player, in the
-  foreground, with minutes counted and the place remembered, or opens them in the YouTube app. When a channel also
-  publishes a real podcast feed, Story Heart offers that, which can play in the background and download.
+- **Statistics** are worked out on the phone from the reading sessions. They never go to an analytics service.
 - Everything here is free. Premium never limits reading or listening.
 
 ### Genres, 2026-12-02
@@ -160,17 +165,32 @@ automatically, and Tamil books. The sources were checked the same day, and what 
 - The player: LibriVox audiobooks and podcast episodes with background play, lock-screen controls, speed, a sleep
   timer and chapters; and read-aloud of any ebook with the phone's text-to-speech.
 - Podcasts: search (Podcast Index), follow, new episodes on the shelf, stream or download; add a show by its RSS link,
-  private feeds included; follow a YouTube playlist or channel, played in YouTube's embedded player.
-- Your own libraries: OPDS catalogues (Kavita, Ubooquity, Calibre-Web, Calibre, Komga), Kavita's and Audiobookshelf's
-  APIs with progress sent back, and your own EPUB, PDF, CBZ, MP3 and M4B files. A page viewer for CBZ comics.
+  private feeds included.
+- Your own libraries: OPDS catalogues (Kavita, Ubooquity, Calibre-Web, Calibre, Komga, COPS), Kavita's and
+  Audiobookshelf's APIs with progress sent back, and the reader's own files and folders on the phone.
+- Downloads: everything from a server, a free source or a podcast streams or downloads; background downloads, Wi-Fi
+  only if chosen, automatic new episodes (off by default), and a storage page.
+- Statistics: books, pages, minutes read and listened, streaks and the goal, by week, month and year, for every kind
+  of book and for podcasts; on the phone only.
 - Tracking by itself: progress, minutes read and listened, finishing, and a rating prompt on the last page.
 - An optional account with sync between devices; settings, app lock, backup, Trash, What's new, Report a problem and
   the Heart Apps list.
 - An `entitlements` table and a "Premium" flag in the code from day one, with nothing for sale yet.
 
+**What Story Heart opens:**
+
+| Kind | Where it comes from | Formats | How |
+| --- | --- | --- | --- |
+| Ebooks | Free library, the reader's servers, files and folders | EPUB, MOBI, AZW3, FB2, TXT, PDF | foliate-js reader; pdf.js or a native viewer for PDF |
+| Comics | Free comics, the reader's servers (Kavita, Komga, Ubooquity), files and folders | CBZ, CBR, CB7, CBT, PDF | Page viewer: fit, zoom, two-page spreads, right-to-left; CBR and CB7 through libarchive (spike) |
+| Audiobooks | LibriVox, Audiobookshelf, files and folders | MP3, M4A, M4B, AAC, OGG, Opus, FLAC, WAV | The one player; M4B chapters from the file, a folder of files as chapters |
+| Read-aloud | Any ebook | Any of the ebook formats with text | The phone's voices |
+| Podcasts | Podcast Index, any RSS link (private feeds too), Audiobookshelf | MP3, M4A, AAC, Opus | The one player; stream or download |
+| Not possible | Kindle, Adobe and Audible files with DRM | | Said plainly, never worked around |
+
 **Version 1.1:** Premium on sale; friends and the web version; Goodreads and StoryGraph CSV import.
 
-**Later:** a "currently reading" widget (a Premium extra), barcode scanning, CBR comics, Jellyfin audiobooks, more
+**Later:** a "currently reading" widget (a Premium extra), barcode scanning, DJVU, Jellyfin audiobooks, more
 Indian languages, syncing downloaded files between phones (each phone downloads its own copy; positions and progress
 do sync).
 
@@ -180,9 +200,10 @@ do sync).
   tabs, TypeScript. Needs a development build from milestone 0, since the reader and player use native modules.
 - On the phone: `expo-sqlite` for the diary, the library catalogue cache and podcasts; a kv store for settings; and
   `expo-file-system` for downloaded books, audio and episodes, in the app's own storage.
-- **Reader:** EPUB rendered with epub.js in a WebView (candidate `@epubjs-react-native/core`), or Readium if epub.js
-  struggles with Tamil. A spike at milestone 3 decides: render a Tamil Wikisource book and a Gutenberg book at 200%
-  font size on a mid-range phone. A PDF viewer for scanned books (a native PDF module or pdf.js in a WebView).
+- **Reader:** foliate-js in a WebView for EPUB, MOBI, AZW3, FB2 and CBZ, with epub.js (`@epubjs-react-native/core`)
+  or Readium as fallbacks. A spike at milestone 3 decides: render a Tamil Wikisource book, a Gutenberg book and a MOBI
+  at 200% font size on a mid-range phone. PDF through pdf.js in a WebView or a native PDF module. Comics in a page
+  viewer; CBR and CB7 unpacked by libarchive (WebAssembly) or a native module, decided by a spike.
 - **Player:** `expo-audio` with background playback and lock-screen controls, if SDK 58 supports both; otherwise a
   proven background-audio library. One player serves audiobooks and podcasts. Read-aloud uses `expo-speech` with the
   phone's voices.
@@ -190,11 +211,10 @@ do sync).
   phone for feeds and episodes.
 - **Your own libraries:** an OPDS 1.2 client (Atom parsed with `fast-xml-parser`, shared with the RSS parser, and
   OpenSearch where the catalogue offers it); Kavita's and Audiobookshelf's REST APIs over `fetch`; sign-in details in
-  `expo-secure-store`; Android's file picker (`expo-document-picker`) for the reader's own files; CBZ unpacked with
-  `fflate` into a page viewer.
-- **YouTube:** YouTube's public playlist and channel feeds for the list of videos (no key), and the official IFrame
-  Player in a WebView (`react-native-youtube-iframe`) to play them. A YouTube Data API key, held by our edge function,
-  only if whole playlists beyond the feed's latest 15 videos are wanted.
+  `expo-secure-store`; Android's file picker (`expo-document-picker`) for single files and its folder access
+  (`expo-file-system`'s Storage Access Framework) for watched folders.
+- **Downloads:** a download queue that survives the app closing (a background download library, chosen at milestone
+  3), Wi-Fi only if chosen.
 - **Premium (1.1):** Google Play Billing through RevenueCat's `react-native-purchases` (check its Expo set-up at stage
   4). A webhook mirrors the entitlement to the account in Supabase.
 - Backend: Supabase free plan on the third account. Email and password auth, Postgres with row-level security on every
@@ -241,7 +261,8 @@ On the phone (SQLite):
 - `downloads`: book or episode, format, file path, size, and when it was downloaded.
 - `positions`: the last place in each ebook, audiobook or episode, plus bookmarks.
 - `sessions`: start, end, minutes, and whether it was reading, an audiobook or a podcast, for the Recap.
-- `shows` and `episodes`: followed podcasts and YouTube playlists, their episodes or videos, played state and position.
+- `shows` and `episodes`: followed podcasts, their episodes, played state and position.
+- `folders`: the reader's watched folders (their Android access grant) and the files found in them.
 - `servers`: the reader's own libraries (kind, name, address, username); passwords and API keys live in secure storage,
   never in this table.
 - Trash.
@@ -269,11 +290,14 @@ share one listening look. Two or three directions are shown side by side for Ini
   the reader or player; new podcast episodes; then want to read and read; the goal ring for the year.
 - **Library:** free books and audiobooks; English and Tamil tabs; collections (classics, nationalised Tamil authors,
   short reads, audiobooks); search; each book shows its source and licence and a Download button.
-- **Podcasts:** followed shows and YouTube playlists, new episodes, search, "Add by link" (RSS or YouTube), and a show
-  page with its episodes. YouTube videos open in a video page with YouTube's player.
+- **Podcasts:** followed shows, new episodes, search, "Add by RSS link", and a show page with its episodes.
+- **Comic viewer:** a page at a time or two-page spreads, pinch to zoom, right-to-left for manga, progress by page.
+- **Statistics (in You):** books, pages, minutes read and listened and streaks, by week, month and year.
+- **Downloads and storage (in You):** what is downloaded and how much room it takes, Wi-Fi only, automatic episodes.
 - **Your libraries (in Library):** the free library first, then each connected server as its own shelf; "Add a library"
   asks for the kind (OPDS, Kavita, Ubooquity, Calibre-Web, Komga, Audiobookshelf), the address and the sign-in, and
-  tests the connection before saving. "Open a file" for the reader's own files.
+  tests the connection before saving. "On this phone" lists the reader's watched folders and files; "Add a folder"
+  and "Open a file" bring more.
 - **Search (diary):** one box for title, author or ISBN; results with covers; "Add by hand" at the bottom. Free
   editions found in the library are marked "Read free".
 - **Book:** cover, details, your reads of it, rating, review, quotes, the shelf state, and Read or Listen when a free
@@ -360,7 +384,7 @@ All of `Inigo's Playbook.md` section 0 applies. In particular:
 | 4 | Tamil library (Wikisource, Project Madurai, Academy PDFs) and the Tamil reading font | Read a Bharathi or Kalki book in Tamil at 200% font size, unclipped |
 | 5 | Audiobooks (LibriVox) and read-aloud for ebooks | Listen with the screen off, with lock-screen controls; hear a Tamil book read aloud |
 | 6 | Podcasts: search, follow, episodes, downloads, the shared player | Follow a Tamil podcast and play a downloaded episode offline |
-| 7 | Your own libraries: OPDS, Kavita, Audiobookshelf, your own files, CBZ comics; YouTube playlists as shows | Read a book from a Kavita server and hear an Audiobookshelf book, with progress showing on the servers; watch a followed YouTube playlist |
+| 7 | Your own libraries: OPDS, Kavita, Audiobookshelf; files and watched folders; comics (CBZ, CBR, CB7, CBT) and the other ebook formats; free comics | Read a book from a Kavita server and a CBR from a phone folder, hear an Audiobookshelf book, with progress showing on the servers |
 | 8 | Goal, Recap with minutes and the story image; the reminder | A Recap shared to Instagram Stories |
 | 9 | Account and sync on the third Supabase account | Two phones show the same shelf and the same positions |
 | 10 | Polish and the quality gate (playbook stage 7) | Every line of the checklist ticked |
@@ -390,12 +414,15 @@ All of `Inigo's Playbook.md` section 0 applies. In particular:
 | Sign-in | Optional; the app works fully without an account (Premium needs one) |
 | Friends and the web version | Version 1.1 |
 | Goodreads and StoryGraph import | Version 1.1 |
-| Your own EPUB, PDF, CBZ and audio files | Version 1 (milestone 7), through the file picker |
+| Your own files and folders | Version 1 (milestone 7), through Android's file picker and folder access |
 | Own libraries | OPDS for all (Kavita, Ubooquity, Calibre-Web, Calibre, Komga); Kavita's and Audiobookshelf's APIs for progress; free |
 | Server sign-in details | Secure storage on the phone only; never synced or backed up |
 | Plain HTTP servers | Home-network addresses only, after a warning |
-| YouTube playlists | Followed by link, listed from YouTube's public feed, played in YouTube's embedded player in the foreground; no downloads or background audio, in any build |
-| A YouTube Data API key | None at first (the feed lists the latest 15 videos); add one in the edge function if whole playlists are wanted |
+| Reader engine for many formats | foliate-js first (EPUB, MOBI, AZW3, FB2, CBZ), epub.js as the fallback; the milestone 3 spike decides |
+| CBR and CB7 | libarchive in WebAssembly, or a native module if that is too slow on a mid-range phone |
+| Free comics | Comic Book Plus or Digital Comic Museum, only if their terms allow an app; checked at stage 5 |
+| Automatic podcast downloads | Off by default; Wi-Fi only when on |
+| Statistics | Worked out on the phone; free: books, pages, minutes, streaks, goal; Premium: reading speed, genres, year against year |
 | Ratings | Half stars, out of five, as in Watch Heart |
 | Look | "Library and paper", picked from two or three directions at stage 3 |
 | Public Heart App | Yes: Play, GitHub APK, F-Droid and its own site |
@@ -441,7 +468,12 @@ creating any account.
 - [ ] Progress made in Story Heart shows in Kavita and in Audiobookshelf, and theirs shows in Story Heart
 - [ ] No server password or API key appears in the database, a backup file, Supabase or the logs
 - [ ] A plain-HTTP address outside the home network is refused with a plain explanation
-- [ ] The reader's own EPUB, PDF, CBZ and M4B files open, and nothing asks for storage permission
-- [ ] A followed YouTube playlist lists its videos and plays them in YouTube's player; nothing downloads or plays in the background
+- [ ] An EPUB, MOBI, AZW3, FB2, TXT and PDF each open from the phone, and nothing asks for storage permission
+- [ ] A CBZ, CBR and CB7 each open in the comic viewer, and a manga reads right to left
+- [ ] An MP3, M4A, M4B (with chapters), OGG, Opus and FLAC each play; a folder of MP3s plays as one audiobook
+- [ ] A watched folder shows a file added to it the next time the app opens
+- [ ] A DRM-locked file says plainly that it can't be opened
+- [ ] A download finishes with the app closed, and waits for Wi-Fi when that is chosen
+- [ ] The statistics match the sessions for a week of reading and listening, and send nothing anywhere
 - [ ] (1.1) A licence-test purchase unlocks Premium, survives a reinstall, and unlocks the GitHub build after sign-in
 - [ ] (1.1) Cancelling in Play removes Premium at the end of the period and keeps all the reader's data

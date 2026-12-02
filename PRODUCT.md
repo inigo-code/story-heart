@@ -49,13 +49,20 @@ Version 1 (confirmed 2026-12-02):
 - **Listen to any downloaded ebook** with the phone's own text-to-speech, including Tamil when the phone has a Tamil voice. This covers the scarcity of free Tamil audiobooks.
 - **Podcasts:** search and follow shows, new episodes on the shelf, stream or download, the same player as audiobooks (speed, sleep timer, background play), and minutes listened counted in the Recap. A show can also be added by its RSS link, private feeds included (requested 2026-12-02).
 - **Your own libraries** (requested 2026-12-02): connect a library server the reader runs or uses, and read and listen from it like the free library, with the diary tracking it by itself:
-  - **Any OPDS catalogue:** Kavita, Ubooquity, Calibre-Web, Calibre's content server, Komga and others; browse, search and download or open EPUB, PDF and CBZ comics.
+  - **Any OPDS catalogue:** Kavita, Ubooquity, Calibre-Web, Calibre's content server, Komga, COPS and others; browse, search, stream or download books and comics.
   - **Kavita**, through its own API as well, so reading progress goes back to the server.
   - **Audiobookshelf:** its audiobooks, podcasts and ebooks, streamed or downloaded, in the same player, with listening progress going back to the server.
-  - **Your own files:** open EPUB, PDF, CBZ and audiobook files (MP3, M4B) from the phone.
-- **YouTube playlists as shows** (requested 2026-12-02): follow a YouTube playlist or channel by its link, and its videos arrive with the podcasts. They play in YouTube's own player inside the app, with minutes counted and the place remembered. See PLAN.md for what YouTube's terms allow.
+- **Your own files on the phone** (requested 2026-12-02): books, comics and audiobooks, opened one at a time or by adding a whole folder, which Story Heart keeps in the library and watches for new files. A folder of MP3s is one audiobook.
+- **Free comics** (requested 2026-12-02): public-domain comics alongside the free books and audiobooks, from sources whose terms allow it (checked at stage 5).
+- **Formats** (requested 2026-12-02), with everything opened in the one reader or player:
+  - Ebooks: EPUB, MOBI, AZW3, FB2, TXT and PDF.
+  - Comics: CBZ, CBR, CB7, CBT and PDF, with a page view, two-page spreads and right-to-left reading for manga.
+  - Audio: MP3, M4A, M4B (with its chapters), AAC, OGG, Opus, FLAC and WAV.
+  - Files locked with DRM (Kindle, Adobe, Audible) can't be opened; Story Heart says so plainly.
+- **Stream or download** everything that comes from a server, a free source or a podcast: downloads carry on in the background, can wait for Wi-Fi, and finished ones can be cleared from a storage page. New podcast episodes can download by themselves (off by default).
 - **Premium, ready but not on sale:** the account and data are built for it from day one, and it goes on sale in version 1.1. It has a monthly and a yearly plan with a free trial, is bought in the app, and is restored on any phone by signing in. What it adds and its price are in PLAN.md's decisions table.
-- **Tracking by itself:** reading in the app moves the book to Reading, updates progress, counts minutes read and listened, and on the last page asks for a rating.
+- **Tracking by itself:** reading in the app moves the book to Reading, updates progress, counts minutes read and listened, and on the last page asks for a rating. It works the same for every source: the free library, the reader's files and servers, and podcasts.
+- **Your own reading statistics** (requested 2026-12-02): books, pages, minutes read and listened, streaks and the goal, by week, month and year, for books, comics, audiobooks and podcasts. Worked out on the phone and never sent anywhere; the deeper statistics are Premium's (PLAN.md).
 - A shelf with three states: want to read, reading, read. Show progress (page or percent) while reading.
 - Rate and review a finished book, with the dates started and finished, and re-reads.
 - Save quotes: a line, its page, and an optional note.
@@ -74,7 +81,8 @@ Waits for version 1.1 or later:
 Out of scope:
 - Selling books, affiliate links and ads.
 - In the free library: copyrighted books, paid stores and any source that isn't clearly public domain or openly licensed. Story Heart never hosts, sells or shares books. What a reader opens from their own server or files stays theirs, between the phone and that server.
-- Downloading YouTube videos, playing them as audio only in the background, or removing their ads: YouTube's terms forbid it, and Google Play removes apps that do it.
+- Files locked with DRM, and any way around it.
+- YouTube and other video sites (considered and dropped, 2026-12-02).
 - Charging for the free books themselves. Premium sells app features, never the library's books.
 - Ads, in any version, free or Premium.
 - Public profiles that strangers can browse.

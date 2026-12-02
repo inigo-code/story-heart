@@ -43,8 +43,9 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
 - On the web, expo-sqlite needs a wasm asset and cross-origin isolation; the preview uses `storage.web.ts` instead.
   Milestone 1's diary database needs a web plan (or the web preview shows demo data).
 - Milestone 1: diary search (Open Library, Google Books) and add; the shelf.
-- Milestone 7 (new): your own libraries (OPDS, Kavita, Audiobookshelf, your own files, CBZ) and YouTube playlists as
-  shows. Milestones 8 to 10 are the old 7 to 9.
+- Milestone 7 (new): your own libraries (OPDS, Kavita, Audiobookshelf), files and watched folders, comics (CBZ, CBR, CB7,
+  CBT), the other ebook formats, and free comics. Milestones 8 to 10 are the old 7 to 9. Section 3 of PLAN.md lists
+  every format and source.
 
 ## Decisions
 
