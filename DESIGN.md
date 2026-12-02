@@ -53,8 +53,8 @@ Static cuts per weight (`tools/fonts/make_fonts.py`); never set `fontWeight`.
   filled icon, and search as its own round button beside it. Profile and settings sit behind the round button at the
   top of Home.
 - Sections: serif head with a chevron when it opens more, an optional grey line under it; some sit on the soft band.
-- Covers in rows run off the right edge, each standing on a shelf plank; an audiobook's round mark stands on the plank
-  at the cover's foot, clear of the title printed on real covers.
+- Covers in rows run off the right edge, each standing on a shelf plank. Nothing is drawn over a cover (real covers
+  print their title anywhere): an audiobook shows headphones before the author's name under it.
 - Sliders: one `Track` (`src/ui/track.tsx`), an ink rail with a knob that glides to where it is let go; the progress
   page and the reader's place slider (in the page's colours) both use it.
 - Text never sits in a fixed height: chips, pills, fields, rows and cards take `minHeight`, so they grow with the

@@ -15,7 +15,8 @@ export function BookCover({ b, width, flat }: { b: Book; width: number; flat?: b
   return <Cover width={width} title={b.title} author={b.author} uri={b.cover} art={b.art} flat={flat} />;
 }
 
-/** A cover with its tags under it (FREE, a headphones mark for an audiobook), as Apple Books shows GET and SAMPLE. */
+/** A cover standing on its shelf plank. An audiobook shows headphones before the author's name; nothing is drawn over
+ * the cover itself, since real covers print their title anywhere. */
 export function BookTile({ b, width = 118, titled }: { b: Book; width?: number; titled?: boolean }) {
   const router = useRouter();
   return (
@@ -24,14 +25,7 @@ export function BookTile({ b, width = 118, titled }: { b: Book; width?: number; 
       accessibilityRole="button"
       accessibilityLabel={`${b.title}, ${b.authorRoman ?? b.author}${b.audiobook ? ', with an audiobook' : ''}`}
       style={{ width }}>
-      <View>
-        <BookCover b={b} width={width} />
-        {b.audiobook ? (
-          <View style={styles.listen} accessibilityElementsHidden importantForAccessibility="no">
-            <Icon name="graphic-eq" size={15} color={C.white} />
-          </View>
-        ) : null}
-      </View>
+      <BookCover b={b} width={width} />
       {/* Covers stand on a shelf: a plank under each, running into the next across the gap. */}
       <View style={styles.plank} />
       {titled ? (
@@ -39,9 +33,12 @@ export function BookTile({ b, width = 118, titled }: { b: Book; width?: number; 
           <T v="metaM" numberOfLines={2} style={{ fontSize: 13.5 }}>
             {b.title}
           </T>
-          <T v="meta" color={C.ink2} numberOfLines={1} style={{ fontSize: 12.5 }}>
-            {b.authorRoman ?? b.author}
-          </T>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+            {b.audiobook ? <Icon name="headphones" size={13} color={C.ink2} /> : null}
+            <T v="meta" color={C.ink2} numberOfLines={1} style={{ fontSize: 12.5, flexShrink: 1 }}>
+              {b.authorRoman ?? b.author}
+            </T>
+          </View>
         </View>
       ) : null}
     </Tap>
@@ -100,20 +97,5 @@ export function CollectionCard({ c, width = 312 }: { c: Collection; width?: numb
 }
 
 const styles = StyleSheet.create({
-  // The audiobook mark stands on the shelf at the cover's foot, clear of the title printed on real covers.
-  listen: {
-    position: 'absolute',
-    right: -6,
-    bottom: -12,
-    zIndex: 1,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: C.ink,
-    borderWidth: 2,
-    borderColor: C.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   plank: { height: 5, marginLeft: -8, marginRight: -8, marginTop: 1, borderRadius: 2, backgroundColor: '#DCCFBD' },
 });
