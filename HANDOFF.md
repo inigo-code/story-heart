@@ -24,6 +24,12 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
 
 ## Open work
 
+- **In progress (2026-12-02, Inigo's requests):** (1) good animations, from Mobbin references; (2) streak animations
+  after Duolingo (celebration screen, streak page with calendar); (3) the reader's features after Moon+ Reader (into
+  PLAN.md section 3 for milestone 3); (4) podcast lists built in (top shows, top episodes, categories, curated lists),
+  after Spotify, Pocket Casts and Apple Podcasts, fed by the Podcast Index through a Supabase edge function. If this is
+  unfinished, `git log` shows what landed; carry on from the first item without a commit.
+
 - Milestone 0, still to check: the development build on the emulator (`KuralHeart_API36` or a Story Heart AVD) and a
   phone; then gate 4.
 - Run `eas init` (Inigo) to create @inigojo/story-heart, then add `extra.eas.projectId` and `updates.url` to app.json.
