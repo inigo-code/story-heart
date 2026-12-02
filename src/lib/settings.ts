@@ -8,8 +8,9 @@ import { storage } from './storage';
 export type Settings = {
   /** The welcome has been seen and answered (or skipped). */
   onboarded: boolean;
-  /** What the reader likes, from the welcome: languages and kinds of book. Shapes the home's picks. */
+  /** The book languages the home draws from: every language unless the reader narrows it (not asked at the welcome). */
   langs: ('ta' | 'en')[];
+  /** What the reader likes, from the welcome. Shapes the home's picks. */
   interests: string[];
   /** Minutes a day the reader means to read or listen; 0 hides the daily ring. */
   dailyMinutes: number;

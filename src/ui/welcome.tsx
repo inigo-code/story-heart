@@ -4,7 +4,6 @@ import Animated, { FadeIn, FadeOut, ReduceMotion } from 'react-native-reanimated
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BOOKS, INTERESTS } from '@/lib/catalog';
-import type { Lang } from '@/lib/catalog';
 import { setSettings } from '@/lib/settings';
 
 import { BookCover } from './books';
@@ -14,7 +13,8 @@ import { Button, Icon, IconButton, T } from './parts';
 import { GUTTER, K, R, TONES } from './theme';
 
 // The welcome: three short steps, as Headway and Blinkist open, but nothing to sign up for. What the reader picks
-// shapes the home's first picks and the daily ring; all of it can be changed later in You.
+// shapes the home's first picks and the daily ring; all of it can be changed later in You. It never asks for a
+// language: Story Heart is for readers anywhere, every language is shown, and the library has a language filter.
 
 const GOALS = [
   { min: 5, line: 'A page or two' },
@@ -28,11 +28,10 @@ const FAN = ['sherlock-holmes', 'ponniyin-selvan', 'pride-and-prejudice', 'frank
 export function Welcome() {
   const insets = useSafeAreaInsets();
   const [step, setStep] = useState(0);
-  const [langs, setLangs] = useState<Lang[]>(['en', 'ta']);
   const [likes, setLikes] = useState<string[]>([]);
   const [minutes, setMinutes] = useState(15);
   const finish = (skip = false) =>
-    setSettings(skip ? { onboarded: true } : { onboarded: true, langs: langs.length ? langs : ['ta', 'en'], interests: likes, dailyMinutes: minutes });
+    setSettings(skip ? { onboarded: true } : { onboarded: true, interests: likes, dailyMinutes: minutes });
 
   if (step === 0) return <Hello onStart={() => setStep(1)} onSkip={() => finish(true)} />;
 
@@ -60,45 +59,10 @@ export function Welcome() {
                   What do you like?
                 </T>
                 <T v="body" color={K.ink2} style={{ marginTop: 6 }}>
-                  Books, audiobooks or podcasts: we&apos;ll start your shelf with these. Pick as many as you like.
+                  Pick a few, and we&apos;ll start your shelf with them. Every language is in; you can narrow it in the library.
                 </T>
               </Rise>
-              <Rise i={1} style={{ flexDirection: 'row', gap: 12, marginTop: 6 }}>
-                {(['en', 'ta'] as Lang[]).map((l) => {
-                  const on = langs.includes(l);
-                  return (
-                    <Tap
-                      key={l}
-                      onPress={() => {
-                        tick();
-                        setLangs(on ? langs.filter((x) => x !== l) : [...langs, l]);
-                      }}
-                      accessibilityRole="checkbox"
-                      accessibilityState={{ checked: on }}
-                      style={{
-                        flex: 1,
-                        height: 96,
-                        borderRadius: R.card,
-                        padding: 14,
-                        justifyContent: 'space-between',
-                        backgroundColor: on ? K.indigoSoft : K.card,
-                        borderWidth: 1.5,
-                        borderColor: on ? K.indigo : K.hair,
-                      }}>
-                      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                        <T v="title" color={on ? K.indigo : K.ink} style={{ fontSize: 22 }}>
-                          {l === 'ta' ? 'தமிழ்' : 'English'}
-                        </T>
-                        <Icon name={on ? 'check-circle' : 'radio-button-unchecked'} filled={on} color={on ? K.indigo : K.ring} />
-                      </View>
-                      <T v="meta" color={K.ink2}>
-                        {l === 'ta' ? 'Tamil books' : 'English books'}
-                      </T>
-                    </Tap>
-                  );
-                })}
-              </Rise>
-              <Rise i={2} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 8 }}>
+              <Rise i={1} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 8 }}>
                 {INTERESTS.map((x) => {
                   const on = likes.includes(x);
                   return (
@@ -184,7 +148,7 @@ export function Welcome() {
       </Animated.View>
       <View style={{ paddingHorizontal: GUTTER + 4, paddingTop: 10, paddingBottom: insets.bottom + 16, borderTopWidth: 1, borderTopColor: K.hair }}>
         {step === 1 ? (
-          <Button label="Continue" onPress={() => setStep(2)} disabled={!langs.length} />
+          <Button label="Continue" onPress={() => setStep(2)} />
         ) : (
           <Button label="Start reading" icon="auto-stories" onPress={() => finish()} />
         )}

@@ -72,8 +72,9 @@ Four families, cut static per weight (`tools/fonts/make_fonts.py`); never set `f
 ## First day and home (the Headway and Blinkist bar, 2026-12-02)
 
 Inigo found milestone 0's empty states far behind Headway and Blinkist. What those apps do, and Story Heart now does:
-- **Never an empty first day.** A three-step welcome (the endpaper with a fan of free books; languages and kinds of
-  book as chips; minutes a day), nothing to sign up for. The home then opens on real free books.
+- **Never an empty first day.** A three-step welcome (the endpaper with a fan of free books; kinds of book as chips;
+  minutes a day), nothing to sign up for. It never asks for a language: every language shows, and the library's
+  language pills narrow it. The home then opens on real free books.
 - **For every reader and listener.** English leads where one language must come first; Tamil books are one shelf among
   many, never the whole app. Picks follow what the reader said they like.
 - **Home (Shelf):** date and greeting; today's ring (minutes read and listened against the daily minutes) with the week
