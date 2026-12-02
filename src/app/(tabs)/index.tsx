@@ -184,7 +184,7 @@ function Shelves() {
               <T style={{ fontFamily: F.display, fontSize: 32, lineHeight: 36, color: C.ink }}>{list.length}</T>
               <Icon name={SHELF_ICON[s.id]} size={18} color={list.length ? C.flame : C.mute} filled />
             </View>
-            <T v="metaM" numberOfLines={1} style={{ marginTop: 2 }}>
+            <T v="metaM" numberOfLines={2} style={{ marginTop: 2 }}>
               {s.short}
             </T>
             {/* The newest covers peek over the card's foot, under the label. */}
@@ -287,7 +287,7 @@ function TodayCard({ b }: { b: Book }) {
                 <RoundButton name="headphones" label={b.audiobook ? 'Listen' : 'Hear it read aloud'} glass filled onPress={open} />
               </>
             ) : (
-              <Button small kind="light" label="Reveal" icon="auto-awesome" onPress={reveal} />
+              <Button small kind="light" label="Reveal" icon="menu-book" onPress={reveal} />
             )}
           </View>
         </View>

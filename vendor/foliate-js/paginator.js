@@ -824,6 +824,8 @@ export class Paginator extends HTMLElement {
         const touch = e.changedTouches[0]
         this.#touchState = {
             x: touch?.screenX, y: touch?.screenY,
+            // Story Heart: where the touch began, so a finger resting to select text isn't taken for a swipe.
+            sx: touch?.screenX, sy: touch?.screenY,
             t: e.timeStamp,
             vx: 0, xy: 0,
         }
@@ -837,9 +839,11 @@ export class Paginator extends HTMLElement {
             if (this.#touchScrolled) e.preventDefault()
             return
         }
-        e.preventDefault()
         const touch = e.changedTouches[0]
         const x = touch.screenX, y = touch.screenY
+        // Story Heart: leave the first 10px of movement to the browser, so a long press can still select text.
+        if (!this.#touchScrolled && Math.hypot(x - state.sx, y - state.sy) < 10) return
+        e.preventDefault()
         const dx = state.x - x, dy = state.y - y
         const dt = e.timeStamp - state.t
         state.x = x

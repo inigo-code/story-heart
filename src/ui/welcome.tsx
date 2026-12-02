@@ -200,17 +200,19 @@ function Hello({ onStart, onSkip }: { onStart: () => void; onSkip: () => void })
       <View style={{ height: insets.top + stage, backgroundColor: C.band, borderBottomLeftRadius: 34, borderBottomRightRadius: 34, overflow: 'hidden' }}>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 34 }} importantForAccessibility="no-hide-descendants">
           {books.map((b, i) => (
-            <Rise
+            // The fan's place and tilt sit on a plain view: Rise's entering animation ends on its own transform.
+            <View
               key={b.id}
-              i={Math.abs(2 - i)}
               style={{
                 position: 'absolute',
                 bottom: 34 + (lifts[i] ?? 0),
                 transform: [{ translateX: (shifts[i] ?? 0) * cw }, { rotate: `${turns[i] ?? 0}deg` }],
                 zIndex: 10 - Math.abs(2 - i),
               }}>
-              <BookCover b={b} width={i === 2 ? cw * 1.1 : cw} />
-            </Rise>
+              <Rise i={Math.abs(2 - i)}>
+                <BookCover b={b} width={i === 2 ? cw * 1.1 : cw} />
+              </Rise>
+            </View>
           ))}
         </View>
       </View>

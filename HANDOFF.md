@@ -116,6 +116,16 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
   Kept on purpose: About's "A HEART APP" pill (PRODUCT.md), the springs, the flame's gradient (the mark) and the quote
   slip's thread of colour (DESIGN.md). Still to check on a phone: the same at 200% text in Tamil, and whether Android's
   own selection menu in the reader (Copy, Share, Web search) breaks "everything stays in the app".
+- **First local APK (2026-12-02):** built from the short copy `C:\sh` (release, arm64 and x86_64, debug-signed) into
+  `dist/storyheart-0.1.0-local.apk` and checked on the emulator (`KuralHeart_API36`, `-gpu host`). Works on the phone:
+  the reader's WebView bridge, its fonts, downloading a book into the app, paging by taps, "min left in chapter", and
+  Tamil at 200% text (nothing clips). The merged manifest asks only for INTERNET, VIBRATE and ACCESS_NETWORK_STATE.
+  Fixed on the phone: the welcome's fan of covers collapsed into one stack (Rise's entering animation replaced the
+  fan's transform; the tilt now sits on an outer view), Home's Reveal lost its sparkles icon, shelf counters wrap
+  instead of cutting "Reading" short at large text, and foliate's paginator leaves the first 10px of a touch alone so
+  a resting finger can select (vendor README). Not confirmed: a long press selecting text in the reader. adb's injected
+  presses never selected anything there, even after the 10px change, so it needs a real finger: on the emulator with
+  the mouse, or on a phone. Then check whether Android's own menu (Copy, Share, Web search) shows over the selection.
 - Milestone 3, still to do: the English library built by script (PLAN.md section 5) in place of the hand-picked shelf,
   highlights in colours with notes, bookmarks, full-text search, the dictionary on a long press, volume keys, keeping
   the screen on, the reader's own reading speed for time left, and a storage page listing downloads.
