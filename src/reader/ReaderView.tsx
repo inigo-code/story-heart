@@ -43,6 +43,9 @@ export function ReaderView({ ref, onMessage, background }: { ref: Ref<ReaderHand
         allowFileAccessFromFileURLs={false}
         allowUniversalAccessFromFileURLs={false}
         setSupportMultipleWindows={false}
+        // Everything stays in the app: no Share, Web search, Translate or other apps over a selection. The reader's own
+        // "Keep this line" is the one thing to do with it.
+        menuItems={[]}
         javaScriptCanOpenWindowsAutomatically={false}
         mediaPlaybackRequiresUserAction
         textZoom={100}
