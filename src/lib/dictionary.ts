@@ -23,22 +23,25 @@ function open() {
   return opening;
 }
 
-/** The forms a dictionary might list a word under: walked -> walk, studies -> study, stopped -> stop, bigger -> big. */
-function bases(w: string): string[] {
-  const out: string[] = [];
-  const add = (s: string) => s.length > 1 && !out.includes(s) && out.push(s);
-  const rules: [string, string][] = [
-    ['ies', 'y'], ['ves', 'f'], ['ves', 'fe'], ['ses', 's'], ['xes', 'x'], ['zes', 'z'], ['ches', 'ch'], ['shes', 'sh'], ['men', 'man'],
+/**
+ * The forms a dictionary might list a word under, each with the part of speech its ending shows: walked -> walk (verb),
+ * studies -> study, stopped -> stop (verb), bigger -> big (adjective).
+ */
+function bases(w: string): [string, string | undefined][] {
+  const out: [string, string | undefined][] = [];
+  const add = (s: string, pos?: string) => s.length > 1 && !out.some(([b]) => b === s) && out.push([s, pos]);
+  const rules: [string, string, string?][] = [
+    ['ies', 'y'], ['ves', 'f'], ['ves', 'fe'], ['ses', 's'], ['xes', 'x'], ['zes', 'z'], ['ches', 'ch'], ['shes', 'sh'], ['men', 'man', 'noun'],
     ['es', 'e'], ['es', ''], ['s', ''],
-    ['ied', 'y'], ['ed', 'e'], ['ed', ''], ['ing', 'e'], ['ing', ''],
-    ['iest', 'y'], ['ier', 'y'], ['est', 'e'], ['est', ''], ['er', 'e'], ['er', ''],
+    ['ied', 'y', 'verb'], ['ed', 'e', 'verb'], ['ed', '', 'verb'], ['ing', 'e', 'verb'], ['ing', '', 'verb'],
+    ['iest', 'y', 'adjective'], ['ier', 'y', 'adjective'], ['est', 'e', 'adjective'], ['est', '', 'adjective'], ['er', 'e', 'adjective'], ['er', '', 'adjective'],
   ];
-  for (const [end, put] of rules) {
+  for (const [end, put, pos] of rules) {
     if (!w.endsWith(end) || w.length <= end.length + 1) continue;
     const stem = w.slice(0, -end.length);
-    add(stem + put);
+    add(stem + put, pos);
     // stopped -> stop, bigger -> big
-    if (!put && /([b-df-hj-np-tv-z])\1$/.test(stem)) add(stem.slice(0, -1));
+    if (!put && /([b-df-hj-np-tv-z])\1$/.test(stem)) add(stem.slice(0, -1), pos);
   }
   return out;
 }
@@ -48,13 +51,15 @@ type Row = { word: string; shown: string | null; pos: string; synset: number; de
 async function offline(word: string): Promise<Definition[]> {
   const db = await open();
   const w = word.toLowerCase();
-  const heads: string[] = [w];
-  const irregular = await db.getFirstAsync<{ word: string }>('SELECT word FROM form WHERE form = ?', w);
-  if (irregular && !heads.includes(irregular.word)) heads.push(irregular.word);
-  for (const b of bases(w)) if (!heads.includes(b)) heads.push(b);
+  // Each headword with the part of speech the reader's word shows, when it shows one: "went" is go (verb).
+  const heads: [string, string | undefined][] = [[w, undefined]];
+  const add = (head: string, pos?: string) => !heads.some(([h]) => h === head) && heads.push([head, pos]);
+  const irregular = await db.getFirstAsync<{ word: string; pos: string }>('SELECT word, pos FROM form WHERE form = ?', w);
+  if (irregular) add(irregular.word, irregular.pos);
+  for (const [b, pos] of bases(w)) add(b, pos);
 
   const defs: Definition[] = [];
-  for (const head of heads) {
+  for (const [head, shows] of heads) {
     if (defs.length >= 2) break;
     const rows = await db.getAllAsync<Row>(
       'SELECT e.word, e.shown, e.pos, e.synset, s.def, s.ex FROM entry e JOIN synset s ON s.id = e.synset WHERE e.word = ? ORDER BY e.pos, e.rank',
@@ -75,8 +80,12 @@ async function offline(word: string): Promise<Definition[]> {
       );
       g.senses.push({ def: r.def, ex: r.ex || undefined, also: also.length ? also.map((a) => a.shown ?? a.word) : undefined });
     }
-    // Parts of speech with the most senses first: "dear" is an adjective before it is a noun.
-    const meanings = [...groups.values()].sort((a, b) => b.senses.length - a.senses.length || POS_ORDER.indexOf(a.pos) - POS_ORDER.indexOf(b.pos));
+    // The part of speech the word's ending shows comes first ("walked" is walk the verb), then those with the most
+    // senses: "dear" is an adjective before it is a noun.
+    const first = (m: Meaning) => (m.pos === shows ? 0 : 1);
+    const meanings = [...groups.values()].sort(
+      (a, b) => first(a) - first(b) || b.senses.length - a.senses.length || POS_ORDER.indexOf(a.pos) - POS_ORDER.indexOf(b.pos),
+    );
     defs.push({ word: rows[0]!.shown ?? head, say: say?.ipa, meanings, source: 'wordnet' });
   }
   return defs;
