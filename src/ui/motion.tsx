@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
-import { Platform, Pressable } from 'react-native';
+import { Platform, Pressable, StyleSheet } from 'react-native';
 import type { PressableProps, StyleProp, ViewStyle } from 'react-native';
 import Animated, { FadeInDown, ReduceMotion, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
@@ -38,6 +38,41 @@ export function Tap({
       style={[style, a]}>
       {children}
     </AnimatedPressable>
+  );
+}
+
+/**
+ * A card that opens something when pressed and has its own buttons inside (a Read button on a book's card). The card's
+ * tap area lies behind its content, so the buttons sit beside it rather than inside it (a button inside a button is
+ * wrong on the web and confuses screen readers); the whole card still sinks under the finger.
+ */
+export function TapCard({
+  children,
+  style,
+  onPress,
+  accessibilityLabel,
+  scale = 0.985,
+}: {
+  children: ReactNode;
+  style?: StyleProp<ViewStyle>;
+  onPress: () => void;
+  accessibilityLabel: string;
+  scale?: number;
+}) {
+  const s = useSharedValue(1);
+  const a = useAnimatedStyle(() => ({ transform: [{ scale: s.get() }] }));
+  return (
+    <Animated.View style={[style, a]}>
+      <Pressable
+        onPress={onPress}
+        onPressIn={() => s.set(withSpring(scale, SPRING))}
+        onPressOut={() => s.set(withSpring(1, SPRING))}
+        accessibilityRole="link"
+        accessibilityLabel={accessibilityLabel}
+        style={StyleSheet.absoluteFill}
+      />
+      {children}
+    </Animated.View>
   );
 }
 
