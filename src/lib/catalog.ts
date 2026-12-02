@@ -21,6 +21,8 @@ export type Book = {
   /** How the book is divided, as its own pages say: "5 parts", "12 stories". */
   parts: string;
   about: string;
+  /** The book's opening words, exactly as printed (cut with … when long). Home's hero and the book page lead with it. */
+  firstLine?: string;
   kind: string;
   source: string;
   licence: string;
@@ -45,6 +47,7 @@ export const BOOKS: Book[] = [
     year: '1813',
     parts: '61 chapters',
     about: 'Elizabeth Bennet, her sisters, and Mr. Darcy, in the comedy of manners readers have loved for two centuries.',
+    firstLine: 'It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.',
     kind: 'Novel',
     source: 'Standard Ebooks',
     licence: 'Public domain',
@@ -61,6 +64,7 @@ export const BOOKS: Book[] = [
     year: '1892',
     parts: '12 stories',
     about: 'Twelve cases for the detective of Baker Street, from A Scandal in Bohemia to The Copper Beeches.',
+    firstLine: 'To Sherlock Holmes she is always the woman.',
     kind: 'Short stories',
     source: 'Standard Ebooks',
     licence: 'Public domain',
@@ -77,6 +81,7 @@ export const BOOKS: Book[] = [
     year: '1912',
     parts: '103 poems',
     about: 'Song offerings, in Tagore’s own English prose poems, the book that brought him the Nobel Prize.',
+    firstLine: 'Thou hast made me endless, such is thy pleasure.',
     kind: 'Poetry',
     source: 'Standard Ebooks',
     licence: 'Public domain',
@@ -93,6 +98,7 @@ export const BOOKS: Book[] = [
     year: '1894',
     parts: '7 stories',
     about: 'Mowgli among the wolves, Rikki-tikki-tavi, and the songs of the jungle.',
+    firstLine: 'It was seven o’clock of a very warm evening in the Seeonee hills when Father Wolf woke up from his day’s rest…',
     kind: 'Stories',
     source: 'Standard Ebooks',
     licence: 'Public domain',
@@ -109,6 +115,7 @@ export const BOOKS: Book[] = [
     year: '1865',
     parts: '12 chapters',
     about: 'Down the rabbit hole, to the Mad Tea-Party and the Queen of Hearts’ croquet ground.',
+    firstLine: 'Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do…',
     kind: 'Novel',
     source: 'Standard Ebooks',
     licence: 'Public domain',
@@ -125,6 +132,7 @@ export const BOOKS: Book[] = [
     year: '1902',
     parts: '15 chapters',
     about: 'A family curse, a moor in the fog, and Holmes and Watson’s most famous case.',
+    firstLine: 'Mr. Sherlock Holmes, who was usually very late in the mornings, save upon those not infrequent occasions when he was up all night, was seated at the breakfast table.',
     kind: 'Novel',
     source: 'Standard Ebooks',
     licence: 'Public domain',
@@ -140,6 +148,7 @@ export const BOOKS: Book[] = [
     year: '1818',
     parts: '3 volumes',
     about: 'A young scientist makes a living being, and cannot face what he has made.',
+    firstLine: 'You will rejoice to hear that no disaster has accompanied the commencement of an enterprise which you have regarded with such evil forebodings.',
     kind: 'Novel',
     source: 'Standard Ebooks',
     licence: 'Public domain',
@@ -155,6 +164,7 @@ export const BOOKS: Book[] = [
     year: '1895',
     parts: 'A short novel',
     about: 'An inventor travels hundreds of thousands of years ahead, to a world split in two.',
+    firstLine: 'The Time Traveller (for so it will be convenient to speak of him) was expounding a recondite matter to us.',
     kind: 'Novel',
     source: 'Standard Ebooks',
     licence: 'Public domain',
@@ -170,6 +180,7 @@ export const BOOKS: Book[] = [
     year: '1883',
     parts: '6 parts',
     about: 'Young Jim Hawkins, a map, and Long John Silver: the pirate story every other one follows.',
+    firstLine: 'Squire Trelawney, Dr. Livesey, and the rest of these gentlemen having asked me to write down the whole particulars about Treasure Island…',
     kind: 'Novel',
     source: 'Standard Ebooks',
     licence: 'Public domain',
@@ -185,6 +196,7 @@ export const BOOKS: Book[] = [
     year: '1847',
     parts: '38 chapters',
     about: 'An orphan becomes a governess at Thornfield Hall, and will not give up herself for anyone.',
+    firstLine: 'There was no possibility of taking a walk that day.',
     kind: 'Novel',
     source: 'Standard Ebooks',
     licence: 'Public domain',
@@ -199,6 +211,7 @@ export const BOOKS: Book[] = [
     lang: 'en',
     parts: '12 books',
     about: 'A Roman emperor’s notes to himself on duty, calm and what lies in our power.',
+    firstLine: 'From my grandfather Verus I learned good morals and the government of my temper.',
     kind: 'Philosophy',
     source: 'Standard Ebooks',
     licence: 'Public domain',
@@ -214,6 +227,7 @@ export const BOOKS: Book[] = [
     year: '1911',
     parts: '17 chapters',
     about: 'The boy who wouldn’t grow up, Wendy, and the second star to the right.',
+    firstLine: 'All children, except one, grow up.',
     kind: 'Novel',
     source: 'Standard Ebooks',
     licence: 'Public domain',
@@ -229,6 +243,7 @@ export const BOOKS: Book[] = [
     year: '1908',
     parts: '12 chapters',
     about: 'Mole, Ratty, Badger and the incorrigible Mr. Toad, on the river and the open road.',
+    firstLine: 'The Mole had been working very hard all the morning, spring-cleaning his little home.',
     kind: 'Novel',
     source: 'Standard Ebooks',
     licence: 'Public domain',
@@ -244,6 +259,7 @@ export const BOOKS: Book[] = [
     year: '1859',
     parts: '13 chapters',
     about: 'The book that named the genre: how ordinary people, by work and character, made remarkable lives.',
+    firstLine: '“Heaven helps those who help themselves” is a well-tried maxim, embodying in a small compass the results of vast human experience.',
     kind: 'Self-help',
     source: 'Project Gutenberg',
     licence: 'Public domain',
@@ -259,6 +275,7 @@ export const BOOKS: Book[] = [
     year: '1903',
     parts: '7 short essays',
     about: 'A short classic on how our thoughts shape our character, our health and our circumstances.',
+    firstLine: 'The aphorism, “As a man thinketh in his heart so is he,” not only embraces the whole of a man’s being, but is so comprehensive as to reach out to every condition and circumstance of his life.',
     kind: 'Self-help',
     source: 'Project Gutenberg',
     licence: 'Public domain',
@@ -276,6 +293,7 @@ export const BOOKS: Book[] = [
     year: '1950–54',
     parts: '5 parts',
     about: 'The young Chola prince Arulmozhivarman, the later Rajaraja Chola, in a sweeping tale of court intrigue, spies and loyalty.',
+    firstLine: 'ஆதி அந்தமில்லாத கால வெள்ளத்தில் கற்பனை ஓடத்தில் ஏறி, நம்முடன் சிறிது நேரம் பிரயாணம் செய்யுமாறு நேயர்களை அழைக்கிறோம்.',
     kind: 'Historical novel',
     source: 'Tamil Wikisource',
     licence: 'Nationalised',
@@ -338,6 +356,7 @@ export const BOOKS: Book[] = [
     lang: 'ta',
     parts: '133 chapters',
     about: '1,330 couplets on virtue, wealth and love, each of them seven words long.',
+    firstLine: 'அகர முதல எழுத்தெல்லாம் ஆதி பகவன் முதற்றே உலகு.',
     kind: 'Classic',
     source: 'Project Madurai',
     licence: 'Public domain',
@@ -436,7 +455,8 @@ export function picksFor(langs: Lang[], likes: string[]): Book[] {
 export function todaysPick(picks: Book[], likes: string[], date = new Date()): Book | undefined {
   if (!picks.length) return undefined;
   const day = Math.floor((date.getTime() - date.getTimezoneOffset() * 60000) / 86400000);
-  const matched = picks.filter((b) => b.tags.some((t) => likes.includes(t)));
-  const top = (matched.length ? matched : picks).slice(0, 6);
+  const lined = picks.filter((b) => b.firstLine);
+  const matched = lined.filter((b) => b.tags.some((t) => likes.includes(t)));
+  const top = (matched.length ? matched : lined.length ? lined : picks).slice(0, 6);
   return top[day % top.length];
 }

@@ -3,15 +3,33 @@ import { Pressable, View } from 'react-native';
 
 import { counts, dayKey, useProgress } from '@/lib/progress';
 import { useSettings } from '@/lib/settings';
+import { artFor } from '@/ui/cover';
 import { Flame } from '@/ui/flame';
 import { Rise } from '@/ui/motion';
 import { Icon, Page, T } from '@/ui/parts';
-import { C, GUTTER, R, alpha } from '@/ui/theme';
+import { C, F, GUTTER, R } from '@/ui/theme';
 
-// The streak page, after Duolingo's: the count and the flame, a line of encouragement, the days read this month, and
-// the month as a calendar with each run of read days joined into one band.
+// The streak page, Story Heart's own: a month as a bookcase. Each week is a shelf; each day read stands on it as a
+// spine, taller for a longer read and coloured like a book; a missed day is only a gap. The streak is how many spines
+// stand in a row up to today.
 
 const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
+function longest(days: Record<string, number>) {
+  const keys = Object.keys(days)
+    .filter((k) => counts(days[k] ?? 0))
+    .sort();
+  let best = 0;
+  let run = 0;
+  let prev: Date | null = null;
+  for (const k of keys) {
+    const d = new Date(`${k}T12:00:00`);
+    run = prev && Math.round((d.getTime() - prev.getTime()) / 86400000) === 1 ? run + 1 : 1;
+    best = Math.max(best, run);
+    prev = d;
+  }
+  return best;
+}
 
 export default function Streak() {
   const { days, streak, today } = useProgress();
@@ -22,34 +40,44 @@ export default function Streak() {
   const label = month.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
   const lead = (month.getDay() + 6) % 7;
   const length = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
-  const cells = Array.from({ length: lead + length }, (_, i) => (i < lead ? null : new Date(month.getFullYear(), month.getMonth(), i - lead + 1)));
-  const read = (d: Date | null) => !!d && counts(days[dayKey(d)] ?? 0);
-  const practised = cells.filter(read).length;
-  const goal = s.dailyMinutes;
+  const cells = Array.from({ length: Math.ceil((lead + length) / 7) * 7 }, (_, i) => {
+    const n = i - lead + 1;
+    return n >= 1 && n <= length ? new Date(month.getFullYear(), month.getMonth(), n) : null;
+  });
+  const weeks = Array.from({ length: cells.length / 7 }, (_, w) => cells.slice(w * 7, w * 7 + 7));
+  const goal = s.dailyMinutes || 15;
+  const readThisMonth = cells.filter((d) => d && counts(days[dayKey(d)] ?? 0)).length;
+  const stats = [
+    { n: streak, label: streak === 1 ? 'day in a row' : 'days in a row' },
+    { n: longest(days), label: 'longest run' },
+    { n: readThisMonth, label: readThisMonth === 1 ? 'day this month' : 'days this month' },
+  ];
 
   return (
     <Page>
-      <Rise i={0} style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: GUTTER, marginTop: 10 }}>
+      <Rise i={0} style={{ flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: GUTTER, marginTop: 10, gap: 14 }}>
         <View style={{ flex: 1 }}>
-          <T style={{ fontFamily: 'Inter-Display', fontSize: 72, lineHeight: 78, letterSpacing: -2.5, color: streak ? C.flame : C.mute }}>{streak}</T>
-          <T v="title" color={streak ? C.flame : C.ink2} style={{ marginTop: -6 }}>
-            day streak
+          <T style={{ fontFamily: F.display, fontSize: 56, lineHeight: 60, letterSpacing: -1.2, color: C.ink }}>{streak ? `Day ${streak}` : 'Day one'}</T>
+          <T v="body" color={C.ink2} style={{ marginTop: 4 }}>
+            {streak
+              ? counts(today)
+                ? 'Today’s spine is on the shelf. See you tomorrow.'
+                : `Read ${Math.max(1, Math.ceil(goal - today))} more minutes to add today’s spine.`
+              : `Read ${goal} minutes, and your first spine goes on the shelf.`}
           </T>
         </View>
-        <Flame size={120} lit={streak > 0} flicker={streak > 0} />
+        <Flame size={96} lit={streak > 0} flicker={streak > 0} />
       </Rise>
 
-      <Rise i={1} style={{ marginHorizontal: GUTTER, marginTop: 20, borderRadius: R.card, borderWidth: 1, borderColor: C.line, padding: 16, flexDirection: 'row', gap: 14, alignItems: 'center' }}>
-        <Flame size={34} lit={streak > 0} />
-        <T v="body" style={{ flex: 1 }}>
-          {streak
-            ? counts(today)
-              ? 'Today is done. Come back tomorrow to keep your streak.'
-              : `Read ${goal ? `${Math.max(1, Math.ceil(goal - today))} more minutes` : 'a little'} today to keep your streak.`
-            : goal
-              ? `Read ${goal} minutes today to start a streak. Listening counts too.`
-              : 'Read or listen a little today to start a streak.'}
-        </T>
+      <Rise i={1} style={{ flexDirection: 'row', gap: 10, paddingHorizontal: GUTTER, marginTop: 20 }}>
+        {stats.map((x) => (
+          <View key={x.label} style={{ flex: 1, borderRadius: R.md, backgroundColor: C.band, paddingVertical: 14, alignItems: 'center' }}>
+            <T v="numeral">{x.n}</T>
+            <T v="small" color={C.ink2}>
+              {x.label}
+            </T>
+          </View>
+        ))}
       </Rise>
 
       <Rise i={2} style={{ paddingHorizontal: GUTTER, marginTop: 28 }}>
@@ -64,72 +92,46 @@ export default function Streak() {
             <Icon name="chevron-right" color={C.ink2} />
           </Pressable>
         </View>
+        <T v="meta" color={C.ink2} style={{ marginTop: 2 }}>
+          Each spine is a day you read. Taller means longer.
+        </T>
 
-        <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
-          <View style={{ flex: 1, borderRadius: R.md, borderWidth: 1, borderColor: C.line, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Icon name="check-circle" color={C.flame} filled />
-            <View>
-              <T v="numeral" style={{ fontSize: 20, lineHeight: 24 }}>
-                {practised}
-              </T>
-              <T v="small" color={C.ink2}>
-                {practised === 1 ? 'day read' : 'days read'}
-              </T>
-            </View>
-          </View>
-          <View style={{ flex: 1, borderRadius: R.md, borderWidth: 1, borderColor: C.line, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Icon name="timer" color={C.ink} />
-            <View>
-              <T v="numeral" style={{ fontSize: 20, lineHeight: 24 }}>
-                {goal || '–'}
-              </T>
-              <T v="small" color={C.ink2}>
-                minutes a day
-              </T>
-            </View>
-          </View>
-        </View>
-
-        <View style={{ marginTop: 14, borderRadius: R.card, borderWidth: 1, borderColor: C.line, padding: 12 }}>
-          <View style={{ flexDirection: 'row' }}>
-            {WEEKDAYS.map((d, i) => (
-              <T key={i} v="small" color={C.mute} style={{ flex: 1, textAlign: 'center' }}>
-                {d}
-              </T>
-            ))}
-          </View>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 6 }}>
-            {cells.map((d, i) => {
-              const on = read(d);
-              const prev = i % 7 !== 0 && read(cells[i - 1] ?? null);
-              const next = i % 7 !== 6 && read(cells[i + 1] ?? null);
-              const isToday = d && dayKey(d) === dayKey(now);
-              return (
-                <View key={i} style={{ width: `${100 / 7}%`, height: 44, justifyContent: 'center' }}>
-                  {on ? (
-                    <View
-                      style={{
-                        position: 'absolute',
-                        left: prev ? 0 : 4,
-                        right: next ? 0 : 4,
-                        height: 34,
-                        backgroundColor: alpha(C.flame, 0.9),
-                        borderTopLeftRadius: prev ? 0 : 17,
-                        borderBottomLeftRadius: prev ? 0 : 17,
-                        borderTopRightRadius: next ? 0 : 17,
-                        borderBottomRightRadius: next ? 0 : 17,
-                      }}
-                    />
-                  ) : null}
-                  {d ? (
-                    <T v="metaM" color={on ? C.white : isToday ? C.flame : C.ink2} style={{ textAlign: 'center' }}>
-                      {d.getDate()}
+        <View style={{ marginTop: 16, gap: 18 }} accessible accessibilityLabel={`${readThisMonth} days read in ${label}`}>
+          {weeks.map((week, w) => (
+            <View key={w}>
+              <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 70 }}>
+                {week.map((d, i) => {
+                  const m = d ? (days[dayKey(d)] ?? 0) : 0;
+                  const on = !!d && counts(m);
+                  const art = artFor(d ? dayKey(d) : `x${i}`);
+                  const h = 34 + Math.min(36, (m / goal) * 18);
+                  return (
+                    <View key={i} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end' }}>
+                      {on ? (
+                        <View style={{ width: '62%', maxWidth: 28, height: h, borderTopLeftRadius: 3, borderTopRightRadius: 3, backgroundColor: art.bg, overflow: 'hidden', justifyContent: 'flex-start', paddingTop: h * 0.18 }}>
+                          <View style={{ height: 4, backgroundColor: art.fg, opacity: 0.9 }} />
+                          <View style={{ height: 2, backgroundColor: art.fg, opacity: 0.6, marginTop: 4 }} />
+                        </View>
+                      ) : d && d <= now ? (
+                        <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: C.line, marginBottom: 4 }} />
+                      ) : null}
+                    </View>
+                  );
+                })}
+              </View>
+              <View style={{ height: 5, borderRadius: 3, backgroundColor: '#D9CBB7' }} />
+              <View style={{ flexDirection: 'row', marginTop: 5 }}>
+                {week.map((d, i) => {
+                  const isToday = !!d && dayKey(d) === dayKey(now);
+                  return (
+                    <T key={i} v="small" color={isToday ? C.flame : C.mute} style={{ flex: 1, textAlign: 'center' }}>
+                      {d ? (w === 0 ? `${WEEKDAYS[i]} ${d.getDate()}` : d.getDate()) : w === 0 ? WEEKDAYS[i] : ''}
                     </T>
-                  ) : null}
-                </View>
-              );
-            })}
-          </View>
+                  );
+                })}
+              </View>
+            </View>
+          ))}
         </View>
       </Rise>
     </Page>
