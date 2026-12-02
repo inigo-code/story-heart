@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- A: the heart book. An open book whose two pages are the two halves of a heart, with a rose ribbon. -->
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="75%">
+      <stop offset="0" stop-color="#4a1a29"/>
+      <stop offset="1" stop-color="#2a0d17"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <!-- cover, peeking out round the pages -->
+  <path d="M512 846 C300 700 150 560 168 400 C182 270 300 210 410 236 C462 248 496 276 512 304 C528 276 562 248 614 236 C724 210 842 270 856 400 C874 560 724 700 512 846 Z" fill="#F2B84B"/>
+  <!-- left page -->
+  <path d="M512 800 C318 668 196 548 212 410 C224 304 318 258 404 278 C452 289 490 316 512 352 Z" fill="#FBF3E2"/>
+  <!-- right page -->
+  <path d="M512 800 C706 668 828 548 812 410 C800 304 706 258 620 278 C572 289 534 316 512 352 Z" fill="#F3E6CB"/>
+  <!-- lines of text -->
+  <g stroke="#C9B48E" stroke-width="22" stroke-linecap="round" fill="none">
+    <path d="M286 392 C350 380 410 386 462 410"/>
+    <path d="M272 462 C346 450 412 456 466 480"/>
+    <path d="M300 532 C360 522 418 528 466 552"/>
+    <path d="M562 410 C614 386 674 380 738 392"/>
+    <path d="M558 480 C612 456 678 450 752 462"/>
+    <path d="M558 552 C606 528 664 522 724 532"/>
+  </g>
+  <!-- spine -->
+  <path d="M512 352 L512 800" stroke="#D99A2B" stroke-width="10"/>
+  <!-- rose ribbon -->
+  <path d="M492 330 L532 330 L532 900 L512 872 L492 900 Z" fill="#FF4D6D"/>
+</svg>

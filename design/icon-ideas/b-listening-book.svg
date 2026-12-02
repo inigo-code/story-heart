@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- B: the listening book. An open book wearing headphones, with a rose heart at the spine: read and listen. -->
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="75%">
+      <stop offset="0" stop-color="#174238"/>
+      <stop offset="1" stop-color="#0b241e"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <!-- headphone band -->
+  <path d="M232 610 L232 520 C232 330 372 214 512 214 C652 214 792 330 792 520 L792 610" fill="none" stroke="#F2B84B" stroke-width="56" stroke-linecap="round"/>
+  <!-- cover -->
+  <path d="M512 500 C420 446 288 436 186 462 L186 806 C288 780 420 788 512 836 C604 788 736 780 838 806 L838 462 C736 436 604 446 512 500 Z" fill="#D99A2B"/>
+  <!-- pages -->
+  <path d="M512 478 C428 420 314 410 224 436 L224 770 C314 746 428 754 512 806 Z" fill="#FBF3E2"/>
+  <path d="M512 478 C596 420 710 410 800 436 L800 770 C710 746 596 754 512 806 Z" fill="#F3E6CB"/>
+  <g stroke="#C9B48E" stroke-width="20" stroke-linecap="round" fill="none">
+    <path d="M276 520 C340 506 404 512 456 536"/>
+    <path d="M276 590 C340 576 404 582 456 606"/>
+    <path d="M276 660 C340 646 404 652 456 676"/>
+    <path d="M568 536 C620 512 684 506 748 520"/>
+    <path d="M568 606 C620 582 684 576 748 590"/>
+    <path d="M568 676 C620 652 684 646 748 660"/>
+  </g>
+  <!-- ear cups -->
+  <rect x="160" y="560" width="128" height="196" rx="56" fill="#F2B84B"/>
+  <rect x="736" y="560" width="128" height="196" rx="56" fill="#F2B84B"/>
+  <!-- rose heart at the spine -->
+  <path d="M512 470 C470 432 420 404 420 360 C420 326 446 302 476 302 C494 302 506 312 512 324 C518 312 530 302 548 302 C578 302 604 326 604 360 C604 404 554 432 512 470 Z" fill="#FF4D6D"/>
+</svg>
