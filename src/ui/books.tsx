@@ -1,12 +1,12 @@
 import { useRouter } from 'expo-router';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import type { Book, Collection } from '@/lib/catalog';
 import { book as findBook } from '@/lib/catalog';
 
 import { Cover } from './cover';
 import { Tap } from './motion';
-import { Icon, T, Tag } from './parts';
+import { Icon, T } from './parts';
 import { C, GUTTER, R } from './theme';
 
 // Book pieces shared by the home, the library, search and collections.
@@ -24,11 +24,16 @@ export function BookTile({ b, width = 118, titled }: { b: Book; width?: number; 
       accessibilityRole="button"
       accessibilityLabel={`${b.title}, ${b.authorRoman ?? b.author}${b.audiobook ? ', with an audiobook' : ''}`}
       style={{ width }}>
-      <BookCover b={b} width={width} />
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 }}>
-        <Tag label="FREE" />
-        {b.audiobook ? <Icon name="headphones" size={16} color={C.ink2} /> : null}
+      <View>
+        <BookCover b={b} width={width} />
+        {b.audiobook ? (
+          <View style={styles.listen} accessibilityElementsHidden importantForAccessibility="no">
+            <Icon name="graphic-eq" size={15} color={C.white} />
+          </View>
+        ) : null}
       </View>
+      {/* Covers stand on a shelf: a plank under each, running into the next across the gap. */}
+      <View style={styles.plank} />
       {titled ? (
         <View style={{ marginTop: 6 }}>
           <T v="metaM" numberOfLines={2} style={{ fontSize: 13.5 }}>
@@ -93,3 +98,20 @@ export function CollectionCard({ c, width = 312 }: { c: Collection; width?: numb
     </Tap>
   );
 }
+
+const styles = StyleSheet.create({
+  listen: {
+    position: 'absolute',
+    right: -6,
+    bottom: 10,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: C.ink,
+    borderWidth: 2,
+    borderColor: C.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  plank: { height: 5, marginLeft: -8, marginRight: -8, marginTop: 1, borderRadius: 2, backgroundColor: '#DCCFBD' },
+});

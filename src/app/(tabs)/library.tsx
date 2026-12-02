@@ -3,11 +3,11 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { BOOKS, COLLECTIONS } from '@/lib/catalog';
 import type { Book } from '@/lib/catalog';
 import { BookCover, BookRow, CollectionCard } from '@/ui/books';
-import { tintOf } from '@/ui/cover';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { Icon, RoundButton, SectionHead, T, TabPage } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
@@ -30,6 +30,9 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: 'en', label: 'English' },
   { id: 'ta', label: 'தமிழ்' },
 ];
+
+const PAPER = '#FBF6EC';
+const PAPER2 = '#F4ECDD';
 
 const SHELVES: { title: string; tags: string[] }[] = [
   { title: 'Novels that last', tags: ['Literary fiction', 'Romance'] },
@@ -207,21 +210,36 @@ function FeaturedCard({ b, i, x, step, card }: { b: Book; i: number; x: SharedVa
         onPress={() => router.push(`/book/${b.id}`)}
         accessibilityRole="button"
         accessibilityLabel={`${b.roman ?? b.title}, ${b.authorRoman ?? b.author}. ${b.about}`}
-        style={[{ width: card, height: 250, borderRadius: R.hero, backgroundColor: tintOf(b.art), flexDirection: 'row', overflow: 'hidden' }, lift]}>
-        <View style={{ flex: 1, padding: 20, paddingRight: 10 }}>
-          <T color={C.white} numberOfLines={3} style={{ fontFamily: fontFor(F.cover, b.title), fontSize: tamil ? 20 : 25, lineHeight: tamil ? 30 : 26, letterSpacing: tamil ? 0 : -0.5 }}>
-            {b.title}
-          </T>
-          <T v="meta" color="rgba(255,255,255,0.8)" style={{ marginTop: 6 }}>
-            {`${b.authorRoman ?? b.author} · ${b.kind}`}
+        style={[{ width: card, height: 250, borderRadius: 14, backgroundColor: PAPER, flexDirection: 'row', overflow: 'hidden', borderTopWidth: 6, borderTopColor: b.art.bg }, lift]}>
+        {/* An open book: the cover on the left page, the first line set on the right, a soft gutter between. */}
+        <View style={{ width: card * 0.44, alignItems: 'center', justifyContent: 'center', backgroundColor: PAPER2 }}>
+          <BookCover b={b} width={Math.min(108, card * 0.32)} />
+        </View>
+        <View pointerEvents="none" style={{ position: 'absolute', left: card * 0.44 - 14, top: 0, bottom: 0, width: 28 }}>
+          <Svg width={28} height={250}>
+            <Defs>
+              <LinearGradient id={`gutter${i}`} x1="0" y1="0" x2="1" y2="0">
+                <Stop offset="0" stopColor="#000" stopOpacity={0} />
+                <Stop offset="0.5" stopColor="#000" stopOpacity={0.12} />
+                <Stop offset="1" stopColor="#000" stopOpacity={0} />
+              </LinearGradient>
+            </Defs>
+            <Rect width={28} height={250} fill={`url(#gutter${i})`} />
+          </Svg>
+        </View>
+        <View style={{ flex: 1, paddingVertical: 18, paddingLeft: 20, paddingRight: 18 }}>
+          <T
+            numberOfLines={5}
+            style={{ fontFamily: fontFor(F.italic, b.firstLine ?? b.about), fontSize: tamil || (b.firstLine ?? b.about).length > 90 ? 15 : 17, lineHeight: tamil ? 26 : 23, color: C.ink }}>
+            {b.firstLine ? `“${b.firstLine}”` : b.about}
           </T>
           <View style={{ flex: 1 }} />
-          <T v="meta" color="rgba(255,255,255,0.88)" numberOfLines={3}>
-            {b.about}
+          <T v="label" numberOfLines={2} style={{ fontSize: 14, fontFamily: fontFor(F.sansBold, b.title) }}>
+            {b.title}
           </T>
-        </View>
-        <View style={{ justifyContent: 'center', paddingRight: 20 }}>
-          <BookCover b={b} width={104} />
+          <T v="meta" color={C.ink2} numberOfLines={1}>
+            {`${b.authorRoman ?? b.author} · ${b.kind}`}
+          </T>
         </View>
       </Tap>
     </Animated.View>

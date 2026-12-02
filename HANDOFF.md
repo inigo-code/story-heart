@@ -24,6 +24,11 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
 
 ## Open work
 
+- **In progress (2026-12-02, "Do everything"):** (a) the FREE tags under covers become our own audiobook mark; (b) the
+  library's featured cards become open-book spreads (cover on the left page, first line on the right); (c) milestone 1:
+  the diary (`src/lib/diary.ts`), search of any book (Open Library, then Google Books), add to a shelf, a page per
+  tracked book (`entry/[id]`), the shelf page, Continue on Home. `git log` shows what landed.
+
 - **In progress (2026-12-02): make it Story Heart's own.** Inigo: "Don't copy things as it is from the reference apps,
   build your own version of it and don't fail to be creative." The references stay as lessons, not templates. Plan, in
   order: (1) the streak becomes a shelf of days, not Duolingo's flame screen: the celebration opens a book, and each
