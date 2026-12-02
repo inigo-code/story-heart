@@ -7,7 +7,8 @@ Read `PRODUCT.md` (the brief), `PLAN.md` (the plan, decisions and milestones), `
 
 ## Live
 
-Nothing yet. Milestone 0 (the skeleton) is in this repo; no build has been made or published.
+Nothing yet. Milestone 0 (the skeleton) and the first-day redesign (welcome, home, library, book and collection
+pages) are in this repo; no build has been made or published.
 
 ## How to build, test and release
 
@@ -34,8 +35,11 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
   of Story Heart.
 - The notification icon was rendered from the `story()` glyph in `Tools\expo\notification-icons.mjs`; rerun that
   script to confirm it matches.
-- Icons use @expo/vector-icons' Material Icons; the board drew Material Symbols Rounded. Swap in the rounded set
-  (bundled font or SVGs) before release.
+- The free books on the home and in the library come from `src/lib/catalog.ts`, a hand-picked shelf of eleven real
+  books. Milestones 3 and 4 replace it with the built catalogue; check its Tamil titles and facts (Inigo).
+- English covers load from standardebooks.org; this cloud container can't reach it, so its previews show printed
+  covers. Check real covers on a phone.
+- Taps on Read, Listen, search and goals show "comes in a later update" toasts until their milestones.
 - On the web, expo-sqlite needs a wasm asset and cross-origin isolation; the preview uses `storage.web.ts` instead.
   Milestone 1's diary database needs a web plan (or the web preview shows demo data).
 - Milestone 1: diary search (Open Library, Google Books) and add; the shelf.

@@ -1,4 +1,3 @@
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useFonts } from 'expo-font';
 import { NavigationBar } from 'expo-navigation-bar';
 import { Stack } from 'expo-router';
@@ -9,9 +8,12 @@ import { Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { startProblemLog } from '@/lib/problemReport';
+import { useSettings } from '@/lib/settings';
+import { Outlined, Rounded } from '@/ui/icons';
 import { WhatsNew } from '@/ui/whatsNew';
 import { ToastHost } from '@/ui/toast';
 import { K } from '@/ui/theme';
+import { Welcome } from '@/ui/welcome';
 
 // Notes errors and crashes for "Report a problem" (About), from the first moment.
 startProblemLog();
@@ -42,7 +44,8 @@ const WEB_FONTS: Record<string, number> =
     : {};
 
 export default function RootLayout() {
-  const [loaded, failed] = useFonts({ ...MaterialIcons.font, ...WEB_FONTS });
+  const [loaded, failed] = useFonts({ ...Rounded.font, ...Outlined.font, ...WEB_FONTS });
+  const s = useSettings();
   const ready = loaded || !!failed;
 
   useEffect(() => {
@@ -56,10 +59,17 @@ export default function RootLayout() {
         <StatusBar style="dark" />
         {/* The system's buttons sit on the page, with no grey scrim (enforceContrast is off in app.json). */}
         <NavigationBar style="dark" />
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: K.ground }, animation: 'ios_from_right' }}>
-          <Stack.Screen name="(tabs)" />
-        </Stack>
-        <WhatsNew />
+        {!s.onboarded ? (
+          <Welcome />
+        ) : (
+          <>
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: K.ground }, animation: 'ios_from_right' }}>
+              <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="book/[id]" options={{ animation: 'fade_from_bottom' }} />
+            </Stack>
+            <WhatsNew />
+          </>
+        )}
         <ToastHost lift={80} />
       </View>
     </SafeAreaProvider>

@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, G, LinearGradient, Path, Pattern, Rect, Stop } from 'react-native-svg';
 
@@ -57,6 +57,22 @@ export function BlockPrint({ width, height, tone, scale = 1 }: { width: number; 
   );
 }
 
+/** A soft fade from clear to `color`, top to bottom: the endpaper running into the page. */
+export function Fade({ width, height, color }: { width: number; height: number; color: string }) {
+  const id = `fd${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  return (
+    <Svg width={width} height={height} pointerEvents="none">
+      <Defs>
+        <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor={color} stopOpacity={0} />
+          <Stop offset="1" stopColor={color} stopOpacity={1} />
+        </LinearGradient>
+      </Defs>
+      <Rect width={width} height={height} fill={`url(#${id})`} />
+    </Svg>
+  );
+}
+
 /** The light along a book's spine and its slight curve, laid over any cover. */
 function Spine({ width, height }: { width: number; height: number }) {
   const id = `sp${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
@@ -92,7 +108,12 @@ export function Cover({ width, height, title, author, uri, tone = TONES.indigo }
   const pw = width * 0.86;
   const ph = height * 0.36;
   // The plate's title size follows the cover's width, as on the board (13.5 at 146 wide).
-  const ts = Math.max(7, width * 0.084);
+  // The plate's title size follows the cover's width, shrunk if its longest word wouldn't fit on one line (a Tamil
+  // word broken in the middle reads as two words). Glyph widths are estimated per letter, roughly.
+  const longest = Math.max(...title.split(/\s+/).map((w) => w.replace(/[\u0BBE-\u0BCD\u0BD7]/g, '').length));
+  const ts = Math.max(4.5, Math.min(width * 0.084, (pw - 12) / (longest * (/[\u0B80-\u0BFF]/.test(title) ? 0.95 : 0.55))));
+  // Cover art that can't load (no connection, a moved file) falls back to the printed cover.
+  const [failed, setFailed] = useState(false);
   return (
     <View
       accessible
@@ -100,8 +121,8 @@ export function Cover({ width, height, title, author, uri, tone = TONES.indigo }
       accessibilityLabel={author ? `${title}, ${author}` : title}
       style={[{ width, height, borderTopLeftRadius: 2, borderBottomLeftRadius: 2, borderTopRightRadius: 5, borderBottomRightRadius: 5, backgroundColor: tone.ground }, bookShadow]}>
       <View style={{ flex: 1, borderRadius: 4, overflow: 'hidden' }}>
-        {uri ? (
-          <Image source={{ uri }} style={{ width, height }} contentFit="cover" transition={150} />
+        {uri && !failed ? (
+          <Image source={{ uri }} style={{ width, height }} contentFit="cover" transition={150} onError={() => setFailed(true)} />
         ) : (
           <>
             <BlockPrint width={width} height={height} tone={tone} scale={Math.max(0.42, width / 260)} />

@@ -12,7 +12,7 @@ const TABS: { name: string; icon: IconName; label: string }[] = [
   { name: 'library', icon: 'local-library', label: 'Library' },
   { name: 'podcasts', icon: 'podcasts', label: 'Podcasts' },
   { name: 'quotes', icon: 'format-quote', label: 'Quotes' },
-  { name: 'you', icon: 'person-outline', label: 'You' },
+  { name: 'you', icon: 'person', label: 'You' },
 ];
 
 type BarProps = {
@@ -38,7 +38,7 @@ function NavBar({ state, navigateToTab }: BarProps) {
               accessibilityLabel={tab.label}
               style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4 }}>
               <View style={{ width: 60, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? K.indigoSoft : 'transparent' }}>
-                <Icon name={tab.icon} color={on ? K.indigo : K.mute} />
+                <Icon name={tab.icon} filled={on} color={on ? K.indigo : K.mute} />
               </View>
               <T v="small" color={on ? K.indigo : K.mute} numberOfLines={1} allowFontScaling={false}>
                 {tab.label}

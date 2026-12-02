@@ -6,6 +6,13 @@ import { storage } from './storage';
 // thing. The diary itself lives in SQLite (from milestone 1), never here.
 
 export type Settings = {
+  /** The welcome has been seen and answered (or skipped). */
+  onboarded: boolean;
+  /** What the reader likes, from the welcome: languages and kinds of book. Shapes the home's picks. */
+  langs: ('ta' | 'en')[];
+  interests: string[];
+  /** Minutes a day the reader means to read or listen; 0 hides the daily ring. */
+  dailyMinutes: number;
   /** The yearly goal in books; 0 until the reader sets one. */
   goal: number;
   /** The gentle reading reminder, off on a fresh install. */
@@ -20,6 +27,10 @@ export type Settings = {
 };
 
 const DEFAULTS: Settings = {
+  onboarded: false,
+  langs: ['ta', 'en'],
+  interests: [],
+  dailyMinutes: 15,
   goal: 0,
   reminderOn: false,
   reminderMinutes: 21 * 60,

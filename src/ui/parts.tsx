@@ -1,19 +1,22 @@
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useRouter } from 'expo-router';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { StyleProp, TextProps, TextStyle, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Outlined, Rounded } from './icons';
+import type { IconName } from './icons';
 import { GUTTER, K, R, TAMIL_LEADING, TYPE, fontFor, hasTamil, lift } from './theme';
 import type { TypeRole } from './theme';
 
 // The small pieces every screen is built from: text, icons, buttons, rows and the page frame.
 
-export type IconName = ComponentProps<typeof MaterialIcons>['name'];
+export type { IconName };
 
-export function Icon({ name, size = 24, color = K.ink }: { name: IconName; size?: number; color?: string }) {
-  return <MaterialIcons name={name} size={size} color={color} />;
+/** An icon: outlined at rest, rounded and filled when `filled` (a selected tab, an active control). */
+export function Icon({ name, size = 24, color = K.ink, filled }: { name: IconName; size?: number; color?: string; filled?: boolean }) {
+  const Set = filled ? Rounded : Outlined;
+  return <Set name={name} size={size} color={color} />;
 }
 
 type TProps = TextProps & { v?: TypeRole; color?: string; children?: ReactNode; style?: StyleProp<TextStyle> };

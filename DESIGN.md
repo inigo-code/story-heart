@@ -69,6 +69,25 @@ Four families, cut static per weight (`tools/fonts/make_fonts.py`); never set `f
 - Year goal: "18 of 30 books in 2026", "12 to go", and a dot per month sized by minutes; an empty month is a soft ring,
   never a zero.
 
+## First day and home (the Headway and Blinkist bar, 2026-12-02)
+
+Inigo found milestone 0's empty states far behind Headway and Blinkist. What those apps do, and Story Heart now does:
+- **Never an empty first day.** A three-step welcome (the endpaper with a fan of free books; languages and kinds of
+  book as chips; minutes a day), nothing to sign up for. The home then opens on real free books.
+- **Home (Shelf):** date and greeting; today's ring (minutes read and listened against the daily minutes) with the week
+  as seven days, a missed day an empty circle; a start card tinted by the book's colour with Read and Listen; "Picked
+  for you" covers; collections as tinted cards with three covers fanned; the year's goal. Once the diary has books,
+  Continue takes the start card's place.
+- **Library:** search field, language pills (All, தமிழ், English), featured books as large paging cards on their own
+  block print, collections, rows by language, "Listen free" with a headphones badge on covers that have audiobooks, and
+  the sources' credit at the foot.
+- **Book page:** endpaper fading into the page, a 156 dp cover, title, romanised title in italic, author in indigo, the
+  three-figure row, about, tags, source and licence, more by the author, Read pinned at the bottom.
+- **Covers you can press sink a little** (scale 0.97, a spring) and sections rise into place once, in order (70 ms
+  apart). Both follow the phone's reduce-motion setting. Choices give a light haptic tick.
+- **Icons:** Material Icons in their outlined cut at rest, the rounded filled cut when selected (tabs, chosen options).
+- No eyebrow labels: context goes in the meta line under a title.
+
 ## Motion
 
 Press feedback, native slides, sheets that follow the finger, a calm fill for the goal. Page turns are a plain slide.
