@@ -36,11 +36,15 @@ body{width:1688px;background:#E9E6E1;font-family:'Inter',system-ui;color:var(--i
         <span class="ms">arrow_back</span>
         <div style="flex:1;display:flex;gap:6px"><i style="flex:1;height:4px;border-radius:2px;background:var(--ink)"></i><i style="flex:1;height:4px;border-radius:2px;background:var(--ink)"></i><i style="flex:1;height:4px;border-radius:2px;background:var(--line)"></i></div>
         <span style="font-size:14px;font-weight:600;color:var(--ink2)">Skip</span></div>
-      <div class="pad" style="margin-top:34px"><div class="big" style="font-size:33px;line-height:1.08">What do you like to read and hear?</div>
-        <div class="sub" style="font-size:15px;margin-top:10px">Pick a few. We’ll fill your first shelf with them.</div></div>
-      <div class="pad" style="margin-top:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px">
-        <script>document.write([['Novels','auto_stories',1],['Mystery','search',1],['Science fiction','rocket_launch',0],['Fantasy','castle',0],['Adventure','sailing',1],['Romance','favorite',0],['Poetry','edit_note',0],['Philosophy','psychology',0],['History','account_balance',0],['Children’s','child_care',0],['Audiobooks','headphones',1],['Podcasts','podcasts',0]].map(([t,i,o])=>`<div class="opt ${o?'on':''}" style="height:54px;padding:0 14px;font-size:14.5px;gap:10px"><i class="ms ${o?'f':''}" style="font-size:21px">${i}</i><span style="flex:1">${t}</span>${o?'<i class=\"ms f\" style=\"font-size:20px\">check_circle</i>':''}</div>`).join(''))</script>
-      </div>
+      <div class="pad" style="margin-top:24px"><div class="big" style="font-size:31px;line-height:1.08">What do you like to read and hear?</div>
+        <div class="sub" style="font-size:14.5px;margin-top:8px">Pick a few. We’ll fill your first shelf with them.</div></div>
+      <div class="pad" style="margin-top:6px;height:520px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 88%,transparent)">
+        <script>
+        const G=[['Fiction',[['Literary fiction','auto_stories'],['Mystery & thriller','search',1],['Romance','favorite'],['Science fiction','rocket_launch'],['Fantasy','castle'],['Horror','skull'],['Historical fiction','history_edu',1],['Adventure','sailing'],['Classics','menu_book'],['Short stories','short_text'],['Poetry','edit_note'],['Young adult','school'],['Children’s','child_care'],['Comics & graphic novels','photo_library']]],
+          ['Non-fiction',[['Self-help','self_improvement',1],['Business & money','trending_up',1],['Biography & memoir','person'],['History','account_balance'],['Science & nature','eco'],['Psychology','psychology'],['Philosophy','lightbulb'],['Spirituality & religion','spa'],['Health & wellness','favorite_border'],['True crime','gavel'],['Travel','travel_explore'],['Politics & society','groups']]],
+          ['Also',[['Tamil literature','translate'],['Audiobooks','headphones',1],['Podcasts','podcasts']]]];
+        document.write(G.map(([h,xs])=>`<div style="font-size:12.5px;font-weight:700;color:var(--mute);margin:16px 0 9px">${h}</div><div style="display:flex;flex-wrap:wrap;gap:7px">${xs.map(([t,i,o])=>`<span style="height:36px;border-radius:18px;display:inline-flex;align-items:center;gap:6px;padding:0 12px 0 10px;font-size:13px;font-weight:600;${o?'background:#111;color:#fff':'background:#fff;box-shadow:inset 0 0 0 1px #E2E0DC'}"><i class="ms ${o?'f':''}" style="font-size:17px">${o?'check':i}</i>${t}</span>`).join('')}</div>`).join(''))
+        </script></div>
       <div style="position:absolute;left:22px;right:22px;bottom:34px"><div class="pill black" style="width:100%">Continue</div></div>
       <div class="gest" style="position:absolute;bottom:4px;left:0;right:0;color:var(--ink)"><i></i></div>
     </div>

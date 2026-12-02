@@ -36,6 +36,15 @@ compares it with the other apps'. Both previews are the canvas's third board. **
 and 24 dp. When the Expo app is made here, keep `assets/`, `scripts/` and `store/` (resvg then
 comes from the app's own node_modules; until then the script borrows Kural Heart's).
 
+### Genres, 2026-12-02
+Inigo asked for the genres readers commonly use, self-help included. The welcome now offers 29 in three groups:
+Fiction (literary fiction, mystery and thriller, romance, science fiction, fantasy, horror, historical fiction,
+adventure, classics, short stories, poetry, young adult, children's, comics and graphic novels), Non-fiction
+(self-help, business and money, biography and memoir, history, science and nature, psychology, philosophy, spirituality
+and religion, health and wellness, true crime, travel, politics and society) and Also (Tamil literature, audiobooks,
+podcasts). The catalogue's tags use the same words, and two public-domain self-help classics joined it: Samuel Smiles'
+Self-Help (1859) and James Allen's As a Man Thinketh (1903). The library's shelves gain Self-help and philosophy.
+
 ### For every reader, 2026-12-02
 Inigo found the first-day redesign too Tamil-centred: "Don't make it all about Tamil literature. I wanted the Tamil
 books too. The app should be used by every reader, listener." So English leads where a language must come first

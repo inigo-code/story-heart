@@ -38,7 +38,7 @@ const SE = 'https://standardebooks.org/images/covers/';
 export const BOOKS: Book[] = [
   {
     id: 'pride-and-prejudice',
-    tags: ['Novels', 'Romance'],
+    tags: ['Literary fiction', 'Romance', 'Classics'],
     title: 'Pride and Prejudice',
     author: 'Jane Austen',
     lang: 'en',
@@ -54,7 +54,7 @@ export const BOOKS: Book[] = [
   },
   {
     id: 'sherlock-holmes',
-    tags: ['Mystery and crime'],
+    tags: ['Mystery & thriller', 'Short stories', 'Classics'],
     title: 'The Adventures of Sherlock Holmes',
     author: 'Arthur Conan Doyle',
     lang: 'en',
@@ -70,7 +70,7 @@ export const BOOKS: Book[] = [
   },
   {
     id: 'gitanjali',
-    tags: ['Poetry'],
+    tags: ['Poetry', 'Spirituality & religion', 'Classics'],
     title: 'Gitanjali',
     author: 'Rabindranath Tagore',
     lang: 'en',
@@ -86,7 +86,7 @@ export const BOOKS: Book[] = [
   },
   {
     id: 'jungle-book',
-    tags: ['Children’s books', 'Adventure'],
+    tags: ['Children’s', 'Adventure', 'Classics'],
     title: 'The Jungle Book',
     author: 'Rudyard Kipling',
     lang: 'en',
@@ -102,7 +102,7 @@ export const BOOKS: Book[] = [
   },
   {
     id: 'alice',
-    tags: ['Children’s books', 'Fantasy'],
+    tags: ['Children’s', 'Fantasy', 'Classics'],
     title: 'Alice’s Adventures in Wonderland',
     author: 'Lewis Carroll',
     lang: 'en',
@@ -118,7 +118,7 @@ export const BOOKS: Book[] = [
   },
   {
     id: 'hound-of-the-baskervilles',
-    tags: ['Mystery and crime'],
+    tags: ['Mystery & thriller', 'Classics'],
     title: 'The Hound of the Baskervilles',
     author: 'Arthur Conan Doyle',
     lang: 'en',
@@ -133,7 +133,7 @@ export const BOOKS: Book[] = [
   },
   {
     id: 'frankenstein',
-    tags: ['Science fiction', 'Novels'],
+    tags: ['Science fiction', 'Horror', 'Classics'],
     title: 'Frankenstein',
     author: 'Mary Shelley',
     lang: 'en',
@@ -148,7 +148,7 @@ export const BOOKS: Book[] = [
   },
   {
     id: 'time-machine',
-    tags: ['Science fiction', 'Adventure'],
+    tags: ['Science fiction', 'Adventure', 'Classics'],
     title: 'The Time Machine',
     author: 'H. G. Wells',
     lang: 'en',
@@ -163,7 +163,7 @@ export const BOOKS: Book[] = [
   },
   {
     id: 'treasure-island',
-    tags: ['Adventure', 'Children’s books'],
+    tags: ['Adventure', 'Children’s', 'Classics'],
     title: 'Treasure Island',
     author: 'Robert Louis Stevenson',
     lang: 'en',
@@ -178,7 +178,7 @@ export const BOOKS: Book[] = [
   },
   {
     id: 'jane-eyre',
-    tags: ['Novels', 'Romance'],
+    tags: ['Literary fiction', 'Romance', 'Classics'],
     title: 'Jane Eyre',
     author: 'Charlotte Brontë',
     lang: 'en',
@@ -193,7 +193,7 @@ export const BOOKS: Book[] = [
   },
   {
     id: 'meditations',
-    tags: ['Philosophy'],
+    tags: ['Philosophy', 'Self-help', 'Classics'],
     title: 'Meditations',
     author: 'Marcus Aurelius',
     lang: 'en',
@@ -207,7 +207,7 @@ export const BOOKS: Book[] = [
   },
   {
     id: 'peter-pan',
-    tags: ['Children’s books', 'Fantasy'],
+    tags: ['Children’s', 'Fantasy', 'Classics'],
     title: 'Peter Pan',
     author: 'J. M. Barrie',
     lang: 'en',
@@ -222,7 +222,7 @@ export const BOOKS: Book[] = [
   },
   {
     id: 'wind-in-the-willows',
-    tags: ['Children’s books'],
+    tags: ['Children’s', 'Classics'],
     title: 'The Wind in the Willows',
     author: 'Kenneth Grahame',
     lang: 'en',
@@ -236,8 +236,38 @@ export const BOOKS: Book[] = [
     audiobook: true,
   },
   {
+    id: 'self-help',
+    tags: ['Self-help', 'Biography & memoir', 'Classics'],
+    title: 'Self-Help',
+    author: 'Samuel Smiles',
+    lang: 'en',
+    year: '1859',
+    parts: '13 chapters',
+    about: 'The book that named the genre: how ordinary people, by work and character, made remarkable lives.',
+    kind: 'Self-help',
+    source: 'Project Gutenberg',
+    licence: 'Public domain',
+    tone: TONES.turmeric,
+    audiobook: true,
+  },
+  {
+    id: 'as-a-man-thinketh',
+    tags: ['Self-help', 'Philosophy'],
+    title: 'As a Man Thinketh',
+    author: 'James Allen',
+    lang: 'en',
+    year: '1903',
+    parts: '7 short essays',
+    about: 'A short classic on how our thoughts shape our character, our health and our circumstances.',
+    kind: 'Self-help',
+    source: 'Project Gutenberg',
+    licence: 'Public domain',
+    tone: TONES.leaf,
+    audiobook: true,
+  },
+  {
     id: 'ponniyin-selvan',
-    tags: ['Novels', 'History', 'Tamil literature'],
+    tags: ['Historical fiction', 'Classics', 'Tamil literature'],
     title: 'பொன்னியின் செல்வன்',
     roman: 'Ponniyin Selvan',
     author: 'கல்கி',
@@ -253,7 +283,7 @@ export const BOOKS: Book[] = [
   },
   {
     id: 'sivagamiyin-sabatham',
-    tags: ['Novels', 'History', 'Tamil literature'],
+    tags: ['Historical fiction', 'Classics', 'Tamil literature'],
     title: 'சிவகாமியின் சபதம்',
     roman: 'Sivagamiyin Sabatham',
     author: 'கல்கி',
@@ -269,7 +299,7 @@ export const BOOKS: Book[] = [
   },
   {
     id: 'parthiban-kanavu',
-    tags: ['Novels', 'History', 'Tamil literature'],
+    tags: ['Historical fiction', 'Classics', 'Tamil literature'],
     title: 'பார்த்திபன் கனவு',
     roman: 'Parthiban Kanavu',
     author: 'கல்கி',
@@ -300,7 +330,7 @@ export const BOOKS: Book[] = [
   },
   {
     id: 'thirukkural',
-    tags: ['Poetry', 'Philosophy', 'Tamil literature'],
+    tags: ['Poetry', 'Philosophy', 'Self-help', 'Classics', 'Tamil literature'],
     title: 'திருக்குறள்',
     roman: 'Thirukkural',
     author: 'திருவள்ளுவர்',
@@ -315,7 +345,7 @@ export const BOOKS: Book[] = [
   },
   {
     id: 'silappathikaram',
-    tags: ['Poetry', 'History', 'Tamil literature'],
+    tags: ['Poetry', 'Classics', 'Tamil literature'],
     title: 'சிலப்பதிகாரம்',
     roman: 'Silappathikaram',
     author: 'இளங்கோவடிகள்',
@@ -339,7 +369,7 @@ export const COLLECTIONS: Collection[] = [
   { id: 'novels', title: 'Novels that last', line: 'Loved for a century and more', tone: TONES.madder, books: ['pride-and-prejudice', 'jane-eyre', 'ponniyin-selvan'] },
   { id: 'strange', title: 'Strange and wonderful', line: 'Monsters, time travel and a rabbit hole', tone: TONES.leaf, books: ['frankenstein', 'time-machine', 'alice'] },
   { id: 'young', title: 'For young readers', line: 'To read together, or alone', tone: TONES.turmeric, books: ['peter-pan', 'jungle-book', 'wind-in-the-willows'] },
-  { id: 'wisdom', title: 'Words to live by', line: 'An emperor, a poet and a Tamil sage', tone: TONES.indigo, books: ['meditations', 'gitanjali', 'thirukkural'] },
+  { id: 'wisdom', title: 'Words to live by', line: 'Self-help, old and older', tone: TONES.indigo, books: ['meditations', 'as-a-man-thinketh', 'self-help', 'thirukkural'] },
   { id: 'kalki', title: 'Kalki’s great histories', line: 'Cholas and Pallavas, in three Tamil novels', tone: TONES.madder, books: ['ponniyin-selvan', 'sivagamiyin-sabatham', 'parthiban-kanavu'] },
   { id: 'tamil-poems', title: 'Tamil poetry', line: 'Bharati, Valluvar and Ilango', tone: TONES.turmeric, books: ['bharathiyar-kavithaigal', 'thirukkural', 'silappathikaram'] },
 ];
@@ -348,19 +378,45 @@ export const collection = (id: string) => COLLECTIONS.find((c) => c.id === id);
 
 /** What a reader can choose to see more of, at the start. Book tags use the same words. */
 export const INTERESTS = [
-  'Novels',
-  'Mystery and crime',
+  // Fiction
+  'Literary fiction',
+  'Mystery & thriller',
+  'Romance',
   'Science fiction',
   'Fantasy',
+  'Horror',
+  'Historical fiction',
   'Adventure',
-  'Romance',
+  'Classics',
+  'Short stories',
   'Poetry',
-  'Philosophy',
+  'Young adult',
+  'Children’s',
+  'Comics & graphic novels',
+  // Non-fiction
+  'Self-help',
+  'Business & money',
+  'Biography & memoir',
   'History',
-  'Children’s books',
+  'Science & nature',
+  'Psychology',
+  'Philosophy',
+  'Spirituality & religion',
+  'Health & wellness',
+  'True crime',
+  'Travel',
+  'Politics & society',
+  // Also
   'Tamil literature',
   'Audiobooks',
   'Podcasts',
+];
+
+/** The welcome groups the interests under these headings, in this order. */
+export const INTEREST_GROUPS: { title: string; items: string[] }[] = [
+  { title: 'Fiction', items: INTERESTS.slice(0, 14) },
+  { title: 'Non-fiction', items: INTERESTS.slice(14, 26) },
+  { title: 'Also', items: INTERESTS.slice(26) },
 ];
 
 /** Books in the reader's languages, the ones that match what they like first (and audiobooks first for listeners). */

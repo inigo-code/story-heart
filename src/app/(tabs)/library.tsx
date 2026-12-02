@@ -28,12 +28,13 @@ const FEATURED = ['pride-and-prejudice', 'ponniyin-selvan', 'frankenstein', 'she
 
 // The library's shelves, by what a book is; a shelf with nothing in the chosen language stays hidden.
 const SHELVES: { title: string; tags: string[] }[] = [
-  { title: 'Novels that last', tags: ['Novels', 'Romance'] },
-  { title: 'Mystery and adventure', tags: ['Mystery and crime', 'Adventure'] },
-  { title: 'Science fiction and fantasy', tags: ['Science fiction', 'Fantasy'] },
+  { title: 'Novels that last', tags: ['Literary fiction', 'Romance'] },
+  { title: 'Mystery and adventure', tags: ['Mystery & thriller', 'Adventure'] },
+  { title: 'Self-help and philosophy', tags: ['Self-help', 'Philosophy'] },
+  { title: 'Science fiction, fantasy and horror', tags: ['Science fiction', 'Fantasy', 'Horror'] },
   { title: 'Tamil books', tags: ['Tamil literature'] },
-  { title: 'Poetry and philosophy', tags: ['Poetry', 'Philosophy'] },
-  { title: 'For young readers', tags: ['Children’s books'] },
+  { title: 'Poetry', tags: ['Poetry'] },
+  { title: 'For young readers', tags: ['Children’s', 'Young adult'] },
 ];
 
 export default function Library() {

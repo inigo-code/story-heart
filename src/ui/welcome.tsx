@@ -3,7 +3,7 @@ import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeIn, FadeOut, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BOOKS, INTERESTS } from '@/lib/catalog';
+import { BOOKS, INTEREST_GROUPS } from '@/lib/catalog';
 import { setSettings } from '@/lib/settings';
 
 import { BookCover } from './books';
@@ -62,37 +62,44 @@ export function Welcome() {
                   Pick a few, and we&apos;ll start your shelf with them. Every language is in; you can narrow it in the library.
                 </T>
               </Rise>
-              <Rise i={1} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 8 }}>
-                {INTERESTS.map((x) => {
-                  const on = likes.includes(x);
-                  return (
-                    <Tap
-                      key={x}
-                      onPress={() => {
-                        tick();
-                        setLikes(on ? likes.filter((y) => y !== x) : [...likes, x]);
-                      }}
-                      accessibilityRole="checkbox"
-                      accessibilityState={{ checked: on }}
-                      style={{
-                        height: 42,
-                        paddingHorizontal: 16,
-                        borderRadius: R.pill,
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        gap: 6,
-                        backgroundColor: on ? K.indigo : K.card,
-                        borderWidth: 1,
-                        borderColor: on ? K.indigo : K.outline,
-                      }}>
-                      {on ? <Icon name="check" size={17} color="#FFFFFF" /> : null}
-                      <T v="label" color={on ? '#FFFFFF' : K.ink} style={{ fontSize: 14 }}>
-                        {x}
-                      </T>
-                    </Tap>
-                  );
-                })}
-              </Rise>
+              {INTEREST_GROUPS.map((g, gi) => (
+                <Rise key={g.title} i={gi + 1} style={{ gap: 10, marginTop: 8 }}>
+                  <T v="metaM" color={K.mute} accessibilityRole="header">
+                    {g.title}
+                  </T>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                    {g.items.map((x) => {
+                      const on = likes.includes(x);
+                      return (
+                        <Tap
+                          key={x}
+                          onPress={() => {
+                            tick();
+                            setLikes(on ? likes.filter((y) => y !== x) : [...likes, x]);
+                          }}
+                          accessibilityRole="checkbox"
+                          accessibilityState={{ checked: on }}
+                          style={{
+                            height: 40,
+                            paddingHorizontal: 14,
+                            borderRadius: R.pill,
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: 6,
+                            backgroundColor: on ? K.indigo : K.card,
+                            borderWidth: 1,
+                            borderColor: on ? K.indigo : K.outline,
+                          }}>
+                          {on ? <Icon name="check" size={16} color="#FFFFFF" /> : null}
+                          <T v="label" color={on ? '#FFFFFF' : K.ink} style={{ fontSize: 13.5 }}>
+                            {x}
+                          </T>
+                        </Tap>
+                      );
+                    })}
+                  </View>
+                </Rise>
+              ))}
             </>
           ) : (
             <>
