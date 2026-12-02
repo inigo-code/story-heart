@@ -9,6 +9,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { startProblemLog } from '@/lib/problemReport';
 import { useSettings } from '@/lib/settings';
+import { CelebrationHost } from '@/ui/celebrate';
 import { Outlined, Rounded } from '@/ui/icons';
 import { WhatsNew } from '@/ui/whatsNew';
 import { ToastHost } from '@/ui/toast';
@@ -69,8 +70,10 @@ export default function RootLayout() {
               <Stack.Screen name="(tabs)" />
               <Stack.Screen name="book/[id]" options={{ animation: 'fade_from_bottom' }} />
               <Stack.Screen name="search" options={{ animation: 'fade' }} />
+              <Stack.Screen name="streak" options={{ animation: 'fade_from_bottom' }} />
             </Stack>
             <WhatsNew />
+            <CelebrationHost />
           </>
         )}
         <ToastHost />

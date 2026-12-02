@@ -1,15 +1,17 @@
 import { useRouter } from 'expo-router';
+import { useEffect } from 'react';
 import { ScrollView, View, useWindowDimensions } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
 
 import { BOOKS, COLLECTIONS, picksFor, todaysPick } from '@/lib/catalog';
 import type { Book } from '@/lib/catalog';
+import { previewCelebration, useProgress } from '@/lib/progress';
 import { useSettings } from '@/lib/settings';
 import { BookCover, BookRow, CollectionCard } from '@/ui/books';
 import { tintOf } from '@/ui/cover';
 import { DayBadges, Week } from '@/ui/goal';
 import { Rise, Tap } from '@/ui/motion';
-import { Button, Icon, RoundButton, SectionHead, T, useTabBarRoom } from '@/ui/parts';
+import { Button, Icon, RoundButton, SectionHead, T, TabPage } from '@/ui/parts';
 import { C, F, GUTTER, R, fontFor, hasTamil, lift } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
@@ -21,29 +23,24 @@ const YEAR = new Date().getFullYear();
 
 export default function Home() {
   const router = useRouter();
-  const insets = useSafeAreaInsets();
-  const room = useTabBarRoom();
   const s = useSettings();
+  const { today: minutes, streak, days } = useProgress();
   const mine = picksFor(s.langs, s.interests);
   const today = todaysPick(mine, s.interests) ?? BOOKS[0]!;
   const picks = mine.filter((b) => b.id !== today.id).slice(0, 10);
   const listen = mine.filter((b) => b.audiobook && b.id !== today.id).slice(0, 10);
   const collections = COLLECTIONS.filter((c) => c.books.some((id) => mine.some((b) => b.id === id)));
-  const minutes = 0;
-  const streak = 0;
 
   return (
-    <View style={{ flex: 1, backgroundColor: C.page }}>
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: room }} showsVerticalScrollIndicator={false}>
-        <Rise i={0} style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: GUTTER, gap: 8 }}>
-          <T v="display" accessibilityRole="header" style={{ flex: 1 }}>
-            Home
-          </T>
-          <DayBadges streak={streak} minutes={minutes} goal={s.dailyMinutes || 15} onPress={() => router.push('/profile')} />
+    <TabPage
+      title="Home"
+      actions={
+        <>
+          <DayBadges streak={streak} minutes={minutes} goal={s.dailyMinutes || 15} onPress={() => router.push('/streak')} onLongPress={previewCelebration} />
           <RoundButton name="account-circle" label="You" size={28} filled onPress={() => router.push('/profile')} />
-        </Rise>
-
-        <Rise i={1} style={{ backgroundColor: C.band, marginTop: 22, paddingTop: 20, paddingBottom: 22 }}>
+        </>
+      }>
+        <Rise i={1} style={{ backgroundColor: C.band, marginTop: 4, paddingTop: 20, paddingBottom: 22 }}>
           <SectionHead title="Today’s free book" sub="A new one every day, picked from what you like" />
           <TodayCard b={today} />
         </Rise>
@@ -85,7 +82,7 @@ export default function Home() {
                 </T>
               </View>
             </View>
-            <Week />
+            <Week days={days} />
             <Tap
               onPress={() => toast('Goals come with the diary, in the next update', undefined, 'flag')}
               accessibilityRole="button"
@@ -96,8 +93,21 @@ export default function Home() {
             </Tap>
           </View>
         </Rise>
-      </ScrollView>
-    </View>
+    </TabPage>
+  );
+}
+
+/** The cover tips into place with a spring when the card appears, as if set down on a table. */
+function TippedCover({ b, width }: { b: Book; width: number }) {
+  const t = useSharedValue(0);
+  useEffect(() => {
+    t.set(withDelay(350, withSpring(1, { damping: 11, stiffness: 120, reduceMotion: ReduceMotion.System })));
+  }, [t]);
+  const a = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - t.get()) * 40 }, { rotate: `${t.get() * 6}deg` }, { translateX: 6 }] }));
+  return (
+    <Animated.View style={[{ paddingTop: 22, paddingRight: 18 }, a]}>
+      <BookCover b={b} width={width} />
+    </Animated.View>
   );
 }
 
@@ -132,9 +142,7 @@ function TodayCard({ b }: { b: Book }) {
           <RoundButton name="headphones" label={b.audiobook ? 'Listen' : 'Hear it read aloud'} glass filled onPress={open} />
         </View>
       </View>
-      <View style={{ paddingTop: 22, paddingRight: 18, transform: [{ rotate: '6deg' }, { translateX: 6 }] }}>
-        <BookCover b={b} width={cw} />
-      </View>
+      <TippedCover b={b} width={cw} />
     </Tap>
   );
 }

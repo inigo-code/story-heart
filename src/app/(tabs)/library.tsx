@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
-import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+import Animated, { interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import type { SharedValue } from 'react-native-reanimated';
 
 import { BOOKS, COLLECTIONS } from '@/lib/catalog';
 import type { Book } from '@/lib/catalog';
@@ -158,61 +159,72 @@ export default function Library() {
   );
 }
 
-/** Featured books as wide cards in their own colour that page sideways, with the cover standing on the right. */
+/** Featured books as wide cards in their own colour that page sideways; the cards beside the centre one sit back. */
 function Featured({ books }: { books: Book[] }) {
-  const router = useRouter();
   const { width } = useWindowDimensions();
   const [page, setPage] = useState(0);
   const card = width - GUTTER * 2;
-  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => setPage(Math.round(e.nativeEvent.contentOffset.x / (card + 12)));
+  const step = card + 12;
+  const x = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((e) => {
+    x.set(e.contentOffset.x);
+  });
   return (
     <View style={{ gap: 14 }}>
-      <ScrollView
+      <Animated.ScrollView
         horizontal
-        snapToInterval={card + 12}
+        snapToInterval={step}
         decelerationRate="fast"
         showsHorizontalScrollIndicator={false}
         onScroll={onScroll}
-        scrollEventThrottle={32}
+        onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / step))}
+        scrollEventThrottle={16}
         contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 12 }}>
-        {books.map((b) => {
-          const tamil = hasTamil(b.title);
-          return (
-            <Tap
-              key={b.id}
-              scale={0.985}
-              onPress={() => router.push(`/book/${b.id}`)}
-              accessibilityRole="button"
-              accessibilityLabel={`${b.roman ?? b.title}, ${b.authorRoman ?? b.author}. ${b.about}`}
-              style={[{ width: card, height: 250, borderRadius: R.hero, backgroundColor: tintOf(b.art), flexDirection: 'row', overflow: 'hidden' }, lift]}>
-              <View style={{ flex: 1, padding: 20, paddingRight: 10 }}>
-                <T
-                  color={C.white}
-                  numberOfLines={3}
-                  style={{ fontFamily: fontFor(F.cover, b.title), fontSize: tamil ? 20 : 25, lineHeight: tamil ? 30 : 26, letterSpacing: tamil ? 0 : -0.5 }}>
-                  {b.title}
-                </T>
-                <T v="meta" color="rgba(255,255,255,0.8)" style={{ marginTop: 6 }}>
-                  {`${b.authorRoman ?? b.author} · ${b.kind}`}
-                </T>
-                <View style={{ flex: 1 }} />
-                <T v="meta" color="rgba(255,255,255,0.88)" numberOfLines={3}>
-                  {b.about}
-                </T>
-              </View>
-              <View style={{ justifyContent: 'center', paddingRight: 20 }}>
-                <BookCover b={b} width={104} />
-              </View>
-            </Tap>
-          );
-        })}
-      </ScrollView>
+        {books.map((b, i) => (
+          <FeaturedCard key={b.id} b={b} i={i} x={x} step={step} card={card} />
+        ))}
+      </Animated.ScrollView>
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }} importantForAccessibility="no-hide-descendants">
         {books.map((b, i) => (
           <View key={b.id} style={{ width: i === page ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: i === page ? C.ink : C.line }} />
         ))}
       </View>
     </View>
+  );
+}
+
+function FeaturedCard({ b, i, x, step, card }: { b: Book; i: number; x: SharedValue<number>; step: number; card: number }) {
+  const router = useRouter();
+  const tamil = hasTamil(b.title);
+  const a = useAnimatedStyle(() => {
+    const d = Math.abs(x.get() / step - i);
+    return { transform: [{ scale: interpolate(d, [0, 1], [1, 0.92], 'clamp') }], opacity: interpolate(d, [0, 1], [1, 0.75], 'clamp') };
+  });
+  return (
+    <Animated.View style={a}>
+      <Tap
+        scale={0.985}
+        onPress={() => router.push(`/book/${b.id}`)}
+        accessibilityRole="button"
+        accessibilityLabel={`${b.roman ?? b.title}, ${b.authorRoman ?? b.author}. ${b.about}`}
+        style={[{ width: card, height: 250, borderRadius: R.hero, backgroundColor: tintOf(b.art), flexDirection: 'row', overflow: 'hidden' }, lift]}>
+        <View style={{ flex: 1, padding: 20, paddingRight: 10 }}>
+          <T color={C.white} numberOfLines={3} style={{ fontFamily: fontFor(F.cover, b.title), fontSize: tamil ? 20 : 25, lineHeight: tamil ? 30 : 26, letterSpacing: tamil ? 0 : -0.5 }}>
+            {b.title}
+          </T>
+          <T v="meta" color="rgba(255,255,255,0.8)" style={{ marginTop: 6 }}>
+            {`${b.authorRoman ?? b.author} · ${b.kind}`}
+          </T>
+          <View style={{ flex: 1 }} />
+          <T v="meta" color="rgba(255,255,255,0.88)" numberOfLines={3}>
+            {b.about}
+          </T>
+        </View>
+        <View style={{ justifyContent: 'center', paddingRight: 20 }}>
+          <BookCover b={b} width={104} />
+        </View>
+      </Tap>
+    </Animated.View>
   );
 }
 

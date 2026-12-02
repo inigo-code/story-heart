@@ -1,6 +1,8 @@
 import { useRouter } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
+import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Tap, tick } from '@/ui/motion';
@@ -21,6 +23,20 @@ type BarProps = {
   state: { index: number; routes: { name: string; key: string }[] };
   navigateToTab: (routeKey: string) => void;
 };
+
+/** A tab's icon gives a small bounce when the tab is chosen. */
+function TabIcon({ name, on }: { name: IconName; on: boolean }) {
+  const s = useSharedValue(1);
+  useEffect(() => {
+    if (on) s.set(withSequence(withTiming(0.82, { duration: 90 }), withSpring(1, { damping: 8, stiffness: 260, reduceMotion: ReduceMotion.System })));
+  }, [on, s]);
+  const a = useAnimatedStyle(() => ({ transform: [{ scale: s.get() }] }));
+  return (
+    <Animated.View style={a}>
+      <Icon name={name} size={23} color={C.ink} filled={on} />
+    </Animated.View>
+  );
+}
 
 function TabBar({ state, navigateToTab }: BarProps) {
   const insets = useSafeAreaInsets();
@@ -44,7 +60,7 @@ function TabBar({ state, navigateToTab }: BarProps) {
               accessibilityState={{ selected: on }}
               accessibilityLabel={tab.label}
               style={{ flex: 1, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', gap: 1, backgroundColor: on ? C.press : 'transparent' }}>
-              <Icon name={tab.icon} size={23} color={C.ink} filled={on} />
+              <TabIcon name={tab.icon} on={on} />
               <T v="small" color={C.ink} allowFontScaling={false} numberOfLines={1} style={{ fontSize: 10.5, lineHeight: 13 }}>
                 {tab.label}
               </T>

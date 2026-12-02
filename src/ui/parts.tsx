@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { StyleProp, TextProps, TextStyle, ViewStyle } from 'react-native';
+import Animated, { interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Outlined, Rounded } from './icons';
@@ -168,21 +169,37 @@ export function useTabBarRoom() {
   return insets.bottom + TAB_BAR.height + TAB_BAR.gap + 24;
 }
 
-/** A tab's page: the big serif title at the top left with its actions beside it, then the content, which scrolls. */
+/**
+ * A tab's page: the big serif title at the top left with its actions beside it, then the content, which scrolls. As
+ * the big title scrolls away, a compact solid bar with the title fades in, as Apple's apps do.
+ */
 export function TabPage({ title, actions, children, gap = 0 }: { title: string; actions?: ReactNode; children: ReactNode; gap?: number }) {
   const insets = useSafeAreaInsets();
   const room = useTabBarRoom();
+  const y = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((e) => {
+    y.set(e.contentOffset.y);
+  });
+  const bar = useAnimatedStyle(() => ({ opacity: interpolate(y.get(), [28, 58], [0, 1], 'clamp') }));
+  const big = useAnimatedStyle(() => ({ opacity: interpolate(y.get(), [0, 40], [1, 0], 'clamp'), transform: [{ scale: interpolate(y.get(), [-80, 0], [1.08, 1], 'clamp') }] }));
   return (
     <View style={{ flex: 1, backgroundColor: C.page }}>
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: room, gap }} showsVerticalScrollIndicator={false}>
+      <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: room, gap }} showsVerticalScrollIndicator={false}>
         <View style={styles.tabHead}>
-          <T v="display" accessibilityRole="header">
-            {title}
-          </T>
+          <Animated.View style={[{ transformOrigin: 'left center' }, big]}>
+            <T v="display" accessibilityRole="header">
+              {title}
+            </T>
+          </Animated.View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>{actions}</View>
         </View>
         {children}
-      </ScrollView>
+      </Animated.ScrollView>
+      <Animated.View pointerEvents="none" style={[styles.bar, { height: insets.top + 46, paddingTop: insets.top }, bar]}>
+        <T v="label" style={{ fontSize: 16 }}>
+          {title}
+        </T>
+      </Animated.View>
     </View>
   );
 }
@@ -355,6 +372,17 @@ export function Empty({ art, title, line, actions, style }: { art?: ReactNode; t
 }
 
 const styles = StyleSheet.create({
+  bar: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: C.page,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderBottomWidth: StyleSheet.hairlineWidth * 2,
+    borderBottomColor: C.line,
+  },
   tabHead: {
     flexDirection: 'row',
     justifyContent: 'space-between',

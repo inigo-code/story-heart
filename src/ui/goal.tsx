@@ -1,6 +1,11 @@
+import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
+import Animated, { Easing, ReduceMotion, useAnimatedProps, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 
+import { counts, dayKey } from '@/lib/progress';
+
+import { Flame } from './flame';
 import { Tap } from './motion';
 import { Icon, T } from './parts';
 import { C, alpha } from './theme';
@@ -8,39 +13,47 @@ import { C, alpha } from './theme';
 // The day's reading: a ring that fills with minutes read and listened, and the streak beside it, as Headway shows its
 // streak and Apple Books its reading goal at the top of Home. A missed day is never a mark against the reader.
 
-/** A ring of `size`, filled `done` of `goal`. */
+const ACircle = Animated.createAnimatedComponent(Circle);
+
+/** A ring of `size`, filling smoothly to `done` of `goal`. */
 export function Ring({ done, goal, size = 40, stroke = 3.5, children }: { done: number; goal: number; size?: number; stroke?: number; children?: React.ReactNode }) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const part = goal ? Math.min(1, done / goal) : 0;
+  const p = useSharedValue(0);
+  useEffect(() => {
+    p.set(withDelay(250, withTiming(part, { duration: 900, easing: Easing.out(Easing.cubic), reduceMotion: ReduceMotion.System })));
+  }, [part, p]);
+  const props = useAnimatedProps(() => ({ strokeDashoffset: c * (1 - p.get()) }));
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={size} height={size} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
         <Circle cx={size / 2} cy={size / 2} r={r} stroke={alpha(C.flame, 0.16)} strokeWidth={stroke} fill="none" />
-        {part > 0 ? <Circle cx={size / 2} cy={size / 2} r={r} stroke={C.flame} strokeWidth={stroke} fill="none" strokeLinecap="round" strokeDasharray={`${c * part} ${c}`} /> : null}
+        <ACircle cx={size / 2} cy={size / 2} r={r} stroke={C.flame} strokeWidth={stroke} fill="none" strokeLinecap="round" strokeDasharray={`${c} ${c}`} animatedProps={props} />
       </Svg>
       {children}
     </View>
   );
 }
 
-/** The streak and today's ring, for the top of Home. */
-export function DayBadges({ streak, minutes, goal, onPress }: { streak: number; minutes: number; goal: number; onPress?: () => void }) {
+/** The streak and today's ring, for the top of Home. A long press plays the celebration in development builds. */
+export function DayBadges({ streak, minutes, goal, onPress, onLongPress }: { streak: number; minutes: number; goal: number; onPress?: () => void; onLongPress?: () => void }) {
   return (
     <Tap
       onPress={onPress}
+      onLongPress={onLongPress}
       accessibilityRole="button"
-      accessibilityLabel={`${streak} day streak. ${minutes} of ${goal} minutes today`}
+      accessibilityLabel={`${streak} day streak. ${Math.round(minutes)} of ${goal} minutes today`}
       scale={0.94}
-      style={{ flexDirection: 'row', alignItems: 'center', height: 40, borderRadius: 20, backgroundColor: C.white, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: C.line, paddingLeft: 8, paddingRight: 4, gap: 6 }}>
-      <Icon name="local-fire-department" size={21} color={streak ? C.flame : C.mute} filled />
+      style={{ flexDirection: 'row', alignItems: 'center', height: 40, borderRadius: 20, backgroundColor: C.white, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: C.line, paddingLeft: 9, paddingRight: 4, gap: 6 }}>
+      <Flame size={20} lit={streak > 0} flicker={streak > 0} />
       <T v="label" style={{ fontSize: 14 }}>
         {streak}
       </T>
       <View style={{ width: StyleSheet.hairlineWidth * 2, height: 20, backgroundColor: C.line, marginHorizontal: 2 }} />
       <Ring done={minutes} goal={goal} size={32} stroke={3.2}>
         <T v="small" style={{ fontSize: 10.5, lineHeight: 12 }} allowFontScaling={false}>
-          {minutes}
+          {Math.round(minutes)}
         </T>
       </Ring>
     </Tap>
@@ -49,13 +62,20 @@ export function DayBadges({ streak, minutes, goal, onPress }: { streak: number; 
 
 const DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
-/** This week, Monday first. `read` holds the weekdays (0 = Monday) with any reading. */
-export function Week({ read = [] }: { read?: number[] }) {
-  const today = (new Date().getDay() + 6) % 7;
+/** This week, Monday first, from the reading days. */
+export function Week({ days }: { days: Record<string, number> }) {
+  const now = new Date();
+  const today = (now.getDay() + 6) % 7;
+  const read = DAYS.map((_, i) => {
+    const d = new Date(now);
+    d.setDate(now.getDate() - (today - i));
+    return i <= today && counts(days[dayKey(d)] ?? 0);
+  });
+  const n = read.filter(Boolean).length;
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }} accessible accessibilityLabel={read.length ? `Read on ${read.length} days this week` : 'No reading yet this week'}>
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }} accessible accessibilityLabel={n ? `Read on ${n} days this week` : 'No reading yet this week'}>
       {DAYS.map((d, i) => {
-        const on = read.includes(i);
+        const on = read[i];
         const isToday = i === today;
         return (
           <View key={i} style={{ alignItems: 'center', gap: 6 }}>
