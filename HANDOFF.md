@@ -36,8 +36,9 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
   shelf, a draggable progress bar or page number, dates), My shelves (`shelf`), Continue and shelf counters on Home,
   the book page's Save and ribbon wired to the diary. Checked in the web preview only: this container blocks
   openlibrary.org and Google Books answers 429, so search showed the dev demo books. Check real search and covers on a
-  phone. Still to come in milestone 1's spirit: barcode scanning of an ISBN (needs expo-camera; ask before adding the
-  camera permission), and moving the diary to SQLite tables (PLAN.md section 6).
+  phone. Still to come: moving the diary to SQLite tables (PLAN.md section 6). Maybe later (Inigo kept it as an option,
+  2026-12-02): scanning a paper book's ISBN barcode to add it. Not needed now, since search takes ISBNs; it would need
+  expo-camera and the camera permission, so ask before adding it.
 
 - **In progress (2026-12-02): make it Story Heart's own.** Inigo: "Don't copy things as it is from the reference apps,
   build your own version of it and don't fail to be creative." The references stay as lessons, not templates. Plan, in
