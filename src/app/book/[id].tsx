@@ -138,7 +138,7 @@ export default function BookPage() {
             </T>
           </View>
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Button kind="glass" label={e ? SHELVES.find((x) => x.id === e.shelf)!.short : 'Save'} icon={e ? SHELF_ICON[e.shelf] : 'bookmark-add'} style={{ flex: 1 }} onPress={save} />
+            <Button kind="glass" label={e ? (e.shelf === 'read' ? 'Read it' : SHELVES.find((x) => x.id === e.shelf)!.short) : 'Save'} icon={e ? SHELF_ICON[e.shelf] : 'bookmark-add'} style={{ flex: 1 }} onPress={save} />
             <Button kind="light" label={readLabel} style={{ flex: 1.4 }} onPress={read} />
           </View>
         </Rise>
@@ -163,7 +163,7 @@ export default function BookPage() {
                 {b.audiobook ? 'Read by LibriVox volunteers' : 'Your phone’s own voice reads it to you'}
               </T>
             </View>
-            <View style={{ height: 34, paddingHorizontal: 14, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.2)', justifyContent: 'center' }}>
+            <View style={{ minHeight: 34, paddingHorizontal: 14, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.2)', justifyContent: 'center' }}>
               <T v="label" color={C.white} style={{ fontSize: 13.5 }}>
                 Listen
               </T>

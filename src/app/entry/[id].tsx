@@ -1,8 +1,8 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
-import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { readAgain, recall, remove, setProgress, shelve, useDiary } from '@/lib/diary';
@@ -15,61 +15,13 @@ import { QuoteCard } from '@/ui/quote';
 import { Button, Icon, RoundButton, T } from '@/ui/parts';
 import { C, F, GUTTER, R, fontFor } from '@/ui/theme';
 import { toast } from '@/ui/toast';
+import { Track } from '@/ui/track';
 
 // A book in the diary: its cover on the book's colour, which shelf it's on, and how far along. Progress is kept by
 // page when the book has a page count, or by a bar the reader drags. Reaching the end moves it to Read.
 
 const RM = ReduceMotion.System;
 const fmt = (t?: number) => (t ? new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
-
-/** The progress bar: drag or tap anywhere along it. Reports while moving, and once when let go. */
-function Track({ value, onMove, onDone }: { value: number; onMove: (p: number) => void; onDone: (p: number) => void }) {
-  const width = useRef(1);
-  const fill = useSharedValue(value);
-  const [active, setActive] = useState(false);
-  useEffect(() => {
-    if (!active) fill.set(withTiming(value, { duration: 500, reduceMotion: RM }));
-  }, [value, active, fill]);
-  const at = (x: number) => Math.max(0, Math.min(1, x / width.current));
-  const last = useRef(value);
-  const bar = useAnimatedStyle(() => ({ width: `${fill.get() * 100}%` }));
-  const knob = useAnimatedStyle(() => ({ left: `${fill.get() * 100}%` }));
-  return (
-    <View
-      onStartShouldSetResponder={() => true}
-      onMoveShouldSetResponder={() => true}
-      onResponderTerminationRequest={() => false}
-      onResponderGrant={(e) => {
-        setActive(true);
-        last.current = at(e.nativeEvent.locationX);
-        fill.set(last.current);
-        onMove(last.current);
-      }}
-      onResponderMove={(e) => {
-        last.current = at(e.nativeEvent.locationX);
-        fill.set(last.current);
-        onMove(last.current);
-      }}
-      onResponderRelease={() => {
-        setActive(false);
-        onDone(last.current);
-      }}
-      onResponderTerminate={() => setActive(false)}
-      onLayout={(e) => (width.current = e.nativeEvent.layout.width || 1)}
-      accessible
-      accessibilityRole="adjustable"
-      accessibilityLabel="How far along"
-      accessibilityValue={{ min: 0, max: 100, now: Math.round(value * 100), text: `${Math.round(value * 100)} percent` }}
-      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-      onAccessibilityAction={(e) => onDone(Math.max(0, Math.min(1, value + (e.nativeEvent.actionName === 'increment' ? 0.05 : -0.05))))}
-      style={{ height: 44, justifyContent: 'center' }}>
-      <View pointerEvents="none" style={{ height: 10, borderRadius: 5, backgroundColor: C.band, overflow: 'hidden' }}>
-        <Animated.View style={[{ height: 10, borderRadius: 5, backgroundColor: C.ink }, bar]} />
-      </View>
-      <Animated.View pointerEvents="none" style={[{ position: 'absolute', marginLeft: -12, width: 24, height: 24, borderRadius: 12, backgroundColor: C.white, borderWidth: 3, borderColor: C.ink }, knob]} />
-    </View>
-  );
-}
 
 function Progress({ e }: { e: Entry }) {
   const pages = e.book.pages;
@@ -89,7 +41,7 @@ function Progress({ e }: { e: Entry }) {
     if (done && before !== 'read') setTimeout(() => openLog(e.id, true), 350);
   };
   const input = [
-    { fontFamily: F.sansSemi, fontSize: 17, color: C.ink, minWidth: 64, height: 44, borderRadius: 12, backgroundColor: C.band, textAlign: 'center' as const, paddingHorizontal: 10 },
+    { fontFamily: F.sansSemi, fontSize: 17, color: C.ink, width: 96, height: 44, borderRadius: 12, backgroundColor: C.band, textAlign: 'center' as const, paddingHorizontal: 10 },
     Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null,
   ];
   return (
@@ -103,7 +55,7 @@ function Progress({ e }: { e: Entry }) {
           {shown !== null ? `Page ${shown} of ${pages}` : e.shelf === 'read' ? 'Finished' : 'Drag to where you are'}
         </T>
       </View>
-      <Track value={e.percent} onMove={setLive} onDone={(p) => (setLive(null), commit({ percent: p }))} />
+      <Track value={e.percent} label="How far along" onMove={setLive} onDone={(p) => (setLive(null), commit({ percent: p }))} />
       {pages ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 }}>
           <T v="bodyM">I’m on page</T>
@@ -174,7 +126,7 @@ function Thoughts({ e }: { e: Entry }) {
         style={{ marginTop: 26, padding: 16, borderRadius: R.card, backgroundColor: C.band, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <Stars value={0} size={20} />
         <T v="label" style={{ flex: 1 }}>
-          {e.shelf === 'read' ? 'Rate and review' : 'A few words so far'}
+          {e.shelf === 'read' ? 'Rate and review' : 'Thoughts so far'}
         </T>
         <Icon name="chevron-right" color={C.mute} />
       </Tap>
@@ -298,7 +250,7 @@ export default function EntryPage() {
                   }}
                   accessibilityRole="button"
                   scale={0.98}
-                  style={{ marginTop: 18, height: 52, borderRadius: R.pill, borderWidth: 1, borderColor: C.outline, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                  style={{ marginTop: 18, minHeight: 52, borderRadius: R.pill, borderWidth: 1, borderColor: C.outline, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
                   <Icon name="task-alt" size={21} />
                   <T v="label">I finished it</T>
                 </Tap>

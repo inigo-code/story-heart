@@ -30,7 +30,7 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
   round header buttons, page frames, rows, chips, tags), `cover.tsx` (real and designed covers, `artFor`, `tintOf`),
   `books.tsx` (tiles, rows, stacks, collection cards), `goal.tsx` (ring, streak, week), `motion.tsx` (`Tap`, `Rise`,
   `tick`), `diary.tsx` (the shelf sheet `chooseShelf`, Continue card, shelf tiles), `refCover.tsx` (a diary book's cover),
-  `log.tsx` (`Stars`, the log sheet `openLog`), `quote.tsx` (`QuoteCard`), `celebrate.tsx` and `flame.tsx`
+  `log.tsx` (`Stars`, the log sheet `openLog`), `quote.tsx` (`QuoteCard`), `track.tsx` (the one slider), `celebrate.tsx` and `flame.tsx`
   (the streak), `podcast.tsx`, `welcome.tsx`, `icons.tsx` (Material Icons rounded and outlined), `toast.tsx`, `whatsNew.tsx`.
 - `assets/fonts/`: static cuts made by `tools/fonts/make_fonts.py` from `assets/fonts/source/` (variable fonts, OFL).
 - `scripts/make-icons.mjs`: the launcher, adaptive, splash, favicon and Play icons from the story flame.

@@ -194,7 +194,7 @@ function Hello({ onStart, onSkip }: { onStart: () => void; onSkip: () => void })
   const turns = [-14, -7, 0, 7, 14];
   const shifts = [-0.8, -0.42, 0, 0.42, 0.8];
   const lifts = [0, 14, 26, 14, 0];
-  const stage = Math.min(430, height * 0.52);
+  const stage = Math.min(430, height * 0.48);
   return (
     <View style={{ flex: 1, backgroundColor: C.page }}>
       <View style={{ height: insets.top + stage, backgroundColor: C.band, borderBottomLeftRadius: 34, borderBottomRightRadius: 34, overflow: 'hidden' }}>
@@ -214,7 +214,7 @@ function Hello({ onStart, onSkip }: { onStart: () => void; onSkip: () => void })
           ))}
         </View>
       </View>
-      <View style={{ flex: 1, paddingHorizontal: GUTTER + 2, paddingTop: 26, justifyContent: 'space-between', paddingBottom: insets.bottom + 14 }}>
+      <ScrollView bounces={false} style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingHorizontal: GUTTER + 2, paddingTop: 26, justifyContent: 'space-between', gap: 24, paddingBottom: insets.bottom + 14 }}>
         <Rise i={4} style={{ gap: 12 }}>
           <T v="display" accessibilityRole="header" style={{ fontSize: 35, lineHeight: 39 }}>
             Every story you read and hear, in one place
@@ -228,7 +228,7 @@ function Hello({ onStart, onSkip }: { onStart: () => void; onSkip: () => void })
           <Button label="Get started" onPress={onStart} />
           <Button label="Skip for now" kind="quiet" onPress={onSkip} />
         </Rise>
-      </View>
+      </ScrollView>
     </View>
   );
 }

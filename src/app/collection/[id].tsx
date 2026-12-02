@@ -26,7 +26,10 @@ export default function CollectionPage() {
             {c.title}
           </T>
           <T v="body" color={C.ink2} style={{ textAlign: 'center' }}>
-            {`${c.line} · ${books.length} books`}
+            {c.line}
+          </T>
+          <T v="meta" color={C.mute} style={{ textAlign: 'center' }}>
+            {`${books.length} books`}
           </T>
         </View>
       </Rise>

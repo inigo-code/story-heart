@@ -9,7 +9,7 @@ import { tintOf } from '@/ui/cover';
 import { RefCover, artOf, progressLine } from '@/ui/diary';
 import { tick } from '@/ui/motion';
 import { Button, Icon, RoundButton, T } from '@/ui/parts';
-import { C, F, GUTTER, R, fontFor, hasTamil } from '@/ui/theme';
+import { C, F, GUTTER, R, fontFor, hasTamil, inputFont } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
 // Keep a quote: written straight onto a slip of paper, with the page and a note of the reader's own. Opened from a
@@ -101,7 +101,7 @@ export default function QuotePage() {
               }}
             />
           ) : null}
-          {book ? <Button small label="Save" disabled={!text.trim()} onPress={save} /> : null}
+          {book ? <Button small label={old ? 'Save' : 'Keep'} disabled={!text.trim()} onPress={save} /> : null}
         </View>
       </View>
 
@@ -159,7 +159,7 @@ export default function QuotePage() {
               placeholderTextColor={C.mute}
               selectionColor={C.flame}
               accessibilityLabel="Page"
-              style={[{ flex: 1, height: 50, borderRadius: R.md, backgroundColor: C.band, paddingHorizontal: 16, fontFamily: F.sans, fontSize: 16, color: C.ink }, web]}
+              style={[{ flex: 1, minHeight: 50, borderRadius: R.md, backgroundColor: C.band, paddingHorizontal: 16, ...inputFont(F.sans, 16, page), color: C.ink }, web]}
             />
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginTop: 10 }}>
@@ -172,10 +172,9 @@ export default function QuotePage() {
               placeholderTextColor={C.mute}
               selectionColor={C.flame}
               accessibilityLabel="Your note"
-              style={[{ flex: 1, minHeight: 90, borderRadius: R.md, backgroundColor: C.band, padding: 14, fontFamily: F.italic, fontSize: 16.5, lineHeight: 23, color: C.ink, textAlignVertical: 'top' }, web]}
+              style={[{ flex: 1, minHeight: 90, borderRadius: R.md, backgroundColor: C.band, padding: 14, ...inputFont(F.italic, 16.5, note, 23), color: C.ink, textAlignVertical: 'top' }, web]}
             />
           </View>
-          {!old ? <Button label="Keep this quote" icon="format-quote" disabled={!text.trim()} style={{ marginTop: 24 }} onPress={save} /> : null}
         </ScrollView>
       )}
     </View>

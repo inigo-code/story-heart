@@ -256,7 +256,7 @@ export function OnAirHero({ show, where }: { show: Show; where: string }) {
       <View pointerEvents="box-none" style={{ flex: 1, justifyContent: 'space-between' }}>
         <View pointerEvents="none" style={{ gap: 4 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Flame size={18} flicker />
+            <Flame size={18} />
             <T v="small" color="rgba(255,255,255,0.85)">{`No. 1 in ${where}`}</T>
           </View>
           <T v="title" color={C.white} numberOfLines={3} style={{ fontSize: 22, lineHeight: 26 }}>

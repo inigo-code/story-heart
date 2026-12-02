@@ -9,7 +9,7 @@ import { entry, logReading } from '@/lib/diary';
 import { RefCover } from './refCover';
 import { tick } from './motion';
 import { Button, Icon, T } from './parts';
-import { C, F, GUTTER, R } from './theme';
+import { C, F, GUTTER, R, inputFont } from './theme';
 import { toast } from './toast';
 
 // Logging a reading: the rating, the days it was started and finished, and a few words about it. It opens by itself
@@ -112,7 +112,7 @@ function DateField({ label, value, onChange, open, onOpen }: { label: string; va
         }}
         accessibilityRole="button"
         accessibilityState={{ selected: on }}
-        style={{ height: 36, paddingHorizontal: 14, borderRadius: R.pill, justifyContent: 'center', backgroundColor: on ? C.ink : C.band }}>
+        style={{ minHeight: 36, paddingHorizontal: 14, borderRadius: R.pill, justifyContent: 'center', backgroundColor: on ? C.ink : C.band }}>
         <T v="label" color={on ? C.white : C.ink} style={{ fontSize: 13.5 }}>
           {text}
         </T>
@@ -147,7 +147,7 @@ function DateField({ label, value, onChange, open, onOpen }: { label: string; va
           {chip('Yesterday', today - DAY)}
           {chip('A week ago', today - 7 * DAY)}
           {value ? (
-            <Pressable onPress={() => onChange(undefined)} accessibilityRole="button" style={{ height: 36, paddingHorizontal: 10, justifyContent: 'center' }}>
+            <Pressable onPress={() => onChange(undefined)} accessibilityRole="button" style={{ minHeight: 36, paddingHorizontal: 10, justifyContent: 'center' }}>
               <T v="label" color={C.ink2} style={{ fontSize: 13.5 }}>
                 Clear
               </T>
@@ -221,7 +221,7 @@ function Sheet({ ask }: { ask: NonNullable<Ask> }) {
           selectionColor={C.flame}
           accessibilityLabel="Your review"
           style={[
-            { marginTop: 20, minHeight: 110, borderRadius: R.md, backgroundColor: C.band, padding: 16, paddingTop: 14, fontFamily: F.serif, fontSize: 17, lineHeight: 25, color: C.ink, textAlignVertical: 'top' },
+            { marginTop: 20, minHeight: 110, borderRadius: R.md, backgroundColor: C.band, padding: 16, paddingTop: 14, ...inputFont(F.serif, 17, review, 25), color: C.ink, textAlignVertical: 'top' },
             Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null,
           ]}
         />

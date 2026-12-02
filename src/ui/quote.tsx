@@ -12,6 +12,14 @@ import { C, F, R, fontFor, hasTamil } from './theme';
 // A kept quote, as a slip of paper: the book's colour in its big opening mark and the thread down its edge, the line in
 // the serif, the reader's note under it in italic, and the book at its foot.
 
+/** Where a quote is: a typed number reads "page 12", a chapter kept from the reader reads as itself. */
+export function quotePlace(page: string | undefined, start = false): string | null {
+  const p = page?.trim();
+  if (!p) return null;
+  if (/^\d+$/.test(p)) return `${start ? 'Page' : 'page'} ${p}`;
+  return /^chapter/i.test(p) || !/^[IVXLC]+$/.test(p) ? p : `Chapter ${p}`;
+}
+
 export function QuoteCard({ q, showBook = true }: { q: Quote; showBook?: boolean }) {
   const router = useRouter();
   const tint = tintOf(artOf(q.book));
@@ -21,7 +29,7 @@ export function QuoteCard({ q, showBook = true }: { q: Quote; showBook?: boolean
   return (
     <TapCard
       onPress={() => router.push({ pathname: '/quote', params: { id: q.id } })}
-      accessibilityLabel={`“${q.text}” ${q.book.title}${q.page ? `, page ${q.page}` : ''}. Edit`}
+      accessibilityLabel={`“${q.text}” ${q.book.title}${quotePlace(q.page) ? `, ${quotePlace(q.page)}` : ''}. Edit`}
       style={{ borderRadius: R.card, backgroundColor: C.paper, overflow: 'hidden' }}>
       <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, backgroundColor: tint }} />
       <View pointerEvents="none" style={{ paddingLeft: 22, paddingRight: 20, paddingTop: 14, paddingBottom: 18 }}>
@@ -42,12 +50,12 @@ export function QuoteCard({ q, showBook = true }: { q: Quote; showBook?: boolean
                 {q.book.title}
               </T>
               <T v="meta" color={C.ink2} numberOfLines={1} style={{ fontSize: 12.5 }}>
-                {[q.book.authors.split(',')[0], q.page ? `page ${q.page}` : null].filter(Boolean).join(' · ')}
+                {[q.book.authors.split(',')[0], quotePlace(q.page)].filter(Boolean).join(' · ')}
               </T>
             </View>
           </View>
         ) : q.page ? (
-          <T v="meta" color={C.ink2} style={{ marginTop: 10 }}>{`Page ${q.page}`}</T>
+          <T v="meta" color={C.ink2} style={{ marginTop: 10 }}>{quotePlace(q.page, true)}</T>
         ) : null}
       </View>
     </TapCard>

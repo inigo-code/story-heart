@@ -102,6 +102,20 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
   Gutenberg links (gutenberg.org answered 503 to this PC), airplane mode, and the merged manifest (react-native-webview
   and expo-asset were added; neither should add a permission). Rebuild the page with `node scripts/make-reader.mjs`
   after changing `reader/main.js`.
+- **Review before the first build (2026-12-02):** every screen walked at 360 x 780 for text, cut-offs, sizes, colour,
+  fonts, logic and duplicates, plus an AI-look check (the unslop skill, in polish mode: DESIGN.md is the direction).
+  Fixed: long section titles ran off the screen (`SectionHead` now wraps); fixed heights around text became
+  `minHeight` everywhere, so nothing clips at 200% text; text fields pick the Tamil partner font as you type
+  (`inputFont` in `theme.ts`); one shared slider (`src/ui/track.tsx`); You's numbers were placeholders and now count
+  books read, minutes and the streak; quotes kept in the reader read "Chapter I", not "page I"; the quote page had two
+  save buttons (one now, "Keep" in the header); the progress page's pages field squeezed its text into a thin column;
+  the welcome's buttons pressed against its text on a 780-tall screen (it scrolls now); the streak calendar has its own
+  weekday row; the chart's fallback country is the phone's, not India; the reader marks choices in ink, not orange;
+  "Titlepage" reads "Title page"; the Home and chart flames no longer flicker (only the streak page and the celebration
+  do); the reader's page script is pinned by its hash in the content policy. What's new gained a line for the reader.
+  Kept on purpose: About's "A HEART APP" pill (PRODUCT.md), the springs, the flame's gradient (the mark) and the quote
+  slip's thread of colour (DESIGN.md). Still to check on a phone: the same at 200% text in Tamil, and whether Android's
+  own selection menu in the reader (Copy, Share, Web search) breaks "everything stays in the app".
 - Milestone 3, still to do: the English library built by script (PLAN.md section 5) in place of the hand-picked shelf,
   highlights in colours with notes, bookmarks, full-text search, the dictionary on a long press, volume keys, keeping
   the screen on, the reader's own reading speed for time left, and a storage page listing downloads.

@@ -179,15 +179,15 @@ function Shelves() {
             accessibilityRole="button"
             accessibilityLabel={`${s.label}, ${list.length}`}
             scale={0.96}
-            style={{ flex: 1, height: 118, borderRadius: R.card, borderWidth: 1, borderColor: C.line, padding: 12, overflow: 'hidden', justifyContent: 'space-between' }}>
+            style={{ flex: 1, minHeight: 118, borderRadius: R.card, borderWidth: 1, borderColor: C.line, padding: 12, overflow: 'hidden' }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
               <T style={{ fontFamily: F.display, fontSize: 32, lineHeight: 36, color: C.ink }}>{list.length}</T>
               <Icon name={SHELF_ICON[s.id]} size={18} color={list.length ? C.flame : C.mute} filled />
             </View>
-            <T v="metaM" numberOfLines={1}>
+            <T v="metaM" numberOfLines={1} style={{ marginTop: 2 }}>
               {s.short}
             </T>
-            {/* The newest covers peek over the card's foot. */}
+            {/* The newest covers peek over the card's foot, under the label. */}
             <View pointerEvents="none" style={{ position: 'absolute', right: -4, bottom: -18, flexDirection: 'row' }} importantForAccessibility="no-hide-descendants">
               {list.slice(0, 2).map((e, i) => (
                 <View key={e.id} style={{ marginLeft: -14, transform: [{ rotate: `${i ? 8 : -4}deg` }], opacity: 0.95 }}>

@@ -126,6 +126,7 @@ export function RoundButton({
   color,
   size = 22,
   filled,
+  tone,
   children,
 }: {
   name?: IconName;
@@ -135,6 +136,8 @@ export function RoundButton({
   color?: string;
   size?: number;
   filled?: boolean;
+  /** Colours for a page with its own ground (the reader's themes): its surface, ink and hairline. */
+  tone?: { bg: string; fg: string; line: string };
   children?: ReactNode;
 }) {
   return (
@@ -153,11 +156,11 @@ export function RoundButton({
         gap: 4,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: glass ? 'rgba(255,255,255,0.16)' : C.white,
+        backgroundColor: tone ? tone.bg : glass ? 'rgba(255,255,255,0.16)' : C.white,
         borderWidth: glass ? 0 : StyleSheet.hairlineWidth * 2,
-        borderColor: C.line,
+        borderColor: tone ? tone.line : C.line,
       }}>
-      {name ? <Icon name={name} size={size} color={color ?? (glass ? C.white : C.ink)} filled={filled} /> : null}
+      {name ? <Icon name={name} size={size} color={color ?? (tone ? tone.fg : glass ? C.white : C.ink)} filled={filled} /> : null}
       {children}
     </Tap>
   );
@@ -231,12 +234,12 @@ export function SectionHead({ title, sub, onPress, action, style }: { title: str
   return (
     <View style={[{ paddingHorizontal: GUTTER }, style]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'button' : 'header'} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-          <T v="section">{title}</T>
+        <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'button' : 'header'} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 2, flexShrink: 1 }}>
+          <T v="section" style={{ flexShrink: 1 }}>{title}</T>
           {onPress && !action ? <Icon name="chevron-right" size={24} color={C.mute} /> : null}
         </Pressable>
         {action ? (
-          <Pressable onPress={onPress} accessibilityRole="button" hitSlop={10}>
+          <Pressable onPress={onPress} accessibilityRole="button" hitSlop={10} style={{ marginLeft: 12 }}>
             <T v="metaM" color={C.ink2}>
               {action}
             </T>

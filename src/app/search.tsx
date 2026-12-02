@@ -12,7 +12,7 @@ import { BookCover } from '@/ui/books';
 import { RefCover, ShelfButton } from '@/ui/diary';
 import { Rise, Tap, TapCard } from '@/ui/motion';
 import { Icon, RoundButton, T } from '@/ui/parts';
-import { C, F, GUTTER, R } from '@/ui/theme';
+import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
 
 // Search: one field for everything. The free library answers at once (title, author, its Tamil or Latin spelling, or
 // kind of book); then any book in print, from Open Library and Google Books, to put on a shelf; and, for a book no one
@@ -81,7 +81,7 @@ export default function Search() {
   return (
     <View style={{ flex: 1, backgroundColor: C.page, paddingTop: insets.top + 8 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16 }}>
-        <View style={{ flex: 1, height: 50, borderRadius: R.pill, backgroundColor: C.band, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 10 }}>
+        <View style={{ flex: 1, minHeight: 50, borderRadius: R.pill, backgroundColor: C.band, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 10 }}>
           <Icon name="search" size={21} color={C.ink2} />
           <TextInput
             autoFocus
@@ -91,7 +91,7 @@ export default function Search() {
             placeholderTextColor={C.mute}
             returnKeyType="search"
             selectionColor={C.flame}
-            style={[{ flex: 1, fontFamily: F.sans, fontSize: 16, color: C.ink, paddingVertical: 0 }, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null]}
+            style={[{ flex: 1, ...inputFont(F.sans, 16, q), color: C.ink, paddingVertical: 0 }, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null]}
             accessibilityLabel="Search"
           />
           {q ? (
@@ -116,7 +116,7 @@ export default function Search() {
                   onPress={() => setQ(k)}
                   accessibilityRole="button"
                   scale={0.95}
-                  style={{ height: 44, paddingLeft: 12, paddingRight: 16, borderRadius: 12, borderWidth: 1, borderColor: C.outline, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  style={{ minHeight: 44, paddingLeft: 12, paddingRight: 16, borderRadius: 12, borderWidth: 1, borderColor: C.outline, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <Icon name={(KIND_ICON[k] ?? 'book') as never} size={20} />
                   <T v="label" style={{ fontSize: 14 }}>
                     {k}

@@ -62,7 +62,7 @@ function TabBar({ state, navigateToTab }: BarProps) {
                 accessibilityRole="tab"
                 accessibilityState={{ selected: on }}
                 accessibilityLabel={tab.label}
-                style={{ height: 46, minWidth: 44, borderRadius: 23, paddingHorizontal: on ? 14 : 11, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: on ? CREAM : 'transparent' }}>
+                style={{ minHeight: 46, minWidth: 44, borderRadius: 23, paddingHorizontal: on ? 14 : 11, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: on ? CREAM : 'transparent' }}>
                 <TabIcon name={tab.icon} on={on} />
                 {on ? (
                   <Animated.View entering={FadeIn.duration(220)}>

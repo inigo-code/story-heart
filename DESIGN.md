@@ -48,12 +48,17 @@ Static cuts per weight (`tools/fonts/make_fonts.py`); never set `fontWeight`.
 ## Layout and components
 
 - Page: a big serif title at the top left (`TabPage`), round 40dp header buttons (`RoundButton`, white with a hairline,
-  or soft glass on a coloured page), side gutter 22.
+  or soft glass on a coloured page; the reader passes its page's own colours as `tone`), side gutter 22.
 - Tab bar: a floating white pill with four tabs (Home, Library, Podcasts, Quotes), the open one in a grey capsule with a
   filled icon, and search as its own round button beside it. Profile and settings sit behind the round button at the
   top of Home.
 - Sections: serif head with a chevron when it opens more, an optional grey line under it; some sit on the soft band.
-- Covers in rows run off the right edge, each with an outlined FREE tag and a headphones mark for an audiobook.
+- Covers in rows run off the right edge, each standing on a shelf plank; an audiobook's round mark stands on the plank
+  at the cover's foot, clear of the title printed on real covers.
+- Sliders: one `Track` (`src/ui/track.tsx`), an ink rail with a knob that glides to where it is let go; the progress
+  page and the reader's place slider (in the page's colours) both use it.
+- Text never sits in a fixed height: chips, pills, fields, rows and cards take `minHeight`, so they grow with the
+  phone's text size up to 200% (Tamil included). Only the tab bar's labels hold their size.
 - Hero cards: today's free book and the library's featured books are wide cards in the book's colour, the cover tipped
   or standing on the right, a white "Read free" pill and a glass listen button.
 - Collections: white cards with the books stacked on the right (Apple Books' "More to Explore").
@@ -87,6 +92,10 @@ apps, build your own version of it and don't fail to be creative"). What is Stor
 - **Quotes are slips of paper:** warm paper (`C.paper`), a thread of the book's colour down the left edge, a big
   opening mark in that colour, the line in the serif and the reader's note in italic. A quote is written straight onto
   its slip. On the Quotes tab the books' covers along the top narrow the list to one book.
+- **The reader** keeps out of the way: four pages (Paper, Sepia, Night, Black), the chapter above and "min left in
+  chapter" and the percent below in quiet type; a tap in the middle brings round buttons in the page's colours, the
+  place slider and Contents and Type and page sheets in the page's colours too. What is chosen there is marked in the
+  page's ink, never the flame's orange. A selected line offers "Keep this line" and goes onto a slip in Quotes.
 - **Designed covers** for books and podcast artwork that have none: a strong colour, one shape, a title band.
 - **On air:** a chart's number one is a big card in its colour with the flame; the rest rank in the serif, the top
   three in the flame's orange; Follow is a plus that springs into a tick.

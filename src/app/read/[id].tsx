@@ -19,7 +19,8 @@ import { ReaderView } from '@/reader/ReaderView';
 import { BookCover } from '@/ui/books';
 import { openLog } from '@/ui/log';
 import { Tap, tick } from '@/ui/motion';
-import { Button, Icon, T, type IconName } from '@/ui/parts';
+import { Button, Icon, RoundButton, T } from '@/ui/parts';
+import { Track } from '@/ui/track';
 import { C, F, GUTTER, R } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
@@ -152,6 +153,7 @@ function Reader({ b }: { b: Book }) {
       case 'relocate': {
         const p = { ...m, chapter: chapterName(m.chapter) };
         setPlace(p);
+        setScrub(null);
         active.current = Date.now();
         savePosition(b.id, { cfi: p.cfi, fraction: p.fraction, chapter: p.chapter });
         const e = entry(ref.key);
@@ -192,7 +194,8 @@ function Reader({ b }: { b: Book }) {
   };
 
   const pct = Math.round((scrub ?? place?.fraction ?? positionOf(b.id)?.fraction ?? 0) * 100);
-  const left = place?.left?.section ? Math.max(1, Math.round(place.left.section)) : null;
+  // Under half a minute left, the chapter is ending: say nothing rather than "1 min".
+  const left = place?.left?.section && place.left.section >= 0.5 ? Math.round(place.left.section) : null;
   const reading = phase === 'reading';
 
   return (
@@ -203,15 +206,15 @@ function Reader({ b }: { b: Book }) {
         {reading ? (
           <>
             <View pointerEvents="none" style={[styles.quiet, { top: 0, height: MARGIN }]}>
-              <T v="small" color={theme.mute} numberOfLines={1} style={{ fontFamily: F.sansMedium, maxWidth: '70%' }}>
+              <T v="small" color={theme.mute} numberOfLines={1} style={{ maxWidth: '70%' }}>
                 {place?.chapter || b.title}
               </T>
             </View>
             <View pointerEvents="none" style={[styles.quiet, { bottom: 0, height: MARGIN, justifyContent: 'space-between', flexDirection: 'row', paddingHorizontal: GUTTER + 2 }]}>
-              <T v="small" color={theme.mute} style={{ fontFamily: F.sansMedium }}>
+              <T v="small" color={theme.mute}>
                 {left ? `${left} min left in chapter` : ''}
               </T>
-              <T v="small" color={theme.mute} style={{ fontFamily: F.sansMedium }}>
+              <T v="small" color={theme.mute}>
                 {`${pct}%`}
               </T>
             </View>
@@ -224,7 +227,7 @@ function Reader({ b }: { b: Book }) {
       {reading && chrome ? (
         <>
           <Animated.View entering={SlideInUp.duration(220).reduceMotion(RM)} exiting={SlideOutUp.duration(180).reduceMotion(RM)} style={[styles.top, { paddingTop: insets.top + 8, backgroundColor: theme.bar, borderBottomColor: theme.line }]}>
-            <Round name="close" label="Close the book" theme={theme} onPress={close} />
+            <RoundButton name="close" label="Close the book" tone={{ bg: theme.bar, fg: theme.fg, line: theme.line }} onPress={close} />
             <View style={{ flex: 1, alignItems: 'center', paddingHorizontal: 8 }}>
               <T v="label" color={theme.fg} numberOfLines={1}>
                 {b.roman ?? b.title}
@@ -234,25 +237,28 @@ function Reader({ b }: { b: Book }) {
               </T>
             </View>
             <View style={{ flexDirection: 'row', gap: 8 }}>
-              <Round name="format-list-bulleted" label="Contents" theme={theme} onPress={() => setSheet('contents')} />
-              <Round name="text-fields" label="Type and page" theme={theme} onPress={() => setSheet('look')} />
+              <RoundButton name="format-list-bulleted" label="Contents" tone={{ bg: theme.bar, fg: theme.fg, line: theme.line }} onPress={() => setSheet('contents')} />
+              <RoundButton name="text-fields" label="Type and page" tone={{ bg: theme.bar, fg: theme.fg, line: theme.line }} onPress={() => setSheet('look')} />
             </View>
           </Animated.View>
           <Animated.View entering={SlideInDown.duration(220).reduceMotion(RM)} exiting={SlideOutDown.duration(180).reduceMotion(RM)} style={[styles.bottom, { paddingBottom: insets.bottom + 14, backgroundColor: theme.bar, borderTopColor: theme.line }]}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
               <T v="metaM" color={theme.fg} numberOfLines={1} style={{ flex: 1 }}>
-                {scrub !== null ? 'Let go to jump here' : place?.chapter || ' '}
+                {place?.chapter || ' '}
               </T>
               <T v="numeral" color={theme.fg} style={{ fontSize: 20, marginLeft: 12 }}>
                 {`${pct}%`}
               </T>
             </View>
             <Track
-              value={place?.fraction ?? 0}
-              theme={theme}
+              value={scrub ?? place?.fraction ?? 0}
+              label="Place in the book"
+              step={0.02}
+              look={{ rail: theme.line, fill: theme.fg, ring: theme.bar, thick: 4, knob: 20 }}
               onMove={setScrub}
               onDone={(v) => {
-                setScrub(null);
+                // The jump is shown at once; the page's own report of where it landed clears it.
+                setScrub(v);
                 active.current = Date.now();
                 view.current?.send({ cmd: 'fraction', value: v });
               }}
@@ -315,14 +321,14 @@ function Waiting({ b, theme, phase, part, onRetry, onClose }: { b: Book; theme: 
       : phase === 'opening'
         ? 'Opening'
         : phase === 'offline'
-          ? 'The book couldn’t come down. Check your connection and try again.'
+          ? 'The book didn’t download. Check your connection and try again.'
           : phase === 'failed'
-            ? 'This book couldn’t open. Try getting it again.'
+            ? 'This book didn’t open. Try downloading it again.'
             : 'This book comes to the library in a later update.';
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: theme.bg, alignItems: 'center', justifyContent: 'center', paddingHorizontal: GUTTER * 2 }]}>
       <View style={{ position: 'absolute', top: insets.top + 8, left: 16 }}>
-        <Round name="close" label="Close" theme={theme} onPress={onClose} />
+        <RoundButton name="close" label="Close" tone={{ bg: theme.bar, fg: theme.fg, line: theme.line }} onPress={onClose} />
       </View>
       <BookCover b={b} width={150} />
       <T v="section" color={theme.fg} style={{ marginTop: 28, textAlign: 'center' }} numberOfLines={2}>
@@ -337,60 +343,6 @@ function Waiting({ b, theme, phase, part, onRetry, onClose }: { b: Book; theme: 
         </View>
       ) : null}
       {phase === 'offline' || phase === 'failed' ? <Button label="Try again" style={{ marginTop: 22, paddingHorizontal: 28 }} onPress={onRetry} /> : null}
-    </View>
-  );
-}
-
-function Round({ name, label, theme, onPress }: { name: IconName; label: string; theme: ReaderTheme; onPress: () => void }) {
-  return (
-    <Tap
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      hitSlop={4}
-      scale={0.92}
-      style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth * 2, borderColor: theme.line, backgroundColor: theme.bar }}>
-      <Icon name={name} size={22} color={theme.fg} />
-    </Tap>
-  );
-}
-
-/** Where the reader is in the book: drag or tap along it to jump. */
-function Track({ value, theme, onMove, onDone }: { value: number; theme: ReaderTheme; onMove: (v: number) => void; onDone: (v: number) => void }) {
-  const width = useRef(1);
-  const last = useRef(value);
-  const [live, setLive] = useState<number | null>(null);
-  const v = live ?? value;
-  const at = (x: number) => Math.max(0, Math.min(1, x / width.current));
-  const move = (x: number) => {
-    last.current = at(x);
-    setLive(last.current);
-    onMove(last.current);
-  };
-  return (
-    <View
-      onStartShouldSetResponder={() => true}
-      onMoveShouldSetResponder={() => true}
-      onResponderTerminationRequest={() => false}
-      onResponderGrant={(e) => move(e.nativeEvent.locationX)}
-      onResponderMove={(e) => move(e.nativeEvent.locationX)}
-      onResponderRelease={() => {
-        setLive(null);
-        onDone(last.current);
-      }}
-      onResponderTerminate={() => setLive(null)}
-      onLayout={(e) => (width.current = e.nativeEvent.layout.width || 1)}
-      accessible
-      accessibilityRole="adjustable"
-      accessibilityLabel="Place in the book"
-      accessibilityValue={{ min: 0, max: 100, now: Math.round(value * 100), text: `${Math.round(value * 100)} percent` }}
-      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-      onAccessibilityAction={(e) => onDone(Math.max(0, Math.min(1, value + (e.nativeEvent.actionName === 'increment' ? 0.02 : -0.02))))}
-      style={{ height: 40, justifyContent: 'center', marginVertical: 4 }}>
-      <View pointerEvents="none" style={{ height: 4, borderRadius: 2, backgroundColor: theme.line, overflow: 'hidden' }}>
-        <View style={{ height: 4, width: `${v * 100}%`, backgroundColor: theme.fg }} />
-      </View>
-      <View pointerEvents="none" style={{ position: 'absolute', left: `${v * 100}%`, marginLeft: -9, width: 18, height: 18, borderRadius: 9, backgroundColor: theme.fg, borderWidth: 3, borderColor: theme.bar }} />
     </View>
   );
 }
@@ -411,7 +363,7 @@ function Contents({ toc, theme, current, name, onPick }: { toc: TocItem[]; theme
                 <T v={on ? 'label' : 'body'} color={theme.fg} style={{ flex: 1, fontSize: t.depth ? 15 : 16 }} numberOfLines={2}>
                   {label}
                 </T>
-                {on ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: C.flame }} /> : null}
+                {on ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: theme.fg }} /> : null}
               </Tap>
             );
           })
@@ -428,7 +380,7 @@ function Contents({ toc, theme, current, name, onPick }: { toc: TocItem[]; theme
 function LookSheet({ look, theme, setLook }: { look: ReaderLook; theme: ReaderTheme; setLook: (p: Partial<ReaderLook>) => void }) {
   const i = SIZES.indexOf(look.size);
   const step = (d: number) => setLook({ size: SIZES[Math.max(0, Math.min(SIZES.length - 1, (i < 0 ? 4 : i) + d))] });
-  const seg = (on: boolean) => ({ flex: 1, height: 44, borderRadius: R.md, alignItems: 'center' as const, justifyContent: 'center' as const, borderWidth: on ? 2 : StyleSheet.hairlineWidth * 2, borderColor: on ? theme.fg : theme.line });
+  const seg = (on: boolean) => ({ flex: 1, minHeight: 48, paddingVertical: 8, paddingHorizontal: 8, borderRadius: R.md, alignItems: 'center' as const, justifyContent: 'center' as const, borderWidth: on ? 2 : StyleSheet.hairlineWidth * 2, borderColor: on ? theme.fg : theme.line });
   return (
     <ScrollView contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 18, paddingBottom: 8 }}>
       <T v="section" color={theme.fg} accessibilityRole="header">
@@ -440,7 +392,7 @@ function LookSheet({ look, theme, setLook }: { look: ReaderLook; theme: ReaderTh
           const on = t.id === look.theme;
           return (
             <Tap key={t.id} onPress={() => setLook({ theme: t.id })} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={t.name} scale={0.94} style={{ alignItems: 'center', gap: 6, flex: 1 }}>
-              <View style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: t.bg, borderWidth: on ? 3 : StyleSheet.hairlineWidth * 2, borderColor: on ? C.flame : theme.line, alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: t.bg, borderWidth: on ? 3 : StyleSheet.hairlineWidth * 2, borderColor: on ? theme.fg : theme.line, alignItems: 'center', justifyContent: 'center' }}>
                 <T color={t.fg} style={{ fontFamily: F.serif, fontSize: 20, lineHeight: 24 }}>
                   Aa
                 </T>
@@ -459,7 +411,7 @@ function LookSheet({ look, theme, setLook }: { look: ReaderLook; theme: ReaderTh
             A
           </T>
         </Tap>
-        <View style={{ width: 70, alignItems: 'center' }} accessibilityLiveRegion="polite">
+        <View style={{ minWidth: 72, paddingHorizontal: 4, alignItems: 'center' }} accessibilityLiveRegion="polite">
           <T v="numeral" color={theme.fg} style={{ fontSize: 20 }}>
             {`${Math.round((look.size / 18) * 100)}%`}
           </T>
@@ -505,13 +457,15 @@ function LookSheet({ look, theme, setLook }: { look: ReaderLook; theme: ReaderTh
             </T>
           </Tap>
         ))}
-        <Tap onPress={() => setLook({ justify: !look.justify })} accessibilityRole="switch" accessibilityState={{ checked: look.justify }} accessibilityLabel="Even edges" scale={0.97} style={[seg(look.justify), { flexDirection: 'row', gap: 8 }]}>
-          <Icon name="format-align-justify" size={20} color={theme.fg} />
-          <T v="bodyM" color={theme.fg}>
-            Even
-          </T>
-        </Tap>
       </View>
+
+      <Tap onPress={() => setLook({ justify: !look.justify })} accessibilityRole="switch" accessibilityState={{ checked: look.justify }} scale={0.98} style={[seg(look.justify), { flex: 0, flexDirection: 'row', gap: 10, justifyContent: 'flex-start', paddingHorizontal: 16 }]}>
+        <Icon name="format-align-justify" size={20} color={theme.fg} />
+        <T v="bodyM" color={theme.fg} style={{ flex: 1 }}>
+          Even edges
+        </T>
+        <Icon name={look.justify ? 'check-circle' : 'radio-button-unchecked'} size={22} color={look.justify ? theme.fg : theme.mute} filled={look.justify} />
+      </Tap>
     </ScrollView>
   );
 }
@@ -521,5 +475,5 @@ const styles = StyleSheet.create({
   top: { position: 'absolute', top: 0, left: 0, right: 0, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 10, borderBottomWidth: StyleSheet.hairlineWidth },
   bottom: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: GUTTER, paddingTop: 14, borderTopWidth: StyleSheet.hairlineWidth },
   keep: { position: 'absolute', alignSelf: 'center' },
-  keepButton: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 46, paddingHorizontal: 20, borderRadius: 23, backgroundColor: C.ink },
+  keepButton: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 46, paddingHorizontal: 20, borderRadius: 23, backgroundColor: C.ink },
 });

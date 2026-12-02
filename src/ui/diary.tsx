@@ -135,7 +135,7 @@ function Sheet({ b }: { b: BookRef }) {
             toast('Taken off your shelves', { label: 'Undo', run: undo }, 'delete-outline' as IconName);
           }}
           accessibilityRole="button"
-          style={({ pressed }) => ({ marginTop: 18, marginHorizontal: GUTTER, height: 48, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? C.press : 'transparent' })}>
+          style={({ pressed }) => ({ marginTop: 18, marginHorizontal: GUTTER, minHeight: 48, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? C.press : 'transparent' })}>
           <T v="label" color={C.ink2}>
             Take it off my shelves
           </T>
@@ -277,5 +277,5 @@ export const onShelf = (key: string) => entry(key)?.shelf;
 
 const styles = StyleSheet.create({
   band: { position: 'absolute', left: 0, right: 0, height: 2 },
-  tilePct: { position: 'absolute', left: 6, bottom: 6, paddingHorizontal: 6, height: 20, borderRadius: 10, backgroundColor: 'rgba(17,17,17,0.78)', justifyContent: 'center' },
+  tilePct: { position: 'absolute', left: 6, bottom: 6, paddingHorizontal: 6, minHeight: 20, borderRadius: 10, backgroundColor: 'rgba(17,17,17,0.78)', justifyContent: 'center' },
 });

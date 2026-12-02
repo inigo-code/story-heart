@@ -110,7 +110,7 @@ export default function Library() {
               }}
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
-              style={{ height: 34, paddingHorizontal: 14, borderRadius: R.pill, justifyContent: 'center', backgroundColor: on ? C.ink : C.band }}>
+              style={{ minHeight: 34, paddingHorizontal: 14, borderRadius: R.pill, justifyContent: 'center', backgroundColor: on ? C.ink : C.band }}>
               <T v="label" color={on ? C.white : C.ink} style={{ fontSize: 13.5 }}>
                 {f.label}
               </T>
@@ -210,7 +210,7 @@ function FeaturedCard({ b, i, x, step, card }: { b: Book; i: number; x: SharedVa
         onPress={() => router.push(`/book/${b.id}`)}
         accessibilityRole="button"
         accessibilityLabel={`${b.roman ?? b.title}, ${b.authorRoman ?? b.author}. ${b.about}`}
-        style={[{ width: card, height: 250, borderRadius: 14, backgroundColor: PAPER, flexDirection: 'row', overflow: 'hidden', borderTopWidth: 6, borderTopColor: b.art.bg }, lift]}>
+        style={[{ width: card, minHeight: 250, borderRadius: 14, backgroundColor: PAPER, flexDirection: 'row', overflow: 'hidden', borderTopWidth: 6, borderTopColor: b.art.bg }, lift]}>
         {/* An open book: the cover on the left page, the first line set on the right, a soft gutter between. */}
         <View style={{ width: card * 0.44, alignItems: 'center', justifyContent: 'center', backgroundColor: PAPER2 }}>
           <BookCover b={b} width={Math.min(108, card * 0.32)} />
@@ -248,7 +248,7 @@ function FeaturedCard({ b, i, x, step, card }: { b: Book; i: number; x: SharedVa
 
 const styles = StyleSheet.create({
   source: {
-    height: 40,
+    minHeight: 40,
     borderRadius: R.pill,
     paddingLeft: 8,
     paddingRight: 14,
@@ -264,7 +264,7 @@ const styles = StyleSheet.create({
   search: {
     marginHorizontal: GUTTER,
     marginTop: 16,
-    height: 50,
+    minHeight: 50,
     borderRadius: 14,
     backgroundColor: C.band,
     flexDirection: 'row',

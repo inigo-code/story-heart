@@ -1,6 +1,8 @@
 import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 
+import { useDiary } from '@/lib/diary';
+import { useProgress } from '@/lib/progress';
 import { setSettings, useSettings } from '@/lib/settings';
 import { Rise } from '@/ui/motion';
 import { Button, Group, Icon, Page, Row, SectionHead, T } from '@/ui/parts';
@@ -13,10 +15,14 @@ export default function Profile() {
   const router = useRouter();
   const s = useSettings();
   const soon = () => toast('Coming in a later update');
+  const diary = useDiary();
+  const { total, streak } = useProgress();
+  const read = diary.on('read').length;
+  const minutes = Math.round(total);
   const stats = [
-    { n: '0', label: 'books' },
-    { n: '0', label: 'minutes' },
-    { n: '0', label: 'day streak' },
+    { n: read.toLocaleString('en-IN'), label: read === 1 ? 'book read' : 'books read' },
+    { n: minutes.toLocaleString('en-IN'), label: minutes === 1 ? 'minute' : 'minutes' },
+    { n: String(streak), label: 'day streak' },
   ];
   return (
     <Page title="You">

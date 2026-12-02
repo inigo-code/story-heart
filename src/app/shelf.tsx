@@ -44,7 +44,7 @@ export default function ShelfPage() {
               accessibilityRole="tab"
               accessibilityState={{ selected: sel }}
               accessibilityLabel={`${x.label}, ${n}`}
-              style={{ flex: 1, height: 40, borderRadius: R.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: sel ? C.white : 'transparent' }}>
+              style={{ flex: 1, minHeight: 40, borderRadius: R.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: sel ? C.white : 'transparent' }}>
               <T v="label" color={sel ? C.ink : C.ink2} style={{ fontSize: 13.5 }} numberOfLines={1}>
                 {x.short}
               </T>

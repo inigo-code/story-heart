@@ -83,7 +83,7 @@ export default function Podcasts() {
           onPress={() => setPicking(true)}
           accessibilityRole="button"
           accessibilityLabel={`Charts for ${where}. Change country`}
-          style={({ pressed }) => ({ height: 40, borderRadius: 20, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: pressed ? C.press : C.band })}>
+          style={({ pressed }) => ({ minHeight: 40, borderRadius: 20, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: pressed ? C.press : C.band })}>
           <Icon name="public" size={18} />
           <T v="label" style={{ fontSize: 14 }}>
             {where}
@@ -95,7 +95,7 @@ export default function Podcasts() {
         onPress={() => router.push('/podcast-search')}
         accessibilityRole="search"
         accessibilityLabel="Search podcasts"
-        style={({ pressed }) => ({ marginHorizontal: GUTTER, height: 50, borderRadius: 14, backgroundColor: pressed ? C.press : C.band, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 10 })}>
+        style={({ pressed }) => ({ marginHorizontal: GUTTER, minHeight: 50, borderRadius: 14, backgroundColor: pressed ? C.press : C.band, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 10 })}>
         <Icon name="search" size={21} color={C.ink2} />
         <T v="body" color={C.mute}>
           Any show or topic
@@ -114,7 +114,7 @@ export default function Podcasts() {
               }}
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
-              style={{ height: 34, paddingHorizontal: 14, borderRadius: R.pill, justifyContent: 'center', backgroundColor: on ? C.ink : C.band }}>
+              style={{ minHeight: 34, paddingHorizontal: 14, borderRadius: R.pill, justifyContent: 'center', backgroundColor: on ? C.ink : C.band }}>
               <T v="label" color={on ? C.white : C.ink} style={{ fontSize: 13.5 }}>
                 {x.label}
               </T>
@@ -136,7 +136,7 @@ export default function Podcasts() {
           <Pressable
             onPress={() => router.push({ pathname: '/chart', params: { cc, g } })}
             accessibilityRole="button"
-            style={({ pressed }) => ({ marginTop: 8, height: 46, borderRadius: R.pill, borderWidth: 1, borderColor: C.outline, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? C.press : C.white })}>
+            style={({ pressed }) => ({ marginTop: 8, minHeight: 46, borderRadius: R.pill, borderWidth: 1, borderColor: C.outline, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? C.press : C.white })}>
             <T v="label" style={{ fontSize: 14 }}>{`See the top ${top.data.length}`}</T>
           </Pressable>
         ) : null}
@@ -197,7 +197,7 @@ export default function Podcasts() {
                   }}
                   accessibilityRole="radio"
                   accessibilityState={{ selected: c.cc === cc }}
-                  style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', paddingHorizontal: GUTTER, height: 52, backgroundColor: pressed ? C.press : 'transparent' })}>
+                  style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', paddingHorizontal: GUTTER, minHeight: 52, backgroundColor: pressed ? C.press : 'transparent' })}>
                   <T v="bodyM" style={{ flex: 1 }}>
                     {c.name}
                   </T>

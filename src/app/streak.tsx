@@ -93,10 +93,18 @@ export default function Streak() {
           </Pressable>
         </View>
         <T v="meta" color={C.ink2} style={{ marginTop: 2 }}>
-          Each spine is a day you read. Taller means longer.
+          {`Each spine is a day you read your ${goal} minutes. Taller means longer.`}
         </T>
 
-        <View style={{ marginTop: 16, gap: 18 }} accessible accessibilityLabel={`${readThisMonth} days read in ${label}`}>
+        <View style={{ flexDirection: 'row', marginTop: 16 }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+          {WEEKDAYS.map((x, i) => (
+            <T key={i} v="small" color={C.mute} style={{ flex: 1, textAlign: 'center' }}>
+              {x}
+            </T>
+          ))}
+        </View>
+
+        <View style={{ marginTop: 4, gap: 18 }} accessible accessibilityLabel={`${readThisMonth} days read in ${label}`}>
           {weeks.map((week, w) => (
             <View key={w}>
               <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 70 }}>
@@ -125,7 +133,7 @@ export default function Streak() {
                   const isToday = !!d && dayKey(d) === dayKey(now);
                   return (
                     <T key={i} v="small" color={isToday ? C.flame : C.mute} style={{ flex: 1, textAlign: 'center' }}>
-                      {d ? (w === 0 ? `${WEEKDAYS[i]} ${d.getDate()}` : d.getDate()) : w === 0 ? WEEKDAYS[i] : ''}
+                      {d ? d.getDate() : ''}
                     </T>
                   );
                 })}

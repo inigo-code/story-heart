@@ -2,7 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
-import { COUNTRIES, GENRES, chart } from '@/lib/podcasts';
+import { COUNTRIES, GENRES, chart, homeCountry } from '@/lib/podcasts';
 import type { Show } from '@/lib/podcasts';
 import { Page, T } from '@/ui/parts';
 import { ChartRow, Shimmer } from '@/ui/podcast';
@@ -11,7 +11,7 @@ import { C, GUTTER } from '@/ui/theme';
 // A whole chart: the top 100 shows in a country, overall or in one genre, ranked, each with Follow.
 
 export default function Chart() {
-  const { cc = 'in', g = 'all' } = useLocalSearchParams<{ cc?: string; g?: string }>();
+  const { cc = homeCountry(), g = 'all' } = useLocalSearchParams<{ cc?: string; g?: string }>();
   const genre = GENRES.find((x) => x.id === g) ?? GENRES[0]!;
   const where = COUNTRIES.find((c) => c.cc === cc)?.name ?? 'India';
   const [shows, setShows] = useState<Show[] | null>(null);

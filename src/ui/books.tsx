@@ -83,7 +83,7 @@ export function CollectionCard({ c, width = 312 }: { c: Collection; width?: numb
       onPress={() => router.push(`/collection/${c.id}`)}
       accessibilityRole="button"
       accessibilityLabel={`${c.title}. ${c.line}`}
-      style={{ width, height: 170, borderRadius: R.card, backgroundColor: C.white, borderWidth: 1, borderColor: C.line, flexDirection: 'row', overflow: 'hidden' }}>
+      style={{ width, minHeight: 170, borderRadius: R.card, backgroundColor: C.white, borderWidth: 1, borderColor: C.line, flexDirection: 'row', overflow: 'hidden' }}>
       <View style={{ flex: 1, padding: 18, justifyContent: 'space-between' }}>
         <T v="section" numberOfLines={3} style={{ fontSize: 21, lineHeight: 25 }}>
           {c.title}
@@ -100,10 +100,12 @@ export function CollectionCard({ c, width = 312 }: { c: Collection; width?: numb
 }
 
 const styles = StyleSheet.create({
+  // The audiobook mark stands on the shelf at the cover's foot, clear of the title printed on real covers.
   listen: {
     position: 'absolute',
     right: -6,
-    bottom: 10,
+    bottom: -12,
+    zIndex: 1,
     width: 28,
     height: 28,
     borderRadius: 14,

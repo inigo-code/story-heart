@@ -21,11 +21,13 @@ const out = await build({
 });
 const js = out.outputFiles[0].text.replace(/<\/script/gi, '<\/script');
 
-// Nothing in a book reaches the network: no scripts from elsewhere, no images or fonts from servers, no requests.
-// Fonts come from the app (data: on a phone, the dev server's own address in the web preview).
+// Nothing in a book reaches the network: no images or fonts from servers, no requests. Only this page's own script
+// runs (pinned by its hash), so a script inside a book never does. Fonts come from the app (data: on a phone, the dev
+// server's own address in the web preview). The app's injected calls on a phone don't pass through this policy.
+const scriptHash = createHash('sha256').update(js).digest('base64');
 const csp = [
   "default-src 'none'",
-  "script-src 'unsafe-inline' blob:",
+  `script-src 'sha256-${scriptHash}'`,
   "style-src 'unsafe-inline' blob: data:",
   'img-src blob: data:',
   'media-src blob: data:',

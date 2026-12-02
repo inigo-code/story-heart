@@ -45,7 +45,11 @@ export type ReaderLook = {
 export const READER_LOOK: ReaderLook = { theme: 'paper', size: 18, family: 'serif', leading: 1.55, justify: false, flow: 'paginated' };
 
 /** A chapter's name as the book gives it, with "Chapter" added when the book gives only a number ("IV", "12"). */
-export const chapterName = (label?: string) => (!label ? '' : /^([IVXLCDM]+|\d+)\.?$/.test(label.trim()) ? `Chapter ${label.trim().replace(/\.$/, '')}` : label.trim());
+export const chapterName = (label?: string) => {
+  const l = label?.trim() ?? '';
+  if (/^([IVXLCDM]+|\d+)\.?$/.test(l)) return `Chapter ${l.replace(/\.$/, '')}`;
+  return /^titlepage$/i.test(l) ? 'Title page' : l;
+};
 
 /** What the reader's page needs to draw it (sent into the WebView). */
 export function pageLook(l: ReaderLook, margin: number) {

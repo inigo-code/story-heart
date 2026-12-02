@@ -80,6 +80,12 @@ export function fontFor(family: string, text: string): string {
 /** Tamil's vowel signs sit high and low and clip in a tight line box: its lines are this much taller. */
 export const TAMIL_LEADING = 1.3;
 
+/** A text field's type for what is typed in it: Tamil gets its partner face and, where lines are set, taller ones. */
+export function inputFont(family: string, size: number, value: string, line?: number) {
+  const tamil = hasTamil(value);
+  return { fontFamily: fontFor(family, value), fontSize: size, ...(line ? { lineHeight: Math.round(line * (tamil ? TAMIL_LEADING : 1)) } : null) };
+}
+
 /** The type scale, in dp at 100% text size. */
 export const TYPE = {
   display: { family: F.display, size: 36, line: 40, tracking: -0.5 },

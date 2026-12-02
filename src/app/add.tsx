@@ -8,7 +8,7 @@ import { RefCover, SHELF_ICON } from '@/ui/diary';
 import { openLog } from '@/ui/log';
 import { tick } from '@/ui/motion';
 import { Button, Chip, Page, T } from '@/ui/parts';
-import { C, F, GUTTER, R } from '@/ui/theme';
+import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
 // Add a book by hand, for one no catalogue knows: a title, who wrote it, and pages if the reader wants to count them.
@@ -23,9 +23,10 @@ export default function AddByHand() {
   const [shelf, setShelf] = useState<Shelf>('reading');
   const [key] = useState(() => `me:${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`);
   const field = [
-    { height: 52, borderRadius: R.md, backgroundColor: C.band, paddingHorizontal: 16, fontFamily: F.sans, fontSize: 16, color: C.ink },
+    { minHeight: 52, borderRadius: R.md, backgroundColor: C.band, paddingHorizontal: 16, color: C.ink },
     Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null,
   ];
+  const typed = (v: string) => [...field, inputFont(F.sans, 16, v)];
   const book = { key, title: title.trim() || 'Your book', authors: authors.trim(), pages: Number(pages) || undefined, source: 'hand' as const };
 
   return (
@@ -33,8 +34,8 @@ export default function AddByHand() {
       <View style={{ flexDirection: 'row', gap: 18, paddingHorizontal: GUTTER, marginTop: 8 }}>
         <RefCover b={book} width={96} />
         <View style={{ flex: 1, gap: 10 }}>
-          <TextInput value={title} onChangeText={setTitle} placeholder="Title" placeholderTextColor={C.mute} selectionColor={C.flame} autoFocus={!q} accessibilityLabel="Title" style={field} />
-          <TextInput value={authors} onChangeText={setAuthors} placeholder="Author" placeholderTextColor={C.mute} selectionColor={C.flame} accessibilityLabel="Author" style={field} />
+          <TextInput value={title} onChangeText={setTitle} placeholder="Title" placeholderTextColor={C.mute} selectionColor={C.flame} autoFocus={!q} accessibilityLabel="Title" style={typed(title)} />
+          <TextInput value={authors} onChangeText={setAuthors} placeholder="Author" placeholderTextColor={C.mute} selectionColor={C.flame} accessibilityLabel="Author" style={typed(authors)} />
           <TextInput
             value={pages}
             onChangeText={(t) => setPages(t.replace(/[^0-9]/g, ''))}
@@ -43,7 +44,7 @@ export default function AddByHand() {
             keyboardType="number-pad"
             selectionColor={C.flame}
             accessibilityLabel="Pages"
-            style={field}
+            style={typed(pages)}
           />
         </View>
       </View>

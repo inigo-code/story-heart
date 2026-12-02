@@ -12,7 +12,7 @@ import { Button, Icon, RoundButton, T, TabPage } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
 import { QuoteCard } from '@/ui/quote';
 import { RefCover } from '@/ui/refCover';
-import { C, F, GUTTER, R, lift } from '@/ui/theme';
+import { C, F, GUTTER, R, inputFont, lift } from '@/ui/theme';
 
 // Quotes: every kept line, newest first, searchable, and narrowed to one book by its cover along the top. Until the
 // first is kept, the page shows what one looks like, with a line from a public-domain book.
@@ -35,7 +35,7 @@ export default function Quotes() {
   const shown = quotes.filter((q) => (!only || q.bookKey === only) && matches(q, words));
   return (
     <TabPage title="Quotes" actions={add}>
-      <View style={{ marginHorizontal: GUTTER, height: 48, borderRadius: 14, backgroundColor: C.band, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 10 }}>
+      <View style={{ marginHorizontal: GUTTER, minHeight: 48, borderRadius: 14, backgroundColor: C.band, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 10 }}>
         <Icon name="search" size={21} color={C.ink2} />
         <TextInput
           value={find}
@@ -44,7 +44,7 @@ export default function Quotes() {
           placeholderTextColor={C.mute}
           selectionColor={C.flame}
           accessibilityLabel="Search quotes"
-          style={[{ flex: 1, fontFamily: F.sans, fontSize: 16, color: C.ink, paddingVertical: 0 }, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null]}
+          style={[{ flex: 1, ...inputFont(F.sans, 16, find), color: C.ink, paddingVertical: 0 }, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null]}
         />
       </View>
 
@@ -57,7 +57,7 @@ export default function Quotes() {
             }}
             accessibilityRole="tab"
             accessibilityState={{ selected: !only }}
-            style={{ height: 36, paddingHorizontal: 14, borderRadius: R.pill, justifyContent: 'center', backgroundColor: !only ? C.ink : C.band }}>
+            style={{ minHeight: 36, paddingHorizontal: 14, borderRadius: R.pill, justifyContent: 'center', backgroundColor: !only ? C.ink : C.band }}>
             <T v="label" color={!only ? C.white : C.ink} style={{ fontSize: 13.5 }}>
               All
             </T>
@@ -129,7 +129,7 @@ function FirstQuote({ action }: { action: ReactNode }) {
                 Rabindranath Tagore · poem 35
               </T>
             </View>
-            <View style={{ height: 24, paddingHorizontal: 10, borderRadius: 12, backgroundColor: 'rgba(0,0,0,0.06)', justifyContent: 'center' }}>
+            <View style={{ minHeight: 24, paddingHorizontal: 10, borderRadius: 12, backgroundColor: 'rgba(0,0,0,0.06)', justifyContent: 'center' }}>
               <T v="small" color={C.ink2}>
                 Example
               </T>
