@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { following, setFollowing, show as loadShow } from '@/lib/podcasts';
+import { ClosedShow, following, setFollowing, show as loadShow } from '@/lib/podcasts';
 import type { Episode, Show } from '@/lib/podcasts';
 import { artFor, tintOf } from '@/ui/cover';
 import { Rise, tick } from '@/ui/motion';
@@ -21,11 +21,15 @@ export default function ShowPage() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [data, setData] = useState<{ show: Show; episodes: Episode[] } | null | undefined>(undefined);
+  const [closed, setClosed] = useState(false);
   const [followed, setFollowed] = useState(() => following().includes(id ?? ''));
   useEffect(() => {
     loadShow(id ?? '')
       .then(setData)
-      .catch(() => setData(null));
+      .catch((e) => {
+        setClosed(e instanceof ClosedShow);
+        setData(null);
+      });
   }, [id]);
   const s = data?.show;
   const bg = tintOf(artFor(s?.title ?? id ?? ''));
@@ -47,8 +51,13 @@ export default function ShowPage() {
         </Rise>
         <Rise i={1} style={{ alignItems: 'center', paddingHorizontal: GUTTER + 6, paddingTop: 20 }}>
           <T v="title" color={C.white} style={{ textAlign: 'center' }}>
-            {s?.title ?? (data === null ? 'No connection' : ' ')}
+            {s?.title ?? (data === null ? (closed ? 'Not open to everyone' : 'No connection') : ' ')}
           </T>
+          {closed ? (
+            <T v="body" color="rgba(255,255,255,0.8)" style={{ marginTop: 6, textAlign: 'center' }}>
+              This show plays only on its own app, so Story Heart can’t bring it here.
+            </T>
+          ) : null}
           <T v="bodyM" color="rgba(255,255,255,0.8)" style={{ marginTop: 4 }}>
             {s?.author ?? ''}
           </T>

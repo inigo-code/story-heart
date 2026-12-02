@@ -53,6 +53,8 @@ before running `eas build`, `eas update` or `eas init`.
 - Fonts are separate families per weight (`F`); never set `fontWeight`. Tamil text goes through `T` or `fontFor`, so it
   gets the Noto Tamil partner and taller lines. Tamil must never clip at 200% text size.
 - Offer only books whose licence is clear, show every book's source and licence, and never put a book behind Premium.
+- Everything stays in the app: every book, comic, audiobook and episode is read, watched or heard inside Story Heart.
+  No "open in", store, buy or browser links for content; what can't play inside isn't offered (PLAN.md section 2).
 - Private by default: nothing leaves the phone unless the reader signs in. No ads, analytics or tracking SDKs. The
   Podcast Index secret lives only in a Supabase edge function.
 - Permissions: `app.json` blocks what the app must not ask for. Check the merged manifest after adding a library.

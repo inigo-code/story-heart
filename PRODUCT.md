@@ -58,7 +58,7 @@ Version 1 (confirmed 2026-12-02):
   - Ebooks (wide support, requested 2026-12-02): EPUB 2 and 3 (fixed layout and read-along audio too), KEPUB, MOBI, AZW, AZW3, PRC, FB2, FBZ, TXT, RTF, HTML, Markdown, DOCX, ODT, PDF, DjVu, and any of these inside a ZIP.
   - Comics: CBZ, CBR, CB7, CBT, PDF, fixed-layout EPUB and folders of images (JPG, PNG, WebP, AVIF, GIF), with a page view, two-page spreads, right-to-left for manga and a vertical scroll for webtoons.
   - Audio: MP3, M4A, M4B, AAC, OGG Vorbis, Opus, FLAC, WAV, AIFF, ALAC, WebM and MKA audio, AMR, and with an extra decoder WMA, APE, AC3 and other less common formats; chapters from the file (M4B, MP3 and Ogg chapter marks), from CUE sheets, from M3U playlists, or one file per chapter in a folder.
-  - Podcasts: the same audio formats, plus Podcasting 2.0 chapters and transcripts where a show provides them.
+  - Podcasts: the same audio formats, video episodes (MP4, M4V) in the same player, plus Podcasting 2.0 chapters and transcripts where a show provides them.
   - Files locked with DRM (Kindle, Kobo, Adobe, Audible) can't be opened; Story Heart says so plainly.
 - **Stream or download** everything that comes from a server, a free source or a podcast: downloads carry on in the background, can wait for Wi-Fi, and finished ones can be cleared from a storage page. New podcast episodes can download by themselves (off by default).
 - **Premium, ready but not on sale:** the account and data are built for it from day one, and it goes on sale in version 1.1. It has a monthly and a yearly plan with a free trial, is bought in the app, and is restored on any phone by signing in. What it adds and its price are in PLAN.md's decisions table.
@@ -106,6 +106,10 @@ Out of scope:
 3. Free means free: everything a reader needs works without paying. Premium is a thank-you with extras, and the app never nags.
 4. Your shelf, not a feed: the home screen is the reader's own books, never other people's activity or suggestions to buy.
 5. Calm and bookish over gamified: goals and Recaps encourage, but never shame a slow month.
+6. Everything stays in the app (Inigo, 2026-12-02: "All content we provide through the app should be
+   experienced/consumed within the app, should not redirect to other platforms"). Every book, comic, audiobook and
+   podcast episode Story Heart offers is read, watched or heard inside Story Heart: no "open in" another app, no store
+   or buy links, no hand-off to a website or browser. What can't be played inside the app isn't offered.
 
 ## Accessibility & Inclusion
 Readers vary in comfort with English. Use plain, short words. Tamil text must never clip at large font sizes. Use large tap targets for one-handed use. Covers always carry text alternatives, and everything works with TalkBack. The reader and player follow the system font size, and listening is offered wherever reading is.

@@ -115,7 +115,7 @@ export async function chart(cc: string, genre?: number, limit = 50): Promise<Sho
       const url = `https://itunes.apple.com/${cc}/rss/toppodcasts/limit=${limit}${genre ? `/genre=${genre}` : ''}/json`;
       const data = await json<{ feed?: { entry?: ChartEntry | ChartEntry[] } }>(url);
       const entries = data.feed?.entry ? (Array.isArray(data.feed.entry) ? data.feed.entry : [data.feed.entry]) : [];
-      return entries
+      const shows: Show[] = entries
         .map((e) => ({
           id: e.id?.attributes?.['im:id'] ?? '',
           title: e['im:name']?.label ?? '',
@@ -125,6 +125,16 @@ export async function chart(cc: string, genre?: number, limit = 50): Promise<Sho
           categories: e.category?.attributes?.label ? [e.category.attributes.label] : [],
         }))
         .filter((s) => s.id && s.title);
+      // Everything plays inside Story Heart, so a show is offered only if it has an open RSS feed: shows locked to
+      // one platform (subscription-only or exclusive) are left out of the chart. One lookup finds every feed.
+      try {
+        const found = await json<{ results?: LookupResult[] }>(`https://itunes.apple.com/lookup?id=${shows.map((s) => s.id).join(',')}&entity=podcast&country=${cc}`);
+        const feeds = new Map((found.results ?? []).filter((r) => r.feedUrl).map((r) => [String(r.collectionId ?? r.trackId), r.feedUrl!]));
+        return shows.filter((s) => feeds.has(s.id)).map((s) => ({ ...s, feedUrl: feeds.get(s.id) }));
+      } catch {
+        // Without the lookup the chart still shows; a show without a feed then says so on its page.
+        return shows;
+      }
     });
   } catch (e) {
     if (__DEV__) return demoShows(genre);
@@ -185,13 +195,17 @@ const strip = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g,
 
 type RssItem = Record<string, unknown>;
 
+/** A show with no open feed (locked to one platform): Story Heart plays everything itself, so it can't offer it. */
+export class ClosedShow extends Error {}
+
 /** A show by its Apple id: its feed found once with Apple's lookup, then its episodes read from the feed. */
 export async function show(id: string, cc = homeCountry()): Promise<{ show: Show; episodes: Episode[] } | null> {
   try {
     return await cached(`show:${id}`, 2 * HOUR, async () => {
       const found = await json<{ results?: LookupResult[] }>(`https://itunes.apple.com/lookup?id=${encodeURIComponent(id)}&entity=podcast&country=${cc}`);
       const r = found.results?.[0];
-      if (!r?.feedUrl) throw new Error('no feed');
+      if (r && !r.feedUrl) throw new ClosedShow('closed');
+      if (!r?.feedUrl) throw new Error('not found');
       const base = fromLookup(r);
       const res = await fetch(r.feedUrl);
       if (!res.ok) throw new Error(`feed ${res.status}`);
@@ -208,10 +222,13 @@ export async function show(id: string, cc = homeCountry()): Promise<{ show: Show
         date: Date.parse(text(it.pubDate)) || 0,
         minutes: minutesOf(it['itunes:duration']),
         audio: (it.enclosure as { '@url'?: string } | undefined)?.['@url'],
-      }));
+      }))
+        // Only episodes whose audio (or video) the feed itself carries: they play here, never elsewhere.
+        .filter((e) => !!e.audio);
       return { show: { ...base, description: strip(text(ch.description) || text(ch['itunes:summary'])).slice(0, 600) }, episodes };
     });
   } catch (e) {
+    if (e instanceof ClosedShow) throw e;
     if (__DEV__) {
       const s = DEMO.find((x) => x.id === id);
       return s ? { show: s, episodes: demoEpisodes(s) } : null;

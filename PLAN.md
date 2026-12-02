@@ -15,6 +15,23 @@ The library, reader, player, podcasts and Premium are new.
 
 ## 2. What changed
 
+### Everything stays in the app, 2026-12-02
+Inigo: "All content we provide through the app should be experienced/consumed within the app, should not redirect to
+other platforms." What that means for each kind of content:
+- **Free books and comics** download and open in Story Heart's reader; the reader's WebView only draws a file that is
+  already on the phone, never a website. A free source is credited by name and licence as text, not as a link out.
+- **Audiobooks and podcast episodes** stream or download into Story Heart's own player, video episodes included (an
+  RSS enclosure in MP4 or M4V plays in the player, as sound alone when the screen is off). Charts list only shows with
+  an open RSS feed, and an episode is listed only if its feed carries the audio or video itself; shows locked to one
+  platform are left out, and opened by an old link they say plainly that Story Heart can't bring them in.
+- **Show notes, book descriptions and transcripts** are shown in the app. Links inside them are shown as text the
+  reader can copy, not opened (a judgement made for the rule; Inigo can relax it to an in-app page later).
+- **Diary books from Open Library and Google Books** are only facts and covers for the reader's own shelf; there is no
+  "preview on", "buy" or store link.
+- **The reader's own libraries and files** (OPDS, Kavita, Audiobookshelf, folders) open in the same reader and player.
+- **Not content, so unchanged:** About's links (the Heart Apps site, writing to Inigo, Report a problem), Google
+  sign-in, and the reader's own sharing out (a quote card or a Recap sent to another app).
+
 ### Gate 1 approved, 2026-12-02
 Inigo approved PRODUCT.md and this plan (version 3) with every default in the decisions table ("Approved, go on").
 At stage 2 the package name `com.inigocode.storyheart` was found free on Play (its store page returns 404), and three
@@ -203,7 +220,7 @@ automatically, and Tamil books. The sources were checked the same day, and what 
 | Audiobooks, less common | WMA, APE, WavPack, AC3, E-AC3, DTS | Media3's FFmpeg decoder extension, if its size (a few MB) is worth it; decided at milestone 5 |
 | Chapters | M4B and MP4 chapters, MP3 ID3 chapter frames, Ogg and Opus chapter comments, CUE sheets, M3U and M3U8 playlists, a folder with one file per chapter, Audiobookshelf's chapters | Read when the book is added; the player jumps by chapter |
 | Read-aloud | Every ebook format with text (not scans) | The phone's voices |
-| Podcasts | MP3, M4A, AAC, Opus, OGG; Podcasting 2.0 chapters (JSON) and transcripts (SRT, VTT, JSON) | The one player; a transcript view that follows the episode |
+| Podcasts | MP3, M4A, AAC, Opus, OGG; video episodes (MP4, M4V); Podcasting 2.0 chapters (JSON) and transcripts (SRT, VTT, JSON) | The one player (video shown in it, sound alone with the screen off); a transcript view that follows the episode |
 | Not possible | Kindle, Kobo, Adobe and Audible files with DRM; CHM and LIT (old Windows help and Microsoft Reader books) | Said plainly, never worked around; CHM and LIT may come later if a reader asks |
 
 **The reader's features** (after Moon+ Reader, Inigo, 2026-12-02; all free unless marked):
@@ -498,6 +515,7 @@ creating any account.
 - [ ] A podcast can be found, followed and played; a downloaded episode plays in airplane mode
 - [ ] The Podcast Index secret appears nowhere in the app bundle
 - [ ] Deleting a download frees its space, and the diary entry stays
+- [ ] No book, comic, audiobook or episode the app offers opens another app, a store or a browser
 - [ ] A book added by hand behaves like any other book
 - [ ] Without an account, nothing is sent anywhere except searches and downloads
 - [ ] Two signed-in phones end with the same shelf and positions after editing on both

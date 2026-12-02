@@ -24,6 +24,11 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
 
 ## Open work
 
+- **New rule (2026-12-02): everything stays in the app.** Every book, comic, audiobook and episode Story Heart offers is
+  read, watched or heard inside it, never handed to another app, store or browser (PRODUCT.md principle 6; what it
+  means per kind of content is in PLAN.md section 2). Already applied: podcast charts keep only shows with an open RSS
+  feed, episodes without their own audio or video are left out, and a show locked to one platform says so on its page.
+
 - **Done (2026-12-02, "Do everything"):** (a) the FREE tags under covers became shelf planks and a round audiobook
   mark; (b) the library's featured cards are open-book spreads; (c) milestone 1's diary: `src/lib/diary.ts`,
   `src/lib/booksearch.ts` (Open Library, then Google Books; ISBNs too), search lists free books, then any book, then
