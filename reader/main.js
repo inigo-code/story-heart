@@ -114,8 +114,46 @@ const onTap = (doc, e) => {
     else post({ type: 'tap' })
 }
 
+// The word at a point, or the nearest one on its line within a few letters: a long press that lands on a space or a
+// comma still means the word beside it.
+const wordNear = (doc, x, y) => {
+    const at = doc.caretRangeFromPoint?.(x, y)
+    const node = at?.startContainer
+    if (!node || node.nodeType !== 3) return null
+    const text = node.data
+    const offset = at.startOffset
+    const lang = doc.documentElement.lang || undefined
+    let best = null
+    for (const s of new Intl.Segmenter(lang, { granularity: 'word' }).segment(text)) {
+        if (!s.isWordLike) continue
+        const end = s.index + s.segment.length
+        const gap = offset < s.index ? s.index - offset : offset > end ? offset - end : 0
+        if (gap <= 2 && (!best || gap < best.gap)) best = { start: s.index, end, gap }
+        if (s.index > offset + 2) break
+    }
+    if (!best) return null
+    const range = doc.createRange()
+    range.setStart(node, best.start)
+    range.setEnd(node, best.end)
+    return range
+}
+
 const onLoad = ({ detail: { doc, index } }) => {
     doc.addEventListener('click', (e) => onTap(doc, e))
+    // A long press selects the word under the finger, but one that lands between words selects nothing (the browser
+    // leaves an invisible caret). Then it takes the nearest word, so a press a little off still works.
+    doc.addEventListener('contextmenu', (e) => {
+        if (e.target?.closest?.('a[href]')) return
+        const { clientX: x, clientY: y } = e
+        setTimeout(() => {
+            const sel = doc.getSelection()
+            if (!sel || !sel.isCollapsed) return
+            const word = wordNear(doc, x, y)
+            if (!word) return
+            sel.removeAllRanges()
+            sel.addRange(word)
+        }, 80)
+    })
     let timer = 0
     doc.addEventListener('selectionchange', () => {
         clearTimeout(timer)

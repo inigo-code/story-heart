@@ -124,17 +124,23 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
   fan's transform; the tilt now sits on an outer view), Home's Reveal lost its sparkles icon, shelf counters wrap
   instead of cutting "Reading" short at large text, and foliate's paginator leaves the first 10px of a touch alone so
   a resting finger can select (vendor README). A long press selects (checked by
-  hand on the emulator; adb's injected presses never select). Android put its own menu on the selection (Copy, Share,
+  hand on the emulator). Android put its own menu on the selection (Copy, Share,
   Select all, Web search and other apps), which broke "everything stays in the app": the reader's WebView now passes
   `menuItems={[]}`, so no menu shows and "Keep this line" is the one thing to do with a selection. Then the dictionary
   (Inigo chose offline plus Wiktionary, 2026-12-02): Look up beside Keep this line opens a sheet; English from Open
   English WordNet 2025 (CC BY 4.0) in `assets/dictionary/en.db` (19.9 MB, about 8 MB in the APK, copied to the phone's
   storage on first use), with irregular forms and simple endings (walked, studies, stopped); Tamil and anything missing
   from English Wiktionary (CC BY-SA). Checked in the web preview (Wiktionary, English and Tamil), and on the emulator
-  with its network off through a startup probe in a build copy (adb can't select text): the first look-up, copy
+  with its network off through a startup probe in a build copy: the first look-up, copy
   included, took 172 ms, later ones about 20 ms; walked, mice, "Chaise," and happiest found walk, mouse, chaise and
   happy, and an unknown word offline gets "needs the internet". The part of speech an ending shows leads (walked opens
-  on walk the verb). Still to see by hand on a phone: the sheet itself after a real long press.
+  on walk the verb). Then the whole thing on the emulator: long-press "place", Look up, the WordNet sheet. A long press
+  only selects when it lands on a word: on a space or a comma Chromium leaves an invisible caret and nothing happens
+  (that was why adb's presses seemed never to select, and likely why a press with the emulator's mouse did nothing).
+  `reader/main.js` now takes the nearest word on the line then (on `contextmenu`, with `Intl.Segmenter`); such a word
+  has no drag handles, a press on the word itself still gets Chromium's own selection with handles. To inspect the
+  reader on a phone build: set `webviewDebuggingEnabled` in a build copy, `adb forward tcp:9333
+  localabstract:webview_devtools_remote_<pid>`, then DevTools' JSON list at 127.0.0.1:9333.
 - Milestone 3, still to do: the English library built by script (PLAN.md section 5) in place of the hand-picked shelf,
   highlights in colours with notes, bookmarks, full-text search, volume keys, keeping
   the screen on, the reader's own reading speed for time left, and a storage page listing downloads.
