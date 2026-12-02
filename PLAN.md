@@ -206,6 +206,24 @@ automatically, and Tamil books. The sources were checked the same day, and what 
 | Podcasts | MP3, M4A, AAC, Opus, OGG; Podcasting 2.0 chapters (JSON) and transcripts (SRT, VTT, JSON) | The one player; a transcript view that follows the episode |
 | Not possible | Kindle, Kobo, Adobe and Audible files with DRM; CHM and LIT (old Windows help and Microsoft Reader books) | Said plainly, never worked around; CHM and LIT may come later if a reader asks |
 
+**The reader's features** (after Moon+ Reader, Inigo, 2026-12-02; all free unless marked):
+
+| Area | Features |
+| --- | --- |
+| Pages | Paged or continuous scroll; page turns as slide, curl or none (curl only where the phone keeps 60 fps); two pages side by side in landscape and on tablets |
+| Text | Font (the app's, plus the reader's own font files), size by pinch or slider, line spacing, margins, justify, hyphenation, paragraph indent and spacing, bold; publisher's styles on or off |
+| Themes | Day, sepia, night and true black, plus custom text and page colours; follows the phone's dark mode or a timer; a warm night filter and brightness by sliding the left edge |
+| Tap and gestures | Nine tap zones, each set to next, previous, menu, bookmark or read aloud; volume keys turn pages; swipe up and down edges for brightness and size |
+| Auto-scroll | Moon+ Reader's modes: rolling blind, by pixel, by line and by page, with the speed changed while it runs |
+| Read aloud | The phone's voices, the spoken sentence highlighted and followed, speed and pitch, a sleep timer, lock-screen controls, carrying on with the screen off |
+| Look up | Long-press a word for the dictionary (the phone's own, or an installed one such as GoldenDict), translate, search the web or Wikipedia |
+| Notes | Highlights in five colours, notes on them, bookmarks; all into Quotes; export to Markdown (Premium: PDF and the designed share cards) |
+| Find your way | Table of contents, full-text search, a progress slider with chapter marks, "time left in chapter and book" from the reader's own speed |
+| Status line | Time, battery, page, chapter and progress at the foot, each one optional |
+| Comfort | Keep the screen on while reading, lock the orientation, full screen, a gentle reminder to rest the eyes |
+| Statistics | Minutes, pages and speed per book, feeding the app's statistics (Premium: speed by book and year against year) |
+| Sync | Positions, highlights and bookmarks sync with the account; Kavita and Audiobookshelf get progress back |
+
 **Version 1.1:** Premium on sale; friends and the web version; Goodreads and StoryGraph CSV import.
 
 **Later:** a "currently reading" widget (a Premium extra), barcode scanning, CHM and LIT, Jellyfin audiobooks, more
@@ -436,6 +454,7 @@ All of `Inigo's Playbook.md` section 0 applies. In particular:
 | Own libraries | OPDS for all (Kavita, Ubooquity, Calibre-Web, Calibre, Komga); Kavita's and Audiobookshelf's APIs for progress; free |
 | Server sign-in details | Secure storage on the phone only; never synced or backed up |
 | Plain HTTP servers | Home-network addresses only, after a warning |
+| Reader features | As in the table above (after Moon+ Reader); the core (pages, text, themes, tap zones, read-aloud, look-up, notes, search) at milestone 3, the rest by milestone 10 |
 | Reader engine for many formats | foliate-js first (EPUB, KEPUB, MOBI, AZW, AZW3, PRC, FB2, FBZ), epub.js as the fallback; the milestone 3 spike decides |
 | Documents (TXT, RTF, HTML, Markdown, DOCX, ODT) | Turned into a simple EPUB on the phone, so one reader serves them all |
 | DjVu | djvu.js, if its licence fits the app's; otherwise a native viewer, or later |

@@ -44,7 +44,7 @@ Story Heart is free at its core, with no ads and no tracking. An optional **Prem
 Version 1 (confirmed 2026-12-02):
 - Search for a book (title, author or ISBN) and add it; add one by hand when no source has it.
 - **A free library:** browse and search free books and audiobooks in English and Tamil, then download them to the phone.
-- **An ebook reader** for EPUB and the sources' text, with font size, light, sepia and dark pages, Tamil fonts that never clip, bookmarks, and highlights that save straight to Quotes. PDFs (some Tamil nationalised books are scans) open in a page viewer.
+- **An ebook reader** as capable as Moon+ Reader (requested 2026-12-02): paged or scrolling, page-turn styles, full control of fonts, spacing and margins, day, sepia, night and custom themes, nine tap zones and volume keys, auto-scroll in four modes, read-aloud with the sentence highlighted, dictionary and translate on a long press, highlights in colours with notes, full-text search, time left from the reader's own speed, and Tamil fonts that never clip. PLAN.md lists it all. PDFs (some Tamil nationalised books are scans) open in a page viewer.
 - **An audiobook player** with background play, lock-screen controls, speed, a sleep timer and chapter jumps.
 - **Listen to any downloaded ebook** with the phone's own text-to-speech, including Tamil when the phone has a Tamil voice. This covers the scarcity of free Tamil audiobooks.
 - **Podcasts:** search and follow shows, new episodes on the shelf, stream or download, the same player as audiobooks (speed, sleep timer, background play), and minutes listened counted in the Recap. A show can also be added by its RSS link, private feeds included (requested 2026-12-02).

@@ -29,6 +29,12 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
   PLAN.md section 3 for milestone 3); (4) podcast lists built in (top shows, top episodes, categories, curated lists),
   after Spotify, Pocket Casts and Apple Podcasts, fed by the Podcast Index through a Supabase edge function. If this is
   unfinished, `git log` shows what landed; carry on from the first item without a commit.
+  Landed: (1) and (2) (`src/lib/progress.ts`, `src/ui/celebrate.tsx`, `src/ui/flame.tsx`, `src/app/streak.tsx`, the
+  collapsing titles, tab bounce, carousel), (3) in PLAN.md section 3, (4) (`src/lib/podcasts.ts`,
+  `supabase/functions/podcasts`, the Podcasts tab and `show/[id]`). To make podcasts live: Inigo creates the Supabase
+  project and a Podcast Index key, sets PODCAST_INDEX_KEY and PODCAST_INDEX_SECRET as function secrets, deploys the
+  function, and puts its URL in app.json `extra.podcastsUrl`. Long-press the streak on Home in a development build to
+  see the celebration.
 
 - Milestone 0, still to check: the development build on the emulator (`KuralHeart_API36` or a Story Heart AVD) and a
   phone; then gate 4.
