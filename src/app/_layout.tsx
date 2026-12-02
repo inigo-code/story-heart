@@ -71,6 +71,7 @@ export default function RootLayout() {
               <Stack.Screen name="book/[id]" options={{ animation: 'fade_from_bottom' }} />
               <Stack.Screen name="search" options={{ animation: 'fade' }} />
               <Stack.Screen name="streak" options={{ animation: 'fade_from_bottom' }} />
+              <Stack.Screen name="show/[id]" options={{ animation: 'fade_from_bottom' }} />
             </Stack>
             <WhatsNew />
             <CelebrationHost />

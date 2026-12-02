@@ -1,9 +1,11 @@
-import { useState } from 'react';
-import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
-import Animated, { FadeIn, FadeOut, ReduceMotion } from 'react-native-reanimated';
+import { useEffect, useState } from 'react';
+import { Platform, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
+import * as Haptics from 'expo-haptics';
+import Animated, { Easing, FadeIn, FadeOut, ReduceMotion, useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BOOKS, INTEREST_GROUPS } from '@/lib/catalog';
+import { BOOKS, INTEREST_GROUPS, picksFor } from '@/lib/catalog';
+import type { Book } from '@/lib/catalog';
 import { setSettings } from '@/lib/settings';
 
 import { BookCover } from './books';
@@ -65,6 +67,7 @@ export function Welcome() {
   const finish = (skip = false) => setSettings(skip ? { onboarded: true } : { onboarded: true, interests: likes, dailyMinutes: minutes });
 
   if (step === 0) return <Hello onStart={() => setStep(1)} onSkip={() => finish(true)} />;
+  if (step === 3) return <Building likes={likes} onDone={() => finish()} />;
 
   return (
     <View style={{ flex: 1, backgroundColor: C.page, paddingTop: insets.top + 6 }}>
@@ -175,7 +178,7 @@ export function Welcome() {
         {step === 1 ? (
           <Button label={likes.length ? `Continue with ${likes.length}` : 'Continue'} onPress={() => setStep(2)} />
         ) : (
-          <Button label="Start reading" onPress={() => finish()} />
+          <Button label="Start reading" onPress={() => setStep(3)} />
         )}
       </View>
     </View>
@@ -226,6 +229,74 @@ function Hello({ onStart, onSkip }: { onStart: () => void; onSkip: () => void })
           <Button label="Skip for now" kind="quiet" onPress={onSkip} />
         </Rise>
       </View>
+    </View>
+  );
+}
+
+const STEPS = ['Picking books you’ll like', 'Finding free audiobooks', 'Setting your daily ring'];
+
+/** One book dropping onto the shelf, with a little spin, as if tossed there. */
+function Dropping({ b, i, width }: { b: Book; i: number; width: number }) {
+  const t = useSharedValue(0);
+  useEffect(() => {
+    t.set(withDelay(250 + i * 260, withSpring(1, { damping: 12, stiffness: 140, mass: 0.9, reduceMotion: ReduceMotion.System })));
+    const h = setTimeout(() => {
+      if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    }, 420 + i * 260);
+    return () => clearTimeout(h);
+  }, [i, t]);
+  const turn = [-8, 5, -3, 7, -5][i % 5]!;
+  const a = useAnimatedStyle(() => ({ opacity: Math.min(1, t.get() * 3), transform: [{ translateY: (1 - t.get()) * -320 }, { rotate: `${(1 - t.get()) * turn * 3 + turn * 0.3}deg` }] }));
+  return (
+    <Animated.View style={[{ marginLeft: i ? -width * 0.28 : 0, zIndex: 10 - i }, a]}>
+      <BookCover b={b} width={width} />
+    </Animated.View>
+  );
+}
+
+/** The welcome's finale, after Headway's plan screen: the reader's first books drop onto a shelf while a short list ticks. */
+function Building({ likes, onDone }: { likes: string[]; onDone: () => void }) {
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const books = picksFor(['en', 'ta'], likes).slice(0, 5);
+  const cw = Math.min(104, (width - GUTTER * 2) / 3.3);
+  const [done, setDone] = useState(0);
+  const bar = useSharedValue(0);
+  useEffect(() => {
+    bar.set(withTiming(1, { duration: 2400, easing: Easing.inOut(Easing.cubic), reduceMotion: ReduceMotion.System }));
+    const ts = STEPS.map((_, i) => setTimeout(() => setDone(i + 1), 700 + i * 700));
+    return () => ts.forEach(clearTimeout);
+  }, [bar]);
+  const ready = done >= STEPS.length;
+  useEffect(() => {
+    if (ready && Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+  }, [ready]);
+  const fill = useAnimatedStyle(() => ({ width: `${bar.get() * 100}%` }));
+  return (
+    <View style={{ flex: 1, backgroundColor: C.page, paddingTop: insets.top + 40, paddingBottom: insets.bottom + 14, paddingHorizontal: GUTTER }}>
+      <T v="display" accessibilityRole="header" style={{ fontSize: 33, lineHeight: 37 }}>
+        {ready ? 'Your shelf is ready' : 'Building your shelf'}
+      </T>
+      <View style={{ height: 4, borderRadius: 2, backgroundColor: C.line, marginTop: 18, overflow: 'hidden' }}>
+        <Animated.View style={[{ height: 4, borderRadius: 2, backgroundColor: C.ink }, fill]} />
+      </View>
+      <View style={{ flex: 1, justifyContent: 'center' }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-end' }} importantForAccessibility="no-hide-descendants">
+          {books.map((b, i) => (
+            <Dropping key={b.id} b={b} i={i} width={cw} />
+          ))}
+        </View>
+        <View style={{ height: 10, borderRadius: 5, backgroundColor: C.band, marginTop: -2, marginHorizontal: 6 }} />
+      </View>
+      <View style={{ gap: 14, marginBottom: 26 }}>
+        {STEPS.map((s, i) => (
+          <View key={s} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, opacity: i < done ? 1 : 0.35 }}>
+            <Icon name={i < done ? 'check-circle' : 'radio-button-unchecked'} filled={i < done} color={i < done ? C.flame : C.mute} />
+            <T v="bodyM">{s}</T>
+          </View>
+        ))}
+      </View>
+      <Button label="Open my shelf" onPress={onDone} disabled={!ready} />
     </View>
   );
 }

@@ -51,7 +51,7 @@ export function tintOf(art: CoverArt): string {
   return shade(art.bg, -0.32);
 }
 
-function Shapes({ kind, bg, fg }: CoverArt) {
+export function Shapes({ kind, bg, fg }: CoverArt) {
   const d = shade(bg, -0.22);
   const l = shade(bg, 0.18);
   switch (kind) {

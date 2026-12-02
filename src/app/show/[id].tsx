@@ -1,0 +1,95 @@
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useState } from 'react';
+import { ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { following, setFollowing, show as loadShow } from '@/lib/podcasts';
+import type { Episode, Show } from '@/lib/podcasts';
+import { artFor, tintOf } from '@/ui/cover';
+import { Rise, tick } from '@/ui/motion';
+import { Button, RoundButton, T } from '@/ui/parts';
+import { Artwork, EpisodeRow, Shimmer } from '@/ui/podcast';
+import { C, GUTTER } from '@/ui/theme';
+import { toast } from '@/ui/toast';
+
+// A show's page, as Apple Podcasts lays one out: the page in the show's colour, its artwork, Follow and Play latest,
+// what it is about, then its episodes on the white sheet.
+
+export default function ShowPage() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const [data, setData] = useState<{ show: Show; episodes: Episode[] } | null | undefined>(undefined);
+  const [followed, setFollowed] = useState(() => following().includes(id ?? ''));
+  useEffect(() => {
+    loadShow(id ?? '')
+      .then(setData)
+      .catch(() => setData(null));
+  }, [id]);
+  const s = data?.show;
+  const bg = tintOf(artFor(s?.title ?? id ?? ''));
+  const follow = () => {
+    tick();
+    const ids = following();
+    const next = followed ? ids.filter((x) => x !== id) : [...ids, id!];
+    setFollowing(next);
+    setFollowed(!followed);
+    toast(followed ? 'Unfollowed' : 'Following. New episodes will wait on your Home.', undefined, 'podcasts');
+  };
+
+  return (
+    <View style={{ flex: 1, backgroundColor: bg }}>
+      <StatusBar style="light" />
+      <ScrollView style={{ marginTop: insets.top + 56 }} showsVerticalScrollIndicator={false}>
+        <Rise i={0} style={{ alignItems: 'center', paddingTop: 6 }}>
+          {s ? <Artwork show={s} size={200} /> : <Shimmer width={200} height={200} />}
+        </Rise>
+        <Rise i={1} style={{ alignItems: 'center', paddingHorizontal: GUTTER + 6, paddingTop: 20 }}>
+          <T v="title" color={C.white} style={{ textAlign: 'center' }}>
+            {s?.title ?? (data === null ? 'No connection' : ' ')}
+          </T>
+          <T v="bodyM" color="rgba(255,255,255,0.8)" style={{ marginTop: 4 }}>
+            {s?.author ?? ''}
+          </T>
+          {s?.categories.length ? (
+            <T v="meta" color="rgba(255,255,255,0.65)" style={{ marginTop: 4 }}>
+              {s.categories.slice(0, 2).join(' · ')}
+            </T>
+          ) : null}
+        </Rise>
+        <Rise i={2} style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 18, marginTop: 20 }}>
+          <Button kind="glass" label={followed ? 'Following' : 'Follow'} icon={followed ? 'check' : 'add'} style={{ flex: 1 }} onPress={follow} disabled={!s} />
+          <Button kind="light" label="Play latest" icon="play-arrow" style={{ flex: 1.3 }} onPress={() => toast('Playing comes with the player, in a later update', undefined, 'headphones')} disabled={!s} />
+        </Rise>
+        {s?.description ? (
+          <T v="body" color="rgba(255,255,255,0.82)" numberOfLines={4} style={{ paddingHorizontal: GUTTER, marginTop: 18 }}>
+            {s.description}
+          </T>
+        ) : null}
+        <View style={{ backgroundColor: C.page, marginTop: 24, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 22, paddingHorizontal: GUTTER, paddingBottom: insets.bottom + 40, minHeight: 520 }}>
+          <T v="section" accessibilityRole="header">
+            Episodes
+          </T>
+          <View style={{ marginTop: 8 }}>
+            {data?.episodes.map((e) => <EpisodeRow key={e.id} ep={e} image={s?.image} />) ??
+              Array.from({ length: 4 }, (_, i) => (
+                <View key={i} style={{ flexDirection: 'row', gap: 14, paddingVertical: 10 }}>
+                  <Shimmer width={58} height={58} />
+                  <View style={{ flex: 1, gap: 8, justifyContent: 'center' }}>
+                    <Shimmer width="80%" height={13} radius={6} />
+                    <Shimmer width="50%" height={11} radius={6} />
+                  </View>
+                </View>
+              ))}
+          </View>
+        </View>
+      </ScrollView>
+      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top + 56, backgroundColor: bg }} />
+      <View style={{ position: 'absolute', top: insets.top + 8, left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between' }}>
+        <RoundButton name="close" label="Close" glass onPress={() => (router.canGoBack() ? router.back() : router.replace('/podcasts'))} />
+        <RoundButton name="more-horiz" label="More" glass onPress={() => toast('Sharing comes in a later update')} />
+      </View>
+    </View>
+  );
+}
