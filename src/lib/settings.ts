@@ -1,5 +1,8 @@
 import { useSyncExternalStore } from 'react';
 
+import type { ReaderLook } from '@/reader/look';
+import { READER_LOOK } from '@/reader/look';
+
 import { storage } from './storage';
 
 // Settings and small state, kept in one JSON value and read synchronously at start, so every screen sees the same
@@ -25,6 +28,8 @@ export type Settings = {
   seenWhatsNew: number;
   /** Set once the app has opened before, so a fresh install doesn't greet with What's new. */
   opened: boolean;
+  /** The reader's page: theme, type size, family, spacing, pages or scroll. */
+  reader: ReaderLook;
 };
 
 const DEFAULTS: Settings = {
@@ -38,6 +43,7 @@ const DEFAULTS: Settings = {
   lockOn: false,
   seenWhatsNew: 0,
   opened: false,
+  reader: READER_LOOK,
 };
 
 const KEY = 'settings';
@@ -47,7 +53,9 @@ const listeners = new Set<() => void>();
 function load(): Settings {
   try {
     const raw = storage.getItemSync(KEY);
-    return raw ? { ...DEFAULTS, ...(JSON.parse(raw) as Partial<Settings>) } : { ...DEFAULTS };
+    if (!raw) return { ...DEFAULTS };
+    const saved = JSON.parse(raw) as Partial<Settings>;
+    return { ...DEFAULTS, ...saved, reader: { ...READER_LOOK, ...saved.reader } };
   } catch {
     return { ...DEFAULTS };
   }

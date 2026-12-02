@@ -1,0 +1,225 @@
+// The page inside the reader's WebView (an iframe in the web preview). foliate-js lays the book out; this file only
+// talks to the app: it takes the book's bytes, the look and where to go, and reports where the reader is, taps on the
+// page's three zones, and the lines the reader selects. Built into src/reader/page.ts by scripts/make-reader.mjs.
+
+import '../vendor/foliate-js/view.js'
+
+/** @param {Record<string, unknown>} msg */
+const post = (msg) => {
+    const s = JSON.stringify(msg)
+    // @ts-ignore: set by react-native-webview
+    if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(s)
+    else window.parent.postMessage({ storyHeart: s }, '*')
+}
+
+/** @type {any} */
+let view = null
+let look = null
+let fontCSS = ''
+let parts = []
+let lastSelection = ''
+
+const FAMILIES = {
+    serif: "'Story Serif', 'Story Tamil Serif', Georgia, serif",
+    sans: "'Story Sans Tamil', system-ui, Roboto, sans-serif",
+}
+
+// The page's own CSS, laid over the book's. Publisher's styles stay, except colours, the family and the size.
+const css = (l) => `
+${fontCSS}
+@namespace epub "http://www.idpf.org/2007/ops";
+html {
+    color-scheme: ${l.dark ? 'dark' : 'light'};
+    background: ${l.bg} !important;
+    color: ${l.fg} !important;
+    font-size: ${l.size}px !important;
+    -webkit-text-size-adjust: none;
+}
+body {
+    background: transparent !important;
+    color: inherit !important;
+    font-family: ${FAMILIES[l.family] ?? FAMILIES.serif} !important;
+}
+body *:not(code):not(pre):not(kbd):not(samp) {
+    font-family: inherit !important;
+}
+body * { color: inherit !important; background-color: transparent !important; border-color: ${l.line} !important; }
+p, li, blockquote, dd, div {
+    line-height: ${l.leading} !important;
+    text-align: ${l.justify ? 'justify' : 'start'};
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    widows: 2;
+    orphans: 2;
+}
+:lang(ta), :lang(ta) * {
+    line-height: ${(l.leading * 1.3).toFixed(2)} !important;
+    -webkit-hyphens: manual;
+    hyphens: manual;
+    /* Tamil has no italic: never slant or embolden it by machine. */
+    font-synthesis: none;
+}
+/* List numbers stay inside their own page, even at large sizes ("12." is wide). */
+ol, ul { padding-inline-start: 2.4em !important; }
+/* Wikisource's poems are indented in em, which at large sizes leaves half a line; keep it small. */
+.poem { margin-inline-start: min(1.5em, 24px) !important; margin-inline-end: 0 !important; }
+[align="center"] { text-align: center; }
+a:link, a:visited { color: inherit !important; text-decoration-color: ${l.accent}; }
+img, svg { ${l.dark ? 'filter: brightness(0.86);' : ''} }
+pre { white-space: pre-wrap !important; }
+::selection { background: ${l.select}; }
+aside[epub|type~="endnote"], aside[epub|type~="footnote"], aside[epub|type~="note"], aside[epub|type~="rearnote"] {
+    display: none;
+}
+`
+
+const applyLook = () => {
+    if (!view || !look) return
+    document.documentElement.style.background = look.bg
+    const r = view.renderer
+    r.setAttribute('flow', look.flow === 'scrolled' ? 'scrolled' : 'paginated')
+    r.setAttribute('margin', `${look.margin ?? 40}px`)
+    r.setAttribute('gap', `${look.gap ?? 6}%`)
+    r.setAttribute('max-inline-size', '720px')
+    r.setAttribute('max-column-count', '1')
+    r.setStyles?.(css(look))
+}
+
+const flatten = (items, depth = 0, out = []) => {
+    for (const item of items ?? []) {
+        out.push({ label: (item.label ?? '').trim(), href: item.href, depth })
+        if (item.subitems?.length) flatten(item.subitems, depth + 1, out)
+    }
+    return out
+}
+
+const decode = (b64) => {
+    const bin = atob(b64)
+    const bytes = new Uint8Array(bin.length)
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+    return bytes
+}
+
+// Taps on the left third turn back, the right third forward (the other way in a right-to-left book), the middle shows the controls. A tap that ends a
+// selection, or lands on a link, is left alone.
+const onTap = (doc, e) => {
+    if (e.defaultPrevented || e.target?.closest?.('a[href]')) return
+    const sel = doc.getSelection()
+    if (sel && !sel.isCollapsed) return
+    const frame = doc.defaultView?.frameElement
+    const x = (frame?.getBoundingClientRect().left ?? 0) + e.clientX
+    const w = window.innerWidth
+    if (x < w * 0.3) view.goLeft()
+    else if (x > w * 0.7) view.goRight()
+    else post({ type: 'tap' })
+}
+
+const onLoad = ({ detail: { doc, index } }) => {
+    doc.addEventListener('click', (e) => onTap(doc, e))
+    let timer = 0
+    doc.addEventListener('selectionchange', () => {
+        clearTimeout(timer)
+        timer = setTimeout(() => {
+            const sel = doc.getSelection()
+            const text = sel && !sel.isCollapsed ? sel.toString().replace(/\s+/g, ' ').trim() : ''
+            if (text === lastSelection) return
+            lastSelection = text
+            let cfi = ''
+            try {
+                if (text) cfi = view.getCFI(index, sel.getRangeAt(0))
+            } catch {
+                cfi = ''
+            }
+            post({ type: 'selection', text: text.slice(0, 2000), cfi })
+        }, 350)
+    })
+}
+
+const onRelocate = ({ detail }) => {
+    post({
+        type: 'relocate',
+        cfi: detail.cfi,
+        fraction: detail.fraction ?? 0,
+        chapter: detail.tocItem?.label?.trim() ?? '',
+        location: detail.location ?? null,
+        section: detail.section ?? null,
+        // Minutes left, from foliate's estimate of characters; the app swaps in the reader's own speed later.
+        left: detail.time ? { section: detail.time.section, total: detail.time.total } : null,
+    })
+}
+
+async function open({ name, bytes, cfi }) {
+    try {
+        const file = new File([bytes ?? decode(parts.join(''))], name)
+        parts = []
+        view?.close()
+        view?.remove()
+        view = document.createElement('foliate-view')
+        document.body.append(view)
+        view.addEventListener('load', onLoad)
+        view.addEventListener('relocate', onRelocate)
+        // Everything stays in the app: links out of the book go nowhere.
+        view.addEventListener('external-link', (e) => e.preventDefault())
+        await view.open(file)
+        applyLook()
+        await view.init({ lastLocation: cfi || null, showTextStart: !cfi })
+        const book = view.book
+        post({
+            type: 'opened',
+            title: book.metadata?.title ?? '',
+            dir: book.dir ?? 'ltr',
+            toc: flatten(book.toc),
+            marks: view.getSectionFractions?.() ?? [],
+        })
+    } catch (err) {
+        post({ type: 'error', what: 'open', detail: String(err?.message ?? err).slice(0, 200) })
+    }
+}
+
+const receive = async (cmd) => {
+    try {
+        switch (cmd.cmd) {
+            case 'part':
+                return void parts.push(cmd.s)
+            case 'fonts':
+                fontCSS = cmd.css ?? parts.join('')
+                parts = []
+                return applyLook()
+            case 'look':
+                look = cmd.look
+                document.documentElement.style.background = look.bg
+                return applyLook()
+            case 'open':
+                return await open(cmd)
+            case 'go':
+                return await view?.goTo(cmd.target)
+            case 'fraction':
+                return await view?.goToFraction(cmd.value)
+            case 'next':
+                return await view?.next()
+            case 'prev':
+                return await view?.prev()
+            case 'deselect':
+                lastSelection = ''
+                return view?.deselect()
+        }
+    } catch (err) {
+        post({ type: 'error', what: cmd.cmd, detail: String(err?.message ?? err).slice(0, 200) })
+    }
+}
+
+// The app sends commands as JSON, and large strings (the book, the fonts) in parts first.
+// @ts-ignore
+window.storyHeart = {
+    receive: (json) => receive(typeof json === 'string' ? JSON.parse(json) : json),
+    part: (s) => void parts.push(s),
+}
+window.addEventListener('message', (e) => {
+    const cmd = e.data?.storyHeartCmd
+    if (cmd) receive(cmd)
+})
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') view?.prev()
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') view?.next()
+})
+post({ type: 'ready' })

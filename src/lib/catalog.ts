@@ -31,11 +31,17 @@ export type Book = {
   /** The cover Story Heart designs for it, used when it has no art or the art can't load. */
   art: CoverArt;
   cover?: string;
+  /** Where the book's EPUB downloads from (its source's own address). Books without one can't be read in the app yet. */
+  epub?: string;
   /** A free recorded audiobook exists (LibriVox). Every book can also be read aloud by the phone. */
   audiobook?: boolean;
 };
 
 const SE = 'https://standardebooks.org/images/covers/';
+/** A Standard Ebooks book's EPUB, from its path on their site ("jane-austen/pride-and-prejudice"). */
+const se = (path: string) => `https://standardebooks.org/ebooks/${path}/downloads/${path.replace(/\//g, '_')}.epub?source=download`;
+/** A Project Gutenberg book's EPUB 3, from its number. */
+const pg = (n: number) => `https://www.gutenberg.org/ebooks/${n}.epub3.images`;
 
 export const BOOKS: Book[] = [
   {
@@ -51,6 +57,7 @@ export const BOOKS: Book[] = [
     kind: 'Novel',
     source: 'Standard Ebooks',
     licence: 'Public domain',
+    epub: se('jane-austen/pride-and-prejudice'),
     art: { bg: '#F29FB4', fg: '#5A0F2A', kind: 'dots' },
     cover: SE + 'jane-austen_pride-and-prejudice/495dd49502f1fd5609a27a16f5af2f0a387accb4/cover@2x.jpg',
     audiobook: true,
@@ -68,6 +75,7 @@ export const BOOKS: Book[] = [
     kind: 'Short stories',
     source: 'Standard Ebooks',
     licence: 'Public domain',
+    epub: se('arthur-conan-doyle/the-adventures-of-sherlock-holmes'),
     art: { bg: '#1B2B5E', fg: '#F7C843', kind: 'rings' },
     cover: SE + 'arthur-conan-doyle_the-adventures-of-sherlock-holmes/a8e833d443c0db97e1e05312725bbf2a406f0df8/cover@2x.jpg',
     audiobook: true,
@@ -85,6 +93,7 @@ export const BOOKS: Book[] = [
     kind: 'Poetry',
     source: 'Standard Ebooks',
     licence: 'Public domain',
+    epub: se('rabindranath-tagore/gitanjali'),
     art: { bg: '#F6D9A8', fg: '#B23A1E', kind: 'petals' },
     cover: SE + 'rabindranath-tagore_gitanjali/337bdd3d8aaf8d3700e9bfc1b9eb354fe56d718f/cover@2x.jpg',
     audiobook: true,
@@ -102,6 +111,7 @@ export const BOOKS: Book[] = [
     kind: 'Stories',
     source: 'Standard Ebooks',
     licence: 'Public domain',
+    epub: se('rudyard-kipling/the-jungle-book'),
     art: { bg: '#2F6B3B', fg: '#F6E7B0', kind: 'grid' },
     cover: SE + 'rudyard-kipling_the-jungle-book/4d3d870b2c7a93b6d2fdb83776d22b4451cde89b/cover@2x.jpg',
     audiobook: true,
@@ -119,6 +129,7 @@ export const BOOKS: Book[] = [
     kind: 'Novel',
     source: 'Standard Ebooks',
     licence: 'Public domain',
+    epub: se('lewis-carroll/alices-adventures-in-wonderland/john-tenniel'),
     art: { bg: '#5B7FFF', fg: '#FFE6F0', kind: 'grid' },
     cover: SE + 'lewis-carroll_alices-adventures-in-wonderland_john-tenniel/6646aa82efefe0c673971c9df73c778c6f87d383/cover@2x.jpg',
     audiobook: true,
@@ -136,6 +147,7 @@ export const BOOKS: Book[] = [
     kind: 'Novel',
     source: 'Standard Ebooks',
     licence: 'Public domain',
+    epub: se('arthur-conan-doyle/the-hound-of-the-baskervilles'),
     art: { bg: '#3A2A21', fg: '#E9A23B', kind: 'arches' },
     audiobook: true,
   },
@@ -152,6 +164,7 @@ export const BOOKS: Book[] = [
     kind: 'Novel',
     source: 'Standard Ebooks',
     licence: 'Public domain',
+    epub: se('mary-shelley/frankenstein'),
     art: { bg: '#1E7A5C', fg: '#E8F27A', kind: 'bolt' },
     audiobook: true,
   },
@@ -168,6 +181,7 @@ export const BOOKS: Book[] = [
     kind: 'Novel',
     source: 'Standard Ebooks',
     licence: 'Public domain',
+    epub: se('h-g-wells/the-time-machine'),
     art: { bg: '#F2B705', fg: '#1D1D1F', kind: 'stripes' },
     audiobook: true,
   },
@@ -184,6 +198,7 @@ export const BOOKS: Book[] = [
     kind: 'Novel',
     source: 'Standard Ebooks',
     licence: 'Public domain',
+    epub: se('robert-louis-stevenson/treasure-island'),
     art: { bg: '#0F8B8D', fg: '#FFE29A', kind: 'waves' },
     audiobook: true,
   },
@@ -200,6 +215,7 @@ export const BOOKS: Book[] = [
     kind: 'Novel',
     source: 'Standard Ebooks',
     licence: 'Public domain',
+    epub: se('charlotte-bronte/jane-eyre'),
     art: { bg: '#B8322A', fg: '#FFD9B8', kind: 'arches' },
     audiobook: true,
   },
@@ -215,6 +231,7 @@ export const BOOKS: Book[] = [
     kind: 'Philosophy',
     source: 'Standard Ebooks',
     licence: 'Public domain',
+    epub: se('marcus-aurelius/meditations/george-long'),
     art: { bg: '#2E2E38', fg: '#F06A43', kind: 'sun' },
     audiobook: true,
   },
@@ -231,6 +248,7 @@ export const BOOKS: Book[] = [
     kind: 'Novel',
     source: 'Standard Ebooks',
     licence: 'Public domain',
+    epub: se('j-m-barrie/peter-and-wendy'),
     art: { bg: '#7FB8E6', fg: '#0E2A47', kind: 'dots' },
     audiobook: true,
   },
@@ -247,6 +265,7 @@ export const BOOKS: Book[] = [
     kind: 'Novel',
     source: 'Standard Ebooks',
     licence: 'Public domain',
+    epub: se('kenneth-grahame/the-wind-in-the-willows'),
     art: { bg: '#4E7A3A', fg: '#F3E7B3', kind: 'waves' },
     audiobook: true,
   },
@@ -263,6 +282,7 @@ export const BOOKS: Book[] = [
     kind: 'Self-help',
     source: 'Project Gutenberg',
     licence: 'Public domain',
+    epub: pg(935),
     art: { bg: '#F5B700', fg: '#1B1B1B', kind: 'rings' },
     audiobook: true,
   },
@@ -279,6 +299,7 @@ export const BOOKS: Book[] = [
     kind: 'Self-help',
     source: 'Project Gutenberg',
     licence: 'Public domain',
+    epub: pg(4507),
     art: { bg: '#1F6E8C', fg: '#FFE8C2', kind: 'sun' },
     audiobook: true,
   },

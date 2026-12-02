@@ -11,7 +11,7 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
 
 - `index.ts`: the entry.
 - `src/app/`: the routes. `(tabs)/` holds Home (`index`), Library, Podcasts and Quotes in a floating tab bar; pushed
-  pages: `search`, `book/[id]` (a free book), `entry/[id]` (a book in the diary), `shelf` (My shelves), `add` (a book
+  pages: `search`, `book/[id]` (a free book), `read/[id]` (the reader), `entry/[id]` (a book in the diary), `shelf` (My shelves), `add` (a book
   by hand), `quote` (keep or edit a quote), `collection/[id]`, `streak`, `show/[id]`, `chart`, `podcast-search`, `profile` (You and settings), `about`.
 - `src/lib/`: no UI. `settings.ts` (one kv-store value), `storage.ts` (expo-sqlite kv-store; `storage.web.ts` for the
   web preview), `whatsNew.ts`, `heartAppsList.ts`, `problemReport.ts` and `problemLog.ts` (master copies in
@@ -20,7 +20,12 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
 - `src/lib/diary.ts`: the reader's books on three shelves, with progress, dates, rating and review, earlier readings,
   and quotes (one kv-store value until the tables of PLAN.md section 6). `booksearch.ts`: any book from Open Library, then Google Books (no keys; dev builds
   fall back to a few public-domain books when the network is closed). `progress.ts`: minutes a day and the streak.
-  `podcasts.ts`: Apple's public charts, lookup and search, and each show's RSS feed.
+  `podcasts.ts`: Apple's public charts, lookup and search, and each show's RSS feed. `downloads.ts` and `bookFiles.ts`
+  (`.web.ts` for the preview): free books downloaded to the phone. `positions.ts`: where the reader left each book.
+- `src/reader/`: the reader. `page.ts` is generated (don't edit): `reader/main.js` and `vendor/foliate-js` bundled by
+  `scripts/make-reader.mjs`. `ReaderView.tsx` (a WebView; `.web.tsx` an iframe), `bridge.ts` (the messages), `look.ts`
+  (themes, sizes), `fonts.ts` (the page's @font-face rules).
+- `vendor/foliate-js/`: the reading engine, MIT, copied from its author's GitHub at a pinned commit (see its README).
 - `src/ui/`: `theme.ts` (tokens `C`, fonts `F`, `fontFor`, type scale, radii), `parts.tsx` (text, icons, buttons,
   round header buttons, page frames, rows, chips, tags), `cover.tsx` (real and designed covers, `artFor`, `tintOf`),
   `books.tsx` (tiles, rows, stacks, collection cards), `goal.tsx` (ring, streak, week), `motion.tsx` (`Tap`, `Rise`,
@@ -41,6 +46,7 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
 npm run typecheck && npm run lint
 npx expo start --web
 python -I tools/fonts/make_fonts.py
+node scripts/make-reader.mjs        # after changing reader/main.js or vendor/foliate-js
 node scripts/make-icons.mjs --preview design/icon-preview.png
 ```
 

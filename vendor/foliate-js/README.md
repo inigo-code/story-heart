@@ -1,0 +1,15 @@
+# foliate-js (vendored)
+
+The engine inside Story Heart's reader: it opens EPUB, KEPUB, MOBI, AZW3, FB2, FBZ and CBZ and lays them out in pages.
+
+- Source: https://github.com/johnfactotum/foliate-js, commit `78914aef4466eb960965702401634c2cb348e9b1` (2026-05-01).
+  The npm package of the same name is someone else's; don't install it.
+- Licence: MIT (`LICENSE`), by John Factotum.
+- `vendor/zip.js`: zip.js by Gildas Lormeau, BSD-3-Clause. `vendor/fflate.js`: fflate by Arjun Barrett, MIT.
+- Copied unchanged: `view.js`, `epub.js`, `epubcfi.js`, `paginator.js`, `fixed-layout.js`, `overlayer.js`,
+  `progress.js`, `mobi.js`, `fb2.js`, `comic-book.js`, `search.js`, `tts.js`, `text-walker.js`, `vendor/`.
+- Ours: `pdf.js` is a stub until PDFs get their own viewer (PLAN.md section 3); the upstream one pulls in pdf.js.
+- Left out: the demo reader, `ui/`, `opds.js`, `dict.js`, `footnotes.js`, `quote-image.js`, the tests, pdf.js.
+
+To update: copy the same files from a newer commit, note the commit here, run `node scripts/make-reader.mjs`, and read
+a book in the web preview and on a phone.

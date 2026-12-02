@@ -91,6 +91,7 @@
       ],
       "expo-sqlite",
       "expo-image",
+      "expo-asset",
       "./plugins/withOptionalHardware"
     ],
     "experiments": {

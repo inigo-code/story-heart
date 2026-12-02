@@ -7,7 +7,9 @@ import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BOOKS, book as findBook } from '@/lib/catalog';
-import { fromCatalog, shelve, useDiary } from '@/lib/diary';
+import { SHELVES, fromCatalog, shelve, useDiary } from '@/lib/diary';
+import { removeDownload, sizeLabel, useDownloads } from '@/lib/downloads';
+import { positionOf } from '@/lib/positions';
 import { BookCover, BookRow } from '@/ui/books';
 import { tintOf } from '@/ui/cover';
 import { SHELF_ICON, chooseShelf, shelfName } from '@/ui/diary';
@@ -46,6 +48,7 @@ export default function BookPage() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { get } = useDiary();
+  const downloads = useDownloads();
   if (!b) return <Redirect href="/" />;
   const ref = fromCatalog(b);
   const e = get(ref.key);
@@ -62,6 +65,15 @@ export default function BookPage() {
   const more = BOOKS.filter((x) => x.id !== b.id && (x.authorRoman ?? x.author) === by);
   const alike = more.length ? more : BOOKS.filter((x) => x.id !== b.id && x.tags.some((t) => b.tags.includes(t) && t !== 'Classics')).slice(0, 8);
   const soon = (what: string) => toast(`${what} comes in a later update`, undefined, 'auto-stories');
+  const here = downloads.done[b.id];
+  const getting = downloads.busy(b.id);
+  const at = positionOf(b.id)?.fraction ?? 0;
+  const readLabel = getting !== undefined ? `Getting it · ${Math.round(getting * 100)}%` : at > 0.005 && e?.shelf !== 'read' ? `Continue · ${Math.round(at * 100)}%` : 'Read free';
+  const read = () => {
+    tick();
+    if (!b.epub) return soon(b.lang === 'ta' ? 'Reading Tamil books' : 'Reading this book');
+    router.push(`/read/${b.id}`);
+  };
   const facts = [
     ['Language', b.lang === 'ta' ? 'Tamil' : 'English'],
     ['Length', b.parts],
@@ -69,6 +81,7 @@ export default function BookPage() {
     ['Kind', b.kind],
     ['Source', b.source],
     ['Licence', b.licence],
+    ['On this phone', here ? sizeLabel(here.size) : undefined],
   ].filter((f): f is [string, string] => !!f[1]);
 
   return (
@@ -125,8 +138,8 @@ export default function BookPage() {
             </T>
           </View>
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Button kind="glass" label={e ? shelfName(e.shelf) : 'Save'} icon={e ? SHELF_ICON[e.shelf] : 'bookmark-add'} style={{ flex: 1 }} onPress={save} />
-            <Button kind="light" label="Read free" style={{ flex: 1.4 }} onPress={() => soon('The reader')} />
+            <Button kind="glass" label={e ? SHELVES.find((x) => x.id === e.shelf)!.short : 'Save'} icon={e ? SHELF_ICON[e.shelf] : 'bookmark-add'} style={{ flex: 1 }} onPress={save} />
+            <Button kind="light" label={readLabel} style={{ flex: 1.4 }} onPress={read} />
           </View>
         </Rise>
 
@@ -174,9 +187,26 @@ export default function BookPage() {
                 <T v="meta" color={C.ink2}>
                   {k}
                 </T>
-                <T v="metaM" style={{ flexShrink: 1, textAlign: 'right' }}>
-                  {v}
-                </T>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flexShrink: 1 }}>
+                  <T v="metaM" style={{ flexShrink: 1, textAlign: 'right' }}>
+                    {v}
+                  </T>
+                  {k === 'On this phone' ? (
+                    <Tap
+                      onPress={() => {
+                        tick();
+                        removeDownload(b.id);
+                        toast('Removed from this phone. Your place and quotes stay', undefined, 'delete-outline');
+                      }}
+                      accessibilityRole="button"
+                      accessibilityLabel="Remove the book from this phone"
+                      hitSlop={10}>
+                      <T v="metaM" color={C.ink2} style={{ textDecorationLine: 'underline' }}>
+                        Remove
+                      </T>
+                    </Tap>
+                  ) : null}
+                </View>
               </View>
             ))}
           </View>

@@ -77,6 +77,7 @@ export default function RootLayout() {
               <Stack.Screen name="podcast-search" options={{ animation: 'fade' }} />
               <Stack.Screen name="entry/[id]" options={{ animation: 'fade_from_bottom' }} />
               <Stack.Screen name="quote" options={{ animation: 'fade_from_bottom' }} />
+              <Stack.Screen name="read/[id]" options={{ animation: 'fade', gestureEnabled: false }} />
             </Stack>
             <ShelfSheetHost />
             <LogSheetHost />

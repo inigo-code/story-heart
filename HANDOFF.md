@@ -79,7 +79,7 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
   books (thirteen English, six Tamil). Milestones 3 and 4 replace it with the built catalogue; check its Tamil titles and facts (Inigo).
 - English covers load from standardebooks.org; this cloud container can't reach it, so its previews show printed
   covers. Check real covers on a phone.
-- Taps on Read, Listen and goals show "comes in a later update" toasts until their milestones.
+- Taps on Listen, goals and a Tamil book's Read show "comes in a later update" toasts until their milestones.
 - What's new is still id 1 (nothing has been released); bump it with the first update after a release.
 - On the web, expo-sqlite needs a wasm asset and cross-origin isolation; the preview uses `storage.web.ts` instead, and
   the diary rides on it.
@@ -88,8 +88,23 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
   and "Read it again"; quotes are kept with page and note (`quote` page, `src/ui/quote.tsx`) and the Quotes tab lists,
   searches and filters them by book. Checked in the web preview. The diary stays one kv-store value until milestone 9
   (PLAN.md section 6). Sharing a quote as a card waits for milestone 8's story images.
-- Milestone 3 next: the reader spike (foliate-js or epub.js in a WebView, Tamil at 200%), then the English library and
-  the reader with tracking.
+- **Milestone 3, first half done (2026-12-02):** the reader spike chose foliate-js (PLAN.md section 2, "The reader
+  spike"), and the English books read in the app. Read free on a book page downloads its EPUB (Standard Ebooks; Project
+  Gutenberg for Self-Help and As a Man Thinketh) into the app's own storage (`src/lib/downloads.ts`, `bookFiles.ts`;
+  the web preview uses the browser's cache) and opens the reader (`src/app/read/[id].tsx`): pages or scroll, taps at the
+  sides turn and the middle brings the controls, paper, sepia, night and black, type from 78% to 200%, serif or sans,
+  three spacings, even edges, contents, a place slider, "min left in chapter" and hours left in the book. Reading puts
+  the book on Reading, keeps its place (`src/lib/positions.ts`), moves its progress, counts minutes for the day and the
+  streak, and on the last pages finishes it and asks once for the rating. A selected line becomes a quote ("Keep this
+  line"). The book page says "Continue · 34%" and "On this phone · 912 KB · Remove"; Home's Continue card opens the
+  reader. Checked in the web preview only (Pride and Prejudice, Jane Eyre, and a Tamil Wikisource EPUB at 200%).
+  Still to check on a phone: the WebView bridge and fonts, Alice (18.6 MB with Tenniel's pictures, the largest), the
+  Gutenberg links (gutenberg.org answered 503 to this PC), airplane mode, and the merged manifest (react-native-webview
+  and expo-asset were added; neither should add a permission). Rebuild the page with `node scripts/make-reader.mjs`
+  after changing `reader/main.js`.
+- Milestone 3, still to do: the English library built by script (PLAN.md section 5) in place of the hand-picked shelf,
+  highlights in colours with notes, bookmarks, full-text search, the dictionary on a long press, volume keys, keeping
+  the screen on, the reader's own reading speed for time left, and a storage page listing downloads.
 - Milestone 7 (new): your own libraries (OPDS, Kavita, Audiobookshelf), files and watched folders, comics (CBZ, CBR, CB7,
   CBT), the other ebook formats, and free comics. Milestones 8 to 10 are the old 7 to 9. Section 3 of PLAN.md lists
   every format and source.

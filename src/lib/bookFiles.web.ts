@@ -1,0 +1,42 @@
+// The web preview keeps downloaded books in the browser's cache (Cache Storage), keyed by the book's id.
+
+const CACHE = 'story-heart-books';
+const keyOf = (id: string) => `/books/${encodeURIComponent(id)}.epub`;
+
+export async function fetchBook(id: string, url: string, onProgress?: (part: number) => void): Promise<number> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('not found');
+  const total = Number(res.headers.get('content-length')) || 0;
+  const reader = res.body?.getReader();
+  const chunks: Uint8Array[] = [];
+  let got = 0;
+  if (reader) {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      got += value.length;
+      if (total) onProgress?.(got / total);
+    }
+  }
+  const blob = new Blob(chunks as BlobPart[], { type: 'application/epub+zip' });
+  const head = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
+  if (head[0] !== 0x50 || head[1] !== 0x4b) throw new Error('not a book');
+  const cache = await caches.open(CACHE);
+  await cache.put(keyOf(id), new Response(blob));
+  return blob.size;
+}
+
+/** The cache can't be asked synchronously; the downloads list is trusted, and a missing book reads as null. */
+export const hasBook = (_id: string) => true;
+
+export function dropBook(id: string) {
+  caches.open(CACHE).then((c) => c.delete(keyOf(id))).catch(() => {});
+}
+
+export async function readBookParts(_id: string, _each: (base64: string) => void) {}
+
+export async function readBookBytes(id: string): Promise<ArrayBuffer | null> {
+  const res = await (await caches.open(CACHE)).match(keyOf(id));
+  return res ? res.arrayBuffer() : null;
+}

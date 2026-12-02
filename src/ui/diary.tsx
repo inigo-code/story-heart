@@ -4,6 +4,7 @@ import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { book as findBook } from '@/lib/catalog';
 import { SHELVES, entry, remove, shelve, useDiary } from '@/lib/diary';
 import type { BookRef, Entry, Shelf } from '@/lib/diary';
 
@@ -203,9 +204,11 @@ export function ContinueCard({ e, width }: { e: Entry; width: number }) {
     fill.set(withDelay(250, withTiming(e.percent, { duration: 900, reduceMotion: RM })));
   }, [e.percent, fill]);
   const bar = useAnimatedStyle(() => ({ width: `${Math.max(0.03, fill.get()) * 100}%` }));
+  // A free book with a copy to read opens straight into the reader; any other book opens its diary page to update.
+  const readable = !!(e.book.freeId && findBook(e.book.freeId)?.epub);
   return (
     <Tap
-      onPress={() => router.push({ pathname: '/entry/[id]', params: { id: e.id } })}
+      onPress={() => (readable ? router.push({ pathname: '/read/[id]', params: { id: e.book.freeId! } }) : router.push({ pathname: '/entry/[id]', params: { id: e.id } }))}
       accessibilityRole="button"
       accessibilityLabel={`${e.book.title}. ${progressLine(e)}`}
       scale={0.98}
@@ -230,7 +233,7 @@ export function ContinueCard({ e, width }: { e: Entry; width: number }) {
             </T>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <T v="metaM" color="rgba(255,255,255,0.85)">
-                Update
+                {readable ? 'Read' : 'Update'}
               </T>
               <Icon name="chevron-right" size={18} color="rgba(255,255,255,0.85)" />
             </View>

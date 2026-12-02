@@ -15,6 +15,18 @@ The library, reader, player, podcasts and Premium are new.
 
 ## 2. What changed
 
+### The reader spike, 2026-12-02 (milestone 3)
+foliate-js won, as the decisions table expected. It is vendored in `vendor/foliate-js` (MIT, its author's GitHub at a
+pinned commit; the npm package of that name is someone else's), bundled with `reader/main.js` into one page
+(`scripts/make-reader.mjs` writes `src/reader/page.ts`) and run in a `react-native-webview` that loads nothing from the
+network: the app hands it the book in base64 parts and the fonts as data, and links out of a book go nowhere. Checked in
+the web preview, where the same page runs in an iframe: Standard Ebooks' Pride and Prejudice and Jane Eyre download,
+open, turn by tap and keep their place; a Tamil Wikisource book (Bharati's பாஞ்சாலி சபதம், from Wikisource's own EPUB
+export) reads at 200% in Noto Serif Tamil with no clipped letters, after three fixes in the page's CSS (no machine
+slant for Tamil, list numbers kept inside the page, Wikisource's poem indent capped). A Tamil word longer than the line
+still breaks where it must, as in any reader. Not yet checked: a phone (the WebView bridge, an 18 MB book's parts,
+speed on a mid-range phone) and a MOBI. epub.js stays only as the fallback.
+
 ### Everything stays in the app, 2026-12-02
 Inigo: "All content we provide through the app should be experienced/consumed within the app, should not redirect to
 other platforms." What that means for each kind of content:
@@ -463,7 +475,7 @@ All of `Inigo's Playbook.md` section 0 applies. In particular:
 | Tamil free books | Tamil Wikisource first, then Project Madurai and the Tamil Virtual Academy |
 | Project Madurai | Inigo emails its coordinators before release, as its homepage asks |
 | Tamil audiobooks | Read-aloud with the phone's Tamil voice, plus any LibriVox Tamil recordings |
-| Reader engine | epub.js in a WebView, unless the milestone 3 spike shows Tamil problems |
+| Reader engine | foliate-js in a WebView, decided by the milestone 3 spike (2026-12-02); epub.js only as a fallback |
 | Podcast directory | The Podcast Index, through a Supabase edge function |
 | Premium goes on sale | Version 1.1, with the data ready from version 1 |
 | What stays free forever | The diary, every free book and audiobook, the reader, read-aloud, podcasts, sync, the basic Recap |
