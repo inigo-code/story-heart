@@ -23,7 +23,7 @@ Built to be better than the apps readers use now (confirmed 2026-12-02):
 - **StoryGraph:** busy, with paid extras.
 - **Bookly:** pushes subscriptions.
 
-Story Heart is free at its core, with no ads and no tracking. An optional **Premium** subscription adds extras for readers who want more and helps pay for the servers. The diary, the free books and audiobooks, the reader, podcasts and sync are never behind the paywall (confirmed 2026-12-02). It works offline, keeps your diary private by default, and finds Indian and Tamil books as well as English ones. No other diary app gives you a free library of Tamil and English books and audiobooks that you can read and track in one place. It is one of Inigo's Heart Apps, a sister to Watch Heart (films and series) and Kural Heart (the Thirukkural).
+Story Heart is free at its core, with no ads and no tracking. An optional **Premium** subscription adds extras for readers who want more and helps pay for the servers. The diary, the free books and audiobooks, the reader, podcasts and sync are never behind the paywall (confirmed 2026-12-02). It works offline, keeps your diary private by default, and finds Indian and Tamil books as well as English ones. No other diary app gives you a free library of Tamil and English books and audiobooks that you can read and track in one place, and it also reads from the reader's own Kavita, Ubooquity or Audiobookshelf server. It is one of Inigo's Heart Apps, a sister to Watch Heart (films and series) and Kural Heart (the Thirukkural).
 
 ## Operating Context
 - Used in short bursts: on a bus, before sleep, between classes. Often on patchy mobile data, so everything works offline first and syncs when it can.
@@ -47,7 +47,13 @@ Version 1 (confirmed 2026-12-02):
 - **An ebook reader** for EPUB and the sources' text, with font size, light, sepia and dark pages, Tamil fonts that never clip, bookmarks, and highlights that save straight to Quotes. PDFs (some Tamil nationalised books are scans) open in a page viewer.
 - **An audiobook player** with background play, lock-screen controls, speed, a sleep timer and chapter jumps.
 - **Listen to any downloaded ebook** with the phone's own text-to-speech, including Tamil when the phone has a Tamil voice. This covers the scarcity of free Tamil audiobooks.
-- **Podcasts:** search and follow shows, new episodes on the shelf, stream or download, the same player as audiobooks (speed, sleep timer, background play), and minutes listened counted in the Recap.
+- **Podcasts:** search and follow shows, new episodes on the shelf, stream or download, the same player as audiobooks (speed, sleep timer, background play), and minutes listened counted in the Recap. A show can also be added by its RSS link, private feeds included (requested 2026-12-02).
+- **Your own libraries** (requested 2026-12-02): connect a library server the reader runs or uses, and read and listen from it like the free library, with the diary tracking it by itself:
+  - **Any OPDS catalogue:** Kavita, Ubooquity, Calibre-Web, Calibre's content server, Komga and others; browse, search and download or open EPUB, PDF and CBZ comics.
+  - **Kavita**, through its own API as well, so reading progress goes back to the server.
+  - **Audiobookshelf:** its audiobooks, podcasts and ebooks, streamed or downloaded, in the same player, with listening progress going back to the server.
+  - **Your own files:** open EPUB, PDF, CBZ and audiobook files (MP3, M4B) from the phone.
+- **YouTube playlists as shows** (requested 2026-12-02): follow a YouTube playlist or channel by its link, and its videos arrive with the podcasts. They play in YouTube's own player inside the app, with minutes counted and the place remembered. See PLAN.md for what YouTube's terms allow.
 - **Premium, ready but not on sale:** the account and data are built for it from day one, and it goes on sale in version 1.1. It has a monthly and a yearly plan with a free trial, is bought in the app, and is restored on any phone by signing in. What it adds and its price are in PLAN.md's decisions table.
 - **Tracking by itself:** reading in the app moves the book to Reading, updates progress, counts minutes read and listened, and on the last page asks for a rating.
 - A shelf with three states: want to read, reading, read. Show progress (page or percent) while reading.
@@ -63,12 +69,12 @@ Waits for version 1.1 or later:
 - Friends and the web version (1.1).
 - A "currently reading" home-screen widget.
 - Barcode scanning to add a book.
-- Opening your own EPUB and PDF files in the reader.
 - More Indian languages in the library.
 
 Out of scope:
 - Selling books, affiliate links and ads.
-- Copyrighted books, paid stores and any source that isn't clearly public domain or openly licensed.
+- In the free library: copyrighted books, paid stores and any source that isn't clearly public domain or openly licensed. Story Heart never hosts, sells or shares books. What a reader opens from their own server or files stays theirs, between the phone and that server.
+- Downloading YouTube videos, playing them as audio only in the background, or removing their ads: YouTube's terms forbid it, and Google Play removes apps that do it.
 - Charging for the free books themselves. Premium sells app features, never the library's books.
 - Ads, in any version, free or Premium.
 - Public profiles that strangers can browse.

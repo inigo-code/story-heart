@@ -12,3 +12,6 @@ Inigo found Endpapers short of the premium bar on covers, colour, type and layou
 
 Open the HTML in a browser (fonts load from Google Fonts), or render with `node shot.js A B C` (Playwright).
 Book data is real public-domain and nationalised titles; reading progress is demonstration data.
+- `E.html`: Your own libraries in direction D: Library with a chip per source (the free library, Kavita,
+  Audiobookshelf), the "Add a library" sheet, and Podcasts with a followed YouTube playlist. Podcast and playlist names
+  are demonstration data.
