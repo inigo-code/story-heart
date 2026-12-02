@@ -1,0 +1,23 @@
+# Expo
+node_modules/
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+# Generated native projects (Continuous Native Generation): configure them in app.json and plugins/
+/android
+/ios
+# Keys and local config
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+credentials.json
+.env*.local
+# Tools
+__pycache__/
+.impeccable/questions
+.impeccable/mocks
+.claude/launch.json

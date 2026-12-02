@@ -1,0 +1,110 @@
+{
+  "expo": {
+    "name": "Story Heart",
+    "slug": "story-heart",
+    "owner": "inigojo",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "storyheart",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.inigocode.storyheart"
+    },
+    "android": {
+      "versionCode": 1,
+      "package": "com.inigocode.storyheart",
+      "adaptiveIcon": {
+        "backgroundColor": "#24112F",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.ACCESS_MEDIA_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_BACKGROUND_LOCATION",
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "com.google.android.gms.permission.AD_ID"
+      ],
+      "permissions": []
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      [
+        "expo-navigation-bar",
+        {
+          "enforceContrast": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "backgroundColor": "#FAF9F6"
+        }
+      ],
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/Figtree-Bold.ttf",
+            "./assets/fonts/Figtree-Medium.ttf",
+            "./assets/fonts/Figtree-Regular.ttf",
+            "./assets/fonts/Figtree-SemiBold.ttf",
+            "./assets/fonts/NotoSansTamil-Bold.ttf",
+            "./assets/fonts/NotoSansTamil-Medium.ttf",
+            "./assets/fonts/NotoSansTamil-Regular.ttf",
+            "./assets/fonts/NotoSansTamil-SemiBold.ttf",
+            "./assets/fonts/NotoSerifTamil-Medium.ttf",
+            "./assets/fonts/NotoSerifTamil-Regular.ttf",
+            "./assets/fonts/NotoSerifTamil-SemiBold.ttf",
+            "./assets/fonts/SourceSerif-Display.ttf",
+            "./assets/fonts/SourceSerif-Heading.ttf",
+            "./assets/fonts/SourceSerif-Italic.ttf",
+            "./assets/fonts/SourceSerif-Medium.ttf",
+            "./assets/fonts/SourceSerif-Regular.ttf"
+          ]
+        }
+      ],
+      "expo-sqlite",
+      "expo-image",
+      "./plugins/withOptionalHardware"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      }
+    },
+    "updates": {
+      "checkAutomatically": "NEVER"
+    }
+  }
+}

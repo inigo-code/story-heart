@@ -1,0 +1,65 @@
+import { useSyncExternalStore } from 'react';
+
+import { storage } from './storage';
+
+// Settings and small state, kept in one JSON value and read synchronously at start, so every screen sees the same
+// thing. The diary itself lives in SQLite (from milestone 1), never here.
+
+export type Settings = {
+  /** The yearly goal in books; 0 until the reader sets one. */
+  goal: number;
+  /** The gentle reading reminder, off on a fresh install. */
+  reminderOn: boolean;
+  /** Minutes after midnight. */
+  reminderMinutes: number;
+  lockOn: boolean;
+  /** The last What's new the reader has seen (WHATS_NEW.id). 0 on a fresh install, which shows none. */
+  seenWhatsNew: number;
+  /** Set once the app has opened before, so a fresh install doesn't greet with What's new. */
+  opened: boolean;
+};
+
+const DEFAULTS: Settings = {
+  goal: 0,
+  reminderOn: false,
+  reminderMinutes: 21 * 60,
+  lockOn: false,
+  seenWhatsNew: 0,
+  opened: false,
+};
+
+const KEY = 'settings';
+let value: Settings = load();
+const listeners = new Set<() => void>();
+
+function load(): Settings {
+  try {
+    const raw = storage.getItemSync(KEY);
+    return raw ? { ...DEFAULTS, ...(JSON.parse(raw) as Partial<Settings>) } : { ...DEFAULTS };
+  } catch {
+    return { ...DEFAULTS };
+  }
+}
+
+export const settings = () => value;
+
+export function setSettings(patch: Partial<Settings>) {
+  value = { ...value, ...patch };
+  try {
+    storage.setItemSync(KEY, JSON.stringify(value));
+  } catch {
+    // Settings that can't be saved still hold for this session.
+  }
+  listeners.forEach((l) => l());
+}
+
+export function useSettings(): Settings {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => value,
+    () => value,
+  );
+}

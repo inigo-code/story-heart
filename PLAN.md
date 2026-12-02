@@ -1,0 +1,373 @@
+# Story Heart: build plan, version 3
+
+Written 2026-12-02 at stage 1 of `Heart Apps\Inigo's Playbook.md`. The brief is in `PRODUCT.md`. The design comes at
+stage 3 in `DESIGN.md`.
+
+## 1. The idea
+
+A diary for everything you read and listen to, with a free library inside it. You log, rate and review books, save
+the lines that stayed with you, set a goal for the year and share a Recap. You can download free books and audiobooks,
+in English and Tamil, read or listen to them in the app, and follow podcasts. The diary tracks all of it by itself.
+The core is free forever; an optional Premium adds extras.
+
+It grew from Watch Heart, so it reuses Watch Heart's proven patterns (diary, lists, Recap story image, sync, friends).
+The library, reader, player, podcasts and Premium are new.
+
+## 2. What changed
+
+### Gate 1 approved, 2026-12-02
+Inigo approved PRODUCT.md and this plan (version 3) with every default in the decisions table ("Approved, go on").
+At stage 2 the package name `com.inigocode.storyheart` was found free on Play (its store page returns 404), and three
+icon ideas were drawn in `design/icon-ideas/`: A, the heart book (burgundy); B, the listening book (green); C, the
+story signal (night blue). Inigo asked for more takes on C, so round 2 (made by `design/icon-ideas/make_signal_set.py`)
+has C1 refined (night blue), C2 heart book signal (burgundy), C3 signal rising (bottle green) and C4 signal on amber.
+They are on the design canvas https://claude.ai/artifact/BmDMkMzmCTfGAAmZPygB7s, as playbook stage 2.2 asks.
+Inigo found rounds 1 and 2 ordinary, so round 3 (`design/icon-ideas/make_round3.py`, `round3.png`) drops the
+book-plus-waves layout for five single-idea marks: the bookshelf heart (teal), the story heartbeat (night blue), the
+story flame (plum), the origami page (slate blue) and the listening heart (burgundy). It is the second board on the
+same canvas. **Inigo picked the story flame (2026-12-02).** It was refined (a two-tone flame, a highlight on the heart,
+a warm glow, a narrower book) and `scripts/make-icons.mjs` now renders the whole set from it with resvg: `assets/icon.png`,
+the adaptive foreground (mark at 0.69, inside the safe zone), background and monochrome, `splash-icon.png`,
+`favicon.png`, `store/graphics/icon-512.png` and `design/story-heart-icon.svg`; `--preview <png>` draws
+`design/icon-preview.png`. The notification glyph (the flame with the heart cut out, on the book) is in
+`Tools\expo\notification-icons.mjs`, which writes `assets/notification-icon.png`; `design/notification-preview.png`
+compares it with the other apps'. Both previews are the canvas's third board. **Gate 2 approved, 2026-12-02**
+("Approved, go on"): the name Story Heart, the package `com.inigocode.storyheart` and the story flame icon at full size
+and 24 dp. When the Expo app is made here, keep `assets/`, `scripts/` and `store/` (resvg then
+comes from the app's own node_modules; until then the script borrows Kural Heart's).
+
+### Gate 3 and stage 4 (milestone 0), 2026-12-02
+Inigo asked to start app development after seeing the premium Endpapers board, which is taken as gate 3 approval of
+look A as rebuilt by `design/directions/make_premium.py`. `DESIGN.md` is written from that board. The repo
+`inigo-code/story-heart` (private) was made the same day, and milestone 0 was built in it from a cloud session:
+Expo SDK 58 with Expo Router and JS tabs (Shelf, Library, Podcasts, Quotes, You, as on the board), the Endpapers
+tokens in `src/ui/theme.ts`, the four families cut static by `tools/fonts/make_fonts.py`, printed covers with the lotus
+block print (`src/ui/cover.tsx`), empty states for every tab, About with the Heart Apps card and Report a problem, What's
+new, the icon set from `scripts/make-icons.mjs`, and `withOptionalHardware` last in app.json. Typecheck, lint and the web
+preview at 360 x 780 pass. Not yet done: the emulator check, the development build, `eas init` (no EAS project id yet),
+and copying the PC folder's `design/icon-ideas/` and canvas previews into the repo. See HANDOFF.md.
+
+### Stage 3 started, 2026-12-02
+Inigo asked for the Shelf to lead and said a finished Story Heart must not look like Kural Heart, a bookshop, dark and
+moody, or plain. Three looks are drawn by `design/directions/make_directions.py` (Shelf, a book page and the reader,
+with real public-domain books as demonstration data) and are on the canvas's second row: A Endpapers (indigo block
+print, printed covers for coverless Tamil books), B Name label (brown-paper school covers, ballpoint notes, a READ
+stamp), C Reading line (books as metro lines, chapters as stations). Inigo said the screens didn't look premium; he
+named Apple Books, Spotify/Audible and Headway/Blinkist as the bar and asked for one look taken to that finish. Look A
+was rebuilt by `design/directions/make_premium.py` (Shelf, book page, reader and the read-aloud player): real Standard
+Ebooks covers for English books, a fine half-drop lotus block print only on printed Tamil covers and the book page's
+endpaper, one indigo, each book's colour tinting its card and player, Source Serif and Noto Serif Tamil with Figtree
+and Noto Sans Tamil, and Read pinned at the bottom of the book page. It is the canvas's third row. Gate 3 waits for
+his approval; DESIGN.md is written from the build.
+
+### Version 3, 2026-12-02: Premium, podcasts and a new name
+Inigo asked for a premium subscription, podcasts, and a name that fits more than reading. Checked the same day:
+- **Name:** Read Heart became **Story Heart**, since books, audiobooks and podcasts are all stories. No app on Play or
+  the App Store uses the name. "Shelf Heart" was considered, but "Shelf" names are crowded with book trackers. The
+  package becomes `com.inigocode.storyheart`.
+- **Premium sells features, never the free books.** The library's sources are free to share. Project Madurai asks for
+  free distribution, and Project Gutenberg charges royalties when its trademark is used commercially. Keeping every
+  book free avoids both problems and keeps the Heart Apps promise.
+- **Billing:** Google Play Billing in the Play build. Google also lets developers in India offer an alternative billing
+  system with a slightly lower fee, but it needs extra APIs, so start with Play Billing only. Developers in India must
+  verify their merchant account with BillDesk to sell outside India, and must handle GST themselves (a GSTIN if they
+  are required to have one). Inigo sets these up, with an accountant if needed.
+- **Entitlements through RevenueCat** (free until US$2,500 a month in tracked revenue, then 1%), or a small Supabase
+  edge function that checks purchases with the Play Developer API. Premium is stored on the reader's account, so the
+  GitHub and F-Droid builds unlock it by signing in; those builds don't sell it.
+- **Podcasts:** the Podcast Index is a free, open directory. It needs a free key and secret, signed requests and an
+  identifying User-Agent. The secret must not ship inside the app, so searches go through a Supabase edge function.
+  Episodes come straight from each show's RSS feed.
+- **Release order:** Premium waits for version 1.1. A brand-new app with no reviews sells few subscriptions, and the
+  merchant set-up takes time. The data model gets an entitlements table from day one, so 1.1 needs no data migration.
+
+### Version 2, 2026-12-02: the library, reader and Tamil books
+Inigo asked for an in-app ebook reader, free books and audiobooks to download, reading in the app tracked
+automatically, and Tamil books. The sources were checked the same day, and what was found shaped the plan:
+- **Tamil Nadu's nationalised books.** The Tamil Virtual Academy's digital library holds about 3,300 of them. A
+  Wikimedia Commons note says the state acquired their copyrights and that they are usable under CC0. Many were
+  donated to **Tamil Wikisource** in 2015, where they are proofread text, so they read better than scans. Wikisource
+  becomes the first Tamil source, and the Academy's PDFs the second.
+- **Project Madurai** lets third parties redistribute its etexts if the header page with its logo and credits stays
+  intact, and asks to be contacted before the texts are posted online. Inigo writes to its coordinators before release.
+- **Project Gutenberg** blocks automated use of its website. Its catalogue data is public domain, and it points apps to
+  its mirrors, catalogue files and OPDS feeds. The app uses those, and downloads one book only when a reader taps it.
+- **LibriVox** audiobooks are public domain in the US and come through a public API with no key. Forum reports say its
+  language filter and some audio links have been unreliable, so test them at stage 5.
+- **Free Tamil audiobooks are scarce.** So any downloaded ebook can be read aloud by the phone's own text-to-speech,
+  which has a Tamil voice on most Android phones.
+
+### Version 1, 2026-12-02
+- Inigo chose this app (then called Read Heart) as the next Heart App. It was the top pick on 2026-11-28, over Paper
+  Heart, Viva Heart, Tamil for children and the OR/Stats Lab app.
+- Inigo will create a third Supabase account for it, because the main account (Prompt Heart, Watch Heart) is full and
+  the second one holds Mentor Heart.
+- Every intake answer took the default (Inigo, 2026-12-02: "Yes, fine"). The answers are in PRODUCT.md.
+
+## 3. Scope of version 1
+
+**In:**
+- The diary: search and add (Open Library, then Google Books, or by hand); a shelf (want to read, reading, read);
+  progress; rating and review with start and finish dates and re-reads; quotes with page and note; a yearly goal; a
+  month and year Recap as a story image; a reading reminder, off by default.
+- The library: browse and search free books and audiobooks in English and Tamil, download them, and manage storage.
+- The reader: EPUB and source text, reflowable, with font size, line spacing, light, sepia and dark pages, Tamil fonts,
+  a table of contents, bookmarks, and highlights that save to Quotes. A page viewer for PDFs.
+- The player: LibriVox audiobooks and podcast episodes with background play, lock-screen controls, speed, a sleep
+  timer and chapters; and read-aloud of any ebook with the phone's text-to-speech.
+- Podcasts: search (Podcast Index), follow, new episodes on the shelf, stream or download.
+- Tracking by itself: progress, minutes read and listened, finishing, and a rating prompt on the last page.
+- An optional account with sync between devices; settings, app lock, backup, Trash, What's new, Report a problem and
+  the Heart Apps list.
+- An `entitlements` table and a "Premium" flag in the code from day one, with nothing for sale yet.
+
+**Version 1.1:** Premium on sale; friends and the web version; Goodreads and StoryGraph CSV import.
+
+**Later:** a "currently reading" widget (a Premium extra), barcode scanning, opening your own EPUB and PDF files, more
+Indian languages, syncing downloaded files between phones (each phone downloads its own copy; positions and progress
+do sync).
+
+## 4. Stack
+
+- Expo SDK 58 (the same as the other four apps; check the current SDK and its docs at stage 4), Expo Router with JS
+  tabs, TypeScript. Needs a development build from milestone 0, since the reader and player use native modules.
+- On the phone: `expo-sqlite` for the diary, the library catalogue cache and podcasts; a kv store for settings; and
+  `expo-file-system` for downloaded books, audio and episodes, in the app's own storage.
+- **Reader:** EPUB rendered with epub.js in a WebView (candidate `@epubjs-react-native/core`), or Readium if epub.js
+  struggles with Tamil. A spike at milestone 3 decides: render a Tamil Wikisource book and a Gutenberg book at 200%
+  font size on a mid-range phone. A PDF viewer for scanned books (a native PDF module or pdf.js in a WebView).
+- **Player:** `expo-audio` with background playback and lock-screen controls, if SDK 58 supports both; otherwise a
+  proven background-audio library. One player serves audiobooks and podcasts. Read-aloud uses `expo-speech` with the
+  phone's voices.
+- **Podcasts:** the Podcast Index through a Supabase edge function that holds the key and secret; an RSS parser on the
+  phone for feeds and episodes.
+- **Premium (1.1):** Google Play Billing through RevenueCat's `react-native-purchases` (check its Expo set-up at stage
+  4). A webhook mirrors the entitlement to the account in Supabase.
+- Backend: Supabase free plan on the third account. Email and password auth, Postgres with row-level security on every
+  table, a storage bucket for profile photos only, and edge functions for podcast search and (1.1) entitlements. Book
+  files and audio are never uploaded to our backend.
+- Reused from the other apps (copy, then adapt): app lock and the app-privacy module, Trash with undo, toasts, action
+  sheets, settings UI, JSON backup, the update prompt, the story image maker and Instagram Stories sharing (Watch
+  Heart 1.8.0), Report a problem, the Heart Apps list, `withOptionalHardware`, and the Tools\expo scripts (ota.py,
+  smoke.py, play_upload.py).
+
+## 5. Content plan
+
+| Source | Language | Use | Access | To check at stage 5 |
+| --- | --- | --- | --- | --- |
+| Open Library | All | Diary search, editions, covers | No key | Terms, the covers rate limit, a polite User-Agent |
+| Google Books | All | Diary search fallback, Indian titles | Optional free key | Keyless quota, display rules |
+| Project Gutenberg | English | Free ebooks (EPUB) | OPDS feeds and catalogue files, one book per tap | Terms of use, robot policy, the trademark rule (say "from Project Gutenberg", never brand the app with it) |
+| Standard Ebooks | English | Well-made public-domain EPUBs | Its catalogue | Whether its feeds are open to apps; the books themselves are CC0 |
+| LibriVox | English, some others | Free audiobooks | Public API, no key | Language filter, audio link reliability, credits shown per reader |
+| Tamil Wikisource | Tamil | Classics and nationalised books as proofread text | Wikimedia APIs and EPUB export | Licence per book (public domain or CC BY-SA), attribution |
+| Project Madurai | Tamil | Classics as Unicode etexts | Its etext files | Permission from its coordinators; keep the header page intact |
+| Tamil Virtual Academy | Tamil | Nationalised books as PDFs | Its digital library | Terms and whether automated access is allowed; the CC0 status per book |
+| Podcast Index | All | Podcast search and directory | Free key and secret, through our edge function | Its terms, rate limits, the User-Agent rule |
+| Podcast RSS feeds | All | Episodes, audio, artwork | Public feeds | Show each show's name and artwork as its feed gives them; never re-host audio |
+
+How the library is built:
+- A **curated catalogue** for Tamil: a list of books with titles, authors, licences and file addresses, made by a script
+  in the repo, checked, and shipped as data with each update. This avoids crawling sites that don't offer an API.
+- **Live search** for the English sources that offer feeds or APIs, cached on the phone.
+- Every book shows its source and licence on its page. Nothing is offered unless its licence is clear, and no book is
+  ever behind Premium.
+- Never show a source's error text on screen (the "no technical text" rule).
+
+Who checks: Claude builds the catalogue and the licence notes; Inigo checks the Tamil titles and author names.
+
+## 6. Data
+
+On the phone (SQLite):
+- `books`: source ids, title, authors, cover URL, pages, language, ISBNs, and the licence when it comes from the
+  library.
+- `reads`: one per reading, with shelf state, dates, progress, rating and review.
+- `quotes`: book, text, page or position, and note.
+- `goals`: year and target.
+- `downloads`: book or episode, format, file path, size, and when it was downloaded.
+- `positions`: the last place in each ebook, audiobook or episode, plus bookmarks.
+- `sessions`: start, end, minutes, and whether it was reading, an audiobook or a podcast, for the Recap.
+- `shows` and `episodes`: followed podcasts, their episodes, played state and position.
+- Trash.
+
+Everything has a client id and an updated time for sync.
+
+In Supabase (after sign-in): the same tables keyed to the user, except `downloads`, plus `entitlements` (Premium,
+written only by the server). Row-level security on every table, so each person sees only their own rows. Friends'
+tables arrive in 1.1.
+
+Never leaves the phone: book and audio files, the app lock, settings, and anything written while signed out (until
+the reader chooses to sync it).
+
+## 7. Design system
+
+Decided at stage 3. The direction to propose is "library and paper": warm paper, book-cloth colours and a serif for
+titles and quotes, clearly different from Watch Heart's cinema style and Kural Heart's leaf and lamp. The reader gets
+its own calm page themes (light, sepia, dark) and a Tamil reading font tested for clipping. The player and podcasts
+share one listening look. Two or three directions are shown side by side for Inigo to pick.
+
+## 8. Screens
+
+- **Welcome:** what it is, start without an account or sign in.
+- **Shelf (home):** what you're reading and listening to at the top, with progress and a Continue button that reopens
+  the reader or player; new podcast episodes; then want to read and read; the goal ring for the year.
+- **Library:** free books and audiobooks; English and Tamil tabs; collections (classics, nationalised Tamil authors,
+  short reads, audiobooks); search; each book shows its source and licence and a Download button.
+- **Podcasts:** followed shows, new episodes, search, and a show page with its episodes.
+- **Search (diary):** one box for title, author or ISBN; results with covers; "Add by hand" at the bottom. Free
+  editions found in the library are marked "Read free".
+- **Book:** cover, details, your reads of it, rating, review, quotes, the shelf state, and Read or Listen when a free
+  copy exists.
+- **Reader:** the page, a slim progress bar, and a tap to show the controls (contents, bookmark, font, theme, listen).
+- **Player:** cover, chapter or episode, play and pause, skip back and forward, speed, sleep timer.
+- **Log:** a quick sheet for progress, finishing, rating and review.
+- **Quotes:** every saved line and highlight, searchable, grouped by book.
+- **Recap:** month and year, with minutes read and listened, the story image and the share buttons.
+- **Premium (1.1):** what it adds, the two plans, the free trial, restore, and a plain line: "Everything you need stays
+  free."
+- **Profile and settings:** account, sync, Premium, goal, reminder, lock, downloads and storage, reader defaults,
+  backup, What's new, Report a problem, About (with every source's credit).
+- Empty and error states for each. An empty shelf invites the first search or a free book. No connection reads "No
+  connection. Check your internet and try again.", and downloaded books and episodes still open.
+
+The tab layout (Shelf, Library, Podcasts, Quotes, Profile, or a combined Listen tab) is settled at stage 3.
+
+## 9. Motion
+
+Follow the other apps: press feedback on buttons, native slide transitions, sheets that follow the finger, and a calm
+fill for the goal ring. Page turns are a simple slide, with no page-curl effect. Everything is still under reduced
+motion. Details are settled in DESIGN.md.
+
+## 10. Privacy, permissions, notifications, accessibility
+
+- Permissions: internet, notifications (the reminder, new episodes if the reader turns them on, and the player's
+  controls), and the foreground service for media playback (Play asks for a declaration and a short video of the
+  player). No storage permission: files live in the app's own folder. No camera until barcode scanning arrives, and
+  then it's optional.
+- No ads, analytics or tracking SDKs. RevenueCat (1.1) gets an anonymous app user id and purchase records only.
+  Searching and downloading contact only that book's or show's source, and podcast search goes through our own edge
+  function.
+- The reminder is off by default and never names a book on the lock screen while the app lock is on.
+- TalkBack labels on every control; the reader and player work with TalkBack; Tamil never clips at 200% font size;
+  contrast is checked in every page theme.
+
+## 11. Backup and sync
+
+- Signed out: a JSON backup file through the Android file picker, as in the other apps. Book and audio files aren't in
+  it; they can be downloaded again.
+- Signed in: sync through Supabase using Watch Heart's sync pattern (client ids, updated times, deletes as tombstones).
+  Reading and listening positions sync, so a book or episode continues on another phone after it is downloaded there.
+- Add the new project to the keep-alive matrix in the private repo `inigo-code/prompt-heart-backups`, and to the
+  nightly encrypted backup there.
+- Delete account in the app plus a public delete-account page (Play requires both). Deleting the account doesn't cancel
+  a Play subscription, so the app says so and links to Play's subscriptions page first.
+
+## 12. Heart Apps rules
+
+All of `Inigo's Playbook.md` section 0 applies. In particular:
+- Commit as Inigo with the noreply address and no Claude lines.
+- Never print keys; Inigo sets EAS environment variables and the edge functions' secrets.
+- Ask before anything goes outside the computer.
+- No technical text on screen.
+- No required hardware (`withOptionalHardware` last in app.json's plugins).
+- Report a problem from the master copy.
+- Every GitHub release carries the APK under a fixed name, `storyheart.apk`.
+- The sites and listings say "Free, with an optional Premium", never just "free". This is the first Heart App with a
+  paid option.
+
+## 13. Google Play release
+
+- Listing in en-IN with screenshots made from demo data and public-domain books only.
+- Data safety: account email, the reading diary (synced and encrypted in transit, deletable), purchase history (1.1),
+  no sharing with third parties beyond purchase processing, and no ads.
+- The foreground service declaration for media playback, with a short video of the player.
+- Each source's credit in About, and on the store listing where its terms ask for it.
+- Premium (1.1): a Play payments profile, BillDesk merchant verification, GST as applicable, the two subscription
+  products, licence testers for test purchases, and an in-app "Manage subscription" link.
+- A new personal account needs a closed test with testers for 14 days before production. The same testers as Prompt
+  Heart can help.
+
+## 14. Milestones
+
+| # | What gets built | What Inigo sees at the end |
+| --- | --- | --- |
+| 0 | Skeleton: folder, repo, app.json, tabs, theme, shared pieces, a development build | The empty app opens on the phone, and the checks pass |
+| 1 | Diary search (Open Library, Google Books) and add; the shelf | Search a real book, add it, see it on the shelf offline |
+| 2 | Book page, log sheet, progress, rating, review, quotes | A full reading of one paper book, from start to review |
+| 3 | Reader spike, then the library (English) and the reader with tracking | Download a Gutenberg book, read a chapter in airplane mode, see the progress move |
+| 4 | Tamil library (Wikisource, Project Madurai, Academy PDFs) and the Tamil reading font | Read a Bharathi or Kalki book in Tamil at 200% font size, unclipped |
+| 5 | Audiobooks (LibriVox) and read-aloud for ebooks | Listen with the screen off, with lock-screen controls; hear a Tamil book read aloud |
+| 6 | Podcasts: search, follow, episodes, downloads, the shared player | Follow a Tamil podcast and play a downloaded episode offline |
+| 7 | Goal, Recap with minutes and the story image; the reminder | A Recap shared to Instagram Stories |
+| 8 | Account and sync on the third Supabase account | Two phones show the same shelf and the same positions |
+| 9 | Polish and the quality gate (playbook stage 7) | Every line of the checklist ticked |
+| 1.1 | Premium on sale; friends and the web version | A licence-test purchase unlocks Premium on two phones |
+
+## 15. Decisions for the owner
+
+| Decision | My default |
+| --- | --- |
+| Name | Story Heart (Inigo asked for a name that fits more than reading, 2026-12-02) |
+| Package | `com.inigocode.storyheart`, permanent after the first Play upload |
+| Supabase | A third account, created by Inigo (decided 2026-12-02) |
+| Diary book data | Open Library first, Google Books as the fallback |
+| A Google Books key | None at first; add a free key only if the keyless quota runs out |
+| English free books | Project Gutenberg and Standard Ebooks; LibriVox for audiobooks |
+| Tamil free books | Tamil Wikisource first, then Project Madurai and the Tamil Virtual Academy |
+| Project Madurai | Inigo emails its coordinators before release, as its homepage asks |
+| Tamil audiobooks | Read-aloud with the phone's Tamil voice, plus any LibriVox Tamil recordings |
+| Reader engine | epub.js in a WebView, unless the milestone 3 spike shows Tamil problems |
+| Podcast directory | The Podcast Index, through a Supabase edge function |
+| Premium goes on sale | Version 1.1, with the data ready from version 1 |
+| What stays free forever | The diary, every free book and audiobook, the reader, read-aloud, podcasts, sync, the basic Recap |
+| What Premium adds | Detailed stats (reading speed, streaks, genres, year against year), extra Recap designs, extra reader fonts and page themes, unlimited custom lists (free gets three), quote and highlight export (PDF and Markdown), the home-screen widgets, and early access to new features |
+| Premium price | ₹49 a month or ₹399 a year, with a 7-day free trial; set in Play Console, so it can change without an update |
+| Billing | Google Play Billing through RevenueCat; no alternative billing at first |
+| GitHub and F-Droid builds | Don't sell Premium; signing in with a Premium account unlocks it |
+| Sign-in | Optional; the app works fully without an account (Premium needs one) |
+| Friends and the web version | Version 1.1 |
+| Goodreads and StoryGraph import | Version 1.1 |
+| Your own EPUB and PDF files | Later |
+| Ratings | Half stars, out of five, as in Watch Heart |
+| Look | "Library and paper", picked from two or three directions at stage 3 |
+| Public Heart App | Yes: Play, GitHub APK, F-Droid and its own site |
+
+## 16. Kickoff prompt
+
+```text
+Read Inigo's Playbook, PRODUCT.md, DESIGN.md and PLAN.md fully. Build Story Heart one milestone at a time,
+starting at milestone 0. After each milestone: run typecheck, lint and tests, check the screens on the web preview at
+phone size and on the emulator, update HANDOFF.md, commit as Inigo (no Claude lines), and report in five lines what
+changed and what wasn't checked. Follow DESIGN.md exactly. Use demo data for every screenshot. Never print keys.
+Offer only books whose licence is clear, and never put a book behind Premium. Ask before pushing, publishing or
+creating any account.
+```
+
+## 17. Acceptance checklist
+
+- [ ] A book can be found and added to the diary in under ten seconds on mobile data
+- [ ] The shelf, book pages, quotes and every downloaded book and episode open in airplane mode
+- [ ] A Tamil title is found by search and shows without clipping at 200% font size
+- [ ] A Tamil book from the library reads without clipped or broken letters at 200% font size on a 360dp phone
+- [ ] Every library book shows its source and licence, and none lacks a clear licence
+- [ ] Project Madurai texts keep their header page and credits
+- [ ] Reading in the app moves the book to Reading, updates progress and counts minutes
+- [ ] Reaching the last page asks for a rating once, and "not now" is respected
+- [ ] An audiobook or episode keeps playing with the screen off and responds to lock-screen controls
+- [ ] Read-aloud reads a Tamil book with the phone's Tamil voice, and says plainly how to add one when it's missing
+- [ ] A podcast can be found, followed and played; a downloaded episode plays in airplane mode
+- [ ] The Podcast Index secret appears nowhere in the app bundle
+- [ ] Deleting a download frees its space, and the diary entry stays
+- [ ] A book added by hand behaves like any other book
+- [ ] Without an account, nothing is sent anywhere except searches and downloads
+- [ ] Two signed-in phones end with the same shelf and positions after editing on both
+- [ ] Deleting the account removes every row and photo from Supabase, after pointing to Play's subscription page
+- [ ] The Recap image shows the right counts for a month with no books ("a quiet month", never a zero to feel bad about)
+- [ ] The reminder is off on a fresh install and respects the app lock
+- [ ] Every feature marked free works without Premium, and no screen mentions Premium more than once a week
+- [ ] No screen shows a source's or server's error text
+- [ ] TalkBack can search, add, download, read, listen, rate and share
+- [ ] The release APK requires no hardware (`sync_android_features.py` passes)
+- [ ] The new project is in the keep-alive matrix and the nightly backup
+- [ ] (1.1) A licence-test purchase unlocks Premium, survives a reinstall, and unlocks the GitHub build after sign-in
+- [ ] (1.1) Cancelling in Play removes Premium at the end of the period and keeps all the reader's data
