@@ -7,94 +7,111 @@ import { BOOKS, INTEREST_GROUPS } from '@/lib/catalog';
 import { setSettings } from '@/lib/settings';
 
 import { BookCover } from './books';
-import { BlockPrint, Fade } from './cover';
 import { Rise, Tap, tick } from './motion';
-import { Button, Icon, IconButton, T } from './parts';
-import { GUTTER, K, R, TONES } from './theme';
+import { Button, Chip, Icon, RoundButton, T } from './parts';
+import type { IconName } from './parts';
+import { C, GUTTER, R } from './theme';
 
-// The welcome: three short steps, as Headway and Blinkist open, but nothing to sign up for. What the reader picks
-// shapes the home's first picks and the daily ring; all of it can be changed later in You. It never asks for a
-// language: Story Heart is for readers anywhere, every language is shown, and the library has a language filter.
+// The welcome, as Headway opens: one question a screen, big answers, nothing to sign up for. What the reader picks
+// shapes the home's first picks and the daily ring; all of it can be changed later from You. It never asks for a
+// language: Story Heart is for readers anywhere, and the library has a language filter.
 
-const GOALS = [
-  { min: 5, line: 'A page or two' },
-  { min: 15, line: 'A chapter on the bus' },
-  { min: 30, line: 'A proper sitting' },
-  { min: 60, line: 'Lost in a book' },
+const ICONS: Record<string, IconName> = {
+  'Literary fiction': 'auto-stories',
+  'Mystery & thriller': 'search',
+  Romance: 'favorite-border',
+  'Science fiction': 'rocket-launch',
+  Fantasy: 'castle',
+  Horror: 'dark-mode',
+  'Historical fiction': 'history-edu',
+  Adventure: 'sailing',
+  Classics: 'menu-book',
+  'Short stories': 'short-text',
+  Poetry: 'edit-note',
+  'Young adult': 'school',
+  'Children’s': 'child-care',
+  'Comics & graphic novels': 'photo-library',
+  'Self-help': 'self-improvement',
+  'Business & money': 'trending-up',
+  'Biography & memoir': 'person-outline',
+  History: 'account-balance',
+  'Science & nature': 'eco',
+  Psychology: 'psychology',
+  Philosophy: 'lightbulb',
+  'Spirituality & religion': 'spa',
+  'Health & wellness': 'favorite',
+  'True crime': 'gavel',
+  Travel: 'travel-explore',
+  'Politics & society': 'groups',
+  'Tamil literature': 'translate',
+  Audiobooks: 'headphones',
+  Podcasts: 'podcasts',
+};
+
+const GOALS: { min: number; line: string; icon: IconName }[] = [
+  { min: 5, line: 'A page or two', icon: 'coffee' },
+  { min: 15, line: 'A chapter on the bus', icon: 'directions-bus' },
+  { min: 30, line: 'A proper sitting', icon: 'weekend' },
+  { min: 60, line: 'Lost in a book', icon: 'nights-stay' },
 ];
 
-const FAN = ['sherlock-holmes', 'ponniyin-selvan', 'pride-and-prejudice', 'frankenstein', 'jungle-book'];
+const FAN = ['sherlock-holmes', 'meditations', 'pride-and-prejudice', 'ponniyin-selvan', 'frankenstein'];
 
 export function Welcome() {
   const insets = useSafeAreaInsets();
   const [step, setStep] = useState(0);
   const [likes, setLikes] = useState<string[]>([]);
   const [minutes, setMinutes] = useState(15);
-  const finish = (skip = false) =>
-    setSettings(skip ? { onboarded: true } : { onboarded: true, interests: likes, dailyMinutes: minutes });
+  const finish = (skip = false) => setSettings(skip ? { onboarded: true } : { onboarded: true, interests: likes, dailyMinutes: minutes });
 
   if (step === 0) return <Hello onStart={() => setStep(1)} onSkip={() => finish(true)} />;
 
   return (
-    <View style={{ flex: 1, backgroundColor: K.ground, paddingTop: insets.top }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, gap: 8, height: 56 }}>
-        <IconButton name="arrow-back" label="Back" onPress={() => setStep(step - 1)} />
+    <View style={{ flex: 1, backgroundColor: C.page, paddingTop: insets.top + 6 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 12, height: 52 }}>
+        <RoundButton name="arrow-back" label="Back" onPress={() => setStep(step - 1)} />
         <View style={{ flex: 1, flexDirection: 'row', gap: 6 }} accessible accessibilityLabel={`Step ${step} of 2`}>
           {[1, 2].map((n) => (
-            <View key={n} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: n <= step ? K.indigo : K.hair }} />
+            <View key={n} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: n <= step ? C.ink : C.line }} />
           ))}
         </View>
-        <Pressable onPress={() => finish(true)} accessibilityRole="button" hitSlop={8} style={{ paddingHorizontal: 12 }}>
-          <T v="label" color={K.mute} style={{ fontSize: 14 }}>
+        <Pressable onPress={() => finish(true)} accessibilityRole="button" hitSlop={10} style={{ paddingHorizontal: 6 }}>
+          <T v="label" color={C.ink2} style={{ fontSize: 14 }}>
             Skip
           </T>
         </Pressable>
       </View>
       <Animated.View key={step} entering={FadeIn.duration(260).reduceMotion(ReduceMotion.System)} exiting={FadeOut.duration(120)} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ paddingHorizontal: GUTTER + 4, paddingTop: 18, paddingBottom: 24, gap: 14 }}>
+        <ScrollView contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 20, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
           {step === 1 ? (
             <>
               <Rise i={0}>
-                <T v="title" accessibilityRole="header" style={{ fontSize: 28, lineHeight: 34 }}>
-                  What do you like?
+                <T v="display" accessibilityRole="header" style={{ fontSize: 33, lineHeight: 37 }}>
+                  What do you like to read and hear?
                 </T>
-                <T v="body" color={K.ink2} style={{ marginTop: 6 }}>
-                  Pick a few, and we&apos;ll start your shelf with them. Every language is in; you can narrow it in the library.
+                <T v="body" color={C.ink2} style={{ marginTop: 10, fontSize: 16 }}>
+                  Pick a few. We’ll fill your first shelf with them.
                 </T>
               </Rise>
               {INTEREST_GROUPS.map((g, gi) => (
-                <Rise key={g.title} i={gi + 1} style={{ gap: 10, marginTop: 8 }}>
-                  <T v="metaM" color={K.mute} accessibilityRole="header">
+                <Rise key={g.title} i={gi + 1} style={{ marginTop: 22 }}>
+                  <T v="metaM" color={C.mute} accessibilityRole="header">
                     {g.title}
                   </T>
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
                     {g.items.map((x) => {
                       const on = likes.includes(x);
                       return (
-                        <Tap
+                        <Chip
                           key={x}
+                          label={x}
+                          icon={ICONS[x]}
+                          on={on}
                           onPress={() => {
                             tick();
                             setLikes(on ? likes.filter((y) => y !== x) : [...likes, x]);
                           }}
-                          accessibilityRole="checkbox"
-                          accessibilityState={{ checked: on }}
-                          style={{
-                            height: 40,
-                            paddingHorizontal: 14,
-                            borderRadius: R.pill,
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            gap: 6,
-                            backgroundColor: on ? K.indigo : K.card,
-                            borderWidth: 1,
-                            borderColor: on ? K.indigo : K.outline,
-                          }}>
-                          {on ? <Icon name="check" size={16} color="#FFFFFF" /> : null}
-                          <T v="label" color={on ? '#FFFFFF' : K.ink} style={{ fontSize: 13.5 }}>
-                            {x}
-                          </T>
-                        </Tap>
+                        />
                       );
                     })}
                   </View>
@@ -104,110 +121,107 @@ export function Welcome() {
           ) : (
             <>
               <Rise i={0}>
-                <T v="title" accessibilityRole="header" style={{ fontSize: 28, lineHeight: 34 }}>
+                <T v="display" accessibilityRole="header" style={{ fontSize: 33, lineHeight: 37 }}>
                   How long a day?
                 </T>
-                <T v="body" color={K.ink2} style={{ marginTop: 6 }}>
+                <T v="body" color={C.ink2} style={{ marginTop: 10, fontSize: 16 }}>
                   Reading and listening both count. A missed day is fine: the ring just starts again.
                 </T>
               </Rise>
-              {GOALS.map((g, i) => {
-                const on = g.min === minutes;
-                return (
-                  <Rise key={g.min} i={i + 1}>
-                    <Tap
-                      onPress={() => {
-                        tick();
-                        setMinutes(g.min);
-                      }}
-                      accessibilityRole="radio"
-                      accessibilityState={{ selected: on }}
-                      style={{
-                        height: 76,
-                        borderRadius: R.card,
-                        paddingHorizontal: 18,
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        gap: 16,
-                        backgroundColor: on ? K.indigoSoft : K.card,
-                        borderWidth: 1.5,
-                        borderColor: on ? K.indigo : K.hair,
-                      }}>
-                      <View style={{ width: 54 }}>
-                        <T v="numeral" color={on ? K.indigo : K.ink} style={{ fontSize: 26 }}>
-                          {g.min}
-                        </T>
-                        <T v="small" color={K.ink2} style={{ marginTop: -2 }}>
-                          min
-                        </T>
-                      </View>
-                      <T v="bodyM" style={{ flex: 1 }}>
-                        {g.line}
-                      </T>
-                      <Icon name={on ? 'radio-button-checked' : 'radio-button-unchecked'} filled={on} color={on ? K.indigo : K.ring} />
-                    </Tap>
-                  </Rise>
-                );
-              })}
+              <View style={{ gap: 10, marginTop: 24 }}>
+                {GOALS.map((g, i) => {
+                  const on = g.min === minutes;
+                  return (
+                    <Rise key={g.min} i={i + 1}>
+                      <Tap
+                        onPress={() => {
+                          tick();
+                          setMinutes(g.min);
+                        }}
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected: on }}
+                        scale={0.98}
+                        style={{
+                          height: 76,
+                          borderRadius: R.card,
+                          paddingHorizontal: 18,
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: 14,
+                          backgroundColor: on ? C.band : C.white,
+                          borderWidth: on ? 2 : 1,
+                          borderColor: on ? C.ink : C.outline,
+                        }}>
+                        <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: on ? C.ink : C.band, alignItems: 'center', justifyContent: 'center' }}>
+                          <Icon name={g.icon} size={22} color={on ? C.white : C.ink} />
+                        </View>
+                        <View style={{ flex: 1 }}>
+                          <T v="label" style={{ fontSize: 16 }}>{`${g.min} minutes`}</T>
+                          <T v="meta" color={C.ink2}>
+                            {g.line}
+                          </T>
+                        </View>
+                        <Icon name={on ? 'check-circle' : 'radio-button-unchecked'} filled={on} color={on ? C.ink : C.outline} />
+                      </Tap>
+                    </Rise>
+                  );
+                })}
+              </View>
             </>
           )}
         </ScrollView>
       </Animated.View>
-      <View style={{ paddingHorizontal: GUTTER + 4, paddingTop: 10, paddingBottom: insets.bottom + 16, borderTopWidth: 1, borderTopColor: K.hair }}>
+      <View style={{ paddingHorizontal: GUTTER, paddingTop: 10, paddingBottom: insets.bottom + 14 }}>
         {step === 1 ? (
-          <Button label="Continue" onPress={() => setStep(2)} />
+          <Button label={likes.length ? `Continue with ${likes.length}` : 'Continue'} onPress={() => setStep(2)} />
         ) : (
-          <Button label="Start reading" icon="auto-stories" onPress={() => finish()} />
+          <Button label="Start reading" onPress={() => finish()} />
         )}
       </View>
     </View>
   );
 }
 
-/** The first screen: the endpaper, a fan of free books, and one sentence. */
+/** The first screen: a fan of free books on the soft band, and one sentence. */
 function Hello({ onStart, onSkip }: { onStart: () => void; onSkip: () => void }) {
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
-  const cw = Math.min(124, width * 0.3);
+  const { width, height } = useWindowDimensions();
+  const cw = Math.min(124, width * 0.29);
   const books = FAN.map((id) => BOOKS.find((b) => b.id === id)!).filter(Boolean);
-  const turns = [-16, -8, 0, 8, 16];
-  const shifts = [-0.82, -0.44, 0, 0.44, 0.82];
-  const top = insets.top + 380;
+  const turns = [-14, -7, 0, 7, 14];
+  const shifts = [-0.8, -0.42, 0, 0.42, 0.8];
+  const lifts = [0, 14, 26, 14, 0];
+  const stage = Math.min(430, height * 0.52);
   return (
-    <View style={{ flex: 1, backgroundColor: K.ground }}>
-      <View style={{ position: 'absolute', left: 0, right: 0, top: 0, height: top }}>
-        <BlockPrint width={width} height={top} tone={{ ...TONES.indigo, ink: '#3A4790' }} scale={0.9} />
-        {/* The endpaper fades into the page, as on a book's page. */}
-        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
-          <Fade width={width} height={top * 0.5} color={K.ground} />
+    <View style={{ flex: 1, backgroundColor: C.page }}>
+      <View style={{ height: insets.top + stage, backgroundColor: C.band, borderBottomLeftRadius: 34, borderBottomRightRadius: 34, overflow: 'hidden' }}>
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 34 }} importantForAccessibility="no-hide-descendants">
+          {books.map((b, i) => (
+            <Rise
+              key={b.id}
+              i={Math.abs(2 - i)}
+              style={{
+                position: 'absolute',
+                bottom: 34 + (lifts[i] ?? 0),
+                transform: [{ translateX: (shifts[i] ?? 0) * cw }, { rotate: `${turns[i] ?? 0}deg` }],
+                zIndex: 10 - Math.abs(2 - i),
+              }}>
+              <BookCover b={b} width={i === 2 ? cw * 1.1 : cw} />
+            </Rise>
+          ))}
         </View>
       </View>
-      <View style={{ height: top, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 30 }} importantForAccessibility="no-hide-descendants">
-        {books.map((b, i) => (
-          <Rise
-            key={b.id}
-            i={i}
-            style={{
-              position: 'absolute',
-              bottom: 30 + (i === 2 ? 22 : i % 2 ? 10 : 0),
-              transform: [{ translateX: (shifts[i] ?? 0) * cw }, { rotate: `${turns[i] ?? 0}deg` }],
-              zIndex: 10 - Math.abs(2 - i),
-            }}>
-            <BookCover b={b} width={i === 2 ? cw * 1.12 : cw} />
-          </Rise>
-        ))}
-      </View>
-      <View style={{ flex: 1, paddingHorizontal: GUTTER + 6, paddingTop: 10, justifyContent: 'space-between', paddingBottom: insets.bottom + 16 }}>
-        <Rise i={5} style={{ gap: 10 }}>
-          <T v="display" accessibilityRole="header" style={{ fontSize: 33, lineHeight: 39 }}>
+      <View style={{ flex: 1, paddingHorizontal: GUTTER + 2, paddingTop: 26, justifyContent: 'space-between', paddingBottom: insets.bottom + 14 }}>
+        <Rise i={4} style={{ gap: 12 }}>
+          <T v="display" accessibilityRole="header" style={{ fontSize: 35, lineHeight: 39 }}>
             Every story you read and hear, in one place
           </T>
-          <T v="body" color={K.ink2} style={{ fontSize: 16, lineHeight: 24 }}>
-            Free books and audiobooks, podcasts, and a diary that keeps itself, for whatever you read and listen to. In
-            English and Tamil, with no ads and no account needed.
+          <T v="body" color={C.ink2} style={{ fontSize: 16, lineHeight: 24 }}>
+            Books, comics, audiobooks and podcasts: free ones, your own files and your own servers, with a diary that keeps
+            itself. No ads, and no account needed.
           </T>
         </Rise>
-        <Rise i={6} style={{ gap: 4 }}>
+        <Rise i={5} style={{ gap: 6 }}>
           <Button label="Get started" onPress={onStart} />
           <Button label="Skip for now" kind="quiet" onPress={onSkip} />
         </Rise>

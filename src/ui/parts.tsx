@@ -6,15 +6,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Outlined, Rounded } from './icons';
 import type { IconName } from './icons';
-import { GUTTER, K, R, TAMIL_LEADING, TYPE, fontFor, hasTamil, lift } from './theme';
+import { Tap } from './motion';
+import { C, GUTTER, R, TAB_BAR, TAMIL_LEADING, TYPE, fontFor, hasTamil } from './theme';
 import type { TypeRole } from './theme';
 
-// The small pieces every screen is built from: text, icons, buttons, rows and the page frame.
+// The small pieces every screen is built from: text, icons, buttons, rows and the page frames.
 
 export type { IconName };
 
-/** An icon: outlined at rest, rounded and filled when `filled` (a selected tab, an active control). */
-export function Icon({ name, size = 24, color = K.ink, filled }: { name: IconName; size?: number; color?: string; filled?: boolean }) {
+/** An icon: outlined at rest, rounded and filled when `filled` (an open tab, a chosen option, a primary action). */
+export function Icon({ name, size = 24, color = C.ink, filled }: { name: IconName; size?: number; color?: string; filled?: boolean }) {
   const Set = filled ? Rounded : Outlined;
   return <Set name={name} size={size} color={color} />;
 }
@@ -28,7 +29,7 @@ function plain(children: ReactNode): string {
 }
 
 /** Text in a role from the type scale. Tamil switches to the role's Noto Tamil partner and gets taller lines. */
-export function T({ v = 'body', color = K.ink, style, children, ...rest }: TProps) {
+export function T({ v = 'body', color = C.ink, style, children, ...rest }: TProps) {
   const role = TYPE[v];
   const text = plain(children);
   const tamil = hasTamil(text);
@@ -50,7 +51,15 @@ export function T({ v = 'body', color = K.ink, style, children, ...rest }: TProp
   );
 }
 
-type ButtonKind = 'fill' | 'tonal' | 'outline' | 'quiet';
+export type ButtonKind = 'fill' | 'light' | 'outline' | 'glass' | 'quiet';
+
+const BUTTON: Record<ButtonKind, { bg: string; fg: string; pressed: string; border?: string }> = {
+  fill: { bg: C.ink, fg: C.white, pressed: '#333333' },
+  light: { bg: C.white, fg: C.ink, pressed: '#ECEAE6' },
+  outline: { bg: C.white, fg: C.ink, pressed: C.press, border: C.ink },
+  glass: { bg: 'rgba(255,255,255,0.18)', fg: C.white, pressed: 'rgba(255,255,255,0.28)' },
+  quiet: { bg: 'transparent', fg: C.ink, pressed: C.press },
+};
 
 /** A pill button. The label names its action. */
 export function Button({
@@ -70,7 +79,7 @@ export function Button({
   style?: StyleProp<ViewStyle>;
   small?: boolean;
 }) {
-  const fg = kind === 'fill' ? '#FFFFFF' : K.indigo;
+  const k = BUTTON[kind];
   return (
     <Pressable
       onPress={onPress}
@@ -80,132 +89,158 @@ export function Button({
       accessibilityState={{ disabled: !!disabled }}
       style={({ pressed }) => [
         {
-          height: small ? 40 : 48,
+          height: small ? 40 : 52,
           minWidth: 48,
-          paddingHorizontal: small ? 18 : 22,
+          paddingHorizontal: small ? 16 : 24,
           borderRadius: R.pill,
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',
           gap: 8,
-          opacity: disabled ? 0.45 : 1,
-          backgroundColor:
-            kind === 'fill' ? (pressed ? K.indigoDeep : K.indigo) : kind === 'tonal' ? (pressed ? '#DDE1F3' : K.indigoSoft) : pressed ? K.indigoSoft : 'transparent',
-          borderWidth: kind === 'outline' ? 1 : 0,
-          borderColor: K.outline,
+          opacity: disabled ? 0.4 : 1,
+          backgroundColor: pressed ? k.pressed : k.bg,
+          borderWidth: k.border ? 1.5 : 0,
+          borderColor: k.border,
+          transform: [{ scale: pressed ? 0.98 : 1 }],
         },
         style,
       ]}>
-      {icon ? <Icon name={icon} size={small ? 18 : 20} color={fg} /> : null}
-      <T v="label" color={fg} numberOfLines={1} style={small ? { fontSize: 14 } : null}>
+      {icon ? <Icon name={icon} size={small ? 19 : 21} color={k.fg} filled /> : null}
+      <T v="label" color={k.fg} numberOfLines={1} style={small ? { fontSize: 14 } : { fontSize: 16 }}>
         {label}
       </T>
     </Pressable>
   );
 }
 
-/** A round icon button with a 48dp target. `label` is what TalkBack reads. */
-export function IconButton({
+/**
+ * A round 40dp button for a header (search, profile, more), as Apple Books puts them: white with a hairline on the
+ * page, or a soft glass on a coloured page. `label` is what TalkBack reads; the touch area is 48dp.
+ */
+export function RoundButton({
   name,
   label,
   onPress,
-  color = K.ink,
+  glass,
+  color,
+  size = 22,
   filled,
-  size = 24,
+  children,
 }: {
-  name: IconName;
+  name?: IconName;
   label: string;
   onPress?: () => void;
+  glass?: boolean;
   color?: string;
-  filled?: string;
   size?: number;
+  filled?: boolean;
+  children?: ReactNode;
 }) {
   return (
-    <Pressable
+    <Tap
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
       hitSlop={4}
-      style={({ pressed }) => ({
-        width: 44,
-        height: 44,
-        borderRadius: 22,
+      scale={0.92}
+      style={{
+        minWidth: 40,
+        height: 40,
+        borderRadius: 20,
+        paddingHorizontal: children ? 10 : 0,
+        flexDirection: 'row',
+        gap: 4,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: pressed ? K.indigoSoft : (filled ?? 'transparent'),
-      })}>
-      <Icon name={name} size={size} color={color} />
-    </Pressable>
+        backgroundColor: glass ? 'rgba(255,255,255,0.16)' : C.white,
+        borderWidth: glass ? 0 : StyleSheet.hairlineWidth * 2,
+        borderColor: C.line,
+      }}>
+      {name ? <Icon name={name} size={size} color={color ?? (glass ? C.white : C.ink)} filled={filled} /> : null}
+      {children}
+    </Tap>
   );
 }
 
-/**
- * A tab's page: its serif title at the top left with up to two actions beside it, then the content, which scrolls.
- * The tab bar sits below, so the page needs no bottom inset of its own.
- */
-export function TabPage({ title, actions, children }: { title: string; actions?: ReactNode; children: ReactNode }) {
+/** The space a tab's page leaves at its foot, so its last row clears the floating tab bar. */
+export function useTabBarRoom() {
   const insets = useSafeAreaInsets();
-  return (
-    <View style={{ flex: 1, backgroundColor: K.ground, paddingTop: insets.top }}>
-      <View style={styles.tabHead}>
-        <T v="display" accessibilityRole="header">
-          {title}
-        </T>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>{actions}</View>
-      </View>
-      <ScrollView contentContainerStyle={{ paddingHorizontal: GUTTER, paddingBottom: 32, gap: 14 }}>{children}</ScrollView>
-    </View>
-  );
+  return insets.bottom + TAB_BAR.height + TAB_BAR.gap + 24;
 }
 
-/** A pushed page: back arrow and a title, then the content. */
-export function Page({ title, children }: { title: string; children: ReactNode }) {
+/** A tab's page: the big serif title at the top left with its actions beside it, then the content, which scrolls. */
+export function TabPage({ title, actions, children, gap = 0 }: { title: string; actions?: ReactNode; children: ReactNode; gap?: number }) {
   const insets = useSafeAreaInsets();
-  const router = useRouter();
+  const room = useTabBarRoom();
   return (
-    <View style={{ flex: 1, backgroundColor: K.ground, paddingTop: insets.top }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingTop: 4, gap: 4 }}>
-        <IconButton name="arrow-back" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
-        <T v="headline" accessibilityRole="header" numberOfLines={1} style={{ flex: 1 }}>
-          {title}
-        </T>
-      </View>
-      <ScrollView contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 12, paddingBottom: insets.bottom + 32, gap: 14 }}>
+    <View style={{ flex: 1, backgroundColor: C.page }}>
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: room, gap }} showsVerticalScrollIndicator={false}>
+        <View style={styles.tabHead}>
+          <T v="display" accessibilityRole="header">
+            {title}
+          </T>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>{actions}</View>
+        </View>
         {children}
       </ScrollView>
     </View>
   );
 }
 
-/** A white card with a soft lift. */
-export function Card({ children, style, tint }: { children: ReactNode; style?: StyleProp<ViewStyle>; tint?: string }) {
-  return <View style={[{ backgroundColor: tint ?? K.card, borderRadius: R.card, padding: 16 }, tint ? null : lift, style]}>{children}</View>;
+/** A pushed page: a round back button, then a big title, then the content. */
+export function Page({ title, children, actions }: { title?: string; children: ReactNode; actions?: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  const router = useRouter();
+  return (
+    <View style={{ flex: 1, backgroundColor: C.page }}>
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 40 }} showsVerticalScrollIndicator={false}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 16 }}>
+          <RoundButton name="arrow-back" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+          <View style={{ flexDirection: 'row', gap: 8 }}>{actions}</View>
+        </View>
+        {title ? (
+          <T v="display" accessibilityRole="header" style={{ paddingHorizontal: GUTTER, marginTop: 14, marginBottom: 8 }}>
+            {title}
+          </T>
+        ) : null}
+        {children}
+      </ScrollView>
+    </View>
+  );
 }
 
-/** A section's heading, with an optional action on the right ("See all"). */
-export function SectionHead({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+/** A section's heading in the serif, with an optional chevron (it opens more) and a line under it. */
+export function SectionHead({ title, sub, onPress, action, style }: { title: string; sub?: string; onPress?: () => void; action?: string; style?: StyleProp<ViewStyle> }) {
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 8 }}>
-      <T v="headline" accessibilityRole="header">
-        {title}
-      </T>
-      {action ? (
-        <Pressable onPress={onAction} accessibilityRole="button" hitSlop={10}>
-          <T v="metaM" color={K.indigo} style={{ fontSize: 13.5 }}>
-            {action}
-          </T>
+    <View style={[{ paddingHorizontal: GUTTER }, style]}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'button' : 'header'} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+          <T v="section">{title}</T>
+          {onPress && !action ? <Icon name="chevron-right" size={24} color={C.mute} /> : null}
         </Pressable>
+        {action ? (
+          <Pressable onPress={onPress} accessibilityRole="button" hitSlop={10}>
+            <T v="metaM" color={C.ink2}>
+              {action}
+            </T>
+          </Pressable>
+        ) : null}
+      </View>
+      {sub ? (
+        <T v="meta" color={C.ink2} style={{ marginTop: 2 }}>
+          {sub}
+        </T>
       ) : null}
     </View>
   );
 }
 
-/** A grouped list of rows on a white card. */
+/** A grouped list of rows, on the soft band. */
 export function Group({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  return <View style={[{ backgroundColor: K.card, borderRadius: R.card, overflow: 'hidden' }, lift, style]}>{children}</View>;
+  return <View style={[{ backgroundColor: C.band, borderRadius: R.card, overflow: 'hidden', marginHorizontal: GUTTER }, style]}>{children}</View>;
 }
 
-/** One row of a group: an icon, a title, an optional line under it and a value or chevron. */
+/** One row of a group: an icon, a title, an optional line under it, and a value or a chevron. */
 export function Row({
   icon,
   title,
@@ -228,59 +263,89 @@ export function Row({
       onPress={onPress}
       disabled={!onPress}
       accessibilityRole={external ? 'link' : onPress ? 'button' : undefined}
-      style={({ pressed }) => ({
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 14,
-        minHeight: 56,
-        paddingHorizontal: 16,
-        paddingVertical: 12,
-        backgroundColor: pressed ? K.indigoSoft : 'transparent',
-        borderTopWidth: divider ? StyleSheet.hairlineWidth : 0,
-        borderTopColor: K.hair,
-      })}>
-      {icon ? <Icon name={icon} size={22} color={K.indigo} /> : null}
-      <View style={{ flex: 1 }}>
-        <T v="bodyM">{title}</T>
-        {sub ? (
-          <T v="meta" color={K.ink2} style={{ marginTop: 2 }}>
-            {sub}
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', minHeight: 56, paddingLeft: 16, backgroundColor: pressed ? C.press : 'transparent' })}>
+      {icon ? <Icon name={icon} size={22} color={C.ink} /> : null}
+      <View
+        style={{
+          flex: 1,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 10,
+          marginLeft: icon ? 14 : 0,
+          paddingRight: 14,
+          paddingVertical: 12,
+          borderTopWidth: divider ? StyleSheet.hairlineWidth * 2 : 0,
+          borderTopColor: C.line,
+          minHeight: 56,
+        }}>
+        <View style={{ flex: 1 }}>
+          <T v="bodyM">{title}</T>
+          {sub ? (
+            <T v="meta" color={C.ink2} style={{ marginTop: 1 }}>
+              {sub}
+            </T>
+          ) : null}
+        </View>
+        {value ? (
+          <T v="meta" color={C.ink2}>
+            {value}
           </T>
         ) : null}
+        {onPress ? <Icon name={external ? 'open-in-new' : 'chevron-right'} size={external ? 18 : 22} color={C.mute} /> : null}
       </View>
-      {value ? (
-        <T v="meta" color={K.mute}>
-          {value}
-        </T>
-      ) : null}
-      {onPress ? <Icon name={external ? 'open-in-new' : 'chevron-right'} size={external ? 18 : 22} color={K.mute} /> : null}
     </Pressable>
   );
 }
 
-/**
- * An empty state: a picture (a cover, a shelf), a short heading, one line and the next step. Empty is an invitation,
- * never a complaint.
- */
-export function Empty({
-  art,
-  title,
-  line,
-  actions,
-  tint = K.indigoSoft,
-}: {
-  art?: ReactNode;
-  title: string;
-  line: string;
-  actions?: ReactNode;
-  tint?: string;
-}) {
+/** A small choice chip, black when chosen, with an icon. */
+export function Chip({ label, icon, on, onPress }: { label: string; icon?: IconName; on?: boolean; onPress?: () => void }) {
   return (
-    <View style={{ backgroundColor: tint, borderRadius: R.panel, padding: 20, gap: 14 }}>
+    <Tap
+      onPress={onPress}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: !!on }}
+      scale={0.95}
+      style={{
+        height: 40,
+        borderRadius: R.pill,
+        paddingLeft: icon || on ? 11 : 15,
+        paddingRight: 15,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 7,
+        backgroundColor: on ? C.ink : C.white,
+        borderWidth: on ? 0 : 1,
+        borderColor: C.outline,
+      }}>
+      {on ? <Icon name="check" size={18} color={C.white} /> : icon ? <Icon name={icon} size={18} color={C.ink} /> : null}
+      <T v="label" color={on ? C.white : C.ink} style={{ fontSize: 13.5 }}>
+        {label}
+      </T>
+    </Tap>
+  );
+}
+
+/** A small outlined tag under a cover, as Apple Books marks GET and SAMPLE. */
+export function Tag({ label, color = C.ink }: { label: string; color?: string }) {
+  return (
+    <View style={{ borderWidth: 1.2, borderColor: color, borderRadius: 9, paddingHorizontal: 7, height: 19, justifyContent: 'center' }}>
+      <T v="small" color={color} style={{ fontSize: 10.5, lineHeight: 13, letterSpacing: 0.4 }}>
+        {label}
+      </T>
+    </View>
+  );
+}
+
+/** An empty state: a picture, a heading, one line and the next step. Empty is an invitation, never a complaint. */
+export function Empty({ art, title, line, actions, style }: { art?: ReactNode; title: string; line: string; actions?: ReactNode; style?: StyleProp<ViewStyle> }) {
+  return (
+    <View style={[{ backgroundColor: C.band, borderRadius: R.hero, padding: 22, gap: 14, marginHorizontal: GUTTER }, style]}>
       {art}
       <View style={{ gap: 6 }}>
-        <T v="cardTitle">{title}</T>
-        <T v="body" color={K.ink2}>
+        <T v="section" style={{ fontSize: 21, lineHeight: 26 }}>
+          {title}
+        </T>
+        <T v="body" color={C.ink2}>
           {line}
         </T>
       </View>
@@ -294,9 +359,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingLeft: 22,
-    paddingRight: 12,
-    paddingTop: 10,
-    paddingBottom: 14,
+    paddingHorizontal: GUTTER,
+    marginBottom: 18,
   },
 });

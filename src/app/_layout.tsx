@@ -12,7 +12,7 @@ import { useSettings } from '@/lib/settings';
 import { Outlined, Rounded } from '@/ui/icons';
 import { WhatsNew } from '@/ui/whatsNew';
 import { ToastHost } from '@/ui/toast';
-import { K } from '@/ui/theme';
+import { C } from '@/ui/theme';
 import { Welcome } from '@/ui/welcome';
 
 // Notes errors and crashes for "Report a problem" (About), from the first moment.
@@ -24,22 +24,24 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 const WEB_FONTS: Record<string, number> =
   Platform.OS === 'web'
     ? {
-        'SourceSerif-Display': require('../../assets/fonts/SourceSerif-Display.ttf'),
-        'SourceSerif-Heading': require('../../assets/fonts/SourceSerif-Heading.ttf'),
-        'SourceSerif-Regular': require('../../assets/fonts/SourceSerif-Regular.ttf'),
-        'SourceSerif-Medium': require('../../assets/fonts/SourceSerif-Medium.ttf'),
-        'SourceSerif-Italic': require('../../assets/fonts/SourceSerif-Italic.ttf'),
-        'Figtree-Regular': require('../../assets/fonts/Figtree-Regular.ttf'),
-        'Figtree-Medium': require('../../assets/fonts/Figtree-Medium.ttf'),
-        'Figtree-SemiBold': require('../../assets/fonts/Figtree-SemiBold.ttf'),
-        'Figtree-Bold': require('../../assets/fonts/Figtree-Bold.ttf'),
-        'NotoSansTamil-Regular': require('../../assets/fonts/NotoSansTamil-Regular.ttf'),
-        'NotoSansTamil-Medium': require('../../assets/fonts/NotoSansTamil-Medium.ttf'),
-        'NotoSansTamil-SemiBold': require('../../assets/fonts/NotoSansTamil-SemiBold.ttf'),
+        'Bricolage-Cover': require('../../assets/fonts/Bricolage-Cover.ttf'),
+        'DMSans-Cover': require('../../assets/fonts/DMSans-Cover.ttf'),
+        'Inter-Bold': require('../../assets/fonts/Inter-Bold.ttf'),
+        'Inter-Display': require('../../assets/fonts/Inter-Display.ttf'),
+        'Inter-Medium': require('../../assets/fonts/Inter-Medium.ttf'),
+        'Inter-Regular': require('../../assets/fonts/Inter-Regular.ttf'),
+        'Inter-SemiBold': require('../../assets/fonts/Inter-SemiBold.ttf'),
+        'Newsreader-Display': require('../../assets/fonts/Newsreader-Display.ttf'),
+        'Newsreader-Italic': require('../../assets/fonts/Newsreader-Italic.ttf'),
+        'Newsreader-Regular': require('../../assets/fonts/Newsreader-Regular.ttf'),
+        'Newsreader-Title': require('../../assets/fonts/Newsreader-Title.ttf'),
         'NotoSansTamil-Bold': require('../../assets/fonts/NotoSansTamil-Bold.ttf'),
+        'NotoSansTamil-ExtraBold': require('../../assets/fonts/NotoSansTamil-ExtraBold.ttf'),
+        'NotoSansTamil-Medium': require('../../assets/fonts/NotoSansTamil-Medium.ttf'),
+        'NotoSansTamil-Regular': require('../../assets/fonts/NotoSansTamil-Regular.ttf'),
+        'NotoSansTamil-SemiBold': require('../../assets/fonts/NotoSansTamil-SemiBold.ttf'),
+        'NotoSerifTamil-Bold': require('../../assets/fonts/NotoSerifTamil-Bold.ttf'),
         'NotoSerifTamil-Regular': require('../../assets/fonts/NotoSerifTamil-Regular.ttf'),
-        'NotoSerifTamil-Medium': require('../../assets/fonts/NotoSerifTamil-Medium.ttf'),
-        'NotoSerifTamil-SemiBold': require('../../assets/fonts/NotoSerifTamil-SemiBold.ttf'),
       }
     : {};
 
@@ -55,7 +57,7 @@ export default function RootLayout() {
   if (!ready) return null;
   return (
     <SafeAreaProvider>
-      <View style={{ flex: 1, backgroundColor: K.ground }}>
+      <View style={{ flex: 1, backgroundColor: C.page }}>
         <StatusBar style="dark" />
         {/* The system's buttons sit on the page, with no grey scrim (enforceContrast is off in app.json). */}
         <NavigationBar style="dark" />
@@ -63,14 +65,15 @@ export default function RootLayout() {
           <Welcome />
         ) : (
           <>
-            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: K.ground }, animation: 'ios_from_right' }}>
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.page }, animation: 'ios_from_right' }}>
               <Stack.Screen name="(tabs)" />
               <Stack.Screen name="book/[id]" options={{ animation: 'fade_from_bottom' }} />
+              <Stack.Screen name="search" options={{ animation: 'fade' }} />
             </Stack>
             <WhatsNew />
           </>
         )}
-        <ToastHost lift={80} />
+        <ToastHost />
       </View>
     </SafeAreaProvider>
   );

@@ -1,77 +1,66 @@
-// Endpapers: Story Heart's look (DESIGN.md), approved at gate 3 from design/directions/make_premium.py.
-// Real covers, room to breathe and one indigo. The block print lives only on the covers Story Heart prints for books
-// that have none, and as the endpaper behind a book's page. Each book's own colour tints its card and its player.
+// Story Heart's look (DESIGN.md), drawn from Apple Books, Blinkist, Headway and Audible (design/fresh/D.png).
+// Covers lead and lend their colour; the interface itself is black, white and grey; titles are big; each screen has
+// one hero. The only brand colour is the story flame's orange, kept for the streak and the day's ring.
 
-/** Colours. Names follow the board's chips: Indigo, Madder, Turmeric, Page, Ink. */
-export const K = {
-  ink: '#17192B',
-  ink2: '#4B4E64',
-  mute: '#7C7F92',
-  hair: '#E7E6E1',
-  ground: '#FAF9F6',
-  card: '#FFFFFF',
-  indigo: '#24307C',
-  indigoSoft: '#ECEEF8',
-  /** Indigo's pressed state. */
-  indigoDeep: '#1B2563',
-  madder: '#A9303A',
-  madderSoft: '#F6E9E6',
-  turmeric: '#E2A11B',
-  turmericSoft: '#FBEFD3',
-  leaf: '#2C6C4D',
-  leafSoft: '#E7F0EA',
-  /** A soft ring for empty dots and quiet outlines. */
-  ring: '#C9CCE0',
-  outline: '#D6D7E0',
-  /** The reader's white page. */
+/** Colours. */
+export const C = {
+  ink: '#111111',
+  ink2: '#6B6B70',
+  mute: '#9C9CA2',
+  line: '#EAE8E4',
+  /** A slightly warmer line for outlined controls. */
+  outline: '#E2E0DC',
   page: '#FFFFFF',
-  readerInk: '#222433',
+  /** The soft band behind a page section, and quiet fills. */
+  band: '#F5F3F0',
+  /** A pressed or selected quiet surface (the open tab's capsule). */
+  press: '#EFEEEC',
+  flame: '#F2843A',
+  flameSoft: '#FFF1E6',
+  /** Free, public domain: the one place green appears. */
+  free: '#1F7A4D',
+  freeSoft: '#E6F3EC',
+  white: '#FFFFFF',
 } as const;
-
-/** A book's own colour: its printed cover's ground and ink, and the soft tint for its card and player. */
-export type BookTone = { ground: string; ink: string; dot: string; soft: string };
-
-export const TONES: Record<'madder' | 'indigo' | 'leaf' | 'turmeric', BookTone> = {
-  madder: { ground: K.madder, ink: '#C65A61', dot: K.turmeric, soft: K.madderSoft },
-  indigo: { ground: K.indigo, ink: '#5560A6', dot: K.turmeric, soft: K.indigoSoft },
-  leaf: { ground: K.leaf, ink: '#4F8A6C', dot: K.turmeric, soft: K.leafSoft },
-  turmeric: { ground: '#B9800F', ink: '#D9A548', dot: K.madder, soft: K.turmericSoft },
-};
 
 /**
  * Font families, one static file per weight and optical size (tools/fonts/make_fonts.py). Never set fontWeight on
  * them: the family is the weight.
  */
 export const F = {
-  display: 'SourceSerif-Display',
-  heading: 'SourceSerif-Heading',
-  serif: 'SourceSerif-Regular',
-  serifMedium: 'SourceSerif-Medium',
-  italic: 'SourceSerif-Italic',
-  sans: 'Figtree-Regular',
-  sansMedium: 'Figtree-Medium',
-  sansSemi: 'Figtree-SemiBold',
-  sansBold: 'Figtree-Bold',
+  display: 'Newsreader-Display',
+  title: 'Newsreader-Title',
+  serif: 'Newsreader-Regular',
+  italic: 'Newsreader-Italic',
+  sans: 'Inter-Regular',
+  sansMedium: 'Inter-Medium',
+  sansSemi: 'Inter-SemiBold',
+  sansBold: 'Inter-Bold',
+  sansDisplay: 'Inter-Display',
+  cover: 'Bricolage-Cover',
+  coverBy: 'DMSans-Cover',
   taSans: 'NotoSansTamil-Regular',
   taSansMedium: 'NotoSansTamil-Medium',
   taSansSemi: 'NotoSansTamil-SemiBold',
   taSansBold: 'NotoSansTamil-Bold',
+  taSansHeavy: 'NotoSansTamil-ExtraBold',
   taSerif: 'NotoSerifTamil-Regular',
-  taSerifMedium: 'NotoSerifTamil-Medium',
-  taSerifSemi: 'NotoSerifTamil-SemiBold',
+  taSerifBold: 'NotoSerifTamil-Bold',
 } as const;
 
-/** Every Latin family's Tamil partner. Figtree and Source Serif have no Tamil letters. */
+/** Every Latin family's Tamil partner (Newsreader, Inter and the cover faces have no Tamil letters). */
 const TAMIL_PARTNER: Record<string, string> = {
-  [F.display]: F.taSerifSemi,
-  [F.heading]: F.taSerifSemi,
+  [F.display]: F.taSerifBold,
+  [F.title]: F.taSerifBold,
   [F.serif]: F.taSerif,
-  [F.serifMedium]: F.taSerifMedium,
   [F.italic]: F.taSerif,
   [F.sans]: F.taSans,
   [F.sansMedium]: F.taSansMedium,
   [F.sansSemi]: F.taSansSemi,
   [F.sansBold]: F.taSansBold,
+  [F.sansDisplay]: F.taSansBold,
+  [F.cover]: F.taSansHeavy,
+  [F.coverBy]: F.taSansSemi,
 };
 
 const TAMIL = /[஀-௿]/;
@@ -79,62 +68,70 @@ const TAMIL = /[஀-௿]/;
 export const hasTamil = (text: string) => TAMIL.test(text);
 
 /**
- * The family to draw `text` in. Android falls back to its own sans for letters a custom family lacks, so a Tamil
- * title set in Source Serif would come out in the wrong face; Tamil text gets the role's Noto Tamil partner instead.
+ * The family to draw `text` in. Android falls back to its own sans for letters a custom family lacks, so Tamil text
+ * set in Newsreader or Inter would come out in the wrong face; it gets the role's Noto Tamil partner instead.
  */
 export function fontFor(family: string, text: string): string {
   return hasTamil(text) ? (TAMIL_PARTNER[family] ?? family) : family;
 }
 
-/**
- * Tamil needs more room above and below than Latin: its vowel signs sit high and low, and clip in a tight line box.
- * Line heights for Tamil are this much taller.
- */
+/** Tamil's vowel signs sit high and low and clip in a tight line box: its lines are this much taller. */
 export const TAMIL_LEADING = 1.3;
 
-/** The type scale. Sizes in dp at 100% text size; lineHeight is set for Latin and grown for Tamil. */
+/** The type scale, in dp at 100% text size. */
 export const TYPE = {
-  display: { family: F.display, size: 32, line: 38, tracking: -0.45 },
-  title: { family: F.heading, size: 25, line: 32, tracking: -0.1 },
-  headline: { family: F.heading, size: 20, line: 26, tracking: -0.1 },
-  cardTitle: { family: F.heading, size: 19, line: 25, tracking: 0 },
-  read: { family: F.serif, size: 17.5, line: 28, tracking: 0 },
-  body: { family: F.sans, size: 15, line: 22, tracking: 0 },
-  bodyM: { family: F.sansMedium, size: 15, line: 22, tracking: 0 },
-  label: { family: F.sansSemi, size: 15, line: 20, tracking: 0 },
+  display: { family: F.display, size: 36, line: 40, tracking: -0.5 },
+  title: { family: F.title, size: 27, line: 32, tracking: -0.2 },
+  section: { family: F.title, size: 23, line: 28, tracking: -0.15 },
+  cardTitle: { family: F.sansBold, size: 16, line: 21, tracking: -0.1 },
+  hero: { family: F.cover, size: 26, line: 27, tracking: -0.5 },
+  read: { family: F.serif, size: 18, line: 29, tracking: 0 },
+  body: { family: F.sans, size: 15, line: 22, tracking: -0.1 },
+  bodyM: { family: F.sansMedium, size: 15, line: 22, tracking: -0.1 },
+  label: { family: F.sansBold, size: 15, line: 20, tracking: -0.1 },
   meta: { family: F.sans, size: 13, line: 18, tracking: 0 },
   metaM: { family: F.sansSemi, size: 13, line: 18, tracking: 0 },
-  small: { family: F.sansSemi, size: 12, line: 16, tracking: 0 },
-  numeral: { family: F.display, size: 26, line: 30, tracking: 0 },
+  small: { family: F.sansSemi, size: 11.5, line: 15, tracking: 0.1 },
+  numeral: { family: F.sansDisplay, size: 24, line: 28, tracking: -0.4 },
 } as const;
 
 export type TypeRole = keyof typeof TYPE;
 
-/** Radii. Cards 18-22, buttons are pills, covers are books (2 at the spine, 5 at the fore-edge). */
-export const R = { sm: 8, md: 12, card: 18, panel: 22, pill: 999 } as const;
+/** Radii. Cards 16-20, buttons and the tab bar are pills, covers are books (3 at the spine, 7 at the fore-edge). */
+export const R = { sm: 10, md: 14, card: 18, hero: 22, pill: 999 } as const;
 
 /** Side gutter of every page. */
-export const GUTTER = 18;
+export const GUTTER = 22;
 
-/** A soft lift for cards on the page: an offset with a long blur, never a halo. */
+/** The floating tab bar's height and its gap from the bottom; pages leave this much room below their content. */
+export const TAB_BAR = { height: 62, gap: 14 };
+
+/** A soft lift for floating things (the tab bar, a card over a picture): an offset with a long blur. */
 export const lift = {
-  shadowColor: K.ink,
+  shadowColor: '#000000',
   shadowOpacity: 0.12,
-  shadowRadius: 14,
-  shadowOffset: { width: 0, height: 6 },
-  elevation: 2,
-} as const;
-
-/** A book's own shadow, so covers sit on the shelf like real books. */
-export const bookShadow = {
-  shadowColor: K.ink,
-  shadowOpacity: 0.28,
-  shadowRadius: 12,
+  shadowRadius: 18,
   shadowOffset: { width: 0, height: 8 },
   elevation: 6,
+} as const;
+
+/** A book's own shadow, so covers sit on the page like real books. */
+export const bookShadow = {
+  shadowColor: '#000000',
+  shadowOpacity: 0.3,
+  shadowRadius: 14,
+  shadowOffset: { width: 0, height: 10 },
+  elevation: 8,
 } as const;
 
 export function alpha(hex: string, a: number): string {
   const n = Math.round(Math.max(0, Math.min(1, a)) * 255);
   return hex.slice(0, 7) + n.toString(16).padStart(2, '0');
+}
+
+/** Lighten (f > 0) or darken (f < 0) a colour by a fraction. */
+export function shade(hex: string, f: number): string {
+  const n = parseInt(hex.slice(1, 7), 16);
+  const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f));
+  return '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('');
 }

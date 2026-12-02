@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, T } from './parts';
 import type { IconName } from './parts';
-import { K } from './theme';
+import { C, TAB_BAR } from './theme';
 
 // A quiet message at the foot of the screen, with an optional action (Undo), as on the reader's "Saved to Quotes".
 
@@ -26,7 +26,7 @@ function clear(id: number) {
   emit();
 }
 
-export function ToastHost({ lift = 0 }: { lift?: number }) {
+export function ToastHost({ lift = TAB_BAR.height + TAB_BAR.gap }: { lift?: number }) {
   const t = useSyncExternalStore(
     (l) => {
       listeners.add(l);
@@ -47,8 +47,8 @@ export function ToastHost({ lift = 0 }: { lift?: number }) {
       <View
         accessibilityLiveRegion="polite"
         style={{
-          backgroundColor: K.ink,
-          borderRadius: 12,
+          backgroundColor: C.ink,
+          borderRadius: 16,
           paddingLeft: 16,
           paddingRight: 14,
           paddingVertical: 12,
@@ -61,8 +61,8 @@ export function ToastHost({ lift = 0 }: { lift?: number }) {
           shadowOffset: { width: 0, height: 10 },
           elevation: 8,
         }}>
-        {t.icon ? <Icon name={t.icon} size={20} color={K.turmeric} /> : null}
-        <T v="body" color="#FFFFFF" style={{ flex: 1, fontSize: 14 }}>
+        {t.icon ? <Icon name={t.icon} size={20} color={C.flame} /> : null}
+        <T v="bodyM" color="#FFFFFF" style={{ flex: 1, fontSize: 14 }}>
           {t.text}
         </T>
         {t.action ? (
@@ -73,7 +73,7 @@ export function ToastHost({ lift = 0 }: { lift?: number }) {
               t.action?.run();
               clear(t.id);
             }}>
-            <T v="label" color="#C9CEF5" style={{ fontSize: 14 }}>
+            <T v="label" color="#FFB27A" style={{ fontSize: 14 }}>
               {t.action.label}
             </T>
           </Pressable>

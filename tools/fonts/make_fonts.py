@@ -17,36 +17,37 @@ OUT = ROOT / "assets/fonts"
 # Every axis is pinned, so each file comes out fully static (an axis left free stays variable, and Android then draws
 # it at the axis's default).
 CUTS = {
-    "source_serif.ttf": {
-        # Page titles (Shelf, a book's name on its page): a display optical size, finer and tighter.
-        "SourceSerif-Display": {"wght": 600, "opsz": 40},
-        # Section heads and card titles.
-        "SourceSerif-Heading": {"wght": 600, "opsz": 20},
-        # Reading text and descriptions, at text size.
-        "SourceSerif-Regular": {"wght": 400, "opsz": 16},
-        "SourceSerif-Medium": {"wght": 500, "opsz": 16},
+    "newsreader.ttf": {
+        # Page titles ("Home", "Library"): the display optical size, bold, as Apple Books sets its titles.
+        "Newsreader-Display": {"wght": 700, "opsz": 72},
+        # Section heads and a book's title on its page.
+        "Newsreader-Title": {"wght": 700, "opsz": 28},
+        # Reading text and quotes.
+        "Newsreader-Regular": {"wght": 400, "opsz": 16},
     },
-    # A Tamil title's romanised line on the book page.
-    "source_serif_italic.ttf": {"SourceSerif-Italic": {"wght": 400, "opsz": 16}},
+    "newsreader_italic.ttf": {"Newsreader-Italic": {"wght": 400, "opsz": 16}},
     # The interface.
-    "figtree.ttf": {
-        "Figtree-Regular": {"wght": 400},
-        "Figtree-Medium": {"wght": 500},
-        "Figtree-SemiBold": {"wght": 600},
-        "Figtree-Bold": {"wght": 700},
+    "inter.ttf": {
+        "Inter-Regular": {"wght": 400, "opsz": 14},
+        "Inter-Medium": {"wght": 500, "opsz": 14},
+        "Inter-SemiBold": {"wght": 600, "opsz": 14},
+        "Inter-Bold": {"wght": 700, "opsz": 14},
+        "Inter-Display": {"wght": 700, "opsz": 32},
     },
-    # Tamil in the interface (Figtree has no Tamil, so Tamil strings switch to this family; see `fontFor`).
+    # The printed covers' titles and authors.
+    "bricolage.ttf": {"Bricolage-Cover": {"wght": 800, "opsz": 48, "wdth": 100}},
+    "dmsans.ttf": {"DMSans-Cover": {"wght": 600, "opsz": 12}},
+    # Tamil partners: Inter and the covers switch to Noto Sans Tamil, Newsreader to Noto Serif Tamil (see `fontFor`).
     "noto_sans_tamil.ttf": {
         "NotoSansTamil-Regular": {"wght": 400, "wdth": 100},
         "NotoSansTamil-Medium": {"wght": 500, "wdth": 100},
         "NotoSansTamil-SemiBold": {"wght": 600, "wdth": 100},
         "NotoSansTamil-Bold": {"wght": 700, "wdth": 100},
+        "NotoSansTamil-ExtraBold": {"wght": 800, "wdth": 100},
     },
-    # Tamil titles and Tamil reading text.
     "noto_serif_tamil.ttf": {
         "NotoSerifTamil-Regular": {"wght": 400, "wdth": 100},
-        "NotoSerifTamil-Medium": {"wght": 500, "wdth": 100},
-        "NotoSerifTamil-SemiBold": {"wght": 600, "wdth": 100},
+        "NotoSerifTamil-Bold": {"wght": 700, "wdth": 100},
     },
 }
 

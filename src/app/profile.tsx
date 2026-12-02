@@ -1,0 +1,91 @@
+import { useRouter } from 'expo-router';
+import { View } from 'react-native';
+
+import { setSettings, useSettings } from '@/lib/settings';
+import { Rise } from '@/ui/motion';
+import { Button, Group, Icon, Page, Row, SectionHead, T } from '@/ui/parts';
+import { C, GUTTER, R } from '@/ui/theme';
+import { toast } from '@/ui/toast';
+
+// You: the reader's numbers, the account (optional), reading goals, downloads and settings, then About.
+
+export default function Profile() {
+  const router = useRouter();
+  const s = useSettings();
+  const soon = () => toast('Coming in a later update');
+  const stats = [
+    { n: '0', label: 'books' },
+    { n: '0', label: 'minutes' },
+    { n: '0', label: 'day streak' },
+  ];
+  return (
+    <Page title="You">
+      <Rise i={0} style={{ flexDirection: 'row', gap: 10, paddingHorizontal: GUTTER, marginTop: 6 }}>
+        {stats.map((x) => (
+          <View key={x.label} style={{ flex: 1, backgroundColor: C.band, borderRadius: R.card, paddingVertical: 16, alignItems: 'center' }}>
+            <T v="numeral">{x.n}</T>
+            <T v="small" color={C.ink2}>
+              {x.label}
+            </T>
+          </View>
+        ))}
+      </Rise>
+
+      <Rise i={1} style={{ marginHorizontal: GUTTER, marginTop: 14, borderRadius: R.hero, backgroundColor: C.ink, padding: 20, gap: 14 }}>
+        <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
+          <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="lock" size={22} color={C.white} filled />
+          </View>
+          <View style={{ flex: 1 }}>
+            <T v="label" color={C.white}>
+              Your diary stays on this phone
+            </T>
+            <T v="meta" color="rgba(255,255,255,0.7)">
+              Sign in only to have it on your other phones too.
+            </T>
+          </View>
+        </View>
+        <Button small kind="light" label="Sign in" onPress={soon} style={{ alignSelf: 'flex-start' }} />
+      </Rise>
+
+      <Rise i={2} style={{ marginTop: 26 }}>
+        <SectionHead title="Reading" />
+        <Group style={{ marginTop: 12 }}>
+          <Row icon="local-fire-department" title="Daily reading" value={s.dailyMinutes ? `${s.dailyMinutes} min` : 'Off'} onPress={() => setSettings({ onboarded: false })} divider={false} />
+          <Row icon="flag" title="Yearly goal" value={s.goal ? `${s.goal} books` : 'Not set'} onPress={soon} />
+          <Row icon="bar-chart" title="Statistics" sub="Books, pages, minutes and streaks" onPress={soon} />
+          <Row icon="notifications-none" title="Reading reminder" value={s.reminderOn ? 'On' : 'Off'} onPress={soon} />
+        </Group>
+      </Rise>
+
+      <Rise i={3} style={{ marginTop: 26 }}>
+        <SectionHead title="Library" />
+        <Group style={{ marginTop: 12 }}>
+          <Row icon="dns" title="Your libraries" sub="Kavita, Ubooquity, Calibre-Web, Audiobookshelf" onPress={soon} divider={false} />
+          <Row icon="folder-open" title="Folders on this phone" onPress={soon} />
+          <Row icon="download" title="Downloads and storage" onPress={soon} />
+        </Group>
+      </Rise>
+
+      <Rise i={4} style={{ marginTop: 26 }}>
+        <SectionHead title="Privacy" />
+        <Group style={{ marginTop: 12 }}>
+          <Row icon="lock" title="App lock" value={s.lockOn ? 'On' : 'Off'} onPress={soon} divider={false} />
+          <Row icon="backup" title="Backup" sub="Save your diary to a file, or open one" onPress={soon} />
+        </Group>
+      </Rise>
+
+      <Rise i={5} style={{ marginTop: 26 }}>
+        <Group>
+          <Row icon="info" title="About Story Heart" sub="What’s new, sources, Heart Apps, Report a problem" onPress={() => router.push('/about')} divider={false} />
+        </Group>
+      </Rise>
+
+      <View style={{ alignItems: 'center', marginTop: 26 }}>
+        <T v="meta" color={C.mute}>
+          Free, with an optional Premium. No ads, no tracking.
+        </T>
+      </View>
+    </Page>
+  );
+}

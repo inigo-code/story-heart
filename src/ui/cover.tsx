@@ -1,90 +1,160 @@
 import { Image } from 'expo-image';
-import { useId, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import Svg, { Circle, Defs, G, LinearGradient, Path, Pattern, Rect, Stop } from 'react-native-svg';
+import { useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
-import { T } from './parts';
-import { F, K, TONES, bookShadow, fontFor } from './theme';
-import type { BookTone } from './theme';
+import { F, bookShadow, fontFor, hasTamil, shade } from './theme';
 
-// Covers. A book with cover art shows it; a book without one (most free Tamil books) gets a cover Story Heart prints
-// for it: a fine two-colour lotus block print, cut as a half-drop repeat as real blocks are, with a framed title plate.
-// Both get a spine shade and a book's shadow, so they sit on the shelf like real books.
+// Covers. A book with cover art shows it; a book without (most free Tamil books, any book offline) gets a cover Story
+// Heart designs for it, like a new paperback: one strong colour, one big shape, a big title. Both get a spine shade
+// and a book's shadow, so they sit on the page like real books.
 
-// A lotus in a 24 box, placed twice per 48 tile.
-const LOTUS = [
-  'M12 3C14.6 6.4 14.6 10.2 12 14C9.4 10.2 9.4 6.4 12 3Z',
-  'M12 14C8.2 13.2 5.6 10.4 4.8 6.6C8.2 7.6 10.8 10 12 14Z',
-  'M12 14C15.8 13.2 18.4 10.4 19.2 6.6C15.8 7.6 13.2 10 12 14Z',
+export type ShapeKind = 'arches' | 'rings' | 'bolt' | 'sun' | 'stripes' | 'dots' | 'waves' | 'petals' | 'grid';
+
+/** A designed cover: its ground, the colour of its shape and type, and the shape. */
+export type CoverArt = { bg: string; fg: string; kind: ShapeKind };
+
+const PALETTE: [string, string][] = [
+  ['#B8322A', '#FFD9B8'],
+  ['#1B2B5E', '#F7C843'],
+  ['#1E7A5C', '#E8F27A'],
+  ['#E0592A', '#FFF0D0'],
+  ['#F2B705', '#1D1D1F'],
+  ['#F29FB4', '#5A0F2A'],
+  ['#2E2E38', '#F06A43'],
+  ['#0F8B8D', '#FFE29A'],
+  ['#5B7FFF', '#FFE6F0'],
+  ['#7A2E8E', '#FFD166'],
+  ['#3A2A21', '#E9A23B'],
 ];
-const BASE = 'M6 16.5Q12 19.6 18 16.5';
+const KINDS: ShapeKind[] = ['arches', 'rings', 'bolt', 'sun', 'stripes', 'dots', 'waves', 'petals', 'grid'];
 
-function Motif({ ink, dot }: { ink: string; dot: string }) {
-  return (
-    <G>
-      {LOTUS.map((d) => (
-        <Path key={d} d={d} fill={ink} />
-      ))}
-      <Path d={BASE} fill="none" stroke={ink} strokeWidth={1.4} strokeLinecap="round" />
-      <Circle cx={12} cy={21.5} r={1.3} fill={dot} />
-    </G>
-  );
+/** A cover for any book, chosen from its title so the same book always gets the same one. */
+export function artFor(key: string): CoverArt {
+  let h = 2166136261;
+  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
+  const [bg, fg] = PALETTE[Math.abs(h) % PALETTE.length]!;
+  return { bg, fg, kind: KINDS[Math.abs(h >> 8) % KINDS.length]! };
 }
 
-/** The block print as an SVG pattern fill, for covers and the book page's endpaper. */
-export function BlockPrint({ width, height, tone, scale = 1 }: { width: number; height: number; tone: BookTone; scale?: number }) {
-  const id = `bp${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
-  const t = 48 * scale;
-  return (
-    <Svg width={width} height={height}>
-      <Defs>
-        <Pattern id={id} width={t} height={t} patternUnits="userSpaceOnUse">
-          <Rect width={t} height={t} fill={tone.ground} />
-          <G scale={scale}>
-            <Motif ink={tone.ink} dot={tone.dot} />
-            <G x={24} y={24}>
-              <Motif ink={tone.ink} dot={tone.dot} />
-            </G>
-            <Circle cx={24} cy={0} r={1} fill={tone.dot} />
-            <Circle cx={0} cy={24} r={1} fill={tone.dot} />
-            <Circle cx={24} cy={48} r={1} fill={tone.dot} />
-            <Circle cx={48} cy={24} r={1} fill={tone.dot} />
-          </G>
-        </Pattern>
-      </Defs>
-      <Rect width={width} height={height} fill={`url(#${id})`} />
-    </Svg>
-  );
+function luminance(hex: string) {
+  const n = parseInt(hex.slice(1, 7), 16);
+  return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
 }
 
-/** A soft fade from clear to `color`, top to bottom: the endpaper running into the page. */
-export function Fade({ width, height, color }: { width: number; height: number; color: string }) {
-  const id = `fd${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
-  return (
-    <Svg width={width} height={height} pointerEvents="none">
-      <Defs>
-        <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor={color} stopOpacity={0} />
-          <Stop offset="1" stopColor={color} stopOpacity={1} />
-        </LinearGradient>
-      </Defs>
-      <Rect width={width} height={height} fill={`url(#${id})`} />
-    </Svg>
-  );
+/**
+ * The colour a book lends the page around it (its Continue card, its book page, its player), as Apple Books takes
+ * colour from a cover: deep enough for white text on it.
+ */
+export function tintOf(art: CoverArt): string {
+  if (luminance(art.bg) > 0.6) return luminance(art.fg) < 0.4 ? shade(art.fg, 0.08) : shade(art.bg, -0.55);
+  return shade(art.bg, -0.32);
 }
 
-/** The light along a book's spine and its slight curve, laid over any cover. */
-function Spine({ width, height }: { width: number; height: number }) {
-  const id = `sp${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+function Shapes({ kind, bg, fg }: CoverArt) {
+  const d = shade(bg, -0.22);
+  const l = shade(bg, 0.18);
+  switch (kind) {
+    case 'arches':
+      return (
+        <G>
+          {[70, 52, 34, 16].map((r, i) => (
+            <Path key={r} d={`M${100 - r} 300 V${232 - r * 0.2} A${r} ${r} 0 0 1 ${100 + r} ${232 - r * 0.2} V300Z`} fill={i % 2 ? bg : i === 0 ? fg : d} />
+          ))}
+          <Circle cx={150} cy={128} r={16} fill={fg} />
+        </G>
+      );
+    case 'rings':
+      return (
+        <G>
+          <Circle cx={132} cy={206} r={92} fill={d} />
+          <Circle cx={132} cy={206} r={66} fill="none" stroke={fg} strokeWidth={10} />
+          <Circle cx={132} cy={206} r={36} fill={fg} />
+          <Rect x={40} y={250} width={64} height={12} rx={6} fill={fg} transform="rotate(-38 72 256)" />
+        </G>
+      );
+    case 'bolt':
+      return (
+        <G>
+          <Rect x={0} y={180} width={200} height={120} fill={d} />
+          <Path d="M118 118 L70 208 H102 L84 290 L146 186 H112 L132 118Z" fill={fg} />
+        </G>
+      );
+    case 'sun':
+      return (
+        <G>
+          <Circle cx={100} cy={206} r={64} fill={fg} />
+          <Rect x={0} y={214} width={200} height={86} fill={d} />
+          {[0, 1, 2, 3].map((i) => (
+            <Rect key={i} x={30 + i * 8} y={232 + i * 16} width={140 - i * 16} height={5} rx={2.5} fill={fg} opacity={0.8 - i * 0.15} />
+          ))}
+        </G>
+      );
+    case 'stripes':
+      return (
+        <G transform="rotate(-18 100 220)">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <Rect key={i} x={-40} y={150 + i * 34} width={300} height={17} fill={i % 2 ? fg : d} />
+          ))}
+        </G>
+      );
+    case 'dots':
+      return (
+        <G>
+          {Array.from({ length: 20 }, (_, i) => (
+            <Circle key={i} cx={28 + (i % 5) * 36} cy={150 + Math.floor(i / 5) * 34} r={i % 3 === 0 ? 11 : 6} fill={i % 3 === 0 ? fg : l} />
+          ))}
+        </G>
+      );
+    case 'waves':
+      return (
+        <G>
+          {[0, 1, 2, 3].map((i) => (
+            <Path key={i} d={`M0 ${178 + i * 30} q25 -18 50 0 t50 0 t50 0 t50 0 V300 H0Z`} fill={i % 2 ? fg : d} />
+          ))}
+          <Circle cx={150} cy={140} r={14} fill={fg} />
+        </G>
+      );
+    case 'petals':
+      return (
+        <G>
+          {[-60, -30, 0, 30, 60].map((r) => (
+            <Path key={r} d="M0 0 C-22 -40 -14 -76 0 -92 C14 -76 22 -40 0 0Z" fill={r ? d : fg} transform={`translate(100 210) rotate(${r})`} />
+          ))}
+          <Rect x={0} y={256} width={200} height={44} fill={fg} />
+        </G>
+      );
+    case 'grid':
+      return (
+        <G>
+          {Array.from({ length: 9 }, (_, i) => {
+            const x = 30 + (i % 3) * 52;
+            const y = 150 + Math.floor(i / 3) * 50;
+            return (
+              <Path
+                key={i}
+                d={`M${x - 20} ${y + 20} A20 20 0 0 1 ${x + 20} ${y + 20}Z`}
+                fill={i % 4 ? fg : d}
+                transform={`rotate(${(i * 90) % 360} ${x} ${y + 10})`}
+              />
+            );
+          })}
+        </G>
+      );
+  }
+}
+
+/** The light along a book's spine and its slight curve, over any cover. */
+function Spine({ width, height, id }: { width: number; height: number; id: string }) {
   return (
     <Svg width={width} height={height} style={StyleSheet.absoluteFill} pointerEvents="none">
       <Defs>
         <LinearGradient id={id} x1="0" y1="0" x2="1" y2="0">
-          <Stop offset="0" stopColor="#000" stopOpacity={0.28} />
-          <Stop offset="0.022" stopColor="#fff" stopOpacity={0.22} />
-          <Stop offset="0.06" stopColor="#fff" stopOpacity={0} />
-          <Stop offset="0.08" stopColor="#000" stopOpacity={0.05} />
-          <Stop offset="0.12" stopColor="#000" stopOpacity={0} />
+          <Stop offset="0" stopColor="#000" stopOpacity={0.26} />
+          <Stop offset="0.024" stopColor="#fff" stopOpacity={0.2} />
+          <Stop offset="0.065" stopColor="#fff" stopOpacity={0} />
+          <Stop offset="0.085" stopColor="#000" stopOpacity={0.05} />
+          <Stop offset="0.13" stopColor="#000" stopOpacity={0} />
         </LinearGradient>
       </Defs>
       <Rect width={width} height={height} fill={`url(#${id})`} />
@@ -92,87 +162,116 @@ function Spine({ width, height }: { width: number; height: number }) {
   );
 }
 
+// Measured widths of the cover faces, in ems a character, at their widest (tools: a word in each face at 100px):
+// Bricolage Grotesque ExtraBold up to 0.58 for Latin, Noto Sans Tamil ExtraBold up to 0.87 a code point, DM Sans
+// capitals 0.62 plus their tracking. Rounded up a little, so the estimate never comes out narrower than the real thing.
+const EM = { latin: 0.6, tamil: 0.88, space: 0.22, caps: 0.69 };
+
+/** How many lines `text` takes at `size` in a box `width` wide, or Infinity if one word alone is too wide. */
+function lines(text: string, size: number, width: number, perChar: number) {
+  let count = 1;
+  let used = 0;
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const w = word.length * perChar * size;
+    if (w > width) return Infinity;
+    const next = used ? used + EM.space * size + w : w;
+    if (next > width) {
+      count += 1;
+      used = w;
+    } else used = next;
+  }
+  return count;
+}
+
+/**
+ * The biggest title size at which every word fits on a line (a word broken in the middle reads as two) and the title
+ * and author together stay in the cover's top text zone, clear of the shape below.
+ */
+export function fitTitle(title: string, author: string | undefined, width: number, height: number) {
+  const tamil = hasTamil(title);
+  const per = tamil ? EM.tamil : EM.latin;
+  const lead = tamil ? 1.32 : 1;
+  const box = width * 0.82;
+  const by = Math.max(5.5, width * 0.058);
+  const byLines = author ? Math.min(2, lines(author, by, box, hasTamil(author) ? EM.tamil : EM.caps)) : 0;
+  const byHeight = author ? (Number.isFinite(byLines) ? byLines : 2) * by * 1.25 + width * 0.05 : 0;
+  const zone = height * 0.48 - width * 0.1;
+  // Small covers (a stack on a collection card) may go below 6: their titles are a picture of a title at that size.
+  const least = Math.min(6, width * 0.07);
+  for (let size = width * 0.18; size >= least; size -= 0.25) {
+    const n = lines(title, size, box, per);
+    if (n <= 4 && n * size * lead + byHeight <= zone) return { size, by, lead };
+  }
+  return { size: least, by, lead };
+}
+
+let spineIds = 0;
+
 export type CoverProps = {
   width: number;
-  height: number;
   title: string;
   author?: string;
   /** Cover art, when the book has some. */
   uri?: string;
-  /** The printed cover's colours, when it has none. */
-  tone?: BookTone;
+  /** The designed cover, when it has none (or the art can't load). */
+  art: CoverArt;
+  /** Covers in lists and grids carry no shadow of their own when they sit tight together. */
+  flat?: boolean;
 };
 
-/** A book's cover at any size: its art, or a printed cover. Its title is read by TalkBack either way. */
-export function Cover({ width, height, title, author, uri, tone = TONES.indigo }: CoverProps) {
-  const pw = width * 0.86;
-  const ph = height * 0.36;
-  // The plate's title size follows the cover's width, as on the board (13.5 at 146 wide).
-  // The plate's title size follows the cover's width, shrunk if its longest word wouldn't fit on one line (a Tamil
-  // word broken in the middle reads as two words). Glyph widths are estimated per letter, roughly.
-  const longest = Math.max(...title.split(/\s+/).map((w) => w.replace(/[\u0BBE-\u0BCD\u0BD7]/g, '').length));
-  const ts = Math.max(4.5, Math.min(width * 0.084, (pw - 12) / (longest * (/[\u0B80-\u0BFF]/.test(title) ? 0.95 : 0.55))));
-  // Cover art that can't load (no connection, a moved file) falls back to the printed cover.
+/** A book's cover at any width (height is 1.5 times). Its title and author are read by TalkBack. */
+export function Cover({ width, title, author, uri, art, flat }: CoverProps) {
+  const height = Math.round(width * 1.5);
   const [failed, setFailed] = useState(false);
+  const [spine] = useState(() => `spine${++spineIds}`);
+  const tamil = hasTamil(title);
+  const fit = fitTitle(title, author, width, height);
+  const fs = fit.size;
+  const by = fit.by;
   return (
     <View
       accessible
       accessibilityRole="image"
       accessibilityLabel={author ? `${title}, ${author}` : title}
-      style={[{ width, height, borderTopLeftRadius: 2, borderBottomLeftRadius: 2, borderTopRightRadius: 5, borderBottomRightRadius: 5, backgroundColor: tone.ground }, bookShadow]}>
-      <View style={{ flex: 1, borderRadius: 4, overflow: 'hidden' }}>
+      style={[{ width, height, borderTopLeftRadius: 3, borderBottomLeftRadius: 3, borderTopRightRadius: 7, borderBottomRightRadius: 7, backgroundColor: art.bg }, flat ? null : bookShadow]}>
+      <View style={{ flex: 1, borderTopLeftRadius: 3, borderBottomLeftRadius: 3, borderTopRightRadius: 7, borderBottomRightRadius: 7, overflow: 'hidden' }}>
         {uri && !failed ? (
           <Image source={{ uri }} style={{ width, height }} contentFit="cover" transition={150} onError={() => setFailed(true)} />
         ) : (
           <>
-            <BlockPrint width={width} height={height} tone={tone} scale={Math.max(0.42, width / 260)} />
-            <View
-              style={{
-                position: 'absolute',
-                left: (width - pw) / 2,
-                top: height * 0.32,
-                width: pw,
-                height: ph,
-                backgroundColor: '#FFFDF9',
-                padding: 2.5,
-              }}>
-              <View style={{ flex: 1, borderWidth: 0.8, borderColor: tone.ground, padding: 1.2 }}>
-                <View
+            <Svg width={width} height={height} viewBox="0 0 200 300" style={StyleSheet.absoluteFill}>
+              {/* The shape sits in the lower half, under the text zone; what runs past the foot is cut off. */}
+              <G transform="translate(0 34)">
+                <Shapes {...art} />
+              </G>
+            </Svg>
+            <View style={{ position: 'absolute', left: width * 0.09, right: width * 0.09, top: width * 0.1 }}>
+              <Text
+                allowFontScaling={false}
+                style={{ fontFamily: fontFor(F.cover, title), fontSize: fs, lineHeight: fs * fit.lead, letterSpacing: tamil ? 0 : -0.02 * fs, color: art.fg }}>
+                {title}
+              </Text>
+              {author ? (
+                <Text
+                  allowFontScaling={false}
+                  numberOfLines={2}
                   style={{
-                    flex: 1,
-                    borderWidth: 0.4,
-                    borderColor: tone.ground,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    paddingHorizontal: 1,
+                    marginTop: width * 0.05,
+                    fontFamily: fontFor(F.coverBy, author),
+                    fontSize: by,
+                    lineHeight: by * 1.25,
+                    letterSpacing: hasTamil(author) ? 0 : 0.06 * by,
+                    textTransform: hasTamil(author) ? 'none' : 'uppercase',
+                    color: art.fg,
+                    opacity: 0.9,
                   }}>
-                  <T
-                    numberOfLines={3}
-                    adjustsFontSizeToFit
-                    minimumFontScale={0.6}
-                    allowFontScaling={false}
-                    color={K.ink}
-                    style={{ fontFamily: fontFor(F.heading, title), fontSize: ts, lineHeight: ts * 1.45, textAlign: 'center' }}>
-                    {title}
-                  </T>
-                  {author && ph > 40 ? (
-                    <>
-                      <View style={{ width: pw * 0.22, height: 1, backgroundColor: tone.ground, marginVertical: ts * 0.35 }} />
-                      <T
-                        numberOfLines={1}
-                        allowFontScaling={false}
-                        color={K.ink2}
-                        style={{ fontFamily: fontFor(F.sans, author), fontSize: Math.max(6.5, ts * 0.52), lineHeight: Math.max(9, ts * 0.9), textAlign: 'center' }}>
-                        {author}
-                      </T>
-                    </>
-                  ) : null}
-                </View>
-              </View>
+                  {author}
+                </Text>
+              ) : null}
             </View>
           </>
         )}
-        <Spine width={width} height={height} />
+        <Spine width={width} height={height} id={spine} />
       </View>
     </View>
   );

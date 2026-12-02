@@ -2,13 +2,13 @@
 
 ## Start here
 
-Read `PRODUCT.md` (the brief), `PLAN.md` (the plan, decisions and milestones), `DESIGN.md` (the Endpapers look) and
+Read `PRODUCT.md` (the brief), `PLAN.md` (the plan, decisions and milestones), `DESIGN.md` (the look) and
 `CLAUDE.md` (how to work here), and Heart Apps\Inigo's Playbook.md.
 
 ## Live
 
-Nothing yet. Milestone 0 (the skeleton) and the first-day redesign (welcome, home, library, book and collection
-pages) are in this repo; no build has been made or published.
+Nothing yet. Milestone 0 and the new look (DESIGN.md: welcome, Home, Library, search, book and collection pages,
+Podcasts, Quotes, You, About) are in this repo; no build has been made or published.
 
 ## How to build, test and release
 
@@ -49,4 +49,4 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
 
 ## Decisions
 
-See PLAN.md section 15. Since then: gate 3 approved look A, Endpapers made premium (2026-12-02).
+See PLAN.md section 15. Since then: the look was redone from Mobbin references and built (2026-12-02; PLAN.md section 2).

@@ -1,18 +1,20 @@
+import { useRouter } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Tap, tick } from '@/ui/motion';
 import { Icon, T } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
-import { K } from '@/ui/theme';
+import { C, TAB_BAR, lift } from '@/ui/theme';
 
-// Five tabs, as on the approved board: Shelf leads.
+// Four tabs in a floating pill, with search as its own round button beside it, as Apple Books does. The reader's
+// profile and settings live behind the round button at the top of Home.
 const TABS: { name: string; icon: IconName; label: string }[] = [
-  { name: 'index', icon: 'auto-stories', label: 'Shelf' },
+  { name: 'index', icon: 'home', label: 'Home' },
   { name: 'library', icon: 'local-library', label: 'Library' },
   { name: 'podcasts', icon: 'podcasts', label: 'Podcasts' },
   { name: 'quotes', icon: 'format-quote', label: 'Quotes' },
-  { name: 'you', icon: 'person', label: 'You' },
 ];
 
 type BarProps = {
@@ -20,11 +22,12 @@ type BarProps = {
   navigateToTab: (routeKey: string) => void;
 };
 
-function NavBar({ state, navigateToTab }: BarProps) {
+function TabBar({ state, navigateToTab }: BarProps) {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   return (
-    <View style={{ backgroundColor: K.ground, paddingBottom: insets.bottom, borderTopWidth: StyleSheet.hairlineWidth * 2, borderTopColor: K.hair }}>
-      <View style={{ flexDirection: 'row', height: 80 }}>
+    <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, bottom: insets.bottom + TAB_BAR.gap, flexDirection: 'row', gap: 10 }}>
+      <View style={[styles.pill, lift]}>
         {state.routes.map((r) => {
           const tab = TABS.find((t) => t.name === r.name);
           if (!tab) return null;
@@ -32,21 +35,26 @@ function NavBar({ state, navigateToTab }: BarProps) {
           return (
             <Pressable
               key={r.key}
-              onPress={() => !on && navigateToTab(r.key)}
+              onPress={() => {
+                if (on) return;
+                tick();
+                navigateToTab(r.key);
+              }}
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
               accessibilityLabel={tab.label}
-              style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-              <View style={{ width: 60, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? K.indigoSoft : 'transparent' }}>
-                <Icon name={tab.icon} filled={on} color={on ? K.indigo : K.mute} />
-              </View>
-              <T v="small" color={on ? K.indigo : K.mute} numberOfLines={1} allowFontScaling={false}>
+              style={{ flex: 1, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', gap: 1, backgroundColor: on ? C.press : 'transparent' }}>
+              <Icon name={tab.icon} size={23} color={C.ink} filled={on} />
+              <T v="small" color={C.ink} allowFontScaling={false} numberOfLines={1} style={{ fontSize: 10.5, lineHeight: 13 }}>
                 {tab.label}
               </T>
             </Pressable>
           );
         })}
       </View>
+      <Tap onPress={() => router.push('/search')} accessibilityRole="search" accessibilityLabel="Search" scale={0.92} style={[styles.round, lift]}>
+        <Icon name="search" size={26} color={C.ink} />
+      </Tap>
     </View>
   );
 }
@@ -54,12 +62,37 @@ function NavBar({ state, navigateToTab }: BarProps) {
 export default function TabsLayout() {
   return (
     <Tabs
-      tabBar={(p) => <NavBar {...(p as unknown as BarProps)} />}
+      tabBar={(p) => <TabBar {...(p as unknown as BarProps)} />}
       backBehavior="history"
-      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: K.ground }, animation: 'fade' }}>
+      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: C.page }, animation: 'fade' }}>
       {TABS.map((t) => (
         <Tabs.Screen key={t.name} name={t.name} />
       ))}
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  pill: {
+    flex: 1,
+    height: TAB_BAR.height,
+    borderRadius: TAB_BAR.height / 2,
+    backgroundColor: C.white,
+    borderWidth: StyleSheet.hairlineWidth * 2,
+    borderColor: C.line,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 6,
+    gap: 2,
+  },
+  round: {
+    width: TAB_BAR.height,
+    height: TAB_BAR.height,
+    borderRadius: TAB_BAR.height / 2,
+    backgroundColor: C.white,
+    borderWidth: StyleSheet.hairlineWidth * 2,
+    borderColor: C.line,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

@@ -43,6 +43,8 @@ export function Tap({
 
 /** A section that rises into place when the page opens; `i` is its order on the page. */
 export function Rise({ i = 0, children, style }: { i?: number; children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  // The web preview's layout animations leave stale layers behind when a page scrolls; phones keep the motion.
+  if (Platform.OS === 'web') return <Animated.View style={style}>{children}</Animated.View>;
   return (
     <Animated.View
       entering={FadeInDown.delay(60 + i * 70)

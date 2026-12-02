@@ -1,5 +1,4 @@
-import type { BookTone } from '@/ui/theme';
-import { TONES } from '@/ui/theme';
+import type { CoverArt } from '@/ui/cover';
 
 // A first, hand-picked shelf of the free library: real public-domain and nationalised books for every kind of reader,
 // with Tamil books as one shelf among them. Each is out of copyright in India as well as where it was written. Milestones 3 and 4 replace this with the catalogue built by script (PLAN.md section 5), and
@@ -27,7 +26,8 @@ export type Book = {
   licence: string;
   /** What it is, in the words the welcome offers ("Mystery and crime"), for picks and the library's shelves. */
   tags: string[];
-  tone: BookTone;
+  /** The cover Story Heart designs for it, used when it has no art or the art can't load. */
+  art: CoverArt;
   cover?: string;
   /** A free recorded audiobook exists (LibriVox). Every book can also be read aloud by the phone. */
   audiobook?: boolean;
@@ -48,7 +48,7 @@ export const BOOKS: Book[] = [
     kind: 'Novel',
     source: 'Standard Ebooks',
     licence: 'Public domain',
-    tone: TONES.madder,
+    art: { bg: '#F29FB4', fg: '#5A0F2A', kind: 'dots' },
     cover: SE + 'jane-austen_pride-and-prejudice/495dd49502f1fd5609a27a16f5af2f0a387accb4/cover@2x.jpg',
     audiobook: true,
   },
@@ -64,7 +64,7 @@ export const BOOKS: Book[] = [
     kind: 'Short stories',
     source: 'Standard Ebooks',
     licence: 'Public domain',
-    tone: TONES.indigo,
+    art: { bg: '#1B2B5E', fg: '#F7C843', kind: 'rings' },
     cover: SE + 'arthur-conan-doyle_the-adventures-of-sherlock-holmes/a8e833d443c0db97e1e05312725bbf2a406f0df8/cover@2x.jpg',
     audiobook: true,
   },
@@ -80,7 +80,7 @@ export const BOOKS: Book[] = [
     kind: 'Poetry',
     source: 'Standard Ebooks',
     licence: 'Public domain',
-    tone: TONES.turmeric,
+    art: { bg: '#F6D9A8', fg: '#B23A1E', kind: 'petals' },
     cover: SE + 'rabindranath-tagore_gitanjali/337bdd3d8aaf8d3700e9bfc1b9eb354fe56d718f/cover@2x.jpg',
     audiobook: true,
   },
@@ -96,7 +96,7 @@ export const BOOKS: Book[] = [
     kind: 'Stories',
     source: 'Standard Ebooks',
     licence: 'Public domain',
-    tone: TONES.leaf,
+    art: { bg: '#2F6B3B', fg: '#F6E7B0', kind: 'grid' },
     cover: SE + 'rudyard-kipling_the-jungle-book/4d3d870b2c7a93b6d2fdb83776d22b4451cde89b/cover@2x.jpg',
     audiobook: true,
   },
@@ -112,7 +112,7 @@ export const BOOKS: Book[] = [
     kind: 'Novel',
     source: 'Standard Ebooks',
     licence: 'Public domain',
-    tone: TONES.madder,
+    art: { bg: '#5B7FFF', fg: '#FFE6F0', kind: 'grid' },
     cover: SE + 'lewis-carroll_alices-adventures-in-wonderland_john-tenniel/6646aa82efefe0c673971c9df73c778c6f87d383/cover@2x.jpg',
     audiobook: true,
   },
@@ -128,7 +128,7 @@ export const BOOKS: Book[] = [
     kind: 'Novel',
     source: 'Standard Ebooks',
     licence: 'Public domain',
-    tone: TONES.leaf,
+    art: { bg: '#3A2A21', fg: '#E9A23B', kind: 'arches' },
     audiobook: true,
   },
   {
@@ -143,7 +143,7 @@ export const BOOKS: Book[] = [
     kind: 'Novel',
     source: 'Standard Ebooks',
     licence: 'Public domain',
-    tone: TONES.indigo,
+    art: { bg: '#1E7A5C', fg: '#E8F27A', kind: 'bolt' },
     audiobook: true,
   },
   {
@@ -158,7 +158,7 @@ export const BOOKS: Book[] = [
     kind: 'Novel',
     source: 'Standard Ebooks',
     licence: 'Public domain',
-    tone: TONES.turmeric,
+    art: { bg: '#F2B705', fg: '#1D1D1F', kind: 'stripes' },
     audiobook: true,
   },
   {
@@ -173,7 +173,7 @@ export const BOOKS: Book[] = [
     kind: 'Novel',
     source: 'Standard Ebooks',
     licence: 'Public domain',
-    tone: TONES.madder,
+    art: { bg: '#0F8B8D', fg: '#FFE29A', kind: 'waves' },
     audiobook: true,
   },
   {
@@ -188,7 +188,7 @@ export const BOOKS: Book[] = [
     kind: 'Novel',
     source: 'Standard Ebooks',
     licence: 'Public domain',
-    tone: TONES.leaf,
+    art: { bg: '#B8322A', fg: '#FFD9B8', kind: 'arches' },
     audiobook: true,
   },
   {
@@ -202,7 +202,7 @@ export const BOOKS: Book[] = [
     kind: 'Philosophy',
     source: 'Standard Ebooks',
     licence: 'Public domain',
-    tone: TONES.indigo,
+    art: { bg: '#2E2E38', fg: '#F06A43', kind: 'sun' },
     audiobook: true,
   },
   {
@@ -217,7 +217,7 @@ export const BOOKS: Book[] = [
     kind: 'Novel',
     source: 'Standard Ebooks',
     licence: 'Public domain',
-    tone: TONES.turmeric,
+    art: { bg: '#7FB8E6', fg: '#0E2A47', kind: 'dots' },
     audiobook: true,
   },
   {
@@ -232,7 +232,7 @@ export const BOOKS: Book[] = [
     kind: 'Novel',
     source: 'Standard Ebooks',
     licence: 'Public domain',
-    tone: TONES.leaf,
+    art: { bg: '#4E7A3A', fg: '#F3E7B3', kind: 'waves' },
     audiobook: true,
   },
   {
@@ -247,7 +247,7 @@ export const BOOKS: Book[] = [
     kind: 'Self-help',
     source: 'Project Gutenberg',
     licence: 'Public domain',
-    tone: TONES.turmeric,
+    art: { bg: '#F5B700', fg: '#1B1B1B', kind: 'rings' },
     audiobook: true,
   },
   {
@@ -262,7 +262,7 @@ export const BOOKS: Book[] = [
     kind: 'Self-help',
     source: 'Project Gutenberg',
     licence: 'Public domain',
-    tone: TONES.leaf,
+    art: { bg: '#1F6E8C', fg: '#FFE8C2', kind: 'sun' },
     audiobook: true,
   },
   {
@@ -279,7 +279,7 @@ export const BOOKS: Book[] = [
     kind: 'Historical novel',
     source: 'Tamil Wikisource',
     licence: 'Nationalised',
-    tone: TONES.madder,
+    art: { bg: '#E0592A', fg: '#FFF0D0', kind: 'sun' },
   },
   {
     id: 'sivagamiyin-sabatham',
@@ -295,7 +295,7 @@ export const BOOKS: Book[] = [
     kind: 'Historical novel',
     source: 'Tamil Wikisource',
     licence: 'Nationalised',
-    tone: TONES.indigo,
+    art: { bg: '#1D3FBB', fg: '#FFD23F', kind: 'arches' },
   },
   {
     id: 'parthiban-kanavu',
@@ -311,7 +311,7 @@ export const BOOKS: Book[] = [
     kind: 'Historical novel',
     source: 'Tamil Wikisource',
     licence: 'Nationalised',
-    tone: TONES.leaf,
+    art: { bg: '#0E8F7E', fg: '#FFF1C9', kind: 'stripes' },
   },
   {
     id: 'bharathiyar-kavithaigal',
@@ -326,7 +326,7 @@ export const BOOKS: Book[] = [
     kind: 'Poetry',
     source: 'Tamil Wikisource',
     licence: 'Nationalised',
-    tone: TONES.turmeric,
+    art: { bg: '#7A2E8E', fg: '#FFD166', kind: 'rings' },
   },
   {
     id: 'thirukkural',
@@ -341,7 +341,7 @@ export const BOOKS: Book[] = [
     kind: 'Classic',
     source: 'Project Madurai',
     licence: 'Public domain',
-    tone: TONES.leaf,
+    art: { bg: '#2F6B3B', fg: '#F6E7B0', kind: 'grid' },
   },
   {
     id: 'silappathikaram',
@@ -356,22 +356,22 @@ export const BOOKS: Book[] = [
     kind: 'Epic',
     source: 'Project Madurai',
     licence: 'Public domain',
-    tone: TONES.indigo,
+    art: { bg: '#B23A48', fg: '#FFE3C4', kind: 'petals' },
   },
 ];
 
 export const book = (id: string) => BOOKS.find((b) => b.id === id);
 
-export type Collection = { id: string; title: string; line: string; tone: BookTone; books: string[] };
+export type Collection = { id: string; title: string; line: string; books: string[] };
 
 export const COLLECTIONS: Collection[] = [
-  { id: 'mysteries', title: 'Mysteries and adventures', line: 'Baker Street, the moor and the high seas', tone: TONES.indigo, books: ['sherlock-holmes', 'hound-of-the-baskervilles', 'treasure-island'] },
-  { id: 'novels', title: 'Novels that last', line: 'Loved for a century and more', tone: TONES.madder, books: ['pride-and-prejudice', 'jane-eyre', 'ponniyin-selvan'] },
-  { id: 'strange', title: 'Strange and wonderful', line: 'Monsters, time travel and a rabbit hole', tone: TONES.leaf, books: ['frankenstein', 'time-machine', 'alice'] },
-  { id: 'young', title: 'For young readers', line: 'To read together, or alone', tone: TONES.turmeric, books: ['peter-pan', 'jungle-book', 'wind-in-the-willows'] },
-  { id: 'wisdom', title: 'Words to live by', line: 'Self-help, old and older', tone: TONES.indigo, books: ['meditations', 'as-a-man-thinketh', 'self-help', 'thirukkural'] },
-  { id: 'kalki', title: 'Kalki’s great histories', line: 'Cholas and Pallavas, in three Tamil novels', tone: TONES.madder, books: ['ponniyin-selvan', 'sivagamiyin-sabatham', 'parthiban-kanavu'] },
-  { id: 'tamil-poems', title: 'Tamil poetry', line: 'Bharati, Valluvar and Ilango', tone: TONES.turmeric, books: ['bharathiyar-kavithaigal', 'thirukkural', 'silappathikaram'] },
+  { id: 'mysteries', title: 'Mysteries and adventures', line: 'Baker Street, the moor and the high seas', books: ['sherlock-holmes', 'hound-of-the-baskervilles', 'treasure-island'] },
+  { id: 'novels', title: 'Novels that last', line: 'Loved for a century and more', books: ['pride-and-prejudice', 'jane-eyre', 'ponniyin-selvan'] },
+  { id: 'strange', title: 'Strange and wonderful', line: 'Monsters, time travel and a rabbit hole', books: ['frankenstein', 'time-machine', 'alice'] },
+  { id: 'young', title: 'For young readers', line: 'To read together, or alone', books: ['peter-pan', 'jungle-book', 'wind-in-the-willows'] },
+  { id: 'wisdom', title: 'Words to live by', line: 'Self-help, old and older', books: ['meditations', 'as-a-man-thinketh', 'self-help', 'thirukkural'] },
+  { id: 'kalki', title: 'Kalki’s great histories', line: 'Cholas and Pallavas, in three Tamil novels', books: ['ponniyin-selvan', 'sivagamiyin-sabatham', 'parthiban-kanavu'] },
+  { id: 'tamil-poems', title: 'Tamil poetry', line: 'Bharati, Valluvar and Ilango', books: ['bharathiyar-kavithaigal', 'thirukkural', 'silappathikaram'] },
 ];
 
 export const collection = (id: string) => COLLECTIONS.find((c) => c.id === id);

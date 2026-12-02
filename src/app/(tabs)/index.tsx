@@ -1,152 +1,139 @@
 import { useRouter } from 'expo-router';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BOOKS, COLLECTIONS, picksFor, todaysPick } from '@/lib/catalog';
 import type { Book } from '@/lib/catalog';
 import { useSettings } from '@/lib/settings';
 import { BookCover, BookRow, CollectionCard } from '@/ui/books';
-import { Ring, Week } from '@/ui/goal';
+import { tintOf } from '@/ui/cover';
+import { DayBadges, Week } from '@/ui/goal';
 import { Rise, Tap } from '@/ui/motion';
-import { Button, Icon, IconButton, SectionHead, T } from '@/ui/parts';
-import { GUTTER, K, R } from '@/ui/theme';
+import { Button, Icon, RoundButton, SectionHead, T, useTabBarRoom } from '@/ui/parts';
+import { C, F, GUTTER, R, fontFor, hasTamil, lift } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
-// The Shelf: the reader's own books first, never a feed. Until the diary holds books (milestone 1) it opens on today's
-// reading, a free book to start with, picks from the free library in the reader's languages, and collections.
+// Home: the reader's own books first, never a feed (Apple Books' Home, with Headway's streak and Blinkist's book of the
+// day). Until the diary holds books (milestone 1) it opens on today's free book, picks from what the reader likes, free
+// audiobooks, collections and the daily reading.
 
 const YEAR = new Date().getFullYear();
 
-function greeting() {
-  const h = new Date().getHours();
-  return h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
-}
-
-function today() {
-  return new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
-}
-
-export default function Shelf() {
+export default function Home() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const room = useTabBarRoom();
   const s = useSettings();
   const mine = picksFor(s.langs, s.interests);
-  // A different free book each day, from what the reader said they like.
-  const start = todaysPick(mine, s.interests) ?? BOOKS[0];
-  const picks = mine.filter((b) => b.id !== start.id).slice(0, 10);
-  const listen = mine.filter((b) => b.audiobook && b.id !== start.id).slice(0, 8);
-  // Collections with a book in the reader's languages, those that match their likes first.
+  const today = todaysPick(mine, s.interests) ?? BOOKS[0]!;
+  const picks = mine.filter((b) => b.id !== today.id).slice(0, 10);
+  const listen = mine.filter((b) => b.audiobook && b.id !== today.id).slice(0, 10);
   const collections = COLLECTIONS.filter((c) => c.books.some((id) => mine.some((b) => b.id === id)));
-  const soon = () => toast('Search comes in the next update', undefined, 'search');
+  const minutes = 0;
+  const streak = 0;
 
   return (
-    <View style={{ flex: 1, backgroundColor: K.ground, paddingTop: insets.top }}>
-      <ScrollView contentContainerStyle={{ paddingHorizontal: GUTTER, paddingBottom: 36, gap: 16 }}>
-        <Rise i={0} style={{ flexDirection: 'row', alignItems: 'center', paddingTop: 12, paddingLeft: 4 }}>
-          <View style={{ flex: 1 }}>
-            <T v="meta" color={K.mute}>
-              {today()}
-            </T>
-            <T v="display" accessibilityRole="header">
-              {greeting()}
-            </T>
-          </View>
-          <IconButton name="search" label="Find a book" onPress={soon} />
-          <IconButton name="account-circle" label="You" color={K.indigo} size={30} onPress={() => router.navigate('/you')} />
+    <View style={{ flex: 1, backgroundColor: C.page }}>
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: room }} showsVerticalScrollIndicator={false}>
+        <Rise i={0} style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: GUTTER, gap: 8 }}>
+          <T v="display" accessibilityRole="header" style={{ flex: 1 }}>
+            Home
+          </T>
+          <DayBadges streak={streak} minutes={minutes} goal={s.dailyMinutes || 15} onPress={() => router.push('/profile')} />
+          <RoundButton name="account-circle" label="You" size={28} filled onPress={() => router.push('/profile')} />
         </Rise>
 
-        {s.dailyMinutes ? (
-          <Rise i={1}>
-            <View style={{ backgroundColor: K.indigoSoft, borderRadius: R.panel, padding: 16, gap: 16 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-                <Ring done={0} goal={s.dailyMinutes} />
-                <View style={{ flex: 1, gap: 3 }}>
-                  <T v="cardTitle">Today&apos;s reading</T>
-                  <T v="meta" color={K.ink2}>
-                    {`${s.dailyMinutes} minutes fills the ring. Reading and listening both count.`}
-                  </T>
-                </View>
-              </View>
-              <Week />
-            </View>
-          </Rise>
-        ) : null}
-
-        <Rise i={2}>
-          <StartCard b={start} />
+        <Rise i={1} style={{ backgroundColor: C.band, marginTop: 22, paddingTop: 20, paddingBottom: 22 }}>
+          <SectionHead title="Today’s free book" sub="A new one every day, picked from what you like" />
+          <TodayCard b={today} />
         </Rise>
 
-        <Rise i={3}>
-          <SectionHead title="Picked for you" action="Library" onAction={() => router.navigate('/library')} />
+        <Rise i={2} style={{ marginTop: 26 }}>
+          <SectionHead title="Picked for you" onPress={() => router.navigate('/library')} />
           <BookRow books={picks} />
         </Rise>
 
         {listen.length ? (
-          <Rise i={4}>
-            <SectionHead title="Listen free" action="Podcasts" onAction={() => router.navigate('/podcasts')} />
-            <T v="meta" color={K.ink2} style={{ marginTop: 2 }}>
-              Audiobooks read by volunteers. Your phone can read any other book aloud.
-            </T>
-            <BookRow books={listen} />
+          <Rise i={3} style={{ marginTop: 26 }}>
+            <SectionHead title="Listen free" sub="Audiobooks read by volunteers" onPress={() => router.navigate('/library')} />
+            <BookRow books={listen} width={108} />
           </Rise>
         ) : null}
 
-        <Rise i={5}>
-          <SectionHead title="Collections" />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -GUTTER }} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 10, gap: 12 }}>
+        <Rise i={4} style={{ backgroundColor: C.band, marginTop: 28, paddingTop: 20, paddingBottom: 22 }}>
+          <SectionHead title="More to explore" />
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 14, gap: 12 }}>
             {collections.map((c) => (
               <CollectionCard key={c.id} c={c} />
             ))}
           </ScrollView>
         </Rise>
 
-        <Rise i={6}>
-          <Tap
-            onPress={() => toast('Goals come with the diary, in the next update', undefined, 'flag')}
-            accessibilityRole="button"
-            style={{ backgroundColor: K.card, borderRadius: R.card, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 14, borderWidth: 1, borderColor: K.hair, marginTop: 6 }}>
-            <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: K.turmericSoft, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="emoji-events" size={24} color={K.turmeric} />
+        <Rise i={5} style={{ marginTop: 26, paddingHorizontal: GUTTER }}>
+          <T v="section" accessibilityRole="header">
+            Your reading
+          </T>
+          <View style={{ marginTop: 14, borderRadius: R.card, borderWidth: 1, borderColor: C.line, padding: 18, gap: 18 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.flameSoft, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="local-fire-department" size={24} color={C.flame} filled />
+              </View>
+              <View style={{ flex: 1 }}>
+                <T v="label">{s.dailyMinutes ? `${s.dailyMinutes} minutes a day` : 'Read a little every day'}</T>
+                <T v="meta" color={C.ink2}>
+                  Reading and listening both count. Start a streak today.
+                </T>
+              </View>
             </View>
-            <View style={{ flex: 1 }}>
-              <T v="label">{`Set a goal for ${YEAR}`}</T>
-              <T v="meta" color={K.ink2}>
-                How many books this year? Story Heart counts them for you.
-              </T>
-            </View>
-            <Icon name="chevron-right" color={K.mute} />
-          </Tap>
+            <Week />
+            <Tap
+              onPress={() => toast('Goals come with the diary, in the next update', undefined, 'flag')}
+              accessibilityRole="button"
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 10, borderTopWidth: 1, borderTopColor: C.line, paddingTop: 16 }}>
+              <Icon name="flag" size={22} />
+              <T v="bodyM" style={{ flex: 1 }}>{`Set a goal for ${YEAR}`}</T>
+              <Icon name="chevron-right" color={C.mute} />
+            </Tap>
+          </View>
         </Rise>
       </ScrollView>
     </View>
   );
 }
 
-/** The first free book to open, tinted by its own colour, as the board's Continue card. */
-function StartCard({ b }: { b: Book }) {
+/** Today's free book as one bold card in the book's own colour, its cover tipped out of the corner (Headway's daily read). */
+function TodayCard({ b }: { b: Book }) {
   const router = useRouter();
+  const { width } = useWindowDimensions();
   const open = () => router.push(`/book/${b.id}`);
+  const bg = tintOf(b.art);
+  const cw = Math.min(118, width * 0.3);
+  const name = b.roman && hasTamil(b.title) ? b.title : b.title;
   return (
-    <Tap scale={0.985} onPress={open} accessibilityRole="button" accessibilityLabel={`Start ${b.roman ?? b.title}`} style={{ backgroundColor: b.tone.soft, borderRadius: R.panel, padding: 16, flexDirection: 'row', gap: 16 }}>
-      <BookCover b={b} width={104} />
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <T v="cardTitle" numberOfLines={3}>
-          {b.title}
+    <Tap
+      scale={0.985}
+      onPress={open}
+      accessibilityRole="button"
+      accessibilityLabel={`Today’s free book: ${b.roman ?? b.title}, ${b.authorRoman ?? b.author}`}
+      style={[{ marginHorizontal: GUTTER, marginTop: 16, height: 222, borderRadius: R.hero, backgroundColor: bg, overflow: 'hidden', flexDirection: 'row' }, lift]}>
+      <View style={{ flex: 1, padding: 20, paddingRight: 8 }}>
+        <T
+          numberOfLines={3}
+          color={C.white}
+          style={{ fontFamily: fontFor(F.cover, name), fontSize: hasTamil(name) ? 21 : 27, lineHeight: hasTamil(name) ? 31 : 28, letterSpacing: hasTamil(name) ? 0 : -0.6 }}>
+          {name}
         </T>
-        <T v="meta" color={K.ink2} style={{ marginTop: 2 }}>
+        <T v="meta" color="rgba(255,255,255,0.78)" style={{ marginTop: 6 }}>
           {`${b.authorRoman ?? b.author} · ${b.parts}`}
         </T>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 8 }}>
-          <Icon name="today" size={14} color={K.leaf} />
-          <T v="small" color={K.leaf}>
-            Today&apos;s free book, yours to keep
-          </T>
-        </View>
-        <View style={{ flex: 1, minHeight: 12 }} />
+        <View style={{ flex: 1 }} />
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Button small label="Read" icon="menu-book" onPress={open} />
-          <IconButton name="headphones" label="Listen" color={K.indigo} filled={K.card} onPress={open} />
+          <Button small kind="light" label="Read free" icon="menu-book" onPress={open} />
+          <RoundButton name="headphones" label={b.audiobook ? 'Listen' : 'Hear it read aloud'} glass filled onPress={open} />
         </View>
+      </View>
+      <View style={{ paddingTop: 22, paddingRight: 18, transform: [{ rotate: '6deg' }, { translateX: 6 }] }}>
+        <BookCover b={b} width={cw} />
       </View>
     </Tap>
   );
