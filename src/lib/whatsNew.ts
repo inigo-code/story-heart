@@ -2,5 +2,5 @@
 
 export const WHATS_NEW = {
   id: 1,
-  lines: ['Story Heart is here: everything you read and listen to, in one place, with a free library inside it.'],
+  lines: ['Story Heart is here: everything you read and listen to, in one place, with a free library inside it.', 'Put any book on your shelves, free or not, and keep your place in it.'],
 };

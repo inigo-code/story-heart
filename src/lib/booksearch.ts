@@ -1,0 +1,114 @@
+import { Platform } from 'react-native';
+
+import type { BookRef } from './diary';
+
+// Finding any book for the diary: Open Library first (open data, no key), then Google Books (no key, its free daily
+// quota) for Indian and Tamil titles or when Open Library finds little. Only the words searched are sent. An ISBN
+// (10 or 13 digits) is looked up as one.
+
+// Open Library asks apps to name themselves. Browsers don't let a page set this, so the web preview sends none.
+const UA: Record<string, string> = Platform.OS === 'web' ? {} : { 'User-Agent': 'StoryHeart/0.1 (Android app)' };
+
+const isbnOf = (q: string) => {
+  const d = q.replace(/[^0-9Xx]/g, '');
+  return d.length === 10 || d.length === 13 ? d : null;
+};
+
+type OlDoc = { key?: string; title?: string; author_name?: string[]; first_publish_year?: number; cover_i?: number; number_of_pages_median?: number; language?: string[] };
+
+async function openLibrary(q: string): Promise<BookRef[]> {
+  const isbn = isbnOf(q);
+  const query = isbn ? `isbn=${isbn}` : `q=${encodeURIComponent(q)}`;
+  const res = await fetch(`https://openlibrary.org/search.json?${query}&fields=key,title,author_name,first_publish_year,cover_i,number_of_pages_median,language&limit=20`, { headers: UA });
+  if (!res.ok) throw new Error(`openlibrary ${res.status}`);
+  const data = (await res.json()) as { docs?: OlDoc[] };
+  return (data.docs ?? [])
+    .filter((d) => d.key && d.title)
+    .map((d) => ({
+      key: `ol:${d.key}`,
+      title: d.title!,
+      authors: (d.author_name ?? []).slice(0, 3).join(', '),
+      cover: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : undefined,
+      year: d.first_publish_year ? String(d.first_publish_year) : undefined,
+      pages: d.number_of_pages_median || undefined,
+      lang: d.language?.[0],
+      source: 'openlibrary' as const,
+    }));
+}
+
+type GbItem = { id: string; volumeInfo?: { title?: string; subtitle?: string; authors?: string[]; publishedDate?: string; pageCount?: number; language?: string; imageLinks?: { thumbnail?: string; smallThumbnail?: string } } };
+
+async function googleBooks(q: string): Promise<BookRef[]> {
+  const isbn = isbnOf(q);
+  const query = isbn ? `isbn:${isbn}` : encodeURIComponent(q);
+  const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${query}&maxResults=20&printType=books`);
+  if (!res.ok) throw new Error(`googlebooks ${res.status}`);
+  const data = (await res.json()) as { items?: GbItem[] };
+  return (data.items ?? [])
+    .filter((i) => i.volumeInfo?.title)
+    .map((i) => {
+      const v = i.volumeInfo!;
+      const img = v.imageLinks?.thumbnail ?? v.imageLinks?.smallThumbnail;
+      return {
+        key: `gb:${i.id}`,
+        title: v.subtitle ? `${v.title}: ${v.subtitle}` : v.title!,
+        authors: (v.authors ?? []).slice(0, 3).join(', '),
+        cover: img?.replace(/^http:/, 'https:'),
+        year: v.publishedDate?.slice(0, 4),
+        pages: v.pageCount || undefined,
+        lang: v.language,
+        source: 'googlebooks' as const,
+      };
+    });
+}
+
+const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+/** Books matching `q` from both sources, Open Library first, without repeats. Throws only if both fail. */
+export async function findBooks(q: string): Promise<BookRef[]> {
+  const term = q.trim();
+  if (!term) return [];
+  const tamil = /[஀-௿]/.test(term);
+  const [ol, gbNow] = await Promise.allSettled([openLibrary(term), tamil ? googleBooks(term) : Promise.resolve([] as BookRef[])]);
+  let first = ol.status === 'fulfilled' ? ol.value : [];
+  let second = gbNow.status === 'fulfilled' ? gbNow.value : [];
+  if (!tamil && first.length < 5) {
+    try {
+      second = await googleBooks(term);
+    } catch {
+      // Open Library's answer stands alone.
+    }
+  }
+  if (ol.status === 'rejected' && !second.length) {
+    if (__DEV__) return demo(term);
+    throw ol.reason;
+  }
+  if (tamil) [first, second] = [second, first];
+  const seen = new Set<string>();
+  return [...first, ...second].filter((b) => {
+    const k = `${norm(b.title)}|${norm(b.authors.split(',')[0] ?? '')}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+
+// For development and screenshots where the network is closed: a few public-domain books, found by any word.
+const DEMO: Omit<BookRef, 'key' | 'source'>[] = [
+  { title: 'Pride and Prejudice', authors: 'Jane Austen', year: '1813', pages: 432 },
+  { title: 'Moby-Dick', authors: 'Herman Melville', year: '1851', pages: 635 },
+  { title: 'Middlemarch', authors: 'George Eliot', year: '1871', pages: 880 },
+  { title: 'The Count of Monte Cristo', authors: 'Alexandre Dumas', year: '1844', pages: 1276 },
+  { title: 'Little Women', authors: 'Louisa May Alcott', year: '1868', pages: 449 },
+  { title: 'Jane Eyre', authors: 'Charlotte Brontë', year: '1847', pages: 507 },
+  { title: 'Great Expectations', authors: 'Charles Dickens', year: '1861', pages: 505 },
+  { title: 'The Odyssey', authors: 'Homer', pages: 541 },
+  { title: 'Meditations', authors: 'Marcus Aurelius', pages: 254 },
+  { title: 'War and Peace', authors: 'Leo Tolstoy', year: '1869', pages: 1225 },
+];
+
+function demo(term: string): BookRef[] {
+  const words = norm(term).split(' ');
+  const hit = DEMO.filter((b) => words.some((w) => norm(`${b.title} ${b.authors}`).includes(w)));
+  return (hit.length ? hit : DEMO).map((b) => ({ ...b, key: `ol:demo-${norm(b.title).replace(/ /g, '-')}`, source: 'openlibrary' as const }));
+}

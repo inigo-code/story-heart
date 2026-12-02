@@ -1,0 +1,284 @@
+import { useRouter } from 'expo-router';
+import { useEffect, useSyncExternalStore } from 'react';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { book as findBook } from '@/lib/catalog';
+import { SHELVES, entry, remove, shelve, useDiary } from '@/lib/diary';
+import type { BookRef, Entry, Shelf } from '@/lib/diary';
+
+import { Cover, artFor, tintOf } from './cover';
+import type { CoverArt } from './cover';
+import { Tap, tick } from './motion';
+import { Icon, T } from './parts';
+import type { IconName } from './parts';
+import { C, GUTTER, R, lift } from './theme';
+import { toast } from './toast';
+
+// The diary's pieces: a book's cover whatever its source, the shelf sheet (Story Heart's own: three books stood side
+// by side, and the one you pick slides onto its shelf), the Continue card and a shelf's tile.
+
+const RM = ReduceMotion.System;
+
+export const SHELF_ICON: Record<Shelf, IconName> = { want: 'bookmark', reading: 'auto-stories', read: 'task-alt' };
+export const shelfName = (s: Shelf) => SHELVES.find((x) => x.id === s)!.label;
+
+/** A free book keeps its designed cover; any other book gets one drawn from its key, shown until its picture loads. */
+export function artOf(b: BookRef): CoverArt {
+  return (b.freeId && findBook(b.freeId)?.art) || artFor(b.key);
+}
+
+export function RefCover({ b, width, flat }: { b: BookRef; width: number; flat?: boolean }) {
+  return <Cover width={width} title={b.title} author={b.authors.split(',')[0]} uri={b.cover} art={artOf(b)} flat={flat} />;
+}
+
+export const progressLine = (e: Entry) =>
+  e.shelf === 'read' ? 'Finished' : e.page && e.book.pages ? `Page ${e.page} of ${e.book.pages}` : e.percent > 0 ? `${Math.round(e.percent * 100)}% read` : 'Not started';
+
+// ---- The shelf sheet, opened from anywhere with `chooseShelf(book)`. ----
+
+let asking: BookRef | null = null;
+const listeners = new Set<() => void>();
+export function chooseShelf(b: BookRef) {
+  asking = b;
+  listeners.forEach((l) => l());
+}
+function close() {
+  asking = null;
+  listeners.forEach((l) => l());
+}
+
+/** One shelf choice: a standing book whose spine carries the shelf's mark. The chosen one lifts and fills. */
+function ShelfBook({ s, on, onPress, i }: { s: (typeof SHELVES)[number]; on: boolean; onPress: () => void; i: number }) {
+  const t = useSharedValue(0);
+  const pick = useSharedValue(on ? 1 : 0);
+  useEffect(() => {
+    t.set(withDelay(80 + i * 70, withSpring(1, { damping: 13, stiffness: 160, reduceMotion: RM })));
+  }, [i, t]);
+  useEffect(() => {
+    pick.set(withSpring(on ? 1 : 0, { damping: 12, stiffness: 180, reduceMotion: RM }));
+  }, [on, pick]);
+  const a = useAnimatedStyle(() => ({ opacity: t.get(), transform: [{ translateY: (1 - t.get()) * 40 - pick.get() * 10 }, { rotate: `${(1 - t.get()) * (i - 1) * 8}deg` }] }));
+  const heights = [148, 164, 140];
+  return (
+    <Animated.View style={[{ flex: 1 }, a]}>
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="radio"
+        accessibilityState={{ selected: on }}
+        accessibilityLabel={s.label}
+        style={({ pressed }) => ({
+          height: heights[i],
+          borderRadius: 10,
+          borderTopRightRadius: 14,
+          borderBottomRightRadius: 14,
+          backgroundColor: on ? C.ink : pressed ? C.press : C.band,
+          paddingHorizontal: 14,
+          paddingTop: 28,
+          paddingBottom: 24,
+          justifyContent: 'space-between',
+          overflow: 'hidden',
+        })}>
+        {/* The spine's bands, like a cloth binding. */}
+        {[8, 14].map((y) => (
+          <View key={`t${y}`} style={[styles.band, { top: y, backgroundColor: on ? 'rgba(255,255,255,0.22)' : C.line }]} />
+        ))}
+        {[8, 14].map((y) => (
+          <View key={`b${y}`} style={[styles.band, { bottom: y, backgroundColor: on ? 'rgba(255,255,255,0.22)' : C.line }]} />
+        ))}
+        <Icon name={SHELF_ICON[s.id]} size={26} color={on ? C.flame : C.ink} filled={on} />
+        <T v="label" color={on ? C.white : C.ink} style={{ fontSize: 15, lineHeight: 19 }}>
+          {s.label}
+        </T>
+      </Pressable>
+    </Animated.View>
+  );
+}
+
+function Sheet({ b }: { b: BookRef }) {
+  const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const { get } = useDiary();
+  const e = get(b.key);
+  const pick = (s: Shelf) => {
+    tick();
+    const was = e?.shelf;
+    shelve(b, s);
+    setTimeout(close, 260);
+    toast(was ? `Moved to ${shelfName(s)}` : `On ${shelfName(s)}`, { label: 'Open', run: () => router.push({ pathname: '/entry/[id]', params: { id: b.key } }) }, SHELF_ICON[s]);
+  };
+  return (
+    <Pressable style={{ backgroundColor: C.page, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 10, paddingBottom: insets.bottom + 22 }}>
+      <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: C.line, marginBottom: 16 }} />
+      <View style={{ flexDirection: 'row', gap: 14, paddingHorizontal: GUTTER, alignItems: 'center' }}>
+        <RefCover b={b} width={46} />
+        <View style={{ flex: 1 }}>
+          <T v="label" numberOfLines={2}>
+            {b.title}
+          </T>
+          <T v="meta" color={C.ink2} numberOfLines={1}>
+            {[b.authors, b.year].filter(Boolean).join(' · ')}
+          </T>
+        </View>
+      </View>
+      <T v="section" style={{ paddingHorizontal: GUTTER, marginTop: 20 }} accessibilityRole="header">
+        {e ? 'Move it to' : 'Put it on a shelf'}
+      </T>
+      <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 10, paddingHorizontal: GUTTER, marginTop: 14, alignItems: 'flex-end' }}>
+        {SHELVES.map((s, i) => (
+          <ShelfBook key={s.id} s={s} i={i} on={e?.shelf === s.id} onPress={() => pick(s.id)} />
+        ))}
+      </View>
+      <View style={{ height: 6, borderRadius: 3, backgroundColor: '#DCCFBD', marginHorizontal: GUTTER - 8, marginTop: 1 }} />
+      {e ? (
+        <Pressable
+          onPress={() => {
+            tick();
+            const undo = remove(e.id);
+            close();
+            toast('Taken off your shelves', { label: 'Undo', run: undo }, 'delete-outline' as IconName);
+          }}
+          accessibilityRole="button"
+          style={({ pressed }) => ({ marginTop: 18, marginHorizontal: GUTTER, height: 48, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? C.press : 'transparent' })}>
+          <T v="label" color={C.ink2}>
+            Take it off my shelves
+          </T>
+        </Pressable>
+      ) : null}
+    </Pressable>
+  );
+}
+
+/** Mounted once at the root. */
+export function ShelfSheetHost() {
+  const b = useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => asking,
+    () => asking,
+  );
+  return (
+    <Modal visible={!!b} transparent animationType="slide" statusBarTranslucent navigationBarTranslucent onRequestClose={close}>
+      <Pressable onPress={close} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.38)', justifyContent: 'flex-end' }} accessibilityLabel="Close">
+        {b ? <Sheet b={b} /> : null}
+      </Pressable>
+    </Modal>
+  );
+}
+
+/** A round add button for a result row: a plus, or the shelf's mark once the book is on one. */
+export function ShelfButton({ b, onLight = true }: { b: BookRef; onLight?: boolean }) {
+  const { get } = useDiary();
+  const e = get(b.key);
+  const pop = useSharedValue(1);
+  const shelf = e?.shelf;
+  useEffect(() => {
+    // A little pop whenever the book lands on (or leaves) a shelf.
+    pop.set(withSequence(withTiming(0.75, { duration: 90, reduceMotion: RM }), withSpring(1, { damping: 7, stiffness: 260, reduceMotion: RM })));
+  }, [shelf, pop]);
+  const a = useAnimatedStyle(() => ({ transform: [{ scale: pop.get() }] }));
+  return (
+    <Tap
+      onPress={() => chooseShelf(b)}
+      accessibilityRole="button"
+      accessibilityLabel={e ? `On ${shelfName(e.shelf)}. Change shelf` : `Add ${b.title} to a shelf`}
+      scale={0.9}
+      hitSlop={6}>
+      <Animated.View
+        style={[
+          { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: e ? C.ink : onLight ? C.band : 'rgba(255,255,255,0.18)' },
+          a,
+        ]}>
+        <Icon name={e ? SHELF_ICON[e.shelf] : 'add'} size={21} color={e ? C.flame : onLight ? C.ink : C.white} filled={!!e} />
+      </Animated.View>
+    </Tap>
+  );
+}
+
+// ---- Home's Continue card and a shelf's tile. ----
+
+/** A book being read: its cover over a card in its colour, with how far along and a bar that fills on arrival. */
+export function ContinueCard({ e, width }: { e: Entry; width: number }) {
+  const router = useRouter();
+  const bg = tintOf(artOf(e.book));
+  const fill = useSharedValue(0);
+  useEffect(() => {
+    fill.set(withDelay(250, withTiming(e.percent, { duration: 900, reduceMotion: RM })));
+  }, [e.percent, fill]);
+  const bar = useAnimatedStyle(() => ({ width: `${Math.max(0.03, fill.get()) * 100}%` }));
+  return (
+    <Tap
+      onPress={() => router.push({ pathname: '/entry/[id]', params: { id: e.id } })}
+      accessibilityRole="button"
+      accessibilityLabel={`${e.book.title}. ${progressLine(e)}`}
+      scale={0.98}
+      style={[{ width, borderRadius: R.hero, backgroundColor: bg, padding: 16, flexDirection: 'row', gap: 16, overflow: 'hidden' }, lift]}>
+      <RefCover b={e.book} width={78} />
+      <View style={{ flex: 1, justifyContent: 'space-between', paddingVertical: 2 }}>
+        <View>
+          <T v="label" color={C.white} numberOfLines={2} style={{ fontSize: 16.5, lineHeight: 21 }}>
+            {e.book.title}
+          </T>
+          <T v="meta" color="rgba(255,255,255,0.75)" numberOfLines={1}>
+            {e.book.authors}
+          </T>
+        </View>
+        <View style={{ gap: 8 }}>
+          <View style={{ height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.22)', overflow: 'hidden' }}>
+            <Animated.View style={[{ height: 6, borderRadius: 3, backgroundColor: C.white }, bar]} />
+          </View>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <T v="metaM" color={C.white}>
+              {progressLine(e)}
+            </T>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <T v="metaM" color="rgba(255,255,255,0.85)">
+                Update
+              </T>
+              <Icon name="chevron-right" size={18} color="rgba(255,255,255,0.85)" />
+            </View>
+          </View>
+        </View>
+      </View>
+    </Tap>
+  );
+}
+
+/** A tracked book on a shelf page: cover on a plank, title, and how far along. */
+export function EntryTile({ e, width }: { e: Entry; width: number }) {
+  const router = useRouter();
+  return (
+    <Tap
+      onPress={() => router.push({ pathname: '/entry/[id]', params: { id: e.id } })}
+      accessibilityRole="button"
+      accessibilityLabel={`${e.book.title}, ${e.book.authors}. ${progressLine(e)}`}
+      style={{ width }}>
+      <View>
+        <RefCover b={e.book} width={width} />
+        {e.shelf === 'reading' && e.percent > 0 ? (
+          <View style={styles.tilePct}>
+            <T v="small" color={C.white} allowFontScaling={false} style={{ fontSize: 11 }}>{`${Math.round(e.percent * 100)}%`}</T>
+          </View>
+        ) : null}
+      </View>
+      <View style={{ height: 5, marginLeft: -8, marginRight: -8, marginTop: 1, borderRadius: 2, backgroundColor: '#DCCFBD' }} />
+      <T v="metaM" numberOfLines={2} style={{ fontSize: 13.5, marginTop: 6 }}>
+        {e.book.title}
+      </T>
+      <T v="meta" color={C.ink2} numberOfLines={1} style={{ fontSize: 12.5 }}>
+        {e.book.authors}
+      </T>
+    </Tap>
+  );
+}
+
+/** Whether a book is in the diary, read without subscribing (for one-off checks). */
+export const onShelf = (key: string) => entry(key)?.shelf;
+
+const styles = StyleSheet.create({
+  band: { position: 'absolute', left: 0, right: 0, height: 2 },
+  tilePct: { position: 'absolute', left: 6, bottom: 6, paddingHorizontal: 6, height: 20, borderRadius: 10, backgroundColor: 'rgba(17,17,17,0.78)', justifyContent: 'center' },
+});

@@ -24,10 +24,15 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
 
 ## Open work
 
-- **In progress (2026-12-02, "Do everything"):** (a) the FREE tags under covers become our own audiobook mark; (b) the
-  library's featured cards become open-book spreads (cover on the left page, first line on the right); (c) milestone 1:
-  the diary (`src/lib/diary.ts`), search of any book (Open Library, then Google Books), add to a shelf, a page per
-  tracked book (`entry/[id]`), the shelf page, Continue on Home. `git log` shows what landed.
+- **Done (2026-12-02, "Do everything"):** (a) the FREE tags under covers became shelf planks and a round audiobook
+  mark; (b) the library's featured cards are open-book spreads; (c) milestone 1's diary: `src/lib/diary.ts`,
+  `src/lib/booksearch.ts` (Open Library, then Google Books; ISBNs too), search lists free books, then any book, then
+  Add by hand (`add`); the shelf sheet (`src/ui/diary.tsx`, `chooseShelf`), a page per tracked book (`entry/[id]`:
+  shelf, a draggable progress bar or page number, dates), My shelves (`shelf`), Continue and shelf counters on Home,
+  the book page's Save and ribbon wired to the diary. Checked in the web preview only: this container blocks
+  openlibrary.org and Google Books answers 429, so search showed the dev demo books. Check real search and covers on a
+  phone. Still to come in milestone 1's spirit: barcode scanning of an ISBN (needs expo-camera; ask before adding the
+  camera permission), and moving the diary to SQLite tables (PLAN.md section 6).
 
 - **In progress (2026-12-02): make it Story Heart's own.** Inigo: "Don't copy things as it is from the reference apps,
   build your own version of it and don't fail to be creative." The references stay as lessons, not templates. Plan, in
@@ -68,10 +73,12 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
   books (thirteen English, six Tamil). Milestones 3 and 4 replace it with the built catalogue; check its Tamil titles and facts (Inigo).
 - English covers load from standardebooks.org; this cloud container can't reach it, so its previews show printed
   covers. Check real covers on a phone.
-- Taps on Read, Listen, search and goals show "comes in a later update" toasts until their milestones.
-- On the web, expo-sqlite needs a wasm asset and cross-origin isolation; the preview uses `storage.web.ts` instead.
-  Milestone 1's diary database needs a web plan (or the web preview shows demo data).
-- Milestone 1: diary search (Open Library, Google Books) and add; the shelf.
+- Taps on Read, Listen and goals show "comes in a later update" toasts until their milestones.
+- What's new is still id 1 (nothing has been released); bump it with the first update after a release.
+- On the web, expo-sqlite needs a wasm asset and cross-origin isolation; the preview uses `storage.web.ts` instead, and
+  the diary rides on it.
+- Milestone 2 next: the log sheet (start, finish, rating, review), quotes saved to the Quotes tab, and the diary's
+  SQLite tables.
 - Milestone 7 (new): your own libraries (OPDS, Kavita, Audiobookshelf), files and watched folders, comics (CBZ, CBR, CB7,
   CBT), the other ebook formats, and free comics. Milestones 8 to 10 are the old 7 to 9. Section 3 of PLAN.md lists
   every format and source.

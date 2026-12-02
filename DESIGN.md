@@ -74,7 +74,15 @@ apps, build your own version of it and don't fail to be creative"). What is Stor
   spine). The streak page is a bookcase calendar: each week a shelf, each day read a spine, taller for longer.
 - **The story flame** is the app's own mark, and it is the streak's flame everywhere.
 - **The ink tab bar:** one ink pill; the open tab unfolds into a cream capsule with its name; search lives inside it.
-- **A bookmark ribbon** drops onto a cover when the book goes on Want to Read.
+- **A bookmark ribbon** drops onto a cover when the book goes on a shelf.
+- **Three books for three shelves.** Putting a book on a shelf opens a sheet where Want to read, Reading now and Read
+  it stand as three cloth-bound books of different heights on a plank; they rise in one by one, and the chosen one
+  lifts and turns ink with its mark in the flame's orange. Search's add button springs into that shelf's mark.
+- **Continue** cards take the book's colour, with a white bar that fills as the card arrives; the three shelves on
+  Home are counters in the serif with the newest covers peeking over their foot; an empty diary is three blank spines
+  leaning on a plank and "What are you reading?".
+- **Progress** is a big serif percent and a bar the reader drags (or a page number typed); reaching the end moves the
+  book to Read.
 - **Designed covers** for books and podcast artwork that have none: a strong colour, one shape, a title band.
 - **On air:** a chart's number one is a big card in its colour with the flame; the rest rank in the serif, the top
   three in the flame's orange; Follow is a plus that springs into a tick.

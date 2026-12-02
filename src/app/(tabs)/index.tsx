@@ -5,10 +5,12 @@ import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring } 
 
 import { BOOKS, COLLECTIONS, picksFor, todaysPick } from '@/lib/catalog';
 import type { Book } from '@/lib/catalog';
+import { SHELVES, useDiary } from '@/lib/diary';
 import { previewCelebration, useProgress } from '@/lib/progress';
 import { useSettings } from '@/lib/settings';
 import { BookCover, BookRow, CollectionCard } from '@/ui/books';
 import { tintOf } from '@/ui/cover';
+import { ContinueCard, RefCover, SHELF_ICON } from '@/ui/diary';
 import { DayBadges, Week } from '@/ui/goal';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { Button, Icon, RoundButton, SectionHead, T, TabPage } from '@/ui/parts';
@@ -16,8 +18,8 @@ import { C, F, GUTTER, R, fontFor, hasTamil, lift } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
 // Home: the reader's own books first, never a feed (Apple Books' Home, with Headway's streak and Blinkist's book of the
-// day). Until the diary holds books (milestone 1) it opens on today's free book, picks from what the reader likes, free
-// audiobooks, collections and the daily reading.
+// day). The books being read lead, as Continue cards; then the three shelves; then today's free book, picks from what
+// the reader likes, free audiobooks, collections and the daily reading. An empty diary asks what they're reading.
 
 const YEAR = new Date().getFullYear();
 
@@ -30,6 +32,9 @@ export default function Home() {
   const picks = mine.filter((b) => b.id !== today.id).slice(0, 10);
   const listen = mine.filter((b) => b.audiobook && b.id !== today.id).slice(0, 10);
   const collections = COLLECTIONS.filter((c) => c.books.some((id) => mine.some((b) => b.id === id)));
+  const diary = useDiary();
+  const reading = diary.on('reading');
+  const { width } = useWindowDimensions();
 
   return (
     <TabPage
@@ -40,11 +45,29 @@ export default function Home() {
           <RoundButton name="account-circle" label="You" size={28} filled onPress={() => router.push('/profile')} />
         </>
       }>
+      {reading.length ? (
+        <Rise i={0} style={{ marginTop: 4, marginBottom: 26 }}>
+          <SectionHead title="Continue" onPress={() => router.push({ pathname: '/shelf', params: { s: 'reading' } })} />
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            snapToInterval={reading.length > 1 ? width - GUTTER * 2 - 28 + 12 : undefined}
+            decelerationRate="fast"
+            contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 14, paddingBottom: 8, gap: 12 }}>
+            {reading.map((e) => (
+              <ContinueCard key={e.id} e={e} width={reading.length > 1 ? width - GUTTER * 2 - 28 : width - GUTTER * 2} />
+            ))}
+          </ScrollView>
+        </Rise>
+      ) : null}
+
+      {diary.all.length ? <Shelves /> : <StartDiary />}
+
       <Rise
         i={1}
         style={{
           backgroundColor: C.band,
-          marginTop: 4,
+          marginTop: 26,
           paddingTop: 20,
           paddingBottom: 22,
         }}>
@@ -138,6 +161,74 @@ export default function Home() {
         </View>
       </Rise>
     </TabPage>
+  );
+}
+
+/** The three shelves as three book-ends: a count, the shelf's mark, and the newest covers peeking out. */
+function Shelves() {
+  const router = useRouter();
+  const { on } = useDiary();
+  return (
+    <Rise i={1} style={{ flexDirection: 'row', gap: 10, paddingHorizontal: GUTTER }}>
+      {SHELVES.map((s) => {
+        const list = on(s.id);
+        return (
+          <Tap
+            key={s.id}
+            onPress={() => router.push({ pathname: '/shelf', params: { s: s.id } })}
+            accessibilityRole="button"
+            accessibilityLabel={`${s.label}, ${list.length}`}
+            scale={0.96}
+            style={{ flex: 1, height: 118, borderRadius: R.card, borderWidth: 1, borderColor: C.line, padding: 12, overflow: 'hidden', justifyContent: 'space-between' }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+              <T style={{ fontFamily: F.display, fontSize: 32, lineHeight: 36, color: C.ink }}>{list.length}</T>
+              <Icon name={SHELF_ICON[s.id]} size={18} color={list.length ? C.flame : C.mute} filled />
+            </View>
+            <T v="metaM" numberOfLines={1}>
+              {s.short}
+            </T>
+            {/* The newest covers peek over the card's foot. */}
+            <View pointerEvents="none" style={{ position: 'absolute', right: -4, bottom: -18, flexDirection: 'row' }} importantForAccessibility="no-hide-descendants">
+              {list.slice(0, 2).map((e, i) => (
+                <View key={e.id} style={{ marginLeft: -14, transform: [{ rotate: `${i ? 8 : -4}deg` }], opacity: 0.95 }}>
+                  <RefCover b={e.book} width={30} flat />
+                </View>
+              ))}
+            </View>
+          </Tap>
+        );
+      })}
+    </Rise>
+  );
+}
+
+/** An empty diary: three blank spines leaning on a plank, and the one question that starts it. */
+function StartDiary() {
+  const router = useRouter();
+  return (
+    <Rise i={0} style={{ marginHorizontal: GUTTER, marginTop: 4, borderRadius: R.hero, borderWidth: 1, borderColor: C.line, padding: 20, flexDirection: 'row', gap: 18, alignItems: 'center' }}>
+      <View style={{ alignItems: 'center' }} importantForAccessibility="no-hide-descendants">
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 3 }}>
+          {[
+            [56, C.ink],
+            [66, C.flame],
+            [48, '#C9C2B8'],
+          ].map(([h, c], i) => (
+            <View key={i} style={{ width: 16, height: h as number, borderRadius: 3, backgroundColor: c as string, transform: [{ rotate: i === 2 ? '14deg' : '0deg' }], marginLeft: i === 2 ? 6 : 0 }} />
+          ))}
+        </View>
+        <View style={{ width: 74, height: 5, borderRadius: 2, backgroundColor: '#DCCFBD' }} />
+      </View>
+      <View style={{ flex: 1, gap: 10 }}>
+        <View>
+          <T v="cardTitle">What are you reading?</T>
+          <T v="meta" color={C.ink2}>
+            Put any book on your shelves, free or not, and keep your place.
+          </T>
+        </View>
+        <Button small label="Add a book" icon="add" style={{ alignSelf: 'flex-start' }} onPress={() => router.push('/search')} />
+      </View>
+    </Rise>
   );
 }
 

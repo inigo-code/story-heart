@@ -1,14 +1,16 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { ScrollView, View } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BOOKS, book as findBook } from '@/lib/catalog';
+import { fromCatalog, shelve, useDiary } from '@/lib/diary';
 import { BookCover, BookRow } from '@/ui/books';
 import { tintOf } from '@/ui/cover';
+import { SHELF_ICON, chooseShelf, shelfName } from '@/ui/diary';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { Button, Icon, RoundButton, SectionHead, T } from '@/ui/parts';
 import { C, F, GUTTER, R, fontFor, hasTamil } from '@/ui/theme';
@@ -19,7 +21,7 @@ import { toast } from '@/ui/toast';
 
 const GLASS = 'rgba(0,0,0,0.18)';
 
-/** A bookmark ribbon that drops from the cover's top edge when the book goes on Want to Read, and lifts away after. */
+/** A bookmark ribbon that drops from the cover's top edge when the book goes on a shelf, and lifts away when it leaves. */
 function Ribbon({ on }: { on: boolean }) {
   const t = useSharedValue(on ? 1 : 0);
   useEffect(() => {
@@ -43,8 +45,18 @@ export default function BookPage() {
   const b = findBook(id ?? '');
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const [saved, setSaved] = useState(false);
+  const { get } = useDiary();
   if (!b) return <Redirect href="/" />;
+  const ref = fromCatalog(b);
+  const e = get(ref.key);
+  const saved = !!e;
+  // The first tap puts the book on Want to Read (the ribbon drops); once it's on a shelf, taps open the shelf sheet.
+  const save = () => {
+    tick();
+    if (e) return chooseShelf(ref);
+    shelve(ref, 'want');
+    toast('On Want to read', { label: 'Change', run: () => chooseShelf(ref) }, 'bookmark');
+  };
   const bg = tintOf(b.art);
   const by = b.authorRoman ?? b.author;
   const more = BOOKS.filter((x) => x.id !== b.id && (x.authorRoman ?? x.author) === by);
@@ -113,17 +125,7 @@ export default function BookPage() {
             </T>
           </View>
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Button
-              kind="glass"
-              label={saved ? 'Saved' : 'Save'}
-              icon={saved ? 'bookmark' : 'bookmark-add'}
-              style={{ flex: 1 }}
-              onPress={() => {
-                tick();
-                setSaved(!saved);
-                toast(saved ? 'Taken off Want to Read' : 'Added to Want to Read', undefined, 'bookmark');
-              }}
-            />
+            <Button kind="glass" label={e ? shelfName(e.shelf) : 'Save'} icon={e ? SHELF_ICON[e.shelf] : 'bookmark-add'} style={{ flex: 1 }} onPress={save} />
             <Button kind="light" label="Read free" style={{ flex: 1.4 }} onPress={() => soon('The reader')} />
           </View>
         </Rise>
@@ -193,16 +195,7 @@ export default function BookPage() {
       <View pointerEvents="box-none" style={{ position: 'absolute', top: insets.top + 8, left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between' }}>
         <RoundButton name="close" label="Close" glass onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <RoundButton
-            name={saved ? 'check' : 'add'}
-            label={saved ? 'On Want to Read' : 'Want to Read'}
-            glass
-            onPress={() => {
-              tick();
-              setSaved(!saved);
-              toast(saved ? 'Taken off Want to Read' : 'Added to Want to Read', undefined, 'bookmark');
-            }}
-          />
+          <RoundButton name={e ? SHELF_ICON[e.shelf] : 'add'} label={e ? `On ${shelfName(e.shelf)}. Change shelf` : 'Want to read'} glass filled={!!e} onPress={save} />
           <RoundButton name="more-horiz" label="More" glass onPress={() => soon('Sharing and lists')} />
         </View>
       </View>
