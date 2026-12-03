@@ -1,3 +1,7 @@
+// Plain React in this file: it reads the app's stores while drawing (heardOf, entry, placeOf and the like), and the
+// React Compiler would keep their first answers, so a shelf, a mark or a place would change and the page wouldn't.
+'use no memo';
+
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -11,7 +15,7 @@ import { addBookmark, removeBookmark, useBookmarks, type Bookmark } from '@/lib/
 import { book as findBook, type Book } from '@/lib/catalog';
 import { entry, fromCatalog, removeQuote, saveQuote, setProgress, shelve, useDiary, type Quote } from '@/lib/diary';
 import { canLookUp, lookUp, SOURCES, type Answer } from '@/lib/dictionary';
-import { download, isDownloaded, removeDownload, useDownloads } from '@/lib/downloads';
+import { download, isDownloaded, removeDownload, useDownloads, whyFailed, type Failure } from '@/lib/downloads';
 import { mine, noteOpened, saveCover } from '@/lib/mybooks';
 import { reportPlace } from '@/lib/serverSync';
 import { notePage, readerMinutes } from '@/lib/pace';
@@ -594,6 +598,12 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
 
 const hours = (min: number) => (min < 60 ? `${Math.max(1, Math.round(min))} min` : `${Math.round((min / 60) * 2) / 2} hours`.replace('.5 hours', '½ hours').replace(/^1 hours/, '1 hour'));
 
+const FAILED: Record<Failure, string> = {
+  offline: 'The book didn’t download. Check your connection and try again.',
+  source: 'The library that keeps this book didn’t send it just now. Try again in a while.',
+  room: 'There isn’t room on the phone for this book. Free some space and try again.',
+};
+
 /** While the book comes down or opens: its cover on the page, and a plain line about what's happening. */
 function Waiting({ b, theme, phase, part, onRetry, onClose }: { b: Book; theme: ReaderTheme; phase: Phase; part?: number; onRetry: () => void; onClose: () => void }) {
   const insets = useSafeAreaInsets();
@@ -605,7 +615,7 @@ function Waiting({ b, theme, phase, part, onRetry, onClose }: { b: Book; theme: 
       : phase === 'opening'
         ? 'Opening'
         : phase === 'offline'
-          ? 'The book didn’t download. Check your connection and try again.'
+          ? FAILED[whyFailed(b.id)]
           : phase === 'failed'
             ? 'This book didn’t open. Try downloading it again.'
             : 'This book comes to the library in a later update.';

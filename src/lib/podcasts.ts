@@ -361,7 +361,7 @@ export async function fromFollowed(days = 30, max = 40): Promise<Episode[]> {
   const got = await Promise.all(ids.map((id) => show(id).catch(() => null)));
   const since = Date.now() - days * 24 * HOUR;
   return got
-    .flatMap((g) => (g ? g.episodes.filter((e) => e.date >= since).slice(0, 5) : []))
+    .flatMap((g) => (g ? g.episodes.filter((e) => e.date >= since).slice(0, 10) : []))
     .sort((a, b) => b.date - a.date)
     .slice(0, max);
 }

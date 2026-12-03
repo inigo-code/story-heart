@@ -1,19 +1,29 @@
-import { useRouter } from 'expo-router';
-import { useEffect, useState, useSyncExternalStore } from 'react';
-import { Modal, Pressable, ScrollView, View } from 'react-native';
+// Plain React in this file: it reads the app's stores while drawing (heardOf, entry, placeOf and the like), and the
+// React Compiler would keep their first answers, so a shelf, a mark or a place would change and the page wouldn't.
+'use no memo';
 
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+
+import { heardOf, inProgress, useEpisodes } from '@/lib/episodes';
+import { usePlayerWith } from '@/lib/player';
 import { COUNTRIES, GENRES, chart, following, freshEpisodes, fromFollowed, homeCountry, knownShow, languageShows, onFollowing } from '@/lib/podcasts';
 import type { Episode, Show } from '@/lib/podcasts';
 import { useSettings } from '@/lib/settings';
-import { Rise, tick } from '@/ui/motion';
-import { Icon, SectionHead, T, TabPage } from '@/ui/parts';
+import { Rise, Tap, tick } from '@/ui/motion';
+import { Button, Icon, SectionHead, T, TabPage } from '@/ui/parts';
+import type { IconName } from '@/ui/parts';
 import { ChartRow, EpisodeRow, OnAirHero, Shimmer, ShowTile } from '@/ui/podcast';
 import { C, GUTTER, R } from '@/ui/theme';
 
-// Podcasts: what's on air where the reader is. The chart for their country (India by default, or wherever the phone
-// says), by genre: its number one as a big card, the next nine as a ranked list, the top 100 a tap away; fresh
-// episodes from the top shows; a shelf for each genre; and Tamil shows. Charts come from Apple Podcasts' public charts,
-// episodes from each show's own feed.
+// Podcasts, in two places, as the podcast apps have them (Pocket Casts, Apple Podcasts, Overcast):
+// - Your shows, first once anything is followed: episodes begun (Continue listening), new episodes from the shows
+//   followed, the shows themselves as a grid with how many new episodes each has, and the episodes downloaded.
+// - Discover: what's on air where the reader is. The chart for their country (India by default, or wherever the phone
+//   says), by genre: its number one as a big card, the next nine as a ranked list, the top 100 a tap away; fresh
+//   episodes from the top shows; a shelf for each genre; and Tamil shows. Charts come from Apple Podcasts' public
+//   charts, episodes from each show's own feed.
 
 /** Loads `load()` for `key`; while a new key loads, the old answer is hidden (null), so placeholders show. */
 function useLoad<T>(load: () => Promise<T>, key: string): { data: T | null; failed: boolean } {
@@ -64,53 +74,204 @@ function RowsSkeleton({ n = 4 }: { n?: number }) {
 }
 
 /** The shows followed, as their ids; redrawn when one is followed or unfollowed anywhere. */
+// Kept current all the time, not only while Your shows is on screen: a show followed from Discover is there on return.
 let followedNow = following();
+onFollowing(() => {
+  followedNow = following();
+});
 const followStore = {
-  sub: (l: () => void) =>
-    onFollowing(() => {
-      followedNow = following();
-      l();
-    }),
+  sub: (l: () => void) => onFollowing(l),
   get: () => followedNow,
 };
 
-/** The reader's own shows: their artwork in a row, and the newest episodes from them. */
-function Yours() {
+const DAY = 24 * 3600 * 1000;
+
+/** Your shows: what's begun, what's new, the shows, and what's on the phone. */
+function Yours({ onDiscover }: { onDiscover: () => void }) {
+  const { width } = useWindowDimensions();
   const ids = useSyncExternalStore(followStore.sub, followStore.get, followStore.get);
-  const eps = useLoad<Episode[]>(() => fromFollowed(30, 6), `yours:${ids.join(',')}`);
-  if (!ids.length) return null;
+  const eps = useLoad<Episode[]>(() => fromFollowed(30, 40), `yours:${ids.join(',')}`);
+  // Redrawn when what's playing changes, plays or pauses, or episodes are marked heard, and each time the tab comes
+  // back, so Continue listening stays true.
+  usePlayerWith((s) => `${s.item?.key ?? ''}|${s.playing}|${s.marks}`);
+  const [, redraw] = useState(0);
+  useFocusEffect(useCallback(() => redraw((n) => n + 1), []));
+  const downloads = Object.keys(useEpisodes().done).length;
+  const [more, setMore] = useState(false);
+  // "New" is the past week, from when the page opened.
+  const [now] = useState(() => Date.now());
+  const begun = inProgress().slice(0, 4);
   const shows = ids.map((id) => knownShow(id)).filter((x): x is Show => !!x);
-  return (
-    <Rise style={{ marginTop: 24 }}>
-      <View style={{ paddingHorizontal: GUTTER }}>
-        <T v="section" accessibilityRole="header">
-          Your shows
-        </T>
+  // Newest first by their latest episode, once the feeds have answered; until then, as followed.
+  const latest = new Map<string, number>();
+  const fresh = new Map<string, number>();
+  for (const e of eps.data ?? []) {
+    latest.set(e.showId, Math.max(latest.get(e.showId) ?? 0, e.date));
+    if (now - e.date < 7 * DAY && !heardOf(e).done) fresh.set(e.showId, (fresh.get(e.showId) ?? 0) + 1);
+  }
+  shows.sort((a, b) => (latest.get(b.id) ?? 0) - (latest.get(a.id) ?? 0));
+  const tile = Math.floor((width - GUTTER * 2 - 24) / 3);
+  // Unheard only, as the podcast apps keep it; the ones begun are under Continue listening.
+  const newest = (eps.data ?? []).filter((e) => !heardOf(e).done && !begun.some((b) => b.id === e.id && b.showId === e.showId));
+
+  const going = begun.length ? (
+    <Rise style={{ marginTop: 24, paddingHorizontal: GUTTER }}>
+      <T v="section" accessibilityRole="header">
+        Continue listening
+      </T>
+      <View style={{ marginTop: 4 }}>
+        {begun.map((e) => (
+          <EpisodeRow key={`${e.showId}#${e.id}`} ep={e} />
+        ))}
       </View>
-      {shows.length ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 12, gap: 12 }}>
-          {shows.map((sh) => (
-            <ShowTile key={sh.id} show={sh} size={96} />
-          ))}
-        </ScrollView>
-      ) : null}
-      {eps.data?.length ? (
-        <View style={{ paddingHorizontal: GUTTER, marginTop: 14 }}>
-          <T v="label" color={C.ink2}>
-            New from your shows
-          </T>
-          <View style={{ marginTop: 4 }}>
-            {eps.data.map((e) => (
-              <EpisodeRow key={`${e.showId}#${e.id}`} ep={e} />
-            ))}
-          </View>
-        </View>
-      ) : null}
     </Rise>
+  ) : null;
+
+  if (!ids.length) {
+    return (
+      <>
+        {going}
+        <Rise style={{ marginHorizontal: GUTTER, marginTop: 22, backgroundColor: C.band, borderRadius: R.hero, padding: 22, gap: 10 }}>
+          <Icon name="podcasts" size={30} />
+          <T v="section">The shows you follow live here</T>
+          <T v="body" color={C.ink2}>
+            Follow a show and its new episodes wait here, each with where you left it. Downloaded episodes play with no connection.
+          </T>
+          <Button label="Find shows" icon="explore" onPress={onDiscover} style={{ alignSelf: 'flex-start', marginTop: 6 }} />
+        </Rise>
+      </>
+    );
+  }
+
+  return (
+    <>
+      {going}
+
+      <Rise style={{ marginTop: 24, paddingHorizontal: GUTTER }}>
+        <T v="section" accessibilityRole="header">
+          New episodes
+        </T>
+        <View style={{ marginTop: 4 }}>
+          {eps.data ? (
+            newest.length ? (
+              newest.slice(0, more ? 40 : 8).map((e) => <EpisodeRow key={`${e.showId}#${e.id}`} ep={e} />)
+            ) : (
+              <T v="meta" color={C.ink2} style={{ marginTop: 6 }}>
+                You’re up to date: nothing unheard from the last month.
+              </T>
+            )
+          ) : eps.failed ? (
+            <T v="meta" color={C.ink2} style={{ marginTop: 6 }}>
+              New episodes show when you’re online. Downloaded ones still play.
+            </T>
+          ) : (
+            <RowsSkeleton n={3} />
+          )}
+        </View>
+        {!more && newest.length > 8 ? (
+          <Pressable
+            onPress={() => {
+              tick();
+              setMore(true);
+            }}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.outline, { backgroundColor: pressed ? C.press : C.white }]}>
+            <T v="label" style={{ fontSize: 14 }}>{`${newest.length - 8} more`}</T>
+          </Pressable>
+        ) : null}
+      </Rise>
+
+      <Rise style={{ marginTop: 28 }}>
+        <SectionHead title="Your shows" sub={`${ids.length} followed`} />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: GUTTER, paddingTop: 14 }}>
+          {shows.map((sh) => (
+            <ShowTile key={sh.id} show={sh} size={tile} fresh={fresh.get(sh.id)} />
+          ))}
+        </View>
+      </Rise>
+
+      {downloads ? (
+        <Rise style={{ marginTop: 24, paddingHorizontal: GUTTER }}>
+          <PlaceRow icon="download-done" label="Downloaded episodes" sub={`${downloads} on this phone`} href="/downloads" />
+        </Rise>
+      ) : null}
+    </>
   );
 }
 
+function PlaceRow({ icon, label, sub, href }: { icon: IconName; label: string; sub: string; href: '/downloads' }) {
+  const router = useRouter();
+  return (
+    <Tap onPress={() => router.push(href)} accessibilityRole="button" accessibilityLabel={`${label}, ${sub}`} scale={0.98} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: C.band, borderRadius: R.card, padding: 14 }}>
+      <Icon name={icon} size={24} />
+      <View style={{ flex: 1 }}>
+        <T v="label">{label}</T>
+        <T v="meta" color={C.ink2}>
+          {sub}
+        </T>
+      </View>
+      <Icon name="chevron-right" size={22} color={C.mute} />
+    </Tap>
+  );
+}
+
+type Place = 'yours' | 'discover';
+/** The place last open, kept while the app runs. */
+let lastPlace: Place | null = null;
+const PLACES: { id: Place; label: string; icon: IconName }[] = [
+  { id: 'yours', label: 'Your shows', icon: 'podcasts' },
+  { id: 'discover', label: 'Discover', icon: 'explore' },
+];
+
 export default function Podcasts() {
+  const [place, setPlaceNow] = useState<Place>(() => lastPlace ?? (following().length ? 'yours' : 'discover'));
+  const setPlace = (p: Place) => {
+    tick();
+    lastPlace = p;
+    setPlaceNow(p);
+  };
+  return place === 'yours' ? (
+    <TabPage title="Podcasts">
+      <Places place={place} onPlace={setPlace} />
+      <Yours onDiscover={() => setPlace('discover')} />
+    </TabPage>
+  ) : (
+    <Discover place={place} onPlace={setPlace} />
+  );
+}
+
+function Places({ place, onPlace }: { place: Place; onPlace: (p: Place) => void }) {
+  const router = useRouter();
+  return (
+    <>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 8 }}>
+        {PLACES.map((p) => {
+          const on = p.id === place;
+          return (
+            <Tap key={p.id} onPress={() => !on && onPlace(p.id)} accessibilityRole="tab" accessibilityState={{ selected: on }} scale={0.95} style={[styles.place, on ? styles.placeOn : null]}>
+              <Icon name={p.icon} size={18} color={on ? C.white : C.ink} filled={on} />
+              <T v="label" color={on ? C.white : C.ink} style={{ fontSize: 13.5 }}>
+                {p.label}
+              </T>
+            </Tap>
+          );
+        })}
+      </ScrollView>
+      <Pressable
+        onPress={() => router.push('/podcast-search')}
+        accessibilityRole="search"
+        accessibilityLabel="Search podcasts"
+        style={({ pressed }) => ({ marginHorizontal: GUTTER, marginTop: 14, minHeight: 50, borderRadius: 14, backgroundColor: pressed ? C.press : C.band, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 10 })}>
+        <Icon name="search" size={21} color={C.ink2} />
+        <T v="body" color={C.mute}>
+          Any show, topic or RSS link
+        </T>
+      </Pressable>
+    </>
+  );
+}
+
+function Discover({ place, onPlace }: { place: Place; onPlace: (p: Place) => void }) {
   const router = useRouter();
   const settings = useSettings();
   const [cc, setCc] = useState(homeCountry);
@@ -138,18 +299,7 @@ export default function Podcasts() {
           <Icon name="expand-more" size={18} color={C.ink2} />
         </Pressable>
       }>
-      <Pressable
-        onPress={() => router.push('/podcast-search')}
-        accessibilityRole="search"
-        accessibilityLabel="Search podcasts"
-        style={({ pressed }) => ({ marginHorizontal: GUTTER, minHeight: 50, borderRadius: 14, backgroundColor: pressed ? C.press : C.band, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 10 })}>
-        <Icon name="search" size={21} color={C.ink2} />
-        <T v="body" color={C.mute}>
-          Any show or topic
-        </T>
-      </Pressable>
-
-      <Yours />
+      <Places place={place} onPlace={onPlace} />
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 8, paddingTop: 20 }}>
         {GENRES.map((x) => {
@@ -260,3 +410,9 @@ export default function Podcasts() {
     </TabPage>
   );
 }
+
+const styles = StyleSheet.create({
+  place: { minHeight: 40, borderRadius: R.pill, paddingLeft: 12, paddingRight: 14, flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: C.outline, backgroundColor: C.white },
+  placeOn: { backgroundColor: C.ink, borderColor: C.ink },
+  outline: { marginTop: 8, minHeight: 46, borderRadius: R.pill, borderWidth: 1, borderColor: C.outline, alignItems: 'center', justifyContent: 'center' },
+});

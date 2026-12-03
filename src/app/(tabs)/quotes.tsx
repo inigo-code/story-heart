@@ -103,8 +103,8 @@ function FirstQuote({ action }: { action: ReactNode }) {
   const g = book('gitanjali')!;
   const steps: { icon: IconName; line: string }[] = [
     { icon: 'edit-note', line: 'Type one from a paper book, with its page' },
-    { icon: 'touch-app', line: 'Hold a line in the reader to keep it (soon)' },
-    { icon: 'ios-share', line: 'Share it as a card (soon)' },
+    { icon: 'touch-app', line: 'Or hold a line in the reader, and keep it in a colour' },
+    { icon: 'ios-share', line: 'Share any of them as a card' },
   ];
   return (
     <TabPage title="Quotes" actions={action}>

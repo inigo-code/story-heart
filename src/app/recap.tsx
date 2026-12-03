@@ -48,7 +48,7 @@ export default function Recap() {
     n.byKind.read >= 1 ? { n: hoursLabel(n.byKind.read), label: 'reading' } : null,
     listened >= 1 ? { n: hoursLabel(listened), label: 'listening' } : null,
     n.daysActive ? { n: String(n.daysActive), label: n.daysActive === 1 ? 'day with a story' : 'days with a story' } : null,
-    n.bestRun > 1 ? { n: String(n.bestRun), label: 'days in a row' } : null,
+    n.bestRun > 1 ? { n: String(n.bestRun), label: 'days in a row at best' } : null,
     n.pages ? { n: n.pages.toLocaleString('en-IN'), label: 'pages' } : null,
   ].filter((x): x is { n: string; label: string } => !!x).slice(0, 4);
   const word = span === 'month' ? 'month' : 'year';

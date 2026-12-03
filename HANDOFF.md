@@ -7,18 +7,22 @@ Read `PRODUCT.md` (the brief), `PLAN.md` (the plan, decisions and milestones), `
 
 ## Live
 
-**1.0.0, released 2026-12-04** (Inigo: "do the release works", repo public, one EAS build each).
+**1.0.0 was pulled back on 2026-12-04**, the day it went out: Inigo found it unfit (books that wouldn't download,
+podcasts saying No connection, lag, placebo buttons, playing issues, no way back to followed podcasts). He chose to pull
+it and release **1.0.1** after a full test pass. `QA.md` holds that pass: every bug worst first, and each part of the
+app beside the best app of its kind. 1.0.1 (versionCode 4, What's new id 2) is in the working tree; it ships when every
+QA.md item marked 1.0.1 is done and tested.
 
-- **GitHub:** inigo-code/story-heart is public. Release `v1.0.0` at `0a09856` carries `storyheart.apk` and
-  `storyheart-1.0.0.apk` (versionCode 3, channel preview, ARM only, 71.7 MB);
-  `releases/latest/download/storyheart.apk` answers 200.
-- **F-Droid:** `Heart Apps\Story Heart F-Droid\repo` lists 1.0.0 (versionCode 3); `publish_heartapps.py` copies it to
-  heartapps.github.io/story-heart/fdroid/repo.
-- **Play:** the bundle (versionCode 2, channel production, built from `eeca28e`) and its notes
+- **GitHub:** inigo-code/story-heart is public. Release `v1.0.0` (at `0a09856`) is back to a draft, so
+  `releases/latest/download/storyheart.apk` answers 404 (and the README's download links with it) until 1.0.1.
+- **F-Droid:** the 1.0.0 APK moved to `Heart Apps\Story Heart F-Droid\held\`; the repo's index is empty.
+- **Sites:** Heart Apps Home `01f58cd` takes Story Heart off the home page and `Sites\Story Heart` `effc015` puts back
+  "Coming soon" (both local). The web keeps 1.0.0's links until Inigo pushes 01f58cd and runs `publish_heartapps.py`.
+- **Play:** not to be uploaded: 1.0.1 replaces it. Was: the bundle (versionCode 2, channel production, built from `eeca28e`) and its notes
   (`Tools\expo\play-notes\story-heart-1.0.0.txt`). Inigo creates the app in Play Console and uploads it by hand to a
   closed test (12 testers for 14 days) before production.
 - **Both builds:** the same upload key (SHA-256 `04b94ca6…8c29883f`), runtime `d5de2385`, the Supabase project in the
-  bundle, no required hardware. What's new is id 1.
+  bundle, no required hardware. 1.0.0 had What's new id 1.
 - **Over the air:** `python ..\Tools\expo\ota.py story-heart "What changed"` (Story Heart is in `ota-apps.json`), or
   `node scripts/ota.mjs`. Never add `updates.requestHeaders` to app.json: it changes the fingerprint (to `75955cb4`),
   so the update would reach no phone. Bump `WHATS_NEW.id` with each update.
@@ -137,7 +141,7 @@ and `--profile production` (the Play bundle). Each bumps versionCode in app.json
 - English covers load from standardebooks.org; this cloud container can't reach it, so its previews show printed
   covers. Check real covers on a phone.
 - Taps on Listen, goals and a Tamil book's Read show "comes in a later update" toasts until their milestones.
-- What's new is id 1 in the released 1.0.0; bump it with the first update.
+- What's new is id 2 for 1.0.1 (1.0.0, pulled back, had id 1).
 - On the web, expo-sqlite needs a wasm asset and cross-origin isolation; the preview uses `storage.web.ts` instead, and
   the diary rides on it.
 - **Milestone 2 done (2026-12-02):** finishing a book opens "You finished it" (`src/ui/log.tsx`: stars in halves, a

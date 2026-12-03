@@ -72,7 +72,7 @@ export default function Goal() {
             <Chip key={n} label={n === 52 ? '52, one a week' : n === 12 ? '12, one a month' : `${n} books`} on={goal === n} onPress={() => set(n)} />
           ))}
         </ScrollView>
-        {goal ? <Button kind="quiet" small label="No goal this year" style={{ alignSelf: 'center', marginTop: 12 }} onPress={() => set(0)} /> : null}
+        {goal ? <Button kind="quiet" small label="Remove the goal" style={{ alignSelf: 'center', marginTop: 12 }} onPress={() => set(0)} /> : null}
       </Rise>
 
       <Rise i={2} style={{ marginTop: 28 }}>

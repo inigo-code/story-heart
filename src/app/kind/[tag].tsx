@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { allBooks } from '@/lib/catalog';
 import { BookTile } from '@/ui/books';
-import { RoundButton, T } from '@/ui/parts';
+import { RoundButton, T, useMiniRoom } from '@/ui/parts';
 import { C, GUTTER } from '@/ui/theme';
 
 // One shelf of the free library in full ("See all" from a Library shelf): every book of its kinds, the hand-picked
@@ -18,6 +18,7 @@ export default function KindPage() {
   const { tag, title } = useLocalSearchParams<{ tag: string; title?: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const mini = useMiniRoom();
   const { width } = useWindowDimensions();
   const tags = useMemo(() => (tag ?? '').split(','), [tag]);
   const books = useMemo(() => allBooks().filter((b) => (tags.includes('*') ? b.lang === 'en' && b.id.startsWith('pg-') : b.tags.some((t) => tags.includes(t)))), [tags]);
@@ -32,7 +33,7 @@ export default function KindPage() {
         initialNumToRender={18}
         windowSize={7}
         columnWrapperStyle={{ gap: GAP, paddingHorizontal: GUTTER }}
-        contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 40, rowGap: 22 }}
+        contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 40 + mini, rowGap: 22 }}
         ListHeaderComponent={
           <View style={{ marginBottom: 4 }}>
             <View style={{ paddingHorizontal: 16, alignItems: 'flex-start' }}>

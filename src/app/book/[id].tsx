@@ -1,22 +1,27 @@
+// Plain React in this file: it reads the app's stores while drawing (heardOf, entry, placeOf and the like), and the
+// React Compiler would keep their first answers, so a shelf, a mark or a place would change and the page wouldn't.
+'use no memo';
+
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, Share, View } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { allBooks, book as findBook } from '@/lib/catalog';
 import { SHELVES, fromCatalog, shelve, useDiary } from '@/lib/diary';
-import { removeLater, sizeLabel, useDownloads } from '@/lib/downloads';
+import { download, removeLater, sizeLabel, useDownloads } from '@/lib/downloads';
 import { lengthLabel } from '@/lib/librivox';
 import { positionOf } from '@/lib/positions';
 import { BookCover, BookRow } from '@/ui/books';
 import { tintOf } from '@/ui/cover';
 import { SHELF_ICON, chooseShelf, shelfName } from '@/ui/diary';
 import { listenTo } from '@/ui/listen';
+import { openMenu, type MenuItem } from '@/ui/menu';
 import { Rise, Tap, tick } from '@/ui/motion';
-import { Button, Icon, RoundButton, SectionHead, T } from '@/ui/parts';
+import { Button, Icon, RoundButton, SectionHead, T, useMiniRoom } from '@/ui/parts';
 import { C, F, GUTTER, R, fontFor, hasTamil } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
@@ -49,6 +54,7 @@ export default function BookPage() {
   const b = findBook(id ?? '');
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const mini = useMiniRoom();
   const { get } = useDiary();
   const downloads = useDownloads();
   const [fetching, setFetching] = useState(false);
@@ -73,6 +79,21 @@ export default function BookPage() {
   const getting = downloads.busy(b.id);
   const at = positionOf(b.id)?.fraction ?? 0;
   const readLabel = getting !== undefined ? `Getting it · ${Math.round(getting * 100)}%` : at > 0.005 && e?.shelf !== 'read' ? `Continue · ${Math.round(at * 100)}%` : b.mine ? 'Read' : 'Read free';
+  // More: what can be done with the book besides reading and listening.
+  const moreMenu = () => {
+    tick();
+    const items: MenuItem[] = [
+      { icon: 'ios-share' as const, label: 'Share this book', onPress: () => void Share.share({ message: `${b.title}, by ${by}. Free to read in Story Heart.` }).catch(() => {}) },
+      { icon: e ? SHELF_ICON[e.shelf] : ('bookmark-add' as const), label: e ? 'Change its shelf' : 'Add to a shelf', onPress: () => chooseShelf(ref) },
+    ];
+    if (b.epub && !b.mine)
+      items.push(
+        here
+          ? { icon: 'delete-outline', label: 'Remove from this phone', onPress: () => void removeLater([b.id]) }
+          : { icon: 'download', label: 'Download to read offline', onPress: () => void download(b).then((ok) => toast(ok ? 'On this phone. It reads with no connection.' : 'It couldn’t download just now. Try again in a moment.', undefined, ok ? 'download-done' : 'cloud-off')) },
+      );
+    openMenu(b.title, items);
+  };
   const read = () => {
     tick();
     if (!b.epub) return soon(b.lang === 'ta' ? 'Reading Tamil books' : 'Reading this book');
@@ -182,7 +203,7 @@ export default function BookPage() {
           </Tap>
         </Rise>
 
-        <View style={{ backgroundColor: C.page, marginTop: 26, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 24, paddingBottom: insets.bottom + 40, minHeight: 600 }}>
+        <View style={{ backgroundColor: C.page, marginTop: 26, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 24, paddingBottom: insets.bottom + 40 + mini, minHeight: 600 }}>
           {b.about ? (
             <View style={{ paddingHorizontal: GUTTER }}>
               <T v="section" accessibilityRole="header">
@@ -244,7 +265,7 @@ export default function BookPage() {
         <RoundButton name="close" label="Close" glass onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <RoundButton name={e ? SHELF_ICON[e.shelf] : 'add'} label={e ? `On ${shelfName(e.shelf)}. Change shelf` : 'Want to read'} glass filled={!!e} onPress={save} />
-          <RoundButton name="more-horiz" label="More" glass onPress={() => soon('Sharing and lists')} />
+          <RoundButton name="more-horiz" label="More" glass onPress={moreMenu} />
         </View>
       </View>
     </View>

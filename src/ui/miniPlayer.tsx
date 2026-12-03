@@ -1,6 +1,11 @@
+// Plain React in this file: it reads the app's stores while drawing (heardOf, entry, placeOf and the like), and the
+// React Compiler would keep their first answers, so a shelf, a mark or a place would change and the page wouldn't.
+'use no memo';
+
 import { Image } from 'expo-image';
-import { useRouter } from 'expo-router';
-import { View } from 'react-native';
+import { useRouter, useSegments } from 'expo-router';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeInDown, FadeOutDown, ReduceMotion } from 'react-native-reanimated';
 
 import { book as findBook } from '@/lib/catalog';
@@ -8,10 +13,12 @@ import { fractionOf, toggle, usePlayer } from '@/lib/player';
 import { BookCover } from '@/ui/books';
 import { Tap, tick } from '@/ui/motion';
 import { Icon, T } from '@/ui/parts';
-import { R } from '@/ui/theme';
+import { C, R } from '@/ui/theme';
 
 // What's playing, over the tab bar: its cover, title and part, a hairline of how far it has got, and play or pause.
-// A tap opens the player. It shows whenever something has been put on, playing or paused, until it's stopped.
+// A tap opens the player. It shows whenever something has been put on, playing or paused, until it's stopped. Off the
+// tabs (a book, a show, Downloads, Stats) the same bar sits at the foot of the page (PageMini), as in Audible and the
+// podcast apps, so what's playing can always be paused.
 
 export const MINI_HEIGHT = 60;
 
@@ -48,13 +55,29 @@ export function MiniPlayer({ ink, cream }: { ink: string; cream: string }) {
             toggle();
           }}
           accessibilityRole="button"
-          accessibilityLabel={s.playing ? 'Pause' : 'Play'}
+          accessibilityLabel={s.buffering ? 'Loading. Pause' : s.playing ? 'Pause' : s.failed ? 'Try again' : 'Play'}
           scale={0.88}
           style={{ width: 46, height: 46, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name={s.playing ? 'pause' : 'play-arrow'} size={30} color={cream} filled />
+          {s.buffering ? <ActivityIndicator size={40} color={cream} style={StyleSheet.absoluteFill} /> : null}
+          <Icon name={s.failed ? 'refresh' : s.playing ? 'pause' : 'play-arrow'} size={s.buffering ? 22 : 30} color={cream} filled />
         </Tap>
         <View pointerEvents="none" style={{ position: 'absolute', left: 0, bottom: 0, height: 2, width: `${Math.round(fractionOf(s) * 1000) / 10}%`, backgroundColor: 'rgba(251,243,226,0.7)' }} />
       </Tap>
     </Animated.View>
+  );
+}
+
+/** Pages off the tabs where the mini player shows at the foot: everywhere one might look while listening, not the
+ * reader or the player, and not a page for typing (its field and keyboard need the room). */
+const WITH_MINI = new Set(['book', 'show', 'collection', 'kind', 'entry', 'shelf', 'downloads', 'mine', 'server', 'chart', 'stats', 'streak', 'goal', 'recap', 'profile', 'about', 'backup']);
+
+export function PageMini() {
+  const insets = useSafeAreaInsets();
+  const segments = useSegments() as string[];
+  if (!WITH_MINI.has(segments[0] ?? '')) return null;
+  return (
+    <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, bottom: insets.bottom + 4 }}>
+      <MiniPlayer ink={C.ink} cream="#FBF3E2" />
+    </View>
   );
 }

@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 import { dropEpisode, episodeUri, fetchEpisode, hasEpisode, nameFor } from './episodeFiles';
 import type { Playable } from './player';
-import { placeOf } from './player';
+import { placeOf, places, play } from './player';
 import { hashOf, type Episode } from './podcasts';
 import { storage } from './storage';
 
@@ -50,6 +50,45 @@ export function episodePlayable(ep: Episode): Playable {
   const d = state.done[key];
   const url = d && hasEpisode(d.name) ? episodeUri(d.name) : ep.audio!;
   return { key, kind: 'episode', title: ep.title, by: ep.show, art: ep.image, showId: ep.showId, tracks: [{ url, title: ep.title, secs: ep.minutes * 60 }] };
+}
+
+// ---------- Episodes begun, for Continue listening (their details, as a place keeps only a key) ----------
+
+const STARTED = 'pod:started';
+let started: Record<string, Episode> = (() => {
+  try {
+    return JSON.parse(storage.getItemSync(STARTED) ?? '{}') as Record<string, Episode>;
+  } catch {
+    return {};
+  }
+})();
+
+/** Play an episode, kept among those begun. */
+export function playEpisode(ep: Episode) {
+  const key = episodeKey(ep);
+  started = { ...started, [key]: ep };
+  // The fifty most recent are plenty.
+  const keys = Object.keys(started);
+  if (keys.length > 50) {
+    const at = places();
+    keys.sort((a, b) => (at[b]?.at ?? 0) - (at[a]?.at ?? 0));
+    started = Object.fromEntries(keys.slice(0, 50).map((k) => [k, started[k]!]));
+  }
+  try {
+    storage.setItemSync(STARTED, JSON.stringify(started));
+  } catch {
+    // Kept for this session.
+  }
+  play(episodePlayable(ep));
+}
+
+/** Episodes begun and not heard to the end, the latest first. */
+export function inProgress(): Episode[] {
+  const at = places();
+  return Object.entries(started)
+    .filter(([k]) => at[k] && !at[k]!.done && at[k]!.time > 30)
+    .sort(([a], [b]) => at[b]!.at - at[a]!.at)
+    .map(([, ep]) => ep);
 }
 
 const pending = new Map<string, Promise<boolean>>();

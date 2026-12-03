@@ -1,8 +1,12 @@
+// Plain React in this file: it reads the app's stores while drawing (heardOf, entry, placeOf and the like), and the
+// React Compiler would keep their first answers, so a shelf, a mark or a place would change and the page wouldn't.
+'use no memo';
+
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { book as findBook } from '@/lib/catalog';
@@ -24,6 +28,12 @@ const clock = (secs: number) => {
   const m = Math.floor((s % 3600) / 60);
   const r = String(s % 60).padStart(2, '0');
   return h ? `${h}:${String(m).padStart(2, '0')}:${r}` : `${m}:${r}`;
+};
+
+/** "7 h 20 min", "45 min". */
+const leftLabel = (secs: number) => {
+  const m = Math.round(secs / 60);
+  return m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${Math.max(1, m)} min`;
 };
 
 const SLEEPS: { label: string; v: number | 'part' | null }[] = [
@@ -61,6 +71,8 @@ export default function PlayerPage() {
   const dur = s.duration || part?.secs || 0;
   const time = scrub != null ? scrub * dur : s.time;
   const many = item.tracks.length > 1;
+  // Time left in the whole book, at the chosen speed, as the audiobook apps show it.
+  const bookLeft = (item.tracks.slice(s.index + 1).reduce((a, t) => a + t.secs, 0) + Math.max(0, dur - time)) / (s.rate || 1);
   const cover = Math.min(width * 0.62, 260);
   const dim = 'rgba(255,255,255,0.66)';
   const sleepOn = s.sleep !== null;
@@ -107,6 +119,11 @@ export default function PlayerPage() {
               {`${part.title} · ${s.index + 1} of ${item.tracks.length}`}
             </T>
           ) : null}
+          {many && bookLeft > 60 ? (
+            <T v="meta" color={dim} numberOfLines={1}>
+              {`${leftLabel(bookLeft)} left in the book${s.rate !== 1 ? ` at ${s.rate}×` : ''}`}
+            </T>
+          ) : null}
         </View>
 
         <View style={{ paddingHorizontal: GUTTER, marginTop: 18 }}>
@@ -146,10 +163,11 @@ export default function PlayerPage() {
               toggle();
             }}
             accessibilityRole="button"
-            accessibilityLabel={s.playing ? 'Pause' : 'Play'}
+            accessibilityLabel={s.buffering ? 'Loading. Pause' : s.playing ? 'Pause' : s.failed ? 'Try again' : 'Play'}
             scale={0.92}
             style={{ width: 78, height: 78, borderRadius: 39, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center', marginHorizontal: 8 }}>
-            <Icon name={s.playing ? 'pause' : 'play-arrow'} size={44} color={bg} filled />
+            {s.buffering ? <ActivityIndicator size={74} color={bg} style={StyleSheet.absoluteFill} /> : null}
+            <Icon name={s.failed ? 'refresh' : s.playing ? 'pause' : 'play-arrow'} size={s.buffering ? 34 : 44} color={bg} filled />
           </Tap>
           <Tap onPress={() => seekBy(30)} accessibilityRole="button" accessibilityLabel="On 30 seconds" scale={0.88} style={button}>
             <Icon name="forward-30" size={34} color={C.white} />
@@ -160,11 +178,10 @@ export default function PlayerPage() {
             </Tap>
           ) : null}
         </View>
-        {s.buffering ? (
-          <T v="small" color={dim} style={{ textAlign: 'center', marginTop: 6 }}>
-            Loading…
-          </T>
-        ) : null}
+        {/* Always there, so the buttons under it don't jump when it comes and goes. */}
+        <T v="small" color={dim} style={{ textAlign: 'center', marginTop: 6 }} accessibilityLiveRegion="polite">
+          {s.failed ? 'This part didn’t come. Tap play to try again.' : s.buffering ? 'Loading…' : ' '}
+        </T>
 
         <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 10, marginTop: 22, paddingHorizontal: GUTTER, flexWrap: 'wrap' }}>
           <Chip

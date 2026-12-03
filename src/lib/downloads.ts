@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-import { dropBook, fetchBook, hasBook } from './bookFiles';
+import { dropBook, fetchBook, freeSpace, hasBook } from './bookFiles';
 import type { Book } from './catalog';
 import { storage } from './storage';
 
@@ -47,6 +47,12 @@ export const isDownloaded = (id: string) => !!state.done[id] && hasBook(id);
 
 const pending = new Map<string, Promise<boolean>>();
 
+/** Why a book's last download failed: no connection, the source sent something that isn't a book (busy, or moved), or
+ * no room on the phone. Said plainly on screen, never the source's own words. */
+export type Failure = 'offline' | 'source' | 'room';
+const failures = new Map<string, Failure>();
+export const whyFailed = (id: string): Failure => failures.get(id) ?? 'offline';
+
 /** Download a free book. Resolves true when it's on the phone; false when it couldn't come (no connection, or the
  * source is busy). A second call while it downloads waits for the first. */
 export function download(b: Book): Promise<boolean> {
@@ -63,12 +69,19 @@ export function download(b: Book): Promise<boolean> {
   const job = (async () => {
     set({ ...state, busy: { ...state.busy, [b.id]: 0 } });
     try {
-      const size = await fetchBook(b.id, url, (part) => set({ ...state, busy: { ...state.busy, [b.id]: part } }));
+      // Progress in whole percents: each change redraws every list showing this book, and the file system reports
+      // every few kilobytes.
+      const size = await fetchBook(b.id, url, (part) => {
+        const pct = Math.floor(part * 100) / 100;
+        if (pct !== state.busy[b.id]) set({ ...state, busy: { ...state.busy, [b.id]: pct } });
+      });
       const busy = { ...state.busy };
       delete busy[b.id];
       set({ done: { ...state.done, [b.id]: { id: b.id, size, at: Date.now() } }, busy }, true);
       return true;
-    } catch {
+    } catch (e) {
+      const room = freeSpace();
+      failures.set(b.id, e instanceof Error && e.message === 'not a book' ? 'source' : room != null && room < 20 * 1024 * 1024 ? 'room' : 'offline');
       const busy = { ...state.busy };
       delete busy[b.id];
       set({ ...state, busy });

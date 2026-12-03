@@ -1,3 +1,7 @@
+// Plain React in this file: it reads the app's stores while drawing (heardOf, entry, placeOf and the like), and the
+// React Compiler would keep their first answers, so a shelf, a mark or a place would change and the page wouldn't.
+'use no memo';
+
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -5,8 +9,8 @@ import { Platform, Text, View } from 'react-native';
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import Svg from 'react-native-svg';
 
-import { downloadEpisode, episodeKey, episodePlayable, heardOf, removeEpisode, useEpisodes } from '@/lib/episodes';
-import { play, toggle, usePlayer } from '@/lib/player';
+import { downloadEpisode, episodeKey, heardOf, playEpisode, removeEpisode, useEpisodes } from '@/lib/episodes';
+import { placeOf, toggle, usePlayerWith } from '@/lib/player';
 import { following, setFollowing, type Episode, type Show } from '@/lib/podcasts';
 
 import { Shapes, artFor, tintOf } from './cover';
@@ -108,15 +112,22 @@ export function Shimmer({ width, height, radius = 12 }: { width: number | `${num
 }
 
 /** A top show: its artwork with the rank under it, as Apple Podcasts numbers its charts. */
-export function ShowTile({ show, rank, size = 150 }: { show: Show; rank?: number; size?: number }) {
+export function ShowTile({ show, rank, size = 150, fresh }: { show: Show; rank?: number; size?: number; fresh?: number }) {
   const router = useRouter();
   return (
     <Tap
       onPress={() => router.push(`/show/${show.id}`)}
       accessibilityRole="button"
-      accessibilityLabel={`${rank ? `Number ${rank}, ` : ''}${show.title}, ${show.author}`}
+      accessibilityLabel={`${rank ? `Number ${rank}, ` : ''}${show.title}, ${show.author}${fresh ? `, ${fresh} new` : ''}`}
       style={{ width: size }}>
       <Artwork show={show} size={size} />
+      {fresh ? (
+        <View style={{ position: 'absolute', top: 6, right: 6, minWidth: 24, height: 24, borderRadius: 12, paddingHorizontal: 7, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' }}>
+          <T v="small" color={C.white} allowFontScaling={false}>
+            {fresh > 9 ? '9+' : String(fresh)}
+          </T>
+        </View>
+      ) : null}
       {rank ? (
         <T v="label" style={{ marginTop: 8, fontSize: 15 }}>
           {rank}
@@ -150,20 +161,26 @@ function ago(at: number) {
  * show's own page, where it opens what the episode is about. */
 export function EpisodeRow({ ep, rank, image, onShow }: { ep: Episode; rank?: number; image?: string; onShow?: boolean }) {
   const router = useRouter();
-  const player = usePlayer();
+  // 0: not this one; 1: this one, paused; 2: this one, playing. A number, so the row re-renders only when it changes.
+  const mine = usePlayerWith((s) => (s.item?.key === episodeKey(ep) ? (s.playing ? 2 : 1) : 0));
+  // Marked heard or not from a menu: redrawn with its new state.
+  usePlayerWith((s) => s.marks);
   const downloads = useEpisodes();
   const key = episodeKey(ep);
   const here = !!downloads.done[key];
   const getting = downloads.busy(key);
-  const current = player.item?.key === key;
+  const current = mine > 0;
   const heard = heardOf(ep);
+  const place = placeOf(key);
+  // How far into a begun episode, for the bar under its line.
+  const part = !heard.done && place && place.time > 30 && ep.minutes ? Math.min(1, place.time / (ep.minutes * 60)) : 0;
   const [open, setOpen] = useState(false);
   const when = [onShow ? null : ep.show, ago(ep.date), current ? null : heard.done ? 'Heard' : heard.left ? `${heard.left} min left` : `${ep.minutes} min`].filter(Boolean).join(' · ');
   const playIt = () => {
     tick();
     if (current) return toggle();
     if (!ep.audio) return toast('This one can’t be played', undefined, 'headphones');
-    play(episodePlayable(ep));
+    playEpisode(ep);
     router.push('/player');
   };
   const down = () => {
@@ -195,8 +212,13 @@ export function EpisodeRow({ ep, rank, image, onShow }: { ep: Episode; rank?: nu
               {ep.title}
             </T>
             <T v="meta" color={C.ink2} numberOfLines={1}>
-              {current ? (player.playing ? 'Playing' : 'Paused') : when}
+              {current ? [mine === 2 ? 'Playing' : 'Paused', heard.left ? `${heard.left} min left` : null].filter(Boolean).join(' · ') : when}
             </T>
+            {part > 0 ? (
+              <View style={{ height: 3, borderRadius: 2, backgroundColor: C.line, marginTop: 6, width: '70%', overflow: 'hidden' }}>
+                <View style={{ height: 3, width: `${Math.round(part * 100)}%`, backgroundColor: C.ink }} />
+              </View>
+            ) : null}
           </View>
         </View>
         {ep.audio && Platform.OS !== 'web' ? (
@@ -208,8 +230,8 @@ export function EpisodeRow({ ep, rank, image, onShow }: { ep: Episode; rank?: nu
             )}
           </Tap>
         ) : null}
-        <Tap onPress={playIt} accessibilityRole="button" accessibilityLabel={current && player.playing ? 'Pause' : 'Play'} scale={0.9} style={[button, { backgroundColor: current ? C.ink : C.band }]}>
-          <Icon name={current && player.playing ? 'pause' : 'play-arrow'} size={22} color={current ? C.white : C.ink} filled />
+        <Tap onPress={playIt} accessibilityRole="button" accessibilityLabel={mine === 2 ? 'Pause' : 'Play'} scale={0.9} style={[button, { backgroundColor: current ? C.ink : C.band }]}>
+          <Icon name={mine === 2 ? 'pause' : 'play-arrow'} size={22} color={current ? C.white : C.ink} filled />
         </Tap>
       </TapCard>
       {open && ep.about ? (
@@ -239,9 +261,9 @@ export function FollowToggle({ id, light }: { id: string; light?: boolean }) {
       accessibilityState={{ selected: on }}
       accessibilityLabel={on ? 'Following' : 'Follow'}
       scale={0.9}
-      style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.flame : light ? 'rgba(255,255,255,0.16)' : C.band }}>
+      style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? (light ? C.white : C.ink) : light ? 'rgba(255,255,255,0.16)' : C.band }}>
       <Animated.View style={a}>
-        <Icon name={on ? 'check' : 'add'} size={22} color={on || light ? C.white : C.ink} />
+        <Icon name={on ? 'check' : 'add'} size={22} color={on ? (light ? C.ink : C.white) : light ? C.white : C.ink} />
       </Animated.View>
     </Tap>
   );

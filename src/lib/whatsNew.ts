@@ -1,8 +1,14 @@
-import { accountsOn } from './sync';
-
 // "What's new" after every update (Heart Apps rule): bump `id` and write its lines with each release or eas update.
 
 export const WHATS_NEW = {
-  id: 1,
-  lines: ['Story Heart is here: everything you read and listen to, in one place, with a free library inside it.', 'A free library of 5,000 English classics, read right here in the size and colours you like, with any word looked up.', 'A Tamil library of over 500 books that Tamil Nadu made free, proofread on Tamil Wikisource, to read in the app.', 'Highlight lines in five colours and add your notes; they all gather in Quotes.', 'Listen free: 1,800 audiobooks read by LibriVox volunteers, with the screen off, a sleep timer and your speed.', 'Hear any book read aloud in your phone’s own voice, a sentence lit at a time, in English or Tamil.', 'Read your own books: EPUB, PDF, Kindle files without DRM, FB2, comics, Word, OpenDocument, RTF, text and Markdown, from your phone or a folder, and from your Kavita, Calibre-Web or Audiobookshelf.', 'Set a goal for the year, see your weeks and months in Statistics, and share your Recap as a picture for your story.', 'A gentle reading reminder, once a day at your time, if you want one.', 'Lock Story Heart with your fingerprint, face or screen lock, and save your whole diary as one backup file.', ...(accountsOn ? ['Sign in, if you like, and your diary, places and minutes follow you to your other phones.'] : []), 'Podcasts play here too: follow shows, see their new episodes first, download them for the road, or add a show by its RSS link.', 'Search inside any book for a word or a phrase, and step from one place to the next.', 'See the books on your phone and the room they take in You, Downloads, and clear finished ones in a tap.', 'Bookmark a page, turn pages with the volume keys, and see time left at your own reading speed.', 'Put any book on your shelves, free or not, and keep your place in it.', 'Rate and review what you finish, and keep the lines that stay with you.'],
+  id: 2,
+  lines: [
+    'Podcasts open on Your shows: what you’re halfway through, new episodes from the shows you follow, and the shows themselves, each with how many new ones it has.',
+    'What’s playing stays at the foot of every page, so you can pause it from a book, a show or your Downloads.',
+    'The player shows when a part is on its way, and says so plainly if one doesn’t come.',
+    'All the hand-picked English books download again, and the big illustrated editions now come in seconds as text.',
+    'Every top show’s episodes load, including the ones that said No connection.',
+    'Share a book or a show from its More, and a quote as a card for your story. Mark a show’s episodes heard or new, with Undo.',
+    'Smoother everywhere while something plays.',
+  ],
 };

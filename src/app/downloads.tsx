@@ -1,11 +1,15 @@
+// Plain React in this file: it reads the app's stores while drawing (heardOf, entry, placeOf and the like), and the
+// React Compiler would keep their first answers, so a shelf, a mark or a place would change and the page wouldn't.
+'use no memo';
+
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { freeSpace } from '@/lib/bookFiles';
 import { book as findBook, type Book } from '@/lib/catalog';
 import { fromCatalog, percentOf, useDiary } from '@/lib/diary';
-import { removeLater, sizeLabel, useDownloads, type Download } from '@/lib/downloads';
+import { removeDownload, removeLater, sizeLabel, useDownloads, type Download } from '@/lib/downloads';
 import { heardOf, removeEpisode, useEpisodes } from '@/lib/episodes';
 import { BookCover } from '@/ui/books';
 import { Rise, Tap, tick } from '@/ui/motion';
@@ -32,9 +36,13 @@ export default function Downloads() {
   const eps = Object.values(episodes.done).sort((x, y) => (sort === 'largest' ? y.size - x.size : y.at - x.at));
   const heard = eps.filter((d) => heardOf(d.ep).done);
 
-  const rows = Object.values(done)
-    .map((d) => ({ d, b: findBook(d.id) }))
-    .sort((x, y) => (sort === 'largest' ? y.d.size - x.d.size : y.d.at - x.d.at));
+  const all = Object.values(done).map((d) => ({ d, b: findBook(d.id) }));
+  // A file whose book is gone (taken off Your books, or left by an older version) opens nothing: it goes, quietly.
+  const orphans = all.filter((r) => !r.b).map((r) => r.d.id);
+  useEffect(() => {
+    orphans.forEach(removeDownload);
+  }, [orphans.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
+  const rows = all.filter((r) => r.b).sort((x, y) => (sort === 'largest' ? y.d.size - x.d.size : y.d.at - x.d.at));
   const stateOf = (b?: Book) => (b ? diary.get(fromCatalog(b).key) : undefined);
   const finished = rows.filter((r) => stateOf(r.b)?.shelf === 'read');
   const finishedSize = finished.reduce((a, r) => a + r.d.size, 0);

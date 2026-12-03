@@ -61,7 +61,11 @@ const SE = 'https://standardebooks.org/images/covers/';
 const PG_MIRROR = 'https://gutenberg.pglaf.org/cache/epub';
 /** A Project Gutenberg book's EPUB, from its number: EPUB 3 with its pictures, or the text-only EPUB. */
 export const pgEpub = (n: number, textOnly = false) => `${PG_MIRROR}/${n}/pg${n}${textOnly ? '' : '-images-3'}.epub`;
-const pg = (n: number) => pgEpub(n);
+/** Over this, a book with pictures downloads as Gutenberg's text-only EPUB: a few illustrated editions run to 10 to 50 MB
+ * (Treasure Island's is 49 MB), minutes on a phone's connection, where the text alone is under 1 MB. */
+const PG_PICTURES_MAX_KB = 2048;
+/** A hand-picked book: `plain` when its edition with pictures is over PG_PICTURES_MAX_KB (checked 2026-12-04). */
+const pg = (n: number, plain = false) => pgEpub(n, plain);
 /** Gutenberg's books are public domain where Story Heart offers them; the files carry the Project Gutenberg License. */
 const PG_LICENCE = 'Public domain, with the Project Gutenberg License';
 // Tamil Wikisource's books download from Wikisource's own EPUB export, built from the proofread page with its credits
@@ -85,7 +89,7 @@ export const BOOKS: Book[] = [
     kind: 'Novel',
     source: 'Project Gutenberg',
     licence: PG_LICENCE,
-    epub: pg(1342),
+    epub: pg(1342, true),
     art: { bg: '#F29FB4', fg: '#5A0F2A', kind: 'dots' },
     cover: SE + 'jane-austen_pride-and-prejudice/495dd49502f1fd5609a27a16f5af2f0a387accb4/cover@2x.jpg',
   },
@@ -136,7 +140,7 @@ export const BOOKS: Book[] = [
     kind: 'Stories',
     source: 'Project Gutenberg',
     licence: PG_LICENCE,
-    epub: pg(236),
+    epub: pg(236, true),
     art: { bg: '#2F6B3B', fg: '#F6E7B0', kind: 'grid' },
     cover: SE + 'rudyard-kipling_the-jungle-book/4d3d870b2c7a93b6d2fdb83776d22b4451cde89b/cover@2x.jpg',
   },
@@ -218,7 +222,7 @@ export const BOOKS: Book[] = [
     kind: 'Novel',
     source: 'Project Gutenberg',
     licence: PG_LICENCE,
-    epub: pg(120),
+    epub: pg(120, true),
     art: { bg: '#0F8B8D', fg: '#FFE29A', kind: 'waves' },
   },
   {
@@ -234,7 +238,7 @@ export const BOOKS: Book[] = [
     kind: 'Novel',
     source: 'Project Gutenberg',
     licence: PG_LICENCE,
-    epub: pg(1260),
+    epub: pg(1260, true),
     art: { bg: '#B8322A', fg: '#FFD9B8', kind: 'arches' },
   },
   {
@@ -465,8 +469,9 @@ function gutenberg() {
       licence: PG_LICENCE,
       tags: tags.map((t) => data.tags[t]!),
       art: artFor(id),
-      epub: pgEpub(n, !!plain),
-      size,
+      epub: pgEpub(n, !!plain || size > PG_PICTURES_MAX_KB),
+      // The text-only file's size isn't in the list, so a book switched to it shows none.
+      size: plain || size <= PG_PICTURES_MAX_KB ? size : undefined,
       librivox: LIBRIVOX[`pg:${n}`],
       audiobook: !!LIBRIVOX[`pg:${n}`],
     });

@@ -12,7 +12,7 @@ import { RefCover, SHELF_ICON, artOf, chooseShelf, shelfName } from '@/ui/diary'
 import { Stars, openLog, ratingWord } from '@/ui/log';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { QuoteCard } from '@/ui/quote';
-import { Button, Icon, RoundButton, T } from '@/ui/parts';
+import { Button, Icon, RoundButton, T, useMiniRoom } from '@/ui/parts';
 import { C, F, GUTTER, R, fontFor } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 import { Track } from '@/ui/track';
@@ -194,6 +194,7 @@ export default function EntryPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const mini = useMiniRoom();
   const { get } = useDiary();
   const e = get(id ?? '');
   const b: BookRef | undefined = e?.book ?? recall(id ?? '');
@@ -232,7 +233,7 @@ export default function EntryPage() {
           {b.freeId ? <Button kind="glass" small icon="menu-book" label="Free to read" onPress={() => router.push(`/book/${b.freeId}`)} /> : null}
         </Rise>
 
-        <View style={{ backgroundColor: C.page, marginTop: 26, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 24, paddingHorizontal: GUTTER, paddingBottom: insets.bottom + 40, minHeight: 520 }}>
+        <View style={{ backgroundColor: C.page, marginTop: 26, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 24, paddingHorizontal: GUTTER, paddingBottom: insets.bottom + 40 + mini, minHeight: 520 }}>
           {e ? (
             <>
               <T v="section" accessibilityRole="header">

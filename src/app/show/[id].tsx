@@ -1,16 +1,21 @@
+// Plain React in this file: it reads the app's stores while drawing (heardOf, entry, placeOf and the like), and the
+// React Compiler would keep their first answers, so a shelf, a mark or a place would change and the page wouldn't.
+'use no memo';
+
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { episodePlayable, useEpisodes } from '@/lib/episodes';
-import { play } from '@/lib/player';
+import { episodeKey, playEpisode, useEpisodes } from '@/lib/episodes';
+import { markHeard, placeOf, putPlaces } from '@/lib/player';
 import { ClosedShow, following, knownShow, setFollowing, show as loadShow } from '@/lib/podcasts';
 import type { Episode, Show } from '@/lib/podcasts';
 import { artFor, tintOf } from '@/ui/cover';
+import { openMenu, type MenuItem } from '@/ui/menu';
 import { Rise, tick } from '@/ui/motion';
-import { Button, RoundButton, T } from '@/ui/parts';
+import { Button, RoundButton, T, useMiniRoom } from '@/ui/parts';
 import { Artwork, EpisodeRow, Shimmer } from '@/ui/podcast';
 import { C, GUTTER } from '@/ui/theme';
 import { toast } from '@/ui/toast';
@@ -23,6 +28,7 @@ export default function ShowPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const mini = useMiniRoom();
   const [data, setData] = useState<{ show: Show; episodes: Episode[] } | null | undefined>(undefined);
   const [closed, setClosed] = useState(false);
   const [followed, setFollowed] = useState(() => following().includes(id ?? ''));
@@ -46,7 +52,7 @@ export default function ShowPage() {
   const playLatest = () => {
     if (!latest) return;
     tick();
-    play(episodePlayable(latest));
+    playEpisode(latest);
     router.push('/player');
   };
   const bg = tintOf(artFor(s?.title ?? id ?? ''));
@@ -56,7 +62,32 @@ export default function ShowPage() {
     const next = followed ? ids.filter((x) => x !== id) : [...ids, id!];
     setFollowing(next);
     setFollowed(!followed);
-    toast(followed ? 'Unfollowed' : 'Following. New episodes will wait on your Home.', undefined, 'podcasts');
+    toast(followed ? 'Unfollowed' : 'Following. Its new episodes wait in Podcasts, Your shows.', undefined, 'podcasts');
+  };
+  // As the podcast apps do: said, with a way back. Given the list it marks (not read from the page), so a menu opened
+  // before the episodes came still marks the right ones.
+  const mark = (list: Episode[], heard: boolean) => {
+    const keys = list.map(episodeKey);
+    // Undo puts back each episode's own place, half-heard ones included.
+    const before = Object.fromEntries(keys.map((k) => [k, placeOf(k)]));
+    markHeard(keys, heard);
+    toast(heard ? `${keys.length} episodes marked heard` : `${keys.length} episodes marked new`, { label: 'Undo', run: () => putPlaces(before) }, heard ? 'done-all' : 'remove-done');
+  };
+  const moreMenu = () => {
+    tick();
+    if (!s) return;
+    const items: MenuItem[] = [
+      { icon: followed ? ('remove-circle-outline' as const) : ('add-circle-outline' as const), label: followed ? 'Unfollow' : 'Follow', onPress: follow },
+      { icon: 'ios-share' as const, label: 'Share this show', onPress: () => void Share.share({ message: `${s.title}, from ${s.author}. I listen to it in Story Heart.` }).catch(() => {}) },
+    ];
+    const list = episodes;
+    if (list?.length) {
+      items.push(
+        { icon: 'done-all' as const, label: 'Mark every episode heard', onPress: () => mark(list, true) },
+        { icon: 'remove-done' as const, label: 'Mark every episode new', onPress: () => mark(list, false) },
+      );
+    }
+    openMenu(s.title, items);
   };
 
   return (
@@ -93,7 +124,7 @@ export default function ShowPage() {
             {s.description}
           </T>
         ) : null}
-        <View style={{ backgroundColor: C.page, marginTop: 24, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 22, paddingHorizontal: GUTTER, paddingBottom: insets.bottom + 40, minHeight: 520 }}>
+        <View style={{ backgroundColor: C.page, marginTop: 24, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 22, paddingHorizontal: GUTTER, paddingBottom: insets.bottom + 40 + mini, minHeight: 520 }}>
           <T v="section" accessibilityRole="header">
             {offline ? 'Downloaded episodes' : 'Episodes'}
           </T>
@@ -119,7 +150,7 @@ export default function ShowPage() {
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top + 56, backgroundColor: bg }} />
       <View style={{ position: 'absolute', top: insets.top + 8, left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between' }}>
         <RoundButton name="close" label="Close" glass onPress={() => (router.canGoBack() ? router.back() : router.replace('/podcasts'))} />
-        <RoundButton name="more-horiz" label="More" glass onPress={() => toast('Sharing comes in a later update')} />
+        <RoundButton name="more-horiz" label="More" glass onPress={moreMenu} />
       </View>
     </View>
   );

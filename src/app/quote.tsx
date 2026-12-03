@@ -1,15 +1,21 @@
+// Plain React in this file: it reads the app's stores while drawing (heardOf, entry, placeOf and the like), and the
+// React Compiler would keep their first answers, so a shelf, a mark or a place would change and the page wouldn't.
+'use no memo';
+
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
 import { Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { entry, removeQuote, saveQuote, useDiary } from '@/lib/diary';
+import { shareView } from '@/lib/shareImage';
 import type { BookRef } from '@/lib/diary';
 import { HIGHLIGHTS, type HighlightId } from '@/reader/look';
 import { tintOf } from '@/ui/cover';
 import { RefCover, artOf, progressLine } from '@/ui/diary';
 import { tick } from '@/ui/motion';
 import { Button, Icon, RoundButton, T } from '@/ui/parts';
+import { QuoteStory } from '@/ui/quote';
 import { C, F, GUTTER, R, fontFor, hasTamil, inputFont } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
@@ -78,6 +84,15 @@ export default function QuotePage() {
   const tint = book ? tintOf(artOf(book)) : C.ink;
   const tamil = hasTamil(text);
   const web = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null;
+  const story = useRef<ComponentRef<typeof View>>(null);
+  const share = async () => {
+    tick();
+    try {
+      if (!(await shareView(story, 'Share this quote'))) toast(Platform.OS === 'web' ? 'Share quotes from the app on your phone' : 'This phone can’t share pictures', undefined, 'info');
+    } catch {
+      toast('The picture couldn’t be made. Try again.', undefined, 'info');
+    }
+  };
 
   const save = () => {
     if (!book || !text.trim()) return;
@@ -89,9 +104,11 @@ export default function QuotePage() {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.page }}>
+      {old ? <QuoteStory q={old} view={story} /> : null}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: insets.top + 8, paddingBottom: 8 }}>
         <RoundButton name="close" label="Close" onPress={back} />
         <View style={{ flexDirection: 'row', gap: 8 }}>
+          {old ? <RoundButton name="ios-share" label="Share as a card" onPress={share} /> : null}
           {old ? (
             <RoundButton
               name="delete"

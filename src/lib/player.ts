@@ -47,20 +47,26 @@ export type PlayerState = {
   index: number;
   time: number;
   duration: number;
+  /** Playing, or asked to and on its way (loading): what the play button shows. */
   playing: boolean;
+  /** Loading or waiting for the network while it should be playing. */
   buffering: boolean;
+  /** The part couldn't be played (the source didn't answer, or the file is broken); cleared by the next try. */
+  failed: boolean;
   rate: number;
   /** When the sleep timer stops it (a time), or at the end of this part. */
   sleep: number | 'part' | null;
   /** Minutes until the sleep timer stops it, for showing. */
   sleepLeft: number | null;
+  /** Counts each time places are marked heard or not, so lists showing "Heard" redraw. */
+  marks: number;
 };
 
 const KEY = 'listening';
 type Saved = { last: Playable | null; places: Record<string, Kept>; rate: number };
 
 const saved: Saved = load();
-let state: PlayerState = { item: saved.last, index: saved.last ? (saved.places[saved.last.key]?.index ?? 0) : 0, time: saved.last ? (saved.places[saved.last.key]?.time ?? 0) : 0, duration: 0, playing: false, buffering: false, rate: saved.rate, sleep: null, sleepLeft: null };
+let state: PlayerState = { item: saved.last, index: saved.last ? (saved.places[saved.last.key]?.index ?? 0) : 0, time: saved.last ? (saved.places[saved.last.key]?.time ?? 0) : 0, duration: 0, playing: false, buffering: false, failed: false, rate: saved.rate, sleep: null, sleepLeft: null, marks: 0 };
 const listeners = new Set<() => void>();
 const finishers = new Set<(item: Playable) => void>();
 
@@ -99,6 +105,8 @@ function persist() {
 }
 
 function set(patch: Partial<PlayerState>) {
+  // The player reports twice a second, paused or not: nothing changed, nothing to draw.
+  if ((Object.keys(patch) as (keyof PlayerState)[]).every((k) => Object.is(state[k], patch[k]))) return;
   state = { ...state, ...patch };
   listeners.forEach((l) => l());
 }
@@ -108,6 +116,14 @@ let player: AudioPlayer | null = null;
 let pendingSeek: number | null = null;
 let loadedKey = '';
 let loadedUrl = '';
+/** The listener asked it to play, and when: until it does, the button shows it coming (a part can take seconds to
+ * start), not a Play button that seems to have done nothing. */
+let wanted = false;
+let wantedAt = 0;
+function want(on: boolean) {
+  wanted = on;
+  wantedAt = Date.now();
+}
 const tickers = new Set<(s: PlayerState) => void>();
 
 /** Called every few seconds while something plays, and when it pauses (a server takes the place back). */
@@ -126,6 +142,11 @@ function ensurePlayer() {
 }
 
 function onStatus(s: AudioStatus) {
+  if (s.error) {
+    // Never the source's own words on screen: the player says plainly that this part didn't come.
+    want(false);
+    return set({ playing: false, buffering: false, failed: true });
+  }
   if (s.isLoaded && pendingSeek != null) {
     const at = pendingSeek;
     pendingSeek = null;
@@ -139,27 +160,32 @@ function onStatus(s: AudioStatus) {
   if (part && next && next.url === part.url && next.start != null && pendingSeek == null && s.currentTime >= next.start) {
     if (state.sleep === 'part') {
       player?.pause();
+      want(false);
       keep(true);
       return set({ playing: false, sleep: null, sleepLeft: null });
     }
     set({ index: state.index + 1 });
     showOnLockScreen();
   }
+  // Loaded and still, though asked to play, a moment after asking: the phone paused it (a call, headphones out).
+  if (wanted && s.isLoaded && !s.isBuffering && !s.playing && Date.now() - wantedAt > 1500) want(false);
+  const coming = wanted && !s.playing && (!s.isLoaded || s.isBuffering || Date.now() - wantedAt <= 1500);
   const start = startOf();
   const own = item?.tracks[state.index];
   set({
-    time: pendingSeek != null ? pendingSeek - start : Math.max(0, s.currentTime - start),
+    time: pendingSeek != null ? pendingSeek - start : Math.max(0, (s.currentTime || 0) - start),
     duration: own?.start != null ? own.secs : s.duration || own?.secs || 0,
-    playing: s.playing,
-    buffering: s.isBuffering && s.playing,
+    playing: s.playing || coming,
+    buffering: coming || (s.isBuffering && s.playing),
   });
-  if (!s.playing) tickers.forEach((t) => t(state));
+  if (!s.playing && !coming) tickers.forEach((t) => t(state));
 }
 
 function partEnded() {
   const item = state.item;
   if (!item) return;
   if (state.sleep === 'part') {
+    want(false);
     keep(true);
     return set({ playing: false, sleep: null, sleepLeft: null });
   }
@@ -171,7 +197,8 @@ function partEnded() {
   saved.places[item.key] = { index: 0, time: 0, at: Date.now(), done: true };
   persist();
   shared(item.key);
-  set({ playing: false, index: 0, time: 0 });
+  want(false);
+  set({ playing: false, buffering: false, index: 0, time: 0 });
   finishers.forEach((f) => f(item));
 }
 
@@ -187,7 +214,8 @@ function load_(index: number, time: number, play: boolean) {
   if (!item) return;
   const part = item.tracks[index];
   if (!part) return;
-  set({ index, time, duration: part.secs, buffering: play });
+  if (play) want(true);
+  set({ index, time, duration: part.secs, playing: play || state.playing, buffering: play, failed: false });
   loadedKey = `${item.key}#${index}`;
   const at = (part.start ?? 0) + time;
   if (loadedUrl === part.url && p.isLoaded) {
@@ -240,7 +268,8 @@ let sinceDiary = 0;
 setInterval(() => {
   if (state.sleep && typeof state.sleep === 'number' && Date.now() >= state.sleep) {
     player?.pause();
-    set({ sleep: null, sleepLeft: null, playing: false });
+    want(false);
+    set({ sleep: null, sleepLeft: null, playing: false, buffering: false });
     keep(true);
     return;
   }
@@ -248,7 +277,8 @@ setInterval(() => {
     const left = Math.max(1, Math.round((state.sleep - Date.now()) / 60_000));
     if (left !== state.sleepLeft) set({ sleepLeft: left });
   }
-  if (!state.playing || !state.item) return;
+  // Loading isn't listening.
+  if (!state.playing || state.buffering || !state.item) return;
   carry += 5;
   if (carry >= 60) {
     const m = Math.floor(carry / 60);
@@ -277,10 +307,14 @@ export function play(item: Playable, from?: { index: number; time?: number }) {
     const e = entry(item.book.key);
     if (!e || e.shelf === 'want') shelve(item.book, 'reading');
   }
-  if (same && !from) {
+  if (same && !from && !state.failed) {
     player?.play();
+    want(true);
+    set({ item, playing: true });
     return;
   }
+  // After a failure the part loads again from the start of its file, not from what the player kept.
+  if (state.failed) loadedUrl = '';
   load_(at.index, at.time ?? 0, true);
 }
 
@@ -288,18 +322,30 @@ export function toggle() {
   const item = state.item;
   if (!item) return;
   if (!player || !loadedKey.startsWith(`${item.key}#`)) return play(item);
+  if (state.failed) {
+    loadedUrl = '';
+    return load_(state.index, state.time, true);
+  }
   if (state.playing) {
     player.pause();
-    set({ playing: false });
+    want(false);
+    set({ playing: false, buffering: false });
     keep(true);
-  } else player.play();
+  } else {
+    // Shown as playing at once; the player's own update follows within half a second.
+    player.play();
+    want(true);
+    set({ playing: true });
+  }
 }
 
 export function seekTo(secs: number) {
   if (!player || !state.item) return;
   const t = Math.max(0, Math.min(secs, (state.duration || Infinity) - 1));
   set({ time: t });
-  player.seekTo(startOf() + t).catch(() => {});
+  // Before the part has loaded, a seek does nothing on Android: it waits for the load instead.
+  if (pendingSeek != null || !player.isLoaded) pendingSeek = startOf() + t;
+  else player.seekTo(startOf() + t).catch(() => {});
 }
 
 export const seekBy = (secs: number) => seekTo(state.time + secs);
@@ -326,6 +372,7 @@ export function setSleep(min: number | 'part' | null) {
 export function stop() {
   keep(true);
   player?.pause();
+  want(false);
   try {
     player?.clearLockScreenControls();
   } catch {
@@ -336,11 +383,38 @@ export function stop() {
   tickers.forEach((t) => t({ ...state, playing: false }));
   loadedKey = '';
   loadedUrl = '';
-  set({ item: null, playing: false });
+  set({ item: null, playing: false, buffering: false, failed: false });
 }
 
 /** Where something was left: its part and time, and whether it was heard to the end. */
 export const placeOf = (key: string): Kept | undefined => saved.places[key];
+
+/** Every kept place: what was begun and when, for Continue listening. */
+export const places = (): Record<string, Kept> => saved.places;
+
+/** Mark things heard to the end (or not heard, from the start). What's playing now is left as it is. */
+export function markHeard(keys: string[], heard: boolean) {
+  for (const k of keys) {
+    if (k === state.item?.key) continue;
+    if (heard) saved.places[k] = { index: 0, time: 0, at: Date.now(), done: true };
+    else delete saved.places[k];
+    shared(k);
+  }
+  persist();
+  set({ marks: state.marks + 1 });
+}
+
+/** Put places back as they were (an Undo). What's playing now is left as it is. */
+export function putPlaces(before: Record<string, Kept | undefined>) {
+  for (const [k, p] of Object.entries(before)) {
+    if (k === state.item?.key) continue;
+    if (p) saved.places[k] = p;
+    else delete saved.places[k];
+    shared(k);
+  }
+  persist();
+  set({ marks: state.marks + 1 });
+}
 
 /** Called with what finished, when the last part ends (the app asks how the book was). */
 export function onFinished(f: (item: Playable) => void) {
@@ -348,15 +422,20 @@ export function onFinished(f: (item: Playable) => void) {
   return () => void finishers.delete(f);
 }
 
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => void listeners.delete(l);
+};
+
+/** The whole state, for the player page and the mini player: they re-render with every update (twice a second). */
 export function usePlayer() {
-  return useSyncExternalStore(
-    (l) => {
-      listeners.add(l);
-      return () => listeners.delete(l);
-    },
-    () => state,
-    () => state,
-  );
+  return useSyncExternalStore(subscribe, () => state, () => state);
+}
+
+/** One value from the state, re-rendering only when it changes. `pick` returns a primitive or a kept object (`item`):
+ * pages and rows that only need what is playing must use this, or each re-renders twice a second while audio plays. */
+export function usePlayerWith<T>(pick: (s: PlayerState) => T): T {
+  return useSyncExternalStore(subscribe, () => pick(state), () => pick(state));
 }
 
 export const SPEEDS = [0.8, 1, 1.2, 1.5, 1.8, 2];

@@ -1,3 +1,7 @@
+// Plain React in this file: it reads the app's stores while drawing (heardOf, entry, placeOf and the like), and the
+// React Compiler would keep their first answers, so a shelf, a mark or a place would change and the page wouldn't.
+'use no memo';
+
 import { useFonts } from 'expo-font';
 import { NavigationBar } from 'expo-navigation-bar';
 import { Stack } from 'expo-router';
@@ -22,6 +26,8 @@ import { Outlined, Rounded } from '@/ui/icons';
 import { UpdatePrompt } from '@/ui/updates';
 import { WhatsNew } from '@/ui/whatsNew';
 import { LockGate } from '@/ui/lockGate';
+import { MenuHost } from '@/ui/menu';
+import { PageMini } from '@/ui/miniPlayer';
 import { ToastHost } from '@/ui/toast';
 import { C } from '@/ui/theme';
 import { Welcome } from '@/ui/welcome';
@@ -109,7 +115,9 @@ export default function RootLayout() {
               <Stack.Screen name="player" options={{ animation: 'slide_from_bottom' }} />
               <Stack.Screen name="server-add" options={{ animation: 'fade_from_bottom' }} />
             </Stack>
+            <PageMini />
             <ShelfSheetHost />
+            <MenuHost />
             <LogSheetHost />
             <WhatsNew />
             <UpdatePrompt />

@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import type { ComponentRef, RefObject } from 'react';
 import { View } from 'react-native';
 
 import type { Quote } from '@/lib/diary';
@@ -61,5 +62,43 @@ export function QuoteCard({ q, showBook = true }: { q: Quote; showBook?: boolean
         ) : null}
       </View>
     </TapCard>
+  );
+}
+
+/** A kept quote as a story picture (9 by 16) in its book's colour, to share: drawn off screen at a fixed size, so the
+ * picture is the same whatever the phone's text size. */
+export function QuoteStory({ q, view }: { q: Quote; view: RefObject<ComponentRef<typeof View> | null> }) {
+  const ground = tintOf(artOf(q.book));
+  const tamil = hasTamil(q.text);
+  const n = q.text.length;
+  const size = tamil ? (n > 260 ? 15 : 18) : n > 420 ? 15 : n > 240 ? 18 : n > 120 ? 22 : 26;
+  const place = quotePlace(q.page, true);
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', left: -10000, top: 0 }}>
+      <View ref={view} collapsable={false} style={{ width: 360, height: 640, backgroundColor: ground, padding: 30, justifyContent: 'space-between' }}>
+        <T allowFontScaling={false} style={{ fontFamily: F.display, fontSize: 84, lineHeight: 70, color: 'rgba(255,255,255,0.5)', marginBottom: -24 }}>
+          “
+        </T>
+        <T allowFontScaling={false} style={{ fontFamily: fontFor(F.serif, q.text), fontSize: size, lineHeight: Math.round(size * (tamil ? 1.7 : 1.36)), color: C.white, letterSpacing: tamil ? 0 : -0.15 }} numberOfLines={18}>
+          {q.text}
+        </T>
+        <View style={{ gap: 14 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <RefCover b={q.book} width={40} flat />
+            <View style={{ flex: 1 }}>
+              <T v="label" allowFontScaling={false} color={C.white} numberOfLines={2}>
+                {q.book.title}
+              </T>
+              <T v="meta" allowFontScaling={false} color="rgba(255,255,255,0.78)" numberOfLines={1}>
+                {[q.book.authors.split(',')[0], place].filter(Boolean).join(' · ')}
+              </T>
+            </View>
+          </View>
+          <T v="small" allowFontScaling={false} color="rgba(255,255,255,0.7)">
+            Kept in Story Heart
+          </T>
+        </View>
+      </View>
+    </View>
   );
 }

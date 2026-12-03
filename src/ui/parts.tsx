@@ -5,7 +5,7 @@ import type { StyleProp, TextProps, TextStyle, ViewStyle } from 'react-native';
 import Animated, { interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { usePlayer } from '@/lib/player';
+import { usePlayerWith } from '@/lib/player';
 
 import { Outlined, Rounded } from './icons';
 import type { IconName } from './icons';
@@ -172,8 +172,13 @@ export function RoundButton({
 export function useTabBarRoom() {
   const insets = useSafeAreaInsets();
   // Something playing puts the mini player over the tab bar (60, and 8 between).
-  const playing = !!usePlayer().item;
+  const playing = usePlayerWith((s) => !!s.item);
   return insets.bottom + TAB_BAR.height + TAB_BAR.gap + 24 + (playing ? 68 : 0);
+}
+
+/** Room at the foot of a page off the tabs for the mini player there (PageMini), while something is put on. */
+export function useMiniRoom() {
+  return usePlayerWith((s) => (s.item ? 76 : 0));
 }
 
 /**
@@ -215,6 +220,7 @@ export function TabPage({ title, actions, children, gap = 0 }: { title: string; 
  * and the title comes over the content (DESIGN.md: solid bars over scrolling content). */
 export function Page({ title, children, actions }: { title?: string; children: ReactNode; actions?: ReactNode }) {
   const insets = useSafeAreaInsets();
+  const mini = useMiniRoom();
   const router = useRouter();
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const y = useSharedValue(0);
@@ -235,7 +241,7 @@ export function Page({ title, children, actions }: { title?: string; children: R
           {title ?? ''}
         </T>
       </Animated.View>
-      <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 40 }} showsVerticalScrollIndicator={false}>
+      <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 40 + mini }} showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 16 }}>
           <RoundButton name="arrow-back" label="Back" onPress={back} />
           <View style={{ flexDirection: 'row', gap: 8 }}>{actions}</View>
@@ -256,7 +262,8 @@ export function SectionHead({ title, sub, onPress, action, style }: { title: str
   return (
     <View style={[{ paddingHorizontal: GUTTER }, style]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'button' : 'header'} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 2, flexShrink: 1, minWidth: 0 }}>
+        <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'button' : 'header'} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 2, flex: 1, minWidth: 0 }}>
+          {/* A known width to measure against: shrink-wrapped, Android cut a two-word title to its first word. */}
           <T v="section" style={{ flexShrink: 1, minWidth: 0 }}>{title}</T>
           {onPress && !action ? <Icon name="chevron-right" size={24} color={C.mute} /> : null}
         </Pressable>
