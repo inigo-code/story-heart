@@ -28,8 +28,8 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
   - **Keep-alive and backup:** `supabase/schema.sql` gains `ping()` (returns 1, open to signed-out callers; already run
     on the project), because the tables are closed to them. In the backups repo (`Prompt Heartackups`, private
     inigo-code/prompt-heart-backups), `keepalive.yml` pings Story Heart too and `backup-story-heart.yml` makes a
-    nightly encrypted backup once the `STORY_HEART_DB_URL` secret is set. Committed there as `ec072fe`, **not pushed**
-    (the push was refused by the session's permission check; Inigo pushes it).
+    nightly encrypted backup once the `STORY_HEART_DB_URL` secret is set. Inigo pushed it; a manual keep-alive run
+    passed for all three projects. The backup waits for the `STORY_HEART_DB_URL` secret (not set yet).
   - **EAS:** Inigo ran `eas init`: the project is `@inigojo/story-heart` (id `bb341369-…541f`, in app.json with the
     update URL `u.expo.dev/<id>`, so release builds now check for over-the-air updates). Its init also wrote three
     Android permissions and an expo-navigation-bar setting into app.json; they were left out, as the plugins add them
@@ -48,7 +48,8 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
   - **Site:** before release it says "Coming soon" (the repo is private, so its release links were 404s); the privacy
     policy is effective 3 December 2026, since sign-in emails link to it. `Sites\Story Heart` is now a local git repo
     (no remote), and `Tools\publish_heartapps.py` has `"Story Heart": "story-heart"` in PARTS; the dry run builds.
-    Publishing was refused by the permission check; Inigo runs `python publish_heartapps.py` in Tools.
+    Inigo published it on 2026-12-03: https://heartapps.github.io/story-heart/ and its privacy, delete-account and
+    F-Droid pages answer.
   - **Project Madurai:** Inigo sent the email (`store/project-madurai-email.md`).
   - **apps.json:** left for release day. Adding Story Heart rewrites four other apps' About cards and four sites'
     footers, which then need OTAs and publishes.
