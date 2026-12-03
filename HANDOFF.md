@@ -187,7 +187,14 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
   and a newer search stops the one running. Pride and Prejudice: 73 places for "Netherfield" in under a second on a
   PC; Dracula on the emulator: 16 places in about 3 s. Checked in the web preview and on the emulator (Black). An
   excerpt starts at its own text node, so a word just before an inline tag can be missing from it.
-- Milestone 3, still to do: a storage page listing downloads.
+- **Downloads and storage (2026-12-03):** You, Downloads and storage opens `downloads`: the free books on the phone
+  (newest or largest first) with size, date and how far read, their total, the room left on the phone
+  (`freeSpace()` in `bookFiles.ts`; the web preview doesn't show it), Remove per book and "Remove N finished books".
+  Removing (here and on the book page) goes through `removeLater` in `downloads.ts`: the book leaves the list at once
+  and its file 6.5 s later, so the toast's Undo brings it back; opening it meanwhile keeps it. Checked on the emulator
+  (sort, remove, Undo, the file still there after) and in the web preview (the file gone after the Undo window). Not
+  yet tried: "Remove finished books" with a finished book on the phone.
+- Milestone 3 is done, bar a check on a real mid-range phone (Library speed, search speed in a long book).
 - Milestone 7 (new): your own libraries (OPDS, Kavita, Audiobookshelf), files and watched folders, comics (CBZ, CBR, CB7,
   CBT), the other ebook formats, and free comics. Milestones 8 to 10 are the old 7 to 9. Section 3 of PLAN.md lists
   every format and source.

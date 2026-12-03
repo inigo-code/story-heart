@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 
 import { useDiary } from '@/lib/diary';
+import { sizeLabel, useDownloads } from '@/lib/downloads';
 import { useProgress } from '@/lib/progress';
 import { setSettings, useSettings } from '@/lib/settings';
 import { Rise } from '@/ui/motion';
@@ -16,6 +17,8 @@ export default function Profile() {
   const s = useSettings();
   const soon = () => toast('Coming in a later update');
   const diary = useDiary();
+  const downloads = useDownloads();
+  const downloaded = Object.keys(downloads.done).length;
   const { total, streak } = useProgress();
   const read = diary.on('read').length;
   const minutes = Math.round(total);
@@ -69,7 +72,7 @@ export default function Profile() {
         <Group style={{ marginTop: 12 }}>
           <Row icon="dns" title="Your libraries" sub="Kavita, Ubooquity, Calibre-Web, Audiobookshelf" onPress={soon} divider={false} />
           <Row icon="folder-open" title="Folders on this phone" onPress={soon} />
-          <Row icon="download" title="Downloads and storage" onPress={soon} />
+          <Row icon="download" title="Downloads and storage" value={downloaded ? sizeLabel(downloads.total) : undefined} onPress={() => router.push('/downloads')} />
         </Group>
       </Rise>
 

@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { allBooks, book as findBook } from '@/lib/catalog';
 import { SHELVES, fromCatalog, shelve, useDiary } from '@/lib/diary';
-import { removeDownload, sizeLabel, useDownloads } from '@/lib/downloads';
+import { removeLater, sizeLabel, useDownloads } from '@/lib/downloads';
 import { positionOf } from '@/lib/positions';
 import { BookCover, BookRow } from '@/ui/books';
 import { tintOf } from '@/ui/cover';
@@ -204,8 +204,8 @@ export default function BookPage() {
                     <Tap
                       onPress={() => {
                         tick();
-                        removeDownload(b.id);
-                        toast('Removed from this phone. Your place and quotes stay', undefined, 'delete-outline');
+                        const undo = removeLater([b.id]);
+                        toast('Removed from this phone. Your place and quotes stay', { label: 'Undo', run: undo }, 'delete-outline');
                       }}
                       accessibilityRole="button"
                       accessibilityLabel="Remove the book from this phone"

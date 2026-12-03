@@ -14,6 +14,9 @@ type State = { done: Record<string, Download>; busy: Record<string, number> };
 const KEY = 'downloads';
 let state: State = { done: load(), busy: {} };
 const listeners = new Set<() => void>();
+/** Books just removed, kept a few seconds for Undo before their files go. */
+const leaving = new Map<string, { d: Download; t: ReturnType<typeof setTimeout> }>();
+const UNDO_FOR = 6500;
 
 function load(): Record<string, Download> {
   try {
@@ -28,7 +31,10 @@ function set(next: State, persist = false) {
   state = next;
   if (persist) {
     try {
-      storage.setItemSync(KEY, JSON.stringify(state.done));
+      // A book in its moment for Undo still has its file, so the saved list keeps it until the file goes.
+      const kept = { ...state.done };
+      for (const [id, l] of leaving) kept[id] = l.d;
+      storage.setItemSync(KEY, JSON.stringify(kept));
     } catch {
       // The list still holds for this session.
     }
@@ -45,6 +51,11 @@ const pending = new Map<string, Promise<boolean>>();
  * source is busy). A second call while it downloads waits for the first. */
 export function download(b: Book): Promise<boolean> {
   if (isDownloaded(b.id)) return Promise.resolve(true);
+  // Removed a moment ago: its file is still here, so it simply comes back.
+  if (leaving.has(b.id)) {
+    restore([b.id]);
+    return Promise.resolve(true);
+  }
   if (!b.epub) return Promise.resolve(false);
   const running = pending.get(b.id);
   if (running) return running;
@@ -78,6 +89,39 @@ export function removeDownload(id: string) {
   set({ ...state, done }, true);
 }
 
+/** Remove books from the phone with a moment for Undo: they leave the list at once, their files a few seconds later.
+ * Returns the undo. Their places in the diary, progress and quotes stay. */
+export function removeLater(ids: string[]): () => void {
+  const done = { ...state.done };
+  for (const id of ids) {
+    const d = done[id];
+    if (!d || leaving.has(id)) continue;
+    delete done[id];
+    const t = setTimeout(() => {
+      leaving.delete(id);
+      // Downloaded again meanwhile: keep it.
+      if (state.done[id]) return;
+      dropBook(id);
+      set(state, true);
+    }, UNDO_FOR);
+    leaving.set(id, { d, t });
+  }
+  set({ ...state, done });
+  return () => restore(ids);
+}
+
+function restore(ids: string[]) {
+  const done = { ...state.done };
+  for (const id of ids) {
+    const l = leaving.get(id);
+    if (!l) continue;
+    clearTimeout(l.t);
+    leaving.delete(id);
+    done[id] = l.d;
+  }
+  set({ ...state, done });
+}
+
 export function useDownloads() {
   const s = useSyncExternalStore(
     (l) => {
@@ -91,6 +135,8 @@ export function useDownloads() {
     done: s.done,
     /** 0 to 1 while downloading, undefined otherwise. */
     busy: (id: string) => s.busy[id] as number | undefined,
+    /** Every download under way, 0 to 1. */
+    busyAll: s.busy,
     total: Object.values(s.done).reduce((a, d) => a + d.size, 0),
   };
 }

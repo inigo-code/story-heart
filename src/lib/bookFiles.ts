@@ -38,6 +38,16 @@ export async function fetchBook(id: string, url: string, onProgress?: (part: num
 
 export const hasBook = (id: string) => fileOf(id).exists;
 
+/** Room left on the phone, in bytes (null when it can't say). */
+export function freeSpace(): number | null {
+  try {
+    const n = Paths.availableDiskSpace;
+    return n > 0 ? n : null;
+  } catch {
+    return null;
+  }
+}
+
 export function dropBook(id: string) {
   const f = fileOf(id);
   if (f.exists) f.delete();

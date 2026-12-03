@@ -30,6 +30,9 @@ export async function fetchBook(id: string, url: string, onProgress?: (part: num
 /** The cache can't be asked synchronously; the downloads list is trusted, and a missing book reads as null. */
 export const hasBook = (_id: string) => true;
 
+/** The browser doesn't say how much room is left without asking; the preview shows nothing. */
+export const freeSpace = (): number | null => null;
+
 export function dropBook(id: string) {
   caches.open(CACHE).then((c) => c.delete(keyOf(id))).catch(() => {});
 }
