@@ -25,6 +25,8 @@ export type Settings = {
   /** Minutes after midnight. */
   reminderMinutes: number;
   lockOn: boolean;
+  /** Seconds in the background before App lock asks again (0: every time). */
+  lockAfter: number;
   /** The last What's new the reader has seen (WHATS_NEW.id). 0 on a fresh install, which shows none. */
   seenWhatsNew: number;
   /** Set once the app has opened before, so a fresh install doesn't greet with What's new. */
@@ -42,6 +44,7 @@ const DEFAULTS: Settings = {
   reminderOn: false,
   reminderMinutes: 21 * 60,
   lockOn: false,
+  lockAfter: 60,
   seenWhatsNew: 0,
   opened: false,
   reader: READER_LOOK,

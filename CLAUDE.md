@@ -13,7 +13,7 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
 - `src/app/`: the routes. `(tabs)/` holds Home (`index`), Library, Podcasts and Quotes in a floating tab bar; pushed
   pages: `search`, `book/[id]` (a free book), `read/[id]` (the reader), `entry/[id]` (a book in the diary), `shelf` (My shelves), `downloads` (books and episodes on the phone), `mine` (Your books: files, folders, libraries), `server-add`,
   `server/[id]` (an OPDS catalogue or an Audiobookshelf server), `player` (what's playing), `add` (a book
-  by hand), `quote` (keep or edit a quote), `collection/[id]`, `kind/[tag]` (a Library shelf in full), `streak`, `goal`, `stats`, `recap`, `reminder`, `show/[id]`, `chart`, `podcast-search`, `profile` (You and settings), `account` (sign in and sync), `about`.
+  by hand), `quote` (keep or edit a quote), `collection/[id]`, `kind/[tag]` (a Library shelf in full), `streak`, `goal`, `stats`, `recap`, `reminder`, `show/[id]`, `chart`, `podcast-search`, `profile` (You and settings), `account` (sign in and sync), `lock` (App lock), `backup`, `about`.
 - `src/lib/`: no UI. `settings.ts` (one kv-store value), `storage.ts` (expo-sqlite kv-store; `storage.web.ts` for the
   web preview), `whatsNew.ts`, `heartAppsList.ts`, `problemReport.ts` and `problemLog.ts` (master copies in
   Heart Apps\Tools\expo\problem-report).
@@ -28,6 +28,7 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
   `tools/library/make_librivox.py`): the library's free audiobooks. `player.ts`: the one player (expo-audio) for
   audiobooks and episodes, with the lock screen, speed, sleep timer and kept places. `progress.ts`: minutes a day (by kind) and the streak. `stats.ts`: a week, month or year's
   numbers. `reminder.ts` (expo-notifications; `.web.ts` none). `shareImage.ts` (a view as a story picture; `.web.ts` none).
+  `lock.ts` (App lock: expo-local-authentication; `.web.ts` none). `backup.ts` (the diary as one file; `.web.ts` none).
   `supabase.ts` (null until its two EXPO_PUBLIC_ values are set) and `sync.ts` (the account and sync: `syncable`,
   `touch`, one `records` table; `supabase/schema.sql`, `supabase/SETUP.md`).
   `podcasts.ts`: Apple's public charts, lookup and search, each show's RSS feed, and shows added by link.
@@ -46,7 +47,7 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
   `books.tsx` (tiles, rows, stacks, collection cards), `goal.tsx` (ring, streak, week), `motion.tsx` (`Tap`, `Rise`,
   `tick`), `diary.tsx` (the shelf sheet `chooseShelf`, Continue card, shelf tiles), `refCover.tsx` (a diary book's cover),
   `log.tsx` (`Stars`, the log sheet `openLog`), `miniPlayer.tsx` (over the tab bar), `listen.ts` (`listenTo`), `quote.tsx` (`QuoteCard`), `track.tsx` (the one slider), `celebrate.tsx` and `flame.tsx`
-  (the streak), `podcast.tsx`, `welcome.tsx`, `icons.tsx` (Material Icons rounded and outlined), `toast.tsx`, `whatsNew.tsx`.
+  (the streak), `podcast.tsx`, `welcome.tsx`, `icons.tsx` (Material Icons rounded and outlined), `toast.tsx`, `whatsNew.tsx`, `lockGate.tsx` (the lock screen over the app).
 - `assets/fonts/`: static cuts made by `tools/fonts/make_fonts.py` from `assets/fonts/source/` (variable fonts, OFL).
 - `scripts/make-icons.mjs`: the launcher, adaptive, splash, favicon and Play icons from the story flame.
   `scripts/ota.mjs`: over-the-air updates per channel.

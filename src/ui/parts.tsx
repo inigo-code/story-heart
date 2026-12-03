@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { StyleProp, TextProps, TextStyle, ViewStyle } from 'react-native';
 import Animated, { interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -211,15 +211,33 @@ export function TabPage({ title, actions, children, gap = 0 }: { title: string; 
   );
 }
 
-/** A pushed page: a round back button, then a big title, then the content. */
+/** A pushed page: a round back button, then a big title, then the content. Scrolled, a solid bar with the back button
+ * and the title comes over the content (DESIGN.md: solid bars over scrolling content). */
 export function Page({ title, children, actions }: { title?: string; children: ReactNode; actions?: ReactNode }) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  const y = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((e) => {
+    y.set(e.contentOffset.y);
+  });
+  const bar = useAnimatedStyle(() => ({ opacity: interpolate(y.get(), [24, 56], [0, 1], 'clamp') }));
   return (
     <View style={{ flex: 1, backgroundColor: C.page }}>
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 40 }} showsVerticalScrollIndicator={false}>
+      {/* The status bar's strip stays solid; the bar under it comes in as the page scrolls. Until then only its back
+          button (over the page's own) takes a tap. */}
+      <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: C.page, zIndex: 2 }} />
+      <Animated.View pointerEvents="box-none" style={[styles.bar, { height: insets.top + 56, paddingTop: insets.top, zIndex: 3 }, bar]}>
+        <View style={{ position: 'absolute', left: 16, bottom: 8 }}>
+          <RoundButton name="arrow-back" label="Back" onPress={back} />
+        </View>
+        <T v="label" numberOfLines={1} style={{ fontSize: 16, maxWidth: '62%' }}>
+          {title ?? ''}
+        </T>
+      </Animated.View>
+      <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 40 }} showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 16 }}>
-          <RoundButton name="arrow-back" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+          <RoundButton name="arrow-back" label="Back" onPress={back} />
           <View style={{ flexDirection: 'row', gap: 8 }}>{actions}</View>
         </View>
         {title ? (
@@ -228,7 +246,7 @@ export function Page({ title, children, actions }: { title?: string; children: R
           </T>
         ) : null}
         {children}
-      </ScrollView>
+      </Animated.ScrollView>
     </View>
   );
 }
@@ -328,6 +346,7 @@ export function Chip({ label, icon, on, onPress }: { label: string; icon?: IconN
       onPress={onPress}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: !!on }}
+      hitSlop={4}
       scale={0.95}
       style={{
         height: 40,

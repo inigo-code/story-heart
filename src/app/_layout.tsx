@@ -20,6 +20,7 @@ import { ShelfSheetHost } from '@/ui/diary';
 import { LogSheetHost, openLog } from '@/ui/log';
 import { Outlined, Rounded } from '@/ui/icons';
 import { WhatsNew } from '@/ui/whatsNew';
+import { LockGate } from '@/ui/lockGate';
 import { ToastHost } from '@/ui/toast';
 import { C } from '@/ui/theme';
 import { Welcome } from '@/ui/welcome';
@@ -91,7 +92,7 @@ export default function RootLayout() {
         {!s.onboarded ? (
           <Welcome />
         ) : (
-          <>
+          <LockGate>
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.page }, animation: 'ios_from_right' }}>
               <Stack.Screen name="(tabs)" />
               <Stack.Screen name="book/[id]" options={{ animation: 'fade_from_bottom' }} />
@@ -111,7 +112,7 @@ export default function RootLayout() {
             <LogSheetHost />
             <WhatsNew />
             <CelebrationHost />
-          </>
+          </LockGate>
         )}
         <ToastHost />
       </View>

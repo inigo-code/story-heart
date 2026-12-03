@@ -10,7 +10,6 @@ import { useSync } from '@/lib/sync';
 import { Rise } from '@/ui/motion';
 import { Button, Group, Icon, Page, Row, SectionHead, T } from '@/ui/parts';
 import { C, GUTTER, R } from '@/ui/theme';
-import { toast } from '@/ui/toast';
 
 // You: the reader's numbers, the account (optional), reading goals, downloads and settings, then About.
 
@@ -18,7 +17,6 @@ export default function Profile() {
   const router = useRouter();
   const s = useSettings();
   const sync = useSync();
-  const soon = () => toast('Coming in a later update');
   const diary = useDiary();
   const downloads = useDownloads();
   const downloaded = Object.keys(downloads.done).length;
@@ -82,8 +80,8 @@ export default function Profile() {
       <Rise i={4} style={{ marginTop: 26 }}>
         <SectionHead title="Privacy" />
         <Group style={{ marginTop: 12 }}>
-          <Row icon="lock" title="App lock" value={s.lockOn ? 'On' : 'Off'} onPress={soon} divider={false} />
-          <Row icon="backup" title="Backup" sub="Save your diary to a file, or open one" onPress={soon} />
+          <Row icon="lock" title="App lock" value={s.lockOn ? 'On' : 'Off'} onPress={() => router.push('/lock')} divider={false} />
+          <Row icon="backup" title="Backup" sub="Save your diary to a file, or open one" onPress={() => router.push('/backup')} />
         </Group>
       </Rise>
 

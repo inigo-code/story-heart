@@ -279,6 +279,28 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
   Supabase (no account was created). Decided: the diary stays one kv value per store rather than moving to SQLite tables
   (PLAN.md section 6): sync needs only per-record change marks, and the tables can come when a diary grows large.
 
+- **Milestone 10, polish and the quality gate (2026-12-03):** App lock (`lock`, `src/lib/lock.ts`,
+  `src/ui/lockGate.tsx`): the phone's fingerprint, face or screen lock (expo-local-authentication, Watch Heart's fix
+  for the prompt lost while the app comes back), asked before turning it on or off, locking again after at once, 1, 5
+  or 30 minutes away; with no screen lock on the phone it never locks the reader out. Backup (`backup`,
+  `src/lib/backup.ts`): the diary's stores as one JSON file saved into a folder the reader picks (Android's picker, no
+  storage permission) and opened again with a plain count and Replace; this phone's own settings (lock, reminder) stay,
+  and sync starts over as a first sync so the newer copy of each record wins. Pushed pages now have a solid bar that
+  fades in over scrolling content (DESIGN.md), the status-bar strip always solid. Expo 58.1.1. The reminder's
+  status-bar icon is the story flame's silhouette (`assets/notification-icon.png`, from Tools'
+  `expo/notification-icons.mjs`), no longer the launcher's monochrome. Chips have a 48 dp touch area. Checked: no raw
+  error reaches the screen (the one `e.message` maps to plain states), typecheck and lint.
+  On the emulator (build 31, with a test PIN): App lock turns on and off behind the PIN, doesn't lock right after its
+  own prompt, locks at a cold start and on coming back, asks by itself, Back doesn't pass it, and unlocking returns to
+  the same page. Backup saved to a picked folder (Android refuses the Download folder itself; its picker says so
+  and offers a new folder), a book file picked by mistake gets a plain line, and Replace brought back the saved goal
+  after a change, kept the lock on and restarted. The new pages, the lock screen and the chips hold at 200% text.
+  Milestone 8 there too (build 30): the goal ring, Recap's share sheet with its 9:16 picture, the reminder's
+  permission, and the reminder itself at 9 pm (clock moved forward): "A few pages?", the flame icon, no book named,
+  the next day's already set. Found and fixed on the way: the backup picker's result shape (it read nothing); the
+  backup page's line about an account now shows only once accounts are on.
+  Not checked here: a real Supabase, a Kavita or Calibre-Web server, a phone with a fingerprint reader.
+
 ## Decisions
 
 See PLAN.md section 15. Since then: the look was redone from Mobbin references and built (2026-12-02; PLAN.md section 2).
