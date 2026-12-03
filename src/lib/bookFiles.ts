@@ -39,6 +39,9 @@ export async function fetchBook(id: string, url: string, onProgress?: (part: num
 
 export const hasBook = (id: string) => fileOf(id).exists;
 
+/** The book's file on the phone, for a native viewer (PDFs). */
+export const bookUri = (id: string) => fileOf(id).uri;
+
 /** Keep a copy of one of the reader's own files (picked, or from a folder) as a book. Resolves to its size. */
 export async function keepBook(id: string, source: File): Promise<number> {
   const f = fileOf(id);

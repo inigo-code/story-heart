@@ -1,0 +1,62 @@
+import * as Updates from 'expo-updates';
+import { useEffect, useState } from 'react';
+import { AppState, Modal, Pressable, View } from 'react-native';
+
+import { useSettings } from '@/lib/settings';
+
+import { Button, T } from './parts';
+import { C, R } from './theme';
+
+// Over-the-air updates (eas update), as in the other Heart Apps. Only real builds receive them. expo-updates never
+// checks by itself (checkAutomatically is NEVER in app.json): the app checks at launch and on each return, only while
+// "Updates" is on in You, then offers a restart once the new version has downloaded. What's new follows the restart.
+export const updatesOn = Updates.isEnabled && !__DEV__;
+
+export function UpdatePrompt() {
+  const s = useSettings();
+  const u = Updates.useUpdates();
+  const [dismissed, setDismissed] = useState(false);
+  const [restarting, setRestarting] = useState(false);
+
+  useEffect(() => {
+    if (!updatesOn || !s.updateCheck) return;
+    const check = () =>
+      Updates.checkForUpdateAsync()
+        .then((r) => (r.isAvailable ? Updates.fetchUpdateAsync() : undefined))
+        .then(() => setDismissed(false))
+        .catch(() => {});
+    check();
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'active') check();
+    });
+    return () => sub.remove();
+  }, [s.updateCheck]);
+
+  if (!updatesOn) return null;
+  const later = () => setDismissed(true);
+  return (
+    <Modal visible={u.isUpdatePending && !dismissed} transparent animationType="fade" onRequestClose={later} statusBarTranslucent navigationBarTranslucent>
+      <Pressable onPress={later} accessibilityLabel="Later" style={{ flex: 1, backgroundColor: 'rgba(23,25,43,0.45)', justifyContent: 'flex-end' }}>
+        <Pressable style={{ backgroundColor: C.page, borderTopLeftRadius: R.hero, borderTopRightRadius: R.hero, padding: 24, paddingBottom: 40, gap: 14 }}>
+          <View style={{ alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: C.line, marginBottom: 6 }} />
+          <T v="title" accessibilityRole="header">
+            A new version is ready
+          </T>
+          <T v="body" color={C.ink2}>
+            Restart Story Heart to use it. Your diary and your places are safe.
+          </T>
+          <Button
+            label={restarting ? 'Restarting…' : 'Restart now'}
+            disabled={restarting}
+            onPress={() => {
+              setRestarting(true);
+              Updates.reloadAsync().catch(() => setRestarting(false));
+            }}
+            style={{ marginTop: 6 }}
+          />
+          <Button label="Later" kind="quiet" onPress={later} />
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+}

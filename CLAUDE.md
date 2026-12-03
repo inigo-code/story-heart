@@ -19,7 +19,8 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
   Heart Apps\Tools\expo\problem-report).
 - `src/lib/catalog.ts`: the hand-picked free books (each with its designed cover), collections and genres, and the
   English library from `gutenberg.json` (built by `tools/library/make_gutenberg.py`) and the Tamil library from `tamil.json`
-  (`tools/library/make_tamil.py`). `net.ts`: the app's user agent. `mybooks.ts`: the reader's own books (files, folders, from their servers).
+  (`tools/library/make_tamil.py`). `net.ts`: the app's user agent. `mybooks.ts`: the reader's own books (files, folders, from their servers). `pdf.ts`: the PDF page module
+  (`modules/pdf-pages`, Android's PdfRenderer).
   `servers.ts` (passwords in expo-secure-store), `opds.ts` (OPDS 1 and Kavita's progress), `abs.ts` (Audiobookshelf),
   `serverSync.ts`.
 - `src/lib/diary.ts`: the reader's books on three shelves, with progress, dates, rating and review, earlier readings,
@@ -38,7 +39,8 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
   `dictionary.ts`: the reader's Look up, English from `assets/dictionary/en.db` (Open English WordNet, built by
   `tools/dictionary/make_dictionary.py`), else `wiktionary.ts` (Tamil, and what WordNet lacks; `.web.ts`: Wiktionary only).
 - `src/reader/`: the reader. `page.ts` is generated (don't edit): `reader/main.js` and `vendor/foliate-js` bundled by
-  `scripts/make-reader.mjs`. `ReaderView.tsx` (a WebView; `.web.tsx` an iframe), `bridge.ts` (the messages), `search.tsx` (search in the book), `aloud.tsx`
+  `scripts/make-reader.mjs`. `ReaderView.tsx` (a WebView; `.web.tsx` an iframe), `bridge.ts` (the messages), `pdf.tsx` (PDFs, page by page as
+  pictures), `reader/documents.js` (text, Markdown, web pages, Word, OpenDocument and RTF made into books), `search.tsx` (search in the book), `aloud.tsx`
   (read aloud with the phone's voice, expo-speech), `look.ts`
   (themes, sizes), `fonts.ts` (the page's @font-face rules).
 - `vendor/foliate-js/`: the reading engine, MIT, copied from its author's GitHub at a pinned commit (see its README).
@@ -47,7 +49,7 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
   `books.tsx` (tiles, rows, stacks, collection cards), `goal.tsx` (ring, streak, week), `motion.tsx` (`Tap`, `Rise`,
   `tick`), `diary.tsx` (the shelf sheet `chooseShelf`, Continue card, shelf tiles), `refCover.tsx` (a diary book's cover),
   `log.tsx` (`Stars`, the log sheet `openLog`), `miniPlayer.tsx` (over the tab bar), `listen.ts` (`listenTo`), `quote.tsx` (`QuoteCard`), `track.tsx` (the one slider), `celebrate.tsx` and `flame.tsx`
-  (the streak), `podcast.tsx`, `welcome.tsx`, `icons.tsx` (Material Icons rounded and outlined), `toast.tsx`, `whatsNew.tsx`, `lockGate.tsx` (the lock screen over the app).
+  (the streak), `podcast.tsx`, `welcome.tsx`, `icons.tsx` (Material Icons rounded and outlined), `toast.tsx`, `whatsNew.tsx`, `updates.tsx` (the over-the-air update check and restart), `lockGate.tsx` (the lock screen over the app).
 - `assets/fonts/`: static cuts made by `tools/fonts/make_fonts.py` from `assets/fonts/source/` (variable fonts, OFL).
 - `scripts/make-icons.mjs`: the launcher, adaptive, splash, favicon and Play icons from the story flame.
   `scripts/ota.mjs`: over-the-air updates per channel.
@@ -56,7 +58,8 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
 - `plugins/withHomeServers.js`: plain HTTP and the reader's own certificates, for home servers (the app's code keeps
   plain HTTP to home-network addresses).
 - `plugins/withOptionalHardware.js`: shared by all Heart Apps (master in `..\Tools\expo\`); keep it last in app.json.
-- `store/graphics/`: Play graphics.
+- `store/`: `listing.md` and `play-console.md` (drafts for Play), `graphics/` (Play graphics). The site's draft is in
+  `..\Sites\Story Heart` (not published).
 
 ## Commands
 

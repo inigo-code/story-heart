@@ -15,7 +15,7 @@ import { toast } from '@/ui/toast';
 // own libraries (OPDS catalogues, Audiobookshelf). Every book reads in the same reader as the free library's. Nothing
 // here leaves the phone, except to the reader's own servers.
 
-const KIND: Record<Mine['format'], string> = { epub: 'EPUB', mobi: 'Kindle', fb2: 'FB2', fbz: 'FB2', cbz: 'Comic', cbt: 'Comic' };
+const KIND: Record<Mine['format'], string> = { epub: 'EPUB', pdf: 'PDF', mobi: 'Kindle', fb2: 'FB2', fbz: 'FB2', cbz: 'Comic', cbt: 'Comic', txt: 'Text', md: 'Markdown', html: 'Web page', docx: 'Word', odt: 'OpenDocument', rtf: 'RTF' };
 
 export default function YourBooks() {
   const router = useRouter();
@@ -72,8 +72,8 @@ export default function YourBooks() {
     <Page title="Your books">
       <Rise i={0}>
         <T v="meta" color={C.ink2} style={{ paddingHorizontal: GUTTER }}>
-          EPUB, Kindle (without DRM), FB2 and comic files from your phone, and books from your own servers. They stay on this
-          phone and read like every book here.
+          EPUB, PDF, Kindle (without DRM), FB2, comics, Word, OpenDocument, RTF, text and Markdown files and saved web pages from
+          your phone, and books from your own servers. They stay on this phone and read like every book here.
         </T>
       </Rise>
 

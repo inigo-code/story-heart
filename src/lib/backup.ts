@@ -11,7 +11,7 @@ import { storage } from './storage';
 const KEYS = ['diary', 'progress', 'positions', 'bookmarks', 'listening', 'pace', 'pod:following', 'pod:known', 'settings'];
 
 /** Settings that belong to this phone, not to the diary. */
-const PHONE_ONLY = ['lockOn', 'lockAfter', 'reminderOn', 'seenWhatsNew', 'opened'];
+const PHONE_ONLY = ['lockOn', 'lockAfter', 'reminderOn', 'seenWhatsNew', 'opened', 'updateCheck'];
 
 type Backup = { app: 'story-heart'; version: 1; at: number; data: Record<string, unknown> };
 

@@ -1,4 +1,4 @@
-import { useImperativeHandle, useRef, type ComponentType, type Ref } from 'react';
+import { useImperativeHandle, useRef, useState, type ComponentType, type Ref } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { WebView as RNWebView, type WebViewMessageEvent, type WebViewNavigation, type WebViewProps } from 'react-native-webview';
 
@@ -17,14 +17,21 @@ const WebView = RNWebView as unknown as ComponentType<WebViewProps & { ref?: Ref
 
 export function ReaderView({ ref, onMessage, background }: { ref: Ref<ReaderHandle>; onMessage: (m: ReaderMessage) => void; background: string }) {
   const web = useRef<WebHandle>(null);
+  const [gen, setGen] = useState(0);
   useImperativeHandle(ref, () => ({
+    reload: () => setGen((g) => g + 1),
     send: (cmd) => web.current?.injectJavaScript(`window.storyHeart&&window.storyHeart.receive(${JSON.stringify(JSON.stringify(cmd))});true;`),
     part: (s) => web.current?.injectJavaScript(`window.storyHeart&&window.storyHeart.part(${JSON.stringify(s)});true;`),
   }));
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: background }]}>
       <WebView
+        key={gen}
         ref={web}
+        onRenderProcessGone={() => {
+          onMessage({ type: 'gone' });
+          setGen((g) => g + 1);
+        }}
         source={{ html: READER_HTML, baseUrl: ORIGIN }}
         originWhitelist={['https://reader.storyheart.invalid', 'about:*', 'blob:*', 'data:*']}
         onShouldStartLoadWithRequest={(r: WebViewNavigation) => r.url.startsWith(ORIGIN) || r.url.startsWith('about:') || r.url.startsWith('blob:') || r.url.startsWith('data:')}

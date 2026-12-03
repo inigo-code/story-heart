@@ -16,7 +16,7 @@ import { storage } from './storage';
 // it reads like a library book: same reader, place, highlights and diary. A book's title, author and cover come from
 // the file itself the first time it opens.
 
-export type MyFormat = 'epub' | 'mobi' | 'fb2' | 'fbz' | 'cbz' | 'cbt';
+export type MyFormat = 'epub' | 'pdf' | 'mobi' | 'fb2' | 'fbz' | 'cbz' | 'cbt' | 'txt' | 'md' | 'html' | 'docx' | 'odt' | 'rtf';
 
 export type Mine = {
   id: string;
@@ -50,19 +50,27 @@ const EXT: Record<string, MyFormat> = {
   fbz: 'fbz',
   cbz: 'cbz',
   cbt: 'cbt',
+  // PDFs, drawn by the phone's own renderer (modules/pdf-pages).
+  pdf: 'pdf',
+  // Documents, turned into a book in the reader (reader/documents.js).
+  txt: 'txt',
+  text: 'txt',
+  md: 'md',
+  markdown: 'md',
+  html: 'html',
+  htm: 'html',
+  xhtml: 'html',
+  docx: 'docx',
+  odt: 'odt',
+  rtf: 'rtf',
 };
 
 /** The words for files Story Heart can't open yet, said plainly (PLAN.md section 3). */
 const NOT_YET: Record<string, string> = {
-  pdf: 'PDFs open in a later update.',
   djvu: 'DjVu books open in a later update.',
   cbr: 'Comics in RAR archives open in a later update.',
   cb7: 'Comics in 7z archives open in a later update.',
-  txt: 'Plain text files open in a later update.',
-  docx: 'Word files open in a later update.',
-  rtf: 'RTF files open in a later update.',
-  html: 'Web pages open in a later update.',
-  md: 'Markdown files open in a later update.',
+  doc: 'Older Word files (.doc) can’t be opened. Save it as .docx and add that.',
   chm: 'CHM books can’t be opened.',
   lit: 'Microsoft Reader books can’t be opened.',
   acsm: 'This is a key for a shop’s locked book, not the book. Locked books can’t be opened.',
@@ -87,7 +95,7 @@ const KEY = 'mybooks';
 let state: State = load();
 const listeners = new Set<() => void>();
 // The diary keeps its own copy of each book's title: bring it in line with the repaired ones.
-setTimeout(() => Object.values(state.books).forEach((m) => renameBook(`free:${m.id}`, { title: m.title, authors: m.author })), 0);
+setTimeout(() => Object.values(state.books).forEach((m) => renameBook(`free:${m.id}`, { title: m.title, authors: m.author, cover: m.cover })), 0);
 
 function load(): State {
   try {
@@ -226,7 +234,7 @@ export function noteOpened(id: string, meta: { title?: string; author?: string; 
   if (meta.lang && /^ta/i.test(meta.lang)) next.lang = 'ta';
   if (meta.cover && !m.cover) next.cover = meta.cover;
   put(next);
-  renameBook(`free:${id}`, { title: next.title, authors: next.author });
+  renameBook(`free:${id}`, { title: next.title, authors: next.author, cover: next.cover });
 }
 
 /** Keep a book's cover (a JPEG data URL from the page) as a file; the web preview keeps the data URL. */
@@ -239,6 +247,21 @@ export function saveCover(id: string, dataUrl: string): string | undefined {
     if (f.exists) f.delete();
     f.create();
     f.write(dataUrl.replace(/^data:[^,]+,/, ''), { encoding: 'base64' });
+    return f.uri;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Keep a picture file as a book's cover (a PDF's first page). */
+export function keepCoverFile(id: string, uri: string): string | undefined {
+  if (Platform.OS === 'web') return undefined;
+  try {
+    const d = new Directory(Paths.document, 'covers');
+    if (!d.exists) d.create({ intermediates: true, idempotent: true });
+    const f = new File(d, `${id}.jpg`);
+    if (f.exists) f.delete();
+    new File(uri).copy(f);
     return f.uri;
   } catch {
     return undefined;

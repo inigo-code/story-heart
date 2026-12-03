@@ -6,6 +6,7 @@ import '../vendor/foliate-js/view.js'
 import { compare } from '../vendor/foliate-js/epubcfi.js'
 import { Overlayer } from '../vendor/foliate-js/overlayer.js'
 import { makeComicBook } from '../vendor/foliate-js/comic-book.js'
+import { isDocument, makeDocument } from './documents.js'
 
 /** @param {Record<string, unknown>} msg */
 const post = (msg) => {
@@ -464,7 +465,7 @@ async function open({ name, bytes, cfi, meta }) {
         })
         // Everything stays in the app: links out of the book go nowhere.
         view.addEventListener('external-link', (e) => e.preventDefault())
-        await view.open(/\.cbt$/i.test(name) ? await tarComic(file) : file)
+        await view.open(/\.cbt$/i.test(name) ? await tarComic(file) : isDocument(name) ? await makeDocument(file) : file)
         applyLook()
         await view.init({ lastLocation: cfi || null, showTextStart: !cfi })
         const book = view.book

@@ -1,4 +1,4 @@
-import { useEffect, useImperativeHandle, useRef, type Ref } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { READER_HTML } from './page';
@@ -8,11 +8,13 @@ import type { ReaderHandle, ReaderMessage } from './bridge';
 
 export function ReaderView({ ref, onMessage, background }: { ref: Ref<ReaderHandle>; onMessage: (m: ReaderMessage) => void; background: string }) {
   const frame = useRef<HTMLIFrameElement>(null);
+  const [gen, setGen] = useState(0);
   const handler = useRef(onMessage);
   useEffect(() => {
     handler.current = onMessage;
   }, [onMessage]);
   useImperativeHandle(ref, () => ({
+    reload: () => setGen((g) => g + 1),
     send: (cmd) => frame.current?.contentWindow?.postMessage({ storyHeartCmd: cmd }, '*'),
     part: (s) => frame.current?.contentWindow?.postMessage({ storyHeartCmd: { cmd: 'part', s } }, '*'),
   }));
@@ -30,7 +32,7 @@ export function ReaderView({ ref, onMessage, background }: { ref: Ref<ReaderHand
   }, []);
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: background }]}>
-      <iframe ref={frame} title="Book" srcDoc={READER_HTML} style={{ border: 0, width: '100%', height: '100%', background }} />
+      <iframe key={gen} ref={frame} title="Book" srcDoc={READER_HTML} style={{ border: 0, width: '100%', height: '100%', background }} />
     </View>
   );
 }

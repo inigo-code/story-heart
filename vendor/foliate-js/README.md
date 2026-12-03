@@ -10,7 +10,7 @@ The engine inside Story Heart's reader: it opens EPUB, KEPUB, MOBI, AZW3, FB2, F
   swipe, so a finger resting on a word can still select it on a phone.
 - Copied unchanged: `view.js`, `epub.js`, `epubcfi.js`, `fixed-layout.js`, `overlayer.js`,
   `progress.js`, `mobi.js`, `fb2.js`, `comic-book.js`, `search.js`, `tts.js`, `text-walker.js`, `vendor/`.
-- Ours: `pdf.js` is a stub until PDFs get their own viewer (PLAN.md section 3); the upstream one pulls in pdf.js.
+- Ours: `pdf.js` is a stub: PDFs open in Story Heart's own page viewer (`src/reader/pdf.tsx`, Android's PdfRenderer), not here. Documents (text, Markdown, web pages, Word, OpenDocument, RTF) are made into books by `reader/documents.js`, outside this folder.
 - Left out: the demo reader, `ui/`, `opds.js`, `dict.js`, `footnotes.js`, `quote-image.js`, the tests, pdf.js.
 
 To update: copy the same files from a newer commit, note the commit here, run `node scripts/make-reader.mjs`, and read

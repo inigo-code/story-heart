@@ -325,6 +325,41 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
     own book's title now follows it.
   - Left as Android does it: a single word too long for a narrow tile breaks at a letter.
 
+- **Milestone 7's remaining formats, and release preparation (2026-12-03):** Your books now open PDFs and documents.
+  - PDFs: Android's own PdfRenderer, in a local module (`modules/pdf-pages`, `src/lib/pdf.ts`), draws each page to a
+    picture in the cache at the screen's width; `src/reader/pdf.tsx` is a scrolling reader of those pictures (the
+    pages near the screen only), with its place (`page:N`), progress, minutes, the end of the book, volume keys, a
+    double tap for the page at twice the size, and its cover from its first page. A locked or damaged PDF says so
+    plainly. Not pdf.js: it is about 1.5 MB and would need `blob:` scripts in the reader's page, which would also let a
+    book's own scripts run. No new permissions (merged manifest checked).
+  - Documents: `reader/documents.js` turns text (chapters found, Tamil அத்தியாயம் too), Markdown, web pages, Word
+    (DOCX: headings, bold and italic, lists, tables, pictures), OpenDocument and RTF into a book for the same reader,
+    split at the headings that repeat. Scripts, forms, frames, styles and anything that would reach the network are
+    removed; only links inside the file and pictures inside it stay. A title and author come only from the file itself
+    (or a lone top heading). Older Word (.doc) asks to be saved as .docx.
+  - Still "not yet", on purpose: CBR (unRAR's licence isn't free software, which F-Droid needs), CB7 (a rare format that
+    needs a 7-Zip library), DjVu (djvu.js, large), CHM, LIT, ACSM and KFX.
+  - Fixed while testing: a short document asked "You finished it" on its second page (a file of two or three
+    locations met the "last location" rule; that rule now needs a book of 40 or more), an English file with one Tamil
+    line was laid out as Tamil (now by which letters lead), an own book's diary entry had no cover (the entry now takes
+    it once made), and when Android's web view crashed the reader couldn't open a book again until a restart (it now
+    gets a fresh page and reopens the book at its place; Try again does the same for own books).
+  - Over-the-air updates: the app had no update check. `src/ui/updates.tsx` checks at launch and on coming back (Kural
+    Heart's model), offers a restart when an update is ready, and You has an Updates switch. Both stay hidden until
+    `eas init` gives `app.json` its `updates.url`.
+  - Release preparation, local only: `store/listing.md` (Play listing within Play's limits), `store/play-console.md`
+    (every Play Console answer from the code, Data safety with and without sign-in, the media-playback declaration),
+    and the site in `Heart Apps\Sites\Story Heart` (home, privacy policy, delete account, an F-Droid page to finish on
+    release day). Not published, no repositories created (playbook gate 9: Inigo approves the site text first). The
+    site's phone screenshots (`assets/screens/*.webp`) and the Play graphics are still to make. Story Heart isn't in
+    `Tools\heart-appspps.json` yet, so the other apps and sites don't list it.
+  - Checked on the emulator (builds 35 to 40), with one test file of each kind (public-domain text): each opens, with
+    its chapters and contents; a web page's script, styles, form, frame, remote picture and outside link are gone and
+    its own link stays; Word's bold, list and Tamil; RTF's italic, accents, dash and Tamil; titles and authors from the
+    files; the PDF's pages, zoom, cover, place after closing and the end of the book; a Tamil text file in Tamil's
+    taller lines; and the reader coming back after its web view process was killed. Not checked: a locked PDF, a large
+    PDF on a slow phone, and the update check (no `updates.url` yet).
+
 ## Decisions
 
 See PLAN.md section 15. Since then: the look was redone from Mobbin references and built (2026-12-02; PLAN.md section 2).

@@ -8,6 +8,7 @@ import { setSettings, useSettings } from '@/lib/settings';
 import { timeLabel } from '@/lib/stats';
 import { accountsOn, useSync } from '@/lib/sync';
 import { Rise } from '@/ui/motion';
+import { updatesOn } from '@/ui/updates';
 import { Button, Group, Icon, Page, Row, SectionHead, T } from '@/ui/parts';
 import { C, GUTTER, R } from '@/ui/theme';
 
@@ -82,6 +83,7 @@ export default function Profile() {
         <Group style={{ marginTop: 12 }}>
           <Row icon="lock" title="App lock" value={s.lockOn ? 'On' : 'Off'} onPress={() => router.push('/lock')} divider={false} />
           <Row icon="backup" title="Backup" sub="Save your diary to a file, or open one" onPress={() => router.push('/backup')} />
+          {updatesOn ? <Row icon="system-update" title="Updates" sub="Small fixes arrive by themselves, with What’s new" value={s.updateCheck ? 'On' : 'Off'} onPress={() => setSettings({ updateCheck: !s.updateCheck })} /> : null}
         </Group>
       </Rise>
 

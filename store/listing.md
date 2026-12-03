@@ -1,0 +1,80 @@
+# Google Play listing
+
+A draft for Inigo to read (playbook gate 10). Paste into Play Console → Grow users → Store presence → Main store
+listing. Default language: **English (India), en-IN**. Release notes go between `<en-IN>` and `</en-IN>`.
+
+## App name (30 max)
+
+Story Heart
+
+## Short description (80 max; one sentence, no full stop, not repeating the feature graphic)
+
+A diary for everything you read and hear, with free books, audiobooks, podcasts
+
+## Full description (4000 max)
+
+Story Heart is a diary for everything you read and listen to. Keep your shelves, your place and the lines that stay with you, and find something to read in a free library of English and Tamil books, audiobooks and podcasts. Everything plays and reads inside the app.
+
+Your reading diary
+• Put any book on your shelves (To read, Reading, Read it), free or not: search by title, author or ISBN, or add it by hand
+• Keep your page or percentage, the days you started and finished, half-star ratings and a review
+• Read a book again and keep both readings
+• Quotes: type a line from a paper book, or highlight it in the reader in five colours with a note
+
+A free library
+• 5,000 English classics, chosen from Project Gutenberg's most read
+• Over 500 Tamil books that Tamil Nadu made free, proofread by Tamil Wikisource's volunteers
+• Hand-picked shelves, and a first line from a book each day to guess
+• Every book shows where it comes from and its licence
+
+A reader made for long reading
+• Pages that turn like a book, or one long scroll
+• Your size, spacing, margins and four page colours: paper, sepia, night and black
+• Tamil set in its own typeface with room for every letter, even at the largest text size
+• Look up any word in the dictionary, without the internet for English
+• Search inside the book, bookmarks, contents, and time left at your own pace
+• Turn pages with the volume keys
+
+Listen
+• 1,800 free audiobooks read by LibriVox volunteers
+• Any book read aloud in your phone's own voice, a sentence lit at a time, in English or Tamil
+• Podcasts: the charts, search, follow shows, see new episodes first, download for the road, or add a show by its link
+• One player with the screen off, lock-screen controls, your speed and a sleep timer
+
+Your own books
+• EPUB, PDF, Kindle files without DRM, FB2, comics (CBZ, CBT), Word, OpenDocument, RTF, text and Markdown from your phone or a folder you choose
+• Your own libraries: Kavita, Calibre-Web, Komga and other OPDS catalogues, and Audiobookshelf, with your place sent back to them
+
+A habit, gently
+• Minutes a day, a streak, and a goal for the year
+• Statistics for the week, month and year
+• Recap: your month or year as a picture for your story
+• A reading reminder at your time, if you want one
+
+Private by default
+• No ads, no analytics, no tracking
+• No account needed: your diary stays on your phone
+• Sign in with your email only if you want your diary on your other phones
+• App lock with your fingerprint, face or screen lock, and backups to a file you keep
+
+Story Heart is free, with an optional Premium later; no book is ever behind it. Made by one person, Inigo.
+
+## Category and contact
+
+- App category: **Books & Reference**
+- Tags (up to 5, whichever Play offers): Books, Reading, Audiobooks, Podcasts, Literature
+- Email: inigo@tosstheworld.org
+- Website: https://heartapps.github.io/story-heart/
+- Privacy policy: https://heartapps.github.io/story-heart/privacy.html
+
+## Graphics (in `graphics/`)
+
+| Play Console field | File | Size | State |
+|---|---|---|---|
+| App icon | `icon-512.png` | 512 × 512 | Made (`scripts/make-icons.mjs`) |
+| Feature graphic | `feature-graphic.png` | 1024 × 500 | To make |
+| Phone screenshots | `screenshots/01.png` to `06.png` | 1080 × 1920 | To make, from the web build with seeded demo data and public-domain books only |
+
+## Release notes for the first production release (500 max)
+
+Story Heart is here: a diary for everything you read and listen to. Keep your shelves, places, reviews and quotes; read 5,000 English classics and 500 Tamil books free; listen to 1,800 LibriVox audiobooks, any book in your phone's voice, and podcasts; open your own EPUB, PDF, Kindle, Word and comic files and your home libraries. A goal, a streak, statistics and a Recap to share. No ads, no tracking, no account needed.

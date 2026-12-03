@@ -8,6 +8,8 @@ export type ReaderHandle = {
   send: (cmd: { cmd: string } & Record<string, unknown>) => void;
   /** A part of a large string (the book or the fonts), sent before the command that uses it. */
   part: (s: string) => void;
+  /** A fresh page (after Android's web view went away, or to try a book again): it says `ready` again. */
+  reload: () => void;
 };
 
 export type TocItem = { label: string; href: string; depth: number };
@@ -27,6 +29,8 @@ export type Place = {
 
 export type ReaderMessage =
   | { type: 'ready' }
+  // Android stopped the page's process (low memory, or the web view crashed): a fresh page is on its way.
+  | { type: 'gone' }
   | { type: 'opened'; title: string; dir: string; toc: TocItem[]; marks: number[]; comic?: boolean }
   // What one of the reader's own books says about itself (asked for with `meta` on open).
   | { type: 'meta'; title: string; author: string; lang: string; cover: string | null }

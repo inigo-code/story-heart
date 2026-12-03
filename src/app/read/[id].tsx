@@ -23,6 +23,7 @@ import { cleanWord } from '@/lib/wiktionary';
 import { compareCfi, type Place, type ReaderHandle, type ReaderMessage, type TocItem } from '@/reader/bridge';
 import { AloudBar, useAloud } from '@/reader/aloud';
 import { readerFontCSS } from '@/reader/fonts';
+import { PdfReader } from '@/reader/pdf';
 import { HIGHLIGHTS, LEADINGS, SIZES, THEMES, chapterName, highlightColor, pageLook, themeOf, type HighlightId, type ReaderLook, type ReaderTheme } from '@/reader/look';
 import { ReaderView } from '@/reader/ReaderView';
 import { SearchBar, SearchPanel, type BookSearch } from '@/reader/search';
@@ -56,6 +57,8 @@ export default function ReadPage() {
   const { id, at, aloud } = useLocalSearchParams<{ id: string; at?: string; aloud?: string }>();
   const b = findBook(id ?? '');
   if (!b) return <Redirect href="/" />;
+  // PDFs have their own page viewer; every other kind of book opens in the reading engine.
+  if (b.mine && /\.pdf$/i.test(b.file ?? '')) return <PdfReader b={b} />;
   return <Reader b={b} at={at} startAloud={aloud === '1'} />;
 }
 
@@ -115,9 +118,20 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
   useEffect(() => {
     if (!isDownloaded(b.id) && b.epub) download(b).then((ok) => settleLater(ok));
   }, [b]);
+  // A fresh page opens the book again, at the reader's place.
+  const reopen = () => {
+    started.current = false;
+    setPageReady(false);
+    setPhase('opening');
+  };
   const retry = () => {
-    // The reader's own file is the only copy: never removed to try again.
-    if (!b.epub || b.mine) return;
+    // The reader's own file is the only copy: never removed to try again, only opened again on a fresh page.
+    if (b.mine) {
+      reopen();
+      view.current?.reload();
+      return;
+    }
+    if (!b.epub) return;
     // A book that came down but wouldn't open is fetched again.
     if (phase === 'failed') {
       removeDownload(b.id);
@@ -220,6 +234,8 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
     switch (m.type) {
       case 'ready':
         return setPageReady(true);
+      case 'gone':
+        return reopen();
       case 'opened': {
         setToc(m.toc);
         setComic(!!m.comic);
@@ -254,8 +270,9 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
         if (b.mine) reportPlace(b.id, p.section?.current);
         const e = entry(ref.key);
         if (!e || e.shelf !== 'reading') return;
-        // The last page, or the last pages of notes and colophon after the story, finish the book.
-        const atEnd = p.location ? p.location.next >= p.location.total - 1 || p.fraction >= 0.985 : p.fraction >= 0.985;
+        // The last page, or the last pages of notes and colophon after the story, finish the book. A short document is
+        // only a few locations long, so there only its real last page counts (`fraction` is where the page ends).
+        const atEnd = p.fraction >= 0.985 || (!!p.location && p.location.total >= 40 && p.location.next >= p.location.total - 1);
         if (!atEnd) return setProgress(ref.key, { percent: Math.min(0.99, p.fraction) });
         if (positionOf(b.id)?.askedEnd) return;
         savePosition(b.id, { askedEnd: true });

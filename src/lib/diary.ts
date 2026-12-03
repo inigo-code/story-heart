@@ -127,14 +127,16 @@ export const percentOf = (part: number) => (part >= 1 ? 100 : part > 0 ? Math.mi
 
 export const entry = (key: string): Entry | undefined => state.entries[key];
 
-/** One of the reader's own books learned its real title or author (on first opening it): the diary follows. */
-export function renameBook(key: string, to: { title?: string; authors?: string }) {
+/** One of the reader’s own books learned its real title, author or cover (on first opening it): the diary follows. */
+export function renameBook(key: string, to: { title?: string; authors?: string; cover?: string }) {
   const e = state.entries[key];
   if (!e) return;
   const title = to.title || e.book.title;
   const authors = to.authors || e.book.authors;
-  if (title === e.book.title && authors === e.book.authors) return;
-  put({ ...e, book: { ...e.book, title, authors }, updatedAt: Date.now() });
+  // An own book's cover is made the first time it opens, after it went on a shelf: the entry takes it then.
+  const cover = e.book.cover || to.cover;
+  if (title === e.book.title && authors === e.book.authors && cover === e.book.cover) return;
+  put({ ...e, book: { ...e.book, title, authors, cover }, updatedAt: Date.now() });
 }
 
 /** Put a book on a shelf (or move it there), with the dates a shelf implies. */

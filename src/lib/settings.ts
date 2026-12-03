@@ -31,6 +31,8 @@ export type Settings = {
   seenWhatsNew: number;
   /** Set once the app has opened before, so a fresh install doesn't greet with What's new. */
   opened: boolean;
+  /** Check for over-the-air updates at launch and on each return (src/ui/updates.tsx). */
+  updateCheck: boolean;
   /** The reader's page: theme, type size, family, spacing, pages or scroll. */
   reader: ReaderLook;
 };
@@ -47,6 +49,7 @@ const DEFAULTS: Settings = {
   lockAfter: 60,
   seenWhatsNew: 0,
   opened: false,
+  updateCheck: true,
   reader: READER_LOOK,
 };
 

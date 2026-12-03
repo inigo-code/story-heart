@@ -37,12 +37,16 @@ const KINDS: { type: RegExp; ext: string }[] = [
   { type: /application\/x-fictionbook(\+xml)?/i, ext: 'fb2' },
   { type: /application\/(x-cbz|vnd\.comicbook\+zip)/i, ext: 'cbz' },
   { type: /application\/x-cbt/i, ext: 'cbt' },
+  { type: /application\/pdf/i, ext: 'pdf' },
+  { type: /application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document/i, ext: 'docx' },
+  { type: /application\/vnd\.oasis\.opendocument\.text/i, ext: 'odt' },
+  { type: /(application|text)\/rtf/i, ext: 'rtf' },
+  { type: /text\/plain/i, ext: 'txt' },
   // Some servers send comics and books as plain ZIPs.
   { type: /application\/zip/i, ext: 'cbz' },
 ];
 
 const NOT_YET: { type: RegExp; why: string }[] = [
-  { type: /pdf/i, why: 'A PDF: PDFs open in a later update.' },
   { type: /(x-cbr|vnd\.comicbook-rar|x-rar)/i, why: 'A comic in a RAR archive: those open in a later update.' },
   { type: /(x-cb7|x-7z)/i, why: 'A comic in a 7z archive: those open in a later update.' },
 ];

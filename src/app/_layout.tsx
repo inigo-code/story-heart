@@ -19,6 +19,7 @@ import { CelebrationHost } from '@/ui/celebrate';
 import { ShelfSheetHost } from '@/ui/diary';
 import { LogSheetHost, openLog } from '@/ui/log';
 import { Outlined, Rounded } from '@/ui/icons';
+import { UpdatePrompt } from '@/ui/updates';
 import { WhatsNew } from '@/ui/whatsNew';
 import { LockGate } from '@/ui/lockGate';
 import { ToastHost } from '@/ui/toast';
@@ -111,6 +112,7 @@ export default function RootLayout() {
             <ShelfSheetHost />
             <LogSheetHost />
             <WhatsNew />
+            <UpdatePrompt />
             <CelebrationHost />
           </LockGate>
         )}
