@@ -7,8 +7,24 @@ Read `PRODUCT.md` (the brief), `PLAN.md` (the plan, decisions and milestones), `
 
 ## Live
 
-Nothing yet. Milestone 0 and the new look (DESIGN.md: welcome, Home, Library, search, book and collection pages,
-Podcasts, Quotes, You, About) are in this repo; no build has been made or published.
+**1.0.0, released 2026-12-04** (Inigo: "do the release works", repo public, one EAS build each).
+
+- **GitHub:** inigo-code/story-heart is public. Release `v1.0.0` at `0a09856` carries `storyheart.apk` and
+  `storyheart-1.0.0.apk` (versionCode 3, channel preview, ARM only, 71.7 MB);
+  `releases/latest/download/storyheart.apk` answers 200.
+- **F-Droid:** `Heart Apps\Story Heart F-Droid\repo` lists 1.0.0 (versionCode 3); `publish_heartapps.py` copies it to
+  heartapps.github.io/story-heart/fdroid/repo.
+- **Play:** the bundle (versionCode 2, channel production, built from `eeca28e`) and its notes
+  (`Tools\expo\play-notes\story-heart-1.0.0.txt`). Inigo creates the app in Play Console and uploads it by hand to a
+  closed test (12 testers for 14 days) before production.
+- **Both builds:** the same upload key (SHA-256 `04b94ca6…8c29883f`), runtime `d5de2385`, the Supabase project in the
+  bundle, no required hardware. What's new is id 1.
+- **Over the air:** `python ..\Tools\expo\ota.py story-heart "What changed"` (Story Heart is in `ota-apps.json`), or
+  `node scripts/ota.mjs`. Never add `updates.requestHeaders` to app.json: it changes the fingerprint (to `75955cb4`),
+  so the update would reach no phone. Bump `WHATS_NEW.id` with each update.
+- **Heart Apps list:** Story Heart is in `Tools\heart-apps\apps.json` ("A diary for everything you read and hear"); the
+  four other sites' footers list it (local commits, out with the publish). The other apps' About cards get it the next
+  time `sync_heart_apps.py` runs before their own updates.
 
 ## How to build, test and release
 
@@ -19,14 +35,15 @@ npx expo start --web        # the web preview; check at 360 x 780
 npx expo prebuild -p android --clean --no-install
 ```
 
-Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the cmake staging lines). EAS builds need
-`eas init` first: there is no EAS project id in app.json yet.
+Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the cmake staging lines); they are for
+testing. Releases are EAS builds: `eas build -p android --profile preview` (the APK, ARM only, for GitHub and F-Droid)
+and `--profile production` (the Play bundle). Each bumps versionCode in app.json: commit it. Ask Inigo before each one.
 
 ## Open work
 
 - **Pending work, done on 2026-12-03 ("do pending").**
   - **Keep-alive and backup:** `supabase/schema.sql` gains `ping()` (returns 1, open to signed-out callers; already run
-    on the project), because the tables are closed to them. In the backups repo (`Prompt Heartackups`, private
+    on the project), because the tables are closed to them. In the backups repo (`Prompt Heart\backups`, private
     inigo-code/prompt-heart-backups), `keepalive.yml` pings Story Heart too and `backup-story-heart.yml` makes a
     nightly encrypted backup once the `STORY_HEART_DB_URL` secret is set. Inigo pushed it; a manual keep-alive run
     passed for all three projects. Inigo added `STORY_HEART_DB_URL`; the first backup run passed
@@ -52,8 +69,7 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
     Inigo published it on 2026-12-03: https://heartapps.github.io/story-heart/ and its privacy, delete-account and
     F-Droid pages answer.
   - **Project Madurai:** Inigo sent the email (`store/project-madurai-email.md`).
-  - **apps.json:** left for release day. Adding Story Heart rewrites four other apps' About cards and four sites'
-    footers, which then need OTAs and publishes.
+  - **apps.json:** done on release day (see Live).
 
 - **Accounts: the Supabase project (2026-12-03).** Inigo made the third Supabase account; the project **Story Heart**
   (ref `fnklfdbvxwcnfhulvezh`, Sydney, Free) has the schema, email codes of six digits, and its URL and publishable key
@@ -111,13 +127,9 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
 
 - Milestone 0, still to check: the development build on the emulator (`KuralHeart_API36` or a Story Heart AVD) and a
   phone; then gate 4.
-- Run `eas init` (Inigo) to create @inigojo/story-heart, then add `extra.eas.projectId` and `updates.url` to app.json.
 - Copy from the PC folder `Heart Apps\Story Heart` what isn't here yet: `design/icon-ideas/`, `design/directions/`
   (the A/B/C boards and PNGs), `design/notification-preview.png`. The icon set, `scripts/make-icons.mjs` and
   `design/directions/make_premium.py` are already here and match the PC copies.
-- Add Story Heart to `Tools\heart-apps\apps.json` and run sync_heart_apps.py, so `src/lib/heartAppsList.ts` is generated
-  again rather than hand-written. Decide the Heart Apps card's line: the others say "nothing to buy", which isn't true
-  of Story Heart.
 - The notification icon was rendered from the `story()` glyph in `Tools\expo\notification-icons.mjs`; rerun that
   script to confirm it matches.
 - The free books on the home and in the library come from `src/lib/catalog.ts`, a hand-picked shelf of nineteen real
@@ -125,7 +137,7 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
 - English covers load from standardebooks.org; this cloud container can't reach it, so its previews show printed
   covers. Check real covers on a phone.
 - Taps on Listen, goals and a Tamil book's Read show "comes in a later update" toasts until their milestones.
-- What's new is still id 1 (nothing has been released); bump it with the first update after a release.
+- What's new is id 1 in the released 1.0.0; bump it with the first update.
 - On the web, expo-sqlite needs a wasm asset and cross-origin isolation; the preview uses `storage.web.ts` instead, and
   the diary rides on it.
 - **Milestone 2 done (2026-12-02):** finishing a book opens "You finished it" (`src/ui/log.tsx`: stars in halves, a
@@ -399,7 +411,7 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
     six phone screenshots are made from a demo diary of public-domain books on the emulator (Home, a diary page, a
     library book page, the player, Your books, November's Recap); a reader page is still to take, and the Play
     feature graphic and phone screenshots (Play wants 2:1 at most, the emulator is taller) are still to make. Story Heart isn't in
-    `Tools\heart-appspps.json` yet, so the other apps and sites don't list it.
+    `Tools\heart-apps\apps.json` yet, so the other apps and sites don't list it.
   - Checked on the emulator (builds 35 to 40), with one test file of each kind (public-domain text): each opens, with
     its chapters and contents; a web page's script, styles, form, frame, remote picture and outside link are gone and
     its own link stays; Word's bold, list and Tamil; RTF's italic, accents, dash and Tamil; titles and authors from the
