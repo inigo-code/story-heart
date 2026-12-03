@@ -46,8 +46,15 @@ export type Book = {
 const SE = 'https://standardebooks.org/images/covers/';
 /** A Standard Ebooks book's EPUB, from its path on their site ("jane-austen/pride-and-prejudice"). */
 const se = (path: string) => `https://standardebooks.org/ebooks/${path}/downloads/${path.replace(/\//g, '_')}.epub?source=download`;
-/** A Project Gutenberg book's EPUB 3, from its number. */
-const pg = (n: number) => `https://www.gutenberg.org/ebooks/${n}.epub3.images`;
+// Project Gutenberg's books come from its official mirror, never www.gutenberg.org: the main site is for people
+// browsing, and its terms forbid apps from fetching its book files (gutenberg.org/policy/terms_of_use.html, read
+// 2026-12-03 from the Internet Archive's copy of 2026-11-16, as the site was down). The mirror serves the same files.
+const PG_MIRROR = 'https://gutenberg.pglaf.org/cache/epub';
+/** A Project Gutenberg book's EPUB, from its number: EPUB 3 with its pictures, or the text-only EPUB. */
+export const pgEpub = (n: number, textOnly = false) => `${PG_MIRROR}/${n}/pg${n}${textOnly ? '' : '-images-3'}.epub`;
+const pg = (n: number) => pgEpub(n);
+/** Gutenberg's books are public domain where Story Heart offers them; the files carry the Project Gutenberg License. */
+const PG_LICENCE = 'Public domain, with the Project Gutenberg License';
 
 export const BOOKS: Book[] = [
   {
@@ -287,7 +294,7 @@ export const BOOKS: Book[] = [
     firstLine: '“Heaven helps those who help themselves” is a well-tried maxim, embodying in a small compass the results of vast human experience.',
     kind: 'Self-help',
     source: 'Project Gutenberg',
-    licence: 'Public domain',
+    licence: PG_LICENCE,
     epub: pg(935),
     art: { bg: '#F5B700', fg: '#1B1B1B', kind: 'rings' },
     audiobook: true,
@@ -304,7 +311,7 @@ export const BOOKS: Book[] = [
     firstLine: 'The aphorism, “As a man thinketh in his heart so is he,” not only embraces the whole of a man’s being, but is so comprehensive as to reach out to every condition and circumstance of his life.',
     kind: 'Self-help',
     source: 'Project Gutenberg',
-    licence: 'Public domain',
+    licence: PG_LICENCE,
     epub: pg(4507),
     art: { bg: '#1F6E8C', fg: '#FFE8C2', kind: 'sun' },
     audiobook: true,
@@ -413,7 +420,10 @@ export const BOOKS: Book[] = [
 type GutenbergRow = [number, string, string, string, string, number[], string, number, number];
 type GutenbergData = { made: string; cutoff: number; tags: string[]; books: GutenbergRow[] };
 
-const sameBook = (title: string, author: string) => `${title.toLowerCase().replace(/[^a-z0-9]/g, '')}|${author.toLowerCase().replace(/[^a-z]/g, '')}`;
+// The same book by title (give or take a leading article) and the author's last name ("Mary Shelley" is Gutenberg's
+// "Mary Wollstonecraft Shelley").
+const sameBook = (title: string, author: string) =>
+  `${title.toLowerCase().replace(/^(the|a|an)\s+/, '').replace(/[^a-z0-9]/g, '')}|${(author.split(/\s+and\s+/)[0]!.trim().split(/\s+/).pop() ?? '').toLowerCase().replace(/[^a-z]/g, '')}`;
 
 let gutenbergCache: { list: Book[]; byId: Map<string, Book> } | null = null;
 
@@ -435,10 +445,10 @@ function gutenberg() {
       machineAbout: !!about,
       kind,
       source: 'Project Gutenberg',
-      licence: 'Public domain',
+      licence: PG_LICENCE,
       tags: tags.map((t) => data.tags[t]!),
       art: artFor(id),
-      epub: `https://www.gutenberg.org/ebooks/${n}.${plain ? 'epub.noimages' : 'epub3.images'}`,
+      epub: pgEpub(n, !!plain),
       size,
     });
   }

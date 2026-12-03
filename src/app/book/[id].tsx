@@ -113,7 +113,7 @@ export default function BookPage() {
             <Icon name="chevron-right" size={20} color="rgba(255,255,255,0.7)" />
           </View>
           <T v="meta" color="rgba(255,255,255,0.7)" style={{ marginTop: 6, textAlign: 'center' }}>
-            {[b.tags.find((t) => t !== 'Classics' && t !== 'Tamil literature') ?? b.kind, b.year, b.licence].filter(Boolean).join(' · ')}
+            {[b.tags.find((t) => t !== 'Classics' && t !== 'Tamil literature') ?? b.kind, b.year, b.licence.split(',')[0]].filter(Boolean).join(' · ')}
           </T>
         </Rise>
 

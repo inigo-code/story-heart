@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BOOKS, INTEREST_GROUPS } from '@/lib/catalog';
+import { INTEREST_GROUPS, allBooks } from '@/lib/catalog';
 import type { Book } from '@/lib/catalog';
 import { findBooks } from '@/lib/booksearch';
 import { fromCatalog, remember } from '@/lib/diary';
@@ -11,7 +11,7 @@ import type { BookRef } from '@/lib/diary';
 import { BookCover } from '@/ui/books';
 import { RefCover, ShelfButton } from '@/ui/diary';
 import { Rise, Tap, TapCard } from '@/ui/motion';
-import { Icon, RoundButton, T } from '@/ui/parts';
+import { Button, Icon, RoundButton, T } from '@/ui/parts';
 import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
 
 // Search: one field for everything. The free library answers at once (title, author, its Tamil or Latin spelling, or
@@ -19,7 +19,7 @@ import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
 // lists, Add by hand. Before typing, the kinds of book to browse.
 
 function matches(b: Book, q: string) {
-  const hay = [b.title, b.roman, b.author, b.authorRoman, b.kind, ...b.tags].filter(Boolean).join(' ').toLowerCase();
+  const hay = [b.title, b.roman, b.author, b.authorRoman, b.translator, b.kind, ...b.tags].filter(Boolean).join(' ').toLowerCase();
   return q
     .toLowerCase()
     .split(/\s+/)
@@ -48,6 +48,8 @@ function useFound(q: string) {
   return state?.term === term ? { loading: false, books: state.books, failed: state.failed } : { loading: true, books: [] as BookRef[], failed: false };
 }
 
+const SHOWN = 30;
+
 const KIND_ICON: Record<string, string> = {
   'Literary fiction': 'auto-stories',
   'Mystery & thriller': 'search',
@@ -72,11 +74,14 @@ export default function Search() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [q, setQ] = useState('');
-  const found = useMemo(() => (q.trim() ? BOOKS.filter((b) => matches(b, q)) : []), [q]);
+  const [all, setAll] = useState(false);
+  const every = useMemo(() => (q.trim() ? allBooks().filter((b) => matches(b, q)) : []), [q]);
+  // The free library can match hundreds (a kind of book); the first ones show, then the rest on a tap.
+  const found = all ? every : every.slice(0, SHOWN);
   const any = useFound(q);
   const freeTitles = new Set(found.map((b) => b.title.toLowerCase()));
   const others = any.books.filter((b) => !freeTitles.has(b.title.toLowerCase()));
-  const kinds = INTEREST_GROUPS.flatMap((g) => g.items).filter((k) => BOOKS.some((b) => b.tags.includes(k)));
+  const kinds = INTEREST_GROUPS.flatMap((g) => g.items).filter((k) => allBooks().some((b) => b.tags.includes(k)));
 
   return (
     <View style={{ flex: 1, backgroundColor: C.page, paddingTop: insets.top + 8 }}>
@@ -86,7 +91,10 @@ export default function Search() {
           <TextInput
             autoFocus
             value={q}
-            onChangeText={setQ}
+            onChangeText={(t) => {
+              setQ(t);
+              setAll(false);
+            }}
             placeholder="Any book, author or ISBN"
             placeholderTextColor={C.mute}
             returnKeyType="search"
@@ -130,7 +138,7 @@ export default function Search() {
             {found.length ? (
               <>
                 <T v="metaM" color={C.ink2} style={{ paddingHorizontal: GUTTER, paddingBottom: 4 }}>
-                  {`Free to read here · ${found.length}`}
+                  {`Free to read here · ${every.length.toLocaleString()}`}
                 </T>
                 {found.map((b) => (
                   <TapCard
@@ -153,6 +161,9 @@ export default function Search() {
                     <ShelfButton b={fromCatalog(b)} />
                   </TapCard>
                 ))}
+                {!all && every.length > found.length ? (
+                  <Button label={`Show all ${every.length.toLocaleString()}`} kind="outline" small style={{ alignSelf: 'flex-start', marginLeft: GUTTER, marginTop: 6 }} onPress={() => setAll(true)} />
+                ) : null}
               </>
             ) : null}
 

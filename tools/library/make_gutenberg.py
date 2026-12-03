@@ -17,7 +17,10 @@ A book is offered only when everything about it is clear:
     Someone with no death year counts only when born long enough ago (BORN_BY). "Anonymous" counts only beside a
     named, dated person (which dates the edition); "Various" (magazines, collections) never does;
   - not a reference work, a report, erotica or an index, and no slur in its title.
-Editions of one book keep the most downloaded. The TOP most downloaded are kept, most downloaded first.
+Editions of one book (the same title give or take a leading article, by the same author) keep the most downloaded. The TOP most downloaded are kept, most downloaded first.
+
+The app downloads each book from the mirror too (src/lib/catalog.ts pgEpub): Gutenberg's terms keep apps off
+www.gutenberg.org's book files.
 
 Each book is a row: [number, title, author, translator, kind, tags, about, size in KB, text only]. The EPUB is
 Gutenberg's illustrated EPUB 3 when it is at most IMAGES_MAX_KB, else its text-only EPUB (text only = 1). `tags` are indexes into
@@ -45,7 +48,7 @@ CUTOFF = YEAR - 71
 BORN_BY = CUTOFF - 110
 ABOUT_MAX = 300
 # Above this the illustrated EPUB is too much to download for a phone; the text-only one is used instead.
-IMAGES_MAX_KB = 20 * 1024
+IMAGES_MAX_KB = 8 * 1024
 SMALL_WORDS = {'a', 'an', 'the', 'and', 'but', 'or', 'nor', 'for', 'of', 'on', 'in', 'at', 'to', 'by', 'with', 'from', 'as', 'into', 'upon', 'vs'}
 RANKS = {'Emperor', 'Empress', 'King', 'Queen', 'Pope', 'Earl', 'Duke', 'Duchess', 'Baron', 'Baroness', 'Viscount', 'Marquis', 'Count', 'Countess', 'Prince', 'Princess', 'Bishop', 'Archbishop', 'Cardinal'}
 ABBREVIATIONS =re.compile(r'(\b(Mr|Mrs|Ms|Dr|St|Mt|Jr|Sr|Capt|Col|Gen|Lt|Rev|Prof|Hon|Gov|Sgt|vs|No|Vol|ca)|\b[A-Z])\.$')
@@ -114,6 +117,9 @@ def display_name(name):
     name = re.sub(r'\s*\([^)]*\)', '', name).strip()
     parts = [p.strip() for p in name.split(',') if p.strip()]
     # 'Marcus Aurelius, Emperor of Rome' -> 'Marcus Aurelius': a rank after the comma is not a first name.
+    # 'Augustine, of Hippo, Saint' -> 'Augustine of Hippo'
+    if len(parts) >= 2 and parts[1].startswith('of '):
+        return f'{parts[0]} {parts[1]}'
     if len(parts) >= 2 and (' of ' in parts[1] or parts[1].split()[0] in RANKS):
         return parts[0]
     if len(parts) >= 2 and not re.search(r'\d', parts[1]) and parts[1] not in ('Sir', 'Lord', 'Saint', 'Jr.', 'Sr.'):
@@ -121,6 +127,9 @@ def display_name(name):
         # 'Smollett, T. (Tobias)' -> 'Tobias Smollett'; 'Wells, H. G. (Herbert George)' keeps the initials people know.
         if full and re.fullmatch(r'[A-Z]\.', first):
             first = full.group(1).strip()
+        # 'Macaulay, Thomas Babington Macaulay, Baron' -> 'Thomas Babington Macaulay'
+        if first.endswith(' ' + parts[0]):
+            return first
         return f'{first} {parts[0]}'
     return parts[0] if parts else name
 
@@ -128,6 +137,10 @@ def display_name(name):
 def short_title(title):
     """The title as a reader would say it: no 'or, The Modern Prometheus', no second line."""
     t = title.split('\n')[0].split('\r')[0].strip()
+    # '[Cambridge Edition] [Vol. 5 of 9]' -> ', Vol. 5 of 9'; ' — Complete' and ', Complete' say nothing.
+    t = re.sub(r'\s*\[(Vol\.[^\]]*)\]', r', \1', t)
+    t = re.sub(r'\s*\[[^\]]*\]', '', t)
+    t = re.sub(r'(\s+[—–-]\s*|,\s*)Complete\b\.?', '', t)
     t = re.split(r';\s*[Oo]r,?\s|,\s+[Oo]r,?\s', t)[0]
     t = re.split(r'\s*;\s*', t)[0]
     if ':' in t and len(t.split(':')[0].strip()) >= 4:
@@ -150,6 +163,10 @@ def title_case(t):
     return ' '.join(out)
 
 
+def is_fiction(subjects):
+    return any(re.search(r'\bfiction\b', s, re.I) and not re.search(r'non-?fiction', s, re.I) for s in subjects)
+
+
 def kind_of(cats, subjects):
     has = lambda *names: any(c in cats for c in names)  # noqa: E731
     if has('Category: Plays/Films/Dramas') or any('Drama' in s for s in subjects):
@@ -160,8 +177,10 @@ def kind_of(cats, subjects):
         return 'Short stories'
     if has('Category: Novels'):
         return 'Novel'
-    if has('Category: Children & Young Adult Reading'):
+    if has('Category: Children & Young Adult Reading') or (is_fiction(subjects) and 'juvenile' in ' '.join(subjects).lower()):
         return 'Children’s book'
+    if is_fiction(subjects):
+        return 'Novel'
     if has('Category: Biographies', 'Category: Journals'):
         return 'Biography'
     if has('Category: Essays, Letters & Speeches'):
@@ -182,6 +201,7 @@ def tags_of(cats, shelves, subjects):
     shelf = ' | '.join(shelves).lower()
     has = lambda *names: any(c in cats for c in names)  # noqa: E731
     out = set()
+    fiction = has('Category: Novels', 'Category: Short Stories') or is_fiction(subjects)
     if has('Category: Crime, Thrillers and Mystery') or 'detective and mystery' in subj or 'mystery' in shelf:
         out.add('Mystery & thriller')
     if has('Category: Romance') or 'love stories' in subj:
@@ -208,11 +228,13 @@ def tags_of(cats, shelves, subjects):
         out.add('Self-help')
     if has('Category: Business/Management', 'Category: Economics'):
         out.add('Business & money')
-    if has('Category: Biographies', 'Category: Journals') or 'biography' in subj or 'autobiograph' in subj:
+    # 'Autobiographical fiction' is a novel, not a memoir.
+    if not fiction and (has('Category: Biographies', 'Category: Journals') or 'biography' in subj or 'autobiograph' in subj):
         out.add('Biography & memoir')
     if any(c.startswith('Category: History') for c in cats):
         out.add('History')
-    if any(c.startswith('Category: Science') for c in cats) or has('Category: Nature/Gardening/Animals'):
+    # Not 'Category: Science-Fiction & Fantasy', and not a story about scientists.
+    if not fiction and (any(c.startswith('Category: Science') and 'Fiction' not in c for c in cats) or has('Category: Nature/Gardening/Animals')):
         out.add('Science & nature')
     if has('Category: Psychiatry/Psychology'):
         out.add('Psychology')
@@ -228,7 +250,6 @@ def tags_of(cats, shelves, subjects):
         out.add('Travel')
     if has('Category: Politics', 'Category: Sociology'):
         out.add('Politics & society')
-    fiction = has('Category: Novels', 'Category: Short Stories') or 'fiction' in subj
     if fiction:
         # Novels about success or conduct are not self-help books.
         out.discard('Self-help')
@@ -353,7 +374,8 @@ def main() -> None:
         counts[why] = counts.get(why, 0) + 1
         if not b:
             continue
-        key = (re.sub(r'[^a-z0-9]', '', b['title'].lower()), b['author'].lower())
+        # Editions of one book: the same title, give or take a leading article, by the same author.
+        key = (re.sub(r'[^a-z0-9]', '', re.sub(r'^(the|a|an)\s+', '', b['title'].lower())), b['author'].lower())
         if key not in best or b['downloads'] > best[key]['downloads']:
             best[key] = b
     books = sorted(best.values(), key=lambda b: -b['downloads'])[:TOP]

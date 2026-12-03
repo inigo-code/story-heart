@@ -151,15 +151,22 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
   breaks left out, over the last two hours of reading, used after five minutes of it. The library's source is
   decided (PLAN.md section 2, "The English library's source"): Gutenberg's catalogue file, once gutenberg.org
   answers again and its terms are read; Standard Ebooks' full catalogue is for paying patrons only.
-- **English library, wired but empty (2026-12-03):** `tools/library/make_gutenberg.py` builds `src/lib/gutenberg.json`
-  from Gutenberg's RDF catalogue (`rdf-files.tar.bz2`, about 127 MB, from the gutenberg.pglaf.org mirror), keeping
-  English books whose every contributor died by 1955 (EU and India as well as the US), most downloaded first, with
-  Gutenberg's machine-written summary marked as such on the book page. `catalog.ts` loads it (`gutenbergBooks`,
-  `allBooks`, ids `pg-<number>`); book pages already use it, the Library, search and Home still show only the
-  hand-picked books. Downloads send `USER_AGENT` (`src/lib/net.ts`). Not run yet: on 2026-12-03 www.gutenberg.org
-  still answered 503 (retry after six hours) to this PC and to the fetch agent, so its robot policy, terms and
-  trademark rule are unread. Next: read those pages, ask Inigo before downloading the catalogue, run the script, check
-  a sample of the books and their licences, then show the library in Library and search.
+- **English library (2026-12-03):** 5,000 English books from Project Gutenberg, most read first, in the Library
+  ("Most read this month" and every shelf, each opening in full on `kind/[tag]`), search (with "Show all") and book
+  pages. `tools/library/make_gutenberg.py` builds `src/lib/gutenberg.json` (1.5 MB) from Gutenberg's RDF catalogue
+  (`rdf-files.tar.bz2`, 127 MB, from the gutenberg.pglaf.org mirror, catalogue of 2026-11-15): English books whose
+  every contributor died by 1955 (EU and India as well as the US), editions folded together, illustrated EPUB 3 up to
+  8 MB else the text-only one. 35,613 books qualified. Book pages say Gutenberg's summary is written by machine.
+  Hand-picked books that Gutenberg also has are left out of its list (same title and author's last name).
+  Gutenberg's terms (read 2026-12-03 from the Internet Archive's copies of Oct and Nov 2026, as gutenberg.org was
+  down): the catalogue may be used freely; the main site is for people, so apps must not fetch book files from it,
+  and Story Heart downloads every Gutenberg book from the mirror (`pgEpub` in `catalog.ts`), sending `USER_AGENT`;
+  naming Gutenberg as the source is fine, books must stay free and unaltered with their licence inside (they do).
+  The licence reads "Public domain, with the Project Gutenberg License". To refresh: download the catalogue from the
+  mirror again (ask Inigo first), rerun the script, and check a sample. Still to check on a phone: a download from the
+  mirror (the web preview can't, as the mirror sends no CORS header), the Library's first open with 5,000 books on a
+  mid-range phone, and a sample of books opening in the reader. Not yet: the year a book first came out (the
+  catalogue doesn't say), and real covers (designed ones are drawn from each book's id).
 - **Highlights (2026-12-03):** "Highlight" on a selection keeps the line in Quotes with its CFI and a colour
   (`Quote.cfi`, `Quote.color`; five tints in `HIGHLIGHTS`, `src/reader/look.ts`, the last one used in
   `reader.highlight`), drawn by foliate's overlayer (`reader/main.js`: the `highlights` command, `draw-annotation`,
@@ -168,7 +175,7 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
   dots and "Read it in the book" (`/read/<id>?at=<cfi>`). Checked in the web preview (Pride and Prejudice, Paper and
   Night, after a reload). Still to check on a phone: the tap on a highlight inside the WebView, and the colours on
   Sepia and Black.
-- Milestone 3, still to do: show the English library (above), full-text search, and a storage page listing downloads.
+- Milestone 3, still to do: full-text search in a book, and a storage page listing downloads.
 - Milestone 7 (new): your own libraries (OPDS, Kavita, Audiobookshelf), files and watched folders, comics (CBZ, CBR, CB7,
   CBT), the other ebook formats, and free comics. Milestones 8 to 10 are the old 7 to 9. Section 3 of PLAN.md lists
   every format and source.

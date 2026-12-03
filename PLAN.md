@@ -21,9 +21,11 @@ year), offered for "personal software projects"; only its New Releases feed is o
 Gutenberg's own catalogue file** (the route Gutenberg offers for bulk use, in place of crawling) for the English
 library, built by a script in the repo and shipped as data, filtered to books whose authors died long enough ago to be
 out of copyright in India and the EU as well as the US. The hand-picked Standard Ebooks books (each linked one by one,
-CC0) stay as the showcase. Gutenberg's robot policy, terms and trademark rule are to be read before the first fetch:
-on 2026-12-02 gutenberg.org answered 503 to this PC, asking to retry after six hours. Inigo could still ask Standard
-Ebooks whether an app may use their feed.
+CC0) stay as the showcase. Gutenberg's robot policy, terms and trademark rule were read on 2026-12-03 (from the
+Internet Archive's copies, as gutenberg.org was down): the catalogue data is public domain and meant for this; the main
+site is for people and forbids apps fetching its book files, so the app downloads each book from Gutenberg's mirror
+(gutenberg.pglaf.org); the books stay free and unaltered with their licence, so the trademark may be named as the
+source. Built: 5,000 books (HANDOFF.md). Inigo could still ask Standard Ebooks whether an app may use their feed.
 
 ### The reader spike, 2026-12-02 (milestone 3)
 foliate-js won, as the decisions table expected. It is vendored in `vendor/foliate-js` (MIT, its author's GitHub at a

@@ -234,8 +234,8 @@ export function SectionHead({ title, sub, onPress, action, style }: { title: str
   return (
     <View style={[{ paddingHorizontal: GUTTER }, style]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'button' : 'header'} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 2, flexShrink: 1 }}>
-          <T v="section" style={{ flexShrink: 1 }}>{title}</T>
+        <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'button' : 'header'} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 2, flexShrink: 1, minWidth: 0 }}>
+          <T v="section" style={{ flexShrink: 1, minWidth: 0 }}>{title}</T>
           {onPress && !action ? <Icon name="chevron-right" size={24} color={C.mute} /> : null}
         </Pressable>
         {action ? (

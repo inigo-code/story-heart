@@ -72,6 +72,7 @@ export default function RootLayout() {
               <Stack.Screen name="(tabs)" />
               <Stack.Screen name="book/[id]" options={{ animation: 'fade_from_bottom' }} />
               <Stack.Screen name="search" options={{ animation: 'fade' }} />
+              <Stack.Screen name="kind/[tag]" options={{ animation: 'fade_from_bottom' }} />
               <Stack.Screen name="streak" options={{ animation: 'fade_from_bottom' }} />
               <Stack.Screen name="show/[id]" options={{ animation: 'fade_from_bottom' }} />
               <Stack.Screen name="podcast-search" options={{ animation: 'fade' }} />

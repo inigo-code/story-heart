@@ -5,7 +5,7 @@ import Animated, { interpolate, useAnimatedScrollHandler, useAnimatedStyle, useS
 import type { SharedValue } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { BOOKS, COLLECTIONS } from '@/lib/catalog';
+import { COLLECTIONS, allBooks } from '@/lib/catalog';
 import type { Book } from '@/lib/catalog';
 import { BookCover, BookRow, CollectionCard } from '@/ui/books';
 import { Rise, Tap, tick } from '@/ui/motion';
@@ -15,7 +15,8 @@ import { C, F, GUTTER, R, fontFor, hasTamil, lift } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
 // Library: every place books come from, one chip per source (the free library, this phone, the reader's own servers),
-// then the chosen source's books. Only the free library is live before milestone 7.
+// then the chosen source's books. Only the free library is live before milestone 7: the hand-picked books lead each
+// shelf, then the English library from Project Gutenberg, most read first; each shelf opens in full.
 
 type Filter = 'all' | 'en' | 'ta' | string;
 
@@ -40,9 +41,15 @@ const SHELVES: { title: string; tags: string[] }[] = [
   { title: 'Self-help and philosophy', tags: ['Self-help', 'Philosophy'] },
   { title: 'Science fiction, fantasy and horror', tags: ['Science fiction', 'Fantasy', 'Horror'] },
   { title: 'Tamil books', tags: ['Tamil literature'] },
+  { title: 'Short stories', tags: ['Short stories'] },
   { title: 'Poetry', tags: ['Poetry'] },
+  { title: 'History and lives', tags: ['History', 'Biography & memoir'] },
+  { title: 'Science and nature', tags: ['Science & nature'] },
   { title: 'For young readers', tags: ['Children’s', 'Young adult'] },
 ];
+
+/** How many books a shelf shows before "See all". */
+const ON_SHELF = 20;
 
 const FEATURED = ['pride-and-prejudice', 'meditations', 'ponniyin-selvan', 'frankenstein', 'sherlock-holmes', 'self-help'];
 
@@ -54,7 +61,9 @@ const SOURCES: { id: string; label: string; icon: IconName; live?: boolean }[] =
 export default function Library() {
   const router = useRouter();
   const [filter, setFilter] = useState<Filter>('all');
-  const shown = BOOKS.filter((b) => filter === 'all' || b.lang === filter || b.tags.includes(filter));
+  const shown = allBooks().filter((b) => filter === 'all' || b.lang === filter || b.tags.includes(filter));
+  const mostRead = filter === 'all' || filter === 'en' ? shown.filter((b) => b.id.startsWith('pg-')).slice(0, ON_SHELF) : [];
+  const seeAll = (tags: string[], title: string) => router.push({ pathname: '/kind/[tag]', params: { tag: tags.join(','), title } });
   const featured = FEATURED.map((id) => shown.find((b) => b.id === id)).filter(Boolean) as Book[];
   const listen = shown.filter((b) => b.audiobook);
   const collections = COLLECTIONS.filter((c) => c.books.some((id) => shown.some((b) => b.id === id)));
@@ -143,13 +152,21 @@ export default function Library() {
         </Rise>
       ) : null}
 
+      {mostRead.length ? (
+        <Rise i={4} style={{ marginTop: 26 }}>
+          <SectionHead title="Most read this month" sub="On Project Gutenberg" onPress={() => seeAll(['*'], 'Most read')} />
+          <BookRow books={mostRead} width={108} titled />
+        </Rise>
+      ) : null}
+
       {SHELVES.map((sh, i) => {
         const books = shown.filter((b) => b.tags.some((t) => sh.tags.includes(t)));
         if (!books.length) return null;
+        const more = books.length > ON_SHELF;
         return (
-          <Rise key={sh.title} i={4 + i} style={{ marginTop: 26 }}>
-            <SectionHead title={sh.title} />
-            <BookRow books={books} width={108} titled />
+          <Rise key={sh.title} i={5 + i} style={{ marginTop: 26 }}>
+            <SectionHead title={sh.title} onPress={more ? () => seeAll(sh.tags, sh.title) : undefined} />
+            <BookRow books={books.slice(0, ON_SHELF)} width={108} titled />
           </Rise>
         );
       })}
