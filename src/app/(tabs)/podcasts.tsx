@@ -1,8 +1,8 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Modal, Pressable, ScrollView, View } from 'react-native';
 
-import { COUNTRIES, GENRES, chart, freshEpisodes, homeCountry, languageShows } from '@/lib/podcasts';
+import { COUNTRIES, GENRES, chart, following, freshEpisodes, fromFollowed, homeCountry, knownShow, languageShows, onFollowing } from '@/lib/podcasts';
 import type { Episode, Show } from '@/lib/podcasts';
 import { useSettings } from '@/lib/settings';
 import { Rise, tick } from '@/ui/motion';
@@ -63,6 +63,53 @@ function RowsSkeleton({ n = 4 }: { n?: number }) {
   );
 }
 
+/** The shows followed, as their ids; redrawn when one is followed or unfollowed anywhere. */
+let followedNow = following();
+const followStore = {
+  sub: (l: () => void) =>
+    onFollowing(() => {
+      followedNow = following();
+      l();
+    }),
+  get: () => followedNow,
+};
+
+/** The reader's own shows: their artwork in a row, and the newest episodes from them. */
+function Yours() {
+  const ids = useSyncExternalStore(followStore.sub, followStore.get, followStore.get);
+  const eps = useLoad<Episode[]>(() => fromFollowed(30, 6), `yours:${ids.join(',')}`);
+  if (!ids.length) return null;
+  const shows = ids.map((id) => knownShow(id)).filter((x): x is Show => !!x);
+  return (
+    <Rise style={{ marginTop: 24 }}>
+      <View style={{ paddingHorizontal: GUTTER }}>
+        <T v="section" accessibilityRole="header">
+          Your shows
+        </T>
+      </View>
+      {shows.length ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 12, gap: 12 }}>
+          {shows.map((sh) => (
+            <ShowTile key={sh.id} show={sh} size={96} />
+          ))}
+        </ScrollView>
+      ) : null}
+      {eps.data?.length ? (
+        <View style={{ paddingHorizontal: GUTTER, marginTop: 14 }}>
+          <T v="label" color={C.ink2}>
+            New from your shows
+          </T>
+          <View style={{ marginTop: 4 }}>
+            {eps.data.map((e) => (
+              <EpisodeRow key={`${e.showId}#${e.id}`} ep={e} />
+            ))}
+          </View>
+        </View>
+      ) : null}
+    </Rise>
+  );
+}
+
 export default function Podcasts() {
   const router = useRouter();
   const settings = useSettings();
@@ -102,7 +149,9 @@ export default function Podcasts() {
         </T>
       </Pressable>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 8, paddingTop: 14 }}>
+      <Yours />
+
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 8, paddingTop: 20 }}>
         {GENRES.map((x) => {
           const on = x.id === g;
           return (

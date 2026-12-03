@@ -24,7 +24,8 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
   fall back to a few public-domain books when the network is closed). `librivox.ts` (and `librivox.json`, by
   `tools/library/make_librivox.py`): the library's free audiobooks. `player.ts`: the one player (expo-audio) for
   audiobooks and episodes, with the lock screen, speed, sleep timer and kept places. `progress.ts`: minutes a day and the streak.
-  `podcasts.ts`: Apple's public charts, lookup and search, and each show's RSS feed. `downloads.ts` and `bookFiles.ts`
+  `podcasts.ts`: Apple's public charts, lookup and search, each show's RSS feed, and shows added by link.
+  `episodes.ts` and `episodeFiles.ts` (`.web.ts` streams): episodes to play and download. `downloads.ts` and `bookFiles.ts`
   (`.web.ts` for the preview): free books downloaded to the phone. `positions.ts`: where the reader left each book. `bookmarks.ts`: the reader's bookmarks. `pace.ts`: the reader's own
   reading speed, for time left. `volumeKeys.ts`: volume keys turn pages (the local module `modules/volume-keys`).
   `dictionary.ts`: the reader's Look up, English from `assets/dictionary/en.db` (Open English WordNet, built by

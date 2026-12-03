@@ -3,11 +3,13 @@ import { useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { GENRES, searchShows } from '@/lib/podcasts';
+import { GENRES, addFeed, searchShows } from '@/lib/podcasts';
 import type { Show } from '@/lib/podcasts';
+import { tick } from '@/ui/motion';
 import { Icon, RoundButton, T } from '@/ui/parts';
 import { Artwork, FollowToggle } from '@/ui/podcast';
 import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
+import { toast } from '@/ui/toast';
 
 // Search podcasts by name or topic (Apple's public podcast search), a moment after the reader stops typing.
 
@@ -18,7 +20,7 @@ export default function PodcastSearch() {
   const [found, setFound] = useState<{ q: string; shows: Show[] } | null>(null);
   useEffect(() => {
     const term = q.trim();
-    if (!term) return;
+    if (!term || /^(https?:\/\/|feed:|podcast:)/i.test(term)) return;
     const t = setTimeout(() => {
       searchShows(term)
         .then((shows) => setFound({ q: term, shows }))
@@ -26,7 +28,22 @@ export default function PodcastSearch() {
     }, 350);
     return () => clearTimeout(t);
   }, [q]);
-  const results = q.trim() && found?.q === q.trim() ? found.shows : null;
+  // A link pasted in: a show's own RSS feed (a private one too) is added and followed.
+  const link = /^(https?:\/\/|feed:|podcast:|pcast:|itpc:)\S+$|^\S+\.\S+\/\S*(rss|feed|xml|podcast)\S*$/i.test(q.trim());
+  const [adding, setAdding] = useState(false);
+  const add = () => {
+    if (adding) return;
+    tick();
+    setAdding(true);
+    addFeed(q.trim())
+      .then((id) => {
+        toast('Added. It’s with your shows.', undefined, 'podcasts');
+        router.replace(`/show/${id}`);
+      })
+      .catch(() => toast('That link isn’t a podcast feed, or it can’t be reached.', undefined, 'link-off'))
+      .finally(() => setAdding(false));
+  };
+  const results = q.trim() && !link && found?.q === q.trim() ? found.shows : null;
 
   return (
     <View style={{ flex: 1, backgroundColor: C.page, paddingTop: insets.top + 8 }}>
@@ -37,7 +54,7 @@ export default function PodcastSearch() {
             autoFocus
             value={q}
             onChangeText={setQ}
-            placeholder="Any show or topic"
+            placeholder="Any show, topic or RSS link"
             placeholderTextColor={C.mute}
             returnKeyType="search"
             selectionColor={C.flame}
@@ -48,7 +65,17 @@ export default function PodcastSearch() {
         <RoundButton name="close" label="Close" onPress={() => router.back()} />
       </View>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 16, paddingBottom: insets.bottom + 40 }}>
-        {!q.trim() ? (
+        {link ? (
+          <Pressable onPress={add} accessibilityRole="button" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: R.card, backgroundColor: pressed ? C.press : C.band })}>
+            <Icon name="rss-feed" size={26} />
+            <View style={{ flex: 1 }}>
+              <T v="label">{adding ? 'Adding…' : 'Add this show'}</T>
+              <T v="meta" color={C.ink2} numberOfLines={1}>
+                {q.trim()}
+              </T>
+            </View>
+          </Pressable>
+        ) : !q.trim() ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {GENRES.slice(1).map((x) => (
               <Pressable key={x.id} onPress={() => setQ(x.label)} accessibilityRole="button" style={{ minHeight: 40, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: C.outline, justifyContent: 'center' }}>
@@ -57,6 +84,9 @@ export default function PodcastSearch() {
                 </T>
               </Pressable>
             ))}
+            <T v="meta" color={C.ink2} style={{ marginTop: 18, width: '100%' }}>
+              Have a show’s RSS link? Paste it above to add it. Private feeds work too.
+            </T>
           </View>
         ) : results ? (
           results.length ? (

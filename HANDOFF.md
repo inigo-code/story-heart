@@ -219,6 +219,15 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
   Media3's FFmpeg extension (WMA, APE): not added, LibriVox is MP3 and the few MB aren't worth it yet. Read aloud
   doesn't yet carry on with the screen off or show on the lock screen (the WebView must stay awake); the reader keeps
   the screen on while it reads.
+- **Milestone 6, podcasts (2026-12-03):** episodes play in the same player (`episodePlayable` in `src/lib/episodes.ts`),
+  from the phone when downloaded (`episodeFiles.ts`, files in the app's own storage) and streamed otherwise; each row
+  shows minutes left or Heard, and downloads or removes with one button. A show's page plays its latest and lists its
+  downloaded episodes with no connection. The Podcasts tab opens with Your shows and New from your shows (the feeds of
+  followed shows, cached two hours). Search takes a show's RSS link too (`addFeed`), private feeds with a name and key
+  in the link sent as a sign-in; such a show's id is `rss-<hash>`. Downloads lists episodes, with Remove heard
+  episodes. Not yet: trending by language from the Podcast Index (`supabase/functions/podcasts` is written; it needs
+  Inigo's Supabase project and the Index key and secret, milestone 9), automatic downloads of new episodes, Wi-Fi only,
+  video episodes shown in the player, chapters and transcripts.
 - Milestone 7 (new): your own libraries (OPDS, Kavita, Audiobookshelf), files and watched folders, comics (CBZ, CBR, CB7,
   CBT), the other ebook formats, and free comics. Milestones 8 to 10 are the old 7 to 9. Section 3 of PLAN.md lists
   every format and source.

@@ -1,0 +1,121 @@
+import { useSyncExternalStore } from 'react';
+
+import { dropEpisode, episodeUri, fetchEpisode, hasEpisode, nameFor } from './episodeFiles';
+import type { Playable } from './player';
+import { placeOf } from './player';
+import { hashOf, type Episode } from './podcasts';
+import { storage } from './storage';
+
+// Podcast episodes on the phone, and an episode as something the player plays. A downloaded episode plays from its
+// file, with no connection; any other streams from the show's own feed. The list keeps each one's episode (so the
+// Downloads page and the show's page can show it offline), its size and when it came.
+
+export type EpisodeDownload = { key: string; name: string; size: number; at: number; ep: Episode };
+
+type State = { done: Record<string, EpisodeDownload>; busy: Record<string, number> };
+
+const KEY = 'episodes';
+let state: State = { done: load(), busy: {} };
+const listeners = new Set<() => void>();
+
+function load(): Record<string, EpisodeDownload> {
+  try {
+    const raw = storage.getItemSync(KEY);
+    return raw ? (JSON.parse(raw) as Record<string, EpisodeDownload>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function set(next: State, persist = false) {
+  state = next;
+  if (persist) {
+    try {
+      storage.setItemSync(KEY, JSON.stringify(state.done));
+    } catch {
+      // Holds for this session.
+    }
+  }
+  listeners.forEach((l) => l());
+}
+
+/** An episode's key, for its kept place and its download. */
+export const episodeKey = (ep: Episode) => `ep:${ep.showId}#${ep.id}`;
+
+export const isEpisodeDown = (key: string) => !!state.done[key] && hasEpisode(state.done[key]!.name);
+
+/** The episode as the player plays it: from the phone when it's downloaded. */
+export function episodePlayable(ep: Episode): Playable {
+  const key = episodeKey(ep);
+  const d = state.done[key];
+  const url = d && hasEpisode(d.name) ? episodeUri(d.name) : ep.audio!;
+  return { key, kind: 'episode', title: ep.title, by: ep.show, art: ep.image, showId: ep.showId, tracks: [{ url, title: ep.title, secs: ep.minutes * 60 }] };
+}
+
+const pending = new Map<string, Promise<boolean>>();
+
+/** Download an episode. Resolves true when it's on the phone. */
+export function downloadEpisode(ep: Episode): Promise<boolean> {
+  const key = episodeKey(ep);
+  if (isEpisodeDown(key)) return Promise.resolve(true);
+  if (!ep.audio) return Promise.resolve(false);
+  const running = pending.get(key);
+  if (running) return running;
+  const file = hashOf(key);
+  set({ ...state, busy: { ...state.busy, [key]: 0 } });
+  let last = 0;
+  const p = fetchEpisode(file, ep.audio, (part) => {
+    // A redraw every few per cent is plenty.
+    if (part - last < 0.02 && part < 1) return;
+    last = part;
+    set({ ...state, busy: { ...state.busy, [key]: part } });
+  })
+    .then(({ size }) => {
+      const busy = { ...state.busy };
+      delete busy[key];
+      set({ done: { ...state.done, [key]: { key, name: nameFor(file, ep.audio!), size, at: Date.now(), ep } }, busy }, true);
+      return true;
+    })
+    .catch(() => {
+      const busy = { ...state.busy };
+      delete busy[key];
+      set({ ...state, busy });
+      return false;
+    })
+    .finally(() => pending.delete(key));
+  pending.set(key, p);
+  return p;
+}
+
+export function removeEpisode(key: string) {
+  const d = state.done[key];
+  if (!d) return;
+  dropEpisode(d.name);
+  const done = { ...state.done };
+  delete done[key];
+  set({ ...state, done }, true);
+}
+
+/** Whether an episode was heard to the end, and how many minutes are left of one begun. */
+export function heardOf(ep: Episode): { done: boolean; left: number | null } {
+  const k = placeOf(episodeKey(ep));
+  if (!k) return { done: false, left: null };
+  if (k.done) return { done: true, left: null };
+  return { done: false, left: k.time > 30 ? Math.max(1, Math.round(ep.minutes - k.time / 60)) : null };
+}
+
+export function useEpisodes() {
+  const s = useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => state,
+    () => state,
+  );
+  return {
+    done: s.done,
+    busy: (key: string) => s.busy[key] as number | undefined,
+    total: Object.values(s.done).reduce((a, d) => a + d.size, 0),
+  };
+}

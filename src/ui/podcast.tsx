@@ -1,13 +1,13 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import Svg from 'react-native-svg';
 
-import type { Episode, Show } from '@/lib/podcasts';
-
-import { following, setFollowing } from '@/lib/podcasts';
+import { downloadEpisode, episodeKey, episodePlayable, heardOf, removeEpisode, useEpisodes } from '@/lib/episodes';
+import { play, toggle, usePlayer } from '@/lib/player';
+import { following, setFollowing, type Episode, type Show } from '@/lib/podcasts';
 
 import { Shapes, artFor, tintOf } from './cover';
 import { Flame } from './flame';
@@ -145,51 +145,79 @@ function ago(at: number) {
 }
 
 /** A top episode: number, artwork, title, show, when and how long, and play. */
-export function EpisodeRow({ ep, rank, image }: { ep: Episode; rank?: number; image?: string }) {
+/** An episode: its artwork, title, show, when and how long (or how much is left, or that it was heard); a button to
+ * download it (or remove it from the phone) and one to play it. A tap on the row opens its show, unless it's on the
+ * show's own page, where it opens what the episode is about. */
+export function EpisodeRow({ ep, rank, image, onShow }: { ep: Episode; rank?: number; image?: string; onShow?: boolean }) {
   const router = useRouter();
+  const player = usePlayer();
+  const downloads = useEpisodes();
+  const key = episodeKey(ep);
+  const here = !!downloads.done[key];
+  const getting = downloads.busy(key);
+  const current = player.item?.key === key;
+  const heard = heardOf(ep);
+  const [open, setOpen] = useState(false);
+  const when = [onShow ? null : ep.show, ago(ep.date), current ? null : heard.done ? 'Heard' : heard.left ? `${heard.left} min left` : `${ep.minutes} min`].filter(Boolean).join(' · ');
+  const playIt = () => {
+    tick();
+    if (current) return toggle();
+    if (!ep.audio) return toast('This one can’t be played', undefined, 'headphones');
+    play(episodePlayable(ep));
+    router.push('/player');
+  };
+  const down = () => {
+    tick();
+    if (getting !== undefined) return;
+    if (here) {
+      removeEpisode(key);
+      return toast('Removed from the phone', undefined, 'download-done');
+    }
+    downloadEpisode(ep).then((ok) => toast(ok ? 'Downloaded. It plays with no connection.' : 'It couldn’t download. Check the connection and try again.', undefined, ok ? 'download-done' : 'cloud-off'));
+  };
+  const button = { width: 38, height: 38, borderRadius: 19, alignItems: 'center' as const, justifyContent: 'center' as const };
   return (
-    <TapCard
-      onPress={() => router.push(`/show/${ep.showId}`)}
-      accessibilityLabel={`${ep.title}, from ${ep.show}, ${ep.minutes} minutes`}
-      scale={0.99}
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 14,
-        paddingVertical: 10,
-      }}>
-      <View pointerEvents="none" style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-        <Artwork show={{ title: ep.show, image: ep.image ?? image }} size={58} />
-        {rank ? (
-          <T v="label" color={C.ink2} style={{ width: 16, textAlign: 'center' }}>
-            {rank}
-          </T>
-        ) : null}
-        <View style={{ flex: 1 }}>
-          <T v="label" numberOfLines={2} style={{ fontSize: 15 }}>
-            {ep.title}
-          </T>
-          <T v="meta" color={C.ink2} numberOfLines={1}>
-            {`${ep.show} · ${ago(ep.date)} · ${ep.minutes} min`}
-          </T>
+    <View>
+      <TapCard
+        onPress={() => (onShow ? setOpen((o) => !o) : router.push(`/show/${ep.showId}`))}
+        accessibilityLabel={`${ep.title}, from ${ep.show}, ${ep.minutes} minutes${heard.done ? ', heard' : ''}`}
+        scale={0.99}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 }}>
+        <View pointerEvents="none" style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <Artwork show={{ title: ep.show, image: ep.image ?? image }} size={58} />
+          {rank ? (
+            <T v="label" color={C.ink2} style={{ width: 16, textAlign: 'center' }}>
+              {rank}
+            </T>
+          ) : null}
+          <View style={{ flex: 1 }}>
+            <T v="label" numberOfLines={2} color={heard.done ? C.ink2 : C.ink} style={{ fontSize: 15 }}>
+              {ep.title}
+            </T>
+            <T v="meta" color={C.ink2} numberOfLines={1}>
+              {current ? (player.playing ? 'Playing' : 'Paused') : when}
+            </T>
+          </View>
         </View>
-      </View>
-      <Tap
-        onPress={() => toast('Playing comes with the player, in a later update', undefined, 'headphones')}
-        accessibilityRole="button"
-        accessibilityLabel="Play"
-        scale={0.9}
-        style={{
-          width: 38,
-          height: 38,
-          borderRadius: 19,
-          backgroundColor: C.band,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}>
-        <Icon name="play-arrow" size={22} filled />
-      </Tap>
-    </TapCard>
+        {ep.audio && Platform.OS !== 'web' ? (
+          <Tap onPress={down} accessibilityRole="button" accessibilityLabel={here ? 'Downloaded. Remove it from the phone' : getting !== undefined ? `Downloading, ${Math.round(getting * 100)} per cent` : 'Download'} scale={0.9} style={button}>
+            {getting !== undefined ? (
+              <T v="small" color={C.ink2}>{`${Math.round(getting * 100)}%`}</T>
+            ) : (
+              <Icon name={here ? 'download-done' : 'download'} size={22} color={here ? C.ink : C.ink2} />
+            )}
+          </Tap>
+        ) : null}
+        <Tap onPress={playIt} accessibilityRole="button" accessibilityLabel={current && player.playing ? 'Pause' : 'Play'} scale={0.9} style={[button, { backgroundColor: current ? C.ink : C.band }]}>
+          <Icon name={current && player.playing ? 'pause' : 'play-arrow'} size={22} color={current ? C.white : C.ink} filled />
+        </Tap>
+      </TapCard>
+      {open && ep.about ? (
+        <T v="body" color={C.ink2} style={{ paddingLeft: 72, paddingBottom: 10, fontSize: 15, lineHeight: 22 }}>
+          {ep.about}
+        </T>
+      ) : null}
+    </View>
   );
 }
 

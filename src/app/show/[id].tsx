@@ -4,7 +4,9 @@ import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ClosedShow, following, setFollowing, show as loadShow } from '@/lib/podcasts';
+import { episodePlayable, useEpisodes } from '@/lib/episodes';
+import { play } from '@/lib/player';
+import { ClosedShow, following, knownShow, setFollowing, show as loadShow } from '@/lib/podcasts';
 import type { Episode, Show } from '@/lib/podcasts';
 import { artFor, tintOf } from '@/ui/cover';
 import { Rise, tick } from '@/ui/motion';
@@ -14,7 +16,8 @@ import { C, GUTTER } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
 // A show's page, as Apple Podcasts lays one out: the page in the show's colour, its artwork, Follow and Play latest,
-// what it is about, then its episodes on the white sheet.
+// what it is about, then its episodes on the white sheet, each to play or download. With no connection, the episodes
+// downloaded from it.
 
 export default function ShowPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -31,7 +34,21 @@ export default function ShowPage() {
         setData(null);
       });
   }, [id]);
-  const s = data?.show;
+  // With no connection, the episodes downloaded from this show still play.
+  const downloaded = Object.values(useEpisodes().done)
+    .filter((d) => d.ep.showId === id)
+    .map((d) => d.ep)
+    .sort((a, b) => b.date - a.date);
+  const offline = data === null && !closed && downloaded.length > 0;
+  const s = data?.show ?? (offline ? knownShow(id ?? '') : undefined);
+  const episodes = data?.episodes ?? (offline ? downloaded : undefined);
+  const latest = episodes?.[0];
+  const playLatest = () => {
+    if (!latest) return;
+    tick();
+    play(episodePlayable(latest));
+    router.push('/player');
+  };
   const bg = tintOf(artFor(s?.title ?? id ?? ''));
   const follow = () => {
     tick();
@@ -69,7 +86,7 @@ export default function ShowPage() {
         </Rise>
         <Rise i={2} style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 18, marginTop: 20 }}>
           <Button kind="glass" label={followed ? 'Following' : 'Follow'} icon={followed ? 'check' : 'add'} style={{ flex: 1 }} onPress={follow} disabled={!s} />
-          <Button kind="light" label="Play latest" icon="play-arrow" style={{ flex: 1.3 }} onPress={() => toast('Playing comes with the player, in a later update', undefined, 'headphones')} disabled={!s} />
+          <Button kind="light" label={offline ? 'Play' : 'Play latest'} icon="play-arrow" style={{ flex: 1.3 }} onPress={playLatest} disabled={!latest} />
         </Rise>
         {s?.description ? (
           <T v="body" color="rgba(255,255,255,0.82)" numberOfLines={4} style={{ paddingHorizontal: GUTTER, marginTop: 18 }}>
@@ -78,10 +95,15 @@ export default function ShowPage() {
         ) : null}
         <View style={{ backgroundColor: C.page, marginTop: 24, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 22, paddingHorizontal: GUTTER, paddingBottom: insets.bottom + 40, minHeight: 520 }}>
           <T v="section" accessibilityRole="header">
-            Episodes
+            {offline ? 'Downloaded episodes' : 'Episodes'}
           </T>
+          {offline ? (
+            <T v="meta" color={C.ink2} style={{ marginTop: 2 }}>
+              No connection. These are on your phone.
+            </T>
+          ) : null}
           <View style={{ marginTop: 8 }}>
-            {data?.episodes.map((e) => <EpisodeRow key={e.id} ep={e} image={s?.image} />) ??
+            {episodes?.map((e) => <EpisodeRow key={e.id} ep={e} image={s?.image} onShow />) ??
               Array.from({ length: 4 }, (_, i) => (
                 <View key={i} style={{ flexDirection: 'row', gap: 14, paddingVertical: 10 }}>
                   <Shimmer width={58} height={58} />

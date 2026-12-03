@@ -14,7 +14,18 @@ import { storage } from './storage';
 // made-up names stand in, so the screens can still be checked; release builds say there's no connection.
 
 export type Show = { id: string; title: string; author: string; image?: string; description?: string; categories: string[]; feedUrl?: string };
-export type Episode = { id: string; title: string; show: string; showId: string; image?: string; date: number; minutes: number; audio?: string };
+export type Episode = {
+  id: string;
+  title: string;
+  show: string;
+  showId: string;
+  image?: string;
+  date: number;
+  minutes: number;
+  audio?: string;
+  /** What the episode is about, as plain text (the start of the feed's notes). */
+  about?: string;
+};
 
 /** Apple Podcasts genre ids, by the names Story Heart shows. Sub-genres (Books, Self-Improvement) are real charts too. */
 export const GENRES: { id: string; label: string; genre?: number }[] = [
@@ -198,34 +209,67 @@ type RssItem = Record<string, unknown>;
 /** A show with no open feed (locked to one platform): Story Heart plays everything itself, so it can't offer it. */
 export class ClosedShow extends Error {}
 
-/** A show by its Apple id: its feed found once with Apple's lookup, then its episodes read from the feed. */
+/** A feed's address, split into the address and a sign-in, for private feeds given as https://name:key@host/... */
+function feedRequest(url: string): { url: string; headers: Record<string, string> } {
+  const m = /^(https?:\/\/)([^/@:]+):([^/@]*)@(.*)$/i.exec(url.trim());
+  if (!m) return { url: url.trim(), headers: {} };
+  return { url: `${m[1]}${m[4]}`, headers: { Authorization: `Basic ${btoa(`${decodeURIComponent(m[2]!)}:${decodeURIComponent(m[3]!)}`)}` } };
+}
+
+/** Read a show's RSS feed: the show as the feed gives it, and its episodes that carry their own audio. */
+async function readFeed(feedUrl: string, id: string, base?: Show): Promise<{ show: Show; episodes: Episode[] }> {
+  const req = feedRequest(feedUrl);
+  const res = await fetch(req.url, { headers: req.headers });
+  if (!res.ok) throw new Error(`feed ${res.status}`);
+  const doc = xml.parse(await res.text()) as { rss?: { channel?: Record<string, unknown> } };
+  const ch = doc.rss?.channel;
+  if (!ch) throw new Error('not a feed');
+  const items = (Array.isArray(ch.item) ? ch.item : ch.item ? [ch.item] : []) as RssItem[];
+  const channelImage = (ch['itunes:image'] as { '@href'?: string } | undefined)?.['@href'] ?? text((ch.image as Record<string, unknown> | undefined)?.url);
+  const cats = (Array.isArray(ch['itunes:category']) ? ch['itunes:category'] : ch['itunes:category'] ? [ch['itunes:category']] : []) as { '@text'?: string }[];
+  const shown: Show = {
+    id,
+    title: base?.title || text(ch.title).trim(),
+    author: base?.author || text(ch['itunes:author']).trim(),
+    image: base?.image || channelImage || undefined,
+    categories: base?.categories.length ? base.categories : cats.map((c) => c['@text'] ?? '').filter(Boolean),
+    feedUrl,
+    description: strip(text(ch.description) || text(ch['itunes:summary'])).slice(0, 600),
+  };
+  const episodes: Episode[] = items
+    .slice(0, 100)
+    .map((it, i) => ({
+      id: text(it.guid) || text((it.enclosure as { '@url'?: string } | undefined)?.['@url']) || `${id}-${i}`,
+      title: text(it.title).trim(),
+      show: shown.title,
+      showId: id,
+      image: (it['itunes:image'] as { '@href'?: string } | undefined)?.['@href'] ?? shown.image,
+      date: Date.parse(text(it.pubDate)) || 0,
+      minutes: minutesOf(it['itunes:duration']),
+      audio: (it.enclosure as { '@url'?: string } | undefined)?.['@url'],
+      about: strip(text(it['itunes:summary']) || text(it.description)).slice(0, 400) || undefined,
+    }))
+    // Only episodes whose audio (or video) the feed itself carries: they play here, never elsewhere.
+    .filter((e) => !!e.audio);
+  remember(shown);
+  return { show: shown, episodes };
+}
+
+/** A show by its id: an Apple id (its feed found once with Apple's lookup), or a show added by its own feed's link
+ * (`rss-…`). Its episodes are read from the feed. */
 export async function show(id: string, cc = homeCountry()): Promise<{ show: Show; episodes: Episode[] } | null> {
   try {
     return await cached(`show:${id}`, 2 * HOUR, async () => {
+      if (id.startsWith('rss-')) {
+        const known = knownShow(id);
+        if (!known?.feedUrl) throw new Error('not found');
+        return readFeed(known.feedUrl, id, known);
+      }
       const found = await json<{ results?: LookupResult[] }>(`https://itunes.apple.com/lookup?id=${encodeURIComponent(id)}&entity=podcast&country=${cc}`);
       const r = found.results?.[0];
       if (r && !r.feedUrl) throw new ClosedShow('closed');
       if (!r?.feedUrl) throw new Error('not found');
-      const base = fromLookup(r);
-      const res = await fetch(r.feedUrl);
-      if (!res.ok) throw new Error(`feed ${res.status}`);
-      const doc = xml.parse(await res.text()) as { rss?: { channel?: Record<string, unknown> } };
-      const ch = doc.rss?.channel ?? {};
-      const items = (Array.isArray(ch.item) ? ch.item : ch.item ? [ch.item] : []) as RssItem[];
-      const channelImage = (ch['itunes:image'] as { '@href'?: string } | undefined)?.['@href'];
-      const episodes: Episode[] = items.slice(0, 60).map((it, i) => ({
-        id: text(it.guid) || `${id}-${i}`,
-        title: text(it.title),
-        show: base.title,
-        showId: id,
-        image: (it['itunes:image'] as { '@href'?: string } | undefined)?.['@href'] ?? channelImage ?? base.image,
-        date: Date.parse(text(it.pubDate)) || 0,
-        minutes: minutesOf(it['itunes:duration']),
-        audio: (it.enclosure as { '@url'?: string } | undefined)?.['@url'],
-      }))
-        // Only episodes whose audio (or video) the feed itself carries: they play here, never elsewhere.
-        .filter((e) => !!e.audio);
-      return { show: { ...base, description: strip(text(ch.description) || text(ch['itunes:summary'])).slice(0, 600) }, episodes };
+      return readFeed(r.feedUrl, id, fromLookup(r));
     });
   } catch (e) {
     if (e instanceof ClosedShow) throw e;
@@ -235,6 +279,76 @@ export async function show(id: string, cc = homeCountry()): Promise<{ show: Show
     }
     throw e;
   }
+}
+
+/** A short, steady name for a text (an address, an episode's id): two 32-bit hashes, in base 36. */
+export function hashOf(t: string) {
+  let a = 5381;
+  let b = 52711;
+  for (let i = 0; i < t.length; i++) {
+    const c = t.charCodeAt(i);
+    a = (a * 33) ^ c;
+    b = (b * 31 + c) | 0;
+  }
+  return (a >>> 0).toString(36) + (b >>> 0).toString(36);
+}
+
+/** Add a show by its RSS link (private feeds too: a link with a name and key in it). Resolves to the show's id, which
+ * is followed; rejects when the link isn't a podcast feed or can't be reached. */
+export async function addFeed(link: string): Promise<string> {
+  let url = link.trim();
+  if (!/^https?:\/\//i.test(url)) url = `https://${url.replace(/^(feed|podcast|pcast|itpc):\/*/i, '')}`;
+  const id = `rss-${hashOf(url)}`;
+  const got = await readFeed(url, id);
+  if (!got.episodes.length) throw new Error('no episodes');
+  try {
+    storage.setItemSync(`pod:show:${id}`, JSON.stringify({ at: Date.now(), data: got }));
+  } catch {
+    // Read again when opened.
+  }
+  const ids = following();
+  if (!ids.includes(id)) setFollowing([id, ...ids]);
+  return id;
+}
+
+// ---------- Shows met (kept small: names and artwork, so followed shows list offline) ----------
+
+const KNOWN = 'pod:known';
+let known: Record<string, Show> | null = null;
+
+function knownShows() {
+  if (known) return known;
+  try {
+    known = JSON.parse(storage.getItemSync(KNOWN) ?? '{}') as Record<string, Show>;
+  } catch {
+    known = {};
+  }
+  return known;
+}
+
+function remember(sh: Show) {
+  const k = knownShows();
+  const { description: _d, ...small } = sh;
+  if (JSON.stringify(k[sh.id]) === JSON.stringify(small)) return;
+  k[sh.id] = small;
+  try {
+    storage.setItemSync(KNOWN, JSON.stringify(k));
+  } catch {
+    // Kept for this session.
+  }
+}
+
+export const knownShow = (id: string): Show | undefined => knownShows()[id];
+
+/** New episodes from the shows the reader follows, newest first (from each show's feed, cached for two hours). */
+export async function fromFollowed(days = 30, max = 40): Promise<Episode[]> {
+  const ids = following();
+  const got = await Promise.all(ids.map((id) => show(id).catch(() => null)));
+  const since = Date.now() - days * 24 * HOUR;
+  return got
+    .flatMap((g) => (g ? g.episodes.filter((e) => e.date >= since).slice(0, 5) : []))
+    .sort((a, b) => b.date - a.date)
+    .slice(0, max);
 }
 
 /** The newest episodes across the top few shows of a chart. */
@@ -258,12 +372,21 @@ export function following(): string[] {
   }
 }
 
+const followers = new Set<() => void>();
+
 export function setFollowing(ids: string[]) {
   try {
     storage.setItemSync(FOLLOW, JSON.stringify(ids));
   } catch {
     // Kept for this session.
   }
+  followers.forEach((f) => f());
+}
+
+/** Called when the shows followed change (to refresh Following lists). */
+export function onFollowing(f: () => void) {
+  followers.add(f);
+  return () => void followers.delete(f);
 }
 
 // ---------- Demonstration data (development builds, when the charts can't be reached; every name is made up) ----------

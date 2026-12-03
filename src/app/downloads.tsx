@@ -6,13 +6,15 @@ import { freeSpace } from '@/lib/bookFiles';
 import { book as findBook, type Book } from '@/lib/catalog';
 import { fromCatalog, useDiary } from '@/lib/diary';
 import { removeLater, sizeLabel, useDownloads, type Download } from '@/lib/downloads';
+import { heardOf, removeEpisode, useEpisodes } from '@/lib/episodes';
 import { BookCover } from '@/ui/books';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { Button, Chip, Icon, Page, T } from '@/ui/parts';
+import { EpisodeRow } from '@/ui/podcast';
 import { C, GUTTER, R } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
-// Downloads and storage (from You): the free books on this phone, how much room they take and how much is left, newest
+// Downloads and storage (from You): the free books and podcast episodes on this phone, how much room they take and how much is left, newest
 // or largest first. A book can be removed (a moment for Undo before its file goes), or every finished one at once; its
 // place, progress and quotes stay in the diary, and it downloads again when it's next opened.
 
@@ -26,6 +28,9 @@ export default function Downloads() {
   const diary = useDiary();
   const [sort, setSort] = useState<Sort>('newest');
   const free = freeSpace();
+  const episodes = useEpisodes();
+  const eps = Object.values(episodes.done).sort((x, y) => (sort === 'largest' ? y.size - x.size : y.at - x.at));
+  const heard = eps.filter((d) => heardOf(d.ep).done);
 
   const rows = Object.values(done)
     .map((d) => ({ d, b: findBook(d.id) }))
@@ -46,9 +51,9 @@ export default function Downloads() {
     <Page title="Downloads">
       <Rise i={0} style={{ flexDirection: 'row', gap: 10, paddingHorizontal: GUTTER, marginTop: 6 }}>
         <View style={{ flex: 1, backgroundColor: C.band, borderRadius: R.card, paddingVertical: 16, paddingHorizontal: 16 }}>
-          <T v="numeral">{count ? sizeLabel(total) : '0 MB'}</T>
+          <T v="numeral">{count || eps.length ? sizeLabel(total + episodes.total) : '0 MB'}</T>
           <T v="small" color={C.ink2}>
-            {count === 1 ? '1 book on this phone' : `${count} books on this phone`}
+            {[count === 1 ? '1 book' : `${count} books`, eps.length ? (eps.length === 1 ? '1 episode' : `${eps.length} episodes`) : null].filter(Boolean).join(' and ')}
           </T>
         </View>
         {free != null ? (
@@ -107,13 +112,42 @@ export default function Downloads() {
             />
           ) : null}
         </>
-      ) : !coming.length ? (
+      ) : !coming.length && !eps.length ? (
         <Rise i={2} style={{ alignItems: 'flex-start', paddingHorizontal: GUTTER, marginTop: 28, gap: 14 }}>
           <T v="body" color={C.ink2}>
             No books on this phone yet.
           </T>
           <Button small label="Browse the library" onPress={() => router.push('/library')} />
         </Rise>
+      ) : null}
+
+      {eps.length ? (
+        <View style={{ marginTop: 28, paddingHorizontal: GUTTER }}>
+          <T v="section" accessibilityRole="header">
+            Episodes
+          </T>
+          <T v="meta" color={C.ink2} style={{ marginTop: 2 }}>
+            {`${sizeLabel(episodes.total)}. They play with no connection.`}
+          </T>
+          <View style={{ marginTop: 6 }}>
+            {eps.map((d) => (
+              <EpisodeRow key={d.key} ep={d.ep} />
+            ))}
+          </View>
+          {heard.length ? (
+            <Button
+              kind="outline"
+              icon="delete-outline"
+              label={heard.length === 1 ? 'Remove the episode you’ve heard' : `Remove ${heard.length} episodes you’ve heard`}
+              onPress={() => {
+                tick();
+                heard.forEach((d) => removeEpisode(d.key));
+                toast(heard.length === 1 ? 'Removed the heard episode' : `Removed ${heard.length} heard episodes`, undefined, 'delete-outline');
+              }}
+              style={{ marginTop: 18 }}
+            />
+          ) : null}
+        </View>
       ) : null}
     </Page>
   );
