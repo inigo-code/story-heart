@@ -10,7 +10,10 @@ one policy each, and `delete_my_account` is security definer and closed to anon)
 the default 8; custom SMTP through Resend, entered by Inigo; [email-templates/code.html](email-templates/code.html) in
 both templates with its subject), and the local half of step 4 (`.env.local`). A code sent from the web preview to
 Resend's test address `delivered@resend.dev` went out, which left an unconfirmed test user of that address in
-Authentication, Users. Still to do: the EAS half of step 4 (after `eas init`), and steps 5 to 6.
+Authentication, Users. Then Inigo signed in on two web previews (`localhost:8084` and `127.0.0.1:8084`, two separate
+storages): the diary went up, a change made on the server came down, and the second preview got the whole diary. That
+run found that this project granted the API roles nothing on the new tables; schema.sql now grants exactly what's
+needed (the grants were run here). Still to do: the EAS half of step 4 (after `eas init`), and steps 5 to 6.
 
 ## 1. Create the project
 

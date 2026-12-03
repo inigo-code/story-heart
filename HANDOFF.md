@@ -32,7 +32,10 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
   lacked the asynchronous calls the sign-in keeps its session with (`storage.web.ts`), and a refused address said
   "That code isn't right" (`plainly` in `sync.ts` now tells sending from checking). Checked with the keys: without
   signing in, `records` and `delete_my_account` both refuse. Checked in the web preview: a code goes out, and a
-  wrong one says so. Not yet checked: a full sign-in and sync, which needs a real code from an inbox. Port 8081 is often another session's Kural Heart Metro, so `.claude/launch.json`'s web
+  wrong one says so. Then Inigo signed in on two previews: the diary went up, a server-side change came down, and a
+  fresh preview got the whole diary. That found a third bug: newer Supabase projects grant the API roles nothing on new
+  tables, so the first sync failed; `schema.sql` now revokes all and grants exactly select, insert and update on
+  `records` and select on `entitlements` to signed-in readers (already run on the project). Not yet checked on a phone. Port 8081 is often another session's Kural Heart Metro, so `.claude/launch.json`'s web
   preview now uses 8084.
 
 - **New rule (2026-12-02): everything stays in the app.** Every book, comic, audiobook and episode Story Heart offers is

@@ -41,6 +41,12 @@ drop trigger if exists records_sync_lww on public.records;
 create trigger records_sync_lww before insert or update on public.records
   for each row execute function public.sync_lww();
 
+-- Newer projects grant the API roles nothing on new tables, and older ones grant everything: say exactly what's allowed.
+-- Signed-in readers read and write their own rows (the policy below); no one deletes rows (deletes are tombstones, and
+-- an account's rows go with it); signed-out callers get nothing.
+revoke all on public.records from anon, authenticated;
+grant select, insert, update on public.records to authenticated;
+
 alter table public.records enable row level security;
 
 drop policy if exists "own records" on public.records;
@@ -58,6 +64,9 @@ create table if not exists public.entitlements (
   source text,
   updated_at timestamptz not null default now()
 );
+
+revoke all on public.entitlements from anon, authenticated;
+grant select on public.entitlements to authenticated;
 
 alter table public.entitlements enable row level security;
 
