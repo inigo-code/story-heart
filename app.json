@@ -13,7 +13,7 @@
       "bundleIdentifier": "com.inigocode.storyheart"
     },
     "android": {
-      "versionCode": 2,
+      "versionCode": 3,
       "package": "com.inigocode.storyheart",
       "adaptiveIcon": {
         "backgroundColor": "#24112F",
