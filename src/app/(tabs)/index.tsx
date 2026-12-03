@@ -8,15 +8,15 @@ import type { Book } from '@/lib/catalog';
 import { SHELVES, useDiary } from '@/lib/diary';
 import { previewCelebration, useProgress } from '@/lib/progress';
 import { useSettings } from '@/lib/settings';
+import { finishedIn } from '@/lib/stats';
 import { BookCover, BookRow, CollectionCard } from '@/ui/books';
 import { tintOf } from '@/ui/cover';
 import { ContinueCard, RefCover, SHELF_ICON } from '@/ui/diary';
-import { DayBadges, Week } from '@/ui/goal';
+import { DayBadges, Ring, Week } from '@/ui/goal';
 import { listenTo } from '@/ui/listen';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { Button, Icon, RoundButton, SectionHead, T, TabPage } from '@/ui/parts';
 import { C, F, GUTTER, R, fontFor, hasTamil, lift } from '@/ui/theme';
-import { toast } from '@/ui/toast';
 
 // Home: the reader's own books first, never a feed (Apple Books' Home, with Headway's streak and Blinkist's book of the
 // day). The books being read lead, as Continue cards; then the three shelves; then today's free book, picks from what
@@ -35,6 +35,7 @@ export default function Home() {
   const collections = COLLECTIONS.filter((c) => c.books.some((id) => mine.some((b) => b.id === id)));
   const diary = useDiary();
   const reading = diary.on('reading');
+  const finished = finishedIn(diary.all, new Date(YEAR, 0, 1), new Date(YEAR + 1, 0, 1)).length;
   const { width } = useWindowDimensions();
 
   return (
@@ -145,7 +146,7 @@ export default function Home() {
           </View>
           <Week days={days} />
           <Tap
-            onPress={() => toast('Goals come with the diary, in the next update', undefined, 'flag')}
+            onPress={() => router.push('/goal')}
             accessibilityRole="button"
             style={{
               flexDirection: 'row',
@@ -155,8 +156,14 @@ export default function Home() {
               borderTopColor: C.line,
               paddingTop: 16,
             }}>
-            <Icon name="flag" size={22} />
-            <T v="bodyM" style={{ flex: 1 }}>{`Set a goal for ${YEAR}`}</T>
+            {s.goal ? (
+              <Ring done={finished} goal={s.goal} size={30} stroke={3}>
+                <Icon name="flag" size={14} />
+              </Ring>
+            ) : (
+              <Icon name="flag" size={22} />
+            )}
+            <T v="bodyM" style={{ flex: 1 }}>{s.goal ? `${finished} of ${s.goal} books in ${YEAR}` : `Set a goal for ${YEAR}`}</T>
             <Icon name="chevron-right" color={C.mute} />
           </Tap>
         </View>

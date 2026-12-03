@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 import type { Book } from './catalog';
 import { storage } from './storage';
+import { syncable, touch } from './sync';
 
 // The diary: every book the reader keeps, on one of three shelves (want to read, reading, read), with progress, dates,
 // a rating and review, earlier readings, and the quotes kept from it. It lives on the phone in one stored value (SQLite
@@ -92,7 +93,30 @@ function save(next: State) {
 
 function put(e: Entry) {
   save({ ...state, entries: { ...state.entries, [e.id]: e } });
+  touch('entry', e.id);
 }
+
+// Shelves and quotes sync between the reader's phones once they sign in (src/lib/sync.ts).
+syncable('entry', {
+  read: (id) => state.entries[id],
+  apply: (id, data) => {
+    const rest = { ...state.entries };
+    if (data) rest[id] = data as Entry;
+    else delete rest[id];
+    save({ ...state, entries: rest });
+  },
+  all: () => Object.fromEntries(Object.values(state.entries).map((e) => [e.id, e.updatedAt])),
+});
+syncable('quote', {
+  read: (id) => state.quotes[id],
+  apply: (id, data) => {
+    const rest = { ...state.quotes };
+    if (data) rest[id] = data as Quote;
+    else delete rest[id];
+    save({ ...state, quotes: rest });
+  },
+  all: () => Object.fromEntries(Object.values(state.quotes).map((q) => [q.id, q.updatedAt])),
+});
 
 export function fromCatalog(b: Book): BookRef {
   return { key: `free:${b.id}`, title: b.title, authors: b.authorRoman ? `${b.author} (${b.authorRoman})` : b.author, cover: b.cover, year: b.year, lang: b.lang, source: 'free', freeId: b.id };
@@ -138,6 +162,7 @@ export function remove(id: string): () => void {
   const rest = { ...state.entries };
   delete rest[id];
   save({ ...state, entries: rest });
+  touch('entry', id);
   return () => put(e);
 }
 
@@ -168,6 +193,7 @@ export function saveQuote(q: Omit<Quote, 'id' | 'createdAt' | 'updatedAt'> & { i
   const id = q.id ?? `q${now.toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   const next: Quote = { ...q, id, text: q.text.trim(), page: q.page?.trim() || undefined, note: q.note?.trim() || undefined, createdAt: old?.createdAt ?? now, updatedAt: now };
   save({ ...state, quotes: { ...state.quotes, [id]: next } });
+  touch('quote', id);
   return next;
 }
 
@@ -178,7 +204,11 @@ export function removeQuote(id: string): () => void {
   const rest = { ...state.quotes };
   delete rest[id];
   save({ ...state, quotes: rest });
-  return () => save({ ...state, quotes: { ...state.quotes, [id]: q } });
+  touch('quote', id);
+  return () => {
+    save({ ...state, quotes: { ...state.quotes, [id]: q } });
+    touch('quote', id);
+  };
 }
 
 export function useDiary() {

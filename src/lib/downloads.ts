@@ -81,6 +81,11 @@ export function download(b: Book): Promise<boolean> {
   return job;
 }
 
+/** A book that came onto the phone another way (one of the reader's own files, or from their server). */
+export function addDownloaded(id: string, size: number) {
+  set({ ...state, done: { ...state.done, [id]: { id, size, at: Date.now() } } }, true);
+}
+
 /** Remove a book from the phone. Its place in the diary, progress and quotes stay. */
 export function removeDownload(id: string) {
   dropBook(id);

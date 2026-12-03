@@ -5,6 +5,7 @@
 import '../vendor/foliate-js/view.js'
 import { compare } from '../vendor/foliate-js/epubcfi.js'
 import { Overlayer } from '../vendor/foliate-js/overlayer.js'
+import { makeComicBook } from '../vendor/foliate-js/comic-book.js'
 
 /** @param {Record<string, unknown>} msg */
 const post = (msg) => {
@@ -385,7 +386,60 @@ const sendBlock = async (ssml) => {
     return sendBlock(tts.start())
 }
 
-async function open({ name, bytes, cfi }) {
+/** A comic in a TAR archive (CBT): its pages read straight from the archive's 512-byte blocks. */
+const tarComic = async (file) => {
+    const buf = new Uint8Array(await file.arrayBuffer())
+    const td = new TextDecoder()
+    const str = (a, b) => td.decode(buf.subarray(a, b)).replace(/\x00.*$/s, '')
+    const files = new Map()
+    for (let at = 0; at + 512 <= buf.length; ) {
+        const name = str(at, at + 100)
+        if (!name) break
+        const size = parseInt(str(at + 124, at + 136).trim() || '0', 8) || 0
+        const type = String.fromCharCode(buf[at + 156] || 48)
+        const prefix = str(at + 345, at + 500)
+        const start = at + 512
+        if (type === '0' || type === '\x00') files.set(prefix ? `${prefix}/${name}` : name, [start, size])
+        at = start + Math.ceil(size / 512) * 512
+    }
+    const loader = {
+        entries: [...files.keys()].map((filename) => ({ filename })),
+        loadBlob: async (n) => {
+            const [a, size] = files.get(n)
+            return new Blob([buf.subarray(a, a + size)])
+        },
+        getSize: (n) => files.get(n)?.[1] ?? 0,
+    }
+    return makeComicBook(loader, file)
+}
+
+/** A text from the book's metadata, which may be a string, a name, a list or a map of languages. */
+const textOf = (x) =>
+    typeof x === 'string' ? x
+    : Array.isArray(x) ? x.map(textOf).filter(Boolean).join(', ')
+    : x?.name ? textOf(x.name)
+    : x && typeof x === 'object' ? textOf(Object.values(x)[0])
+    : ''
+
+/** The book's cover, small, as a JPEG data URL (for the reader's own books, which come without one). */
+const coverOf = async (book) => {
+    try {
+        const blob = await book.getCover?.()
+        if (!blob) return null
+        const bmp = await createImageBitmap(blob)
+        const w = Math.min(360, bmp.width)
+        const h = Math.round((bmp.height / bmp.width) * w)
+        const c = document.createElement('canvas')
+        c.width = w
+        c.height = h
+        c.getContext('2d').drawImage(bmp, 0, 0, w, h)
+        return c.toDataURL('image/jpeg', 0.82)
+    } catch {
+        return null
+    }
+}
+
+async function open({ name, bytes, cfi, meta }) {
     try {
         const file = new File([bytes ?? decode(parts.join(''))], name)
         parts = []
@@ -410,7 +464,7 @@ async function open({ name, bytes, cfi }) {
         })
         // Everything stays in the app: links out of the book go nowhere.
         view.addEventListener('external-link', (e) => e.preventDefault())
-        await view.open(file)
+        await view.open(/\.cbt$/i.test(name) ? await tarComic(file) : file)
         applyLook()
         await view.init({ lastLocation: cfi || null, showTextStart: !cfi })
         const book = view.book
@@ -420,7 +474,13 @@ async function open({ name, bytes, cfi }) {
             dir: book.dir ?? 'ltr',
             toc: flatten(book.toc),
             marks: view.getSectionFractions?.() ?? [],
+            comic: book.rendition?.layout === 'pre-paginated',
         })
+        // The reader's own books learn their title, author, language and cover from the file.
+        if (meta) {
+            const md = book.metadata ?? {}
+            post({ type: 'meta', title: textOf(md.title), author: textOf(md.author ?? md.creator), lang: textOf(md.language), cover: await coverOf(book) })
+        }
     } catch (err) {
         post({ type: 'error', what: 'open', detail: String(err?.message ?? err).slice(0, 200) })
     }

@@ -4,6 +4,7 @@ import type { ReaderLook } from '@/reader/look';
 import { READER_LOOK } from '@/reader/look';
 
 import { storage } from './storage';
+import { syncable, touch } from './sync';
 
 // Settings and small state, kept in one JSON value and read synchronously at start, so every screen sees the same
 // thing. The diary itself lives in SQLite (from milestone 1), never here.
@@ -71,7 +72,19 @@ export function setSettings(patch: Partial<Settings>) {
     // Settings that can't be saved still hold for this session.
   }
   listeners.forEach((l) => l());
+  if ('goal' in patch || 'dailyMinutes' in patch) touch('prefs', 'reading');
 }
+
+// The reading goals follow the reader to their other phones; every other setting stays with this phone.
+syncable('prefs', {
+  read: (id) => (id === 'reading' ? { goal: value.goal, dailyMinutes: value.dailyMinutes } : undefined),
+  apply: (id, data) => {
+    const d = data as { goal?: number; dailyMinutes?: number } | null;
+    if (id === 'reading' && d) setSettings({ goal: d.goal ?? value.goal, dailyMinutes: d.dailyMinutes ?? value.dailyMinutes });
+  },
+  // Goals set before signing in count as old, so an account's own goals win on a new phone.
+  all: () => ({ reading: 1 }),
+});
 
 export function useSettings(): Settings {
   return useSyncExternalStore(

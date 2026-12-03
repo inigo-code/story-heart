@@ -1,0 +1,183 @@
+import { XMLParser } from 'fast-xml-parser';
+
+import { UA } from './net';
+import { basicAuth, type Server } from './servers';
+
+// OPDS catalogues (version 1, Atom): what Kavita, Calibre-Web, Calibre's content server, Komga, COPS and Ubooquity
+// offer. A feed is either a list of places to go (navigation) or a list of books (acquisition); a book is downloaded
+// in the best kind of file it comes in that Story Heart reads, then reads like any other. Kavita also takes the place
+// back: its OPDS links carry the series, volume and chapter, and its API takes the page reached.
+
+export type OpdsLink = { href: string; type: string; rel: string; title?: string };
+
+export type OpdsEntry = {
+  id: string;
+  title: string;
+  author: string;
+  summary: string;
+  cover?: string;
+  /** A feed to open (a shelf, an author, a series). */
+  feed?: string;
+  /** The book's files, best first: only kinds Story Heart reads. */
+  files: { href: string; type: string; ext: string }[];
+  /** It's a book, but in no kind Story Heart reads yet (a PDF, a CBR). */
+  notYet?: string;
+};
+
+export type OpdsFeed = { title: string; entries: OpdsEntry[]; next?: string; search?: string };
+
+const xml = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@', textNodeName: '#text', removeNSPrefix: true, isArray: (n) => n === 'entry' || n === 'link' || n === 'author' || n === 'Url' });
+
+/** The kinds of file Story Heart reads, best first, by their MIME type. */
+const KINDS: { type: RegExp; ext: string }[] = [
+  { type: /application\/epub\+zip/i, ext: 'epub' },
+  { type: /application\/kepub\+zip/i, ext: 'kepub.epub' },
+  { type: /application\/(x-mobi8-ebook|vnd\.amazon\.ebook)/i, ext: 'azw3' },
+  { type: /application\/x-mobipocket-ebook/i, ext: 'mobi' },
+  { type: /application\/x-fictionbook(\+xml)?/i, ext: 'fb2' },
+  { type: /application\/(x-cbz|vnd\.comicbook\+zip)/i, ext: 'cbz' },
+  { type: /application\/x-cbt/i, ext: 'cbt' },
+  // Some servers send comics and books as plain ZIPs.
+  { type: /application\/zip/i, ext: 'cbz' },
+];
+
+const NOT_YET: { type: RegExp; why: string }[] = [
+  { type: /pdf/i, why: 'A PDF: PDFs open in a later update.' },
+  { type: /(x-cbr|vnd\.comicbook-rar|x-rar)/i, why: 'A comic in a RAR archive: those open in a later update.' },
+  { type: /(x-cb7|x-7z)/i, why: 'A comic in a 7z archive: those open in a later update.' },
+];
+
+const text = (v: unknown): string => {
+  if (v == null) return '';
+  if (typeof v === 'string' || typeof v === 'number') return String(v);
+  if (typeof v === 'object' && '#text' in (v as object)) return String((v as { '#text': unknown })['#text']);
+  return '';
+};
+
+const strip = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
+
+const abs = (href: string, base: string) => {
+  try {
+    return new URL(href, base).toString();
+  } catch {
+    return href;
+  }
+};
+
+const linksOf = (node: Record<string, unknown>, base: string): OpdsLink[] =>
+  ((node.link as Record<string, string>[] | undefined) ?? []).map((l) => ({ href: abs(l['@href'] ?? '', base), type: l['@type'] ?? '', rel: l['@rel'] ?? '', title: l['@title'] }));
+
+async function get(server: Server, url: string): Promise<string> {
+  const res = await fetch(url, { headers: { ...UA, Accept: 'application/atom+xml, application/xml, text/xml, */*', ...(await basicAuth(server)) } });
+  if (res.status === 401 || res.status === 403) throw new SignIn();
+  if (!res.ok) throw new Error(`opds ${res.status}`);
+  return res.text();
+}
+
+/** The server wants a name and password (or other ones). */
+export class SignIn extends Error {}
+
+/** Read one page of a catalogue. */
+export async function feed(server: Server, url = server.url): Promise<OpdsFeed> {
+  const doc = xml.parse(await get(server, url)) as { feed?: Record<string, unknown> };
+  const f = doc.feed;
+  if (!f) throw new Error('not opds');
+  const links = linksOf(f, url);
+  const entries = ((f.entry as Record<string, unknown>[] | undefined) ?? []).map((e) => entryOf(e, url));
+  const next = links.find((l) => l.rel === 'next')?.href;
+  const searchLink = links.find((l) => l.rel === 'search');
+  let search: string | undefined;
+  if (searchLink) {
+    if (searchLink.href.includes('{searchTerms}')) search = searchLink.href;
+    else {
+      // An OpenSearch description, which holds the address to search with.
+      try {
+        const d = xml.parse(await get(server, searchLink.href)) as { OpenSearchDescription?: { Url?: Record<string, string>[] } };
+        const u = d.OpenSearchDescription?.Url?.find((x) => /atom/i.test(x['@type'] ?? '')) ?? d.OpenSearchDescription?.Url?.[0];
+        if (u?.['@template']) search = abs(u['@template'], searchLink.href);
+      } catch {
+        // No search on this server.
+      }
+    }
+  }
+  return { title: text(f.title).trim(), entries, next, search };
+}
+
+function entryOf(e: Record<string, unknown>, base: string): OpdsEntry {
+  const links = linksOf(e, base);
+  const files: OpdsEntry['files'] = [];
+  let notYet: string | undefined;
+  for (const l of links.filter((x) => x.rel.startsWith('http://opds-spec.org/acquisition'))) {
+    const k = KINDS.findIndex((x) => x.type.test(l.type));
+    if (k >= 0) files.push({ href: l.href, type: l.type, ext: KINDS[k]!.ext });
+    else notYet = notYet ?? NOT_YET.find((x) => x.type.test(l.type))?.why;
+  }
+  files.sort((a, b) => KINDS.findIndex((x) => x.ext === a.ext) - KINDS.findIndex((x) => x.ext === b.ext));
+  const nav = links.find((l) => /atom\+xml/i.test(l.type) && !l.rel.startsWith('http://opds-spec.org/acquisition') && !/image|thumbnail/.test(l.rel));
+  const cover = links.find((l) => /image\/thumbnail|thumbnail/.test(l.rel)) ?? links.find((l) => l.rel === 'http://opds-spec.org/image' || /cover/.test(l.rel));
+  const authors = ((e.author as Record<string, unknown>[] | undefined) ?? []).map((a) => text(a.name)).filter(Boolean);
+  return {
+    id: text(e.id) || nav?.href || files[0]?.href || text(e.title),
+    title: text(e.title).trim(),
+    author: authors.join(', '),
+    summary: strip(text(e.summary) || text(e.content)).slice(0, 600),
+    cover: cover?.href,
+    feed: files.length || notYet ? undefined : nav?.href,
+    files,
+    notYet: files.length ? undefined : notYet,
+  };
+}
+
+/** The address to search a catalogue for some words. */
+export const searchUrl = (template: string, q: string) => template.replace('{searchTerms}', encodeURIComponent(q)).replace(/\{[^}]+\?\}/g, '');
+
+// ---------- Kavita: the place goes back ----------
+
+/** Kavita's OPDS address holds its API key: https://host/api/opds/<key>. */
+const KAVITA = /^(https?:\/\/.+?)\/api\/opds\/([^/]+)/i;
+
+export const isKavita = (url: string) => KAVITA.test(url);
+
+/** The series, volume and chapter in one of Kavita's download links. */
+export function kavitaRef(href: string): string | undefined {
+  const m = /\/series\/(\d+)\/volume\/(\d+)\/chapter\/(\d+)\/download/i.exec(href);
+  return m ? `${m[1]}/${m[2]}/${m[3]}` : undefined;
+}
+
+const kavitaTokens = new Map<string, string>();
+
+async function kavitaToken(url: string) {
+  const m = KAVITA.exec(url);
+  if (!m) return null;
+  const [, base, key] = m;
+  const had = kavitaTokens.get(base!);
+  if (had) return { base: base!, token: had };
+  const res = await fetch(`${base}/api/Plugin/authenticate?apiKey=${encodeURIComponent(key!)}&pluginName=StoryHeart`, { method: 'POST', headers: UA });
+  if (!res.ok) return null;
+  const token = ((await res.json()) as { token?: string }).token;
+  if (!token) return null;
+  kavitaTokens.set(base!, token);
+  return { base: base!, token };
+}
+
+const libraryOf = new Map<string, number>();
+
+/** Tell Kavita how far the reader got: its pages of an EPUB are the book's sections, as foliate's are. */
+export async function kavitaProgress(server: Server, ref: string, page: number) {
+  try {
+    const t = await kavitaToken(server.url);
+    if (!t) return;
+    const [seriesId, volumeId, chapterId] = ref.split('/').map(Number);
+    const auth = { ...UA, Authorization: `Bearer ${t.token}`, 'Content-Type': 'application/json' };
+    let libraryId = libraryOf.get(`${t.base}/${seriesId}`);
+    if (libraryId == null) {
+      const s = await fetch(`${t.base}/api/Series/${seriesId}`, { headers: auth });
+      if (!s.ok) return;
+      libraryId = ((await s.json()) as { libraryId?: number }).libraryId ?? 0;
+      libraryOf.set(`${t.base}/${seriesId}`, libraryId);
+    }
+    await fetch(`${t.base}/api/Reader/progress`, { method: 'POST', headers: auth, body: JSON.stringify({ seriesId, volumeId, chapterId, libraryId, pageNum: page }) });
+  } catch {
+    // Kept on the phone; sent again with the next page turned.
+  }
+}

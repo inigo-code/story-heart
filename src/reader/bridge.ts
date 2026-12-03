@@ -27,7 +27,9 @@ export type Place = {
 
 export type ReaderMessage =
   | { type: 'ready' }
-  | { type: 'opened'; title: string; dir: string; toc: TocItem[]; marks: number[] }
+  | { type: 'opened'; title: string; dir: string; toc: TocItem[]; marks: number[]; comic?: boolean }
+  // What one of the reader's own books says about itself (asked for with `meta` on open).
+  | { type: 'meta'; title: string; author: string; lang: string; cover: string | null }
   | ({ type: 'relocate' } & Place)
   | { type: 'marked'; cfi: string | null }
   | { type: 'tap' }

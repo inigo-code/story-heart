@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react';
 
 import { entry, setProgress, shelve, type BookRef } from './diary';
 import { addMinutes } from './progress';
+import { syncable, touch } from './sync';
 import { storage } from './storage';
 
 // The one player: audiobooks now, podcast episodes later (milestone 6). One thing plays at a time, in parts (an
@@ -11,7 +12,14 @@ import { storage } from './storage';
 // with play, pause and skips. Listening counts minutes for the day and the streak, like reading, and moves an
 // audiobook's progress in the diary.
 
-export type Track = { url: string; title: string; secs: number; by?: string };
+export type Track = {
+  url: string;
+  title: string;
+  secs: number;
+  by?: string;
+  /** Where this part starts inside its file, for chapters of one file (an M4B, an Audiobookshelf book). */
+  start?: number;
+};
 
 export type Playable = {
   /** What it is, for its kept place: `lv:<LibriVox id>`, `ep:<feed>#<guid>`. */
@@ -66,6 +74,22 @@ function load(): Saved {
   return { last: null, places: {}, rate: 1 };
 }
 
+/** Places in free audiobooks and podcast episodes follow the reader to their other phones. A book from their own
+ * Audiobookshelf keeps its place on that server instead. */
+const shared = (key: string) => {
+  if (!key.startsWith('abs:')) touch('place', key);
+};
+
+syncable('place', {
+  read: (key) => saved.places[key],
+  apply: (key, data) => {
+    if (data) saved.places[key] = data as Kept;
+    else delete saved.places[key];
+    persist();
+  },
+  all: () => Object.fromEntries(Object.entries(saved.places).filter(([k]) => !k.startsWith('abs:')).map(([k, p]) => [k, p.at])),
+});
+
 function persist() {
   try {
     storage.setItemSync(KEY, JSON.stringify(saved));
@@ -83,7 +107,16 @@ let player: AudioPlayer | null = null;
 /** Where to go once the part has loaded (seeking before it has does nothing on Android). */
 let pendingSeek: number | null = null;
 let loadedKey = '';
+let loadedUrl = '';
+const tickers = new Set<(s: PlayerState) => void>();
 
+/** Called every few seconds while something plays, and when it pauses (a server takes the place back). */
+export function onTick(f: (s: PlayerState) => void) {
+  tickers.add(f);
+  return () => void tickers.delete(f);
+}
+
+const startOf = (i = state.index) => state.item?.tracks[i]?.start ?? 0;
 function ensurePlayer() {
   if (player) return player;
   setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: 'doNotMix' }).catch(() => {});
@@ -99,7 +132,28 @@ function onStatus(s: AudioStatus) {
     if (at > 1) player?.seekTo(at).catch(() => {});
   }
   if (s.didJustFinish) return void partEnded();
-  set({ time: pendingSeek ?? s.currentTime, duration: s.duration || state.item?.tracks[state.index]?.secs || 0, playing: s.playing, buffering: s.isBuffering && s.playing });
+  const item = state.item;
+  const part = item?.tracks[state.index];
+  // A chapter of the same file begins: on to it without loading anything.
+  const next = item?.tracks[state.index + 1];
+  if (part && next && next.url === part.url && next.start != null && pendingSeek == null && s.currentTime >= next.start) {
+    if (state.sleep === 'part') {
+      player?.pause();
+      keep(true);
+      return set({ playing: false, sleep: null, sleepLeft: null });
+    }
+    set({ index: state.index + 1 });
+    showOnLockScreen();
+  }
+  const start = startOf();
+  const own = item?.tracks[state.index];
+  set({
+    time: pendingSeek != null ? pendingSeek - start : Math.max(0, s.currentTime - start),
+    duration: own?.start != null ? own.secs : s.duration || own?.secs || 0,
+    playing: s.playing,
+    buffering: s.isBuffering && s.playing,
+  });
+  if (!s.playing) tickers.forEach((t) => t(state));
 }
 
 function partEnded() {
@@ -109,10 +163,14 @@ function partEnded() {
     keep(true);
     return set({ playing: false, sleep: null, sleepLeft: null });
   }
-  if (state.index + 1 < item.tracks.length) return load_(state.index + 1, 0, true);
+  // The file ended: on to the first part in another file.
+  let i = state.index + 1;
+  while (i < item.tracks.length && item.tracks[i]!.url === item.tracks[state.index]!.url) i++;
+  if (i < item.tracks.length) return load_(i, 0, true);
   // The end: kept as heard, so it starts again from the top next time.
   saved.places[item.key] = { index: 0, time: 0, at: Date.now(), done: true };
   persist();
+  shared(item.key);
   set({ playing: false, index: 0, time: 0 });
   finishers.forEach((f) => f(item));
 }
@@ -130,17 +188,28 @@ function load_(index: number, time: number, play: boolean) {
   const part = item.tracks[index];
   if (!part) return;
   set({ index, time, duration: part.secs, buffering: play });
-  pendingSeek = time;
   loadedKey = `${item.key}#${index}`;
-  p.replace({ uri: part.url });
+  const at = (part.start ?? 0) + time;
+  if (loadedUrl === part.url && p.isLoaded) {
+    // Another chapter of the file already loaded: only a seek.
+    p.seekTo(at).catch(() => {});
+  } else {
+    pendingSeek = at;
+    loadedUrl = part.url;
+    p.replace({ uri: part.url });
+  }
   p.setPlaybackRate(state.rate);
+  showOnLockScreen();
+  if (play) p.play();
+  keep();
+}
+
+function showOnLockScreen() {
   try {
-    p.setActiveForLockScreen(true, metadata(), { showSeekBackward: true, showSeekForward: true });
+    player?.setActiveForLockScreen(true, metadata(), { showSeekBackward: true, showSeekForward: true });
   } catch {
     // The web preview has no lock screen.
   }
-  if (play) p.play();
-  keep();
 }
 
 /** Keep the place in what's playing (every few seconds while it plays, and on pause). */
@@ -152,6 +221,7 @@ function keep(force = false) {
   saved.places[item.key] = { index: state.index, time: Math.floor(state.time), at: Date.now() };
   saved.last = item;
   persist();
+  shared(item.key);
 }
 
 /** How far through the whole thing, 0 to 1, by time. */
@@ -183,9 +253,10 @@ setInterval(() => {
   if (carry >= 60) {
     const m = Math.floor(carry / 60);
     carry -= m * 60;
-    addMinutes(m);
+    addMinutes(m, state.item.kind === 'episode' ? 'podcast' : 'book');
   }
   keep();
+  tickers.forEach((t) => t(state));
   sinceDiary += 5;
   const book = state.item.book;
   if (book && sinceDiary >= 30) {
@@ -228,7 +299,7 @@ export function seekTo(secs: number) {
   if (!player || !state.item) return;
   const t = Math.max(0, Math.min(secs, (state.duration || Infinity) - 1));
   set({ time: t });
-  player.seekTo(t).catch(() => {});
+  player.seekTo(startOf() + t).catch(() => {});
 }
 
 export const seekBy = (secs: number) => seekTo(state.time + secs);
@@ -262,7 +333,9 @@ export function stop() {
   }
   saved.last = null;
   persist();
+  tickers.forEach((t) => t({ ...state, playing: false }));
   loadedKey = '';
+  loadedUrl = '';
   set({ item: null, playing: false });
 }
 

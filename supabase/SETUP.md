@@ -1,0 +1,93 @@
+# Accounts and sync setup (Supabase, free plan)
+
+Story Heart works fully without this; the diary then stays on the phone, and You says accounts open later. These
+steps turn on accounts and sync, on the third Supabase account (PLAN.md section 15). About 15 minutes, once. Nothing
+here was done for you: the project, its keys and the email sender are yours to create.
+
+## 1. Create the project
+
+1. Sign in to Supabase with the third account → **New project**.
+2. Name `story-heart`, a strong database password (keep it in your password manager; the app never needs it), the same
+   region as Prompt Heart's and Watch Heart's projects. Plan: **Free**.
+
+## 2. Create the tables
+
+**SQL Editor → New query**, paste all of [schema.sql](schema.sql), **Run**. It's safe to run again. It makes:
+
+- `records`: every synced record as one JSON row, each reader's own (Row Level Security), newer write wins.
+- `entitlements`: Premium, for version 1.1; readers can read their own row and never write it.
+- `delete_my_account()`: the app's Delete account.
+
+## 3. Sign-in by emailed code
+
+The app signs in with a six-digit code sent by email (no passwords).
+
+1. **Authentication → Sign In / Providers → Email**: Email on, **Confirm email** on, **Email OTP Length** 6.
+2. **Authentication → Emails → SMTP Settings → Enable custom SMTP**, with Prompt Heart's Resend setup (the domain is
+   already verified): sender `no-reply@mail.tosstheworld.org`, sender name `Story Heart`, host `smtp.resend.com`,
+   port `465`, username `resend`, password a Resend API key.
+3. **Authentication → Emails → Templates**: in **Magic Link** and **Confirm signup**, make the code the message, for
+   example subject `Your Story Heart code: {{ .Token }}` and a body that shows `{{ .Token }}` large, with a line
+   saying it expires in an hour and can be ignored if they didn't ask. (Watch Heart's `email-templates` show the
+   layout; give Story Heart's the white page and serif title of DESIGN.md.)
+4. **Authentication → Rate Limits**: leave the defaults.
+
+## 4. Connect the app
+
+**Project Settings → API Keys**: copy the **Project URL** and the **publishable** key (`sb_publishable_…`). Both are
+public by design; Row Level Security keeps each reader's rows private. Never put the secret (`service_role`) key in
+the app.
+
+For EAS builds and updates, from the project folder (ask before running `eas init` if the project has no EAS id yet):
+
+```bash
+npx eas-cli@latest env:set --name EXPO_PUBLIC_SUPABASE_URL --value https://YOUR-REF.supabase.co --environment preview --environment production --visibility plaintext --non-interactive
+npx eas-cli@latest env:set --name EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY --value sb_publishable_YOUR_KEY --environment preview --environment production --visibility plaintext --non-interactive
+```
+
+For the web preview and local builds, put the same two lines in `.env.local` (gitignored):
+
+```
+EXPO_PUBLIC_SUPABASE_URL=https://YOUR-REF.supabase.co
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_YOUR_KEY
+```
+
+You → Sign in then emails a code, and the account page shows the sync.
+
+## 5. The podcast function (optional, for the Podcast Index)
+
+`functions/podcasts` holds the Podcast Index key and secret so they never ship in the app. With the Supabase CLI:
+
+```bash
+npx supabase@latest login
+npx supabase@latest link --project-ref YOUR-REF
+npx supabase@latest secrets set PODCAST_INDEX_KEY=... PODCAST_INDEX_SECRET=...
+npx supabase@latest functions deploy podcasts --no-verify-jwt
+```
+
+The app doesn't call it yet (podcasts come from Apple's public lists and each show's own feed); it's ready for the
+trending-by-language lists.
+
+## 6. Keep the free project awake, and back it up
+
+Free projects pause after a week without activity. Add Story Heart's URL and publishable key to the keep-alive matrix
+in the private repo inigo-code/prompt-heart-backups (`.github/workflows/keepalive.yml`), and add the project to the
+nightly encrypted backup there (PLAN.md section 11).
+
+## 7. The public delete-account page
+
+Google Play needs a web page that explains how to delete an account, besides Delete account in the app (You → Account
+→ Delete account). Add one to Story Heart's site: what is deleted (the account and every synced record), what stays (the
+diary on the phone), and that the reader can also email the support address to have it deleted.
+
+## How sync works
+
+- A change on the phone marks its record; the marked records go up a few seconds later (at most twice a minute), and
+  then whatever changed on the other phones comes down. It also syncs when the app opens and when it comes back.
+- The newer write wins, by each phone's clock. A deletion goes up as a tombstone, so the other phones delete it too.
+- Minutes are kept per phone and day (`2026-12-03@phone`), so two phones used on the same day add up.
+- Synced: shelves and reviews, quotes and highlights, places in books, bookmarks, places in free audiobooks and
+  episodes, minutes, the yearly goal and the daily minutes. Never sent: book and audio files, the reader's own
+  servers and their passwords, places in their Audiobookshelf books (that server keeps them), and settings.
+- The first sign-in on a phone that already has a diary joins the two: for each record, the newer copy wins.
+- Signing out keeps everything on the phone. Delete account removes the account and every row on the server.

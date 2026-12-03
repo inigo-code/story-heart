@@ -188,7 +188,7 @@ export default function PlayerPage() {
           ) : null}
           {item.kind === 'audiobook' ? (
             <T v="small" color="rgba(255,255,255,0.5)" style={{ textAlign: 'center' }}>
-              {`Public domain · ${Math.round(fractionOf(s) * 100)}% heard`}
+              {`${item.key.startsWith('abs:') ? 'From your library' : 'Public domain'} · ${Math.round(fractionOf(s) * 100)}% heard`}
             </T>
           ) : null}
         </View>

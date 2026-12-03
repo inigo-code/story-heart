@@ -2,17 +2,27 @@ import { useSyncExternalStore } from 'react';
 
 import { settings } from './settings';
 import { storage } from './storage';
+import { deviceId, syncable, touch } from './sync';
 
 // Daily reading and the streak. The reader and the player report minutes here (milestones 3 and 5); a day counts
 // towards the streak once its goal is met (any reading at all when the reader has no daily goal). The streak is
 // Duolingo's kind: it carries on through today until midnight, so a reader who read yesterday still sees it.
 
+/** What the minutes were spent on: a book read in the reader, an audiobook, or a podcast episode. */
+export type MinuteKind = 'read' | 'book' | 'podcast';
+
 export type Progress = {
   /** Minutes read or listened, by local day (YYYY-MM-DD). */
   days: Record<string, number>;
+  /** The same minutes by kind (from milestone 8; earlier days count as reading). */
+  kinds: Record<string, Partial<Record<MinuteKind, number>>>;
   /** The last day the celebration was shown, so it comes once a day. */
   celebrated: string;
+  /** Minutes from the reader's other phones (signed in), by `day@phone`, added to this phone's own. */
+  others: Record<string, DayRow>;
 };
+
+type DayRow = { total: number; kinds: Partial<Record<MinuteKind, number>> };
 
 const KEY = 'progress';
 let value: Progress = load();
@@ -22,9 +32,9 @@ const celebrations = new Set<(streak: number) => void>();
 function load(): Progress {
   try {
     const raw = storage.getItemSync(KEY);
-    return raw ? { days: {}, celebrated: '', ...(JSON.parse(raw) as Partial<Progress>) } : { days: {}, celebrated: '' };
+    return raw ? { days: {}, kinds: {}, celebrated: '', others: {}, ...(JSON.parse(raw) as Partial<Progress>) } : { days: {}, kinds: {}, celebrated: '', others: {} };
   } catch {
-    return { days: {}, celebrated: '' };
+    return { days: {}, kinds: {}, celebrated: '', others: {} };
   }
 }
 
@@ -36,6 +46,44 @@ function save(next: Progress) {
     // Progress that can't be saved still holds for this session.
   }
   listeners.forEach((l) => l());
+}
+
+// Each phone sends its own minutes for a day (`day@phone`), so two phones read on the same day add up, never overwrite.
+syncable('day', {
+  read: (id) => {
+    const [day, phone] = id.split('@');
+    if (phone !== deviceId()) return value.others[id];
+    const total = value.days[day ?? ''];
+    return total === undefined ? undefined : { total, kinds: value.kinds[day ?? ''] ?? {} };
+  },
+  apply: (id, data) => {
+    const [, phone] = id.split('@');
+    if (phone === deviceId()) return;
+    const others = { ...value.others };
+    if (data) others[id] = data as DayRow;
+    else delete others[id];
+    save({ ...value, others });
+  },
+  all: () => Object.fromEntries(Object.keys(value.days).map((d) => [`${d}@${deviceId()}`, Date.now()])),
+});
+
+/** This phone's minutes with the other phones' added: by day, and by day and kind. */
+let mergedFor: Progress | null = null;
+let merged: { days: Record<string, number>; kinds: Record<string, Partial<Record<MinuteKind, number>>> } = { days: {}, kinds: {} };
+function all() {
+  if (mergedFor === value) return merged;
+  const days = { ...value.days };
+  const kinds: Record<string, Partial<Record<MinuteKind, number>>> = { ...value.kinds };
+  for (const [id, row] of Object.entries(value.others)) {
+    const day = id.split('@')[0] ?? '';
+    days[day] = (days[day] ?? 0) + (row.total ?? 0);
+    const k = { ...(kinds[day] ?? {}) };
+    for (const [kind, m] of Object.entries(row.kinds ?? {})) k[kind as MinuteKind] = (k[kind as MinuteKind] ?? 0) + (m ?? 0);
+    kinds[day] = k;
+  }
+  mergedFor = value;
+  merged = { days, kinds };
+  return merged;
 }
 
 export function dayKey(d = new Date()) {
@@ -63,15 +111,18 @@ export function streakOf(days: Record<string, number>, now = new Date()) {
 }
 
 /** Add reading or listening minutes to today. Shows the streak celebration the first time today's goal is met. */
-export function addMinutes(minutes: number) {
+export function addMinutes(minutes: number, kind: MinuteKind = 'read') {
   if (!(minutes > 0)) return;
   const today = dayKey();
-  const before = value.days[today] ?? 0;
-  const days = { ...value.days, [today]: before + minutes };
+  const before = all().days[today] ?? 0;
+  const days = { ...value.days, [today]: (value.days[today] ?? 0) + minutes };
+  const k = value.kinds[today] ?? {};
+  const kinds = { ...value.kinds, [today]: { ...k, [kind]: (k[kind] ?? 0) + minutes } };
   const reached = !counts(before) && counts(before + minutes) && value.celebrated !== today;
-  save({ days, celebrated: reached ? today : value.celebrated });
+  save({ ...value, days, kinds, celebrated: reached ? today : value.celebrated });
+  touch('day', `${today}@${deviceId()}`);
   if (reached) {
-    const streak = streakOf(days);
+    const streak = streakOf(all().days);
     celebrations.forEach((c) => c(streak));
   }
 }
@@ -87,7 +138,7 @@ export function onCelebrate(fn: (streak: number) => void) {
 /** Show the celebration without reading, for development builds only (long-press the streak on Home). */
 export function previewCelebration() {
   if (!__DEV__) return;
-  celebrations.forEach((c) => c(Math.max(1, streakOf(value.days)) + 0));
+  celebrations.forEach((c) => c(Math.max(1, streakOf(all().days)) + 0));
 }
 
 export function useProgress() {
@@ -99,6 +150,7 @@ export function useProgress() {
     () => value,
     () => value,
   );
-  const today = p.days[dayKey()] ?? 0;
-  return { days: p.days, today, streak: streakOf(p.days), total: Object.values(p.days).reduce((a, b) => a + b, 0) };
+  const m = p === value ? all() : merged;
+  const today = m.days[dayKey()] ?? 0;
+  return { days: m.days, kinds: m.kinds, today, streak: streakOf(m.days), total: Object.values(m.days).reduce((a, b) => a + b, 0) };
 }

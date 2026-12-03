@@ -11,19 +11,25 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
 
 - `index.ts`: the entry.
 - `src/app/`: the routes. `(tabs)/` holds Home (`index`), Library, Podcasts and Quotes in a floating tab bar; pushed
-  pages: `search`, `book/[id]` (a free book), `read/[id]` (the reader), `entry/[id]` (a book in the diary), `shelf` (My shelves), `downloads` (books and episodes on the phone), `player` (what's playing), `add` (a book
-  by hand), `quote` (keep or edit a quote), `collection/[id]`, `kind/[tag]` (a Library shelf in full), `streak`, `show/[id]`, `chart`, `podcast-search`, `profile` (You and settings), `about`.
+  pages: `search`, `book/[id]` (a free book), `read/[id]` (the reader), `entry/[id]` (a book in the diary), `shelf` (My shelves), `downloads` (books and episodes on the phone), `mine` (Your books: files, folders, libraries), `server-add`,
+  `server/[id]` (an OPDS catalogue or an Audiobookshelf server), `player` (what's playing), `add` (a book
+  by hand), `quote` (keep or edit a quote), `collection/[id]`, `kind/[tag]` (a Library shelf in full), `streak`, `goal`, `stats`, `recap`, `reminder`, `show/[id]`, `chart`, `podcast-search`, `profile` (You and settings), `account` (sign in and sync), `about`.
 - `src/lib/`: no UI. `settings.ts` (one kv-store value), `storage.ts` (expo-sqlite kv-store; `storage.web.ts` for the
   web preview), `whatsNew.ts`, `heartAppsList.ts`, `problemReport.ts` and `problemLog.ts` (master copies in
   Heart Apps\Tools\expo\problem-report).
 - `src/lib/catalog.ts`: the hand-picked free books (each with its designed cover), collections and genres, and the
   English library from `gutenberg.json` (built by `tools/library/make_gutenberg.py`) and the Tamil library from `tamil.json`
-  (`tools/library/make_tamil.py`). `net.ts`: the app's user agent.
+  (`tools/library/make_tamil.py`). `net.ts`: the app's user agent. `mybooks.ts`: the reader's own books (files, folders, from their servers).
+  `servers.ts` (passwords in expo-secure-store), `opds.ts` (OPDS 1 and Kavita's progress), `abs.ts` (Audiobookshelf),
+  `serverSync.ts`.
 - `src/lib/diary.ts`: the reader's books on three shelves, with progress, dates, rating and review, earlier readings,
   and quotes (one kv-store value until the tables of PLAN.md section 6). `booksearch.ts`: any book from Open Library, then Google Books (no keys; dev builds
   fall back to a few public-domain books when the network is closed). `librivox.ts` (and `librivox.json`, by
   `tools/library/make_librivox.py`): the library's free audiobooks. `player.ts`: the one player (expo-audio) for
-  audiobooks and episodes, with the lock screen, speed, sleep timer and kept places. `progress.ts`: minutes a day and the streak.
+  audiobooks and episodes, with the lock screen, speed, sleep timer and kept places. `progress.ts`: minutes a day (by kind) and the streak. `stats.ts`: a week, month or year's
+  numbers. `reminder.ts` (expo-notifications; `.web.ts` none). `shareImage.ts` (a view as a story picture; `.web.ts` none).
+  `supabase.ts` (null until its two EXPO_PUBLIC_ values are set) and `sync.ts` (the account and sync: `syncable`,
+  `touch`, one `records` table; `supabase/schema.sql`, `supabase/SETUP.md`).
   `podcasts.ts`: Apple's public charts, lookup and search, each show's RSS feed, and shows added by link.
   `episodes.ts` and `episodeFiles.ts` (`.web.ts` streams): episodes to play and download. `downloads.ts` and `bookFiles.ts`
   (`.web.ts` for the preview): free books downloaded to the phone. `positions.ts`: where the reader left each book. `bookmarks.ts`: the reader's bookmarks. `pace.ts`: the reader's own
@@ -46,6 +52,8 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
   `scripts/ota.mjs`: over-the-air updates per channel.
 - `design/`: `fresh/` (the directions; `D` is the one built), `directions/make_premium.py` (the earlier Endpapers
   board), `story-heart-icon.svg`, `icon-preview.png`.
+- `plugins/withHomeServers.js`: plain HTTP and the reader's own certificates, for home servers (the app's code keeps
+  plain HTTP to home-network addresses).
 - `plugins/withOptionalHardware.js`: shared by all Heart Apps (master in `..\Tools\expo\`); keep it last in app.json.
 - `store/graphics/`: Play graphics.
 

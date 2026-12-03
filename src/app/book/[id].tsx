@@ -72,7 +72,7 @@ export default function BookPage() {
   const here = downloads.done[b.id];
   const getting = downloads.busy(b.id);
   const at = positionOf(b.id)?.fraction ?? 0;
-  const readLabel = getting !== undefined ? `Getting it · ${Math.round(getting * 100)}%` : at > 0.005 && e?.shelf !== 'read' ? `Continue · ${Math.round(at * 100)}%` : 'Read free';
+  const readLabel = getting !== undefined ? `Getting it · ${Math.round(getting * 100)}%` : at > 0.005 && e?.shelf !== 'read' ? `Continue · ${Math.round(at * 100)}%` : b.mine ? 'Read' : 'Read free';
   const read = () => {
     tick();
     if (!b.epub) return soon(b.lang === 'ta' ? 'Reading Tamil books' : 'Reading this book');

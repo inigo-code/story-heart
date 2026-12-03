@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 
 import { counts, dayKey, useProgress } from '@/lib/progress';
 import { useSettings } from '@/lib/settings';
+import { longestRun } from '@/lib/stats';
 import { artFor } from '@/ui/cover';
 import { Flame } from '@/ui/flame';
 import { Rise } from '@/ui/motion';
@@ -14,22 +15,6 @@ import { C, F, GUTTER, R } from '@/ui/theme';
 // stand in a row up to today.
 
 const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-
-function longest(days: Record<string, number>) {
-  const keys = Object.keys(days)
-    .filter((k) => counts(days[k] ?? 0))
-    .sort();
-  let best = 0;
-  let run = 0;
-  let prev: Date | null = null;
-  for (const k of keys) {
-    const d = new Date(`${k}T12:00:00`);
-    run = prev && Math.round((d.getTime() - prev.getTime()) / 86400000) === 1 ? run + 1 : 1;
-    best = Math.max(best, run);
-    prev = d;
-  }
-  return best;
-}
 
 export default function Streak() {
   const { days, streak, today } = useProgress();
@@ -49,7 +34,7 @@ export default function Streak() {
   const readThisMonth = cells.filter((d) => d && counts(days[dayKey(d)] ?? 0)).length;
   const stats = [
     { n: streak, label: streak === 1 ? 'day in a row' : 'days in a row' },
-    { n: longest(days), label: 'longest run' },
+    { n: longestRun(days), label: 'longest run' },
     { n: readThisMonth, label: readThisMonth === 1 ? 'day this month' : 'days this month' },
   ];
 

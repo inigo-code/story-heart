@@ -5,6 +5,8 @@ import { useDiary } from '@/lib/diary';
 import { sizeLabel, useDownloads } from '@/lib/downloads';
 import { useProgress } from '@/lib/progress';
 import { setSettings, useSettings } from '@/lib/settings';
+import { timeLabel } from '@/lib/stats';
+import { useSync } from '@/lib/sync';
 import { Rise } from '@/ui/motion';
 import { Button, Group, Icon, Page, Row, SectionHead, T } from '@/ui/parts';
 import { C, GUTTER, R } from '@/ui/theme';
@@ -15,6 +17,7 @@ import { toast } from '@/ui/toast';
 export default function Profile() {
   const router = useRouter();
   const s = useSettings();
+  const sync = useSync();
   const soon = () => toast('Coming in a later update');
   const diary = useDiary();
   const downloads = useDownloads();
@@ -43,35 +46,35 @@ export default function Profile() {
       <Rise i={1} style={{ marginHorizontal: GUTTER, marginTop: 14, borderRadius: R.hero, backgroundColor: C.ink, padding: 20, gap: 14 }}>
         <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
           <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="lock" size={22} color={C.white} filled />
+            <Icon name={sync.email ? 'cloud-done' : 'lock'} size={22} color={C.white} filled />
           </View>
           <View style={{ flex: 1 }}>
-            <T v="label" color={C.white}>
-              Your diary stays on this phone
+            <T v="label" color={C.white} numberOfLines={1}>
+              {sync.email ?? 'Your diary stays on this phone'}
             </T>
             <T v="meta" color="rgba(255,255,255,0.7)">
-              Sign in only to have it on your other phones too.
+              {sync.email ? (sync.state === 'error' ? 'Not synced just now. It tries again soon.' : 'Your diary syncs with your other phones.') : 'Sign in only to have it on your other phones too.'}
             </T>
           </View>
         </View>
-        <Button small kind="light" label="Sign in" onPress={soon} style={{ alignSelf: 'flex-start' }} />
+        <Button small kind="light" label={sync.email ? 'Account' : 'Sign in'} onPress={() => router.push('/account')} style={{ alignSelf: 'flex-start' }} />
       </Rise>
 
       <Rise i={2} style={{ marginTop: 26 }}>
         <SectionHead title="Reading" />
         <Group style={{ marginTop: 12 }}>
           <Row icon="local-fire-department" title="Daily reading" value={s.dailyMinutes ? `${s.dailyMinutes} min` : 'Off'} onPress={() => setSettings({ onboarded: false })} divider={false} />
-          <Row icon="flag" title="Yearly goal" value={s.goal ? `${s.goal} books` : 'Not set'} onPress={soon} />
-          <Row icon="bar-chart" title="Statistics" sub="Books, pages, minutes and streaks" onPress={soon} />
-          <Row icon="notifications-none" title="Reading reminder" value={s.reminderOn ? 'On' : 'Off'} onPress={soon} />
+          <Row icon="flag" title="Yearly goal" value={s.goal ? `${s.goal} books` : 'Not set'} onPress={() => router.push('/goal')} />
+          <Row icon="bar-chart" title="Statistics" sub="Books, pages, minutes and streaks" onPress={() => router.push('/stats')} />
+          <Row icon="auto-awesome" title="Recap" sub="Your month or year, as a picture to share" onPress={() => router.push('/recap')} />
+          <Row icon="notifications-none" title="Reading reminder" value={s.reminderOn ? timeLabel(s.reminderMinutes) : 'Off'} onPress={() => router.push('/reminder')} />
         </Group>
       </Rise>
 
       <Rise i={3} style={{ marginTop: 26 }}>
         <SectionHead title="Library" />
         <Group style={{ marginTop: 12 }}>
-          <Row icon="dns" title="Your libraries" sub="Kavita, Ubooquity, Calibre-Web, Audiobookshelf" onPress={soon} divider={false} />
-          <Row icon="folder-open" title="Folders on this phone" onPress={soon} />
+          <Row icon="dns" title="Your books and libraries" sub="Your files, folders, Kavita, Calibre-Web, Audiobookshelf" onPress={() => router.push('/mine')} divider={false} />
           <Row icon="download" title="Downloads and storage" value={downloaded ? sizeLabel(downloads.total) : undefined} onPress={() => router.push('/downloads')} />
         </Group>
       </Rise>

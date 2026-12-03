@@ -6,13 +6,13 @@ import type { SharedValue } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { COLLECTIONS, allBooks } from '@/lib/catalog';
+import { useServers } from '@/lib/servers';
 import type { Book } from '@/lib/catalog';
 import { BookCover, BookRow, CollectionCard } from '@/ui/books';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { Icon, RoundButton, SectionHead, T, TabPage } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
 import { C, F, GUTTER, R, fontFor, hasTamil, lift } from '@/ui/theme';
-import { toast } from '@/ui/toast';
 
 // Library: every place books come from, one chip per source (the free library, this phone, the reader's own servers),
 // then the chosen source's books. Only the free library is live before milestone 7: the hand-picked books lead each
@@ -55,7 +55,7 @@ const FEATURED = ['pride-and-prejudice', 'meditations', 'ponniyin-selvan', 'fran
 
 const SOURCES: { id: string; label: string; icon: IconName; live?: boolean }[] = [
   { id: 'free', label: 'Free library', icon: 'auto-stories', live: true },
-  { id: 'phone', label: 'On this phone', icon: 'smartphone' },
+  { id: 'mine', label: 'Your books', icon: 'smartphone' },
 ];
 
 export default function Library() {
@@ -67,7 +67,8 @@ export default function Library() {
   const featured = FEATURED.map((id) => shown.find((b) => b.id === id)).filter(Boolean) as Book[];
   const listen = shown.filter((b) => b.audiobook);
   const collections = COLLECTIONS.filter((c) => c.books.some((id) => shown.some((b) => b.id === id)));
-  const later = () => toast('Your own libraries come in a later update', undefined, 'dns');
+  const servers = useServers();
+  const addLibrary = () => router.push('/server-add');
   // The shelves by kind are drawn a frame after the top of the page, so the page shows at once.
   const [rest, setRest] = useState(false);
   useEffect(() => {
@@ -76,12 +77,12 @@ export default function Library() {
   }, []);
 
   return (
-    <TabPage title="Library" actions={<RoundButton name="add" label="Add a library" onPress={later} />}>
+    <TabPage title="Library" actions={<RoundButton name="add" label="Add a library" onPress={addLibrary} />}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 8 }}>
         {SOURCES.map((s) => (
           <Tap
             key={s.id}
-            onPress={s.live ? undefined : later}
+            onPress={s.live ? undefined : () => router.push('/mine')}
             accessibilityRole="tab"
             accessibilityState={{ selected: !!s.live }}
             scale={0.95}
@@ -94,10 +95,20 @@ export default function Library() {
             </T>
           </Tap>
         ))}
-        <Tap onPress={later} accessibilityRole="button" scale={0.95} style={[styles.source, { borderStyle: 'dashed' }]}>
+        {servers.map((sv) => (
+          <Tap key={sv.id} onPress={() => router.push({ pathname: '/server/[id]', params: { id: sv.id } })} accessibilityRole="button" scale={0.95} style={styles.source}>
+            <View style={[styles.logo, { backgroundColor: C.band }]}>
+              <Icon name={sv.kind === 'abs' ? 'headphones' : 'dns'} size={15} color={C.ink} filled />
+            </View>
+            <T v="label" style={{ fontSize: 13.5 }} numberOfLines={1}>
+              {sv.name}
+            </T>
+          </Tap>
+        ))}
+        <Tap onPress={addLibrary} accessibilityRole="button" scale={0.95} style={[styles.source, { borderStyle: 'dashed' }]}>
           <Icon name="add" size={18} color={C.ink2} />
           <T v="label" color={C.ink2} style={{ fontSize: 13.5 }}>
-            Kavita, Audiobookshelf…
+            {servers.length ? 'Add a library' : 'Kavita, Audiobookshelf…'}
           </T>
         </Tap>
       </ScrollView>

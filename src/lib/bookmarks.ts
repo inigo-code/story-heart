@@ -1,10 +1,11 @@
 import { useSyncExternalStore } from 'react';
 
 import { storage } from './storage';
+import { syncable, touch } from './sync';
 
 // Bookmarks in the free books: a page the reader marked, kept by foliate's CFI (a place that survives a change of type
 // size), with the chapter and the page's first words to find it again. The reader's page says which one is in view.
-// Kept on the phone; milestone 9 syncs them.
+// Synced between the reader's phones once they sign in.
 
 export type Bookmark = {
   cfi: string;
@@ -51,11 +52,24 @@ export function useBookmarks(id: string): Bookmark[] {
   );
 }
 
+syncable('bookmarks', {
+  read: (id) => all[id],
+  apply: (id, data) => {
+    const rest = { ...all };
+    if (data) rest[id] = data as Bookmark[];
+    else delete rest[id];
+    save(rest);
+  },
+  all: () => Object.fromEntries(Object.entries(all).map(([id, list]) => [id, Math.max(1, ...list.map((b) => b.at))])),
+});
+
 export function addBookmark(id: string, m: Omit<Bookmark, 'at'>) {
   const list = bookmarksOf(id).filter((x) => x.cfi !== m.cfi);
   save({ ...all, [id]: [...list, { ...m, at: Date.now() }].sort((a, b) => a.fraction - b.fraction) });
+  touch('bookmarks', id);
 }
 
 export function removeBookmark(id: string, cfi: string) {
   save({ ...all, [id]: bookmarksOf(id).filter((x) => x.cfi !== cfi) });
+  touch('bookmarks', id);
 }

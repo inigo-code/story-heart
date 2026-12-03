@@ -1,0 +1,150 @@
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
+
+import { useDiary } from '@/lib/diary';
+import { useProgress } from '@/lib/progress';
+import { hoursLabel, longestRun, numbersFor, periodOf, type Span } from '@/lib/stats';
+import { Rise, Tap } from '@/ui/motion';
+import { Button, Chip, Icon, Page, SectionHead, T } from '@/ui/parts';
+import { RefCover } from '@/ui/refCover';
+import { C, F, GUTTER, R } from '@/ui/theme';
+
+// Statistics: time read and listened, books and pages finished, and the days read, by week, month or year. Worked out
+// on the phone from the diary and the day's minutes; nothing is sent anywhere.
+
+const SPANS: { id: Span; label: string }[] = [
+  { id: 'week', label: 'Week' },
+  { id: 'month', label: 'Month' },
+  { id: 'year', label: 'Year' },
+];
+
+/** The three kinds of time, in the interface's greys (colour is for books and the flame). */
+const KINDS = [
+  { id: 'read', label: 'Reading', color: C.ink },
+  { id: 'book', label: 'Audiobooks', color: '#8E8E93' },
+  { id: 'podcast', label: 'Podcasts', color: '#CFCCC7' },
+] as const;
+
+export default function Stats() {
+  const router = useRouter();
+  const { days, kinds, streak } = useProgress();
+  const { all } = useDiary();
+  const [span, setSpan] = useState<Span>('week');
+  const [offset, setOffset] = useState(0);
+  const p = periodOf(span, offset);
+  const n = numbersFor(p, days, kinds, all);
+  const top = Math.max(1, ...n.bars.map((b) => b.read + b.book + b.podcast));
+  const choose = (s: Span) => {
+    setSpan(s);
+    setOffset(0);
+  };
+
+  const tiles = [
+    { n: String(n.books.length), label: n.books.length === 1 ? 'book finished' : 'books finished' },
+    { n: n.pages ? n.pages.toLocaleString('en-IN') : '–', label: 'pages' },
+    { n: String(n.daysActive), label: n.daysActive === 1 ? 'day read' : 'days read' },
+    { n: String(span === 'week' && offset === 0 ? streak : n.bestRun), label: span === 'week' && offset === 0 ? 'day streak' : 'longest run' },
+  ];
+
+  return (
+    <Page title="Statistics">
+      <Rise i={0} style={{ flexDirection: 'row', gap: 8, paddingHorizontal: GUTTER }}>
+        {SPANS.map((s) => (
+          <Chip key={s.id} label={s.label} on={span === s.id} onPress={() => choose(s.id)} />
+        ))}
+      </Rise>
+
+      <Rise i={1} style={{ paddingHorizontal: GUTTER, marginTop: 22 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <T v="metaM" color={C.ink2} style={{ flex: 1 }}>
+            {p.label}
+          </T>
+          <Pressable onPress={() => setOffset(offset - 1)} accessibilityRole="button" accessibilityLabel={`Previous ${span}`} hitSlop={8} style={{ padding: 6 }}>
+            <Icon name="chevron-left" color={C.ink2} />
+          </Pressable>
+          <Pressable onPress={() => setOffset(Math.min(0, offset + 1))} disabled={offset === 0} accessibilityRole="button" accessibilityLabel={`Next ${span}`} hitSlop={8} style={{ padding: 6, opacity: offset === 0 ? 0.3 : 1 }}>
+            <Icon name="chevron-right" color={C.ink2} />
+          </Pressable>
+        </View>
+        <T style={{ fontFamily: F.display, fontSize: 48, lineHeight: 54, letterSpacing: -1, color: C.ink }}>{hoursLabel(n.minutes)}</T>
+        <T v="meta" color={C.ink2}>
+          {n.minutes ? 'read and listened' : span === 'week' ? 'A quiet week so far. Ten minutes starts it.' : `A quiet ${span}.`}
+        </T>
+
+        {/* The chart: a bar a day (a month a bar for a year), reading at the foot, then audiobooks, then podcasts. */}
+        <View
+          style={{ flexDirection: 'row', alignItems: 'flex-end', height: 132, marginTop: 20, gap: span === 'month' ? 2 : span === 'year' ? 6 : 10 }}
+          accessible
+          accessibilityLabel={`${hoursLabel(n.minutes)} in ${p.label}: ${KINDS.map((k) => `${k.label} ${hoursLabel(n.byKind[k.id])}`).join(', ')}`}>
+          {n.bars.map((b, i) => {
+            const h = (b.read + b.book + b.podcast) / top;
+            return (
+              <View key={i} style={{ flex: 1, height: '100%', justifyContent: 'flex-end' }}>
+                {h > 0 ? (
+                  <View style={{ height: `${Math.max(4, h * 100)}%`, borderRadius: span === 'month' ? 2 : 5, overflow: 'hidden', flexDirection: 'column-reverse' }}>
+                    {KINDS.map((k) => (b[k.id] > 0 ? <View key={k.id} style={{ flex: b[k.id], backgroundColor: k.color }} /> : null))}
+                  </View>
+                ) : (
+                  <View style={{ height: 3, borderRadius: 2, backgroundColor: C.line }} />
+                )}
+              </View>
+            );
+          })}
+        </View>
+        <View style={{ flexDirection: 'row', marginTop: 6, gap: span === 'month' ? 2 : span === 'year' ? 6 : 10 }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+          {n.bars.map((b, i) => (
+            <T key={i} v="small" color={C.mute} allowFontScaling={false} style={{ flex: 1, textAlign: 'center', fontSize: span === 'month' ? 8 : 11 }}>
+              {span === 'month' && i % 5 !== 0 && i !== n.bars.length - 1 ? '' : b.label}
+            </T>
+          ))}
+        </View>
+      </Rise>
+
+      <Rise i={2} style={{ paddingHorizontal: GUTTER, marginTop: 22, gap: 10 }}>
+        {KINDS.map((k) => (
+          <View key={k.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <View style={{ width: 12, height: 12, borderRadius: 3, backgroundColor: k.color }} />
+            <T v="bodyM" style={{ flex: 1 }}>
+              {k.label}
+            </T>
+            <T v="body" color={C.ink2}>
+              {hoursLabel(n.byKind[k.id])}
+            </T>
+          </View>
+        ))}
+      </Rise>
+
+      <Rise i={3} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: GUTTER, marginTop: 24 }}>
+        {tiles.map((x) => (
+          <View key={x.label} style={{ width: '48%', flexGrow: 1, backgroundColor: C.band, borderRadius: R.card, paddingVertical: 16, paddingHorizontal: 16 }}>
+            <T v="numeral">{x.n}</T>
+            <T v="small" color={C.ink2}>
+              {x.label}
+            </T>
+          </View>
+        ))}
+      </Rise>
+
+      {n.books.length ? (
+        <Rise i={4} style={{ marginTop: 28 }}>
+          <SectionHead title="Finished" />
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: GUTTER, marginTop: 14 }}>
+            {n.books.map((f, i) => (
+              <Tap key={`${f.entry.id}${i}`} onPress={() => router.push({ pathname: '/entry/[id]', params: { id: f.entry.id } })} accessibilityRole="button" accessibilityLabel={f.entry.book.title} style={{ width: 84 }}>
+                <RefCover b={f.entry.book} width={84} />
+              </Tap>
+            ))}
+          </ScrollView>
+        </Rise>
+      ) : null}
+
+      <Rise i={5} style={{ paddingHorizontal: GUTTER, marginTop: 28, gap: 10 }}>
+        <Button label="Your Recap" icon="auto-awesome" onPress={() => router.push({ pathname: '/recap', params: { span: span === 'year' ? 'year' : 'month' } })} />
+        <T v="small" color={C.mute} style={{ textAlign: 'center' }}>
+          {`Longest run ever: ${longestRun(days)} ${longestRun(days) === 1 ? 'day' : 'days'}. Worked out on this phone only.`}
+        </T>
+      </Rise>
+    </Page>
+  );
+}

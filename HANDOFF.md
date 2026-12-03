@@ -228,9 +228,56 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
   episodes. Not yet: trending by language from the Podcast Index (`supabase/functions/podcasts` is written; it needs
   Inigo's Supabase project and the Index key and secret, milestone 9), automatic downloads of new episodes, Wi-Fi only,
   video episodes shown in the player, chapters and transcripts.
-- Milestone 7 (new): your own libraries (OPDS, Kavita, Audiobookshelf), files and watched folders, comics (CBZ, CBR, CB7,
-  CBT), the other ebook formats, and free comics. Milestones 8 to 10 are the old 7 to 9. Section 3 of PLAN.md lists
-  every format and source.
+- **Milestone 7, your own books and libraries (2026-12-03):** `mine` (Your books, from the Library's sources row and
+  You) adds files from the phone (`File.pickFileAsync`, no permission) and folders (`Directory.pickDirectoryAsync`,
+  Android's folder access; looked through each time the page opens). Each book is copied into the app's storage
+  (`src/lib/mybooks.ts`, ids `my-<hash>`) and reads in the same reader: EPUB and KEPUB, MOBI, AZW and AZW3 without DRM,
+  FB2 and FBZ, and CBZ and CBT comics (CBT is read from its TAR blocks in `reader/main.js`). The first time one opens,
+  it takes its own title, author, language and cover. PDF, DjVu, CBR, CB7, TXT, DOCX and the rest say plainly that
+  they come later. Your libraries (`server-add`, `server/[id]`, `src/lib/servers.ts`): OPDS catalogues
+  (`src/lib/opds.ts`: shelves, pages, OpenSearch, the best kind of file first, Basic sign-in) and Audiobookshelf
+  (`src/lib/abs.ts`: sign in, libraries, search, books by chapter in the player, ebooks to Your books). Passwords live
+  in the secure store (expo-secure-store). Places go back: Audiobookshelf's every 30 s and on pause
+  (`/api/me/progress`), and it starts from the server's place when that's newer; Kavita's as pages turn
+  (`src/lib/serverSync.ts`, Kavita's section index as its page). The player now plays chapters inside one file
+  (`Track.start`). `plugins/withHomeServers.js` lets Android use plain HTTP and the reader's own certificates; the app
+  allows plain HTTP only for home-network addresses (`isHome`), with a warning. Checked: an OPDS test catalogue in the
+  web preview (shelves, pages, search link, covers with sign-in, the PDF note, download, open, own cover); on the
+  emulator: three files picked at once, a MOBI that took its own title, author and cover, CBZ and CBT comics (shown as
+  "Page 1 of 3"), a watched folder through Android's folder access, and a stand-in Audiobookshelf over home HTTP
+  (sign-in, chapters in the player, its place sent on pause, its ebook downloaded and read). Not checked
+  against a real Kavita, Calibre-Web or Audiobookshelf: only against a stand-in server written from their API docs.
+  Not yet: PDFs and DjVu (pdf.js), CBR and CB7 (libarchive), TXT, DOCX, ODT, RTF and Markdown, free comics, Komga's
+  and Kavita's own APIs beyond progress, OPDS 2, and Android's local-network permission (it applies from target SDK 37;
+  Expo 58 targets 36).
+- **Milestone 8, goal, statistics, Recap and the reminder (2026-12-03):** minutes are now kept by kind (reading,
+  audiobooks, podcasts: `kinds` in `src/lib/progress.ts`; days from before count as reading). `src/lib/stats.ts` works
+  out a week, month or year on the phone: time by kind, books and pages finished (earlier readings of a book count),
+  days read, the longest run. `goal` (the yearly goal: a ring, a pace line that never scolds, presets, the books
+  finished this year), `stats` (a chart by day or month in the interface's greys), `recap` (a month or year as a 9:16
+  picture coloured by the book that led it; a quiet month says so, with no zeros) and `reminder` (once a day at the
+  reader's time, off by default, asks for the notification permission only when turned on, never names a book;
+  `src/lib/reminder.ts`, set again each time the app opens). The Recap is shared through Android's share sheet
+  (react-native-view-shot and expo-sharing in `src/lib/shareImage.ts`; the web preview says to share from the phone).
+  Home's goal row and You's rows open them. New permissions: POST_NOTIFICATIONS and RECEIVE_BOOT_COMPLETED (from
+  expo-notifications; the reminder is inexact, so no exact-alarm permission). Not yet: Premium's extra Recap designs
+  and the detailed statistics (speed, genres, year against year), and a direct Instagram Stories button (the share
+  sheet already offers Stories).
+- **Milestone 9, account and sync (2026-12-03), waiting on Inigo's Supabase project:** `src/lib/supabase.ts` (null
+  until `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are set; the app then says accounts open
+  later), `src/lib/sync.ts` (Watch Heart's model in one `records` table: a JSON row per record, newer write wins,
+  tombstones; each store offers its records with `syncable` and marks changes with `touch`; up a few seconds after a
+  change, at most twice a minute, then down; on opening and coming back), `account` (sign in with an emailed six-digit
+  code, no password; sync status; sign out keeps the diary; Delete account, said plainly first, through
+  `delete_my_account()`), and You's card shows the account. Synced: shelves, quotes, positions, bookmarks, places in
+  free audiobooks and episodes (not Audiobookshelf's, which that server keeps), minutes (one row per phone and day, so
+  phones add up), the goal and the daily minutes. The Premium flag reads `entitlements` (written only by the server;
+  nothing on sale in version 1; `usePremium`). `supabase/schema.sql` and `supabase/SETUP.md` are Inigo's steps (project,
+  email code template, keys, keep-alive, the public delete-account page). Checked with a two-phone test against an
+  in-memory stand-in for `records` that follows the schema's rules (the scratchpad, not in the repo): first sign-in
+  joins a diary, both directions, tombstones, newer wins, per-phone minutes, sign out. Not checked against a real
+  Supabase (no account was created). Decided: the diary stays one kv value per store rather than moving to SQLite tables
+  (PLAN.md section 6): sync needs only per-record change marks, and the tables can come when a diary grows large.
 
 ## Decisions
 

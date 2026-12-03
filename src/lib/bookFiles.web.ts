@@ -3,8 +3,8 @@
 const CACHE = 'story-heart-books';
 const keyOf = (id: string) => `/books/${encodeURIComponent(id)}.epub`;
 
-export async function fetchBook(id: string, url: string, onProgress?: (part: number) => void): Promise<number> {
-  const res = await fetch(url);
+export async function fetchBook(id: string, url: string, onProgress?: (part: number) => void, opts?: { headers?: Record<string, string>; anyFormat?: boolean }): Promise<number> {
+  const res = await fetch(url, { headers: opts?.headers });
   if (!res.ok) throw new Error('not found');
   const total = Number(res.headers.get('content-length')) || 0;
   const reader = res.body?.getReader();
@@ -21,7 +21,7 @@ export async function fetchBook(id: string, url: string, onProgress?: (part: num
   }
   const blob = new Blob(chunks as BlobPart[], { type: 'application/epub+zip' });
   const head = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
-  if (head[0] !== 0x50 || head[1] !== 0x4b) throw new Error('not a book');
+  if (opts?.anyFormat ? blob.size < 512 : head[0] !== 0x50 || head[1] !== 0x4b) throw new Error('not a book');
   const cache = await caches.open(CACHE);
   await cache.put(keyOf(id), new Response(blob));
   return blob.size;
@@ -29,6 +29,11 @@ export async function fetchBook(id: string, url: string, onProgress?: (part: num
 
 /** The cache can't be asked synchronously; the downloads list is trusted, and a missing book reads as null. */
 export const hasBook = (_id: string) => true;
+
+/** The preview doesn't take the reader's own files. */
+export async function keepBook(_id: string, _source: unknown): Promise<number> {
+  throw new Error('not on the web');
+}
 
 /** The browser doesn't say how much room is left without asking; the preview shows nothing. */
 export const freeSpace = (): number | null => null;

@@ -1,6 +1,8 @@
 import type { CoverArt } from '@/ui/cover';
 import { artFor } from '@/ui/cover';
 
+import { mineBook } from './mybooks';
+
 // A first, hand-picked shelf of the free library: real public-domain and nationalised books for every kind of reader,
 // with Tamil books as one shelf among them. Each is out of copyright in India as well as where it was written. Milestones 3 and 4 replace this with the catalogue built by script (PLAN.md section 5), and
 // downloads; until then these power the home and the library so a first day is never empty.
@@ -43,6 +45,10 @@ export type Book = {
   audiobook?: boolean;
   /** Its LibriVox recording: id, length in seconds, sections (from librivox.json). */
   librivox?: [number, number, number];
+  /** The name the reading engine is given (its kind of file shows in it), for the reader's own books. */
+  file?: string;
+  /** One of the reader's own books (a file, a folder's, a server's): never downloaded again, only removed. */
+  mine?: boolean;
 };
 
 const SE = 'https://standardebooks.org/images/covers/';
@@ -537,8 +543,8 @@ export const gutenbergBooks = (): Book[] => gutenberg().list;
 /** Every free book: the hand-picked ones, then the English and Tamil libraries. */
 export const allBooks = (): Book[] => [...BOOKS, ...gutenberg().list, ...tamil().list];
 
-export const book = (id: string) =>
-  BOOKS.find((b) => b.id === id) ?? (id.startsWith('pg-') ? gutenberg().byId.get(id) : id.startsWith('ta-') ? tamil().byId.get(id) : undefined);
+export const book = (id: string): Book | undefined =>
+  id.startsWith('my-') ? mineBook(id) : (BOOKS.find((b) => b.id === id) ?? (id.startsWith('pg-') ? gutenberg().byId.get(id) : id.startsWith('ta-') ? tamil().byId.get(id) : undefined));
 
 export type Collection = { id: string; title: string; line: string; books: string[] };
 

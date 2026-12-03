@@ -13,12 +13,13 @@ function folder() {
 
 const fileOf = (id: string) => new File(folder(), `${id}.epub`);
 
-/** Download a book to the phone. Resolves to its size in bytes; rejects when it can't (the caller says so plainly). */
-export async function fetchBook(id: string, url: string, onProgress?: (part: number) => void): Promise<number> {
+/** Download a book to the phone. Resolves to its size in bytes; rejects when it can't (the caller says so plainly).
+ * `anyFormat`: a book from the reader's own server may be MOBI or FB2, not only an EPUB (a ZIP). */
+export async function fetchBook(id: string, url: string, onProgress?: (part: number) => void, opts?: { headers?: Record<string, string>; anyFormat?: boolean }): Promise<number> {
   const part = new File(folder(), `${id}.part`);
   if (part.exists) part.delete();
   const got = await File.downloadFileAsync(url, part, {
-    headers: UA,
+    headers: { ...UA, ...opts?.headers },
     idempotent: true,
     onProgress: ({ bytesWritten, totalBytes }) => totalBytes > 0 && onProgress?.(bytesWritten / totalBytes),
   });
@@ -26,7 +27,7 @@ export async function fetchBook(id: string, url: string, onProgress?: (part: num
   const h = got.open();
   const head = h.readBytesSync(2);
   h.close();
-  if (head[0] !== 0x50 || head[1] !== 0x4b) {
+  if (opts?.anyFormat ? (got.size ?? 0) < 512 : head[0] !== 0x50 || head[1] !== 0x4b) {
     got.delete();
     throw new Error('not a book');
   }
@@ -37,6 +38,14 @@ export async function fetchBook(id: string, url: string, onProgress?: (part: num
 }
 
 export const hasBook = (id: string) => fileOf(id).exists;
+
+/** Keep a copy of one of the reader's own files (picked, or from a folder) as a book. Resolves to its size. */
+export async function keepBook(id: string, source: File): Promise<number> {
+  const f = fileOf(id);
+  if (f.exists) f.delete();
+  await source.copy(f);
+  return f.size ?? 0;
+}
 
 /** Room left on the phone, in bytes (null when it can't say). */
 export function freeSpace(): number | null {

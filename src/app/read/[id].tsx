@@ -12,6 +12,8 @@ import { book as findBook, type Book } from '@/lib/catalog';
 import { entry, fromCatalog, removeQuote, saveQuote, setProgress, shelve, useDiary, type Quote } from '@/lib/diary';
 import { canLookUp, lookUp, SOURCES, type Answer } from '@/lib/dictionary';
 import { download, isDownloaded, removeDownload, useDownloads } from '@/lib/downloads';
+import { mine, noteOpened, saveCover } from '@/lib/mybooks';
+import { reportPlace } from '@/lib/serverSync';
 import { notePage, readerMinutes } from '@/lib/pace';
 import { positionOf, savePosition } from '@/lib/positions';
 import { addMinutes } from '@/lib/progress';
@@ -90,6 +92,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
   const [finding, setFinding] = useState(false);
   const [hitAt, setHitAt] = useState<number | null>(null);
   const searchId = useRef(0);
+  const [comic, setComic] = useState(false);
   /** Where the reader's pace was last measured from: foliate's minutes left, and when. */
   const anchor = useRef<{ total: number; at: number } | null>(null);
   const busy = useDownloads().busy(b.id);
@@ -113,7 +116,8 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
     if (!isDownloaded(b.id) && b.epub) download(b).then((ok) => settleLater(ok));
   }, [b]);
   const retry = () => {
-    if (!b.epub) return;
+    // The reader's own file is the only copy: never removed to try again.
+    if (!b.epub || b.mine) return;
     // A book that came down but wouldn't open is fetched again.
     if (phase === 'failed') {
       removeDownload(b.id);
@@ -143,14 +147,15 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
       const again = e?.shelf === 'reading' && e.percent === 0 && (pos?.fraction ?? 0) > 0.9;
       if (again) savePosition(b.id, { cfi: '', fraction: 0, askedEnd: false });
       const cfi = at || (again ? '' : pos?.cfi || '');
-      const name = `${b.id}.epub`;
+      const name = b.file ?? `${b.id}.epub`;
+      const meta = !!b.mine && !mine(b.id)?.known;
       if (Platform.OS === 'web') {
         const bytes = await readBookBytes(b.id);
         if (!bytes) return setPhase('failed');
-        h.send({ cmd: 'open', name, bytes, cfi });
+        h.send({ cmd: 'open', name, bytes, cfi, meta });
       } else {
         await readBookParts(b.id, (p) => h.part(p));
-        h.send({ cmd: 'open', name, cfi });
+        h.send({ cmd: 'open', name, cfi, meta });
       }
     })().catch(() => setPhase('failed'));
     // The look is sent again whenever it changes (below); this runs once.
@@ -217,6 +222,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
         return setPageReady(true);
       case 'opened': {
         setToc(m.toc);
+        setComic(!!m.comic);
         setPhase('reading');
         active.current = Date.now();
         const e = entry(ref.key);
@@ -245,6 +251,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
           }
         }
         savePosition(b.id, { cfi: p.cfi, fraction: p.fraction, chapter: p.chapter });
+        if (b.mine) reportPlace(b.id, p.section?.current);
         const e = entry(ref.key);
         if (!e || e.shelf !== 'reading') return;
         // The last page, or the last pages of notes and colophon after the story, finish the book.
@@ -281,6 +288,14 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
         return setSearch((s) => (s && s.id === m.id ? { ...s, hits: [...s.hits, ...m.items.map((h) => ({ ...h, chapter: chapterName(m.label) }))] } : s));
       case 'searched':
         return setSearch((s) => (s && s.id === m.id ? { ...s, progress: 1, done: true, more: m.more } : s));
+      case 'meta': {
+        noteOpened(b.id, { title: m.title, author: m.author, lang: m.lang, cover: m.cover ? saveCover(b.id, m.cover) : undefined });
+        // The diary takes the book's own title and author in place of the file's name.
+        const now = findBook(b.id);
+        const e = entry(ref.key);
+        if (now && e) shelve(fromCatalog(now), e.shelf);
+        return;
+      }
       case 'aloud':
       case 'aloud-end':
         return aloud.onPage(m);
@@ -393,7 +408,10 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
     setSettings({ reader: { ...look, ...patch } });
   };
 
-  const pct = Math.round((scrub ?? place?.fraction ?? positionOf(b.id)?.fraction ?? 0) * 100);
+  // A comic goes by pages: its "chapters" are image files, whose names mean nothing to the reader.
+  const page = comic && place?.section ? place.section : null;
+  const pct = page && scrub == null ? Math.round(((page.current + 1) / Math.max(1, page.total)) * 100) : Math.round((scrub ?? place?.fraction ?? positionOf(b.id)?.fraction ?? 0) * 100);
+  const chapterShown = comic ? '' : place?.chapter;
   // Under half a minute left, the chapter is ending: say nothing rather than "1 min".
   const inChapter = place?.left?.section ? readerMinutes(place.left.section) : 0;
   const left = inChapter >= 0.5 ? Math.max(1, Math.round(inChapter)) : null;
@@ -408,7 +426,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
           <>
             <View pointerEvents="none" style={[styles.quiet, { top: 0, height: MARGIN }]}>
               <T v="small" color={theme.mute} numberOfLines={1} style={{ maxWidth: '70%' }}>
-                {place?.chapter || b.title}
+                {chapterShown || b.title}
               </T>
               {marked ? (
                 <View style={{ position: 'absolute', right: GUTTER, top: 0, height: MARGIN, justifyContent: 'center' }} accessibilityLabel="This page is bookmarked">
@@ -418,7 +436,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
             </View>
             <View pointerEvents="none" style={[styles.quiet, { bottom: 0, height: MARGIN, justifyContent: 'space-between', flexDirection: 'row', paddingHorizontal: GUTTER + 2 }]}>
               <T v="small" color={theme.mute}>
-                {left ? `${left} min left in chapter` : ''}
+                {page ? `Page ${page.current + 1} of ${page.total}` : left ? `${left} min left in chapter` : ''}
               </T>
               <T v="small" color={theme.mute}>
                 {`${pct}%`}
@@ -452,7 +470,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
           <Animated.View entering={SlideInDown.duration(220).reduceMotion(RM)} exiting={SlideOutDown.duration(180).reduceMotion(RM)} style={[styles.bottom, { paddingBottom: insets.bottom + 14, backgroundColor: theme.bar, borderTopColor: theme.line }]}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
               <T v="metaM" color={theme.fg} numberOfLines={1} style={{ flex: 1 }}>
-                {place?.chapter || ' '}
+                {(page ? `Page ${page.current + 1} of ${page.total}` : chapterShown) || ' '}
               </T>
               <T v="numeral" color={theme.fg} style={{ fontSize: 20, marginLeft: 12 }}>
                 {`${pct}%`}
@@ -475,7 +493,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
               <T v="meta" color={theme.mute} style={{ flex: 1 }}>
                 {place?.left?.total ? `About ${hours(readerMinutes(place.left.total))} left in the book` : ' '}
               </T>
-              {!aloud.on ? (
+              {!aloud.on && !comic ? (
                 <Tap
                   onPress={() => {
                     tick();

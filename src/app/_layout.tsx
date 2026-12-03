@@ -7,6 +7,9 @@ import { useEffect } from 'react';
 import { Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { startAbsSync } from '@/lib/abs';
+import { syncReminder } from '@/lib/reminder';
+import { startSync } from '@/lib/sync';
 import { warmLibrary } from '@/lib/catalog';
 import { entry, setProgress } from '@/lib/diary';
 import { onFinished } from '@/lib/player';
@@ -60,6 +63,12 @@ export default function RootLayout() {
     if (ready) SplashScreen.hideAsync().catch(() => {});
   }, [ready]);
   useEffect(() => warmLibrary(), []);
+  useEffect(() => startAbsSync(), []);
+  // The reading reminder is set again each time the app opens, so a changed time or a restored phone always holds.
+  useEffect(() => {
+    syncReminder();
+    startSync();
+  }, []);
   // An audiobook heard to its end finishes the book, and asks how it was (as the reader's last page does).
   useEffect(
     () =>
@@ -89,12 +98,14 @@ export default function RootLayout() {
               <Stack.Screen name="search" options={{ animation: 'fade' }} />
               <Stack.Screen name="kind/[tag]" options={{ animation: 'fade_from_bottom' }} />
               <Stack.Screen name="streak" options={{ animation: 'fade_from_bottom' }} />
+              <Stack.Screen name="recap" options={{ animation: 'fade_from_bottom' }} />
               <Stack.Screen name="show/[id]" options={{ animation: 'fade_from_bottom' }} />
               <Stack.Screen name="podcast-search" options={{ animation: 'fade' }} />
               <Stack.Screen name="entry/[id]" options={{ animation: 'fade_from_bottom' }} />
               <Stack.Screen name="quote" options={{ animation: 'fade_from_bottom' }} />
               <Stack.Screen name="read/[id]" options={{ animation: 'fade', gestureEnabled: false }} />
               <Stack.Screen name="player" options={{ animation: 'slide_from_bottom' }} />
+              <Stack.Screen name="server-add" options={{ animation: 'fade_from_bottom' }} />
             </Stack>
             <ShelfSheetHost />
             <LogSheetHost />
