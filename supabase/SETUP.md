@@ -13,7 +13,8 @@ Resend's test address `delivered@resend.dev` went out, which left an unconfirmed
 Authentication, Users. Then Inigo signed in on two web previews (`localhost:8084` and `127.0.0.1:8084`, two separate
 storages): the diary went up, a change made on the server came down, and the second preview got the whole diary. That
 run found that this project granted the API roles nothing on the new tables; schema.sql now grants exactly what's
-needed (the grants were run here). Still to do: the EAS half of step 4 (after `eas init`), step 5, and step 6's push and secret (the workflows are
+needed (the grants were run here). Step 4's EAS half is done too (project `@inigojo/story-heart`; both values in preview and production).
+Still to do: step 5, and step 6's push and secret (the workflows are
 committed in the backups repo, not pushed; `ping()` is already on the project).
 
 ## 1. Create the project

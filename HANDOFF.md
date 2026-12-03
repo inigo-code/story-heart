@@ -30,8 +30,10 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
     inigo-code/prompt-heart-backups), `keepalive.yml` pings Story Heart too and `backup-story-heart.yml` makes a
     nightly encrypted backup once the `STORY_HEART_DB_URL` secret is set. Committed there as `ec072fe`, **not pushed**
     (the push was refused by the session's permission check; Inigo pushes it).
-  - **EAS:** `eas init` was refused by the permission check; Inigo runs it, then the two `env:set` lines of SETUP.md
-    step 4.
+  - **EAS:** Inigo ran `eas init`: the project is `@inigojo/story-heart` (id `bb341369-…541f`, in app.json with the
+    update URL `u.expo.dev/<id>`, so release builds now check for over-the-air updates). Its init also wrote three
+    Android permissions and an expo-navigation-bar setting into app.json; they were left out, as the plugins add them
+    at build time. Both Supabase values are EAS variables for preview and production.
   - **Phone build 42** (C:\sh, with `.env.local`): the keys are in the bundle and You shows Sign in. A locked PDF
     says "This PDF is locked with a password, and Story Heart can't open locked files." Build 41's bundling hung for
     45 minutes with no CPU use (several Metro servers were running); stopping it and building again took 2 minutes.

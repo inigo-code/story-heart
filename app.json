@@ -153,9 +153,13 @@
         "asyncRoutes": {
           "web": true
         }
+      },
+      "eas": {
+        "projectId": "bb341369-6c9b-4cb9-945e-d1695d52541f"
       }
     },
     "updates": {
+      "url": "https://u.expo.dev/bb341369-6c9b-4cb9-945e-d1695d52541f",
       "checkAutomatically": "NEVER"
     }
   }
