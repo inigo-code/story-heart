@@ -1,6 +1,7 @@
 import { XMLParser } from 'fast-xml-parser';
 
 import { storage } from './storage';
+import { ENTITIES } from './xml';
 
 // Podcasts: what is trending, by country and genre, from Apple Podcasts' public charts (no key, the same source the
 // open-source AntennaPod uses for its discovery), a show's feed found with Apple's public lookup, and its episodes
@@ -184,7 +185,21 @@ export function languageShows(word: string, cc = 'in'): Promise<Show[]> {
 
 // ---------- A show and its episodes, from its own RSS feed ----------
 
-const xml = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@', textNodeName: '#text', removeNSPrefix: false });
+const xml = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@', textNodeName: '#text', removeNSPrefix: false, processEntities: ENTITIES });
+
+/** The episodes a show page uses: the feed is cut after them before it is read, so a feed of thousands of episodes
+ * (FT News Briefing's is 12 MB) doesn't hold up the phone. */
+const FEED_ITEMS = 100;
+
+function firstItems(body: string, n = FEED_ITEMS): string {
+  const re = /<item[\s>]/g;
+  let m: RegExpExecArray | null = null;
+  for (let i = 0; i <= n; i++) {
+    m = re.exec(body);
+    if (!m) return body;
+  }
+  return `${body.slice(0, m!.index)}</channel></rss>`;
+}
 
 function text(v: unknown): string {
   if (v == null) return '';
@@ -221,7 +236,7 @@ async function readFeed(feedUrl: string, id: string, base?: Show): Promise<{ sho
   const req = feedRequest(feedUrl);
   const res = await fetch(req.url, { headers: req.headers });
   if (!res.ok) throw new Error(`feed ${res.status}`);
-  const doc = xml.parse(await res.text()) as { rss?: { channel?: Record<string, unknown> } };
+  const doc = xml.parse(firstItems(await res.text())) as { rss?: { channel?: Record<string, unknown> } };
   const ch = doc.rss?.channel;
   if (!ch) throw new Error('not a feed');
   const items = (Array.isArray(ch.item) ? ch.item : ch.item ? [ch.item] : []) as RssItem[];

@@ -2,6 +2,7 @@ import { XMLParser } from 'fast-xml-parser';
 
 import { UA } from './net';
 import { basicAuth, type Server } from './servers';
+import { ENTITIES } from './xml';
 
 // OPDS catalogues (version 1, Atom): what Kavita, Calibre-Web, Calibre's content server, Komga, COPS and Ubooquity
 // offer. A feed is either a list of places to go (navigation) or a list of books (acquisition); a book is downloaded
@@ -26,7 +27,7 @@ export type OpdsEntry = {
 
 export type OpdsFeed = { title: string; entries: OpdsEntry[]; next?: string; search?: string };
 
-const xml = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@', textNodeName: '#text', removeNSPrefix: true, isArray: (n) => n === 'entry' || n === 'link' || n === 'author' || n === 'Url' });
+const xml = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@', textNodeName: '#text', removeNSPrefix: true, processEntities: ENTITIES, isArray: (n) => n === 'entry' || n === 'link' || n === 'author' || n === 'Url' });
 
 /** The kinds of file Story Heart reads, best first, by their MIME type. */
 const KINDS: { type: RegExp; ext: string }[] = [
