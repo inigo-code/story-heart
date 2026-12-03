@@ -141,9 +141,18 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
   has no drag handles, a press on the word itself still gets Chromium's own selection with handles. To inspect the
   reader on a phone build: set `webviewDebuggingEnabled` in a build copy, `adb forward tcp:9333
   localabstract:webview_devtools_remote_<pid>`, then DevTools' JSON list at 127.0.0.1:9333.
+- **Reader basics (2026-12-03):** bookmarks (`src/lib/bookmarks.ts`, by CFI; the page script says which mark is on
+  the page by comparing CFIs with the page's start and end), a ribbon button in the top bar, a small ribbon on the
+  page, and Contents with a Bookmarks tab (go to, remove). The screen stays on while reading and for five minutes
+  after the last page turn or tap (expo-keep-awake). Volume keys turn pages on Android (down is forward), with a
+  switch in the Type sheet; a local Expo module, `modules/volume-keys`, catches the keys in the activity, only
+  while the reader asks it to (`src/lib/volumeKeys.ts`). Time left in the chapter and the book is the reader's own
+  pace (`src/lib/pace.ts`): each page turned forward weighs foliate's estimate against the real time, skimming and
+  breaks left out, over the last two hours of reading, used after five minutes of it. The library's source is
+  decided (PLAN.md section 2, "The English library's source"): Gutenberg's catalogue file, once gutenberg.org
+  answers again and its terms are read; Standard Ebooks' full catalogue is for paying patrons only.
 - Milestone 3, still to do: the English library built by script (PLAN.md section 5) in place of the hand-picked shelf,
-  highlights in colours with notes, bookmarks, full-text search, volume keys, keeping
-  the screen on, the reader's own reading speed for time left, and a storage page listing downloads.
+  highlights in colours with notes, full-text search, and a storage page listing downloads.
 - Milestone 7 (new): your own libraries (OPDS, Kavita, Audiobookshelf), files and watched folders, comics (CBZ, CBR, CB7,
   CBT), the other ebook formats, and free comics. Milestones 8 to 10 are the old 7 to 9. Section 3 of PLAN.md lists
   every format and source.

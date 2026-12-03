@@ -98,7 +98,10 @@ apps, build your own version of it and don't fail to be creative"). What is Stor
   page's ink, never the flame's orange. A selected line offers "Keep this line" and goes onto a slip in Quotes; a selected word or short phrase also offers
   "Look up", a sheet in the page's colours: the word in the serif, its pronunciation, each part of speech with numbered
   senses, an example in italic, a few other words for it, and the source and licence at the foot. A long press that
-  lands between words takes the nearest one. Android's own selection menu (Share, Web search) never shows.
+  lands between words takes the nearest one. Android's own selection menu (Share, Web search) never shows. A ribbon
+  among the round buttons marks the page (outlined, then solid), and a small solid ribbon sits at the right of the
+  chapter line while the page holds one; Contents has a second tab, Bookmarks, each with its chapter, percent and
+  first words. Time left is in the reader's own pace once they have read for five minutes.
 - **Designed covers** for books and podcast artwork that have none: a strong colour, one shape, a title band.
 - **On air:** a chart's number one is a big card in its colour with the flame; the rest rank in the serif, the top
   three in the flame's orange; Follow is a plus that springs into a tick.

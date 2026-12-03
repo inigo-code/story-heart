@@ -1,3 +1,4 @@
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -6,13 +7,16 @@ import Animated, { FadeIn, FadeOut, ReduceMotion, SlideInDown, SlideInUp, SlideO
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { readBookBytes, readBookParts } from '@/lib/bookFiles';
+import { addBookmark, removeBookmark, useBookmarks, type Bookmark } from '@/lib/bookmarks';
 import { book as findBook, type Book } from '@/lib/catalog';
 import { entry, fromCatalog, saveQuote, setProgress, shelve } from '@/lib/diary';
 import { canLookUp, lookUp, SOURCES, type Answer } from '@/lib/dictionary';
 import { download, isDownloaded, removeDownload, useDownloads } from '@/lib/downloads';
+import { notePage, readerMinutes } from '@/lib/pace';
 import { positionOf, savePosition } from '@/lib/positions';
 import { addMinutes } from '@/lib/progress';
 import { setSettings, useSettings } from '@/lib/settings';
+import { useVolumeKeys } from '@/lib/volumeKeys';
 import { cleanWord } from '@/lib/wiktionary';
 import type { Place, ReaderHandle, ReaderMessage, TocItem } from '@/reader/bridge';
 import { readerFontCSS } from '@/reader/fonts';
@@ -28,13 +32,18 @@ import { toast } from '@/ui/toast';
 
 // The reader (milestone 3): a free book, downloaded to the phone, read in pages or one long scroll. The page is quiet,
 // with only the chapter at the top and the place at the foot; a tap in the middle brings the controls, taps at the
-// sides turn the page. Reading moves the book to Reading, keeps its place and progress, counts the minutes for the day
-// and the streak, and at the end asks how it was, once. A line held down can be kept as a quote.
+// sides turn the page (and the volume keys, on Android). Reading moves the book to Reading, keeps its place and
+// progress, counts the minutes for the day and the streak, and at the end asks how it was, once. A line held down can be
+// kept as a quote or looked up; a page can be bookmarked. The screen stays on while the reader is turning pages, and
+// "min left" follows the reader's own pace.
 
 const MARGIN = 44;
 const RM = ReduceMotion.System;
 /** Reading counts while the reader turned a page in the last few minutes, and the app is in front. */
 const IDLE = 3 * 60_000;
+/** The screen stays on this long after the last page turned, then may sleep as usual. */
+const AWAKE_FOR = 5 * 60_000;
+const AWAKE = 'reader';
 let carrySeconds = 0;
 
 type Phase = 'getting' | 'opening' | 'reading' | 'offline' | 'failed' | 'unavailable';
@@ -62,6 +71,11 @@ function Reader({ b }: { b: Book }) {
   const [answer, setAnswer] = useState<{ word: string; found: Answer | null } | null>(null);
   const [picked, setPicked] = useState<{ text: string; cfi: string } | null>(null);
   const [scrub, setScrub] = useState<number | null>(null);
+  /** The bookmark on the page in view, as the page reports it. */
+  const [marked, setMarked] = useState<string | null>(null);
+  const marks = useBookmarks(b.id);
+  /** Where the reader's pace was last measured from: foliate's minutes left, and when. */
+  const anchor = useRef<{ total: number; at: number } | null>(null);
   const busy = useDownloads().busy(b.id);
   const ref = fromCatalog(b);
   const active = useRef(0);
@@ -127,6 +141,34 @@ function Reader({ b }: { b: Book }) {
     if (phase === 'reading') view.current?.send({ cmd: 'look', look: pageLook(look, MARGIN) });
   }, [look, phase]);
 
+  // The page knows the book's bookmarks, to say whether the page in view holds one.
+  useEffect(() => {
+    if (phase === 'reading') view.current?.send({ cmd: 'marks', marks: marks.map((m) => m.cfi) });
+  }, [marks, phase]);
+
+  // The screen stays on while the reader is reading, and may sleep a few minutes after the last page turned.
+  useEffect(() => {
+    if (phase !== 'reading') return;
+    let awake = false;
+    const set = (on: boolean) => {
+      if (on === awake) return;
+      awake = on;
+      (on ? activateKeepAwakeAsync(AWAKE) : deactivateKeepAwake(AWAKE)).catch(() => {});
+    };
+    set(true);
+    const t = setInterval(() => set(Date.now() - active.current < AWAKE_FOR), 5000);
+    return () => {
+      clearInterval(t);
+      set(false);
+    };
+  }, [phase]);
+
+  // Volume down turns forward and volume up back, while no sheet is open (there the keys change the volume).
+  useVolumeKeys(phase === 'reading' && !sheet && look.volumeKeys, (key) => {
+    active.current = Date.now();
+    view.current?.send({ cmd: key });
+  });
+
   // Minutes read: counted in five-second steps while the reader is turning pages, added to the day a minute at a time.
   useEffect(() => {
     const t = setInterval(() => {
@@ -157,7 +199,19 @@ function Reader({ b }: { b: Book }) {
         const p = { ...m, chapter: chapterName(m.chapter) };
         setPlace(p);
         setScrub(null);
+        setMarked(m.marked ?? null);
         active.current = Date.now();
+        // The reader's pace: how far foliate's estimate of time left moved down while they read. Steps under two
+        // seconds (a scroll) are added up until there's enough to measure; going back starts afresh.
+        if (m.left) {
+          const now = Date.now();
+          const a = anchor.current;
+          if (!a || m.left.total > a.total) anchor.current = { total: m.left.total, at: now };
+          else if (now - a.at >= 2000) {
+            notePage(a.total - m.left.total, now - a.at);
+            anchor.current = { total: m.left.total, at: now };
+          }
+        }
         savePosition(b.id, { cfi: p.cfi, fraction: p.fraction, chapter: p.chapter });
         const e = entry(ref.key);
         if (!e || e.shelf !== 'reading') return;
@@ -170,6 +224,8 @@ function Reader({ b }: { b: Book }) {
         setTimeout(() => openLog(ref.key, true), 400);
         return;
       }
+      case 'marked':
+        return setMarked(m.cfi);
       case 'tap':
         tick();
         active.current = Date.now();
@@ -200,6 +256,27 @@ function Reader({ b }: { b: Book }) {
     lookUp(word).then((found) => setAnswer((a) => (a?.word === word ? { word, found } : a)));
   };
 
+  const toggleMark = () => {
+    if (!place) return;
+    tick();
+    active.current = Date.now();
+    if (marked) {
+      removeBookmark(b.id, marked);
+      setMarked(null);
+      return toast('Bookmark removed', undefined, 'bookmark');
+    }
+    addBookmark(b.id, { cfi: place.cfi, fraction: place.fraction, chapter: place.chapter || undefined, excerpt: place.excerpt || undefined });
+    setMarked(place.cfi);
+    toast('Bookmarked', undefined, 'bookmark');
+  };
+
+  const go = (target: string) => {
+    setSheet(null);
+    setChrome(false);
+    active.current = Date.now();
+    view.current?.send({ cmd: 'go', target });
+  };
+
   const setLook = (patch: Partial<ReaderLook>) => {
     tick();
     setSettings({ reader: { ...look, ...patch } });
@@ -207,7 +284,8 @@ function Reader({ b }: { b: Book }) {
 
   const pct = Math.round((scrub ?? place?.fraction ?? positionOf(b.id)?.fraction ?? 0) * 100);
   // Under half a minute left, the chapter is ending: say nothing rather than "1 min".
-  const left = place?.left?.section && place.left.section >= 0.5 ? Math.round(place.left.section) : null;
+  const inChapter = place?.left?.section ? readerMinutes(place.left.section) : 0;
+  const left = inChapter >= 0.5 ? Math.max(1, Math.round(inChapter)) : null;
   const reading = phase === 'reading';
 
   return (
@@ -221,6 +299,11 @@ function Reader({ b }: { b: Book }) {
               <T v="small" color={theme.mute} numberOfLines={1} style={{ maxWidth: '70%' }}>
                 {place?.chapter || b.title}
               </T>
+              {marked ? (
+                <View style={{ position: 'absolute', right: GUTTER, top: 0, height: MARGIN, justifyContent: 'center' }} accessibilityLabel="This page is bookmarked">
+                  <Icon name="bookmark" size={18} color={theme.fg} filled />
+                </View>
+              ) : null}
             </View>
             <View pointerEvents="none" style={[styles.quiet, { bottom: 0, height: MARGIN, justifyContent: 'space-between', flexDirection: 'row', paddingHorizontal: GUTTER + 2 }]}>
               <T v="small" color={theme.mute}>
@@ -249,7 +332,8 @@ function Reader({ b }: { b: Book }) {
               </T>
             </View>
             <View style={{ flexDirection: 'row', gap: 8 }}>
-              <RoundButton name="format-list-bulleted" label="Contents" tone={{ bg: theme.bar, fg: theme.fg, line: theme.line }} onPress={() => setSheet('contents')} />
+              <RoundButton name={marked ? 'bookmark' : 'bookmark-border'} filled={!!marked} label={marked ? 'Remove the bookmark' : 'Bookmark this page'} tone={{ bg: theme.bar, fg: theme.fg, line: theme.line }} onPress={toggleMark} />
+              <RoundButton name="format-list-bulleted" label="Contents and bookmarks" tone={{ bg: theme.bar, fg: theme.fg, line: theme.line }} onPress={() => setSheet('contents')} />
               <RoundButton name="text-fields" label="Type and page" tone={{ bg: theme.bar, fg: theme.fg, line: theme.line }} onPress={() => setSheet('look')} />
             </View>
           </Animated.View>
@@ -276,7 +360,7 @@ function Reader({ b }: { b: Book }) {
               }}
             />
             <T v="meta" color={theme.mute}>
-              {place?.left?.total ? `About ${hours(place.left.total)} left in the book` : ' '}
+              {place?.left?.total ? `About ${hours(readerMinutes(place.left.total))} left in the book` : ' '}
             </T>
           </Animated.View>
         </>
@@ -306,18 +390,7 @@ function Reader({ b }: { b: Book }) {
           <Pressable style={{ backgroundColor: theme.bar, borderTopLeftRadius: 26, borderTopRightRadius: 26, maxHeight: '82%', paddingBottom: insets.bottom + 16 }}>
             <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: theme.line, marginTop: 10, marginBottom: 14 }} />
             {sheet === 'contents' ? (
-              <Contents
-                toc={toc}
-                theme={theme}
-                current={place?.chapter}
-                name={chapterName}
-                onPick={(href) => {
-                  setSheet(null);
-                  setChrome(false);
-                  active.current = Date.now();
-                  view.current?.send({ cmd: 'go', target: href });
-                }}
-              />
+              <Contents toc={toc} marks={marks} theme={theme} current={place?.chapter} name={chapterName} onPick={go} onRemove={(cfi) => removeBookmark(b.id, cfi)} />
             ) : sheet === 'look' ? (
               <LookSheet look={look} theme={theme} setLook={setLook} />
             ) : sheet === 'define' && answer ? (
@@ -369,29 +442,82 @@ function Waiting({ b, theme, phase, part, onRetry, onClose }: { b: Book; theme: 
   );
 }
 
-function Contents({ toc, theme, current, name, onPick }: { toc: TocItem[]; theme: ReaderTheme; current?: string; name: (label: string) => string; onPick: (href: string) => void }) {
+function Contents({
+  toc,
+  marks,
+  theme,
+  current,
+  name,
+  onPick,
+  onRemove,
+}: {
+  toc: TocItem[];
+  marks: Bookmark[];
+  theme: ReaderTheme;
+  current?: string;
+  name: (label: string) => string;
+  onPick: (target: string) => void;
+  onRemove: (cfi: string) => void;
+}) {
+  const [tab, setTab] = useState<'contents' | 'marks'>('contents');
+  const row = { paddingVertical: 13, paddingRight: GUTTER, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.line };
   return (
     <>
-      <T v="section" color={theme.fg} accessibilityRole="header" style={{ paddingHorizontal: GUTTER, marginBottom: 6 }}>
-        Contents
-      </T>
+      <View style={{ flexDirection: 'row', gap: 22, paddingHorizontal: GUTTER, marginBottom: 6 }} accessibilityRole="tablist">
+        {(
+          [
+            ['contents', 'Contents'],
+            ['marks', marks.length ? `Bookmarks ${marks.length}` : 'Bookmarks'],
+          ] as const
+        ).map(([id, label]) => (
+          <Tap key={id} onPress={() => setTab(id)} accessibilityRole="tab" accessibilityState={{ selected: tab === id }} scale={0.97} style={{ paddingVertical: 4 }}>
+            <T v="section" color={tab === id ? theme.fg : theme.mute}>
+              {label}
+            </T>
+          </Tap>
+        ))}
+      </View>
       <ScrollView contentContainerStyle={{ paddingBottom: 8 }}>
-        {toc.length ? (
-          toc.map((t, i) => {
-            const label = name(t.label);
-            const on = !!current && label === current;
-            return (
-              <Tap key={`${t.href}${i}`} onPress={() => onPick(t.href)} accessibilityRole="button" accessibilityState={{ selected: on }} scale={0.99} style={{ paddingVertical: 13, paddingLeft: GUTTER + t.depth * 16, paddingRight: GUTTER, flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.line }}>
-                <T v={on ? 'label' : 'body'} color={theme.fg} style={{ flex: 1, fontSize: t.depth ? 15 : 16 }} numberOfLines={2}>
-                  {label}
+        {tab === 'contents' ? (
+          toc.length ? (
+            toc.map((t, i) => {
+              const label = name(t.label);
+              const on = !!current && label === current;
+              return (
+                <Tap key={`${t.href}${i}`} onPress={() => onPick(t.href)} accessibilityRole="button" accessibilityState={{ selected: on }} scale={0.99} style={[row, { paddingLeft: GUTTER + t.depth * 16 }]}>
+                  <T v={on ? 'label' : 'body'} color={theme.fg} style={{ flex: 1, fontSize: t.depth ? 15 : 16 }} numberOfLines={2}>
+                    {label}
+                  </T>
+                  {on ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: theme.fg }} /> : null}
+                </Tap>
+              );
+            })
+          ) : (
+            <T v="body" color={theme.mute} style={{ paddingHorizontal: GUTTER, paddingVertical: 12 }}>
+              This book has no contents page.
+            </T>
+          )
+        ) : marks.length ? (
+          marks.map((m) => (
+            <View key={m.cfi} style={[row, { paddingLeft: GUTTER, paddingRight: 8 }]}>
+              <Tap onPress={() => onPick(m.cfi)} accessibilityRole="button" accessibilityLabel={`Go to the bookmark${m.chapter ? ` in ${m.chapter}` : ''}`} scale={0.99} style={{ flex: 1, gap: 4 }}>
+                <T v="label" color={theme.fg} numberOfLines={1}>
+                  {`${m.chapter ? `${m.chapter} · ` : ''}${Math.round(m.fraction * 100)}%`}
                 </T>
-                {on ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: theme.fg }} /> : null}
+                {m.excerpt ? (
+                  <T color={theme.mute} numberOfLines={2} style={{ fontFamily: fontFor(F.serif, m.excerpt), fontSize: 15, lineHeight: Math.round(21 * (hasTamil(m.excerpt) ? TAMIL_LEADING : 1)) }}>
+                    {m.excerpt}
+                  </T>
+                ) : null}
               </Tap>
-            );
-          })
+              <Tap onPress={() => onRemove(m.cfi)} accessibilityRole="button" accessibilityLabel="Remove this bookmark" scale={0.9} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="close" size={20} color={theme.mute} />
+              </Tap>
+            </View>
+          ))
         ) : (
           <T v="body" color={theme.mute} style={{ paddingHorizontal: GUTTER, paddingVertical: 12 }}>
-            This book has no contents page.
+            No bookmarks yet. The bookmark button at the top marks the page you’re on.
           </T>
         )}
       </ScrollView>
@@ -557,6 +683,16 @@ function LookSheet({ look, theme, setLook }: { look: ReaderLook; theme: ReaderTh
         </T>
         <Icon name={look.justify ? 'check-circle' : 'radio-button-unchecked'} size={22} color={look.justify ? theme.fg : theme.mute} filled={look.justify} />
       </Tap>
+
+      {Platform.OS === 'android' ? (
+        <Tap onPress={() => setLook({ volumeKeys: !look.volumeKeys })} accessibilityRole="switch" accessibilityState={{ checked: look.volumeKeys }} scale={0.98} style={[seg(look.volumeKeys), { flex: 0, flexDirection: 'row', gap: 10, justifyContent: 'flex-start', paddingHorizontal: 16 }]}>
+          <Icon name="volume-up" size={20} color={theme.fg} />
+          <T v="bodyM" color={theme.fg} style={{ flex: 1 }}>
+            Volume keys turn pages
+          </T>
+          <Icon name={look.volumeKeys ? 'check-circle' : 'radio-button-unchecked'} size={22} color={look.volumeKeys ? theme.fg : theme.mute} filled={look.volumeKeys} />
+        </Tap>
+      ) : null}
     </ScrollView>
   );
 }

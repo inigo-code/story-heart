@@ -3,6 +3,7 @@
 // page's three zones, and the lines the reader selects. Built into src/reader/page.ts by scripts/make-reader.mjs.
 
 import '../vendor/foliate-js/view.js'
+import { compare } from '../vendor/foliate-js/epubcfi.js'
 
 /** @param {Record<string, unknown>} msg */
 const post = (msg) => {
@@ -18,6 +19,9 @@ let look = null
 let fontCSS = ''
 let parts = []
 let lastSelection = ''
+/** The book's bookmarks (CFIs), from the app, to say whether the page in view holds one. */
+let marks = []
+let lastDetail = null
 
 const FAMILIES = {
     serif: "'Story Serif', 'Story Tamil Serif', Georgia, serif",
@@ -173,7 +177,36 @@ const onLoad = ({ detail: { doc, index } }) => {
     })
 }
 
+const excerptOf = (range) => {
+    try {
+        return range?.toString().replace(/\s+/g, ' ').trim().slice(0, 140) ?? ''
+    } catch {
+        return ''
+    }
+}
+
+/** The bookmark whose place lies on the page in view (from its first character up to the next page's), if any. */
+const markOnPage = (detail) => {
+    if (!marks.length || !detail?.cfi) return null
+    let end = null
+    try {
+        const r = detail.range.cloneRange()
+        r.collapse(false)
+        end = view.getCFI(detail.section?.current ?? 0, r)
+    } catch {
+        end = null
+    }
+    return marks.find((m) => {
+        try {
+            return compare(m, detail.cfi) >= 0 && (end ? compare(m, end) <= 0 : compare(m, detail.cfi) === 0)
+        } catch {
+            return m === detail.cfi
+        }
+    }) ?? null
+}
+
 const onRelocate = ({ detail }) => {
+    lastDetail = detail
     post({
         type: 'relocate',
         cfi: detail.cfi,
@@ -181,8 +214,11 @@ const onRelocate = ({ detail }) => {
         chapter: detail.tocItem?.label?.trim() ?? '',
         location: detail.location ?? null,
         section: detail.section ?? null,
-        // Minutes left, from foliate's estimate of characters; the app swaps in the reader's own speed later.
+        // Minutes left, from foliate's estimate of characters (1,600 a minute); the app scales it by the reader's pace.
         left: detail.time ? { section: detail.time.section, total: detail.time.total } : null,
+        // The page's first words, for a bookmark.
+        excerpt: excerptOf(detail.range),
+        marked: markOnPage(detail),
     })
 }
 
@@ -237,6 +273,9 @@ const receive = async (cmd) => {
                 return await view?.next()
             case 'prev':
                 return await view?.prev()
+            case 'marks':
+                marks = cmd.marks ?? []
+                return post({ type: 'marked', cfi: markOnPage(lastDetail) })
             case 'deselect':
                 lastSelection = ''
                 return view?.deselect()

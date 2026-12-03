@@ -21,7 +21,8 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
   and quotes (one kv-store value until the tables of PLAN.md section 6). `booksearch.ts`: any book from Open Library, then Google Books (no keys; dev builds
   fall back to a few public-domain books when the network is closed). `progress.ts`: minutes a day and the streak.
   `podcasts.ts`: Apple's public charts, lookup and search, and each show's RSS feed. `downloads.ts` and `bookFiles.ts`
-  (`.web.ts` for the preview): free books downloaded to the phone. `positions.ts`: where the reader left each book.
+  (`.web.ts` for the preview): free books downloaded to the phone. `positions.ts`: where the reader left each book. `bookmarks.ts`: the reader's bookmarks. `pace.ts`: the reader's own
+  reading speed, for time left. `volumeKeys.ts`: volume keys turn pages (the local module `modules/volume-keys`).
   `dictionary.ts`: the reader's Look up, English from `assets/dictionary/en.db` (Open English WordNet, built by
   `tools/dictionary/make_dictionary.py`), else `wiktionary.ts` (Tamil, and what WordNet lacks; `.web.ts`: Wiktionary only).
 - `src/reader/`: the reader. `page.ts` is generated (don't edit): `reader/main.js` and `vendor/foliate-js` bundled by

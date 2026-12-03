@@ -40,9 +40,11 @@ export type ReaderLook = {
   leading: number;
   justify: boolean;
   flow: 'paginated' | 'scrolled';
+  /** Volume down turns forward and volume up back, on Android. */
+  volumeKeys: boolean;
 };
 
-export const READER_LOOK: ReaderLook = { theme: 'paper', size: 18, family: 'serif', leading: 1.55, justify: false, flow: 'paginated' };
+export const READER_LOOK: ReaderLook = { theme: 'paper', size: 18, family: 'serif', leading: 1.55, justify: false, flow: 'paginated', volumeKeys: true };
 
 /** A chapter's name as the book gives it, with "Chapter" added when the book gives only a number ("IV", "12"). */
 export const chapterName = (label?: string) => {
