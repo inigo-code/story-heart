@@ -195,6 +195,17 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
   (sort, remove, Undo, the file still there after) and in the web preview (the file gone after the Undo window). Not
   yet tried: "Remove finished books" with a finished book on the phone.
 - Milestone 3 is done, bar a check on a real mid-range phone (Library speed, search speed in a long book).
+- **Milestone 4, the Tamil library (2026-12-03):** 506 proofread nationalised books from Tamil Wikisource
+  (`src/lib/tamil.json`, ids `ta-<page id>`, built by `python -I tools/library/make_tamil.py`, a few minutes, polite to
+  the API), validated books first, each with its kind and tags from Wikisource's categories, its year and printed
+  pages, and a plain line about it. They download from Wikisource's EPUB export (`wsEpub` in `catalog.ts`; 4 to 11 s
+  to build, about 4 MB because of embedded fonts). The six hand-picked Tamil books read now too: Kalki's three novels,
+  Thirukkural and Silappathikaram from Wikisource (no longer Project Madurai), and Bharati's Kannan Pattu (கண்ணன்
+  பாட்டு) in place of "Bharathiyar Kavithaigal", which Wikisource has no single page for (Inigo: check the line about
+  it). Checked on the emulator: Kannan Pattu downloads, opens, and reads unclipped at 200% on Paper and Black. The
+  designed covers now take Tamil letters as wider, as "கண்ணன்" broke mid-word on a cover. Not in yet: Project
+  Madurai (needs its coordinators' permission) and Tamil Virtual Academy's PDFs (with the page viewer, milestone 7).
+  The web preview can't download Tamil books (the export sends no CORS header); phones can.
 - Milestone 7 (new): your own libraries (OPDS, Kavita, Audiobookshelf), files and watched folders, comics (CBZ, CBR, CB7,
   CBT), the other ebook formats, and free comics. Milestones 8 to 10 are the old 7 to 9. Section 3 of PLAN.md lists
   every format and source.

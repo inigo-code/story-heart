@@ -55,6 +55,12 @@ export const pgEpub = (n: number, textOnly = false) => `${PG_MIRROR}/${n}/pg${n}
 const pg = (n: number) => pgEpub(n);
 /** Gutenberg's books are public domain where Story Heart offers them; the files carry the Project Gutenberg License. */
 const PG_LICENCE = 'Public domain, with the Project Gutenberg License';
+// Tamil Wikisource's books download from Wikisource's own EPUB export, built from the proofread page with its credits
+// (ws-export.wmcloud.org, run by Wikimedia volunteers on Wikimedia Cloud).
+/** A Tamil Wikisource page as an EPUB. */
+export const wsEpub = (page: string) => `https://ws-export.wmcloud.org/?lang=ta&page=${encodeURIComponent(page.replace(/ /g, '_'))}&format=epub-3`;
+/** Nationalised works are free for anyone; the transcription is Wikisource's, CC BY-SA 4.0, credited in the EPUB. */
+const WS_LICENCE = 'Nationalised, with Wikisource’s CC BY-SA 4.0 text';
 
 export const BOOKS: Book[] = [
   {
@@ -330,7 +336,8 @@ export const BOOKS: Book[] = [
     firstLine: 'ஆதி அந்தமில்லாத கால வெள்ளத்தில் கற்பனை ஓடத்தில் ஏறி, நம்முடன் சிறிது நேரம் பிரயாணம் செய்யுமாறு நேயர்களை அழைக்கிறோம்.',
     kind: 'Historical novel',
     source: 'Tamil Wikisource',
-    licence: 'Nationalised',
+    licence: WS_LICENCE,
+    epub: wsEpub('பொன்னியின் செல்வன்'),
     art: { bg: '#E0592A', fg: '#FFF0D0', kind: 'sun' },
   },
   {
@@ -346,7 +353,8 @@ export const BOOKS: Book[] = [
     about: 'A historical novel of the Pallava kingdom, in the time of Mahendravarman and Narasimhavarman.',
     kind: 'Historical novel',
     source: 'Tamil Wikisource',
-    licence: 'Nationalised',
+    licence: WS_LICENCE,
+    epub: wsEpub('சிவகாமியின் சபதம்'),
     art: { bg: '#1D3FBB', fg: '#FFD23F', kind: 'arches' },
   },
   {
@@ -362,22 +370,25 @@ export const BOOKS: Book[] = [
     about: 'The dream of the Chola king Parthiban, and his son Vikraman, who carries it on under Pallava rule.',
     kind: 'Historical novel',
     source: 'Tamil Wikisource',
-    licence: 'Nationalised',
+    licence: WS_LICENCE,
+    epub: wsEpub('பார்த்திபன் கனவு'),
     art: { bg: '#0E8F7E', fg: '#FFF1C9', kind: 'stripes' },
   },
   {
-    id: 'bharathiyar-kavithaigal',
-    tags: ['Poetry', 'Tamil literature'],
-    title: 'பாரதியார் கவிதைகள்',
-    roman: 'Bharathiyar Kavithaigal',
+    id: 'kannan-pattu',
+    tags: ['Poetry', 'Spirituality & religion', 'Tamil literature'],
+    title: 'கண்ணன் பாட்டு',
+    roman: 'Kannan Pattu',
     author: 'பாரதியார்',
     authorRoman: 'Subramania Bharati',
     lang: 'ta',
-    parts: 'Collected poems',
-    about: 'The poems of Mahakavi Bharati: songs of freedom, of Kannan and of Kuyil, in the Tamil he made new.',
+    year: '1917',
+    parts: 'Songs',
+    about: 'Mahakavi Bharati’s songs to Kannan, who is by turns his friend, mother, servant, king, child, guru and lover, in the Tamil he made new.',
     kind: 'Poetry',
     source: 'Tamil Wikisource',
-    licence: 'Nationalised',
+    licence: WS_LICENCE,
+    epub: wsEpub('கண்ணன் பாட்டு'),
     art: { bg: '#7A2E8E', fg: '#FFD166', kind: 'rings' },
   },
   {
@@ -392,8 +403,9 @@ export const BOOKS: Book[] = [
     about: '1,330 couplets on virtue, wealth and love, each of them seven words long.',
     firstLine: 'அகர முதல எழுத்தெல்லாம் ஆதி பகவன் முதற்றே உலகு.',
     kind: 'Classic',
-    source: 'Project Madurai',
-    licence: 'Public domain',
+    source: 'Tamil Wikisource',
+    licence: 'Public domain, with Wikisource’s CC BY-SA 4.0 text',
+    epub: wsEpub('திருக்குறள், மூலம்'),
     art: { bg: '#2F6B3B', fg: '#F6E7B0', kind: 'grid' },
   },
   {
@@ -407,8 +419,9 @@ export const BOOKS: Book[] = [
     parts: '30 cantos',
     about: 'The epic of the anklet: Kannagi and Kovalan, from Puhar to Madurai to the Chera land.',
     kind: 'Epic',
-    source: 'Project Madurai',
-    licence: 'Public domain',
+    source: 'Tamil Wikisource',
+    licence: 'Public domain, with Wikisource’s CC BY-SA 4.0 text',
+    epub: wsEpub('சிலப்பதிகாரம்'),
     art: { bg: '#B23A48', fg: '#FFE3C4', kind: 'petals' },
   },
 ];
@@ -456,20 +469,77 @@ function gutenberg() {
   return gutenbergCache;
 }
 
+// The Tamil library: Tamil Wikisource's proofread nationalised books, built by tools/library/make_tamil.py into
+// tamil.json. A row: page id, the Wikisource page (what the EPUB is made from), author, kind, tags, year, printed
+// pages, validated (1) or proofread (0), and the title (the page's name without an edition's publisher).
+
+type TamilRow = [number, string, string, string, number[], string, number, number, string];
+type TamilData = { made: string; tags: string[]; books: TamilRow[] };
+
+const KIND_PHRASE: Record<string, string> = {
+  'Short stories': 'Short stories',
+  Novel: 'A novel',
+  'Historical novel': 'A historical novel',
+  Poetry: 'Poems',
+  'Children’s book': 'A book for children',
+  Speeches: 'Speeches',
+  Biography: 'A life',
+  Letters: 'Letters',
+  Play: 'A play',
+  Essays: 'Essays',
+};
+
+let tamilCache: { list: Book[]; byId: Map<string, Book> } | null = null;
+
+function tamil() {
+  if (tamilCache) return tamilCache;
+  const data = require('./tamil.json') as TamilData;
+  const picked = new Set(BOOKS.filter((b) => b.lang === 'ta').map((b) => b.title));
+  const list: Book[] = [];
+  for (const [n, page, author, kind, tags, year, pages, , title] of data.books) {
+    if (picked.has(title)) continue;
+    const id = `ta-${n}`;
+    list.push({
+      id,
+      title,
+      author,
+      lang: 'ta',
+      year: year || undefined,
+      parts: pages ? `${pages} pages in print` : undefined,
+      about: `${KIND_PHRASE[kind] ?? 'A book'} by ${author}${year ? `, from ${year}` : ''}, nationalised by the Government of Tamil Nadu and proofread by volunteers on Tamil Wikisource.`,
+      kind: kind === 'Book' ? 'Non-fiction' : kind,
+      source: 'Tamil Wikisource',
+      licence: WS_LICENCE,
+      tags: tags.map((t) => data.tags[t]!),
+      art: artFor(id),
+      epub: wsEpub(page),
+    });
+  }
+  tamilCache = { list, byId: new Map(list.map((b) => [b.id, b])) };
+  return tamilCache;
+}
+
+/** The Tamil library from Tamil Wikisource, validated books first. */
+export const tamilBooks = (): Book[] => tamil().list;
+
 /** Load the English library while nothing else is happening (a few seconds after start), so the first visit to the
  * Library or search doesn't wait for it (about 0.1 s on an emulator, more on a slow phone). */
 export function warmLibrary(): () => void {
-  const t = setTimeout(() => gutenberg(), 3000);
+  const t = setTimeout(() => {
+    gutenberg();
+    tamil();
+  }, 3000);
   return () => clearTimeout(t);
 }
 
 /** The English library from Project Gutenberg, most read first. */
 export const gutenbergBooks = (): Book[] => gutenberg().list;
 
-/** Every free book: the hand-picked ones, then the English library. */
-export const allBooks = (): Book[] => [...BOOKS, ...gutenberg().list];
+/** Every free book: the hand-picked ones, then the English and Tamil libraries. */
+export const allBooks = (): Book[] => [...BOOKS, ...gutenberg().list, ...tamil().list];
 
-export const book = (id: string) => BOOKS.find((b) => b.id === id) ?? (id.startsWith('pg-') ? gutenberg().byId.get(id) : undefined);
+export const book = (id: string) =>
+  BOOKS.find((b) => b.id === id) ?? (id.startsWith('pg-') ? gutenberg().byId.get(id) : id.startsWith('ta-') ? tamil().byId.get(id) : undefined);
 
 export type Collection = { id: string; title: string; line: string; books: string[] };
 
@@ -480,7 +550,7 @@ export const COLLECTIONS: Collection[] = [
   { id: 'young', title: 'For young readers', line: 'To read together, or alone', books: ['peter-pan', 'jungle-book', 'wind-in-the-willows'] },
   { id: 'wisdom', title: 'Words to live by', line: 'Self-help, old and older', books: ['meditations', 'as-a-man-thinketh', 'self-help', 'thirukkural'] },
   { id: 'kalki', title: 'Kalki’s great histories', line: 'Cholas and Pallavas, in three Tamil novels', books: ['ponniyin-selvan', 'sivagamiyin-sabatham', 'parthiban-kanavu'] },
-  { id: 'tamil-poems', title: 'Tamil poetry', line: 'Bharati, Valluvar and Ilango', books: ['bharathiyar-kavithaigal', 'thirukkural', 'silappathikaram'] },
+  { id: 'tamil-poems', title: 'Tamil poetry', line: 'Bharati, Valluvar and Ilango', books: ['kannan-pattu', 'thirukkural', 'silappathikaram'] },
 ];
 
 export const collection = (id: string) => COLLECTIONS.find((c) => c.id === id);

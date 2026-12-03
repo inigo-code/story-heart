@@ -165,7 +165,9 @@ function Spine({ width, height, id }: { width: number; height: number; id: strin
 // Measured widths of the cover faces, in ems a character, at their widest (tools: a word in each face at 100px):
 // Bricolage Grotesque ExtraBold up to 0.58 for Latin, Noto Sans Tamil ExtraBold up to 0.87 a code point, DM Sans
 // capitals 0.62 plus their tracking. Rounded up a little, so the estimate never comes out narrower than the real thing.
-const EM = { latin: 0.6, tamil: 0.88, space: 0.22, caps: 0.69 };
+// Tamil is taken wider (1.0): words of wide letters (ண, ஞ, ஷ) ran past 0.88 and Android broke them mid-word
+// ("கண் / ணன்" on Kannan Pattu's cover, 2026-12-03).
+const EM = { latin: 0.6, tamil: 1.0, space: 0.22, caps: 0.69 };
 
 /** How many lines `text` takes at `size` in a box `width` wide, or Infinity if one word alone is too wide. */
 function lines(text: string, size: number, width: number, perChar: number) {

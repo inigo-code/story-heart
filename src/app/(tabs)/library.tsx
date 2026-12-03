@@ -178,8 +178,8 @@ export default function Library() {
       })}
 
       <T v="meta" color={C.mute} style={{ textAlign: 'center', marginTop: 30, paddingHorizontal: GUTTER + 10 }}>
-        Every book here is public domain or nationalised: free to read and keep. From Standard Ebooks, Project Gutenberg,
-        LibriVox, Tamil Wikisource and Project Madurai.
+        Every book here is public domain or nationalised: free to read and keep. From Standard Ebooks, Project Gutenberg
+        and Tamil Wikisource.
       </T>
     </TabPage>
   );

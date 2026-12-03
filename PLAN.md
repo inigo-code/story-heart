@@ -15,6 +15,17 @@ The library, reader, player, podcasts and Premium are new.
 
 ## 2. What changed
 
+### The Tamil library's source, 2026-12-03 (milestone 4)
+**Tamil Wikisource** gives the Tamil library: every scanned book whose pages volunteers proofread or validated, that
+the Tamil Nadu government nationalised, and whose text is transcluded into a readable page (506 books, built by
+`tools/library/make_tamil.py` into `src/lib/tamil.json`). The app downloads each from Wikisource's own EPUB export
+(ws-export.wmcloud.org), which puts Wikisource's credits and the CC BY-SA 4.0 licence of the transcription inside the
+book. Thirukkural and Silappathikaram now come from Wikisource too (their Wikisource pages). Not used yet: **Project
+Madurai**, whose etexts need its coordinators' permission (Inigo to ask, if wanted), and **Tamil Virtual Academy's
+PDFs**, which wait for the page viewer (milestone 7); most of the Academy's nationalised scans are already among the
+Wikisource books, proofread. The export embeds the FreeSerif fonts in every Tamil EPUB (about 4 MB; no option leaves
+them out); the reader uses its own fonts, so they only take room on the phone.
+
 ### The English library's source, 2026-12-02 (milestone 3)
 Standard Ebooks' full catalogue feed (OPDS) and its bulk downloads are a Patrons Circle benefit ($15 a month or $150 a
 year), offered for "personal software projects"; only its New Releases feed is open to all. So Inigo chose **Project
