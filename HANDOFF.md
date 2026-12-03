@@ -151,8 +151,24 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
   breaks left out, over the last two hours of reading, used after five minutes of it. The library's source is
   decided (PLAN.md section 2, "The English library's source"): Gutenberg's catalogue file, once gutenberg.org
   answers again and its terms are read; Standard Ebooks' full catalogue is for paying patrons only.
-- Milestone 3, still to do: the English library built by script (PLAN.md section 5) in place of the hand-picked shelf,
-  highlights in colours with notes, full-text search, and a storage page listing downloads.
+- **English library, wired but empty (2026-12-03):** `tools/library/make_gutenberg.py` builds `src/lib/gutenberg.json`
+  from Gutenberg's RDF catalogue (`rdf-files.tar.bz2`, about 127 MB, from the gutenberg.pglaf.org mirror), keeping
+  English books whose every contributor died by 1955 (EU and India as well as the US), most downloaded first, with
+  Gutenberg's machine-written summary marked as such on the book page. `catalog.ts` loads it (`gutenbergBooks`,
+  `allBooks`, ids `pg-<number>`); book pages already use it, the Library, search and Home still show only the
+  hand-picked books. Downloads send `USER_AGENT` (`src/lib/net.ts`). Not run yet: on 2026-12-03 www.gutenberg.org
+  still answered 503 (retry after six hours) to this PC and to the fetch agent, so its robot policy, terms and
+  trademark rule are unread. Next: read those pages, ask Inigo before downloading the catalogue, run the script, check
+  a sample of the books and their licences, then show the library in Library and search.
+- **Highlights (2026-12-03):** "Highlight" on a selection keeps the line in Quotes with its CFI and a colour
+  (`Quote.cfi`, `Quote.color`; five tints in `HIGHLIGHTS`, `src/reader/look.ts`, the last one used in
+  `reader.highlight`), drawn by foliate's overlayer (`reader/main.js`: the `highlights` command, `draw-annotation`,
+  `show-annotation`). A bar on the highlight changes its colour, adds a note (the quote page, note focused) or removes
+  it with Undo; Contents has a Highlights tab in book order (`compareCfi`); a highlight's quote page has the colour
+  dots and "Read it in the book" (`/read/<id>?at=<cfi>`). Checked in the web preview (Pride and Prejudice, Paper and
+  Night, after a reload). Still to check on a phone: the tap on a highlight inside the WebView, and the colours on
+  Sepia and Black.
+- Milestone 3, still to do: show the English library (above), full-text search, and a storage page listing downloads.
 - Milestone 7 (new): your own libraries (OPDS, Kavita, Audiobookshelf), files and watched folders, comics (CBZ, CBR, CB7,
   CBT), the other ebook formats, and free comics. Milestones 8 to 10 are the old 7 to 9. Section 3 of PLAN.md lists
   every format and source.

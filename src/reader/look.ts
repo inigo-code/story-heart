@@ -33,6 +33,21 @@ export const LEADINGS = [
   { id: 1.8, name: 'Airy' },
 ];
 
+// Highlights are the reader's own ink on the page, like a highlighter pen on paper: five tints, seen only on the page,
+// in the reader's highlight bar and on the quote page's swatches. The interface around them stays black and white.
+
+export type HighlightId = 'yellow' | 'green' | 'blue' | 'pink' | 'orange';
+
+export const HIGHLIGHTS: { id: HighlightId; name: string; color: string }[] = [
+  { id: 'yellow', name: 'Yellow', color: '#F5C531' },
+  { id: 'green', name: 'Green', color: '#6CC46A' },
+  { id: 'blue', name: 'Blue', color: '#5AA7EE' },
+  { id: 'pink', name: 'Pink', color: '#F07AAE' },
+  { id: 'orange', name: 'Orange', color: '#F2843A' },
+];
+
+export const highlightColor = (id?: string) => (HIGHLIGHTS.find((h) => h.id === id) ?? HIGHLIGHTS[0]!).color;
+
 export type ReaderLook = {
   theme: ThemeId;
   size: number;
@@ -42,9 +57,11 @@ export type ReaderLook = {
   flow: 'paginated' | 'scrolled';
   /** Volume down turns forward and volume up back, on Android. */
   volumeKeys: boolean;
+  /** The colour the last highlight was made in; the next one takes it. */
+  highlight: HighlightId;
 };
 
-export const READER_LOOK: ReaderLook = { theme: 'paper', size: 18, family: 'serif', leading: 1.55, justify: false, flow: 'paginated', volumeKeys: true };
+export const READER_LOOK: ReaderLook = { theme: 'paper', size: 18, family: 'serif', leading: 1.55, justify: false, flow: 'paginated', volumeKeys: true, highlight: 'yellow' };
 
 /** A chapter's name as the book gives it, with "Chapter" added when the book gives only a number ("IV", "12"). */
 export const chapterName = (label?: string) => {
@@ -70,5 +87,8 @@ export function pageLook(l: ReaderLook, margin: number) {
     flow: l.flow,
     margin,
     gap: 6,
+    // Highlights darken a light page under the text (multiply) and lie thinly over a dark one.
+    highlightOpacity: t.dark ? 0.32 : 0.42,
+    highlightBlend: t.dark ? 'normal' : 'multiply',
   };
 }

@@ -51,7 +51,19 @@ export type Entry = {
 export type Reading = { startedAt?: number; finishedAt?: number; rating?: number; review?: string };
 
 /** A line kept from a book: typed from a paper book, or (from milestone 3) held in the reader. */
-export type Quote = { id: string; bookKey: string; book: BookRef; text: string; page?: string; note?: string; createdAt: number; updatedAt: number };
+export type Quote = {
+  id: string;
+  bookKey: string;
+  book: BookRef;
+  text: string;
+  page?: string;
+  note?: string;
+  /** Kept in the reader: where the line is in the book (foliate's CFI), and the highlight's colour (HighlightId). */
+  cfi?: string;
+  color?: string;
+  createdAt: number;
+  updatedAt: number;
+};
 
 type State = { entries: Record<string, Entry>; quotes: Record<string, Quote> };
 

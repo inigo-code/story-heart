@@ -4,6 +4,7 @@
 
 import '../vendor/foliate-js/view.js'
 import { compare } from '../vendor/foliate-js/epubcfi.js'
+import { Overlayer } from '../vendor/foliate-js/overlayer.js'
 
 /** @param {Record<string, unknown>} msg */
 const post = (msg) => {
@@ -22,6 +23,10 @@ let lastSelection = ''
 /** The book's bookmarks (CFIs), from the app, to say whether the page in view holds one. */
 let marks = []
 let lastDetail = null
+/** The book's highlights, from the app: CFI to colour. */
+let highlights = new Map()
+/** When a tap last landed on a highlight, so the same tap doesn't also turn the page or bring the controls. */
+let highlightTapAt = 0
 
 const FAMILIES = {
     serif: "'Story Serif', 'Story Tamil Serif', Georgia, serif",
@@ -80,6 +85,8 @@ aside[epub|type~="endnote"], aside[epub|type~="footnote"], aside[epub|type~="not
 const applyLook = () => {
     if (!view || !look) return
     document.documentElement.style.background = look.bg
+    document.documentElement.style.setProperty('--overlayer-highlight-opacity', String(look.highlightOpacity ?? 0.4))
+    document.documentElement.style.setProperty('--overlayer-highlight-blend-mode', look.highlightBlend ?? 'multiply')
     const r = view.renderer
     r.setAttribute('flow', look.flow === 'scrolled' ? 'scrolled' : 'paginated')
     r.setAttribute('margin', `${look.margin ?? 40}px`)
@@ -113,9 +120,24 @@ const onTap = (doc, e) => {
     const frame = doc.defaultView?.frameElement
     const x = (frame?.getBoundingClientRect().left ?? 0) + e.clientX
     const w = window.innerWidth
-    if (x < w * 0.3) view.goLeft()
-    else if (x > w * 0.7) view.goRight()
-    else post({ type: 'tap' })
+    const at = Date.now()
+    // A tap on a highlight opens it instead (foliate's overlayer hears the same click, in either order).
+    setTimeout(() => {
+        if (highlightTapAt >= at - 50) return
+        if (x < w * 0.3) view.goLeft()
+        else if (x > w * 0.7) view.goRight()
+        else post({ type: 'tap' })
+    }, 0)
+}
+
+/** Draw the app's highlights afresh: those gone are wiped, new or recoloured ones drawn. */
+const setHighlights = async (list) => {
+    const next = new Map(list.map((h) => [h.cfi, h.color]))
+    const old = highlights
+    highlights = next
+    if (!view?.book) return
+    for (const cfi of old.keys()) if (!next.has(cfi)) await view.deleteAnnotation({ value: cfi }).catch(() => {})
+    for (const [cfi, color] of next) if (old.get(cfi) !== color) await view.addAnnotation({ value: cfi }).catch(() => {})
 }
 
 // The word at a point, or the nearest one on its line within a few letters: a long press that lands on a space or a
@@ -232,6 +254,19 @@ async function open({ name, bytes, cfi }) {
         document.body.append(view)
         view.addEventListener('load', onLoad)
         view.addEventListener('relocate', onRelocate)
+        // Highlights: drawn as each section's overlay is made, in the colour the app gave; a tap on one opens it.
+        view.addEventListener('create-overlay', () => {
+            for (const cfi of highlights.keys()) view.addAnnotation({ value: cfi }).catch(() => {})
+        })
+        view.addEventListener('draw-annotation', ({ detail: { draw, annotation } }) => {
+            const color = highlights.get(annotation.value)
+            if (color) draw(Overlayer.highlight, { color })
+        })
+        view.addEventListener('show-annotation', ({ detail: { value } }) => {
+            if (!highlights.has(value)) return
+            highlightTapAt = Date.now()
+            post({ type: 'highlight', cfi: value })
+        })
         // Everything stays in the app: links out of the book go nowhere.
         view.addEventListener('external-link', (e) => e.preventDefault())
         await view.open(file)
@@ -276,6 +311,8 @@ const receive = async (cmd) => {
             case 'marks':
                 marks = cmd.marks ?? []
                 return post({ type: 'marked', cfi: markOnPage(lastDetail) })
+            case 'highlights':
+                return await setHighlights(cmd.list ?? [])
             case 'deselect':
                 lastSelection = ''
                 return view?.deselect()

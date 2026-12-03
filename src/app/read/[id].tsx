@@ -1,7 +1,7 @@
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { AppState, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, ReduceMotion, SlideInDown, SlideInUp, SlideOutDown, SlideOutUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { readBookBytes, readBookParts } from '@/lib/bookFiles';
 import { addBookmark, removeBookmark, useBookmarks, type Bookmark } from '@/lib/bookmarks';
 import { book as findBook, type Book } from '@/lib/catalog';
-import { entry, fromCatalog, saveQuote, setProgress, shelve } from '@/lib/diary';
+import { entry, fromCatalog, removeQuote, saveQuote, setProgress, shelve, useDiary, type Quote } from '@/lib/diary';
 import { canLookUp, lookUp, SOURCES, type Answer } from '@/lib/dictionary';
 import { download, isDownloaded, removeDownload, useDownloads } from '@/lib/downloads';
 import { notePage, readerMinutes } from '@/lib/pace';
@@ -18,9 +18,9 @@ import { addMinutes } from '@/lib/progress';
 import { setSettings, useSettings } from '@/lib/settings';
 import { useVolumeKeys } from '@/lib/volumeKeys';
 import { cleanWord } from '@/lib/wiktionary';
-import type { Place, ReaderHandle, ReaderMessage, TocItem } from '@/reader/bridge';
+import { compareCfi, type Place, type ReaderHandle, type ReaderMessage, type TocItem } from '@/reader/bridge';
 import { readerFontCSS } from '@/reader/fonts';
-import { LEADINGS, SIZES, THEMES, chapterName, pageLook, themeOf, type ReaderLook, type ReaderTheme } from '@/reader/look';
+import { HIGHLIGHTS, LEADINGS, SIZES, THEMES, chapterName, highlightColor, pageLook, themeOf, type HighlightId, type ReaderLook, type ReaderTheme } from '@/reader/look';
 import { ReaderView } from '@/reader/ReaderView';
 import { BookCover } from '@/ui/books';
 import { openLog } from '@/ui/log';
@@ -34,7 +34,7 @@ import { toast } from '@/ui/toast';
 // with only the chapter at the top and the place at the foot; a tap in the middle brings the controls, taps at the
 // sides turn the page (and the volume keys, on Android). Reading moves the book to Reading, keeps its place and
 // progress, counts the minutes for the day and the streak, and at the end asks how it was, once. A line held down can be
-// kept as a quote or looked up; a page can be bookmarked. The screen stays on while the reader is turning pages, and
+// highlighted (kept in Quotes, in one of five colours, with a note) or looked up; a page can be bookmarked. The screen stays on while the reader is turning pages, and
 // "min left" follows the reader's own pace.
 
 const MARGIN = 44;
@@ -49,13 +49,14 @@ let carrySeconds = 0;
 type Phase = 'getting' | 'opening' | 'reading' | 'offline' | 'failed' | 'unavailable';
 
 export default function ReadPage() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, at } = useLocalSearchParams<{ id: string; at?: string }>();
   const b = findBook(id ?? '');
   if (!b) return <Redirect href="/" />;
-  return <Reader b={b} />;
+  return <Reader b={b} at={at} />;
 }
 
-function Reader({ b }: { b: Book }) {
+/** `at`: a place to open at (a highlight's CFI, from Quotes) instead of where the reader left off. */
+function Reader({ b, at }: { b: Book; at?: string }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const look = useSettings().reader;
@@ -74,24 +75,31 @@ function Reader({ b }: { b: Book }) {
   /** The bookmark on the page in view, as the page reports it. */
   const [marked, setMarked] = useState<string | null>(null);
   const marks = useBookmarks(b.id);
+  const ref = fromCatalog(b);
+  const highlights = useDiary()
+    .quotesOf(ref.key)
+    .filter((q) => !!q.cfi);
+  /** The highlight whose bar is open (a quote's id): just made, or tapped on the page. */
+  const [shown, setShown] = useState<string | null>(null);
+  const shownQuote = highlights.find((q) => q.id === shown);
   /** Where the reader's pace was last measured from: foliate's minutes left, and when. */
   const anchor = useRef<{ total: number; at: number } | null>(null);
   const busy = useDownloads().busy(b.id);
-  const ref = fromCatalog(b);
   const active = useRef(0);
   const started = useRef(false);
 
   const close = () => (router.canGoBack() ? router.back() : router.replace(`/book/${b.id}`));
 
   // Get the book onto the phone first, if it isn't yet.
-  const settle = useCallback((ok: boolean) => {
+  const settle = (ok: boolean) => {
     if (!ok) return setPhase('offline');
     setFileReady(true);
     setPhase('opening');
-  }, []);
+  };
+  const settleLater = useEffectEvent(settle);
   useEffect(() => {
-    if (!isDownloaded(b.id) && b.epub) download(b).then(settle);
-  }, [b, settle]);
+    if (!isDownloaded(b.id) && b.epub) download(b).then((ok) => settleLater(ok));
+  }, [b]);
   const retry = () => {
     if (!b.epub) return;
     // A book that came down but wouldn't open is fetched again.
@@ -122,7 +130,7 @@ function Reader({ b }: { b: Book }) {
       const pos = positionOf(b.id);
       const again = e?.shelf === 'reading' && e.percent === 0 && (pos?.fraction ?? 0) > 0.9;
       if (again) savePosition(b.id, { cfi: '', fraction: 0, askedEnd: false });
-      const cfi = again ? '' : pos?.cfi || '';
+      const cfi = at || (again ? '' : pos?.cfi || '');
       const name = `${b.id}.epub`;
       if (Platform.OS === 'web') {
         const bytes = await readBookBytes(b.id);
@@ -145,6 +153,14 @@ function Reader({ b }: { b: Book }) {
   useEffect(() => {
     if (phase === 'reading') view.current?.send({ cmd: 'marks', marks: marks.map((m) => m.cfi) });
   }, [marks, phase]);
+
+  // The page draws the book's highlights in their colours; sent again whenever one is made, recoloured or removed.
+  const hlKey = highlights.map((q) => `${q.cfi}=${q.color ?? ''}`).join('|');
+  useEffect(() => {
+    if (phase === 'reading') view.current?.send({ cmd: 'highlights', list: highlights.map((q) => ({ cfi: q.cfi, color: highlightColor(q.color) })) });
+    // hlKey stands for the list.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hlKey, phase]);
 
   // The screen stays on while the reader is reading, and may sleep a few minutes after the last page turned.
   useEffect(() => {
@@ -199,6 +215,7 @@ function Reader({ b }: { b: Book }) {
         const p = { ...m, chapter: chapterName(m.chapter) };
         setPlace(p);
         setScrub(null);
+        setShown(null);
         setMarked(m.marked ?? null);
         active.current = Date.now();
         // The reader's pace: how far foliate's estimate of time left moved down while they read. Steps under two
@@ -229,22 +246,55 @@ function Reader({ b }: { b: Book }) {
       case 'tap':
         tick();
         active.current = Date.now();
+        // A tap away from an open highlight closes it first.
+        if (shown) return setShown(null);
         return setChrome((c) => !c);
       case 'selection':
+        if (m.text) setShown(null);
         return setPicked(m.text ? { text: m.text, cfi: m.cfi } : null);
+      case 'highlight': {
+        const q = highlights.find((h) => h.cfi === m.cfi);
+        if (!q) return;
+        tick();
+        active.current = Date.now();
+        setChrome(false);
+        return setShown(q.id);
+      }
       case 'error':
         if (m.what === 'open') setPhase('failed');
         return;
     }
   };
 
+  // Highlighting keeps the line in Quotes, in the colour used last, and opens its bar to change the colour or add a note.
   const keep = () => {
     if (!picked) return;
     tick();
-    saveQuote({ bookKey: ref.key, book: ref, text: picked.text, page: place?.chapter || undefined });
+    const q = saveQuote({ bookKey: ref.key, book: ref, text: picked.text, page: place?.chapter || undefined, cfi: picked.cfi || undefined, color: look.highlight });
     view.current?.send({ cmd: 'deselect' });
     setPicked(null);
-    toast('Kept in Quotes', undefined, 'format-quote');
+    // The bar that opens on a new highlight shows it was kept; a line with no place (rare) says so in a toast.
+    if (q.cfi) setShown(q.id);
+    else toast('Kept in Quotes', undefined, 'format-quote');
+  };
+
+  const recolour = (q: Quote, color: HighlightId) => {
+    tick();
+    saveQuote({ ...q, color });
+    if (look.highlight !== color) setSettings({ reader: { ...look, highlight: color } });
+  };
+
+  const unhighlight = (q: Quote) => {
+    tick();
+    setShown(null);
+    const undo = removeQuote(q.id);
+    toast('Highlight removed', { label: 'Undo', run: undo }, 'delete');
+  };
+
+  const noteOn = (q: Quote) => {
+    tick();
+    setShown(null);
+    router.push({ pathname: '/quote', params: { id: q.id, focus: 'note', from: 'reader' } });
   };
 
   const define = () => {
@@ -366,6 +416,12 @@ function Reader({ b }: { b: Book }) {
         </>
       ) : null}
 
+      {reading && shownQuote && !picked ? (
+        <Animated.View entering={FadeIn.duration(160).reduceMotion(RM)} exiting={FadeOut.duration(120).reduceMotion(RM)} style={[styles.keep, { bottom: insets.bottom + 56 }]}>
+          <HighlightBar q={shownQuote} theme={theme} onColour={(c) => recolour(shownQuote, c)} onNote={() => noteOn(shownQuote)} onRemove={() => unhighlight(shownQuote)} />
+        </Animated.View>
+      ) : null}
+
       {reading && picked ? (
         <Animated.View entering={FadeIn.duration(160).reduceMotion(RM)} exiting={FadeOut.duration(120).reduceMotion(RM)} style={[styles.keep, { bottom: insets.bottom + (chrome ? 150 : 56) }]}>
           {canLookUp(picked.text) ? (
@@ -376,10 +432,10 @@ function Reader({ b }: { b: Book }) {
               </T>
             </Tap>
           ) : null}
-          <Tap onPress={keep} accessibilityRole="button" accessibilityLabel="Keep this line as a quote" scale={0.96} style={styles.keepButton}>
-            <Icon name="format-quote" color={C.white} size={20} filled />
+          <Tap onPress={keep} accessibilityRole="button" accessibilityLabel="Highlight this line and keep it in Quotes" scale={0.96} style={styles.keepButton}>
+            <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: highlightColor(look.highlight) }} />
             <T v="label" color={C.white}>
-              Keep this line
+              Highlight
             </T>
           </Tap>
         </Animated.View>
@@ -390,7 +446,7 @@ function Reader({ b }: { b: Book }) {
           <Pressable style={{ backgroundColor: theme.bar, borderTopLeftRadius: 26, borderTopRightRadius: 26, maxHeight: '82%', paddingBottom: insets.bottom + 16 }}>
             <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: theme.line, marginTop: 10, marginBottom: 14 }} />
             {sheet === 'contents' ? (
-              <Contents toc={toc} marks={marks} theme={theme} current={place?.chapter} name={chapterName} onPick={go} onRemove={(cfi) => removeBookmark(b.id, cfi)} />
+              <Contents toc={toc} marks={marks} highlights={highlights} theme={theme} current={place?.chapter} name={chapterName} onPick={go} onRemove={(cfi) => removeBookmark(b.id, cfi)} />
             ) : sheet === 'look' ? (
               <LookSheet look={look} theme={theme} setLook={setLook} />
             ) : sheet === 'define' && answer ? (
@@ -442,9 +498,35 @@ function Waiting({ b, theme, phase, part, onRetry, onClose }: { b: Book; theme: 
   );
 }
 
+/** An open highlight: its five colours, a note, and remove. In the page's colours, like the rest of the reader. */
+function HighlightBar({ q, theme, onColour, onNote, onRemove }: { q: Quote; theme: ReaderTheme; onColour: (c: HighlightId) => void; onNote: () => void; onRemove: () => void }) {
+  const on = (q.color ?? 'yellow') as HighlightId;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 52, paddingHorizontal: 6, borderRadius: 26, backgroundColor: theme.bar, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: theme.line }}>
+      <View style={{ flexDirection: 'row' }} accessibilityRole="radiogroup" accessibilityLabel="Highlight colour">
+        {HIGHLIGHTS.map((h) => (
+          <Tap key={h.id} onPress={() => onColour(h.id)} accessibilityRole="radio" accessibilityState={{ checked: on === h.id }} accessibilityLabel={h.name} scale={0.9} style={{ width: 40, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: on === h.id ? theme.fg : 'transparent' }}>
+              <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: h.color }} />
+            </View>
+          </Tap>
+        ))}
+      </View>
+      <View style={{ width: StyleSheet.hairlineWidth * 2, height: 26, backgroundColor: theme.line, marginHorizontal: 4 }} />
+      <Tap onPress={onNote} accessibilityRole="button" accessibilityLabel={q.note ? 'Edit your note' : 'Add a note'} scale={0.9} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={q.note ? 'edit-note' : 'note-add'} size={22} color={theme.fg} />
+      </Tap>
+      <Tap onPress={onRemove} accessibilityRole="button" accessibilityLabel="Remove the highlight" scale={0.9} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name="delete" size={22} color={theme.fg} />
+      </Tap>
+    </View>
+  );
+}
+
 function Contents({
   toc,
   marks,
+  highlights,
   theme,
   current,
   name,
@@ -453,32 +535,63 @@ function Contents({
 }: {
   toc: TocItem[];
   marks: Bookmark[];
+  highlights: Quote[];
   theme: ReaderTheme;
   current?: string;
   name: (label: string) => string;
   onPick: (target: string) => void;
   onRemove: (cfi: string) => void;
 }) {
-  const [tab, setTab] = useState<'contents' | 'marks'>('contents');
+  const [tab, setTab] = useState<'contents' | 'marks' | 'highlights'>('contents');
   const row = { paddingVertical: 13, paddingRight: GUTTER, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.line };
   return (
     <>
-      <View style={{ flexDirection: 'row', gap: 22, paddingHorizontal: GUTTER, marginBottom: 6 }} accessibilityRole="tablist">
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: 18, paddingHorizontal: GUTTER, marginBottom: 6 }} accessibilityRole="tablist">
         {(
           [
             ['contents', 'Contents'],
             ['marks', marks.length ? `Bookmarks ${marks.length}` : 'Bookmarks'],
+            ['highlights', highlights.length ? `Highlights ${highlights.length}` : 'Highlights'],
           ] as const
         ).map(([id, label]) => (
           <Tap key={id} onPress={() => setTab(id)} accessibilityRole="tab" accessibilityState={{ selected: tab === id }} scale={0.97} style={{ paddingVertical: 4 }}>
-            <T v="section" color={tab === id ? theme.fg : theme.mute}>
+            <T v="section" color={tab === id ? theme.fg : theme.mute} style={{ fontSize: 19, lineHeight: 24 }}>
               {label}
             </T>
           </Tap>
         ))}
-      </View>
+      </ScrollView>
       <ScrollView contentContainerStyle={{ paddingBottom: 8 }}>
-        {tab === 'contents' ? (
+        {tab === 'highlights' ? (
+          highlights.length ? (
+            [...highlights]
+              .sort((a, c) => compareCfi(a.cfi!, c.cfi!))
+              .map((q) => (
+                <Tap key={q.id} onPress={() => onPick(q.cfi!)} accessibilityRole="button" accessibilityLabel={`Go to “${q.text.slice(0, 80)}”`} scale={0.99} style={[row, { paddingLeft: GUTTER, alignItems: 'stretch', gap: 12 }]}>
+                  <View style={{ width: 4, borderRadius: 2, backgroundColor: highlightColor(q.color) }} />
+                  <View style={{ flex: 1, gap: 4 }}>
+                    <T color={theme.fg} numberOfLines={3} style={{ fontFamily: fontFor(F.serif, q.text), fontSize: 15.5, lineHeight: Math.round(22 * (hasTamil(q.text) ? TAMIL_LEADING : 1)) }}>
+                      {q.text}
+                    </T>
+                    {q.note ? (
+                      <T color={theme.mute} numberOfLines={2} style={{ fontFamily: fontFor(F.italic, q.note), fontSize: 14.5, lineHeight: Math.round(20 * (hasTamil(q.note) ? TAMIL_LEADING : 1)) }}>
+                        {q.note}
+                      </T>
+                    ) : null}
+                    {q.page ? (
+                      <T v="small" color={theme.mute} numberOfLines={1}>
+                        {q.page}
+                      </T>
+                    ) : null}
+                  </View>
+                </Tap>
+              ))
+          ) : (
+            <T v="body" color={theme.mute} style={{ paddingHorizontal: GUTTER, paddingVertical: 12 }}>
+              No highlights yet. Hold a word, drag to take in the line, then Highlight.
+            </T>
+          )
+        ) : tab === 'contents' ? (
           toc.length ? (
             toc.map((t, i) => {
               const label = name(t.label);

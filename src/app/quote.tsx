@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { entry, removeQuote, saveQuote, useDiary } from '@/lib/diary';
 import type { BookRef } from '@/lib/diary';
+import { HIGHLIGHTS, type HighlightId } from '@/reader/look';
 import { tintOf } from '@/ui/cover';
 import { RefCover, artOf, progressLine } from '@/ui/diary';
 import { tick } from '@/ui/motion';
@@ -13,7 +14,8 @@ import { C, F, GUTTER, R, fontFor, hasTamil, inputFont } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
 // Keep a quote: written straight onto a slip of paper, with the page and a note of the reader's own. Opened from a
-// book's page (the book is known), from the Quotes tab (choose the book first) or on a kept quote to change it.
+// book's page (the book is known), from the Quotes tab (choose the book first) or on a kept quote to change it. A line
+// highlighted in the reader keeps its place in the book and its colour, and opens the book there.
 
 function ChooseBook({ onPick }: { onPick: (b: BookRef) => void }) {
   const router = useRouter();
@@ -62,7 +64,7 @@ function ChooseBook({ onPick }: { onPick: (b: BookRef) => void }) {
 }
 
 export default function QuotePage() {
-  const params = useLocalSearchParams<{ id?: string; book?: string }>();
+  const params = useLocalSearchParams<{ id?: string; book?: string; focus?: string; from?: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { quote } = useDiary();
@@ -71,6 +73,7 @@ export default function QuotePage() {
   const [text, setText] = useState(old?.text ?? '');
   const [page, setPage] = useState(old?.page ?? '');
   const [note, setNote] = useState(old?.note ?? '');
+  const [color, setColor] = useState<HighlightId>((old?.color as HighlightId | undefined) ?? 'yellow');
   const back = () => (router.canGoBack() ? router.back() : router.replace('/quotes'));
   const tint = book ? tintOf(artOf(book)) : C.ink;
   const tamil = hasTamil(text);
@@ -79,7 +82,7 @@ export default function QuotePage() {
   const save = () => {
     if (!book || !text.trim()) return;
     tick();
-    saveQuote({ id: old?.id, bookKey: book.key, book, text, page, note });
+    saveQuote({ ...old, id: old?.id, bookKey: book.key, book, text, page, note, color: old?.cfi ? color : old?.color });
     toast(old ? 'Quote saved' : 'Kept in Quotes', undefined, 'format-quote');
     back();
   };
@@ -121,7 +124,7 @@ export default function QuotePage() {
               <TextInput
                 value={text}
                 onChangeText={setText}
-                autoFocus={!old}
+                autoFocus={!old && params.focus !== 'note'}
                 multiline
                 placeholder="Write the line as the book has it"
                 placeholderTextColor={C.mute}
@@ -169,12 +172,51 @@ export default function QuotePage() {
               onChangeText={setNote}
               multiline
               placeholder="Why it stayed with you (only you see this)"
+              autoFocus={params.focus === 'note'}
               placeholderTextColor={C.mute}
               selectionColor={C.flame}
               accessibilityLabel="Your note"
               style={[{ flex: 1, minHeight: 90, borderRadius: R.md, backgroundColor: C.band, padding: 14, ...inputFont(F.italic, 16.5, note, 23), color: C.ink, textAlignVertical: 'top' }, web]}
             />
           </View>
+
+          {old?.cfi ? (
+            <View style={{ marginTop: 22, gap: 14 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                <Icon name="border-color" size={22} color={C.ink2} />
+                <View style={{ flexDirection: 'row', gap: 4 }} accessibilityRole="radiogroup" accessibilityLabel="Highlight colour">
+                  {HIGHLIGHTS.map((h) => (
+                    <Pressable
+                      key={h.id}
+                      onPress={() => {
+                        tick();
+                        setColor(h.id);
+                      }}
+                      accessibilityRole="radio"
+                      accessibilityState={{ checked: color === h.id }}
+                      accessibilityLabel={h.name}
+                      style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+                      <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: color === h.id ? C.ink : 'transparent' }}>
+                        <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: h.color }} />
+                      </View>
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
+              {/* Opened from the reader, the book is just behind. */}
+              {old.book.freeId && params.from !== 'reader' ? (
+                <Button
+                  label="Read it in the book"
+                  icon="auto-stories"
+                  kind="outline"
+                  onPress={() => {
+                    tick();
+                    router.push({ pathname: '/read/[id]', params: { id: old.book.freeId!, at: old.cfi } });
+                  }}
+                />
+              ) : null}
+            </View>
+          ) : null}
         </ScrollView>
       )}
     </View>

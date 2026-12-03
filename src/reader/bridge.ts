@@ -1,7 +1,7 @@
 // What the app and the reader's page say to each other (reader/main.js is the other side).
 
 export type ReaderHandle = {
-  /** A command: fonts, look, open, go, fraction, next, prev, marks, deselect. */
+  /** A command: fonts, look, open, go, fraction, next, prev, marks, highlights, deselect. */
   send: (cmd: { cmd: string } & Record<string, unknown>) => void;
   /** A part of a large string (the book or the fonts), sent before the command that uses it. */
   part: (s: string) => void;
@@ -29,4 +29,15 @@ export type ReaderMessage =
   | { type: 'marked'; cfi: string | null }
   | { type: 'tap' }
   | { type: 'selection'; text: string; cfi: string }
+  // A tap on one of the book's highlights.
+  | { type: 'highlight'; cfi: string }
   | { type: 'error'; what: string; detail: string };
+
+/** Book order for two CFIs (a place or a range), by their steps: enough to list highlights as the book runs. */
+export function compareCfi(a: string, b: string): number {
+  const steps = (c: string) => (c.replace(/\[[^\]]*\]/g, '').match(/\d+/g) ?? []).map(Number);
+  const x = steps(a);
+  const y = steps(b);
+  for (let i = 0; i < Math.min(x.length, y.length); i++) if (x[i] !== y[i]) return x[i]! - y[i]!;
+  return x.length - y.length;
+}
