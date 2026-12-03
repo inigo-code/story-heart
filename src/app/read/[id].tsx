@@ -22,6 +22,7 @@ import { compareCfi, type Place, type ReaderHandle, type ReaderMessage, type Toc
 import { readerFontCSS } from '@/reader/fonts';
 import { HIGHLIGHTS, LEADINGS, SIZES, THEMES, chapterName, highlightColor, pageLook, themeOf, type HighlightId, type ReaderLook, type ReaderTheme } from '@/reader/look';
 import { ReaderView } from '@/reader/ReaderView';
+import { SearchBar, SearchPanel, type BookSearch } from '@/reader/search';
 import { BookCover } from '@/ui/books';
 import { openLog } from '@/ui/log';
 import { Tap, tick } from '@/ui/motion';
@@ -82,6 +83,11 @@ function Reader({ b, at }: { b: Book; at?: string }) {
   /** The highlight whose bar is open (a quote's id): just made, or tapped on the page. */
   const [shown, setShown] = useState<string | null>(null);
   const shownQuote = highlights.find((q) => q.id === shown);
+  /** The search in the book, its list open or not, and the place picked from it (stepped through from the page). */
+  const [search, setSearch] = useState<BookSearch | null>(null);
+  const [finding, setFinding] = useState(false);
+  const [hitAt, setHitAt] = useState<number | null>(null);
+  const searchId = useRef(0);
   /** Where the reader's pace was last measured from: foliate's minutes left, and when. */
   const anchor = useRef<{ total: number; at: number } | null>(null);
   const busy = useDownloads().busy(b.id);
@@ -180,7 +186,7 @@ function Reader({ b, at }: { b: Book; at?: string }) {
   }, [phase]);
 
   // Volume down turns forward and volume up back, while no sheet is open (there the keys change the volume).
-  useVolumeKeys(phase === 'reading' && !sheet && look.volumeKeys, (key) => {
+  useVolumeKeys(phase === 'reading' && !sheet && !finding && look.volumeKeys, (key) => {
     active.current = Date.now();
     view.current?.send({ cmd: key });
   });
@@ -262,8 +268,15 @@ function Reader({ b, at }: { b: Book; at?: string }) {
         setChrome(false);
         return setShown(q.id);
       }
+      case 'searching':
+        return setSearch((s) => (s && s.id === m.id ? { ...s, progress: m.progress } : s));
+      case 'found':
+        return setSearch((s) => (s && s.id === m.id ? { ...s, hits: [...s.hits, ...m.items.map((h) => ({ ...h, chapter: chapterName(m.label) }))] } : s));
+      case 'searched':
+        return setSearch((s) => (s && s.id === m.id ? { ...s, progress: 1, done: true, more: m.more } : s));
       case 'error':
         if (m.what === 'open') setPhase('failed');
+        if (m.what === 'search') setSearch((s) => (s ? { ...s, done: true } : s));
         return;
     }
   };
@@ -329,6 +342,41 @@ function Reader({ b, at }: { b: Book; at?: string }) {
     view.current?.send({ cmd: 'go', target });
   };
 
+  // Search: each new query replaces the last (the page stops the old pass); a picked place goes there and leaves the
+  // bar to step through the rest.
+  const find = (query: string) => {
+    setHitAt(null);
+    if (!query) {
+      setSearch(null);
+      return view.current?.send({ cmd: 'clear-search' });
+    }
+    const id = ++searchId.current;
+    setSearch({ id, query, hits: [], progress: 0, done: false, more: false });
+    view.current?.send({ cmd: 'search', id, query });
+  };
+  const goHit = (i: number) => {
+    const h = search?.hits[i];
+    if (!h) return;
+    tick();
+    setHitAt(i);
+    setFinding(false);
+    setChrome(false);
+    setShown(null);
+    active.current = Date.now();
+    view.current?.send({ cmd: 'go', target: h.cfi });
+  };
+  const endSearch = () => {
+    tick();
+    setHitAt(null);
+    setSearch(null);
+    view.current?.send({ cmd: 'clear-search' });
+  };
+  const openSearch = () => {
+    tick();
+    setChrome(false);
+    setFinding(true);
+  };
+
   const setLook = (patch: Partial<ReaderLook>) => {
     tick();
     setSettings({ reader: { ...look, ...patch } });
@@ -384,6 +432,7 @@ function Reader({ b, at }: { b: Book; at?: string }) {
               </T>
             </View>
             <View style={{ flexDirection: 'row', gap: 8 }}>
+              <RoundButton name="search" label="Search in this book" tone={{ bg: theme.bar, fg: theme.fg, line: theme.line }} onPress={openSearch} />
               <RoundButton name={marked ? 'bookmark' : 'bookmark-border'} filled={!!marked} label={marked ? 'Remove the bookmark' : 'Bookmark this page'} tone={{ bg: theme.bar, fg: theme.fg, line: theme.line }} onPress={toggleMark} />
               <RoundButton name="format-list-bulleted" label="Contents and bookmarks" tone={{ bg: theme.bar, fg: theme.fg, line: theme.line }} onPress={() => setSheet('contents')} />
               <RoundButton name="text-fields" label="Type and page" tone={{ bg: theme.bar, fg: theme.fg, line: theme.line }} onPress={() => setSheet('look')} />
@@ -418,6 +467,12 @@ function Reader({ b, at }: { b: Book; at?: string }) {
         </>
       ) : null}
 
+      {reading && search && hitAt != null && search.hits.length > 0 && !shownQuote && !picked && !chrome ? (
+        <Animated.View entering={FadeIn.duration(160).reduceMotion(RM)} exiting={FadeOut.duration(120).reduceMotion(RM)} style={[styles.keep, { bottom: insets.bottom + 56 }]}>
+          <SearchBar theme={theme} at={hitAt} count={search.hits.length} onStep={(by) => goHit(hitAt + by)} onList={openSearch} onDone={endSearch} />
+        </Animated.View>
+      ) : null}
+
       {reading && shownQuote && !picked ? (
         <Animated.View entering={FadeIn.duration(160).reduceMotion(RM)} exiting={FadeOut.duration(120).reduceMotion(RM)} style={[styles.keep, { bottom: insets.bottom + 56 }]}>
           <HighlightBar q={shownQuote} theme={theme} onColour={(c) => recolour(shownQuote, c)} onNote={() => noteOn(shownQuote)} onRemove={() => unhighlight(shownQuote)} />
@@ -442,6 +497,11 @@ function Reader({ b, at }: { b: Book; at?: string }) {
           </Tap>
         </Animated.View>
       ) : null}
+
+      <Modal visible={finding} animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setFinding(false)}>
+        <StatusBar style={theme.dark ? 'light' : 'dark'} />
+        <SearchPanel theme={theme} search={search} onQuery={find} onPick={goHit} onClose={() => setFinding(false)} />
+      </Modal>
 
       <Modal visible={!!sheet} transparent animationType="slide" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setSheet(null)}>
         <Pressable onPress={() => setSheet(null)} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.38)', justifyContent: 'flex-end' }} accessibilityLabel="Close">

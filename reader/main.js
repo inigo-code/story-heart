@@ -27,6 +27,11 @@ let lastDetail = null
 let highlights = new Map()
 /** When a tap last landed on a highlight, so the same tap doesn't also turn the page or bring the controls. */
 let highlightTapAt = 0
+/** Search in the book: the newest search's number, and the one running (a newer one waits for it to stop). */
+let searchToken = 0
+let searchRun = Promise.resolve()
+/** Past this many places a search stops: a word that common needs more words with it. */
+const SEARCH_MAX = 500
 
 const FAMILIES = {
     serif: "'Story Serif', 'Story Tamil Serif', Georgia, serif",
@@ -244,6 +249,53 @@ const onRelocate = ({ detail }) => {
     })
 }
 
+/**
+ * Find a word or phrase through the whole book, chapter by chapter, reporting each chapter's places as it goes
+ * ('searching' with how far it got, 'found' with a chapter's places, 'searched' at the end). Case and accents are
+ * ignored. foliate outlines every place on the page, in the page's ink, until the search is cleared.
+ */
+const search = async (id, query) => {
+    const token = ++searchToken
+    await searchRun
+    if (token !== searchToken || !view?.book) return
+    let finish = () => {}
+    searchRun = new Promise((r) => (finish = r))
+    try {
+        view.clearSearch()
+        const q = String(query ?? '').replace(/\s+/g, ' ').trim()
+        if (!q) return
+        let count = 0
+        let more = false
+        const drawOptions = { color: look?.fg ?? '#888', width: 1.5, radius: 3 }
+        for await (const r of view.search({ query: q, drawOptions })) {
+            if (token !== searchToken || r === 'done') break
+            if (r.progress != null) {
+                post({ type: 'searching', id, progress: r.progress })
+                continue
+            }
+            if (!r.subitems) continue
+            const items = r.subitems.slice(0, SEARCH_MAX - count).map(({ cfi, excerpt }) => ({
+                cfi, pre: excerpt.pre, match: excerpt.match, post: excerpt.post,
+            }))
+            count += items.length
+            post({ type: 'found', id, label: r.label?.trim() ?? '', items })
+            if (count >= SEARCH_MAX) {
+                more = true
+                break
+            }
+        }
+        if (token === searchToken) post({ type: 'searched', id, more })
+    } finally {
+        finish()
+    }
+}
+
+const clearSearch = async () => {
+    searchToken++
+    await searchRun
+    view?.clearSearch()
+}
+
 async function open({ name, bytes, cfi }) {
     try {
         const file = new File([bytes ?? decode(parts.join(''))], name)
@@ -313,6 +365,10 @@ const receive = async (cmd) => {
                 return post({ type: 'marked', cfi: markOnPage(lastDetail) })
             case 'highlights':
                 return await setHighlights(cmd.list ?? [])
+            case 'search':
+                return await search(cmd.id, cmd.query)
+            case 'clear-search':
+                return await clearSearch()
             case 'deselect':
                 lastSelection = ''
                 return view?.deselect()

@@ -179,7 +179,15 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
   Night, after a reload) and on the emulator (2026-12-03: make, tap, recolour, remove and Undo; readable on Paper,
   Sepia and Black). Android's WebView reports a `relocate` at the same place just after a tap, so the reader closes
   an open highlight only when the CFI changes.
-- Milestone 3, still to do: full-text search in a book, and a storage page listing downloads.
+- **Search in a book (2026-12-03):** the search button in the reader's top bar opens a page in the book's colours
+  (`src/reader/search.tsx`): typing searches after a pause (from two letters), the places come in chapter by chapter
+  with the words around each, case and accents ignored. Picking one goes there and leaves a bar to step through them
+  (the counter opens the list again, X ends it); foliate outlines every place in the page's ink. The page script
+  (`search` and `clear-search` in `reader/main.js`) runs foliate's `view.search`, stops at 500 places ("add a word"),
+  and a newer search stops the one running. Pride and Prejudice: 73 places for "Netherfield" in under a second on a
+  PC; Dracula on the emulator: 16 places in about 3 s. Checked in the web preview and on the emulator (Black). An
+  excerpt starts at its own text node, so a word just before an inline tag can be missing from it.
+- Milestone 3, still to do: a storage page listing downloads.
 - Milestone 7 (new): your own libraries (OPDS, Kavita, Audiobookshelf), files and watched folders, comics (CBZ, CBR, CB7,
   CBT), the other ebook formats, and free comics. Milestones 8 to 10 are the old 7 to 9. Section 3 of PLAN.md lists
   every format and source.

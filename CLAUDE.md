@@ -27,7 +27,7 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
   `dictionary.ts`: the reader's Look up, English from `assets/dictionary/en.db` (Open English WordNet, built by
   `tools/dictionary/make_dictionary.py`), else `wiktionary.ts` (Tamil, and what WordNet lacks; `.web.ts`: Wiktionary only).
 - `src/reader/`: the reader. `page.ts` is generated (don't edit): `reader/main.js` and `vendor/foliate-js` bundled by
-  `scripts/make-reader.mjs`. `ReaderView.tsx` (a WebView; `.web.tsx` an iframe), `bridge.ts` (the messages), `look.ts`
+  `scripts/make-reader.mjs`. `ReaderView.tsx` (a WebView; `.web.tsx` an iframe), `bridge.ts` (the messages), `search.tsx` (search in the book), `look.ts`
   (themes, sizes), `fonts.ts` (the page's @font-face rules).
 - `vendor/foliate-js/`: the reading engine, MIT, copied from its author's GitHub at a pinned commit (see its README).
 - `src/ui/`: `theme.ts` (tokens `C`, fonts `F`, `fontFor`, type scale, radii), `parts.tsx` (text, icons, buttons,

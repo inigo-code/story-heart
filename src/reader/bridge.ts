@@ -1,7 +1,7 @@
 // What the app and the reader's page say to each other (reader/main.js is the other side).
 
 export type ReaderHandle = {
-  /** A command: fonts, look, open, go, fraction, next, prev, marks, highlights, deselect. */
+  /** A command: fonts, look, open, go, fraction, next, prev, marks, highlights, search, clear-search, deselect. */
   send: (cmd: { cmd: string } & Record<string, unknown>) => void;
   /** A part of a large string (the book or the fonts), sent before the command that uses it. */
   part: (s: string) => void;
@@ -31,6 +31,11 @@ export type ReaderMessage =
   | { type: 'selection'; text: string; cfi: string }
   // A tap on one of the book's highlights.
   | { type: 'highlight'; cfi: string }
+  // Search in the book (`id` says which search): how far it got, a chapter's places, and the end (`more`: it stopped
+  // at 500 places).
+  | { type: 'searching'; id: number; progress: number }
+  | { type: 'found'; id: number; label: string; items: { cfi: string; pre: string; match: string; post: string }[] }
+  | { type: 'searched'; id: number; more: boolean }
   | { type: 'error'; what: string; detail: string };
 
 /** Book order for two CFIs (a place or a range), by their steps: enough to list highlights as the book runs. */
