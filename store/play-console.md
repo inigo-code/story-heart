@@ -159,3 +159,7 @@ From the merged manifest of the release build (check it again after adding any l
 - **Storage and media:** none. Files and folders are chosen with Android's own pickers; the broad storage, media,
   camera, microphone, location and contacts permissions are blocked in `app.json`.
 - **Volume keys:** the reader listens to them only while a book is open (a key listener, no permission).
+- The whole list in the merged manifest (build 40): `INTERNET`, `ACCESS_NETWORK_STATE`, `FOREGROUND_SERVICE`,
+  `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `MODIFY_AUDIO_SETTINGS`, `WAKE_LOCK` (the player), `POST_NOTIFICATIONS`,
+  `RECEIVE_BOOT_COMPLETED`, `VIBRATE` (the reminder, set again after a restart), `USE_BIOMETRIC`, `USE_FINGERPRINT`
+  (App lock), and Android's own `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`.
