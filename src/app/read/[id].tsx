@@ -12,14 +12,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { readBookBytes, readBookParts } from '@/lib/bookFiles';
 import { addBookmark, removeBookmark, useBookmarks, type Bookmark } from '@/lib/bookmarks';
-import { book as findBook, type Book } from '@/lib/catalog';
+import { book as findBook, canRead, type Book } from '@/lib/catalog';
 import { entry, fromCatalog, removeQuote, saveQuote, setProgress, shelve, useDiary, type Quote } from '@/lib/diary';
 import { canLookUp, lookUp, SOURCES, type Answer } from '@/lib/dictionary';
 import { download, isDownloaded, removeDownload, useDownloads, whyFailed, type Failure } from '@/lib/downloads';
 import { mine, noteOpened, saveCover } from '@/lib/mybooks';
 import { reportPlace } from '@/lib/serverSync';
 import { notePage, readerMinutes } from '@/lib/pace';
-import { positionOf, savePosition } from '@/lib/positions';
+import { positionOf, savePosition, type ComicHow } from '@/lib/positions';
 import { addMinutes } from '@/lib/progress';
 import { setSettings, useSettings } from '@/lib/settings';
 import { useVolumeKeys } from '@/lib/volumeKeys';
@@ -34,7 +34,7 @@ import { SearchBar, SearchPanel, type BookSearch } from '@/reader/search';
 import { BookCover } from '@/ui/books';
 import { openLog } from '@/ui/log';
 import { Tap, tick } from '@/ui/motion';
-import { Button, Icon, RoundButton, T } from '@/ui/parts';
+import { Button, Icon, RoundButton, T, type IconName } from '@/ui/parts';
 import { Track } from '@/ui/track';
 import { C, F, GUTTER, R, TAMIL_LEADING, fontFor, hasTamil } from '@/ui/theme';
 import { toast } from '@/ui/toast';
@@ -74,13 +74,13 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
   const look = useSettings().reader;
   const theme = themeOf(look.theme);
   const view = useRef<ReaderHandle>(null);
-  const [phase, setPhase] = useState<Phase>(() => (isDownloaded(b.id) ? 'opening' : b.epub ? 'getting' : 'unavailable'));
+  const [phase, setPhase] = useState<Phase>(() => (isDownloaded(b.id) ? 'opening' : canRead(b) ? 'getting' : 'unavailable'));
   const [fileReady, setFileReady] = useState(() => isDownloaded(b.id));
   const [pageReady, setPageReady] = useState(false);
   const [place, setPlace] = useState<Place | null>(null);
   const [toc, setToc] = useState<TocItem[]>([]);
   const [chrome, setChrome] = useState(false);
-  const [sheet, setSheet] = useState<null | 'contents' | 'look' | 'define'>(null);
+  const [sheet, setSheet] = useState<null | 'contents' | 'look' | 'comic' | 'define'>(null);
   const [answer, setAnswer] = useState<{ word: string; found: Answer | null } | null>(null);
   const [picked, setPicked] = useState<{ text: string; cfi: string } | null>(null);
   const [scrub, setScrub] = useState<number | null>(null);
@@ -100,6 +100,8 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
   const [hitAt, setHitAt] = useState<number | null>(null);
   const searchId = useRef(0);
   const [comic, setComic] = useState(false);
+  /** How a comic reads: pages left to right or right to left, or one long strip (webtoons). */
+  const [comicHow, setComicHow] = useState<ComicHow | null>(null);
   /** Where the reader's pace was last measured from: foliate's minutes left, and when. */
   const anchor = useRef<{ total: number; at: number } | null>(null);
   const busy = useDownloads().busy(b.id);
@@ -120,7 +122,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
   };
   const settleLater = useEffectEvent(settle);
   useEffect(() => {
-    if (!isDownloaded(b.id) && b.epub) download(b).then((ok) => settleLater(ok));
+    if (!isDownloaded(b.id) && canRead(b)) download(b).then((ok) => settleLater(ok));
   }, [b]);
   // A fresh page opens the book again, at the reader's place.
   const reopen = () => {
@@ -135,7 +137,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
       view.current?.reload();
       return;
     }
-    if (!b.epub) return;
+    if (!canRead(b)) return;
     // A book that came down but wouldn't open is fetched again.
     if (phase === 'failed') {
       removeDownload(b.id);
@@ -170,10 +172,10 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
       if (Platform.OS === 'web') {
         const bytes = await readBookBytes(b.id);
         if (!bytes) return setPhase('failed');
-        h.send({ cmd: 'open', name, bytes, cfi, meta });
+        h.send({ cmd: 'open', name, bytes, cfi, meta, comic: pos?.comic });
       } else {
         await readBookParts(b.id, (p) => h.part(p));
-        h.send({ cmd: 'open', name, cfi, meta });
+        h.send({ cmd: 'open', name, cfi, meta, comic: pos?.comic });
       }
     })().catch(() => setPhase('failed'));
     // The look is sent again whenever it changes (below); this runs once.
@@ -243,6 +245,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
       case 'opened': {
         setToc(m.toc);
         setComic(!!m.comic);
+        setComicHow(m.comicDir ? { dir: m.comicDir === 'rtl' ? 'rtl' : 'ltr', strip: !!m.comicStrip } : null);
         setPhase('reading');
         active.current = Date.now();
         const e = entry(ref.key);
@@ -261,7 +264,8 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
         active.current = Date.now();
         // The reader's pace: how far foliate's estimate of time left moved down while they read. Steps under two
         // seconds (a scroll) are added up until there's enough to measure; going back starts afresh.
-        if (m.left) {
+        // A comic's pictures say nothing of how fast the reader reads.
+        if (m.left && !comic) {
           const now = Date.now();
           const a = anchor.current;
           if (!a || m.left.total > a.total) anchor.current = { total: m.left.total, at: now };
@@ -286,6 +290,8 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
       }
       case 'marked':
         return setMarked(m.cfi);
+      case 'comic':
+        return setComicHow({ dir: m.dir, strip: m.strip });
       case 'tap':
         tick();
         active.current = Date.now();
@@ -424,6 +430,14 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
     setFinding(true);
   };
 
+  /** Read the comic another way, from the page it's on; kept for this book (and synced with its place). */
+  const readAs = (how: ComicHow) => {
+    tick();
+    setComicHow(how);
+    savePosition(b.id, { comic: how });
+    view.current?.send({ cmd: 'comic', dir: how.dir, strip: how.strip });
+  };
+
   const setLook = (patch: Partial<ReaderLook>) => {
     tick();
     setSettings({ reader: { ...look, ...patch } });
@@ -443,7 +457,8 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
       <StatusBar style={theme.dark ? 'light' : 'dark'} />
       <View style={{ flex: 1, marginTop: insets.top, marginBottom: insets.bottom }}>
         <ReaderView ref={view} onMessage={onMessage} background={theme.bg} />
-        {reading ? (
+        {/* A strip fills the screen, as webtoon apps have it: its page and place show with the controls. */}
+        {reading && !comicHow?.strip ? (
           <>
             <View pointerEvents="none" style={[styles.quiet, { top: 0, height: MARGIN }]}>
               <T v="small" color={theme.mute} numberOfLines={1} style={{ maxWidth: '70%' }}>
@@ -482,10 +497,14 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
               </T>
             </View>
             <View style={{ flexDirection: 'row', gap: 8 }}>
-              <RoundButton name="search" label="Search in this book" tone={{ bg: theme.bar, fg: theme.fg, line: theme.line }} onPress={openSearch} />
+              {comic ? null : <RoundButton name="search" label="Search in this book" tone={{ bg: theme.bar, fg: theme.fg, line: theme.line }} onPress={openSearch} />}
               <RoundButton name={marked ? 'bookmark' : 'bookmark-border'} filled={!!marked} label={marked ? 'Remove the bookmark' : 'Bookmark this page'} tone={{ bg: theme.bar, fg: theme.fg, line: theme.line }} onPress={toggleMark} />
               <RoundButton name="format-list-bulleted" label="Contents and bookmarks" tone={{ bg: theme.bar, fg: theme.fg, line: theme.line }} onPress={() => setSheet('contents')} />
-              <RoundButton name="text-fields" label="Type and page" tone={{ bg: theme.bar, fg: theme.fg, line: theme.line }} onPress={() => setSheet('look')} />
+              {comicHow ? (
+                <RoundButton name="view-day" label="How it reads" tone={{ bg: theme.bar, fg: theme.fg, line: theme.line }} onPress={() => setSheet('comic')} />
+              ) : (
+                <RoundButton name="text-fields" label="Type and page" tone={{ bg: theme.bar, fg: theme.fg, line: theme.line }} onPress={() => setSheet('look')} />
+              )}
             </View>
           </Animated.View>
           <Animated.View entering={SlideInDown.duration(220).reduceMotion(RM)} exiting={SlideOutDown.duration(180).reduceMotion(RM)} style={[styles.bottom, { paddingBottom: insets.bottom + 14, backgroundColor: theme.bar, borderTopColor: theme.line }]}>
@@ -512,7 +531,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
             />
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <T v="meta" color={theme.mute} style={{ flex: 1 }}>
-                {place?.left?.total ? `About ${hours(readerMinutes(place.left.total))} left in the book` : ' '}
+                {page ? (page.total - page.current - 1 > 0 ? `${page.total - page.current - 1} ${page.total - page.current - 1 === 1 ? 'page' : 'pages'} to go` : 'The last page') : place?.left?.total ? `About ${hours(readerMinutes(place.left.total))} left in the book` : ' '}
               </T>
               {!aloud.on && !comic ? (
                 <Tap
@@ -586,6 +605,8 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
               <Contents toc={toc} marks={marks} highlights={highlights} theme={theme} current={place?.chapter} name={chapterName} onPick={go} onRemove={(cfi) => removeBookmark(b.id, cfi)} />
             ) : sheet === 'look' ? (
               <LookSheet look={look} theme={theme} setLook={setLook} />
+            ) : sheet === 'comic' && comicHow ? (
+              <ComicSheet how={comicHow} look={look} theme={theme} setLook={setLook} onPick={readAs} />
             ) : sheet === 'define' && answer ? (
               <DefineSheet word={answer.word} found={answer.found} theme={theme} />
             ) : null}
@@ -846,6 +867,61 @@ function DefineSheet({ word, found, theme }: { word: string; found: Answer | nul
       <T v="small" color={theme.mute}>
         {`From ${sources.join(' and ')}`}
       </T>
+    </ScrollView>
+  );
+}
+
+const COMIC_WAYS: { how: ComicHow; name: string; line: string; icon: IconName }[] = [
+  { how: { dir: 'ltr', strip: false }, name: 'Pages', line: 'Left to right, as most comics read', icon: 'auto-stories' },
+  { how: { dir: 'rtl', strip: false }, name: 'Pages, right to left', line: 'As manga reads', icon: 'swap-horiz' },
+  { how: { dir: 'ltr', strip: true }, name: 'One long strip', line: 'Scrolled down, as webtoons and manhwa read', icon: 'view-day' },
+];
+
+/** How a comic reads, as the comic apps let you choose it, and the page's colour. */
+function ComicSheet({ how, look, theme, setLook, onPick }: { how: ComicHow; look: ReaderLook; theme: ReaderTheme; setLook: (p: Partial<ReaderLook>) => void; onPick: (h: ComicHow) => void }) {
+  return (
+    <ScrollView contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 12, paddingBottom: 8 }}>
+      <T v="section" color={theme.fg} accessibilityRole="header">
+        How it reads
+      </T>
+      {COMIC_WAYS.map((w) => {
+        const on = w.how.strip === how.strip && (w.how.strip || w.how.dir === how.dir);
+        return (
+          <Tap
+            key={w.name}
+            onPress={() => onPick(w.how)}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: on }}
+            scale={0.98}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 64, paddingHorizontal: 16, paddingVertical: 10, borderRadius: R.md, borderWidth: on ? 2 : StyleSheet.hairlineWidth * 2, borderColor: on ? theme.fg : theme.line }}>
+            <Icon name={w.icon} size={24} color={theme.fg} />
+            <View style={{ flex: 1 }}>
+              <T v="bodyM" color={theme.fg}>
+                {w.name}
+              </T>
+              <T v="small" color={theme.mute}>
+                {w.line}
+              </T>
+            </View>
+          </Tap>
+        );
+      })}
+      <T v="small" color={theme.mute}>
+        {how.strip ? 'Pinch, or tap twice, to zoom in. Tap the sides to move a screen.' : 'Turn pages with a tap on the sides, a swipe or the volume keys. A phone turned sideways shows two pages.'}
+      </T>
+      <View style={{ flexDirection: 'row', gap: 12, justifyContent: 'space-between', marginTop: 6 }}>
+        {THEMES.map((t) => {
+          const on = t.id === look.theme;
+          return (
+            <Tap key={t.id} onPress={() => setLook({ theme: t.id })} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${t.name} page`} scale={0.94} style={{ alignItems: 'center', gap: 6, flex: 1 }}>
+              <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: t.bg, borderWidth: on ? 3 : StyleSheet.hairlineWidth * 2, borderColor: on ? theme.fg : theme.line }} />
+              <T v="small" color={on ? theme.fg : theme.mute}>
+                {t.name}
+              </T>
+            </Tap>
+          );
+        })}
+      </View>
     </ScrollView>
   );
 }

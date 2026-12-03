@@ -27,6 +27,11 @@ export async function fetchBook(id: string, url: string, onProgress?: (part: num
   return blob.size;
 }
 
+/** The web preview can't build a comic from another site's pages (they don't allow it): it says the source failed. */
+export async function fetchPages(_id: string, _urls: string[], _onProgress?: (part: number) => void): Promise<number> {
+  throw new Error('not a book');
+}
+
 /** The cache can't be asked synchronously; the downloads list is trusted, and a missing book reads as null. */
 export const hasBook = (_id: string) => true;
 

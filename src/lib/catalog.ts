@@ -39,6 +39,8 @@ export type Book = {
   cover?: string;
   /** Where the book's EPUB downloads from (its source's own address). Books without one can't be read in the app yet. */
   epub?: string;
+  /** A comic's page images, in order (its source's own addresses): downloaded together into one comic file. */
+  pages?: string[];
   /** The EPUB's size in KB, when the catalogue says. */
   size?: number;
   /** A free recorded audiobook exists (LibriVox). Every book can also be read aloud by the phone. */
@@ -533,6 +535,56 @@ function tamil() {
 /** The Tamil library from Tamil Wikisource, validated books first. */
 export const tamilBooks = (): Book[] => tamil().list;
 
+// The free comic: Pepper&Carrot, David Revoy's webcomic, in English and Tamil, built by tools/library/make_peppercarrot.py
+// into peppercarrot.json. CC BY 4.0: free to share with its credit, which each episode's page and its last page give.
+// An episode's pages download from peppercarrot.com when it's opened, into one comic file.
+
+type PcEpisode = { n: number; dir: string; title: string; date: string; pages: string[]; cover: string; langs: Partial<Record<Lang, string>> };
+type PcData = { made: string; site: string; translators: Partial<Record<Lang, string[]>>; episodes: PcEpisode[] };
+
+let pcCache: { list: Book[]; byId: Map<string, Book> } | null = null;
+
+function pepperCarrot() {
+  if (pcCache) return pcCache;
+  const data = require('./peppercarrot.json') as PcData;
+  const list: Book[] = [];
+  for (const lang of ['en', 'ta'] as const) {
+    const by = data.translators[lang]?.join(', ');
+    for (const ep of data.episodes) {
+      const title = ep.langs[lang];
+      if (!title) continue;
+      const id = `pc-${lang}-${ep.n}`;
+      const base = `${data.site}/0_sources/${ep.dir}/low-res/${lang}_`;
+      list.push({
+        id,
+        title: `Pepper&Carrot ${ep.n}: ${title}`,
+        author: 'David Revoy',
+        translator: lang === 'en' ? undefined : by,
+        lang,
+        year: ep.date.slice(0, 4) || undefined,
+        parts: `Episode ${ep.n}, ${ep.pages.length} pages`,
+        about: `Pepper is a young witch and Carrot her cat, in the magical world of Hereva. Episode ${ep.n} of David Revoy’s webcomic, free for anyone to read and share.`,
+        kind: 'Comic',
+        source: 'Pepper&Carrot',
+        licence: `CC BY 4.0, by David Revoy${lang === 'en' ? '' : `, translated by ${by}`}, www.peppercarrot.com`,
+        tags: ['Comics & graphic novels', 'Fantasy'],
+        art: artFor(id),
+        cover: base + ep.cover,
+        pages: ep.pages.map((p) => base + p),
+        file: `${id}.cbt`,
+      });
+    }
+  }
+  pcCache = { list, byId: new Map(list.map((b) => [b.id, b])) };
+  return pcCache;
+}
+
+/** The free comics, English episodes first. */
+export const comicBooks = (): Book[] => pepperCarrot().list;
+
+/** A book can be read in the app: it has an EPUB, a comic's pages, or it's the reader's own. */
+export const canRead = (b: Book) => !!(b.epub || b.pages?.length || b.mine);
+
 /** Load the English library while nothing else is happening (a few seconds after start), so the first visit to the
  * Library or search doesn't wait for it (about 0.1 s on an emulator, more on a slow phone). */
 export function warmLibrary(): () => void {
@@ -547,10 +599,10 @@ export function warmLibrary(): () => void {
 export const gutenbergBooks = (): Book[] => gutenberg().list;
 
 /** Every free book: the hand-picked ones, then the English and Tamil libraries. */
-export const allBooks = (): Book[] => [...BOOKS, ...gutenberg().list, ...tamil().list];
+export const allBooks = (): Book[] => [...BOOKS, ...pepperCarrot().list, ...gutenberg().list, ...tamil().list];
 
 export const book = (id: string): Book | undefined =>
-  id.startsWith('my-') ? mineBook(id) : (BOOKS.find((b) => b.id === id) ?? (id.startsWith('pg-') ? gutenberg().byId.get(id) : id.startsWith('ta-') ? tamil().byId.get(id) : undefined));
+  id.startsWith('my-') ? mineBook(id) : (BOOKS.find((b) => b.id === id) ?? (id.startsWith('pg-') ? gutenberg().byId.get(id) : id.startsWith('ta-') ? tamil().byId.get(id) : id.startsWith('pc-') ? pepperCarrot().byId.get(id) : undefined));
 
 export type Collection = { id: string; title: string; line: string; books: string[] };
 

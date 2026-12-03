@@ -31,7 +31,9 @@ export type ReaderMessage =
   | { type: 'ready' }
   // Android stopped the page's process (low memory, or the web view crashed): a fresh page is on its way.
   | { type: 'gone' }
-  | { type: 'opened'; title: string; dir: string; toc: TocItem[]; marks: number[]; comic?: boolean }
+  | { type: 'opened'; title: string; dir: string; toc: TocItem[]; marks: number[]; comic?: boolean; comicDir?: string; comicStrip?: boolean }
+  // A comic now reads this way (after the app asked with `comic`).
+  | { type: 'comic'; dir: 'ltr' | 'rtl'; strip: boolean }
   // What one of the reader's own books says about itself (asked for with `meta` on open).
   | { type: 'meta'; title: string; author: string; lang: string; cover: string | null }
   | ({ type: 'relocate' } & Place)

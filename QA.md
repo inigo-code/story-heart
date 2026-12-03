@@ -44,6 +44,14 @@ the best app of its kind, not against nothing.
 | 29 | Podcasts | A show followed from Discover isn't in Your shows until the app restarts | The followed list was refreshed only while Your shows was on screen | **1.0.1** |
 | 30 | Podcasts | With no show followed, an episode half heard has no Continue listening | The empty card replaced the whole page | **1.0.1**: Continue listening above it |
 | 31 | Podcasts | Heard episodes stay in New episodes | No filter | **1.0.1**: unheard only, as the podcast apps keep it |
+| 32 | Comics | A tap in the middle of a comic page turns it instead of showing the controls | The page is drawn at its own size and scaled down; the tap's place wasn't scaled | **1.0.1** |
+| 33 | Comics | In the strip, the title and page line sit over the pictures, and the page number stays behind at the end | The labels drew over the strip; a short last page never reaches a third of the way down | **1.0.1**: the strip fills the screen, its page shows with the controls, and its last screen is its last page |
+| 34 | Comics | "About 8 hours left in the book" on a five-page episode | The reflowable estimate was used, and taken as the reader's pace | **1.0.1**: pages to go, and comics don't count toward pace |
+| 35 | Library | A comic episode's cover is cut to a sliver, its title cut off | Wide art was cropped to a book's shape | **1.0.1**: wide art shows whole, over a blur of itself |
+| 36 | Catalogues | A catalogue added by an address without its last slash (Unglue.it) opens, but none of its sections do; and the message speaks of a home Wi-Fi | Its relative links were read against the address as typed, not the one the server answered from | **1.0.1**: the answering address; a public catalogue's message speaks of the connection |
+| 37 | Comics | The page round a comic stays white in the Night and Black themes | The reader page's own white body covered the theme's colour (books draw their own) | **1.0.1** |
+| 38 | Catalogues | A summary shows `&rsquo;` for an apostrophe | Only four entities were read | **1.0.1**: all named and numbered ones |
+| 39 | Catalogues | Some of Unglue.it's books never download, with a message about the connection | Their library (OAPEN) lets only web browsers past a bot check, which an app mustn't get round; and only a book's first file was tried | **1.0.1**: each of its files in turn, then a plain line saying its library didn't let Story Heart download it |
 
 Checked and working: cold start, Home, Library, collections, a book page, download with Close (it keeps going and the
 page shows it), the reader (cover, contents links, page turns, type and page sheet, scroll mode), the audiobook and
@@ -93,13 +101,21 @@ charts as now).
 - StoryGraph's moods and pace on finishing; a half-star. Later
 - Import from Goodreads (CSV). 1.1
 
-### Comics, webtoons, manga and manhwa (Webtoon, Mihon, Perfect Viewer, Panels)
+### Comics, webtoons, manga and manhwa (Webtoon, Mihon, Kotatsu, Perfect Viewer, Panels)
 
-The weakest part today: CBZ and CBT files open as pages, and that's all.
-
-- **Right to left** for manga, chosen per book (and guessed from the file's metadata). 1.1
-- **Vertical scroll** with no gaps for webtoons and manhwa. 1.1
-- Fit width, fit height, pinch and double-tap zoom, two-page spreads in landscape. 1.1
+- **Right to left** for manga: guessed from ComicInfo.xml (`<Manga>YesAndRightToLeft`), chosen per book in How it
+  reads, kept with the book's place (and synced). **1.0.1**
+- **One long strip** for webtoons and manhwa: every page under the next with no gaps, loaded as they come near and let
+  go when far; guessed from tall pages (over 1.9 times as tall as wide) or ComicInfo's format. **1.0.1**
+- Pinch and double-tap zoom in the strip; a phone turned sideways shows two pages in page mode. **1.0.1**
+- Zoom in page mode (pinch on a single page). Later
 - CBR (RAR) and CB7: held back by unRAR's licence (F-Droid) and rarity. Later
-- Free comics (Comic Book Plus, Digital Comic Museum) when their terms allow an app: PLAN.md stage 5, still to check.
-- Kavita and Komga serve comics over OPDS: there for CBZ.
+- Free comic: **Pepper&Carrot** (David Revoy, CC BY 4.0), 39 episodes in English and 8 in Tamil, its pages
+  downloaded into one comic file on the phone. **1.0.1** (`tools/library/make_peppercarrot.py`)
+- Comic Book Plus, Digital Comic Museum: their sites block apps (403); no clear terms for an app. Not offered.
+- **Sources** (Library): Kotatsu and Mihon take extensions, which are downloaded code that reads other sites, mostly
+  copied manga; Play bans apps that download code, and Tachiyomi was shut down over it. Story Heart takes catalogues
+  only (OPDS): Unglue.it to add with a tap, the reader's own Komga, Kavita, Calibre-Web and Audiobookshelf, and any
+  catalogue or source list (a small JSON file naming catalogues) by its link. **1.0.1**
+- Public catalogues checked 2026-12-04: Gutenberg's OPDS (503), Standard Ebooks (401, patrons only), Feedbooks and
+  Wikisource's export (bot walls), Internet Archive (no answer): not offered. Unglue.it answers.

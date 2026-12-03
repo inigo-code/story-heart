@@ -225,6 +225,7 @@ export type CoverProps = {
 export function Cover({ width, title, author, uri, art, flat }: CoverProps) {
   const height = Math.round(width * 1.5);
   const [failed, setFailed] = useState(false);
+  const [wide, setWide] = useState(false);
   const [spine] = useState(() => `spine${++spineIds}`);
   const tamil = hasTamil(title);
   const fit = fitTitle(title, author, width, height);
@@ -238,7 +239,11 @@ export function Cover({ width, title, author, uri, art, flat }: CoverProps) {
       style={[{ width, height, borderTopLeftRadius: 3, borderBottomLeftRadius: 3, borderTopRightRadius: 7, borderBottomRightRadius: 7, backgroundColor: art.bg }, flat ? null : bookShadow]}>
       <View style={{ flex: 1, borderTopLeftRadius: 3, borderBottomLeftRadius: 3, borderTopRightRadius: 7, borderBottomRightRadius: 7, overflow: 'hidden' }}>
         {uri && !failed ? (
-          <Image source={{ uri }} style={{ width, height }} contentFit="cover" transition={150} onError={() => setFailed(true)} />
+          <>
+            {/* Art wider than tall (a comic episode's picture) is shown whole, over a blur of itself, not cut to a strip. */}
+            <Image source={{ uri }} style={{ width, height }} contentFit="cover" blurRadius={wide ? 18 : 0} transition={150} onLoad={(e) => setWide(e.source.width > e.source.height * 1.1)} onError={() => setFailed(true)} />
+            {wide ? <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="contain" /> : null}
+          </>
         ) : (
           <>
             <Svg width={width} height={height} viewBox="0 0 200 300" style={StyleSheet.absoluteFill}>

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-import { dropBook, fetchBook, freeSpace, hasBook } from './bookFiles';
+import { dropBook, fetchBook, fetchPages, freeSpace, hasBook } from './bookFiles';
 import type { Book } from './catalog';
 import { storage } from './storage';
 
@@ -62,19 +62,20 @@ export function download(b: Book): Promise<boolean> {
     restore([b.id]);
     return Promise.resolve(true);
   }
-  if (!b.epub) return Promise.resolve(false);
+  if (!b.epub && !b.pages?.length) return Promise.resolve(false);
   const running = pending.get(b.id);
   if (running) return running;
-  const url = b.epub;
   const job = (async () => {
     set({ ...state, busy: { ...state.busy, [b.id]: 0 } });
     try {
       // Progress in whole percents: each change redraws every list showing this book, and the file system reports
       // every few kilobytes.
-      const size = await fetchBook(b.id, url, (part) => {
+      const progress = (part: number) => {
         const pct = Math.floor(part * 100) / 100;
         if (pct !== state.busy[b.id]) set({ ...state, busy: { ...state.busy, [b.id]: pct } });
-      });
+      };
+      // A comic's pages come one by one into one comic file; a book is one EPUB.
+      const size = b.epub ? await fetchBook(b.id, b.epub, progress) : await fetchPages(b.id, b.pages!, progress);
       const busy = { ...state.busy };
       delete busy[b.id];
       set({ done: { ...state.done, [b.id]: { id: b.id, size, at: Date.now() } }, busy }, true);

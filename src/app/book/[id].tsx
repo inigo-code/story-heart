@@ -86,7 +86,7 @@ export default function BookPage() {
       { icon: 'ios-share' as const, label: 'Share this book', onPress: () => void Share.share({ message: `${b.title}, by ${by}. Free to read in Story Heart.` }).catch(() => {}) },
       { icon: e ? SHELF_ICON[e.shelf] : ('bookmark-add' as const), label: e ? 'Change its shelf' : 'Add to a shelf', onPress: () => chooseShelf(ref) },
     ];
-    if (b.epub && !b.mine)
+    if ((b.epub || b.pages) && !b.mine)
       items.push(
         here
           ? { icon: 'delete-outline', label: 'Remove from this phone', onPress: () => void removeLater([b.id]) }
@@ -96,7 +96,7 @@ export default function BookPage() {
   };
   const read = () => {
     tick();
-    if (!b.epub) return soon(b.lang === 'ta' ? 'Reading Tamil books' : 'Reading this book');
+    if (!b.epub && !b.pages) return soon(b.lang === 'ta' ? 'Reading Tamil books' : 'Reading this book');
     router.push(`/read/${b.id}`);
   };
   const listen = () => {
@@ -105,6 +105,7 @@ export default function BookPage() {
     setFetching(true);
     listenTo(b, router).finally(() => setFetching(false));
   };
+  const comic = !!b.pages || b.kind === 'Comic';
   const facts = [
     ['Language', b.lang === 'ta' ? 'Tamil' : 'English'],
     ['Translated by', b.translator],
@@ -161,7 +162,7 @@ export default function BookPage() {
           <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <T v="label" color={C.white}>
-                Book
+                {comic ? 'Comic' : 'Book'}
               </T>
               <Icon name="info" size={16} color="rgba(255,255,255,0.7)" />
             </View>
@@ -175,39 +176,42 @@ export default function BookPage() {
           </View>
         </Rise>
 
-        <Rise i={3}>
-          <Tap
-            onPress={listen}
-            accessibilityRole="button"
-            scale={0.985}
-            style={{ marginHorizontal: 18, marginTop: 10, backgroundColor: GLASS, borderRadius: R.card, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <View style={{ width: 46, height: 46, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name={b.audiobook ? 'headphones' : 'record-voice-over'} color={C.white} filled />
-            </View>
-            <View style={{ flex: 1 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <T v="label" color={C.white}>
-                  {b.audiobook ? 'Audiobook' : 'Read aloud'}
-                </T>
-                <Icon name="chevron-right" size={18} color="rgba(255,255,255,0.7)" />
+        {/* Pictures aren't read aloud. */}
+        {comic ? null : (
+          <Rise i={3}>
+            <Tap
+              onPress={listen}
+              accessibilityRole="button"
+              scale={0.985}
+              style={{ marginHorizontal: 18, marginTop: 10, backgroundColor: GLASS, borderRadius: R.card, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <View style={{ width: 46, height: 46, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name={b.audiobook ? 'headphones' : 'record-voice-over'} color={C.white} filled />
               </View>
-              <T v="meta" color="rgba(255,255,255,0.75)">
-                {b.librivox ? `Read by LibriVox volunteers · ${lengthLabel(b.librivox[1])}` : 'Your phone’s own voice reads it to you'}
-              </T>
-            </View>
-            <View style={{ minHeight: 34, paddingHorizontal: 14, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.2)', justifyContent: 'center' }}>
-              <T v="label" color={C.white} style={{ fontSize: 13.5 }}>
-                {fetching ? 'Getting it…' : 'Listen'}
-              </T>
-            </View>
-          </Tap>
-        </Rise>
+              <View style={{ flex: 1 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <T v="label" color={C.white}>
+                    {b.audiobook ? 'Audiobook' : 'Read aloud'}
+                  </T>
+                  <Icon name="chevron-right" size={18} color="rgba(255,255,255,0.7)" />
+                </View>
+                <T v="meta" color="rgba(255,255,255,0.75)">
+                  {b.librivox ? `Read by LibriVox volunteers · ${lengthLabel(b.librivox[1])}` : 'Your phone’s own voice reads it to you'}
+                </T>
+              </View>
+              <View style={{ minHeight: 34, paddingHorizontal: 14, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.2)', justifyContent: 'center' }}>
+                <T v="label" color={C.white} style={{ fontSize: 13.5 }}>
+                  {fetching ? 'Getting it…' : 'Listen'}
+                </T>
+              </View>
+            </Tap>
+          </Rise>
+        )}
 
         <View style={{ backgroundColor: C.page, marginTop: 26, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 24, paddingBottom: insets.bottom + 40 + mini, minHeight: 600 }}>
           {b.about ? (
             <View style={{ paddingHorizontal: GUTTER }}>
               <T v="section" accessibilityRole="header">
-                About this book
+                {comic ? 'About this comic' : 'About this book'}
               </T>
               <T v="read" color={C.ink2} style={{ marginTop: 8, fontSize: 17, lineHeight: 27 }}>
                 {b.about}

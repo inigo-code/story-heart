@@ -27,6 +27,7 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: 'Self-help', label: 'Self-help' },
   { id: 'Science fiction', label: 'Sci-fi' },
   { id: 'Children’s', label: 'Children’s' },
+  { id: 'Comics & graphic novels', label: 'Comics' },
   { id: 'Poetry', label: 'Poetry' },
   { id: 'en', label: 'English' },
   { id: 'ta', label: 'தமிழ்' },
@@ -37,6 +38,7 @@ const PAPER2 = '#F4ECDD';
 
 const SHELVES: { title: string; tags: string[] }[] = [
   { title: 'Novels that last', tags: ['Literary fiction', 'Romance'] },
+  { title: 'Comics', tags: ['Comics & graphic novels'] },
   { title: 'Mystery and adventure', tags: ['Mystery & thriller', 'Adventure'] },
   { title: 'Self-help and philosophy', tags: ['Self-help', 'Philosophy'] },
   { title: 'Science fiction, fantasy and horror', tags: ['Science fiction', 'Fantasy', 'Horror'] },
@@ -68,7 +70,7 @@ export default function Library() {
   const listen = shown.filter((b) => b.audiobook);
   const collections = COLLECTIONS.filter((c) => c.books.some((id) => shown.some((b) => b.id === id)));
   const servers = useServers();
-  const addLibrary = () => router.push('/server-add');
+  const addLibrary = () => router.push('/sources');
   // The shelves by kind are drawn a frame after the top of the page, so the page shows at once.
   const [rest, setRest] = useState(false);
   useEffect(() => {
@@ -77,7 +79,7 @@ export default function Library() {
   }, []);
 
   return (
-    <TabPage title="Library" actions={<RoundButton name="add" label="Add a library" onPress={addLibrary} />}>
+    <TabPage title="Library" actions={<RoundButton name="add" label="Sources" onPress={addLibrary} />}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 8 }}>
         {SOURCES.map((s) => (
           <Tap
@@ -108,7 +110,7 @@ export default function Library() {
         <Tap onPress={addLibrary} accessibilityRole="button" scale={0.95} style={[styles.source, { borderStyle: 'dashed' }]}>
           <Icon name="add" size={18} color={C.ink2} />
           <T v="label" color={C.ink2} style={{ fontSize: 13.5 }}>
-            {servers.length ? 'Add a library' : 'Kavita, Audiobookshelf…'}
+            Sources
           </T>
         </Tap>
       </ScrollView>

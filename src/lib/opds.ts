@@ -59,7 +59,17 @@ const text = (v: unknown): string => {
   return '';
 };
 
-const strip = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
+const NAMED: Record<string, string> = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', mdash: '—', ndash: '–', hellip: '…', laquo: '«', raquo: '»', copy: '©', eacute: 'é', egrave: 'è', aacute: 'á', iacute: 'í', oacute: 'ó', uacute: 'ú', ntilde: 'ñ', uuml: 'ü', ouml: 'ö', auml: 'ä', ccedil: 'ç' };
+
+/** A summary's HTML as plain text, its entities (named, as catalogues write them twice-escaped, and numbered) read. */
+const strip = (html: string) =>
+  html
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&#(\d+);/g, (m, n: string) => (Number(n) > 0 && Number(n) < 0x110000 ? String.fromCodePoint(Number(n)) : m))
+    .replace(/&#x([0-9a-f]+);/gi, (m, n: string) => (parseInt(n, 16) > 0 && parseInt(n, 16) < 0x110000 ? String.fromCodePoint(parseInt(n, 16)) : m))
+    .replace(/&([a-z]+);/gi, (m, n: string) => NAMED[n.toLowerCase()] ?? m)
+    .replace(/\s+/g, ' ')
+    .trim();
 
 const abs = (href: string, base: string) => {
   try {
@@ -72,11 +82,16 @@ const abs = (href: string, base: string) => {
 const linksOf = (node: Record<string, unknown>, base: string): OpdsLink[] =>
   ((node.link as Record<string, string>[] | undefined) ?? []).map((l) => ({ href: abs(l['@href'] ?? '', base), type: l['@type'] ?? '', rel: l['@rel'] ?? '', title: l['@title'] }));
 
-async function get(server: Server, url: string): Promise<string> {
+/** A page of the catalogue, and the address it came from (after any redirect, as its links are relative to that). */
+async function fetchPage(server: Server, url: string): Promise<{ body: string; at: string }> {
   const res = await fetch(url, { headers: { ...UA, Accept: 'application/atom+xml, application/xml, text/xml, */*', ...(await basicAuth(server)) } });
   if (res.status === 401 || res.status === 403) throw new SignIn();
   if (!res.ok) throw new Error(`opds ${res.status}`);
-  return res.text();
+  return { body: await res.text(), at: res.url || url };
+}
+
+async function get(server: Server, url: string): Promise<string> {
+  return (await fetchPage(server, url)).body;
 }
 
 /** The server wants a name and password (or other ones). */
@@ -84,11 +99,15 @@ export class SignIn extends Error {}
 
 /** Read one page of a catalogue. */
 export async function feed(server: Server, url = server.url): Promise<OpdsFeed> {
-  const doc = xml.parse(await get(server, url)) as { feed?: Record<string, unknown> };
+  // Addresses are kept without their last slash, but "https://…/opds" and "https://…/opds/" are different bases for
+  // a relative link: the address the server answered from is the one that counts.
+  const page = await fetchPage(server, url);
+  const base = page.at;
+  const doc = xml.parse(page.body) as { feed?: Record<string, unknown> };
   const f = doc.feed;
   if (!f) throw new Error('not opds');
-  const links = linksOf(f, url);
-  const entries = ((f.entry as Record<string, unknown>[] | undefined) ?? []).map((e) => entryOf(e, url));
+  const links = linksOf(f, base);
+  const entries = ((f.entry as Record<string, unknown>[] | undefined) ?? []).map((e) => entryOf(e, base));
   const next = links.find((l) => l.rel === 'next')?.href;
   const searchLink = links.find((l) => l.rel === 'search');
   let search: string | undefined;

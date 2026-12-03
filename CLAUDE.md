@@ -11,7 +11,7 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
 
 - `index.ts`: the entry.
 - `src/app/`: the routes. `(tabs)/` holds Home (`index`), Library, Podcasts and Quotes in a floating tab bar; pushed
-  pages: `search`, `book/[id]` (a free book), `read/[id]` (the reader), `entry/[id]` (a book in the diary), `shelf` (My shelves), `downloads` (books and episodes on the phone), `mine` (Your books: files, folders, libraries), `server-add`,
+  pages: `search`, `book/[id]` (a free book), `read/[id]` (the reader), `entry/[id]` (a book in the diary), `shelf` (My shelves), `downloads` (books and episodes on the phone), `mine` (Your books: files, folders, libraries), `sources` (catalogues to add, and by link), `server-add`,
   `server/[id]` (an OPDS catalogue or an Audiobookshelf server), `player` (what's playing), `add` (a book
   by hand), `quote` (keep or edit a quote), `collection/[id]`, `kind/[tag]` (a Library shelf in full), `streak`, `goal`, `stats`, `recap`, `reminder`, `show/[id]`, `chart`, `podcast-search`, `profile` (You and settings), `account` (sign in and sync), `lock` (App lock), `backup`, `about`.
 - `src/lib/`: no UI. `settings.ts` (one kv-store value), `storage.ts` (expo-sqlite kv-store; `storage.web.ts` for the
@@ -19,9 +19,10 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
   Heart Apps\Tools\expo\problem-report).
 - `src/lib/catalog.ts`: the hand-picked free books (each with its designed cover), collections and genres, and the
   English library from `gutenberg.json` (built by `tools/library/make_gutenberg.py`) and the Tamil library from `tamil.json`
-  (`tools/library/make_tamil.py`). `net.ts`: the app's user agent. `mybooks.ts`: the reader's own books (files, folders, from their servers). `pdf.ts`: the PDF page module
+  (`tools/library/make_tamil.py`), and the free comic Pepper&Carrot from `peppercarrot.json`
+  (`tools/library/make_peppercarrot.py`; its pages download into one CBT). `net.ts`: the app's user agent. `mybooks.ts`: the reader's own books (files, folders, from their servers). `pdf.ts`: the PDF page module
   (`modules/pdf-pages`, Android's PdfRenderer).
-  `servers.ts` (passwords in expo-secure-store), `opds.ts` (OPDS 1 and Kavita's progress), `abs.ts` (Audiobookshelf),
+  `sources.ts` (suggested catalogues and source lists: OPDS addresses only, never code), `servers.ts` (passwords in expo-secure-store), `opds.ts` (OPDS 1 and Kavita's progress), `abs.ts` (Audiobookshelf),
   `serverSync.ts`.
 - `src/lib/diary.ts`: the reader's books on three shelves, with progress, dates, rating and review, earlier readings,
   and quotes (one kv-store value until the tables of PLAN.md section 6). `booksearch.ts`: any book from Open Library, then Google Books (no keys; dev builds
@@ -40,7 +41,7 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
   `tools/dictionary/make_dictionary.py`), else `wiktionary.ts` (Tamil, and what WordNet lacks; `.web.ts`: Wiktionary only).
 - `src/reader/`: the reader. `page.ts` is generated (don't edit): `reader/main.js` and `vendor/foliate-js` bundled by
   `scripts/make-reader.mjs`. `ReaderView.tsx` (a WebView; `.web.tsx` an iframe), `bridge.ts` (the messages), `pdf.tsx` (PDFs, page by page as
-  pictures), `reader/documents.js` (text, Markdown, web pages, Word, OpenDocument and RTF made into books), `search.tsx` (search in the book), `aloud.tsx`
+  pictures), `reader/comic.js` (CBZ and CBT: pages left to right or right to left, or a webtoon strip with zoom), `reader/documents.js` (text, Markdown, web pages, Word, OpenDocument and RTF made into books), `search.tsx` (search in the book), `aloud.tsx`
   (read aloud with the phone's voice, expo-speech), `look.ts`
   (themes, sizes), `fonts.ts` (the page's @font-face rules).
 - `vendor/foliate-js/`: the reading engine, MIT, copied from its author's GitHub at a pinned commit (see its README).

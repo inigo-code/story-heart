@@ -5,7 +5,7 @@
 import '../vendor/foliate-js/view.js'
 import { compare } from '../vendor/foliate-js/epubcfi.js'
 import { Overlayer } from '../vendor/foliate-js/overlayer.js'
-import { makeComicBook } from '../vendor/foliate-js/comic-book.js'
+import { isComicName, openComic, pageCFI, pageOfCFI, Strip } from './comic.js'
 import { isDocument, makeDocument } from './documents.js'
 
 /** @param {Record<string, unknown>} msg */
@@ -18,6 +18,9 @@ const post = (msg) => {
 
 /** @type {any} */
 let view = null
+/** The comic open (its pages, how it reads), and its strip when it's read as one. */
+let comic = null
+let strip = null
 let look = null
 let fontCSS = ''
 let parts = []
@@ -95,6 +98,7 @@ aside[epub|type~="endnote"], aside[epub|type~="footnote"], aside[epub|type~="not
 const applyLook = () => {
     if (!view || !look) return
     document.documentElement.style.background = look.bg
+    document.body.style.background = look.bg // The page starts white; a comic shows it round its pages.
     document.documentElement.style.setProperty('--overlayer-highlight-opacity', String(look.highlightOpacity ?? 0.4))
     document.documentElement.style.setProperty('--overlayer-highlight-blend-mode', look.highlightBlend ?? 'multiply')
     const r = view.renderer
@@ -128,7 +132,10 @@ const onTap = (doc, e) => {
     const sel = doc.getSelection()
     if (sel && !sel.isCollapsed) return
     const frame = doc.defaultView?.frameElement
-    const x = (frame?.getBoundingClientRect().left ?? 0) + e.clientX
+    // A comic's page is drawn at its own size and scaled to fit, so the tap's place in it is scaled the same way.
+    const box = frame?.getBoundingClientRect()
+    const scale = box && frame.offsetWidth ? box.width / frame.offsetWidth : 1
+    const x = (box?.left ?? 0) + e.clientX * scale
     const w = window.innerWidth
     const at = Date.now()
     // A tap on a highlight opens it instead (foliate's overlayer hears the same click, in either order).
@@ -387,33 +394,6 @@ const sendBlock = async (ssml) => {
     return sendBlock(tts.start())
 }
 
-/** A comic in a TAR archive (CBT): its pages read straight from the archive's 512-byte blocks. */
-const tarComic = async (file) => {
-    const buf = new Uint8Array(await file.arrayBuffer())
-    const td = new TextDecoder()
-    const str = (a, b) => td.decode(buf.subarray(a, b)).replace(/\x00.*$/s, '')
-    const files = new Map()
-    for (let at = 0; at + 512 <= buf.length; ) {
-        const name = str(at, at + 100)
-        if (!name) break
-        const size = parseInt(str(at + 124, at + 136).trim() || '0', 8) || 0
-        const type = String.fromCharCode(buf[at + 156] || 48)
-        const prefix = str(at + 345, at + 500)
-        const start = at + 512
-        if (type === '0' || type === '\x00') files.set(prefix ? `${prefix}/${name}` : name, [start, size])
-        at = start + Math.ceil(size / 512) * 512
-    }
-    const loader = {
-        entries: [...files.keys()].map((filename) => ({ filename })),
-        loadBlob: async (n) => {
-            const [a, size] = files.get(n)
-            return new Blob([buf.subarray(a, a + size)])
-        },
-        getSize: (n) => files.get(n)?.[1] ?? 0,
-    }
-    return makeComicBook(loader, file)
-}
-
 /** A text from the book's metadata, which may be a string, a name, a list or a map of languages. */
 const textOf = (x) =>
     typeof x === 'string' ? x
@@ -440,42 +420,85 @@ const coverOf = async (book) => {
     }
 }
 
-async function open({ name, bytes, cfi, meta }) {
+/** A fresh foliate view, listened to, in place of the last one (or of a comic's strip). */
+const newView = () => {
+    strip?.close()
+    strip = null
+    view?.close()
+    view?.remove()
+    view = document.createElement('foliate-view')
+    document.body.append(view)
+    view.addEventListener('load', onLoad)
+    view.addEventListener('relocate', onRelocate)
+    // Highlights: drawn as each section's overlay is made, in the colour the app gave; a tap on one opens it.
+    view.addEventListener('create-overlay', () => {
+        for (const cfi of highlights.keys()) view.addAnnotation({ value: cfi }).catch(() => {})
+    })
+    view.addEventListener('draw-annotation', ({ detail: { draw, annotation } }) => {
+        const color = highlights.get(annotation.value)
+        if (color) draw(Overlayer.highlight, { color })
+    })
+    view.addEventListener('show-annotation', ({ detail: { value } }) => {
+        if (!highlights.has(value)) return
+        highlightTapAt = Date.now()
+        post({ type: 'highlight', cfi: value })
+    })
+    // Everything stays in the app: links out of the book go nowhere.
+    view.addEventListener('external-link', (e) => e.preventDefault())
+    return view
+}
+
+/** Where a comic's strip is, said as foliate says it for a page. */
+const onStripPlace = ({ index, fraction, total }) => {
+    const cfi = pageCFI(index)
+    lastDetail = null
+    post({ type: 'relocate', cfi, fraction, chapter: '', location: null, section: { current: index, total }, left: null, excerpt: '', marked: marks.includes(cfi) ? cfi : null })
+}
+
+/** Show the open comic from page `index`: as a strip, or as pages (left to right or right to left). */
+const showComic = async (index, cfi) => {
+    if (comic.strip) {
+        view?.close()
+        view?.remove()
+        view = null
+        strip?.close()
+        strip = new Strip({ loader: comic.loader, files: comic.files, onPlace: onStripPlace, onTap: () => post({ type: 'tap' }) })
+        await strip.start(index)
+    } else {
+        await newView().open(comic.makeBook(comic.dir))
+        applyLook()
+        await view.init({ lastLocation: cfi || pageCFI(index), showTextStart: false })
+    }
+}
+
+/** The page the comic is on now. */
+const comicPage = () => (strip ? strip.here().index : (view?.lastLocation?.section?.current ?? pageOfCFI(view?.lastLocation?.cfi) ?? 0))
+
+async function open({ name, bytes, cfi, meta, comic: chosen }) {
     try {
         const file = new File([bytes ?? decode(parts.join(''))], name)
         parts = []
-        view?.close()
-        view?.remove()
-        view = document.createElement('foliate-view')
-        document.body.append(view)
-        view.addEventListener('load', onLoad)
-        view.addEventListener('relocate', onRelocate)
-        // Highlights: drawn as each section's overlay is made, in the colour the app gave; a tap on one opens it.
-        view.addEventListener('create-overlay', () => {
-            for (const cfi of highlights.keys()) view.addAnnotation({ value: cfi }).catch(() => {})
-        })
-        view.addEventListener('draw-annotation', ({ detail: { draw, annotation } }) => {
-            const color = highlights.get(annotation.value)
-            if (color) draw(Overlayer.highlight, { color })
-        })
-        view.addEventListener('show-annotation', ({ detail: { value } }) => {
-            if (!highlights.has(value)) return
-            highlightTapAt = Date.now()
-            post({ type: 'highlight', cfi: value })
-        })
-        // Everything stays in the app: links out of the book go nowhere.
-        view.addEventListener('external-link', (e) => e.preventDefault())
-        await view.open(/\.cbt$/i.test(name) ? await tarComic(file) : isDocument(name) ? await makeDocument(file) : file)
-        applyLook()
-        await view.init({ lastLocation: cfi || null, showTextStart: !cfi })
-        const book = view.book
+        comic = null
+        let book
+        if (isComicName(name)) {
+            comic = await openComic(file, name, chosen)
+            await showComic(pageOfCFI(cfi) ?? 0, cfi)
+            book = comic.makeBook(comic.dir)
+        } else {
+            await newView().open(isDocument(name) ? await makeDocument(file) : file)
+            applyLook()
+            await view.init({ lastLocation: cfi || null, showTextStart: !cfi })
+            book = view.book
+        }
         post({
             type: 'opened',
             title: book.metadata?.title ?? '',
             dir: book.dir ?? 'ltr',
-            toc: flatten(book.toc),
-            marks: view.getSectionFractions?.() ?? [],
-            comic: book.rendition?.layout === 'pre-paginated',
+            toc: comic ? [] : flatten(book.toc),
+            marks: comic ? [] : (view.getSectionFractions?.() ?? []),
+            comic: !!comic || book.rendition?.layout === 'pre-paginated',
+            comicDir: comic?.dir,
+            comicStrip: comic?.strip,
         })
         // The reader's own books learn their title, author, language and cover from the file.
         if (meta) {
@@ -499,19 +522,35 @@ const receive = async (cmd) => {
             case 'look':
                 look = cmd.look
                 document.documentElement.style.background = look.bg
+                document.body.style.background = look.bg // The page starts white; a comic shows it round its pages.
                 return applyLook()
             case 'open':
                 return await open(cmd)
             case 'go':
+                if (strip) return strip.goTo(pageOfCFI(cmd.target) ?? Math.max(0, comic.files.indexOf(cmd.target)))
                 return await view?.goTo(cmd.target)
             case 'fraction':
+                if (strip) return strip.goToFraction(cmd.value)
                 return await view?.goToFraction(cmd.value)
             case 'next':
-                return await view?.next()
+                return strip ? strip.next() : await view?.next()
             case 'prev':
-                return await view?.prev()
+                return strip ? strip.prev() : await view?.prev()
+            case 'comic': {
+                // The reader chose how this comic reads: from the page they're on.
+                if (!comic) return
+                const at = comicPage()
+                if (cmd.dir === 'ltr' || cmd.dir === 'rtl') comic.dir = cmd.dir
+                if (typeof cmd.strip === 'boolean') comic.strip = cmd.strip
+                await showComic(at)
+                return post({ type: 'comic', dir: comic.dir, strip: comic.strip })
+            }
             case 'marks':
                 marks = cmd.marks ?? []
+                if (strip) {
+                    const cfi = pageCFI(strip.here().index)
+                    return post({ type: 'marked', cfi: marks.includes(cfi) ? cfi : null })
+                }
                 return post({ type: 'marked', cfi: markOnPage(lastDetail) })
             case 'highlights':
                 return await setHighlights(cmd.list ?? [])
@@ -549,7 +588,8 @@ window.addEventListener('message', (e) => {
     if (cmd) receive(cmd)
 })
 document.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft' || e.key === 'PageUp') view?.prev()
-    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') view?.next()
+    const page = strip ?? view
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'ArrowUp') page?.prev()
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === 'ArrowDown' || e.key === ' ') page?.next()
 })
 post({ type: 'ready' })

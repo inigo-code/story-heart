@@ -8,7 +8,7 @@ import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { book as findBook } from '@/lib/catalog';
+import { book as findBook, canRead } from '@/lib/catalog';
 import { SHELVES, entry, percentOf, remove, shelve, useDiary } from '@/lib/diary';
 import type { BookRef, Entry, Shelf } from '@/lib/diary';
 
@@ -209,7 +209,8 @@ export function ContinueCard({ e, width }: { e: Entry; width: number }) {
   }, [e.percent, fill]);
   const bar = useAnimatedStyle(() => ({ width: `${Math.max(0.03, fill.get()) * 100}%` }));
   // A free book with a copy to read opens straight into the reader; any other book opens its diary page to update.
-  const readable = !!(e.book.freeId && findBook(e.book.freeId)?.epub);
+  const free = e.book.freeId ? findBook(e.book.freeId) : undefined;
+  const readable = !!free && canRead(free);
   return (
     <Tap
       onPress={() => (readable ? router.push({ pathname: '/read/[id]', params: { id: e.book.freeId! } }) : router.push({ pathname: '/entry/[id]', params: { id: e.id } }))}

@@ -3,6 +3,9 @@
 export const WHATS_NEW = {
   id: 2,
   lines: [
+    'Comics read the way the comic apps read them: pages left to right, right to left for manga, or one long strip for webtoons and manhwa, with pinch to zoom.',
+    'A free comic to start with: Pepper&Carrot, in English and Tamil, in the Library’s new Comics shelf.',
+    'Sources, in the Library: add free catalogues with a tap, your own Komga, Kavita or Calibre server, or any catalogue by its link.',
     'Podcasts open on Your shows: what you’re halfway through, new episodes from the shows you follow, and the shows themselves, each with how many new ones it has.',
     'What’s playing stays at the foot of every page, so you can pause it from a book, a show or your Downloads.',
     'The player shows when a part is on its way, and says so plainly if one doesn’t come.',

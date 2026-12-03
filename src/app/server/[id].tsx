@@ -12,7 +12,7 @@ import { lengthLabel } from '@/lib/librivox';
 import { addFromServer, mineFrom, useMyBooks } from '@/lib/mybooks';
 import { SignIn, feed, kavitaRef, searchUrl, type OpdsEntry, type OpdsFeed } from '@/lib/opds';
 import { play } from '@/lib/player';
-import { basicAuth, removeServer, serverById, type Server } from '@/lib/servers';
+import { basicAuth, isHome, removeServer, serverById, type Server } from '@/lib/servers';
 import { Tap, tick } from '@/ui/motion';
 import { Button, Chip, Icon, Page, RoundButton, T } from '@/ui/parts';
 import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
@@ -42,12 +42,16 @@ export default function ServerPage() {
 
 const field = [{ minHeight: 48, borderRadius: R.pill, backgroundColor: C.band, paddingHorizontal: 18, color: C.ink }, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null];
 
-function Problem({ signIn, onRetry }: { signIn?: boolean; onRetry: () => void }) {
+function Problem({ signIn, home, onRetry }: { signIn?: boolean; home: boolean; onRetry: () => void }) {
   return (
     <View style={{ marginHorizontal: GUTTER, marginTop: 12, backgroundColor: C.band, borderRadius: R.card, padding: 18, gap: 6 }}>
       <T v="label">{signIn ? 'It wants signing in again' : 'The library isn’t answering'}</T>
       <T v="meta" color={C.ink2}>
-        {signIn ? 'Take it off and add it again with the right name and password.' : 'Check that the phone can reach the server (at home, on its Wi-Fi), and try again.'}
+        {signIn
+          ? 'Take it off and add it again with the right name and password.'
+          : home
+            ? 'Check that the phone can reach the server (at home, on its Wi-Fi), and try again.'
+            : 'Check the connection and try again. If it still doesn’t answer, the catalogue may be down for a while.'}
       </T>
       {signIn ? null : <Button kind="outline" label="Try again" icon="refresh" style={{ alignSelf: 'flex-start', marginTop: 8 }} onPress={() => (tick(), onRetry())} />}
     </View>
@@ -92,7 +96,7 @@ function Catalogue({ server, href }: { server: Server; href?: string }) {
     router.push({ pathname: '/server/[id]', params: { id: server.id, href: searchUrl(page.search, q.trim()), title: `“${q.trim()}”` } });
   };
 
-  if (failed) return <Problem signIn={failed === 'sign'} onRetry={() => (setFailed(''), setTries((n) => n + 1))} />;
+  if (failed) return <Problem signIn={failed === 'sign'} home={isHome(server.url)} onRetry={() => (setFailed(''), setTries((n) => n + 1))} />;
   if (!page) return <ActivityIndicator color={C.ink2} style={{ marginTop: 40 }} />;
   return (
     <View>
@@ -134,30 +138,40 @@ function Catalogue({ server, href }: { server: Server; href?: string }) {
 function OpdsBook({ server, e, auth }: { server: Server; e: OpdsEntry; auth: Record<string, string> }) {
   const router = useRouter();
   const [part, setPart] = useState<number | null>(null);
+  /** Every file it lists was tried and none came: some libraries let only browsers download (a check apps can't pass). */
+  const [shut, setShut] = useState(false);
   useMyBooks();
   const f = e.files[0];
-  const had = f ? !!mineFrom(f.href) : false;
+  const had = e.files.some((x) => !!mineFrom(x.href));
   const get = async () => {
     if (!f || part != null) return;
     tick();
     setPart(0);
-    const r = await addFromServer(
-      {
-        url: f.href,
-        headers: auth,
-        name: `${e.title || 'book'}.${f.ext}`,
-        title: e.title,
-        author: e.author,
-        from: server.name,
-        // A cover that needs signing in can't show in a book's cover; the book's own is taken when it opens instead.
-        cover: server.user ? undefined : e.cover,
-        server: { id: server.id, ref: kavitaRef(f.href) ?? f.href },
-      },
-      (p) => setPart(p),
-    );
+    // A book can come as several files (EPUB, PDF, MOBI), sometimes from different libraries: the next is tried if one
+    // doesn't come.
+    let r: { id?: string; why?: string } = {};
+    for (const file of e.files) {
+      r = await addFromServer(
+        {
+          url: file.href,
+          headers: auth,
+          name: `${e.title || 'book'}.${file.ext}`,
+          title: e.title,
+          author: e.author,
+          from: server.name,
+          // A cover that needs signing in can't show in a book's cover; the book's own is taken when it opens instead.
+          cover: server.user ? undefined : e.cover,
+          server: { id: server.id, ref: kavitaRef(file.href) ?? file.href },
+        },
+        (p) => setPart(p),
+      );
+      if (r.id) break;
+    }
     setPart(null);
-    if (r.id) router.push(`/read/${r.id}`);
-    else toast(r.why ?? 'It couldn’t download.', undefined, 'cloud-off');
+    if (r.id) return router.push(`/read/${r.id}`);
+    // A public catalogue that answers but whose book won't come: the book's library keeps it from apps.
+    if (!isHome(server.url) && !server.user) setShut(true);
+    toast(r.why ?? 'It couldn’t download.', undefined, 'cloud-off');
   };
   return (
     <View style={{ flexDirection: 'row', gap: 14, paddingHorizontal: GUTTER, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: C.line }}>
@@ -176,7 +190,11 @@ function OpdsBook({ server, e, auth }: { server: Server; e: OpdsEntry; auth: Rec
             {e.summary}
           </T>
         ) : null}
-        {f ? (
+        {shut ? (
+          <T v="small" color={C.ink2} style={{ marginTop: 4 }}>
+            Its library didn’t let Story Heart download it: some let only web browsers in.
+          </T>
+        ) : f ? (
           <Button small kind={had ? 'outline' : 'fill'} label={part != null ? `Getting it · ${Math.round(part * 100)}%` : had ? 'Read' : 'Read here'} icon="menu-book" style={{ alignSelf: 'flex-start', marginTop: 6 }} onPress={get} />
         ) : (
           <T v="small" color={C.ink2} style={{ marginTop: 4 }}>
@@ -252,7 +270,7 @@ function Shelf({ server }: { server: Server }) {
     }
   };
 
-  if (failed) return <Problem signIn={failed === 'sign'} onRetry={() => (setFailed(''), setTries((n) => n + 1))} />;
+  if (failed) return <Problem signIn={failed === 'sign'} home={isHome(server.url)} onRetry={() => (setFailed(''), setTries((n) => n + 1))} />;
   if (!libs) return <ActivityIndicator color={C.ink2} style={{ marginTop: 40 }} />;
   const shown = found ?? list?.items;
   return (

@@ -4,7 +4,10 @@ import { syncable, touch } from './sync';
 // Where the reader left each book: foliate's CFI (a place that survives a change of type size), how far through, and
 // whether the end-of-book question was already asked. Synced between the reader's phones once they sign in.
 
-export type Position = { cfi: string; fraction: number; chapter?: string; at: number; askedEnd?: boolean };
+/** How the reader chose to read a comic: pages left to right or right to left, or one long strip. */
+export type ComicHow = { dir: 'ltr' | 'rtl'; strip: boolean };
+
+export type Position = { cfi: string; fraction: number; chapter?: string; at: number; askedEnd?: boolean; comic?: ComicHow };
 
 const KEY = 'positions';
 let all: Record<string, Position> = load();
