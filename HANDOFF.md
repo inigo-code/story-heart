@@ -350,8 +350,10 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
   - Release preparation, local only: `store/listing.md` (Play listing within Play's limits), `store/play-console.md`
     (every Play Console answer from the code, Data safety with and without sign-in, the media-playback declaration),
     and the site in `Heart Apps\Sites\Story Heart` (home, privacy policy, delete account, an F-Droid page to finish on
-    release day). Not published, no repositories created (playbook gate 9: Inigo approves the site text first). The
-    site's phone screenshots (`assets/screens/*.webp`) and the Play graphics are still to make. Story Heart isn't in
+    release day). Not published, no repositories created (playbook gate 9: Inigo approves the site text first). Its
+    six phone screenshots are made from a demo diary of public-domain books on the emulator (Home, a diary page, a
+    library book page, the player, Your books, November's Recap); a reader page is still to take, and the Play
+    feature graphic and phone screenshots (Play wants 2:1 at most, the emulator is taller) are still to make. Story Heart isn't in
     `Tools\heart-appspps.json` yet, so the other apps and sites don't list it.
   - Checked on the emulator (builds 35 to 40), with one test file of each kind (public-domain text): each opens, with
     its chapters and contents; a web page's script, styles, form, frame, remote picture and outside link are gone and
