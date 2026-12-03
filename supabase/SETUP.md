@@ -6,11 +6,11 @@ here was done for you: the project, its keys and the email sender are yours to c
 
 **Where it stands (2026-12-03).** The project is made: **Story Heart**, ref `fnklfdbvxwcnfhulvezh`, region
 ap-southeast-2 (Sydney), Free plan, in the org "boss's Org". Done: step 1, step 2 (checked: both tables have RLS on with
-one policy each, and `delete_my_account` is security definer and closed to anon), step 3.1 (OTP length set to 6, from
-the default 8), and the local half of step 4 (`.env.local`). Still to do: step 3.2 (custom SMTP: the Resend API key is
-yours to enter), then 3.3 (paste [email-templates/code.html](email-templates/code.html) into both templates; the
-dashboard locks templates until custom SMTP is on), the EAS half of step 4 (after `eas init`), and steps 5 to 6.
-Until custom SMTP is on, Supabase's own sender mails only the org's members, about two emails an hour.
+one policy each, and `delete_my_account` is security definer and closed to anon), step 3 (OTP length set to 6, from
+the default 8; custom SMTP through Resend, entered by Inigo; [email-templates/code.html](email-templates/code.html) in
+both templates with its subject), and the local half of step 4 (`.env.local`). A code sent from the web preview to
+Resend's test address `delivered@resend.dev` went out, which left an unconfirmed test user of that address in
+Authentication, Users. Still to do: the EAS half of step 4 (after `eas init`), and steps 5 to 6.
 
 ## 1. Create the project
 
