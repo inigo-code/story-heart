@@ -14,8 +14,8 @@ Authentication, Users. Then Inigo signed in on two web previews (`localhost:8084
 storages): the diary went up, a change made on the server came down, and the second preview got the whole diary. That
 run found that this project granted the API roles nothing on the new tables; schema.sql now grants exactly what's
 needed (the grants were run here). Step 4's EAS half is done too (project `@inigojo/story-heart`; both values in preview and production).
-Still to do: step 5, and step 6's `STORY_HEART_DB_URL` secret (the
-workflows are pushed, and the keep-alive already pings this project).
+Still to do: step 5, (step 6 is done: the keep-alive pings this
+project, and the nightly backup's first run passed on 2026-12-03).
 
 ## 1. Create the project
 

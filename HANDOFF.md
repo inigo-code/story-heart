@@ -29,7 +29,8 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
     on the project), because the tables are closed to them. In the backups repo (`Prompt Heartackups`, private
     inigo-code/prompt-heart-backups), `keepalive.yml` pings Story Heart too and `backup-story-heart.yml` makes a
     nightly encrypted backup once the `STORY_HEART_DB_URL` secret is set. Inigo pushed it; a manual keep-alive run
-    passed for all three projects. The backup waits for the `STORY_HEART_DB_URL` secret (not set yet).
+    passed for all three projects. Inigo added `STORY_HEART_DB_URL`; the first backup run passed
+    (2 users, 3 records; one encrypted artifact, kept 30 days).
   - **EAS:** Inigo ran `eas init`: the project is `@inigojo/story-heart` (id `bb341369-…541f`, in app.json with the
     update URL `u.expo.dev/<id>`, so release builds now check for over-the-air updates). Its init also wrote three
     Android permissions and an expo-navigation-bar setting into app.json; they were left out, as the plugins add them
