@@ -229,12 +229,14 @@ export function syncNow(): Promise<void> {
 // ---------- Signing in ----------
 
 /** A plain line for what went wrong; never the server's own words. */
-function plainly(e: unknown): string {
+function plainly(e: unknown, step: 'send' | 'check' | 'other' = 'other'): string {
   const m = e instanceof Error ? e.message : String((e as { message?: unknown })?.message ?? '');
-  const code = (e as { status?: number; code?: string })?.status;
+  const status = (e as { status?: number })?.status;
+  const code = String((e as { code?: unknown })?.code ?? '');
   if (/network|fetch|timed? ?out|connection/i.test(m)) return 'No connection. Check your internet and try again.';
-  if (code === 429 || /rate|too many/i.test(m)) return 'Too many tries. Wait a minute, then try again.';
-  if (/expired|invalid|token/i.test(m)) return 'That code isn’t right, or it has expired. Ask for a new one.';
+  if (status === 429 || /rate|too many/i.test(code + ' ' + m)) return 'Too many tries. Wait a minute, then try again.';
+  if (step === 'send' && /email|invalid|not.?authori[sz]ed/i.test(code + ' ' + m)) return 'We couldn’t send a code to that address. Check it and try again.';
+  if (step === 'check' && /expired|invalid|token|otp/i.test(code + ' ' + m)) return 'That code isn’t right, or it has expired. Ask for a new one.';
   return 'Something went wrong. Try again in a moment.';
 }
 
@@ -242,14 +244,14 @@ function plainly(e: unknown): string {
 export async function sendCode(email: string): Promise<string | null> {
   if (!supabase) return 'Accounts aren’t open yet.';
   const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true } });
-  return error ? plainly(error) : null;
+  return error ? plainly(error, 'send') : null;
 }
 
 /** Sign in with the emailed code. */
 export async function verifyCode(email: string, code: string): Promise<string | null> {
   if (!supabase) return 'Accounts aren’t open yet.';
   const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'email' });
-  return error ? plainly(error) : null;
+  return error ? plainly(error, 'check') : null;
 }
 
 /** Sign out. The diary stays on this phone; the account keeps its copy. */

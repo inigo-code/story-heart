@@ -16,4 +16,21 @@ export const storage = {
       // Private windows can refuse storage; settings then hold for the session.
     }
   },
+  removeItemSync(key: string): void {
+    try {
+      globalThis.localStorage?.removeItem(key);
+    } catch {
+      // As above.
+    }
+  },
+  // The asynchronous calls, as the kv-store has them: Supabase keeps the sign-in through these.
+  async getItem(key: string): Promise<string | null> {
+    return storage.getItemSync(key);
+  },
+  async setItem(key: string, value: string): Promise<void> {
+    storage.setItemSync(key, value);
+  },
+  async removeItem(key: string): Promise<void> {
+    storage.removeItemSync(key);
+  },
 };

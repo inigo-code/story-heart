@@ -24,6 +24,17 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
 
 ## Open work
 
+- **Accounts: the Supabase project (2026-12-03).** Inigo made the third Supabase account; the project **Story Heart**
+  (ref `fnklfdbvxwcnfhulvezh`, Sydney, Free) has the schema, email codes of six digits, and its URL and publishable key
+  in `.env.local` (gitignored). What's done and what's left is at the top of `supabase/SETUP.md`: Inigo enters the
+  Resend SMTP key, then the code email (`supabase/email-templates/code.html`) goes into both templates, then the keys
+  go into EAS after `eas init`. The first run with real keys found two bugs, both fixed: the web preview's storage
+  lacked the asynchronous calls the sign-in keeps its session with (`storage.web.ts`), and a refused address said
+  "That code isn't right" (`plainly` in `sync.ts` now tells sending from checking). Checked with the keys: without
+  signing in, `records` and `delete_my_account` both refuse. Not yet checked: a full sign-in and sync, which needs a
+  real code from an inbox. Port 8081 is often another session's Kural Heart Metro, so `.claude/launch.json`'s web
+  preview now uses 8084.
+
 - **New rule (2026-12-02): everything stays in the app.** Every book, comic, audiobook and episode Story Heart offers is
   read, watched or heard inside it, never handed to another app, store or browser (PRODUCT.md principle 6; what it
   means per kind of content is in PLAN.md section 2). Already applied: podcast charts keep only shows with an open RSS

@@ -4,6 +4,14 @@ Story Heart works fully without this; the diary then stays on the phone, and You
 steps turn on accounts and sync, on the third Supabase account (PLAN.md section 15). About 15 minutes, once. Nothing
 here was done for you: the project, its keys and the email sender are yours to create.
 
+**Where it stands (2026-12-03).** The project is made: **Story Heart**, ref `fnklfdbvxwcnfhulvezh`, region
+ap-southeast-2 (Sydney), Free plan, in the org "boss's Org". Done: step 1, step 2 (checked: both tables have RLS on with
+one policy each, and `delete_my_account` is security definer and closed to anon), step 3.1 (OTP length set to 6, from
+the default 8), and the local half of step 4 (`.env.local`). Still to do: step 3.2 (custom SMTP: the Resend API key is
+yours to enter), then 3.3 (paste [email-templates/code.html](email-templates/code.html) into both templates; the
+dashboard locks templates until custom SMTP is on), the EAS half of step 4 (after `eas init`), and steps 5 to 6.
+Until custom SMTP is on, Supabase's own sender mails only the org's members, about two emails an hour.
+
 ## 1. Create the project
 
 1. Sign in to Supabase with the third account → **New project**.
@@ -28,8 +36,8 @@ The app signs in with a six-digit code sent by email (no passwords).
    port `465`, username `resend`, password a Resend API key.
 3. **Authentication → Emails → Templates**: in **Magic Link** and **Confirm signup**, make the code the message, for
    example subject `Your Story Heart code: {{ .Token }}` and a body that shows `{{ .Token }}` large, with a line
-   saying it expires in an hour and can be ignored if they didn't ask. (Watch Heart's `email-templates` show the
-   layout; give Story Heart's the white page and serif title of DESIGN.md.)
+   saying it expires in an hour and can be ignored if they didn't ask. Story Heart's is
+   [email-templates/code.html](email-templates/code.html): paste it into both, with the subject from its first lines.
 4. **Authentication → Rate Limits**: leave the defaults.
 
 ## 4. Connect the app
