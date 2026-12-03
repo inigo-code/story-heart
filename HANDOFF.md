@@ -422,3 +422,5 @@ and `--profile production` (the Play bundle). Each bumps versionCode in app.json
 ## Decisions
 
 See PLAN.md section 15. Since then: the look was redone from Mobbin references and built (2026-12-02; PLAN.md section 2).
+**No licence (2026-12-04, Inigo: "Keep it unlicensed"):** the public repo is all rights reserved, as the other Heart
+Apps are; the README says so. Don't call Story Heart open source anywhere, and leave F-Droid's License unset (Unknown).

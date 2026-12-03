@@ -65,3 +65,8 @@ offline.
 - Fonts: Newsreader, Inter, Noto Sans Tamil, Noto Serif Tamil, Bricolage Grotesque and DM Sans under the SIL Open Font
   License; Material Icons under the Apache License 2.0 (`assets/fonts/source/`).
 - Books: Project Gutenberg, Tamil Wikisource and LibriVox's volunteers. Podcasts belong to their makers.
+
+## Licence
+
+Story Heart's own code and design are © Inigo, all rights reserved: the source is here to read, not to reuse. The
+parts above keep their own licences.
