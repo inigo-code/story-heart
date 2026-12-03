@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { warmLibrary } from '@/lib/catalog';
 import { startProblemLog } from '@/lib/problemReport';
 import { useSettings } from '@/lib/settings';
 import { CelebrationHost } from '@/ui/celebrate';
@@ -56,6 +57,7 @@ export default function RootLayout() {
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
   }, [ready]);
+  useEffect(() => warmLibrary(), []);
 
   if (!ready) return null;
   return (

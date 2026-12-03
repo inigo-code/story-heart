@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
@@ -68,6 +68,12 @@ export default function Library() {
   const listen = shown.filter((b) => b.audiobook);
   const collections = COLLECTIONS.filter((c) => c.books.some((id) => shown.some((b) => b.id === id)));
   const later = () => toast('Your own libraries come in a later update', undefined, 'dns');
+  // The shelves by kind are drawn a frame after the top of the page, so the page shows at once.
+  const [rest, setRest] = useState(false);
+  useEffect(() => {
+    const f = requestAnimationFrame(() => setRest(true));
+    return () => cancelAnimationFrame(f);
+  }, []);
 
   return (
     <TabPage title="Library" actions={<RoundButton name="add" label="Add a library" onPress={later} />}>
@@ -159,7 +165,7 @@ export default function Library() {
         </Rise>
       ) : null}
 
-      {SHELVES.map((sh, i) => {
+      {(rest ? SHELVES : []).map((sh, i) => {
         const books = shown.filter((b) => b.tags.some((t) => sh.tags.includes(t)));
         if (!books.length) return null;
         const more = books.length > ON_SHELF;

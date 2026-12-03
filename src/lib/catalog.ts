@@ -456,6 +456,13 @@ function gutenberg() {
   return gutenbergCache;
 }
 
+/** Load the English library while nothing else is happening (a few seconds after start), so the first visit to the
+ * Library or search doesn't wait for it (about 0.1 s on an emulator, more on a slow phone). */
+export function warmLibrary(): () => void {
+  const t = setTimeout(() => gutenberg(), 3000);
+  return () => clearTimeout(t);
+}
+
 /** The English library from Project Gutenberg, most read first. */
 export const gutenbergBooks = (): Book[] => gutenberg().list;
 

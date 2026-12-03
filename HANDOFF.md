@@ -163,9 +163,12 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
   and Story Heart downloads every Gutenberg book from the mirror (`pgEpub` in `catalog.ts`), sending `USER_AGENT`;
   naming Gutenberg as the source is fine, books must stay free and unaltered with their licence inside (they do).
   The licence reads "Public domain, with the Project Gutenberg License". To refresh: download the catalogue from the
-  mirror again (ask Inigo first), rerun the script, and check a sample. Still to check on a phone: a download from the
-  mirror (the web preview can't, as the mirror sends no CORS header), the Library's first open with 5,000 books on a
-  mid-range phone, and a sample of books opening in the reader. Not yet: the year a book first came out (the
+  mirror again (ask Inigo first), rerun the script, and check a sample. Checked on the emulator (2026-12-03, local
+  APK): Dracula downloads from the mirror and opens (the web preview can't, as the mirror sends no CORS header). The
+  Library first took over 3 s to answer; now its shelves are horizontal FlatLists (`BookRow`, `src/ui/books.tsx`), the
+  shelves below the first two draw a frame later, and `warmLibrary()` (`_layout.tsx`) reads the catalogue 3 s after
+  start, so the tab draws in about 240 ms. Still to check: the Library on a real mid-range phone, and a sample of
+  books opening in the reader. Not yet: the year a book first came out (the
   catalogue doesn't say), and real covers (designed ones are drawn from each book's id).
 - **Highlights (2026-12-03):** "Highlight" on a selection keeps the line in Quotes with its CFI and a colour
   (`Quote.cfi`, `Quote.color`; five tints in `HIGHLIGHTS`, `src/reader/look.ts`, the last one used in
@@ -173,8 +176,9 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
   `show-annotation`). A bar on the highlight changes its colour, adds a note (the quote page, note focused) or removes
   it with Undo; Contents has a Highlights tab in book order (`compareCfi`); a highlight's quote page has the colour
   dots and "Read it in the book" (`/read/<id>?at=<cfi>`). Checked in the web preview (Pride and Prejudice, Paper and
-  Night, after a reload). Still to check on a phone: the tap on a highlight inside the WebView, and the colours on
-  Sepia and Black.
+  Night, after a reload) and on the emulator (2026-12-03: make, tap, recolour, remove and Undo; readable on Paper,
+  Sepia and Black). Android's WebView reports a `relocate` at the same place just after a tap, so the reader closes
+  an open highlight only when the CFI changes.
 - Milestone 3, still to do: full-text search in a book, and a storage page listing downloads.
 - Milestone 7 (new): your own libraries (OPDS, Kavita, Audiobookshelf), files and watched folders, comics (CBZ, CBR, CB7,
   CBT), the other ebook formats, and free comics. Milestones 8 to 10 are the old 7 to 9. Section 3 of PLAN.md lists

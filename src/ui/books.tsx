@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 
 import type { Book, Collection } from '@/lib/catalog';
 import { book as findBook } from '@/lib/catalog';
@@ -46,15 +46,27 @@ export function BookTile({ b, width = 118, titled }: { b: Book; width?: number; 
 }
 
 /** A row of covers that runs off the right edge, so it reads as "more this way". */
+/** A shelf of covers that scrolls sideways. Only the covers in view (and a few beyond) are drawn, so a library page with
+ * many shelves of twenty opens quickly. */
 export function BookRow({ books, width = 118, titled }: { books: Book[]; width?: number; titled?: boolean }) {
+  const step = width + ROW_GAP;
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 14, paddingBottom: 6, gap: 16 }}>
-      {books.map((b) => (
-        <BookTile key={b.id} b={b} width={width} titled={titled} />
-      ))}
-    </ScrollView>
+    <FlatList
+      horizontal
+      data={books}
+      keyExtractor={(b) => b.id}
+      showsHorizontalScrollIndicator={false}
+      initialNumToRender={4}
+      maxToRenderPerBatch={4}
+      windowSize={3}
+      getItemLayout={(_, i) => ({ length: step, offset: GUTTER + step * i, index: i })}
+      contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 14, paddingBottom: 6, gap: ROW_GAP }}
+      renderItem={({ item }) => <BookTile b={item} width={width} titled={titled} />}
+    />
   );
 }
+
+const ROW_GAP = 16;
 
 /** Up to three covers overlapped like books stood on a table, the first in front. */
 export function Stack({ ids, width = 70 }: { ids: string[]; width?: number }) {

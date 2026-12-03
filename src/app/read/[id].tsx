@@ -213,9 +213,11 @@ function Reader({ b, at }: { b: Book; at?: string }) {
       }
       case 'relocate': {
         const p = { ...m, chapter: chapterName(m.chapter) };
+        // A turned page closes an open highlight; Android's WebView also reports the same place again after a tap
+        // (it nudges the scroll), which must not.
+        if (p.cfi !== place?.cfi) setShown(null);
         setPlace(p);
         setScrub(null);
-        setShown(null);
         setMarked(m.marked ?? null);
         active.current = Date.now();
         // The reader's pace: how far foliate's estimate of time left moved down while they read. Steps under two
