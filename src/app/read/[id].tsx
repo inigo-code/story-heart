@@ -19,6 +19,7 @@ import { setSettings, useSettings } from '@/lib/settings';
 import { useVolumeKeys } from '@/lib/volumeKeys';
 import { cleanWord } from '@/lib/wiktionary';
 import { compareCfi, type Place, type ReaderHandle, type ReaderMessage, type TocItem } from '@/reader/bridge';
+import { AloudBar, useAloud } from '@/reader/aloud';
 import { readerFontCSS } from '@/reader/fonts';
 import { HIGHLIGHTS, LEADINGS, SIZES, THEMES, chapterName, highlightColor, pageLook, themeOf, type HighlightId, type ReaderLook, type ReaderTheme } from '@/reader/look';
 import { ReaderView } from '@/reader/ReaderView';
@@ -50,14 +51,15 @@ let carrySeconds = 0;
 type Phase = 'getting' | 'opening' | 'reading' | 'offline' | 'failed' | 'unavailable';
 
 export default function ReadPage() {
-  const { id, at } = useLocalSearchParams<{ id: string; at?: string }>();
+  const { id, at, aloud } = useLocalSearchParams<{ id: string; at?: string; aloud?: string }>();
   const b = findBook(id ?? '');
   if (!b) return <Redirect href="/" />;
-  return <Reader b={b} at={at} />;
+  return <Reader b={b} at={at} startAloud={aloud === '1'} />;
 }
 
-/** `at`: a place to open at (a highlight's CFI, from Quotes) instead of where the reader left off. */
-function Reader({ b, at }: { b: Book; at?: string }) {
+/** `at`: a place to open at (a highlight's CFI, from Quotes) instead of where the reader left off. `startAloud`: read it
+ * aloud from the start (the book page's Listen). */
+function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: boolean }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const look = useSettings().reader;
@@ -93,6 +95,10 @@ function Reader({ b, at }: { b: Book; at?: string }) {
   const busy = useDownloads().busy(b.id);
   const active = useRef(0);
   const started = useRef(false);
+  // Read aloud keeps the reader awake and counting minutes, like turning pages does.
+  const aloud = useAloud(view, b.lang, () => {
+    active.current = Date.now();
+  });
 
   const close = () => (router.canGoBack() ? router.back() : router.replace(`/book/${b.id}`));
 
@@ -215,6 +221,7 @@ function Reader({ b, at }: { b: Book; at?: string }) {
         active.current = Date.now();
         const e = entry(ref.key);
         if (!e || e.shelf === 'want') shelve(ref, 'reading');
+        if (startAloud) setTimeout(() => void aloud.start(), 600);
         return;
       }
       case 'relocate': {
@@ -274,8 +281,12 @@ function Reader({ b, at }: { b: Book; at?: string }) {
         return setSearch((s) => (s && s.id === m.id ? { ...s, hits: [...s.hits, ...m.items.map((h) => ({ ...h, chapter: chapterName(m.label) }))] } : s));
       case 'searched':
         return setSearch((s) => (s && s.id === m.id ? { ...s, progress: 1, done: true, more: m.more } : s));
+      case 'aloud':
+      case 'aloud-end':
+        return aloud.onPage(m);
       case 'error':
         if (m.what === 'open') setPhase('failed');
+        if (m.what.startsWith('aloud')) aloud.stop();
         if (m.what === 'search') setSearch((s) => (s ? { ...s, done: true } : s));
         return;
     }
@@ -460,14 +471,39 @@ function Reader({ b, at }: { b: Book; at?: string }) {
                 view.current?.send({ cmd: 'fraction', value: v });
               }}
             />
-            <T v="meta" color={theme.mute}>
-              {place?.left?.total ? `About ${hours(readerMinutes(place.left.total))} left in the book` : ' '}
-            </T>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+              <T v="meta" color={theme.mute} style={{ flex: 1 }}>
+                {place?.left?.total ? `About ${hours(readerMinutes(place.left.total))} left in the book` : ' '}
+              </T>
+              {!aloud.on ? (
+                <Tap
+                  onPress={() => {
+                    tick();
+                    setChrome(false);
+                    void aloud.start();
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel="Read aloud from this page"
+                  scale={0.95}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 14, borderRadius: 20, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: theme.line }}>
+                  <Icon name="record-voice-over" size={18} color={theme.fg} />
+                  <T v="label" color={theme.fg} style={{ fontSize: 14 }}>
+                    Read aloud
+                  </T>
+                </Tap>
+              ) : null}
+            </View>
           </Animated.View>
         </>
       ) : null}
 
-      {reading && search && hitAt != null && search.hits.length > 0 && !shownQuote && !picked && !chrome ? (
+      {reading && aloud.on && !shownQuote && !picked ? (
+        <Animated.View entering={FadeIn.duration(160).reduceMotion(RM)} exiting={FadeOut.duration(120).reduceMotion(RM)} style={[styles.keep, { bottom: insets.bottom + (chrome ? 150 : 56) }]}>
+          <AloudBar aloud={aloud} theme={theme} />
+        </Animated.View>
+      ) : null}
+
+      {reading && !aloud.on && search && hitAt != null && search.hits.length > 0 && !shownQuote && !picked && !chrome ? (
         <Animated.View entering={FadeIn.duration(160).reduceMotion(RM)} exiting={FadeOut.duration(120).reduceMotion(RM)} style={[styles.keep, { bottom: insets.bottom + 56 }]}>
           <SearchBar theme={theme} at={hitAt} count={search.hits.length} onStep={(by) => goHit(hitAt + by)} onList={openSearch} onDone={endSearch} />
         </Animated.View>

@@ -5,6 +5,8 @@ import type { StyleProp, TextProps, TextStyle, ViewStyle } from 'react-native';
 import Animated, { interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { usePlayer } from '@/lib/player';
+
 import { Outlined, Rounded } from './icons';
 import type { IconName } from './icons';
 import { Tap } from './motion';
@@ -169,7 +171,9 @@ export function RoundButton({
 /** The space a tab's page leaves at its foot, so its last row clears the floating tab bar. */
 export function useTabBarRoom() {
   const insets = useSafeAreaInsets();
-  return insets.bottom + TAB_BAR.height + TAB_BAR.gap + 24;
+  // Something playing puts the mini player over the tab bar (60, and 8 between).
+  const playing = !!usePlayer().item;
+  return insets.bottom + TAB_BAR.height + TAB_BAR.gap + 24 + (playing ? 68 : 0);
 }
 
 /**

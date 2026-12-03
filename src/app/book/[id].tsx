@@ -1,6 +1,6 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
@@ -9,10 +9,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { allBooks, book as findBook } from '@/lib/catalog';
 import { SHELVES, fromCatalog, shelve, useDiary } from '@/lib/diary';
 import { removeLater, sizeLabel, useDownloads } from '@/lib/downloads';
+import { lengthLabel } from '@/lib/librivox';
 import { positionOf } from '@/lib/positions';
 import { BookCover, BookRow } from '@/ui/books';
 import { tintOf } from '@/ui/cover';
 import { SHELF_ICON, chooseShelf, shelfName } from '@/ui/diary';
+import { listenTo } from '@/ui/listen';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { Button, Icon, RoundButton, SectionHead, T } from '@/ui/parts';
 import { C, F, GUTTER, R, fontFor, hasTamil } from '@/ui/theme';
@@ -49,6 +51,7 @@ export default function BookPage() {
   const insets = useSafeAreaInsets();
   const { get } = useDiary();
   const downloads = useDownloads();
+  const [fetching, setFetching] = useState(false);
   if (!b) return <Redirect href="/" />;
   const ref = fromCatalog(b);
   const e = get(ref.key);
@@ -74,6 +77,12 @@ export default function BookPage() {
     tick();
     if (!b.epub) return soon(b.lang === 'ta' ? 'Reading Tamil books' : 'Reading this book');
     router.push(`/read/${b.id}`);
+  };
+  const listen = () => {
+    if (fetching) return;
+    tick();
+    setFetching(true);
+    listenTo(b, router).finally(() => setFetching(false));
   };
   const facts = [
     ['Language', b.lang === 'ta' ? 'Tamil' : 'English'],
@@ -147,7 +156,7 @@ export default function BookPage() {
 
         <Rise i={3}>
           <Tap
-            onPress={() => soon(b.audiobook ? 'Listening' : 'Read-aloud')}
+            onPress={listen}
             accessibilityRole="button"
             scale={0.985}
             style={{ marginHorizontal: 18, marginTop: 10, backgroundColor: GLASS, borderRadius: R.card, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -162,12 +171,12 @@ export default function BookPage() {
                 <Icon name="chevron-right" size={18} color="rgba(255,255,255,0.7)" />
               </View>
               <T v="meta" color="rgba(255,255,255,0.75)">
-                {b.audiobook ? 'Read by LibriVox volunteers' : 'Your phone’s own voice reads it to you'}
+                {b.librivox ? `Read by LibriVox volunteers · ${lengthLabel(b.librivox[1])}` : 'Your phone’s own voice reads it to you'}
               </T>
             </View>
             <View style={{ minHeight: 34, paddingHorizontal: 14, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.2)', justifyContent: 'center' }}>
               <T v="label" color={C.white} style={{ fontSize: 13.5 }}>
-                Listen
+                {fetching ? 'Getting it…' : 'Listen'}
               </T>
             </View>
           </Tap>

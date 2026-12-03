@@ -59,6 +59,8 @@ export type ReaderLook = {
   volumeKeys: boolean;
   /** The colour the last highlight was made in; the next one takes it. */
   highlight: HighlightId;
+  /** Read aloud's speed (1 is the voice's own). */
+  aloudRate?: number;
 };
 
 export const READER_LOOK: ReaderLook = { theme: 'paper', size: 18, family: 'serif', leading: 1.55, justify: false, flow: 'paginated', volumeKeys: true, highlight: 'yellow' };

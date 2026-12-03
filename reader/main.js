@@ -32,6 +32,8 @@ let searchToken = 0
 let searchRun = Promise.resolve()
 /** Past this many places a search stops: a word that common needs more words with it. */
 const SEARCH_MAX = 500
+/** Read aloud: whether it's on, so a page turned by the reader starts it from the new page. */
+let aloudOn = false
 
 const FAMILIES = {
     serif: "'Story Serif', 'Story Tamil Serif', Georgia, serif",
@@ -82,6 +84,7 @@ a:link, a:visited { color: inherit !important; text-decoration-color: ${l.accent
 img, svg { ${l.dark ? 'filter: brightness(0.86);' : ''} }
 pre { white-space: pre-wrap !important; }
 ::selection { background: ${l.select}; }
+::highlight(story-aloud) { background-color: ${l.select}; color: inherit; }
 aside[epub|type~="endnote"], aside[epub|type~="footnote"], aside[epub|type~="note"], aside[epub|type~="rearnote"] {
     display: none;
 }
@@ -296,6 +299,92 @@ const clearSearch = async () => {
     view?.clearSearch()
 }
 
+/**
+ * Read aloud. foliate splits the chapter into blocks and each block into sentences, marked; the app's voice speaks
+ * the sentences ('aloud' with the block's sentences and their marks), says each one as it starts ('aloud-mark': it is
+ * lit and the page turns to it), and asks for the next block ('aloud-next'). At a chapter's end the next chapter opens.
+ */
+const sentencesOf = (ssml) => {
+    if (!ssml) return []
+    const doc = new DOMParser().parseFromString(ssml, 'application/xml')
+    const out = []
+    let cur = { mark: null, text: '' }
+    const walk = (node) => {
+        for (const n of node.childNodes) {
+            if (n.nodeType === 3) cur.text += n.nodeValue
+            else if (n.nodeType === 1) {
+                if (n.localName === 'mark') {
+                    if (cur.text.trim()) out.push(cur)
+                    cur = { mark: n.getAttribute('name'), text: '' }
+                } else if (n.localName === 'break') cur.text += ' '
+                else walk(n)
+            }
+        }
+    }
+    walk(doc.documentElement)
+    if (cur.text.trim()) out.push(cur)
+    return out.map((x) => ({ mark: x.mark, text: x.text.replace(/\s+/g, ' ').trim() }))
+}
+
+const lightAloud = (range) => {
+    try {
+        const win = range.startContainer.ownerDocument.defaultView
+        win.CSS.highlights.set('story-aloud', new win.Highlight(range))
+    } catch {
+        // An older WebView reads without the light.
+    }
+    view.renderer.scrollToAnchor(range, true)
+}
+
+const unlightAloud = () => {
+    for (const { doc } of view?.renderer?.getContents?.() ?? []) {
+        try {
+            doc.defaultView.CSS.highlights.delete('story-aloud')
+        } catch {
+            // Nothing lit.
+        }
+    }
+}
+
+const ttsReady = async () => {
+    await view.initTTS('sentence', lightAloud)
+    return view.tts
+}
+
+/** Speak on from here: the page in view (or where it was paused), then block after block. */
+const aloudFrom = async (how) => {
+    if (!view) return
+    aloudOn = true
+    const tts = await ttsReady()
+    let ssml = null
+    if (how === 'resume') ssml = tts.resume()
+    else {
+        const range = lastDetail?.range
+        ssml = range ? tts.from(range) : tts.start()
+    }
+    return sendBlock(ssml)
+}
+
+const sendBlock = async (ssml) => {
+    let items = sentencesOf(ssml)
+    // A block with nothing to say (an image, a rule): on to the next one.
+    for (let i = 0; !items.length && ssml && i < 50; i++) {
+        ssml = view.tts.next()
+        items = sentencesOf(ssml)
+    }
+    if (items.length) return post({ type: 'aloud', items, lang: view.tts.doc?.documentElement?.lang || view.book?.metadata?.language?.[0] || '' })
+    // The chapter's end: the next chapter, or the book's end.
+    const { index } = view.renderer.getContents()[0] ?? {}
+    if (index == null || index + 1 >= view.book.sections.length) {
+        aloudOn = false
+        unlightAloud()
+        return post({ type: 'aloud-end' })
+    }
+    await view.renderer.nextSection()
+    const tts = await ttsReady()
+    return sendBlock(tts.start())
+}
+
 async function open({ name, bytes, cfi }) {
     try {
         const file = new File([bytes ?? decode(parts.join(''))], name)
@@ -369,6 +458,16 @@ const receive = async (cmd) => {
                 return await search(cmd.id, cmd.query)
             case 'clear-search':
                 return await clearSearch()
+            case 'aloud':
+                return await aloudFrom(cmd.how)
+            case 'aloud-mark':
+                return view?.tts?.setMark(cmd.mark)
+            case 'aloud-next':
+                if (!aloudOn || !view?.tts) return
+                return await sendBlock(view.tts.next())
+            case 'aloud-stop':
+                aloudOn = false
+                return unlightAloud()
             case 'deselect':
                 lastSelection = ''
                 return view?.deselect()

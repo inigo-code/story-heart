@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, LinearTransition, ReduceMotion, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { MiniPlayer } from '@/ui/miniPlayer';
 import { Tap, tick } from '@/ui/motion';
 import { Icon, T } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
@@ -46,6 +47,7 @@ function TabBar({ state, navigateToTab }: BarProps) {
   const router = useRouter();
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, bottom: insets.bottom + TAB_BAR.gap }}>
+      <MiniPlayer ink={C.ink} cream={CREAM} />
       <View style={[styles.bar, lift]}>
         {state.routes.map((r) => {
           const tab = TABS.find((t) => t.name === r.name);

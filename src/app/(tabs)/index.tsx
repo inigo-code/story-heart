@@ -12,6 +12,7 @@ import { BookCover, BookRow, CollectionCard } from '@/ui/books';
 import { tintOf } from '@/ui/cover';
 import { ContinueCard, RefCover, SHELF_ICON } from '@/ui/diary';
 import { DayBadges, Week } from '@/ui/goal';
+import { listenTo } from '@/ui/listen';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { Button, Icon, RoundButton, SectionHead, T, TabPage } from '@/ui/parts';
 import { C, F, GUTTER, R, fontFor, hasTamil, lift } from '@/ui/theme';
@@ -284,7 +285,7 @@ function TodayCard({ b }: { b: Book }) {
             {shown ? (
               <>
                 <Button small kind="light" label="Read free" icon="menu-book" onPress={open} />
-                <RoundButton name="headphones" label={b.audiobook ? 'Listen' : 'Hear it read aloud'} glass filled onPress={open} />
+                <RoundButton name="headphones" label={b.audiobook ? 'Listen' : 'Hear it read aloud'} glass filled onPress={() => void listenTo(b, router)} />
               </>
             ) : (
               <Button small kind="light" label="Reveal" icon="menu-book" onPress={reveal} />

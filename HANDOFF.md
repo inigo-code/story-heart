@@ -206,6 +206,19 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
   designed covers now take Tamil letters as wider, as "கண்ணன்" broke mid-word on a cover. Not in yet: Project
   Madurai (needs its coordinators' permission) and Tamil Virtual Academy's PDFs (with the page viewer, milestone 7).
   The web preview can't download Tamil books (the export sends no CORS header); phones can.
+- **Milestone 5, audiobooks and read-aloud (2026-12-03):** 1,815 library books have a LibriVox recording
+  (`src/lib/librivox.json`, by `python -I tools/library/make_librivox.py`: Gutenberg books by the text link LibriVox
+  gives, hand-picked ones by title and author; a solo reading wins over a group one). Listen on a book's page fetches
+  its sections (`src/lib/librivox.ts`) and plays them in the one player (`src/lib/player.ts`, expo-audio): background
+  play, the lock screen and notification (expo-audio's media session), the place kept per recording, speed, a sleep
+  timer (minutes or the end of a part), parts to jump to, minutes for the day and the streak, the diary's progress,
+  and the log sheet when the last part ends. `player` is the full page; `src/ui/miniPlayer.tsx` sits over the tab bar.
+  Books without a recording, and Read aloud in the reader's bottom bar, use the phone's voice (`src/reader/aloud.tsx`,
+  expo-speech): foliate splits the page into sentences (`aloud` commands in `reader/main.js`), each is lit as it's said
+  and the pages turn with it, at five speeds; Tamil books use a Tamil voice, and say so plainly when the phone has none.
+  Media3's FFmpeg extension (WMA, APE): not added, LibriVox is MP3 and the few MB aren't worth it yet. Read aloud
+  doesn't yet carry on with the screen off or show on the lock screen (the WebView must stay awake); the reader keeps
+  the screen on while it reads.
 - Milestone 7 (new): your own libraries (OPDS, Kavita, Audiobookshelf), files and watched folders, comics (CBZ, CBR, CB7,
   CBT), the other ebook formats, and free comics. Milestones 8 to 10 are the old 7 to 9. Section 3 of PLAN.md lists
   every format and source.

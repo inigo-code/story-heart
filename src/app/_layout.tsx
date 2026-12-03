@@ -8,11 +8,13 @@ import { Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { warmLibrary } from '@/lib/catalog';
+import { entry, setProgress } from '@/lib/diary';
+import { onFinished } from '@/lib/player';
 import { startProblemLog } from '@/lib/problemReport';
 import { useSettings } from '@/lib/settings';
 import { CelebrationHost } from '@/ui/celebrate';
 import { ShelfSheetHost } from '@/ui/diary';
-import { LogSheetHost } from '@/ui/log';
+import { LogSheetHost, openLog } from '@/ui/log';
 import { Outlined, Rounded } from '@/ui/icons';
 import { WhatsNew } from '@/ui/whatsNew';
 import { ToastHost } from '@/ui/toast';
@@ -58,6 +60,17 @@ export default function RootLayout() {
     if (ready) SplashScreen.hideAsync().catch(() => {});
   }, [ready]);
   useEffect(() => warmLibrary(), []);
+  // An audiobook heard to its end finishes the book, and asks how it was (as the reader's last page does).
+  useEffect(
+    () =>
+      onFinished((item) => {
+        const key = item.book?.key;
+        if (!key || entry(key)?.shelf !== 'reading') return;
+        setProgress(key, { percent: 1 });
+        setTimeout(() => openLog(key, true), 400);
+      }),
+    [],
+  );
 
   if (!ready) return null;
   return (
@@ -81,6 +94,7 @@ export default function RootLayout() {
               <Stack.Screen name="entry/[id]" options={{ animation: 'fade_from_bottom' }} />
               <Stack.Screen name="quote" options={{ animation: 'fade_from_bottom' }} />
               <Stack.Screen name="read/[id]" options={{ animation: 'fade', gestureEnabled: false }} />
+              <Stack.Screen name="player" options={{ animation: 'slide_from_bottom' }} />
             </Stack>
             <ShelfSheetHost />
             <LogSheetHost />

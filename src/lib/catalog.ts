@@ -41,6 +41,8 @@ export type Book = {
   size?: number;
   /** A free recorded audiobook exists (LibriVox). Every book can also be read aloud by the phone. */
   audiobook?: boolean;
+  /** Its LibriVox recording: id, length in seconds, sections (from librivox.json). */
+  librivox?: [number, number, number];
 };
 
 const SE = 'https://standardebooks.org/images/covers/';
@@ -79,7 +81,6 @@ export const BOOKS: Book[] = [
     epub: se('jane-austen/pride-and-prejudice'),
     art: { bg: '#F29FB4', fg: '#5A0F2A', kind: 'dots' },
     cover: SE + 'jane-austen_pride-and-prejudice/495dd49502f1fd5609a27a16f5af2f0a387accb4/cover@2x.jpg',
-    audiobook: true,
   },
   {
     id: 'sherlock-holmes',
@@ -97,7 +98,6 @@ export const BOOKS: Book[] = [
     epub: se('arthur-conan-doyle/the-adventures-of-sherlock-holmes'),
     art: { bg: '#1B2B5E', fg: '#F7C843', kind: 'rings' },
     cover: SE + 'arthur-conan-doyle_the-adventures-of-sherlock-holmes/a8e833d443c0db97e1e05312725bbf2a406f0df8/cover@2x.jpg',
-    audiobook: true,
   },
   {
     id: 'gitanjali',
@@ -115,7 +115,6 @@ export const BOOKS: Book[] = [
     epub: se('rabindranath-tagore/gitanjali'),
     art: { bg: '#F6D9A8', fg: '#B23A1E', kind: 'petals' },
     cover: SE + 'rabindranath-tagore_gitanjali/337bdd3d8aaf8d3700e9bfc1b9eb354fe56d718f/cover@2x.jpg',
-    audiobook: true,
   },
   {
     id: 'jungle-book',
@@ -133,7 +132,6 @@ export const BOOKS: Book[] = [
     epub: se('rudyard-kipling/the-jungle-book'),
     art: { bg: '#2F6B3B', fg: '#F6E7B0', kind: 'grid' },
     cover: SE + 'rudyard-kipling_the-jungle-book/4d3d870b2c7a93b6d2fdb83776d22b4451cde89b/cover@2x.jpg',
-    audiobook: true,
   },
   {
     id: 'alice',
@@ -151,7 +149,6 @@ export const BOOKS: Book[] = [
     epub: se('lewis-carroll/alices-adventures-in-wonderland/john-tenniel'),
     art: { bg: '#5B7FFF', fg: '#FFE6F0', kind: 'grid' },
     cover: SE + 'lewis-carroll_alices-adventures-in-wonderland_john-tenniel/6646aa82efefe0c673971c9df73c778c6f87d383/cover@2x.jpg',
-    audiobook: true,
   },
   {
     id: 'hound-of-the-baskervilles',
@@ -168,7 +165,6 @@ export const BOOKS: Book[] = [
     licence: 'Public domain',
     epub: se('arthur-conan-doyle/the-hound-of-the-baskervilles'),
     art: { bg: '#3A2A21', fg: '#E9A23B', kind: 'arches' },
-    audiobook: true,
   },
   {
     id: 'frankenstein',
@@ -185,7 +181,6 @@ export const BOOKS: Book[] = [
     licence: 'Public domain',
     epub: se('mary-shelley/frankenstein'),
     art: { bg: '#1E7A5C', fg: '#E8F27A', kind: 'bolt' },
-    audiobook: true,
   },
   {
     id: 'time-machine',
@@ -202,7 +197,6 @@ export const BOOKS: Book[] = [
     licence: 'Public domain',
     epub: se('h-g-wells/the-time-machine'),
     art: { bg: '#F2B705', fg: '#1D1D1F', kind: 'stripes' },
-    audiobook: true,
   },
   {
     id: 'treasure-island',
@@ -219,7 +213,6 @@ export const BOOKS: Book[] = [
     licence: 'Public domain',
     epub: se('robert-louis-stevenson/treasure-island'),
     art: { bg: '#0F8B8D', fg: '#FFE29A', kind: 'waves' },
-    audiobook: true,
   },
   {
     id: 'jane-eyre',
@@ -236,7 +229,6 @@ export const BOOKS: Book[] = [
     licence: 'Public domain',
     epub: se('charlotte-bronte/jane-eyre'),
     art: { bg: '#B8322A', fg: '#FFD9B8', kind: 'arches' },
-    audiobook: true,
   },
   {
     id: 'meditations',
@@ -252,7 +244,6 @@ export const BOOKS: Book[] = [
     licence: 'Public domain',
     epub: se('marcus-aurelius/meditations/george-long'),
     art: { bg: '#2E2E38', fg: '#F06A43', kind: 'sun' },
-    audiobook: true,
   },
   {
     id: 'peter-pan',
@@ -269,7 +260,6 @@ export const BOOKS: Book[] = [
     licence: 'Public domain',
     epub: se('j-m-barrie/peter-and-wendy'),
     art: { bg: '#7FB8E6', fg: '#0E2A47', kind: 'dots' },
-    audiobook: true,
   },
   {
     id: 'wind-in-the-willows',
@@ -286,7 +276,6 @@ export const BOOKS: Book[] = [
     licence: 'Public domain',
     epub: se('kenneth-grahame/the-wind-in-the-willows'),
     art: { bg: '#4E7A3A', fg: '#F3E7B3', kind: 'waves' },
-    audiobook: true,
   },
   {
     id: 'self-help',
@@ -303,7 +292,6 @@ export const BOOKS: Book[] = [
     licence: PG_LICENCE,
     epub: pg(935),
     art: { bg: '#F5B700', fg: '#1B1B1B', kind: 'rings' },
-    audiobook: true,
   },
   {
     id: 'as-a-man-thinketh',
@@ -320,7 +308,6 @@ export const BOOKS: Book[] = [
     licence: PG_LICENCE,
     epub: pg(4507),
     art: { bg: '#1F6E8C', fg: '#FFE8C2', kind: 'sun' },
-    audiobook: true,
   },
   {
     id: 'ponniyin-selvan',
@@ -426,6 +413,16 @@ export const BOOKS: Book[] = [
   },
 ];
 
+// LibriVox's recordings of the library's books (tools/library/make_librivox.py): `pg:<number>` or `id:<hand-picked id>`.
+const LIBRIVOX = (require('./librivox.json') as { books: Record<string, [number, number, number]> }).books;
+for (const b of BOOKS) {
+  const lv = LIBRIVOX[`id:${b.id}`];
+  if (lv) {
+    b.librivox = lv;
+    b.audiobook = true;
+  }
+}
+
 // The English library: Project Gutenberg's most read books that are out of copyright in India and the EU as well as
 // the US, built by tools/library/make_gutenberg.py into gutenberg.json and loaded the first time it's needed. The
 // hand-picked books above lead; a Gutenberg book that is one of them is left out.
@@ -463,6 +460,8 @@ function gutenberg() {
       art: artFor(id),
       epub: pgEpub(n, !!plain),
       size,
+      librivox: LIBRIVOX[`pg:${n}`],
+      audiobook: !!LIBRIVOX[`pg:${n}`],
     });
   }
   gutenbergCache = { list, byId: new Map(list.map((b) => [b.id, b])) };
