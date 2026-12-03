@@ -83,7 +83,7 @@ export default function Goal() {
               .slice()
               .reverse()
               .map((f, i) => (
-                <Tap key={`${f.entry.id}${i}`} onPress={() => router.push({ pathname: '/entry/[id]', params: { id: f.entry.id } })} accessibilityRole="button" accessibilityLabel={f.entry.book.title} style={{ width: 92, gap: 6 }}>
+                <Tap key={`${f.entry.id}@${f.at}#${i}`} onPress={() => router.push({ pathname: '/entry/[id]', params: { id: f.entry.id } })} accessibilityRole="button" accessibilityLabel={f.entry.book.title} style={{ width: 92, gap: 6 }}>
                   <RefCover b={f.entry.book} width={92} />
                   <T v="small" color={C.ink2} numberOfLines={1}>
                     {new Date(f.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}

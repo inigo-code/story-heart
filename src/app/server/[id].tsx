@@ -38,13 +38,14 @@ export default function ServerPage() {
 
 const field = [{ minHeight: 48, borderRadius: R.pill, backgroundColor: C.band, paddingHorizontal: 18, color: C.ink }, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null];
 
-function Problem({ signIn }: { signIn?: boolean }) {
+function Problem({ signIn, onRetry }: { signIn?: boolean; onRetry: () => void }) {
   return (
     <View style={{ marginHorizontal: GUTTER, marginTop: 12, backgroundColor: C.band, borderRadius: R.card, padding: 18, gap: 6 }}>
       <T v="label">{signIn ? 'It wants signing in again' : 'The library isn’t answering'}</T>
       <T v="meta" color={C.ink2}>
         {signIn ? 'Take it off and add it again with the right name and password.' : 'Check that the phone can reach the server (at home, on its Wi-Fi), and try again.'}
       </T>
+      {signIn ? null : <Button kind="outline" label="Try again" icon="refresh" style={{ alignSelf: 'flex-start', marginTop: 8 }} onPress={() => (tick(), onRetry())} />}
     </View>
   );
 }
@@ -55,6 +56,7 @@ function Catalogue({ server, href }: { server: Server; href?: string }) {
   const router = useRouter();
   const [page, setPage] = useState<OpdsFeed | null>(null);
   const [failed, setFailed] = useState<'' | 'down' | 'sign'>('');
+  const [tries, setTries] = useState(0);
   const [q, setQ] = useState('');
   const [more, setMore] = useState(false);
   const [auth, setAuth] = useState<Record<string, string>>({});
@@ -67,7 +69,7 @@ function Catalogue({ server, href }: { server: Server; href?: string }) {
     return () => {
       live = false;
     };
-  }, [server, href]);
+  }, [server, href, tries]);
 
   const loadMore = async () => {
     if (!page?.next || more) return;
@@ -86,7 +88,7 @@ function Catalogue({ server, href }: { server: Server; href?: string }) {
     router.push({ pathname: '/server/[id]', params: { id: server.id, href: searchUrl(page.search, q.trim()), title: `“${q.trim()}”` } });
   };
 
-  if (failed) return <Problem signIn={failed === 'sign'} />;
+  if (failed) return <Problem signIn={failed === 'sign'} onRetry={() => (setFailed(''), setTries((n) => n + 1))} />;
   if (!page) return <ActivityIndicator color={C.ink2} style={{ marginTop: 40 }} />;
   return (
     <View>
@@ -192,6 +194,7 @@ function Shelf({ server }: { server: Server }) {
   const [loaded, setList] = useState<{ lib: string; items: AbsItem[]; total: number; page: number } | null>(null);
   const list = loaded?.lib === lib ? loaded : null;
   const [failed, setFailed] = useState<'' | 'down' | 'sign'>('');
+  const [tries, setTries] = useState(0);
   const [q, setQ] = useState('');
   const [found, setFound] = useState<AbsItem[] | null>(null);
   const [token, setToken] = useState('');
@@ -202,17 +205,17 @@ function Shelf({ server }: { server: Server }) {
         setLibs(l);
         setLib(l[0]?.id ?? '');
       })
-      .catch((e) => setFailed(String(e?.message).includes('sign') ? 'sign' : 'down'));
+      .catch((e) => setFailed(String(e?.message) === 'sign in' ? 'sign' : 'down'));
     tokenFor(server)
       .then(setToken)
       .catch(() => {});
-  }, [server]);
+  }, [server, tries]);
   useEffect(() => {
     if (!lib) return;
     absItems(server, lib, 0)
       .then((r) => setList({ ...r, lib, page: 0 }))
       .catch(() => setFailed('down'));
-  }, [server, lib]);
+  }, [server, lib, tries]);
 
   const more = async () => {
     if (!list) return;
@@ -245,7 +248,7 @@ function Shelf({ server }: { server: Server }) {
     }
   };
 
-  if (failed) return <Problem signIn={failed === 'sign'} />;
+  if (failed) return <Problem signIn={failed === 'sign'} onRetry={() => (setFailed(''), setTries((n) => n + 1))} />;
   if (!libs) return <ActivityIndicator color={C.ink2} style={{ marginTop: 40 }} />;
   const shown = found ?? list?.items;
   return (

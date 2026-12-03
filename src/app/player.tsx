@@ -193,6 +193,7 @@ export default function PlayerPage() {
           ) : null}
         </View>
       </ScrollView>
+      <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: bg }} />
 
       <Modal visible={!!sheet} transparent animationType="slide" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setSheet(null)}>
         <Pressable onPress={() => setSheet(null)} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.38)', justifyContent: 'flex-end' }} accessibilityLabel="Close">

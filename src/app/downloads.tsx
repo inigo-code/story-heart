@@ -4,7 +4,7 @@ import { View } from 'react-native';
 
 import { freeSpace } from '@/lib/bookFiles';
 import { book as findBook, type Book } from '@/lib/catalog';
-import { fromCatalog, useDiary } from '@/lib/diary';
+import { fromCatalog, percentOf, useDiary } from '@/lib/diary';
 import { removeLater, sizeLabel, useDownloads, type Download } from '@/lib/downloads';
 import { heardOf, removeEpisode, useEpisodes } from '@/lib/episodes';
 import { BookCover } from '@/ui/books';
@@ -155,7 +155,7 @@ export default function Downloads() {
 
 function DownloadRow({ d, b, percent, onOpen, onRemove }: { d: Download; b?: Book; percent?: number; onOpen: () => void; onRemove: () => void }) {
   const title = b ? (b.roman ?? b.title) : 'A book no longer in the library';
-  const read = percent == null ? '' : percent >= 1 ? ' · Finished' : percent > 0 ? ` · ${Math.round(percent * 100)}% read` : '';
+  const read = percent == null ? '' : percent >= 1 ? ' · Finished' : percent > 0 ? ` · ${percentOf(percent)}% read` : '';
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: GUTTER, paddingRight: 8, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: C.line }}>
       <Tap onPress={onOpen} disabled={!b} accessibilityRole="button" accessibilityLabel={`${title}, ${sizeLabel(d.size)}${read}`} scale={0.98} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14, minWidth: 0 }}>

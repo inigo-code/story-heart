@@ -33,7 +33,14 @@ async function tokenOf(s: Server, fresh = false): Promise<string> {
   const had = tokens.get(s.id);
   if (had && !fresh) return had;
   const t = await signIn(s.url, s.user ?? '', await secretOf(s.id));
-  if (!t) throw new Error('sign in');
+  if (!t) {
+    // No token: a server that doesn't answer at all is away (or the phone is offline), not asking for a new password.
+    const answers = await fetch(`${s.url}/ping`, { headers: UA }).then(
+      () => true,
+      () => false,
+    );
+    throw new Error(answers ? 'sign in' : 'unreachable');
+  }
   tokens.set(s.id, t);
   return t;
 }

@@ -131,7 +131,7 @@ export default function Stats() {
           <SectionHead title="Finished" />
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: GUTTER, marginTop: 14 }}>
             {n.books.map((f, i) => (
-              <Tap key={`${f.entry.id}${i}`} onPress={() => router.push({ pathname: '/entry/[id]', params: { id: f.entry.id } })} accessibilityRole="button" accessibilityLabel={f.entry.book.title} style={{ width: 84 }}>
+              <Tap key={`${f.entry.id}@${f.at}#${i}`} onPress={() => router.push({ pathname: '/entry/[id]', params: { id: f.entry.id } })} accessibilityRole="button" accessibilityLabel={f.entry.book.title} style={{ width: 84 }}>
                 <RefCover b={f.entry.book} width={84} />
               </Tap>
             ))}

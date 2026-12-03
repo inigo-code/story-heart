@@ -17,10 +17,10 @@ export type ReaderTheme = {
 };
 
 export const THEMES: ReaderTheme[] = [
-  { id: 'paper', name: 'Paper', bg: '#FFFFFF', fg: '#1A1A1A', mute: '#8E8E93', line: '#EAE8E4', bar: '#FFFFFF', dark: false },
-  { id: 'sepia', name: 'Sepia', bg: '#F5EDDC', fg: '#3B2F23', mute: '#8C7B64', line: '#E4D8BE', bar: '#F5EDDC', dark: false },
-  { id: 'night', name: 'Night', bg: '#1F1E1C', fg: '#DCD7CE', mute: '#8A857C', line: '#36342F', bar: '#2A2926', dark: true },
-  { id: 'black', name: 'Black', bg: '#000000', fg: '#BFBBB4', mute: '#6E6B66', line: '#242322', bar: '#141414', dark: true },
+  { id: 'paper', name: 'Paper', bg: '#FFFFFF', fg: '#1A1A1A', mute: '#76767A', line: '#EAE8E4', bar: '#FFFFFF', dark: false },
+  { id: 'sepia', name: 'Sepia', bg: '#F5EDDC', fg: '#3B2F23', mute: '#786A56', line: '#E4D8BE', bar: '#F5EDDC', dark: false },
+  { id: 'night', name: 'Night', bg: '#1F1E1C', fg: '#DCD7CE', mute: '#959086', line: '#36342F', bar: '#2A2926', dark: true },
+  { id: 'black', name: 'Black', bg: '#000000', fg: '#BFBBB4', mute: '#817D77', line: '#242322', bar: '#141414', dark: true },
 ];
 
 export const themeOf = (id: ThemeId) => THEMES.find((t) => t.id === id) ?? THEMES[0];

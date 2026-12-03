@@ -300,6 +300,30 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
   the next day's already set. Found and fixed on the way: the backup picker's result shape (it read nothing); the
   backup page's line about an account now shows only once accounts are on.
   Not checked here: a real Supabase, a Kavita or Calibre-Web server, a phone with a fingerprint reader.
+  The rest of the quality gate (playbook stage 7), done the same day:
+  - Checks: typecheck, lint and expo-doctor (20 of 20) pass.
+  - Reduced motion: every animation already follows the phone's setting (Reanimated's `ReduceMotion.System`), and
+    the reader doesn't animate page turns.
+  - TalkBack: a scan finds no tappable thing without a label or text.
+  - Contrast: the quiet grey `C.mute` fell short of AA (2.7:1). It is now `#6F6F74` (4.5:1 on the page and the band),
+    and the reader's four themes got the same check and fix.
+  - Offline, on the emulator with no network: every network page says so plainly. Charts and your libraries now have
+    Try again. Podcast search tells no connection from nothing found. An Audiobookshelf that doesn't answer no longer
+    says it wants signing in again.
+  - Worst case, in the preview (240 books, long and unbroken titles, Tamil, a 400-day streak, a goal of 9,999) and on
+    the emulator at 200% text, fixed:
+    - Home's reading card said "Start a streak today" during a streak. It now names the streak.
+    - Progress shows 100% only when a book is finished (`percentOf`), and page numbers are grouped.
+    - Two finished books could share a list key on the goal and Stats pages; the reader's lists were fixed the same way.
+    - Long quotes stop at twelve lines in lists.
+    - The shelf tiles' labels and counts shrink rather than break a word.
+    - The Continue card's progress line no longer runs into Update.
+    - You's account card wraps its heading, and hides Sign in until accounts open.
+    - A shelf with no books says so.
+    - Solid status-bar strips now sit over a Library shelf and the player.
+  - Own books: comics added before the title fix get their name back from the original file. The diary's copy of an
+    own book's title now follows it.
+  - Left as Android does it: a single word too long for a narrow tile breaks at a letter.
 
 ## Decisions
 

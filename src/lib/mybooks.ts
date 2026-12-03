@@ -6,6 +6,7 @@ import { artFor } from '@/ui/cover';
 
 import { dropBook, fetchBook, keepBook } from './bookFiles';
 import type { Book } from './catalog';
+import { renameBook } from './diary';
 import { addDownloaded, removeDownload } from './downloads';
 import { hashOf } from './podcasts';
 import { storage } from './storage';
@@ -85,11 +86,27 @@ type State = { books: Record<string, Mine>; folders: { uri: string; name: string
 const KEY = 'mybooks';
 let state: State = load();
 const listeners = new Set<() => void>();
+// The diary keeps its own copy of each book's title: bring it in line with the repaired ones.
+setTimeout(() => Object.values(state.books).forEach((m) => renameBook(`free:${m.id}`, { title: m.title, authors: m.author })), 0);
 
 function load(): State {
   try {
     const raw = storage.getItemSync(KEY);
-    if (raw) return { books: {}, folders: [], ...(JSON.parse(raw) as Partial<State>) };
+    if (raw) {
+      const st: State = { books: {}, folders: [], ...(JSON.parse(raw) as Partial<State>) };
+      // Comics added before 1.0 could carry the app's own file name as their title: name them from the original.
+      for (const m of Object.values(st.books)) {
+        if (!/^my-[a-z0-9]+\.[a-z0-9.]+$/i.test(m.title) || !m.src) continue;
+        let name = m.src;
+        try {
+          name = decodeURIComponent(m.src);
+        } catch {
+          // Keep it as it is.
+        }
+        m.title = titleFrom(name.split(/[/:]/).pop() ?? '');
+      }
+      return st;
+    }
   } catch {
     // A fresh start.
   }
@@ -209,6 +226,7 @@ export function noteOpened(id: string, meta: { title?: string; author?: string; 
   if (meta.lang && /^ta/i.test(meta.lang)) next.lang = 'ta';
   if (meta.cover && !m.cover) next.cover = meta.cover;
   put(next);
+  renameBook(`free:${id}`, { title: next.title, authors: next.author });
 }
 
 /** Keep a book's cover (a JPEG data URL from the page) as a file; the web preview keeps the data URL. */

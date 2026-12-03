@@ -17,14 +17,14 @@ export default function PodcastSearch() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [q, setQ] = useState('');
-  const [found, setFound] = useState<{ q: string; shows: Show[] } | null>(null);
+  const [found, setFound] = useState<{ q: string; shows: Show[]; failed?: boolean } | null>(null);
   useEffect(() => {
     const term = q.trim();
     if (!term || /^(https?:\/\/|feed:|podcast:)/i.test(term)) return;
     const t = setTimeout(() => {
       searchShows(term)
         .then((shows) => setFound({ q: term, shows }))
-        .catch(() => setFound({ q: term, shows: [] }));
+        .catch(() => setFound({ q: term, shows: [], failed: true }));
     }, 350);
     return () => clearTimeout(t);
   }, [q]);
@@ -44,6 +44,7 @@ export default function PodcastSearch() {
       .finally(() => setAdding(false));
   };
   const results = q.trim() && !link && found?.q === q.trim() ? found.shows : null;
+  const failed = !!results && !!found?.failed;
 
   return (
     <View style={{ flex: 1, backgroundColor: C.page, paddingTop: insets.top + 8 }}>
@@ -106,7 +107,7 @@ export default function PodcastSearch() {
             ))
           ) : (
             <T v="body" color={C.ink2}>
-              Nothing found. Try other words, or check your connection.
+              {failed ? 'No connection. Check your internet and try again; downloaded episodes still play.' : 'Nothing found. Try other words or the show’s name.'}
             </T>
           )
         ) : (

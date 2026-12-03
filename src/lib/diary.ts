@@ -122,7 +122,20 @@ export function fromCatalog(b: Book): BookRef {
   return { key: `free:${b.id}`, title: b.title, authors: b.authorRoman ? `${b.author} (${b.authorRoman})` : b.author, cover: b.cover, year: b.year, lang: b.lang, source: 'free', freeId: b.id };
 }
 
+/** A share of a book as a whole percent to show: 100 only when it's finished, 1 as soon as it's started. */
+export const percentOf = (part: number) => (part >= 1 ? 100 : part > 0 ? Math.min(99, Math.max(1, Math.floor(part * 100))) : 0);
+
 export const entry = (key: string): Entry | undefined => state.entries[key];
+
+/** One of the reader's own books learned its real title or author (on first opening it): the diary follows. */
+export function renameBook(key: string, to: { title?: string; authors?: string }) {
+  const e = state.entries[key];
+  if (!e) return;
+  const title = to.title || e.book.title;
+  const authors = to.authors || e.book.authors;
+  if (title === e.book.title && authors === e.book.authors) return;
+  put({ ...e, book: { ...e.book, title, authors }, updatedAt: Date.now() });
+}
 
 /** Put a book on a shelf (or move it there), with the dates a shelf implies. */
 export function shelve(book: BookRef, shelf: Shelf) {

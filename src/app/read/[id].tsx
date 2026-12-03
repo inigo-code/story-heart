@@ -598,10 +598,10 @@ function Waiting({ b, theme, phase, part, onRetry, onClose }: { b: Book; theme: 
         <RoundButton name="close" label="Close" tone={{ bg: theme.bar, fg: theme.fg, line: theme.line }} onPress={onClose} />
       </View>
       <BookCover b={b} width={150} />
-      <T v="section" color={theme.fg} style={{ marginTop: 28, textAlign: 'center' }} numberOfLines={2}>
+      <T v="section" color={theme.fg} style={{ marginTop: 28, textAlign: 'center', alignSelf: 'stretch' }} numberOfLines={2}>
         {b.title}
       </T>
-      <T v="body" color={theme.mute} style={{ marginTop: 8, textAlign: 'center' }} accessibilityLiveRegion="polite">
+      <T v="body" color={theme.mute} style={{ marginTop: 8, textAlign: 'center', alignSelf: 'stretch' }} accessibilityLiveRegion="polite">
         {line}
       </T>
       {phase === 'getting' ? (
@@ -713,7 +713,7 @@ function Contents({
               const label = name(t.label);
               const on = !!current && label === current;
               return (
-                <Tap key={`${t.href}${i}`} onPress={() => onPick(t.href)} accessibilityRole="button" accessibilityState={{ selected: on }} scale={0.99} style={[row, { paddingLeft: GUTTER + t.depth * 16 }]}>
+                <Tap key={`${t.href}#${i}`} onPress={() => onPick(t.href)} accessibilityRole="button" accessibilityState={{ selected: on }} scale={0.99} style={[row, { paddingLeft: GUTTER + t.depth * 16 }]}>
                   <T v={on ? 'label' : 'body'} color={theme.fg} style={{ flex: 1, fontSize: t.depth ? 15 : 16 }} numberOfLines={2}>
                     {label}
                   </T>
@@ -774,7 +774,7 @@ function DefineSheet({ word, found, theme }: { word: string; found: Answer | nul
   return (
     <ScrollView contentContainerStyle={{ paddingHorizontal: GUTTER, paddingBottom: 8, gap: 22 }}>
       {found.defs.map((d, i) => (
-        <View key={`${d.word}${i}`} style={{ gap: 12 }}>
+        <View key={`${d.word}#${i}`} style={{ gap: 12 }}>
           <View>
             {head(d.word)}
             {d.say ? (

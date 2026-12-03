@@ -5,7 +5,7 @@ import { Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { readAgain, recall, remove, setProgress, shelve, useDiary } from '@/lib/diary';
+import { percentOf, readAgain, recall, remove, setProgress, shelve, useDiary } from '@/lib/diary';
 import type { BookRef, Entry } from '@/lib/diary';
 import { tintOf } from '@/ui/cover';
 import { RefCover, SHELF_ICON, artOf, chooseShelf, shelfName } from '@/ui/diary';
@@ -48,11 +48,11 @@ function Progress({ e }: { e: Entry }) {
     <View>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
         <Animated.View style={[{ flexDirection: 'row', alignItems: 'baseline' }, a]}>
-          <T style={{ fontFamily: F.display, fontSize: 56, lineHeight: 62, letterSpacing: -1.5, color: C.ink }}>{Math.round(pct * 100)}</T>
+          <T style={{ fontFamily: F.display, fontSize: 56, lineHeight: 62, letterSpacing: -1.5, color: C.ink }}>{percentOf(pct)}</T>
           <T style={{ fontFamily: F.display, fontSize: 26, lineHeight: 30, color: C.ink2 }}>%</T>
         </Animated.View>
         <T v="metaM" color={C.ink2}>
-          {shown !== null ? `Page ${shown} of ${pages}` : e.shelf === 'read' ? 'Finished' : 'Drag to where you are'}
+          {shown !== null ? `Page ${shown.toLocaleString('en-IN')} of ${(pages ?? 0).toLocaleString('en-IN')}` : e.shelf === 'read' ? 'Finished' : 'Drag to where you are'}
         </T>
       </View>
       <Track value={e.percent} label="How far along" onMove={setLive} onDone={(p) => (setLive(null), commit({ percent: p }))} />

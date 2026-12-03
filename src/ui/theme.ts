@@ -6,7 +6,8 @@
 export const C = {
   ink: '#111111',
   ink2: '#6B6B70',
-  mute: '#9C9CA2',
+  /** Quiet text, placeholders and chevrons: the lightest grey that keeps AA contrast (4.5:1) on the page and the band. */
+  mute: '#6F6F74',
   line: '#EAE8E4',
   /** A slightly warmer line for outlined controls. */
   outline: '#E2E0DC',

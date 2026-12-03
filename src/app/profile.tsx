@@ -6,7 +6,7 @@ import { sizeLabel, useDownloads } from '@/lib/downloads';
 import { useProgress } from '@/lib/progress';
 import { setSettings, useSettings } from '@/lib/settings';
 import { timeLabel } from '@/lib/stats';
-import { useSync } from '@/lib/sync';
+import { accountsOn, useSync } from '@/lib/sync';
 import { Rise } from '@/ui/motion';
 import { Button, Group, Icon, Page, Row, SectionHead, T } from '@/ui/parts';
 import { C, GUTTER, R } from '@/ui/theme';
@@ -47,15 +47,15 @@ export default function Profile() {
             <Icon name={sync.email ? 'cloud-done' : 'lock'} size={22} color={C.white} filled />
           </View>
           <View style={{ flex: 1 }}>
-            <T v="label" color={C.white} numberOfLines={1}>
+            <T v="label" color={C.white} numberOfLines={2}>
               {sync.email ?? 'Your diary stays on this phone'}
             </T>
             <T v="meta" color="rgba(255,255,255,0.7)">
-              {sync.email ? (sync.state === 'error' ? 'Not synced just now. It tries again soon.' : 'Your diary syncs with your other phones.') : 'Sign in only to have it on your other phones too.'}
+              {sync.email ? (sync.state === 'error' ? 'Not synced just now. It tries again soon.' : 'Your diary syncs with your other phones.') : accountsOn ? 'Sign in only to have it on your other phones too.' : 'Nothing leaves it. Sign-in for your other phones comes later.'}
             </T>
           </View>
         </View>
-        <Button small kind="light" label={sync.email ? 'Account' : 'Sign in'} onPress={() => router.push('/account')} style={{ alignSelf: 'flex-start' }} />
+        {accountsOn ? <Button small kind="light" label={sync.email ? 'Account' : 'Sign in'} onPress={() => router.push('/account')} style={{ alignSelf: 'flex-start' }} /> : null}
       </Rise>
 
       <Rise i={2} style={{ marginTop: 26 }}>

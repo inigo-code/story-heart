@@ -42,12 +42,14 @@ export default function KindPage() {
               {title ?? tags.join(', ')}
             </T>
             <T v="meta" color={C.ink2} style={{ paddingHorizontal: GUTTER, marginTop: 4 }}>
-              {`${books.length.toLocaleString()} free books`}
+              {books.length ? `${books.length.toLocaleString('en-IN')} free ${books.length === 1 ? 'book' : 'books'}` : 'No books on this shelf yet.'}
             </T>
           </View>
         }
         renderItem={({ item }) => <BookTile b={item} width={tile} titled />}
       />
+      {/* The status bar's strip stays solid over the scrolling shelf (DESIGN.md). */}
+      <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: C.page }} />
     </View>
   );
 }

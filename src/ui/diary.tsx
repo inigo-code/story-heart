@@ -5,7 +5,7 @@ import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withDelay, wi
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { book as findBook } from '@/lib/catalog';
-import { SHELVES, entry, remove, shelve, useDiary } from '@/lib/diary';
+import { SHELVES, entry, percentOf, remove, shelve, useDiary } from '@/lib/diary';
 import type { BookRef, Entry, Shelf } from '@/lib/diary';
 
 import { tintOf } from './cover';
@@ -28,7 +28,7 @@ export const SHELF_ICON: Record<Shelf, IconName> = { want: 'bookmark', reading: 
 export const shelfName = (s: Shelf) => SHELVES.find((x) => x.id === s)!.label;
 
 export const progressLine = (e: Entry) =>
-  e.shelf === 'read' ? 'Finished' : e.page && e.book.pages ? `Page ${e.page} of ${e.book.pages}` : e.percent > 0 ? `${Math.round(e.percent * 100)}% read` : 'Not started';
+  e.shelf === 'read' ? 'Finished' : e.page && e.book.pages ? `Page ${e.page.toLocaleString('en-IN')} of ${e.book.pages.toLocaleString('en-IN')}` : e.percent > 0 ? `${percentOf(e.percent)}% read` : 'Not started';
 
 // ---- The shelf sheet, opened from anywhere with `chooseShelf(book)`. ----
 
@@ -227,11 +227,11 @@ export function ContinueCard({ e, width }: { e: Entry; width: number }) {
           <View style={{ height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.22)', overflow: 'hidden' }}>
             <Animated.View style={[{ height: 6, borderRadius: 3, backgroundColor: C.white }, bar]} />
           </View>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <T v="metaM" color={C.white}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', columnGap: 12 }}>
+            <T v="metaM" color={C.white} style={{ flexShrink: 1 }}>
               {progressLine(e)}
             </T>
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginLeft: 'auto' }}>
               <T v="metaM" color="rgba(255,255,255,0.85)">
                 {readable ? 'Read' : 'Update'}
               </T>
@@ -257,7 +257,7 @@ export function EntryTile({ e, width }: { e: Entry; width: number }) {
         <RefCover b={e.book} width={width} />
         {e.shelf === 'reading' && e.percent > 0 ? (
           <View style={styles.tilePct}>
-            <T v="small" color={C.white} allowFontScaling={false} style={{ fontSize: 11 }}>{`${Math.round(e.percent * 100)}%`}</T>
+            <T v="small" color={C.white} allowFontScaling={false} style={{ fontSize: 11 }}>{`${percentOf(e.percent)}%`}</T>
           </View>
         ) : null}
       </View>

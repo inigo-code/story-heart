@@ -140,7 +140,7 @@ export default function Home() {
             <View style={{ flex: 1 }}>
               <T v="label">{s.dailyMinutes ? `${s.dailyMinutes} minutes a day` : 'Read a little every day'}</T>
               <T v="meta" color={C.ink2}>
-                Reading and listening both count. Start a streak today.
+                {`Reading and listening both count. ${streak > 1 ? `${streak.toLocaleString('en-IN')} days in a row.` : minutes > 0 ? 'Come back tomorrow to start a streak.' : 'Start a streak today.'}`}
               </T>
             </View>
           </View>
@@ -189,10 +189,13 @@ function Shelves() {
             scale={0.96}
             style={{ flex: 1, minHeight: 118, borderRadius: R.card, borderWidth: 1, borderColor: C.line, padding: 12, overflow: 'hidden' }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-              <T style={{ fontFamily: F.display, fontSize: 32, lineHeight: 36, color: C.ink }}>{list.length}</T>
+              <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} style={{ flexShrink: 1, fontFamily: F.display, fontSize: 32, lineHeight: 36, color: C.ink }}>
+                {list.length.toLocaleString('en-IN')}
+              </T>
               <Icon name={SHELF_ICON[s.id]} size={18} color={list.length ? C.flame : C.mute} filled />
             </View>
-            <T v="metaM" numberOfLines={2} style={{ marginTop: 2 }}>
+            {/* One line that shrinks rather than breaking a word in two at large text sizes. */}
+            <T v="metaM" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ marginTop: 2 }}>
               {s.short}
             </T>
             {/* The newest covers peek over the card's foot, under the label. */}

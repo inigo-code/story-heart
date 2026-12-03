@@ -36,7 +36,9 @@ export function QuoteCard({ q, showBook = true }: { q: Quote; showBook?: boolean
         <T style={{ fontFamily: F.display, fontSize: 52, lineHeight: 44, color: tint, marginBottom: -12 }} accessibilityElementsHidden importantForAccessibility="no">
           “
         </T>
-        <T style={{ fontFamily: fontFor(F.serif, q.text), fontSize: size, lineHeight: Math.round(size * (tamil ? 1.7 : 1.38)), color: C.ink, letterSpacing: tamil ? 0 : -0.15 }}>{q.text}</T>
+        <T style={{ fontFamily: fontFor(F.serif, q.text), fontSize: size, lineHeight: Math.round(size * (tamil ? 1.7 : 1.38)), color: C.ink, letterSpacing: tamil ? 0 : -0.15 }} numberOfLines={12}>
+          {q.text}
+        </T>
         {q.note ? (
           <T style={{ fontFamily: fontFor(F.italic, q.note), fontSize: 15.5, lineHeight: 22, color: C.ink2, marginTop: 10 }} numberOfLines={4}>
             {q.note}
