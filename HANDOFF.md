@@ -24,6 +24,33 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
 
 ## Open work
 
+- **Pending work, done on 2026-12-03 ("do pending").**
+  - **Keep-alive and backup:** `supabase/schema.sql` gains `ping()` (returns 1, open to signed-out callers; already run
+    on the project), because the tables are closed to them. In the backups repo (`Prompt Heartackups`, private
+    inigo-code/prompt-heart-backups), `keepalive.yml` pings Story Heart too and `backup-story-heart.yml` makes a
+    nightly encrypted backup once the `STORY_HEART_DB_URL` secret is set. Committed there as `ec072fe`, **not pushed**
+    (the push was refused by the session's permission check; Inigo pushes it).
+  - **EAS:** `eas init` was refused by the permission check; Inigo runs it, then the two `env:set` lines of SETUP.md
+    step 4.
+  - **Phone build 42** (C:\sh, with `.env.local`): the keys are in the bundle and You shows Sign in. A locked PDF
+    says "This PDF is locked with a password, and Story Heart can't open locked files." Build 41's bundling hung for
+    45 minutes with no CPU use (several Metro servers were running); stopping it and building again took 2 minutes.
+    Not checked on the emulator: signing in (its diary is the demo one, which would join a real account) and the
+    fingerprint lock (it would need a screen lock on the shared emulator). Check both on a real phone.
+  - **Graphics:** `store/graphics/feature-graphic.png` (1024 × 500, five Standard Ebooks covers) and
+    `store/graphics/screenshots/01-07.png` (1080 × 2160, the demo diary, 07 the reader). The site's reading row now
+    shows the reader (`assets/screens/reader.webp`).
+  - **F-Droid:** `Heart Apps\Story Heart F-Droid` has its keystore, config, store text, graphics and README
+    (fingerprint `5FDE0E7C…471B`); nothing published. Its planned address is heartapps.github.io/story-heart/fdroid/repo,
+    which `publish_heartapps.py` doesn't carry yet.
+  - **Site:** before release it says "Coming soon" (the repo is private, so its release links were 404s); the privacy
+    policy is effective 3 December 2026, since sign-in emails link to it. `Sites\Story Heart` is now a local git repo
+    (no remote), and `Tools\publish_heartapps.py` has `"Story Heart": "story-heart"` in PARTS; the dry run builds.
+    Publishing was refused by the permission check; Inigo runs `python publish_heartapps.py` in Tools.
+  - **Project Madurai:** Inigo sent the email (`store/project-madurai-email.md`).
+  - **apps.json:** left for release day. Adding Story Heart rewrites four other apps' About cards and four sites'
+    footers, which then need OTAs and publishes.
+
 - **Accounts: the Supabase project (2026-12-03).** Inigo made the third Supabase account; the project **Story Heart**
   (ref `fnklfdbvxwcnfhulvezh`, Sydney, Free) has the schema, email codes of six digits, and its URL and publishable key
   in `.env.local` (gitignored), and sends codes through Resend with Story Heart's own email

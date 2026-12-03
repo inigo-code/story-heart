@@ -13,7 +13,8 @@ Resend's test address `delivered@resend.dev` went out, which left an unconfirmed
 Authentication, Users. Then Inigo signed in on two web previews (`localhost:8084` and `127.0.0.1:8084`, two separate
 storages): the diary went up, a change made on the server came down, and the second preview got the whole diary. That
 run found that this project granted the API roles nothing on the new tables; schema.sql now grants exactly what's
-needed (the grants were run here). Still to do: the EAS half of step 4 (after `eas init`), and steps 5 to 6.
+needed (the grants were run here). Still to do: the EAS half of step 4 (after `eas init`), step 5, and step 6's push and secret (the workflows are
+committed in the backups repo, not pushed; `ping()` is already on the project).
 
 ## 1. Create the project
 
@@ -81,9 +82,14 @@ trending-by-language lists.
 
 ## 6. Keep the free project awake, and back it up
 
-Free projects pause after a week without activity. Add Story Heart's URL and publishable key to the keep-alive matrix
-in the private repo inigo-code/prompt-heart-backups (`.github/workflows/keepalive.yml`), and add the project to the
-nightly encrypted backup there (PLAN.md section 11).
+Free projects pause after a week without activity. The private repo inigo-code/prompt-heart-backups does both:
+
+- `.github/workflows/keepalive.yml` reads `rest/v1/rpc/ping` once a day. Story Heart's tables are closed to
+  signed-out callers, so `schema.sql` gives it a `ping()` that returns 1 and touches no data.
+- `.github/workflows/backup-story-heart.yml` makes a nightly encrypted backup (the diary rows, Premium, the schema and
+  the accounts) with the repo's `BACKUP_PASSPHRASE`. It needs one secret of its own, `STORY_HEART_DB_URL`: in this
+  project, **Connect → Session pooler**, with the database password filled in, pasted into the repo's **Settings →
+  Secrets and variables → Actions**. Until then each run says so and stops without failing.
 
 ## 7. The public delete-account page
 

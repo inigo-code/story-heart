@@ -94,3 +94,15 @@ $$;
 revoke all on function public.delete_my_account() from public;
 revoke all on function public.delete_my_account() from anon;
 grant execute on function public.delete_my_account() to authenticated;
+
+-- The daily keep-alive (a free project pauses after a week without activity). The tables are closed to signed-out
+-- callers, so the ping reads this instead: it touches no data and returns 1.
+create or replace function public.ping()
+returns integer
+language sql
+stable
+set search_path = ''
+as $$ select 1 $$;
+
+revoke all on function public.ping() from public;
+grant execute on function public.ping() to anon, authenticated;
