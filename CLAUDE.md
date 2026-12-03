@@ -16,7 +16,8 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
 - `src/lib/`: no UI. `settings.ts` (one kv-store value), `storage.ts` (expo-sqlite kv-store; `storage.web.ts` for the
   web preview), `whatsNew.ts`, `heartAppsList.ts`, `problemReport.ts` and `problemLog.ts` (master copies in
   Heart Apps\Tools\expo\problem-report).
-- `src/lib/catalog.ts`: the hand-picked free books (each with its designed cover), collections and genres.
+- `src/lib/catalog.ts`: the hand-picked free books (each with its designed cover), collections and genres, and the
+  English library from `gutenberg.json` (built by `tools/library/make_gutenberg.py`). `net.ts`: the app's user agent.
 - `src/lib/diary.ts`: the reader's books on three shelves, with progress, dates, rating and review, earlier readings,
   and quotes (one kv-store value until the tables of PLAN.md section 6). `booksearch.ts`: any book from Open Library, then Google Books (no keys; dev builds
   fall back to a few public-domain books when the network is closed). `progress.ts`: minutes a day and the streak.

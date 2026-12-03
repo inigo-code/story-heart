@@ -1,5 +1,7 @@
 import { Directory, File, Paths } from 'expo-file-system';
 
+import { UA } from './net';
+
 // Downloaded books on the phone: one file each in the app's own storage (no storage permission), books/<id>.epub.
 // The web preview keeps them in the browser's cache instead (bookFiles.web.ts).
 
@@ -16,6 +18,7 @@ export async function fetchBook(id: string, url: string, onProgress?: (part: num
   const part = new File(folder(), `${id}.part`);
   if (part.exists) part.delete();
   const got = await File.downloadFileAsync(url, part, {
+    headers: UA,
     idempotent: true,
     onProgress: ({ bytesWritten, totalBytes }) => totalBytes > 0 && onProgress?.(bytesWritten / totalBytes),
   });

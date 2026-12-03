@@ -6,7 +6,7 @@ import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring } 
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BOOKS, book as findBook } from '@/lib/catalog';
+import { allBooks, book as findBook } from '@/lib/catalog';
 import { SHELVES, fromCatalog, shelve, useDiary } from '@/lib/diary';
 import { removeDownload, sizeLabel, useDownloads } from '@/lib/downloads';
 import { positionOf } from '@/lib/positions';
@@ -62,8 +62,9 @@ export default function BookPage() {
   };
   const bg = tintOf(b.art);
   const by = b.authorRoman ?? b.author;
-  const more = BOOKS.filter((x) => x.id !== b.id && (x.authorRoman ?? x.author) === by);
-  const alike = more.length ? more : BOOKS.filter((x) => x.id !== b.id && x.tags.some((t) => b.tags.includes(t) && t !== 'Classics')).slice(0, 8);
+  const every = allBooks();
+  const more = every.filter((x) => x.id !== b.id && (x.authorRoman ?? x.author) === by).slice(0, 12);
+  const alike = more.length ? more : every.filter((x) => x.id !== b.id && x.tags.some((t) => b.tags.includes(t) && t !== 'Classics')).slice(0, 8);
   const soon = (what: string) => toast(`${what} comes in a later update`, undefined, 'auto-stories');
   const here = downloads.done[b.id];
   const getting = downloads.busy(b.id);
@@ -76,12 +77,13 @@ export default function BookPage() {
   };
   const facts = [
     ['Language', b.lang === 'ta' ? 'Tamil' : 'English'],
+    ['Translated by', b.translator],
     ['Length', b.parts],
     ['Published', b.year],
     ['Kind', b.kind],
     ['Source', b.source],
     ['Licence', b.licence],
-    ['On this phone', here ? sizeLabel(here.size) : undefined],
+    here ? ['On this phone', sizeLabel(here.size)] : ['Download', b.size ? sizeLabel(b.size * 1024) : undefined],
   ].filter((f): f is [string, string] => !!f[1]);
 
   return (
@@ -134,7 +136,7 @@ export default function BookPage() {
               <Icon name="info" size={16} color="rgba(255,255,255,0.7)" />
             </View>
             <T v="meta" color="rgba(255,255,255,0.8)" numberOfLines={1} style={{ flexShrink: 1 }}>
-              {`${b.parts} · ${b.source}`}
+              {[b.parts, b.source].filter(Boolean).join(' · ')}
             </T>
           </View>
           <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -172,14 +174,21 @@ export default function BookPage() {
         </Rise>
 
         <View style={{ backgroundColor: C.page, marginTop: 26, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 24, paddingBottom: insets.bottom + 40, minHeight: 600 }}>
-          <View style={{ paddingHorizontal: GUTTER }}>
-            <T v="section" accessibilityRole="header">
-              About this book
-            </T>
-            <T v="read" color={C.ink2} style={{ marginTop: 8, fontSize: 17, lineHeight: 27 }}>
-              {b.about}
-            </T>
-          </View>
+          {b.about ? (
+            <View style={{ paddingHorizontal: GUTTER }}>
+              <T v="section" accessibilityRole="header">
+                About this book
+              </T>
+              <T v="read" color={C.ink2} style={{ marginTop: 8, fontSize: 17, lineHeight: 27 }}>
+                {b.about}
+              </T>
+              {b.machineAbout ? (
+                <T v="meta" color={C.mute} style={{ marginTop: 6 }}>
+                  {`A summary written by machine, from ${b.source}’s catalogue`}
+                </T>
+              ) : null}
+            </View>
+          ) : null}
 
           <View style={{ marginHorizontal: GUTTER, marginTop: 20, borderTopWidth: 1, borderTopColor: C.line }}>
             {facts.map(([k, v]) => (

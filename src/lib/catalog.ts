@@ -1,4 +1,5 @@
 import type { CoverArt } from '@/ui/cover';
+import { artFor } from '@/ui/cover';
 
 // A first, hand-picked shelf of the free library: real public-domain and nationalised books for every kind of reader,
 // with Tamil books as one shelf among them. Each is out of copyright in India as well as where it was written. Milestones 3 and 4 replace this with the catalogue built by script (PLAN.md section 5), and
@@ -16,11 +17,14 @@ export type Book = {
   roman?: string;
   author: string;
   authorRoman?: string;
+  translator?: string;
   lang: Lang;
   year?: string;
   /** How the book is divided, as its own pages say: "5 parts", "12 stories". */
-  parts: string;
+  parts?: string;
   about: string;
+  /** `about` is a summary written by machine (Project Gutenberg's catalogue says so of its own). */
+  machineAbout?: boolean;
   /** The book's opening words, exactly as printed (cut with … when long). Home's hero and the book page lead with it. */
   firstLine?: string;
   kind: string;
@@ -33,6 +37,8 @@ export type Book = {
   cover?: string;
   /** Where the book's EPUB downloads from (its source's own address). Books without one can't be read in the app yet. */
   epub?: string;
+  /** The EPUB's size in KB, when the catalogue says. */
+  size?: number;
   /** A free recorded audiobook exists (LibriVox). Every book can also be read aloud by the phone. */
   audiobook?: boolean;
 };
@@ -400,7 +406,53 @@ export const BOOKS: Book[] = [
   },
 ];
 
-export const book = (id: string) => BOOKS.find((b) => b.id === id);
+// The English library: Project Gutenberg's most read books that are out of copyright in India and the EU as well as
+// the US, built by tools/library/make_gutenberg.py into gutenberg.json and loaded the first time it's needed. The
+// hand-picked books above lead; a Gutenberg book that is one of them is left out.
+
+type GutenbergRow = [number, string, string, string, string, number[], string, number, number];
+type GutenbergData = { made: string; cutoff: number; tags: string[]; books: GutenbergRow[] };
+
+const sameBook = (title: string, author: string) => `${title.toLowerCase().replace(/[^a-z0-9]/g, '')}|${author.toLowerCase().replace(/[^a-z]/g, '')}`;
+
+let gutenbergCache: { list: Book[]; byId: Map<string, Book> } | null = null;
+
+function gutenberg() {
+  if (gutenbergCache) return gutenbergCache;
+  const data = require('./gutenberg.json') as GutenbergData;
+  const picked = new Set(BOOKS.map((b) => sameBook(b.title, b.author)));
+  const list: Book[] = [];
+  for (const [n, title, author, translator, kind, tags, about, size, plain] of data.books) {
+    if (picked.has(sameBook(title, author))) continue;
+    const id = `pg-${n}`;
+    list.push({
+      id,
+      title,
+      author,
+      translator: translator || undefined,
+      lang: 'en',
+      about,
+      machineAbout: !!about,
+      kind,
+      source: 'Project Gutenberg',
+      licence: 'Public domain',
+      tags: tags.map((t) => data.tags[t]!),
+      art: artFor(id),
+      epub: `https://www.gutenberg.org/ebooks/${n}.${plain ? 'epub.noimages' : 'epub3.images'}`,
+      size,
+    });
+  }
+  gutenbergCache = { list, byId: new Map(list.map((b) => [b.id, b])) };
+  return gutenbergCache;
+}
+
+/** The English library from Project Gutenberg, most read first. */
+export const gutenbergBooks = (): Book[] => gutenberg().list;
+
+/** Every free book: the hand-picked ones, then the English library. */
+export const allBooks = (): Book[] => [...BOOKS, ...gutenberg().list];
+
+export const book = (id: string) => BOOKS.find((b) => b.id === id) ?? (id.startsWith('pg-') ? gutenberg().byId.get(id) : undefined);
 
 export type Collection = { id: string; title: string; line: string; books: string[] };
 

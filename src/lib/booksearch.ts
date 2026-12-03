@@ -1,13 +1,9 @@
-import { Platform } from 'react-native';
-
 import type { BookRef } from './diary';
+import { UA } from './net';
 
 // Finding any book for the diary: Open Library first (open data, no key), then Google Books (no key, its free daily
 // quota) for Indian and Tamil titles or when Open Library finds little. Only the words searched are sent. An ISBN
 // (10 or 13 digits) is looked up as one.
-
-// Open Library asks apps to name themselves. Browsers don't let a page set this, so the web preview sends none.
-const UA: Record<string, string> = Platform.OS === 'web' ? {} : { 'User-Agent': 'StoryHeart/0.1 (Android app)' };
 
 const isbnOf = (q: string) => {
   const d = q.replace(/[^0-9Xx]/g, '');
