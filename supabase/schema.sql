@@ -4,7 +4,9 @@
 -- Sync model (Watch Heart's, in one table):
 --   * Every record the app keeps is one JSON row (`data`): a book on a shelf ('entry'), a quote, a place in a book
 --     ('position'), a book's bookmarks, a place in a recording ('place'), a phone's minutes for a day ('day', id
---     `YYYY-MM-DD@phone`), and the reading goals ('prefs'). (user_id, kind, id) is the key; ids are the app's own.
+--     `YYYY-MM-DD@phone`), and the reading goals ('prefs').
+--     Kinds added later ride in 'prefs' with the id `kind:id` (podcasts: 'show:', 'episode:', 'queue:'), so this
+--     table needs no change for them. (user_id, kind, id) is the key; ids are the app's own.
 --   * Deletes are tombstones (`removed`), so the other phones learn of them.
 --   * Last write wins on modified_at (the phone's ms clock): a write that isn't newer than the stored row is ignored.
 --   * server_updated_at is set here, and is what phones pull from.

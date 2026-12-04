@@ -31,7 +31,7 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
   audiobooks and episodes (it finds a file's real address ahead, `warm`), with the lock screen, speed, sleep timer, kept places, bookmarks of moments (`clips`) and Up next (`queue`). `progress.ts`: minutes a day (by kind) and the streak. `stats.ts`: a week, month or year's
   numbers. `reminder.ts` (expo-notifications; `.web.ts` none). `shareImage.ts` (a view as a story picture; `.web.ts` none).
   `lock.ts` (App lock: expo-local-authentication; `.web.ts` none). `backup.ts` (the diary as one file; `.web.ts` none).
-  `supabase.ts` (null until its two EXPO_PUBLIC_ values are set) and `sync.ts` (the account and sync: `syncable`,
+  `supabase.ts` (null until its two EXPO_PUBLIC_ values are set) and `sync.ts` (the account and sync: `syncable`, podcasts in `podSync.ts`,
   `touch`, one `records` table; `supabase/schema.sql`, `supabase/SETUP.md`).
   `podcasts.ts`: Apple's public charts, lookup and search, each show's RSS feed (only its start is asked for), and shows added by link;
   lists are kept on the phone and shown at once, refreshed behind (`onFresh`, `refreshPodcasts` for pull to refresh), and OPML in and

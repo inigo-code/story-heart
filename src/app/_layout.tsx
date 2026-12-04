@@ -18,6 +18,8 @@ import { startSync } from '@/lib/sync';
 import { warmLibrary } from '@/lib/catalog';
 import { entry, setProgress } from '@/lib/diary';
 import { onFinished } from '@/lib/player';
+// Podcasts' sync sources, registered before the first sync.
+import '@/lib/podSync';
 import { startProblemLog } from '@/lib/problemReport';
 import { useSettings } from '@/lib/settings';
 import { CelebrationHost } from '@/ui/celebrate';

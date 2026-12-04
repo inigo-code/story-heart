@@ -533,6 +533,17 @@ function setQueue(queue: Playable[]) {
   saved.queue = queue;
   persist();
   set({ queue });
+  touch('queue', 'next');
+}
+
+/** Up next as it is. */
+export const upNext = () => state.queue;
+
+/** Up next as another phone has it (sync); what's playing here isn't put in it again. */
+export function replaceQueue(queue: Playable[]) {
+  saved.queue = queue.filter((q) => q.key !== state.item?.key);
+  persist();
+  set({ queue: saved.queue });
 }
 
 /** Add to Up next: to play after this one, or at the end. Already there, it moves. Nothing playing, it plays. */

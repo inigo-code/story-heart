@@ -5,6 +5,7 @@ import type { Playable } from './player';
 import { placeOf, places, play, queueAdd } from './player';
 import { hashOf, type Episode } from './podcasts';
 import { storage } from './storage';
+import { touch } from './sync';
 
 // Podcast episodes on the phone, and an episode as something the player plays. A downloaded episode plays from its
 // file, with no connection; any other streams from the show's own feed. The list keeps each one's episode (so the
@@ -79,6 +80,7 @@ export function queueEpisode(ep: Episode, where: 'next' | 'last') {
 function remember(ep: Episode) {
   const key = episodeKey(ep);
   started = { ...started, [key]: ep };
+  touch('episode', key);
   // The fifty most recent are plenty.
   const keys = Object.keys(started);
   if (keys.length > 50) {
@@ -86,6 +88,23 @@ function remember(ep: Episode) {
     keys.sort((a, b) => (at[b]?.at ?? 0) - (at[a]?.at ?? 0));
     started = Object.fromEntries(keys.slice(0, 50).map((k) => [k, started[k]!]));
   }
+  try {
+    storage.setItemSync(STARTED, JSON.stringify(started));
+  } catch {
+    // Kept for this session.
+  }
+}
+
+/** An episode begun, by its key (for sync). */
+export const startedEpisode = (key: string): Episode | undefined => started[key];
+export const startedKeys = () => Object.keys(started);
+
+/** An episode begun on another phone (sync), so it shows in Continue listening here. */
+export function keepStarted(key: string, ep: Episode | null) {
+  const next = { ...started };
+  if (ep) next[key] = ep;
+  else delete next[key];
+  started = next;
   try {
     storage.setItemSync(STARTED, JSON.stringify(started));
   } catch {

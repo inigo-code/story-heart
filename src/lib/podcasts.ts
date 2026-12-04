@@ -2,6 +2,7 @@ import { XMLParser } from 'fast-xml-parser';
 import { PixelRatio } from 'react-native';
 
 import { storage } from './storage';
+import { touch } from './sync';
 import { ENTITIES } from './xml';
 
 // Podcasts: what is trending, by country and genre, from Apple Podcasts' public charts (no key, the same source the
@@ -477,6 +478,9 @@ function knownShows() {
   return known;
 }
 
+/** Keep a show's name and artwork (a show followed on another phone, so it lists here at once). */
+export const rememberShow = (sh: Show) => remember(sh);
+
 function remember(sh: Show) {
   const k = knownShows();
   const { description: _d, ...small } = sh;
@@ -511,9 +515,19 @@ export async function freshEpisodes(shows: Show[], count = 6): Promise<Episode[]
     .sort((a, b) => b.date - a.date);
 }
 
-// ---------- Following (on the phone) ----------
+// ---------- Following (on the phone, and on the reader's other phones once they sign in: podSync.ts) ----------
 
 const FOLLOW = 'pod:following';
+const FOLLOWED_AT = 'pod:followedAt';
+
+/** When each show was followed, for sync (the newer follow or unfollow wins). */
+export function followedAt(): Record<string, number> {
+  try {
+    return JSON.parse(storage.getItemSync(FOLLOWED_AT) ?? '{}') as Record<string, number>;
+  } catch {
+    return {};
+  }
+}
 
 export function following(): string[] {
   try {
@@ -526,8 +540,41 @@ export function following(): string[] {
 const followers = new Set<() => void>();
 
 export function setFollowing(ids: string[]) {
+  const before = new Set(following());
+  const now = new Set(ids);
+  const at = followedAt();
+  // Each show followed or let go goes to the reader's other phones (nothing happens while signed out).
+  for (const id of ids) {
+    if (before.has(id)) continue;
+    at[id] = Date.now();
+    touch('show', id);
+  }
+  for (const id of before) {
+    if (now.has(id)) continue;
+    delete at[id];
+    touch('show', id);
+  }
   try {
     storage.setItemSync(FOLLOW, JSON.stringify(ids));
+    storage.setItemSync(FOLLOWED_AT, JSON.stringify(at));
+  } catch {
+    // Kept for this session.
+  }
+  followers.forEach((f) => f());
+}
+
+/** A show followed (`at` when) or let go (null) on another phone, taken here as it was there. */
+export function followFromSync(id: string, at: number | null) {
+  const ids = following().filter((x) => x !== id);
+  const when = followedAt();
+  if (at) {
+    when[id] = at;
+    // Newest first, as a show followed here goes.
+    ids.splice(ids.findIndex((x) => (when[x] ?? 0) < at) < 0 ? ids.length : ids.findIndex((x) => (when[x] ?? 0) < at), 0, id);
+  } else delete when[id];
+  try {
+    storage.setItemSync(FOLLOW, JSON.stringify(ids));
+    storage.setItemSync(FOLLOWED_AT, JSON.stringify(when));
   } catch {
     // Kept for this session.
   }

@@ -9,10 +9,21 @@ import { supabase } from './supabase';
 // shelf, a quote, a place in a book or a recording, bookmarks, a day's minutes, the goal) is one JSON row in Supabase's
 // `records`, private to its owner by Row Level Security. A change here marks its record; a second or two later the
 // marked records go up, then whatever changed elsewhere comes down. The newer write wins (by the phone's own clock), and
-// a deletion goes up as a tombstone so the other phones learn of it. Book and audio files, the reader's own servers and
-// their passwords, and the app's settings never leave the phone.
+// a deletion goes up as a tombstone so the other phones learn of it. Podcasts too: the shows followed, the episodes
+// begun (for Continue listening) and Up next. Book and audio files, the reader's own servers and their passwords, and
+// the app's settings never leave the phone.
 
-export type Kind = 'entry' | 'quote' | 'position' | 'bookmarks' | 'place' | 'day' | 'prefs';
+export type Kind = 'entry' | 'quote' | 'position' | 'bookmarks' | 'place' | 'day' | 'prefs' | 'show' | 'episode' | 'queue';
+
+/** The kinds the server's table names (supabase/schema.sql checks them). Later kinds ride in 'prefs' as
+ * `kind:id`, so a new kind needs no change on the server. */
+const TABLE = new Set<Kind>(['entry', 'quote', 'position', 'bookmarks', 'place', 'day', 'prefs']);
+const stored = (kind: Kind, id: string): [Kind, string] => (TABLE.has(kind) ? [kind, id] : ['prefs', `${kind}:${id}`]);
+function unstored(kind: Kind, id: string): [Kind, string] {
+  const at = id.indexOf(':');
+  const inner = at > 0 ? (id.slice(0, at) as Kind) : null;
+  return kind === 'prefs' && inner && !TABLE.has(inner) && sources.has(inner) ? [inner, id.slice(at + 1)] : [kind, id];
+}
 
 type Source = {
   /** The record as it is now, or undefined when it's gone. */
@@ -41,6 +52,8 @@ type Meta = {
   device: string;
   lastSyncedAt: number | null;
   premium: boolean;
+  /** The kinds whose records on this phone have joined the account (a kind added in an update joins at its first sync). */
+  seeded?: Kind[];
 };
 
 const KEY = 'sync';
@@ -138,7 +151,8 @@ async function push(user: string) {
     const src = sources.get(kind as Kind);
     if (!src) return [];
     const data = src.read(id);
-    return [{ user_id: user, kind, id, data: data ?? {}, modified_at: at, removed: data === undefined }];
+    const [k, i] = stored(kind as Kind, id);
+    return [{ user_id: user, kind: k, id: i, data: data ?? {}, modified_at: at, removed: data === undefined }];
   });
   for (let i = 0; i < rows.length; i += 500) {
     const { error } = await supabase!.from('records').upsert(rows.slice(i, i + 500), { onConflict: 'user_id,kind,id' });
@@ -160,16 +174,17 @@ async function pull(user: string) {
     const rows = data as Row[];
     for (const r of rows) {
       if (r.server_updated_at && (!newest || Date.parse(r.server_updated_at) > Date.parse(newest))) newest = r.server_updated_at;
-      const key = `${r.kind}|${r.id}`;
+      const [kind, id] = unstored(r.kind, r.id);
+      const key = `${kind}|${id}`;
       const mine = meta.pending[key];
       // A newer change here wins; it goes up with the next push.
       if (mine && mine >= Number(r.modified_at)) continue;
       delete meta.pending[key];
-      const src = sources.get(r.kind);
+      const src = sources.get(kind);
       if (!src) continue;
       applying = true;
       try {
-        src.apply(r.id, r.removed ? null : r.data);
+        src.apply(id, r.removed ? null : r.data);
       } catch {
         // One odd row never stops the rest.
       } finally {
@@ -208,9 +223,17 @@ export function syncNow(): Promise<void> {
         // A first sync (or another account): everything on this phone joins the account, the newer copy winning.
         meta.user = user;
         meta.lastPulledAt = null;
-        for (const [kind, src] of sources) for (const [id, at] of Object.entries(src.all())) meta.pending[`${kind}|${id}`] = Math.max(meta.pending[`${kind}|${id}`] ?? 0, at);
-        saveMeta();
+        meta.seeded = [];
       }
+      // A phone that synced before kinds were counted has its first kinds there already.
+      if (!meta.seeded) meta.seeded = [...TABLE];
+      // Each kind's records join the account once: all of them at a first sync, a kind new in an update at its first.
+      for (const [kind, src] of sources) {
+        if (meta.seeded?.includes(kind)) continue;
+        for (const [id, at] of Object.entries(src.all())) meta.pending[`${kind}|${id}`] = Math.max(meta.pending[`${kind}|${id}`] ?? 0, at);
+        meta.seeded = [...(meta.seeded ?? []), kind];
+      }
+      saveMeta();
       await push(user);
       await pull(user);
       await entitlement(user).catch(() => {});

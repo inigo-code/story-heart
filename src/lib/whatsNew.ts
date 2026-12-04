@@ -34,6 +34,7 @@ export const WHATS_NEW = {
     'Your own books and audiobooks from this phone show in Library, under Your books. Pick an audiobook’s files together, or add its folder, and it plays as one book with its parts.',
     'Your servers and catalogues are your Net Library, in Library. They show by name, open at once with what you saw last, and Audiobookshelf covers show.',
     'Smoother scrolling on Home and Library.',
+    'Signed in, your podcasts follow you to your other phones too: the shows you follow, Continue listening and Up next.',
     'Your books without a cover can have one found: Find covers, in Your books. Books from a catalogue that needs signing in keep their covers too.',
   ],
 };
