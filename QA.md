@@ -149,3 +149,12 @@ charts as now).
   catalogue or source list (a small JSON file naming catalogues) by its link. **1.0.1**
 - Public catalogues checked 2026-12-04: Gutenberg's OPDS (503), Standard Ebooks (401, patrons only), Feedbooks and
   Wikisource's export (bot walls), Internet Archive (no answer): not offered. Unglue.it answers.
+- Checked 2026-12-04 for more free books (Anna's Archive was asked for and refused: it shares books without permission).
+  **FreeTamilEbooks.com fits:** 907 modern Tamil books in 35 genres, listed by its WordPress API
+  (`/wp-json/wp/v2/ebooks`, `genres`, `authors`; its `/opds/` is behind a bot wall, so not that), each EPUB stored on
+  archive.org (the download link redirects there), and each book's licence written inside its EPUB (`dc:rights` or
+  the title page): CC BY, CC BY-SA, public domain, and some CC BY-NC-SA. A build script like `make_tamil.py` would
+  read the licence from each EPUB once and keep only books with a clear one. **OAPEN does not fit yet:** its OAI-PMH
+  feed answers (45,200 books, each with its CC licence and file link in the `xoai` format, mostly PDFs) but its REST
+  API is closed to outside addresses, and the files themselves and its website are behind a bot wall, so the app
+  can't download them. DOAB's API is closed the same way. OAPEN gives API access on request.
