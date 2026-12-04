@@ -40,7 +40,7 @@ export default function Streak() {
 
   return (
     <Page>
-      <Rise i={0} style={{ flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: GUTTER, marginTop: 10, gap: 14 }}>
+      <Rise reveal i={0} style={{ flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: GUTTER, marginTop: 10, gap: 14 }}>
         <View style={{ flex: 1 }}>
           <T style={{ fontFamily: F.display, fontSize: 56, lineHeight: 60, letterSpacing: -1.2, color: C.ink }}>{streak ? `Day ${streak}` : 'Day one'}</T>
           <T v="body" color={C.ink2} style={{ marginTop: 4 }}>
@@ -54,7 +54,7 @@ export default function Streak() {
         <Flame size={96} lit={streak > 0} flicker={streak > 0} />
       </Rise>
 
-      <Rise i={1} style={{ flexDirection: 'row', gap: 10, paddingHorizontal: GUTTER, marginTop: 20 }}>
+      <Rise reveal i={1} style={{ flexDirection: 'row', gap: 10, paddingHorizontal: GUTTER, marginTop: 20 }}>
         {stats.map((x) => (
           <View key={x.label} style={{ flex: 1, borderRadius: R.md, backgroundColor: C.band, paddingVertical: 14, alignItems: 'center' }}>
             <T v="numeral">{x.n}</T>
@@ -65,7 +65,7 @@ export default function Streak() {
         ))}
       </Rise>
 
-      <Rise i={2} style={{ paddingHorizontal: GUTTER, marginTop: 28 }}>
+      <Rise reveal i={2} style={{ paddingHorizontal: GUTTER, marginTop: 28 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <T v="section" style={{ flex: 1 }}>
             {label}

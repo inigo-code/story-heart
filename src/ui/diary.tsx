@@ -3,7 +3,7 @@
 'use no memo';
 
 import { useRouter } from 'expo-router';
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,7 +15,7 @@ import type { BookRef, Entry, Shelf } from '@/lib/diary';
 import { tintOf } from './cover';
 import { openLog } from './log';
 import { RefCover, artOf } from './refCover';
-import { Tap, tick } from './motion';
+import { EASE_OUT, SheetBackdrop, SheetPressable, Tap, tick } from './motion';
 import { Icon, T } from './parts';
 import type { IconName } from './parts';
 import { C, GUTTER, R, lift } from './theme';
@@ -52,10 +52,10 @@ function ShelfBook({ s, on, onPress, i }: { s: (typeof SHELVES)[number]; on: boo
   const t = useSharedValue(0);
   const pick = useSharedValue(on ? 1 : 0);
   useEffect(() => {
-    t.set(withDelay(80 + i * 70, withSpring(1, { damping: 13, stiffness: 160, reduceMotion: RM })));
+    t.set(withDelay(40 + i * 45, withSpring(1, { duration: 360, dampingRatio: 0.85, reduceMotion: RM })));
   }, [i, t]);
   useEffect(() => {
-    pick.set(withSpring(on ? 1 : 0, { damping: 12, stiffness: 180, reduceMotion: RM }));
+    pick.set(withSpring(on ? 1 : 0, { duration: 260, dampingRatio: 0.8, reduceMotion: RM }));
   }, [on, pick]);
   const a = useAnimatedStyle(() => ({ opacity: t.get(), transform: [{ translateY: (1 - t.get()) * 40 - pick.get() * 10 }, { rotate: `${(1 - t.get()) * (i - 1) * 8}deg` }] }));
   const heights = [148, 164, 140];
@@ -108,7 +108,7 @@ function Sheet({ b }: { b: BookRef }) {
     toast(was ? `Moved to ${shelfName(s)}` : `On ${shelfName(s)}`, { label: 'Open', run: () => router.push({ pathname: '/entry/[id]', params: { id: b.key } }) }, SHELF_ICON[s]);
   };
   return (
-    <Pressable style={{ backgroundColor: C.page, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 10, paddingBottom: insets.bottom + 22 }}>
+    <SheetPressable style={{ backgroundColor: C.page, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 10, paddingBottom: insets.bottom + 22 }}>
       <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: C.line, marginBottom: 16 }} />
       <View style={{ flexDirection: 'row', gap: 14, paddingHorizontal: GUTTER, alignItems: 'center' }}>
         <RefCover b={b} width={46} />
@@ -145,7 +145,7 @@ function Sheet({ b }: { b: BookRef }) {
           </T>
         </Pressable>
       ) : null}
-    </Pressable>
+    </SheetPressable>
   );
 }
 
@@ -160,10 +160,10 @@ export function ShelfSheetHost() {
     () => asking,
   );
   return (
-    <Modal visible={!!b} transparent animationType="slide" statusBarTranslucent navigationBarTranslucent onRequestClose={close}>
-      <Pressable onPress={close} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.38)', justifyContent: 'flex-end' }} accessibilityLabel="Close">
+    <Modal visible={!!b} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={close}>
+      <SheetBackdrop onPress={close} accessibilityLabel="Close">
         {b ? <Sheet b={b} /> : null}
-      </Pressable>
+      </SheetBackdrop>
     </Modal>
   );
 }
@@ -174,9 +174,12 @@ export function ShelfButton({ b, onLight = true }: { b: BookRef; onLight?: boole
   const e = get(b.key);
   const pop = useSharedValue(1);
   const shelf = e?.shelf;
+  const was = useRef(shelf);
   useEffect(() => {
-    // A little pop whenever the book lands on (or leaves) a shelf.
-    pop.set(withSequence(withTiming(0.75, { duration: 90, reduceMotion: RM }), withSpring(1, { damping: 7, stiffness: 260, reduceMotion: RM })));
+    // A little pop when the book lands on (or leaves) a shelf: not when the page first draws it.
+    if (was.current === shelf) return;
+    was.current = shelf;
+    pop.set(withSequence(withTiming(0.9, { duration: 90, easing: EASE_OUT, reduceMotion: RM }), withSpring(1, { duration: 320, dampingRatio: 0.65, reduceMotion: RM })));
   }, [shelf, pop]);
   const a = useAnimatedStyle(() => ({ transform: [{ scale: pop.get() }] }));
   return (
@@ -205,7 +208,7 @@ export function ContinueCard({ e, width }: { e: Entry; width: number }) {
   const bg = tintOf(artOf(e.book));
   const fill = useSharedValue(0);
   useEffect(() => {
-    fill.set(withDelay(250, withTiming(e.percent, { duration: 900, reduceMotion: RM })));
+    fill.set(withDelay(120, withTiming(e.percent, { duration: 600, easing: EASE_OUT, reduceMotion: RM })));
   }, [e.percent, fill]);
   const bar = useAnimatedStyle(() => ({ width: `${Math.max(0.03, fill.get()) * 100}%` }));
   // A free book with a copy to read opens straight into the reader; any other book opens its diary page to update.

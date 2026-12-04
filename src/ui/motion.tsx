@@ -1,21 +1,73 @@
 import * as Haptics from 'expo-haptics';
-import type { ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet } from 'react-native';
+import { useEffect, type ReactNode } from 'react';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import type { PressableProps, StyleProp, ViewStyle } from 'react-native';
-import Animated, { FadeInDown, ReduceMotion, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { Easing, FadeInDown, ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
-// The app's motion, kept small: things you touch give way under the finger, and a page's sections rise into place
-// once, in order. Both follow the phone's reduce-motion setting.
+// The app's motion, kept small and quick. Things you touch give way under the finger at once and come back without a
+// wobble; sheets slide up over a dimming page; pages open whole. A page's sections rise into place only where it's an
+// occasion (the welcome, a recap, a streak), not on pages opened many times a day, where waiting for the last section to
+// arrive is lag. All of it follows the phone's reduce-motion setting.
 
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-const SPRING = { damping: 18, stiffness: 320, mass: 0.6 };
+export const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+/** A strong ease-out for things entering or answering a touch: quick at first, so the change is seen at once. */
+export const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
+/** The sheet curve (iOS's), for sheets rising from the foot of the screen. */
+const EASE_SHEET = Easing.bezier(0.32, 0.72, 0, 1);
+
+const PRESS_IN = { duration: 100, easing: EASE_OUT, reduceMotion: ReduceMotion.System };
+const PRESS_OUT = { duration: 160, easing: EASE_OUT, reduceMotion: ReduceMotion.System };
+
+/**
+ * A bottom sheet's backdrop: the page behind dims as the sheet rises, and a tap on it closes the sheet. Its Modal has no
+ * animation of its own (Android's window fade held the sheet back a few hundred ms after the tap).
+ */
+export function SheetBackdrop({ children, ...rest }: Omit<PressableProps, 'style'> & { children: ReactNode }) {
+  const reduced = useReducedMotion();
+  const t = useSharedValue(0);
+  useEffect(() => {
+    t.set(withTiming(1, { duration: reduced ? 120 : 240, easing: EASE_OUT }));
+  }, [reduced, t]);
+  const a = useAnimatedStyle(() => ({ backgroundColor: `rgba(0,0,0,${(0.38 * t.get()).toFixed(3)})` }));
+  return (
+    <AnimatedPressable {...rest} style={[{ flex: 1, justifyContent: 'flex-end' }, a]}>
+      {children}
+    </AnimatedPressable>
+  );
+}
+
+/**
+ * A bottom sheet's body: it slides up from the foot of the screen, by its own height, while its Modal fades the page
+ * behind it. (A layout animation's `entering` doesn't run inside Android's Modal, so it's driven from its measured
+ * height.) With reduce motion it is simply there, as the Modal fades in.
+ */
+export function SheetPressable({ style, children, onLayout, ...rest }: Omit<PressableProps, 'style'> & { style?: StyleProp<ViewStyle>; children: ReactNode }) {
+  const reduced = useReducedMotion();
+  const h = useSharedValue(0);
+  const y = useSharedValue(reduced ? 0 : 1);
+  const a = useAnimatedStyle(() => ({ transform: [{ translateY: y.get() * (h.get() || 2000) }] }));
+  return (
+    <AnimatedPressable
+      {...rest}
+      onLayout={(e) => {
+        onLayout?.(e);
+        if (h.get()) return;
+        h.set(e.nativeEvent.layout.height);
+        if (!reduced) y.set(withTiming(0, { duration: 300, easing: EASE_SHEET }));
+      }}
+      style={[style, a]}>
+      {children}
+    </AnimatedPressable>
+  );
+}
 
 /** A light tick for choices (a chip, a goal), on phones that have it. */
 export function tick() {
   if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
 }
 
-/** A card or cover you can press: it sinks a little under the finger and springs back. */
+/** A card or cover you can press: it sinks a little under the finger and comes back. */
 export function Tap({
   children,
   style,
@@ -28,11 +80,11 @@ export function Tap({
     <AnimatedPressable
       {...rest}
       onPressIn={(e) => {
-        s.set(withSpring(scale, SPRING));
+        s.set(withTiming(scale, PRESS_IN));
         rest.onPressIn?.(e);
       }}
       onPressOut={(e) => {
-        s.set(withSpring(1, SPRING));
+        s.set(withTiming(1, PRESS_OUT));
         rest.onPressOut?.(e);
       }}
       style={[style, a]}>
@@ -65,8 +117,8 @@ export function TapCard({
     <Animated.View style={[style, a]}>
       <Pressable
         onPress={onPress}
-        onPressIn={() => s.set(withSpring(scale, SPRING))}
-        onPressOut={() => s.set(withSpring(1, SPRING))}
+        onPressIn={() => s.set(withTiming(scale, PRESS_IN))}
+        onPressOut={() => s.set(withTiming(1, PRESS_OUT))}
         accessibilityRole="link"
         accessibilityLabel={accessibilityLabel}
         style={StyleSheet.absoluteFill}
@@ -76,15 +128,19 @@ export function TapCard({
   );
 }
 
-/** A section that rises into place when the page opens; `i` is its order on the page. */
-export function Rise({ i = 0, children, style }: { i?: number; children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  // The web preview's layout animations leave stale layers behind when a page scrolls; phones keep the motion.
-  if (Platform.OS === 'web') return <Animated.View style={style}>{children}</Animated.View>;
+/**
+ * A section of a page. On an occasion (`reveal`: the welcome, a recap, a streak) it rises into place when the page
+ * opens, `i` its order; elsewhere it's simply there, as a page opened many times a day should be.
+ */
+export function Rise({ i = 0, reveal = false, children, style }: { i?: number; reveal?: boolean; children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  // The web preview's layout animations leave stale layers behind when a page scrolls.
+  if (!reveal || Platform.OS === 'web') return <View style={style}>{children}</View>;
   return (
     <Animated.View
-      entering={FadeInDown.delay(60 + i * 70)
-        .duration(420)
-        .withInitialValues({ opacity: 0, transform: [{ translateY: 14 }] })
+      entering={FadeInDown.delay(40 + i * 50)
+        .duration(320)
+        .easing(EASE_OUT)
+        .withInitialValues({ opacity: 0, transform: [{ translateY: 12 }] })
         .reduceMotion(ReduceMotion.System)}
       style={style}>
       {children}

@@ -255,7 +255,7 @@ export function FollowToggle({ id, light }: { id: string; light?: boolean }) {
         const ids = following();
         setFollowing(on ? ids.filter((x) => x !== id) : [...ids, id]);
         setOn(!on);
-        s.set(withSequence(withTiming(0.7, { duration: 80 }), withSpring(1, { damping: 7, stiffness: 260, reduceMotion: ReduceMotion.System })));
+        s.set(withSequence(withTiming(0.88, { duration: 80, reduceMotion: ReduceMotion.System }), withSpring(1, { duration: 320, dampingRatio: 0.6, reduceMotion: ReduceMotion.System })));
       }}
       accessibilityRole="button"
       accessibilityState={{ selected: on }}

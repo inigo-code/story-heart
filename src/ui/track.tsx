@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
-import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
+import { EASE_OUT } from './motion';
 import { C } from './theme';
 
 // A bar to drag or tap anywhere along: how far through a book. It reports while moving, and once when let go, and
@@ -31,7 +32,11 @@ export function Track({
   const fill = useSharedValue(value);
   const [active, setActive] = useState(false);
   useEffect(() => {
-    if (!active) fill.set(withTiming(value, { duration: 500, reduceMotion: ReduceMotion.System }));
+    if (active) return;
+    // Playback moves it a little every half second: at an even speed over that half second, so the bar flows rather
+    // than surging and stopping. A jump (a seek, a chapter) gets there quickly.
+    const step = Math.abs(value - fill.get()) < 0.02;
+    fill.set(withTiming(value, step ? { duration: 500, easing: Easing.linear, reduceMotion: ReduceMotion.System } : { duration: 240, easing: EASE_OUT, reduceMotion: ReduceMotion.System }));
   }, [value, active, fill]);
   const at = (x: number) => Math.max(0, Math.min(1, x / width.current));
   const last = useRef(value);

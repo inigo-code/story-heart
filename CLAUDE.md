@@ -47,8 +47,7 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
 - `vendor/foliate-js/`: the reading engine, MIT, copied from its author's GitHub at a pinned commit (see its README).
 - `src/ui/`: `theme.ts` (tokens `C`, fonts `F`, `fontFor`, type scale, radii), `parts.tsx` (text, icons, buttons,
   round header buttons, page frames, rows, chips, tags), `cover.tsx` (real and designed covers, `artFor`, `tintOf`),
-  `books.tsx` (tiles, rows, stacks, collection cards), `goal.tsx` (ring, streak, week), `motion.tsx` (`Tap`, `Rise`,
-  `tick`), `diary.tsx` (the shelf sheet `chooseShelf`, Continue card, shelf tiles), `refCover.tsx` (a diary book's cover),
+  `books.tsx` (tiles, rows, stacks, collection cards), `goal.tsx` (ring, streak, week), `motion.tsx` (`Tap`, `Rise`, `tick`, `SheetBackdrop` and `SheetPressable` for every bottom sheet), `diary.tsx` (the shelf sheet `chooseShelf`, Continue card, shelf tiles), `refCover.tsx` (a diary book's cover),
   `log.tsx` (`Stars`, the log sheet `openLog`), `miniPlayer.tsx` (over the tab bar), `listen.ts` (`listenTo`), `quote.tsx` (`QuoteCard`), `track.tsx` (the one slider), `celebrate.tsx` and `flame.tsx`
   (the streak), `podcast.tsx`, `welcome.tsx`, `icons.tsx` (Material Icons rounded and outlined), `toast.tsx`, `whatsNew.tsx`, `updates.tsx` (the over-the-air update check and restart), `lockGate.tsx` (the lock screen over the app).
 - `assets/fonts/`: static cuts made by `tools/fonts/make_fonts.py` from `assets/fonts/source/` (variable fonts, OFL).

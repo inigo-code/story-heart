@@ -34,7 +34,7 @@ const GLASS = 'rgba(0,0,0,0.18)';
 function Ribbon({ on }: { on: boolean }) {
   const t = useSharedValue(on ? 1 : 0);
   useEffect(() => {
-    t.set(withSpring(on ? 1 : 0, { damping: 10, stiffness: 140, reduceMotion: ReduceMotion.System }));
+    t.set(withSpring(on ? 1 : 0, { duration: 420, dampingRatio: 0.72, reduceMotion: ReduceMotion.System }));
   }, [on, t]);
   const a = useAnimatedStyle(() => ({ transform: [{ translateY: -66 + t.get() * 66 }], opacity: t.get() > 0.02 ? 1 : 0 }));
   return (

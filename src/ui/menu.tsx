@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { tick } from './motion';
+import { SheetBackdrop, SheetPressable, tick } from './motion';
 import { Icon, T } from './parts';
 import type { IconName } from './parts';
 import { C, GUTTER } from './theme';
@@ -38,10 +38,10 @@ export function MenuHost() {
     () => open,
   );
   return (
-    <Modal visible={!!m} transparent animationType="slide" statusBarTranslucent navigationBarTranslucent onRequestClose={close}>
-      <Pressable onPress={close} accessibilityLabel="Close" style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.38)', justifyContent: 'flex-end' }}>
+    <Modal visible={!!m} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={close}>
+      <SheetBackdrop onPress={close} accessibilityLabel="Close">
         {m ? (
-          <Pressable style={{ backgroundColor: C.page, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 10, paddingBottom: insets.bottom + 14 }}>
+          <SheetPressable style={{ backgroundColor: C.page, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 10, paddingBottom: insets.bottom + 14 }}>
             <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: C.line, marginBottom: 12 }} />
             <T v="label" color={C.ink2} numberOfLines={1} style={{ paddingHorizontal: GUTTER, marginBottom: 6 }}>
               {m.title}
@@ -63,9 +63,9 @@ export function MenuHost() {
                 </T>
               </Pressable>
             ))}
-          </Pressable>
+          </SheetPressable>
         ) : null}
-      </Pressable>
+      </SheetBackdrop>
     </Modal>
   );
 }

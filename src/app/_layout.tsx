@@ -9,6 +9,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Platform, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { startAbsSync } from '@/lib/abs';
@@ -65,6 +66,7 @@ const WEB_FONTS: Record<string, number> =
 export default function RootLayout() {
   const [loaded, failed] = useFonts({ ...Rounded.font, ...Outlined.font, ...WEB_FONTS });
   const s = useSettings();
+  const reduced = useReducedMotion();
   const ready = loaded || !!failed;
 
   useEffect(() => {
@@ -100,20 +102,16 @@ export default function RootLayout() {
           <Welcome />
         ) : (
           <LockGate>
-            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.page }, animation: 'ios_from_right' }}>
+            {/* One way of opening a page, so every page arrives alike: it slides in whole over the one you were on, and
+                Back slides it away (Android's own crossfade shows both pages at once, half see-through). Only the
+                reader (which fades in over its book), searches (a layer over what you were on) and the player (rising
+                from the mini player) differ. Reduce motion makes them all a fade. */}
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.page }, animation: reduced ? 'fade' : 'ios_from_right' }}>
               <Stack.Screen name="(tabs)" />
-              <Stack.Screen name="book/[id]" options={{ animation: 'fade_from_bottom' }} />
               <Stack.Screen name="search" options={{ animation: 'fade' }} />
-              <Stack.Screen name="kind/[tag]" options={{ animation: 'fade_from_bottom' }} />
-              <Stack.Screen name="streak" options={{ animation: 'fade_from_bottom' }} />
-              <Stack.Screen name="recap" options={{ animation: 'fade_from_bottom' }} />
-              <Stack.Screen name="show/[id]" options={{ animation: 'fade_from_bottom' }} />
               <Stack.Screen name="podcast-search" options={{ animation: 'fade' }} />
-              <Stack.Screen name="entry/[id]" options={{ animation: 'fade_from_bottom' }} />
-              <Stack.Screen name="quote" options={{ animation: 'fade_from_bottom' }} />
               <Stack.Screen name="read/[id]" options={{ animation: 'fade', gestureEnabled: false }} />
-              <Stack.Screen name="player" options={{ animation: 'slide_from_bottom' }} />
-              <Stack.Screen name="server-add" options={{ animation: 'fade_from_bottom' }} />
+              <Stack.Screen name="player" options={{ animation: reduced ? 'fade' : 'slide_from_bottom' }} />
             </Stack>
             <PageMini />
             <ShelfSheetHost />

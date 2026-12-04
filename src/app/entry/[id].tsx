@@ -2,7 +2,7 @@ import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
-import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { percentOf, readAgain, recall, remove, setProgress, shelve, useDiary } from '@/lib/diary';
@@ -36,7 +36,7 @@ function Progress({ e }: { e: Entry }) {
     tick();
     const before = e.shelf;
     setProgress(e.id, p);
-    pop.set(withSpring(1, { damping: 6, stiffness: 300, velocity: 8, reduceMotion: RM }));
+    pop.set(withSequence(withTiming(1.06, { duration: 90, reduceMotion: RM }), withSpring(1, { duration: 300, dampingRatio: 0.7, reduceMotion: RM })));
     const done = (p.percent ?? (pages && p.page !== undefined ? p.page / pages : 0)) >= 1;
     if (done && before !== 'read') setTimeout(() => openLog(e.id, true), 350);
   };

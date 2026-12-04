@@ -113,8 +113,13 @@ apps, build your own version of it and don't fail to be creative"). What is Stor
 
 ## Motion
 
-Covers and cards sink a little under the finger and spring back; sections rise into place once, 70 ms apart; choices
-give a light haptic tick. All of it follows reduce motion. The web preview skips the rise (it leaves stale layers there).
+Quick and quiet, as the best single-purpose apps are. Covers and cards sink under the finger in 100 ms and come back
+without a wobble; choices give a light haptic tick. Pages open with the phone's own transition, all alike (the reader
+fades in, searches fade over, the player rises); tabs switch at once. Sheets slide up over a page that dims. Pages
+opened many times a day are simply there; sections rise into place (50 ms apart) only on occasions: the welcome, a
+recap, a streak. Springs settle without bouncing, except a little on the reader's own acts (a rating's stars, a book
+landing on a shelf, Follow). Progress bars flow. All of it follows reduce motion. The web preview skips the rise (it
+leaves stale layers there).
 
 ## Don't
 

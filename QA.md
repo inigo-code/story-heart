@@ -52,6 +52,17 @@ the best app of its kind, not against nothing.
 | 37 | Comics | The page round a comic stays white in the Night and Black themes | The reader page's own white body covered the theme's colour (books draw their own) | **1.0.1** |
 | 38 | Catalogues | A summary shows `&rsquo;` for an apostrophe | Only four entities were read | **1.0.1**: all named and numbered ones |
 | 39 | Catalogues | Some of Unglue.it's books never download, with a message about the connection | Their library (OAPEN) lets only web browsers past a bot check, which an app mustn't get round; and only a book's first file was tried | **1.0.1**: each of its files in turn, then a plain line saying its library didn't let Story Heart download it |
+| 40 | Everywhere | Pages fill in section by section for up to a second after they open, every time (the "lag" and "not smooth" feel) | Every page's sections rose in 70 ms apart over 420 ms, on pages opened many times a day | **1.0.1**: pages open whole; the rise stays only on the welcome, a recap and a streak, quicker |
+| 41 | Everywhere | Presses wobble: covers, cards, tab icons, Follow and the play button bounce back past their size | Springs with little damping (ratios 0.4 to 0.65), and a squash to 70 to 80% | **1.0.1**: a 100 ms sink and a plain return; a small, settled spring only on the reader's own acts (stars, shelf, Follow) |
+| 42 | Tabs | Switching tabs fades the page and bounces the icon | A fade between peers, used dozens of times a day | **1.0.1**: tabs switch at once; the pill glides in 200 ms |
+| 43 | Pages | Pages open three different ways (from the right, fading up, fading), and Android's own crossfade shows two pages half see-through at once | Per-page transitions | **1.0.1**: one slide for every page; the reader, searches and the player keep theirs; reduce motion fades |
+| 44 | Sheets | Sheets come up with a dark slab rising behind them, and a few hundred ms late | RN Modal's "slide" moves the dimmed backdrop too, and its window fade holds the sheet back | **1.0.1**: the page dims in place while the sheet slides up by its own height, drawn by the app (the More menu went from about 350 ms to 180 ms after the tap on the emulator) |
+| 45 | Library | Covers and stars squash every time a page shows them | The shelf pop and star pop ran when the page first drew, not only when they changed | **1.0.1** |
+| 46 | Player | The progress bar surges and stops twice a second while playing | Each half-second step eased in and out | **1.0.1**: steps run at an even speed; jumps are quick |
+
+Motion checked on the emulator by recording the screen (about 10 frames a second): tab switches, a page opening, the
+More menu and the shelf sheet. Feel (press timing, sheet speed, the slide) still wants a real phone: the emulator drops
+frames, and a sheet still takes about 200 to 330 ms to show there, most of it Android opening the Modal's window.
 
 Checked and working: cold start, Home, Library, collections, a book page, download with Close (it keeps going and the
 page shows it), the reader (cover, contents links, page turns, type and page sheet, scroll mode), the audiobook and

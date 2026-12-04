@@ -12,6 +12,6 @@ export const WHATS_NEW = {
     'All the hand-picked English books download again, and the big illustrated editions now come in seconds as text.',
     'Every top show’s episodes load, including the ones that said No connection.',
     'Share a book or a show from its More, and a quote as a card for your story. Mark a show’s episodes heard or new, with Undo.',
-    'Smoother everywhere while something plays.',
+    'Quicker and steadier everywhere: pages open whole, tabs switch at once, sheets slide up straight away, and nothing wobbles. Smoother while something plays.',
   ],
 };

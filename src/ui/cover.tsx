@@ -241,7 +241,7 @@ export function Cover({ width, title, author, uri, art, flat }: CoverProps) {
         {uri && !failed ? (
           <>
             {/* Art wider than tall (a comic episode's picture) is shown whole, over a blur of itself, not cut to a strip. */}
-            <Image source={{ uri }} style={{ width, height }} contentFit="cover" blurRadius={wide ? 18 : 0} transition={150} onLoad={(e) => setWide(e.source.width > e.source.height * 1.1)} onError={() => setFailed(true)} />
+            <Image source={{ uri }} style={{ width, height }} contentFit="cover" cachePolicy="memory-disk" blurRadius={wide ? 18 : 0} transition={150} onLoad={(e) => setWide(e.source.width > e.source.height * 1.1)} onError={() => setFailed(true)} />
             {wide ? <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="contain" /> : null}
           </>
         ) : (

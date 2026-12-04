@@ -88,7 +88,7 @@ export function Welcome() {
         <ScrollView contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 20, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
           {step === 1 ? (
             <>
-              <Rise i={0}>
+              <Rise reveal i={0}>
                 <T v="display" accessibilityRole="header" style={{ fontSize: 33, lineHeight: 37 }}>
                   What do you like to read and hear?
                 </T>
@@ -97,7 +97,7 @@ export function Welcome() {
                 </T>
               </Rise>
               {INTEREST_GROUPS.map((g, gi) => (
-                <Rise key={g.title} i={gi + 1} style={{ marginTop: 22 }}>
+                <Rise reveal key={g.title} i={gi + 1} style={{ marginTop: 22 }}>
                   <T v="metaM" color={C.mute} accessibilityRole="header">
                     {g.title}
                   </T>
@@ -123,7 +123,7 @@ export function Welcome() {
             </>
           ) : (
             <>
-              <Rise i={0}>
+              <Rise reveal i={0}>
                 <T v="display" accessibilityRole="header" style={{ fontSize: 33, lineHeight: 37 }}>
                   How long a day?
                 </T>
@@ -135,7 +135,7 @@ export function Welcome() {
                 {GOALS.map((g, i) => {
                   const on = g.min === minutes;
                   return (
-                    <Rise key={g.min} i={i + 1}>
+                    <Rise reveal key={g.min} i={i + 1}>
                       <Tap
                         onPress={() => {
                           tick();
@@ -209,7 +209,7 @@ function Hello({ onStart, onSkip }: { onStart: () => void; onSkip: () => void })
                 transform: [{ translateX: (shifts[i] ?? 0) * cw }, { rotate: `${turns[i] ?? 0}deg` }],
                 zIndex: 10 - Math.abs(2 - i),
               }}>
-              <Rise i={Math.abs(2 - i)}>
+              <Rise reveal i={Math.abs(2 - i)}>
                 <BookCover b={b} width={i === 2 ? cw * 1.1 : cw} />
               </Rise>
             </View>
@@ -217,7 +217,7 @@ function Hello({ onStart, onSkip }: { onStart: () => void; onSkip: () => void })
         </View>
       </View>
       <ScrollView bounces={false} style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingHorizontal: GUTTER + 2, paddingTop: 26, justifyContent: 'space-between', gap: 24, paddingBottom: insets.bottom + 14 }}>
-        <Rise i={4} style={{ gap: 12 }}>
+        <Rise reveal i={4} style={{ gap: 12 }}>
           <T v="display" accessibilityRole="header" style={{ fontSize: 35, lineHeight: 39 }}>
             Every story you read and hear, in one place
           </T>
@@ -226,7 +226,7 @@ function Hello({ onStart, onSkip }: { onStart: () => void; onSkip: () => void })
             itself. No ads, and no account needed.
           </T>
         </Rise>
-        <Rise i={5} style={{ gap: 6 }}>
+        <Rise reveal i={5} style={{ gap: 6 }}>
           <Button label="Get started" onPress={onStart} />
           <Button label="Skip for now" kind="quiet" onPress={onSkip} />
         </Rise>

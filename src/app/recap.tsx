@@ -69,7 +69,7 @@ export default function Recap() {
   const unit = (v: number) => v * u;
   return (
     <Page title="Recap">
-      <Rise i={0} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: GUTTER }}>
+      <Rise reveal i={0} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: GUTTER }}>
         <Chip label="Month" on={span === 'month'} onPress={() => (setSpan('month'), setOffset(0))} />
         <Chip label="Year" on={span === 'year'} onPress={() => (setSpan('year'), setOffset(0))} />
         <View style={{ flex: 1 }} />
@@ -81,7 +81,7 @@ export default function Recap() {
         </Pressable>
       </Rise>
 
-      <Rise i={1} style={{ alignItems: 'center', marginTop: 16 }}>
+      <Rise reveal i={1} style={{ alignItems: 'center', marginTop: 16 }}>
         {/* The card is what's shared: everything in it is drawn at the card's own scale, unmoved by the text size. */}
         <View
           ref={card}
@@ -150,7 +150,7 @@ export default function Recap() {
         </View>
       </Rise>
 
-      <Rise i={2} style={{ paddingHorizontal: GUTTER, marginTop: 20, gap: 10 }}>
+      <Rise reveal i={2} style={{ paddingHorizontal: GUTTER, marginTop: 20, gap: 10 }}>
         <Button label={sharing ? 'Making the picture…' : 'Share'} icon="ios-share" onPress={share} disabled={sharing} />
         <T v="small" color={C.mute} style={{ textAlign: 'center' }}>
           The picture is made on this phone, and goes only where you send it.

@@ -2,7 +2,7 @@
 // React Compiler would keep their first answers, so a shelf, a mark or a place would change and the page wouldn't.
 'use no memo';
 
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import Svg, { ClipPath, Defs, Path, Rect } from 'react-native-svg';
@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { entry, logReading } from '@/lib/diary';
 
 import { RefCover } from './refCover';
-import { tick } from './motion';
+import { EASE_OUT, SheetBackdrop, SheetPressable, tick } from './motion';
 import { Button, Icon, T } from './parts';
 import { C, F, GUTTER, R, inputFont } from './theme';
 import { toast } from './toast';
@@ -28,8 +28,12 @@ export const ratingWord = (r?: number) => (r ? RATING_WORDS[Math.ceil(r)] : '');
 /** One star, filled whole, half or not at all; it springs when it fills. */
 function Star({ fill, size, i, id, color }: { fill: 0 | 0.5 | 1; size: number; i: number; id: string; color: string }) {
   const pop = useSharedValue(1);
+  const was = useRef(fill);
   useEffect(() => {
-    if (fill) pop.set(withDelay(i * 35, withSequence(withTiming(1.25, { duration: 110, reduceMotion: RM }), withSpring(1, { damping: 6, stiffness: 260, reduceMotion: RM }))));
+    // Only when the reader fills it: stars already given stay still when a page shows them.
+    const before = was.current;
+    was.current = fill;
+    if (fill && fill !== before) pop.set(withDelay(i * 30, withSequence(withTiming(1.18, { duration: 100, easing: EASE_OUT, reduceMotion: RM }), withSpring(1, { duration: 320, dampingRatio: 0.6, reduceMotion: RM }))));
   }, [fill, i, pop]);
   const a = useAnimatedStyle(() => ({ transform: [{ scale: pop.get() }] }));
   return (
@@ -194,7 +198,7 @@ function Sheet({ ask }: { ask: NonNullable<Ask> }) {
     toast(rating ? `Saved. ${ratingWord(rating)}` : 'Saved', undefined, 'edit-note');
   };
   return (
-    <Pressable style={{ backgroundColor: C.page, borderTopLeftRadius: 26, borderTopRightRadius: 26, maxHeight: '92%' }}>
+    <SheetPressable style={{ backgroundColor: C.page, borderTopLeftRadius: 26, borderTopRightRadius: 26, maxHeight: '92%' }}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 10, paddingBottom: insets.bottom + 22, paddingHorizontal: GUTTER }}>
         <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: C.line, marginBottom: 18 }} />
         <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center' }}>
@@ -240,7 +244,7 @@ function Sheet({ ask }: { ask: NonNullable<Ask> }) {
           <Button label="Save" style={{ flex: 1.4 }} onPress={save} />
         </View>
       </ScrollView>
-    </Pressable>
+    </SheetPressable>
   );
 }
 
@@ -255,11 +259,11 @@ export function LogSheetHost() {
     () => asking,
   );
   return (
-    <Modal visible={!!ask} transparent animationType="slide" statusBarTranslucent navigationBarTranslucent onRequestClose={close}>
+    <Modal visible={!!ask} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={close}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
-        <Pressable onPress={close} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.38)', justifyContent: 'flex-end' }} accessibilityLabel="Close">
+        <SheetBackdrop onPress={close} accessibilityLabel="Close">
           {ask ? <Sheet key={ask.key} ask={ask} /> : null}
-        </Pressable>
+        </SheetBackdrop>
       </KeyboardAvoidingView>
     </Modal>
   );

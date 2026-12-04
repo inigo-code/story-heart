@@ -6,14 +6,14 @@ import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Modal, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { book as findBook } from '@/lib/catalog';
 import { SPEEDS, fractionOf, seekBy, seekTo, setRate, setSleep, skipTo, stop, toggle, usePlayer } from '@/lib/player';
 import { BookCover } from '@/ui/books';
 import { artFor, tintOf } from '@/ui/cover';
-import { Tap, tick } from '@/ui/motion';
+import { SheetBackdrop, SheetPressable, Tap, tick } from '@/ui/motion';
 import { Icon, RoundButton, T } from '@/ui/parts';
 import { Track } from '@/ui/track';
 import { C, GUTTER, R } from '@/ui/theme';
@@ -212,9 +212,9 @@ export default function PlayerPage() {
       </ScrollView>
       <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: bg }} />
 
-      <Modal visible={!!sheet} transparent animationType="slide" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setSheet(null)}>
-        <Pressable onPress={() => setSheet(null)} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.38)', justifyContent: 'flex-end' }} accessibilityLabel="Close">
-          <Pressable style={{ backgroundColor: C.page, borderTopLeftRadius: 26, borderTopRightRadius: 26, maxHeight: '78%', paddingBottom: insets.bottom + 16 }}>
+      <Modal visible={!!sheet} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setSheet(null)}>
+        <SheetBackdrop onPress={() => setSheet(null)} accessibilityLabel="Close">
+          <SheetPressable style={{ backgroundColor: C.page, borderTopLeftRadius: 26, borderTopRightRadius: 26, maxHeight: '78%', paddingBottom: insets.bottom + 16 }}>
             <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: C.line, marginTop: 10, marginBottom: 10 }} />
             <T v="section" style={{ paddingHorizontal: GUTTER, marginBottom: 6 }}>
               {sheet === 'sleep' ? 'Sleep timer' : 'Parts'}
@@ -276,8 +276,8 @@ export default function PlayerPage() {
                     );
                   })}
             </ScrollView>
-          </Pressable>
-        </Pressable>
+          </SheetPressable>
+        </SheetBackdrop>
       </Modal>
     </View>
   );

@@ -1,12 +1,11 @@
 import { useRouter } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
-import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, LinearTransition, ReduceMotion, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { FadeIn, LinearTransition, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MiniPlayer } from '@/ui/miniPlayer';
-import { Tap, tick } from '@/ui/motion';
+import { EASE_OUT, Tap, tick } from '@/ui/motion';
 import { Icon, T } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
 import { C, TAB_BAR, lift } from '@/ui/theme';
@@ -28,18 +27,9 @@ type BarProps = {
   navigateToTab: (routeKey: string) => void;
 };
 
-/** A tab's icon gives a small bounce when the tab is chosen. */
+/** A tab's icon: filled and dark when it's the tab you're on. Tabs are switched many times a day, so it doesn't bounce. */
 function TabIcon({ name, on }: { name: IconName; on: boolean }) {
-  const s = useSharedValue(1);
-  useEffect(() => {
-    if (on) s.set(withSequence(withTiming(0.8, { duration: 90 }), withSpring(1, { damping: 8, stiffness: 260, reduceMotion: ReduceMotion.System })));
-  }, [on, s]);
-  const a = useAnimatedStyle(() => ({ transform: [{ scale: s.get() }] }));
-  return (
-    <Animated.View style={a}>
-      <Icon name={name} size={22} color={on ? C.ink : '#B9B4AC'} filled={on} />
-    </Animated.View>
-  );
+  return <Icon name={name} size={22} color={on ? C.ink : '#B9B4AC'} filled={on} />;
 }
 
 function TabBar({ state, navigateToTab }: BarProps) {
@@ -54,7 +44,7 @@ function TabBar({ state, navigateToTab }: BarProps) {
           if (!tab) return null;
           const on = state.routes[state.index]?.name === r.name;
           return (
-            <Animated.View key={r.key} layout={LinearTransition.springify().damping(18).stiffness(220)}>
+            <Animated.View key={r.key} layout={LinearTransition.duration(200).easing(EASE_OUT).reduceMotion(ReduceMotion.System)}>
               <Pressable
                 onPress={() => {
                   if (on) return;
@@ -67,7 +57,7 @@ function TabBar({ state, navigateToTab }: BarProps) {
                 style={{ minHeight: 46, minWidth: 44, borderRadius: 23, paddingHorizontal: on ? 14 : 11, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: on ? CREAM : 'transparent' }}>
                 <TabIcon name={tab.icon} on={on} />
                 {on ? (
-                  <Animated.View entering={FadeIn.duration(220)}>
+                  <Animated.View entering={FadeIn.duration(150).reduceMotion(ReduceMotion.System)}>
                     <T v="label" color={C.ink} allowFontScaling={false} numberOfLines={1} style={{ fontSize: 13.5 }}>
                       {tab.label}
                     </T>
@@ -91,7 +81,7 @@ export default function TabsLayout() {
     <Tabs
       tabBar={(p) => <TabBar {...(p as unknown as BarProps)} />}
       backBehavior="history"
-      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: C.page }, animation: 'fade' }}>
+      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: C.page }, animation: 'none' }}>
       {TABS.map((t) => (
         <Tabs.Screen key={t.name} name={t.name} />
       ))}

@@ -6,7 +6,7 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import { AppState, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { AppState, Modal, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, ReduceMotion, SlideInDown, SlideInUp, SlideOutDown, SlideOutUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -33,7 +33,7 @@ import { ReaderView } from '@/reader/ReaderView';
 import { SearchBar, SearchPanel, type BookSearch } from '@/reader/search';
 import { BookCover } from '@/ui/books';
 import { openLog } from '@/ui/log';
-import { Tap, tick } from '@/ui/motion';
+import { SheetBackdrop, SheetPressable, Tap, tick } from '@/ui/motion';
 import { Button, Icon, RoundButton, T, type IconName } from '@/ui/parts';
 import { Track } from '@/ui/track';
 import { C, F, GUTTER, R, TAMIL_LEADING, fontFor, hasTamil } from '@/ui/theme';
@@ -597,9 +597,9 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
         <SearchPanel theme={theme} search={search} onQuery={find} onPick={goHit} onClose={() => setFinding(false)} />
       </Modal>
 
-      <Modal visible={!!sheet} transparent animationType="slide" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setSheet(null)}>
-        <Pressable onPress={() => setSheet(null)} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.38)', justifyContent: 'flex-end' }} accessibilityLabel="Close">
-          <Pressable style={{ backgroundColor: theme.bar, borderTopLeftRadius: 26, borderTopRightRadius: 26, maxHeight: '82%', paddingBottom: insets.bottom + 16 }}>
+      <Modal visible={!!sheet} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setSheet(null)}>
+        <SheetBackdrop onPress={() => setSheet(null)} accessibilityLabel="Close">
+          <SheetPressable style={{ backgroundColor: theme.bar, borderTopLeftRadius: 26, borderTopRightRadius: 26, maxHeight: '82%', paddingBottom: insets.bottom + 16 }}>
             <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: theme.line, marginTop: 10, marginBottom: 14 }} />
             {sheet === 'contents' ? (
               <Contents toc={toc} marks={marks} highlights={highlights} theme={theme} current={place?.chapter} name={chapterName} onPick={go} onRemove={(cfi) => removeBookmark(b.id, cfi)} />
@@ -610,8 +610,8 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
             ) : sheet === 'define' && answer ? (
               <DefineSheet word={answer.word} found={answer.found} theme={theme} />
             ) : null}
-          </Pressable>
-        </Pressable>
+          </SheetPressable>
+        </SheetBackdrop>
       </Modal>
     </View>
   );
