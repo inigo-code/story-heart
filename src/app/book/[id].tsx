@@ -217,7 +217,7 @@ export default function BookPage() {
               <T v="section" accessibilityRole="header">
                 {comic ? 'About this comic' : 'About this book'}
               </T>
-              <T v="read" color={C.ink2} style={{ marginTop: 8, fontSize: 17, lineHeight: 27 }}>
+              <T v="read" color={C.ink2} style={{ marginTop: 8, fontSize: 17, lineHeight: hasTamil(b.about) ? 35 : 27 }}>
                 {b.about}
               </T>
               {b.machineAbout ? (

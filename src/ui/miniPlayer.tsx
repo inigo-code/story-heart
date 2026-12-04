@@ -10,6 +10,7 @@ import Animated, { FadeInDown, FadeOutDown, ReduceMotion } from 'react-native-re
 
 import { book as findBook } from '@/lib/catalog';
 import { fractionOf, stop, toggle, usePlayer } from '@/lib/player';
+import { sized } from '@/lib/podcasts';
 import { BookCover } from '@/ui/books';
 import { Tap, tick } from '@/ui/motion';
 import { Icon, T } from '@/ui/parts';
@@ -41,7 +42,7 @@ export function MiniPlayer({ ink, cream }: { ink: string; cream: string }) {
         accessibilityLabel={`${item.title}, ${part ?? ''}. Open the player`}
         scale={0.98}
         style={{ minHeight: MINI_HEIGHT, borderRadius: R.card, backgroundColor: ink, flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 10, paddingRight: 6, overflow: 'hidden' }}>
-        {b ? <BookCover b={b} width={30} flat /> : item.art ? <Image source={{ uri: item.art }} style={{ width: 40, height: 40, borderRadius: 6 }} contentFit="cover" /> : <View style={{ width: 30, height: 45, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}><Icon name="podcasts" size={18} color={cream} /></View>}
+        {b ? <BookCover b={b} width={30} flat /> : item.art ? <Image source={{ uri: sized(item.art, 40) }} style={{ width: 40, height: 40, borderRadius: 6 }} contentFit="cover" cachePolicy="memory-disk" /> : <View style={{ width: 30, height: 45, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}><Icon name="podcasts" size={18} color={cream} /></View>}
         <View style={{ flex: 1, minWidth: 0 }}>
           <T v="label" color={cream} numberOfLines={1} style={{ fontSize: 14 }}>
             {item.title}

@@ -10,12 +10,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { episodeKey, playEpisode, useEpisodes } from '@/lib/episodes';
 import { markHeard, placeOf, putPlaces } from '@/lib/player';
-import { ClosedShow, following, knownShow, setFollowing, show as loadShow } from '@/lib/podcasts';
+import { ClosedShow, following, knownShow, metShow, peek, refreshPodcasts, setFollowing, show as loadShow } from '@/lib/podcasts';
 import type { Episode, Show } from '@/lib/podcasts';
 import { artFor, tintOf } from '@/ui/cover';
 import { openMenu, type MenuItem } from '@/ui/menu';
 import { Rise, tick } from '@/ui/motion';
-import { Button, RoundButton, T, useMiniRoom } from '@/ui/parts';
+import { Button, RoundButton, T, useMiniRoom, usePull } from '@/ui/parts';
 import { Artwork, EpisodeRow, Shimmer } from '@/ui/podcast';
 import { C, GUTTER } from '@/ui/theme';
 import { toast } from '@/ui/toast';
@@ -29,24 +29,34 @@ export default function ShowPage() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const mini = useMiniRoom();
-  const [data, setData] = useState<{ show: Show; episodes: Episode[] } | null | undefined>(undefined);
+  // What the phone holds for the show comes at once; the feed is read again behind it when it is old.
+  const [data, setData] = useState<{ show: Show; episodes: Episode[] } | null | undefined>(() => peek(`show:${id}`));
   const [closed, setClosed] = useState(false);
   const [followed, setFollowed] = useState(() => following().includes(id ?? ''));
-  useEffect(() => {
+  const load = () =>
     loadShow(id ?? '')
       .then(setData)
       .catch((e) => {
         setClosed(e instanceof ClosedShow);
-        setData(null);
+        // A failed refresh keeps what is shown.
+        setData((d) => d ?? null);
       });
+  useEffect(() => {
+    void load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+  const pull = usePull(() => {
+    refreshPodcasts();
+    return load();
+  });
   // With no connection, the episodes downloaded from this show still play.
   const downloaded = Object.values(useEpisodes().done)
     .filter((d) => d.ep.showId === id)
     .map((d) => d.ep)
     .sort((a, b) => b.date - a.date);
   const offline = data === null && !closed && downloaded.length > 0;
-  const s = data?.show ?? (offline ? knownShow(id ?? '') : undefined);
+  // While the feed loads, the show as the chart or search named it, so its artwork and name are there at once.
+  const s = data?.show ?? (data === undefined || offline ? (knownShow(id ?? '') ?? metShow(id ?? '')) : undefined);
   const episodes = data?.episodes ?? (offline ? downloaded : undefined);
   const latest = episodes?.[0];
   const playLatest = () => {
@@ -93,7 +103,7 @@ export default function ShowPage() {
   return (
     <View style={{ flex: 1, backgroundColor: bg }}>
       <StatusBar style="light" />
-      <ScrollView style={{ marginTop: insets.top + 56 }} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ marginTop: insets.top + 56 }} showsVerticalScrollIndicator={false} refreshControl={pull}>
         <Rise i={0} style={{ alignItems: 'center', paddingTop: 6 }}>
           {s ? <Artwork show={s} size={200} /> : <Shimmer width={200} height={200} />}
         </Rise>

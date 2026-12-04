@@ -535,6 +535,53 @@ function tamil() {
 /** The Tamil library from Tamil Wikisource, validated books first. */
 export const tamilBooks = (): Book[] => tamil().list;
 
+// Modern Tamil books from FreeTamilEbooks.com (the Kaniyam Foundation), which their writers put under Creative Commons,
+// built by tools/library/make_freetamil.py into freetamil.json. Only CC BY, CC BY-SA, CC BY-ND and public domain, read
+// from each EPUB: NonCommercial books are left out, as Story Heart sells an optional Premium. Each EPUB and cover
+// downloads from the Internet Archive, where the site keeps them. A row: the site's id, title, author, kind, tags, year
+// it was published there, the Internet Archive item, its EPUB, licence code and version, size in KB, cover file ('' for
+// none), and the site's few lines about it.
+
+type FtRow = [number, string, string, string, number[], string, string, string, string, string, number, string, string];
+type FtData = { made: string; tags: string[]; licences: Record<string, string>; books: FtRow[] };
+
+const IA_FILES = 'https://archive.org/download';
+let ftCache: { list: Book[]; byId: Map<string, Book> } | null = null;
+
+function freeTamil() {
+  if (ftCache) return ftCache;
+  const data = require('./freetamil.json') as FtData;
+  // A book already offered (hand-picked, or from Wikisource) isn't offered twice.
+  const offered = new Set([...BOOKS.filter((b) => b.lang === 'ta'), ...tamil().list].map((b) => `${b.title}|${b.author}`));
+  const list: Book[] = [];
+  for (const [n, title, author, kind, tags, year, item, epub, code, ver, size, cover, about] of data.books) {
+    if (offered.has(`${title}|${author}`)) continue;
+    const id = `ft-${n}`;
+    const name = data.licences[code] ?? code;
+    list.push({
+      id,
+      title,
+      author,
+      lang: 'ta',
+      year: year || undefined,
+      about: about || `${KIND_PHRASE[kind] ?? 'A book'} by ${author}, published free under ${code === 'pd' ? 'no copyright' : 'a Creative Commons licence'} by FreeTamilEbooks.com.`,
+      kind: kind === 'Book' ? 'Non-fiction' : kind,
+      source: 'FreeTamilEbooks.com',
+      licence: `${name}${ver && code !== 'pd' ? ` ${ver}` : ''}, ${author}, FreeTamilEbooks.com`,
+      tags: tags.map((t) => data.tags[t]!),
+      art: artFor(id),
+      cover: cover ? `${IA_FILES}/${item}/${cover}` : undefined,
+      epub: `${IA_FILES}/${item}/${encodeURIComponent(epub)}`,
+      size: size || undefined,
+    });
+  }
+  ftCache = { list, byId: new Map(list.map((b) => [b.id, b])) };
+  return ftCache;
+}
+
+/** Modern Tamil books from FreeTamilEbooks.com, newest first. */
+export const freeTamilBooks = (): Book[] => freeTamil().list;
+
 // The free comic: Pepper&Carrot, David Revoy's webcomic, in English and Tamil, built by tools/library/make_peppercarrot.py
 // into peppercarrot.json. CC BY 4.0: free to share with its credit, which each episode's page and its last page give.
 // An episode's pages download from peppercarrot.com when it's opened, into one comic file.
@@ -591,6 +638,7 @@ export function warmLibrary(): () => void {
   const t = setTimeout(() => {
     gutenberg();
     tamil();
+    freeTamil();
   }, 3000);
   return () => clearTimeout(t);
 }
@@ -598,11 +646,11 @@ export function warmLibrary(): () => void {
 /** The English library from Project Gutenberg, most read first. */
 export const gutenbergBooks = (): Book[] => gutenberg().list;
 
-/** Every free book: the hand-picked ones, then the English and Tamil libraries. */
-export const allBooks = (): Book[] => [...BOOKS, ...pepperCarrot().list, ...gutenberg().list, ...tamil().list];
+/** Every free book: the hand-picked ones, then the comics, the English library and the two Tamil ones. */
+export const allBooks = (): Book[] => [...BOOKS, ...pepperCarrot().list, ...gutenberg().list, ...tamil().list, ...freeTamil().list];
 
 export const book = (id: string): Book | undefined =>
-  id.startsWith('my-') ? mineBook(id) : (BOOKS.find((b) => b.id === id) ?? (id.startsWith('pg-') ? gutenberg().byId.get(id) : id.startsWith('ta-') ? tamil().byId.get(id) : id.startsWith('pc-') ? pepperCarrot().byId.get(id) : undefined));
+  id.startsWith('my-') ? mineBook(id) : (BOOKS.find((b) => b.id === id) ?? (id.startsWith('pg-') ? gutenberg().byId.get(id) : id.startsWith('ta-') ? tamil().byId.get(id) : id.startsWith('pc-') ? pepperCarrot().byId.get(id) : id.startsWith('ft-') ? freeTamil().byId.get(id) : undefined));
 
 export type Collection = { id: string; title: string; line: string; books: string[] };
 

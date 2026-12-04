@@ -1,4 +1,5 @@
 import { XMLParser } from 'fast-xml-parser';
+import { PixelRatio } from 'react-native';
 
 import { storage } from './storage';
 import { ENTITIES } from './xml';
@@ -79,27 +80,102 @@ export function homeCountry(): string {
 
 const HOUR = 60 * 60 * 1000;
 
-async function cached<T>(key: string, maxAge: number, get: () => Promise<T>): Promise<T> {
-  const k = `pod:${key}`;
-  let old: { at: number; data: T } | null = null;
+// Answers are kept on the phone and shown at once, as the podcast apps do: a list older than its age is shown as it
+// was while a fresh one is fetched behind it, and the screens are told when it comes (`onFresh`). Only a list never
+// fetched, or one asked for again with pull to refresh (`refreshPodcasts`), waits for the network.
+type Kept<T> = { at: number; data: T };
+const inflight = new Map<string, Promise<unknown>>();
+let forcedAt = 0;
+const freshers = new Set<() => void>();
+let freshTimer: ReturnType<typeof setTimeout> | null = null;
+
+/** Called (once for a burst) when lists fetched in the background have come in. */
+export function onFresh(f: () => void) {
+  freshers.add(f);
+  return () => void freshers.delete(f);
+}
+
+function told() {
+  if (freshTimer) return;
+  freshTimer = setTimeout(() => {
+    freshTimer = null;
+    freshers.forEach((f) => f());
+  }, 250);
+}
+
+/** Pull to refresh: what is asked for next is fetched again, not taken from the phone. */
+export function refreshPodcasts() {
+  forcedAt = Date.now();
+}
+
+function kept<T>(k: string): Kept<T> | null {
   try {
     const raw = storage.getItemSync(k);
-    old = raw ? (JSON.parse(raw) as { at: number; data: T }) : null;
+    return raw ? (JSON.parse(raw) as Kept<T>) : null;
   } catch {
-    old = null;
+    return null;
   }
-  if (old && Date.now() - old.at < maxAge) return old.data;
-  try {
-    const data = await get();
-    try {
-      storage.setItemSync(k, JSON.stringify({ at: Date.now(), data }));
-    } catch {
-      // A full disk only loses the cache.
+}
+
+/** What the phone holds for `key`, however old, without asking the network (for drawing a page at once). */
+export function peek<T>(key: string): T | undefined {
+  return kept<T>(`pod:${key}`)?.data;
+}
+
+async function cached<T>(key: string, maxAge: number, get: (old?: T) => Promise<T>): Promise<T> {
+  const k = `pod:${key}`;
+  const old = kept<T>(k);
+  const fetchNew = () => {
+    let p = inflight.get(k) as Promise<T> | undefined;
+    if (!p) {
+      p = get(old?.data)
+        .then((data) => {
+          try {
+            storage.setItemSync(k, JSON.stringify({ at: Date.now(), data }));
+          } catch {
+            // A full disk only loses the cache.
+          }
+          return data;
+        })
+        .finally(() => inflight.delete(k));
+      inflight.set(k, p);
     }
-    return data;
+    return p;
+  };
+  if (old && old.at >= forcedAt) {
+    if (Date.now() - old.at >= maxAge) fetchNew().then(told, () => {});
+    return old.data;
+  }
+  try {
+    return await fetchNew();
   } catch (e) {
     if (old) return old.data;
     throw e;
+  }
+}
+
+// A show as a chart or search names it (its feed and Apple's artwork), kept by its id, so opening the show reads the
+// feed straight away instead of asking Apple for it first.
+const metKey = (id: string) => `pod:met:${id}`;
+function keepFeeds(shows: Show[]) {
+  for (const s of shows) {
+    if (!s.feedUrl) continue;
+    const { description: _d, ...small } = s;
+    const v = JSON.stringify(small);
+    try {
+      if (storage.getItemSync(metKey(s.id)) !== v) storage.setItemSync(metKey(s.id), v);
+    } catch {
+      // Found with Apple's lookup instead.
+    }
+  }
+}
+/** A show as a chart or search last named it (to draw its page while its feed loads). */
+export function metShow(id: string): Show | undefined {
+  try {
+    const raw = storage.getItemSync(metKey(id));
+    return raw ? (JSON.parse(raw) as Show) : undefined;
+  } catch {
+    return undefined;
   }
 }
 
@@ -109,7 +185,17 @@ async function json<T>(url: string): Promise<T> {
   return (await res.json()) as T;
 }
 
-const big = (url?: string) => url?.replace(/\/\d+x\d+(bb)?\.(jpg|png|webp)$/, '/600x600bb.$2');
+// Apple's artwork comes as a PNG by default (750 KB at 600 px); asked for as a JPEG it is a quarter of that.
+const big = (url?: string) => url?.replace(/\/\d+x\d+(bb)?\.(jpg|png|webp)$/, '/600x600bb.jpg');
+
+/** Apple's artwork at the size it is drawn (`dp` on this screen), rounded up to a few steps so the phone keeps one copy
+ * a size; other pictures as they are. A tile's picture is then a tenth of the bytes of the 600 px one. */
+export function sized(url: string | undefined, dp: number): string | undefined {
+  if (!url || !/mzstatic\.com\//.test(url)) return url;
+  const want = dp * PixelRatio.get();
+  const px = [100, 200, 300, 400, 600].find((p) => p >= want) ?? 600;
+  return url.replace(/\/\d+x\d+(bb)?\.(jpg|png|webp)$/, `/${px}x${px}bb.jpg`);
+}
 
 type ChartEntry = {
   'im:name'?: { label: string };
@@ -142,7 +228,9 @@ export async function chart(cc: string, genre?: number, limit = 50): Promise<Sho
       try {
         const found = await json<{ results?: LookupResult[] }>(`https://itunes.apple.com/lookup?id=${shows.map((s) => s.id).join(',')}&entity=podcast&country=${cc}`);
         const feeds = new Map((found.results ?? []).filter((r) => r.feedUrl).map((r) => [String(r.collectionId ?? r.trackId), r.feedUrl!]));
-        return shows.filter((s) => feeds.has(s.id)).map((s) => ({ ...s, feedUrl: feeds.get(s.id) }));
+        const open = shows.filter((s) => feeds.has(s.id)).map((s) => ({ ...s, feedUrl: feeds.get(s.id) }));
+        keepFeeds(open);
+        return open;
       } catch {
         // Without the lookup the chart still shows; a show without a feed then says so on its page.
         return shows;
@@ -171,7 +259,9 @@ function fromLookup(r: LookupResult): Show {
 export async function searchShows(term: string, cc = homeCountry()): Promise<Show[]> {
   try {
     const data = await json<{ results?: LookupResult[] }>(`https://itunes.apple.com/search?media=podcast&entity=podcast&limit=30&country=${cc}&term=${encodeURIComponent(term)}`);
-    return (data.results ?? []).map(fromLookup).filter((s) => s.id && s.feedUrl);
+    const found = (data.results ?? []).map(fromLookup).filter((s) => s.id && s.feedUrl);
+    keepFeeds(found);
+    return found;
   } catch (e) {
     if (__DEV__) return DEMO.filter((s) => s.title.toLowerCase().includes(term.toLowerCase()));
     throw e;
@@ -221,6 +311,12 @@ const strip = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g,
 
 type RssItem = Record<string, unknown>;
 
+/** An episode's picture: its own when it has one, else the show's. Where the feed repeats the show's picture for every
+ * episode, the show's (Apple's copy, which comes in the size asked for, where the feed's is often 3000 px). */
+function episodeImage(own: string | undefined, channel: string | undefined, show: string | undefined) {
+  return !own || own === channel ? show : own;
+}
+
 /** A show with no open feed (locked to one platform): Story Heart plays everything itself, so it can't offer it. */
 export class ClosedShow extends Error {}
 
@@ -231,12 +327,36 @@ function feedRequest(url: string): { url: string; headers: Record<string, string
   return { url: `${m[1]}${m[4]}`, headers: { Authorization: `Basic ${btoa(`${decodeURIComponent(m[2]!)}:${decodeURIComponent(m[3]!)}`)}` } };
 }
 
-/** Read a show's RSS feed: the show as the feed gives it, and its episodes that carry their own audio. */
-async function readFeed(feedUrl: string, id: string, base?: Show): Promise<{ show: Show; episodes: Episode[] }> {
+/** The start of a feed, up to its first FEED_ITEMS episodes. Only the first part of the file is asked for (most
+ * servers send just that), so a feed of years of episodes comes as fast as a short one; a server that can't is asked
+ * for the whole file. */
+const FEED_START = 400_000;
+async function feedStart(feedUrl: string): Promise<string> {
   const req = feedRequest(feedUrl);
+  try {
+    const res = await fetch(req.url, { headers: { ...req.headers, Range: `bytes=0-${FEED_START - 1}` } });
+    if (res.status === 206) {
+      const body = await res.text();
+      const cut = firstItems(body);
+      if (cut !== body) return cut;
+      // Fewer than FEED_ITEMS in the part sent: end it before the episode it cuts through.
+      const starts = [...body.matchAll(/<item[\s>]/g)];
+      const last = starts[starts.length - 1];
+      if (last && last.index! > 0 && starts.length > 1) return `${body.slice(0, last.index)}</channel></rss>`;
+    } else if (res.ok) {
+      return firstItems(await res.text());
+    }
+  } catch {
+    // Asked again for the whole file.
+  }
   const res = await fetch(req.url, { headers: req.headers });
   if (!res.ok) throw new Error(`feed ${res.status}`);
-  const doc = xml.parse(firstItems(await res.text())) as { rss?: { channel?: Record<string, unknown> } };
+  return firstItems(await res.text());
+}
+
+/** Read a show's RSS feed: the show as the feed gives it, and its episodes that carry their own audio. */
+async function readFeed(feedUrl: string, id: string, base?: Show): Promise<{ show: Show; episodes: Episode[] }> {
+  const doc = xml.parse(await feedStart(feedUrl)) as { rss?: { channel?: Record<string, unknown> } };
   const ch = doc.rss?.channel;
   if (!ch) throw new Error('not a feed');
   const items = (Array.isArray(ch.item) ? ch.item : ch.item ? [ch.item] : []) as RssItem[];
@@ -258,7 +378,7 @@ async function readFeed(feedUrl: string, id: string, base?: Show): Promise<{ sho
       title: text(it.title).trim(),
       show: shown.title,
       showId: id,
-      image: (it['itunes:image'] as { '@href'?: string } | undefined)?.['@href'] ?? shown.image,
+      image: episodeImage((it['itunes:image'] as { '@href'?: string } | undefined)?.['@href'], channelImage, shown.image),
       date: Date.parse(text(it.pubDate)) || 0,
       minutes: minutesOf(it['itunes:duration']),
       audio: (it.enclosure as { '@url'?: string } | undefined)?.['@url'],
@@ -274,11 +394,22 @@ async function readFeed(feedUrl: string, id: string, base?: Show): Promise<{ sho
  * (`rss-…`). Its episodes are read from the feed. */
 export async function show(id: string, cc = homeCountry()): Promise<{ show: Show; episodes: Episode[] } | null> {
   try {
-    return await cached(`show:${id}`, 2 * HOUR, async () => {
+    return await cached<{ show: Show; episodes: Episode[] }>(`show:${id}`, 2 * HOUR, async (old) => {
       if (id.startsWith('rss-')) {
         const known = knownShow(id);
         if (!known?.feedUrl) throw new Error('not found');
         return readFeed(known.feedUrl, id, known);
+      }
+      // The feed already known (from a chart, a search or the last visit) is read straight away; Apple is asked only
+      // when it isn't, or when it no longer answers.
+      const base = old?.show ?? knownShow(id) ?? metShow(id);
+      const feed = base?.feedUrl;
+      if (feed) {
+        try {
+          return await readFeed(feed, id, base);
+        } catch {
+          // Moved: found again below.
+        }
       }
       const found = await json<{ results?: LookupResult[] }>(`https://itunes.apple.com/lookup?id=${encodeURIComponent(id)}&entity=podcast&country=${cc}`);
       const r = found.results?.[0];
@@ -310,9 +441,14 @@ export function hashOf(t: string) {
 
 /** Add a show by its RSS link (private feeds too: a link with a name and key in it). Resolves to the show's id, which
  * is followed; rejects when the link isn't a podcast feed or can't be reached. */
+/** A feed's link as kept: https, without the podcast-app schemes some links carry. */
+function feedLink(link: string) {
+  const url = link.trim();
+  return /^https?:\/\//i.test(url) ? url : `https://${url.replace(/^(feed|podcast|pcast|itpc):\/*/i, '')}`;
+}
+
 export async function addFeed(link: string): Promise<string> {
-  let url = link.trim();
-  if (!/^https?:\/\//i.test(url)) url = `https://${url.replace(/^(feed|podcast|pcast|itpc):\/*/i, '')}`;
+  const url = feedLink(link);
   const id = `rss-${hashOf(url)}`;
   const got = await readFeed(url, id);
   if (!got.episodes.length) throw new Error('no episodes');
@@ -402,6 +538,80 @@ export function setFollowing(ids: string[]) {
 export function onFollowing(f: () => void) {
   followers.add(f);
   return () => void followers.delete(f);
+}
+
+// ---------- Moving shows between podcast apps (OPML, the file every podcast app imports and exports) ----------
+
+const opmlXml = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@', processEntities: ENTITIES, isArray: (name) => name === 'outline' });
+
+/** The shows in an OPML file: each one's name and feed. Empty when the file isn't one. */
+export function opmlShows(text: string): { title: string; feedUrl: string }[] {
+  let doc: { opml?: { body?: { outline?: unknown[] } } };
+  try {
+    doc = opmlXml.parse(text) as typeof doc;
+  } catch {
+    return [];
+  }
+  const out: { title: string; feedUrl: string }[] = [];
+  const walk = (list: unknown[] | undefined) => {
+    for (const o of list ?? []) {
+      const n = o as { '@xmlUrl'?: string; '@text'?: string; '@title'?: string; outline?: unknown[] };
+      if (n['@xmlUrl']) out.push({ title: (n['@title'] || n['@text'] || '').trim(), feedUrl: n['@xmlUrl'].trim() });
+      walk(n.outline);
+    }
+  };
+  walk(doc.opml?.body?.outline);
+  return out;
+}
+
+/** The feed a followed show reads, if known. */
+const feedOfShow = (id: string) => knownShow(id)?.feedUrl ?? metShow(id)?.feedUrl;
+const sameFeed = (a: string) => feedLink(a).replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, '').toLowerCase();
+
+/** Follow the shows from another app's OPML file. A show already followed (by the same feed) isn't added twice. Their
+ * names show at once; artwork and episodes come as each feed is read. */
+export function followFromOpml(list: { title: string; feedUrl: string }[]): { added: number; had: number } {
+  const ids = following();
+  const have = new Set(ids.map(feedOfShow).filter((f): f is string => !!f).map(sameFeed));
+  const next = [...ids];
+  let added = 0;
+  let had = 0;
+  for (const { title, feedUrl } of list) {
+    const key = sameFeed(feedUrl);
+    if (have.has(key)) {
+      had++;
+      continue;
+    }
+    have.add(key);
+    const url = feedLink(feedUrl);
+    const id = `rss-${hashOf(url)}`;
+    if (!knownShow(id)) remember({ id, title: title || 'A podcast', author: '', categories: [], feedUrl: url });
+    next.push(id);
+    added++;
+  }
+  if (added) setFollowing(next);
+  return { added, had };
+}
+
+const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** The shows followed, as an OPML file another podcast app can import. */
+export function opmlOf(): { text: string; count: number } {
+  const rows = following()
+    .map((id) => ({ s: knownShow(id) ?? metShow(id), id }))
+    .filter((r) => r.s?.feedUrl)
+    .map(({ s }) => `    <outline type="rss" text="${esc(s!.title)}" title="${esc(s!.title)}" xmlUrl="${esc(s!.feedUrl!)}"/>`);
+  return {
+    count: rows.length,
+    text: `<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head><title>Story Heart podcasts</title></head>
+  <body>
+${rows.join('\n')}
+  </body>
+</opml>
+`,
+  };
 }
 
 // ---------- Demonstration data (development builds, when the charts can't be reached; every name is made up) ----------

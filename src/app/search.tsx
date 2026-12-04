@@ -10,7 +10,7 @@ import { findBooks } from '@/lib/booksearch';
 import { fromCatalog, remember } from '@/lib/diary';
 import type { BookRef } from '@/lib/diary';
 import { searchLibraries, type LibraryFound } from '@/lib/librarySearch';
-import { useServers } from '@/lib/servers';
+import { nameOf, useServers } from '@/lib/servers';
 import { BookCover } from '@/ui/books';
 import { RefCover, ShelfButton } from '@/ui/diary';
 import { Rise, Tap, TapCard } from '@/ui/motion';
@@ -98,6 +98,43 @@ const KIND_ICON: Record<string, string> = {
   'Tamil literature': 'translate',
 };
 
+/** A list's head in the results: what it holds, and in a line what it is for, so finding a book to read and finding
+ * one to track never look alike. */
+function Head({ title, sub, top = 0 }: { title: string; sub: string; top?: number }) {
+  return (
+    <View style={{ paddingHorizontal: GUTTER, paddingTop: top, paddingBottom: 6 }}>
+      <T v="label" accessibilityRole="header">
+        {title}
+      </T>
+      <T v="meta" color={C.ink2}>
+        {sub}
+      </T>
+    </View>
+  );
+}
+
+/** How a free book comes, at a glance: to read (or a comic to look at), and to listen to when it has a recording. */
+export function Formats({ b }: { b: Book }) {
+  const comic = !!b.pages;
+  return (
+    <View style={{ flexDirection: 'row', gap: 6, marginTop: 6 }}>
+      <Pill icon={comic ? 'auto-stories' : 'menu-book'} label={comic ? 'Comic' : 'Read'} />
+      {b.audiobook ? <Pill icon="headphones" label="Listen" /> : null}
+    </View>
+  );
+}
+
+function Pill({ icon, label }: { icon: 'menu-book' | 'auto-stories' | 'headphones'; label: string }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 24, paddingLeft: 7, paddingRight: 9, borderRadius: R.pill, backgroundColor: C.band }}>
+      <Icon name={icon} size={14} color={C.ink2} />
+      <T v="meta" color={C.ink2} style={{ fontSize: 12.5 }}>
+        {label}
+      </T>
+    </View>
+  );
+}
+
 export default function Search() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -126,7 +163,7 @@ export default function Search() {
               setQ(t);
               setAll(false);
             }}
-            placeholder="Any book, author or ISBN"
+            placeholder="Books, authors, ISBN"
             placeholderTextColor={C.mute}
             returnKeyType="search"
             selectionColor={C.flame}
@@ -168,9 +205,7 @@ export default function Search() {
           <View style={{ paddingTop: 12 }}>
             {found.length ? (
               <>
-                <T v="metaM" color={C.ink2} style={{ paddingHorizontal: GUTTER, paddingBottom: 4 }}>
-                  {`Free to read here · ${every.length.toLocaleString()}`}
-                </T>
+                <Head title={`Free in Story Heart · ${every.length.toLocaleString()}`} sub="Read or listen now, free to keep" />
                 {found.map((b) => (
                   <TapCard
                     key={b.id}
@@ -186,8 +221,9 @@ export default function Search() {
                         {b.title}
                       </T>
                       <T v="meta" color={C.ink2} numberOfLines={1}>
-                        {`${b.authorRoman ?? b.author} · ${b.kind}${b.audiobook ? ' · Audiobook' : ''}`}
+                        {`${b.authorRoman ?? b.author} · ${b.kind}`}
                       </T>
+                      <Formats b={b} />
                     </View>
                     <ShelfButton b={fromCatalog(b)} />
                   </TapCard>
@@ -200,18 +236,22 @@ export default function Search() {
 
             {mine.loading || mine.found.length ? (
               <View style={{ paddingTop: found.length ? 18 : 0 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: GUTTER, paddingBottom: 4 }}>
-                  <T v="metaM" color={C.ink2}>
-                    {mine.loading ? 'Looking in your libraries' : 'In your libraries'}
-                  </T>
-                  {mine.loading ? <ActivityIndicator size="small" color={C.mute} /> : null}
-                </View>
+                {mine.loading ? (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: GUTTER, paddingBottom: 4 }}>
+                    <T v="metaM" color={C.ink2}>
+                      Looking in your libraries
+                    </T>
+                    <ActivityIndicator size="small" color={C.mute} />
+                  </View>
+                ) : (
+                  <Head title="In your libraries" sub="From the catalogues and servers you added" />
+                )}
                 {mine.found.map((f) => (
                   <View key={f.server.id}>
-                    <Tap onPress={() => openLibrary(f)} accessibilityRole="button" accessibilityLabel={`${f.server.name}: ${f.hits.length} found. See them all`} scale={0.99} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingHorizontal: GUTTER }}>
+                    <Tap onPress={() => openLibrary(f)} accessibilityRole="button" accessibilityLabel={`${nameOf(f.server)}: ${f.hits.length} found. See them all`} scale={0.99} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingHorizontal: GUTTER }}>
                       <Icon name={f.server.kind === 'abs' ? 'headphones' : 'dns'} size={18} color={C.ink2} filled />
                       <T v="label" numberOfLines={1} style={{ flex: 1 }}>
-                        {f.server.name}
+                        {nameOf(f.server)}
                       </T>
                       <T v="meta" color={C.ink2}>
                         {f.hits.length > FROM_LIBRARY ? `See all ${f.hits.length}` : ''}
@@ -219,7 +259,7 @@ export default function Search() {
                       <Icon name="chevron-right" size={20} color={C.mute} />
                     </Tap>
                     {f.hits.slice(0, FROM_LIBRARY).map((h) => (
-                      <Tap key={h.id} onPress={() => openLibrary(f)} accessibilityRole="button" accessibilityLabel={`${h.title}${h.author ? `, ${h.author}` : ''}, in ${f.server.name}`} scale={0.99} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: GUTTER, paddingVertical: 8 }}>
+                      <Tap key={h.id} onPress={() => openLibrary(f)} accessibilityRole="button" accessibilityLabel={`${h.title}${h.author ? `, ${h.author}` : ''}, in ${nameOf(f.server)}`} scale={0.99} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: GUTTER, paddingVertical: 8 }}>
                         {h.cover ? (
                           <Image source={{ uri: h.cover }} style={{ width: 52, height: h.audio ? 52 : 78, borderRadius: R.sm, backgroundColor: C.band }} contentFit="cover" />
                         ) : (
@@ -244,12 +284,16 @@ export default function Search() {
               </View>
             ) : null}
 
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: GUTTER, paddingTop: found.length || mine.found.length ? 18 : 0, paddingBottom: 4 }}>
-              <T v="metaM" color={C.ink2}>
-                {any.loading ? 'Looking for any book in print' : others.length ? `For your diary · ${others.length}` : ''}
-              </T>
-              {any.loading ? <ActivityIndicator size="small" color={C.mute} /> : null}
-            </View>
+            {any.loading ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: GUTTER, paddingTop: found.length || mine.found.length ? 22 : 0, paddingBottom: 4 }}>
+                <T v="metaM" color={C.ink2}>
+                  Looking for other books
+                </T>
+                <ActivityIndicator size="small" color={C.mute} />
+              </View>
+            ) : others.length ? (
+              <Head title="Other books, to track" sub="Not free to read here. Tap + to add one to your diary and keep track of your reading." top={found.length || mine.found.length ? 22 : 0} />
+            ) : null}
             {others.map((b) => (
               <TapCard
                 key={b.key}
@@ -282,6 +326,24 @@ export default function Search() {
                   {any.failed ? 'Free books still show here. Check your internet to find any other book.' : 'Try fewer words, the author’s name or the ISBN.'}
                 </T>
               </View>
+            ) : null}
+
+            {!any.loading ? (
+              <Pressable
+                onPress={() => router.push({ pathname: '/podcast-search', params: { q: q.trim() } })}
+                accessibilityRole="button"
+                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: GUTTER, marginTop: 18, padding: 16, borderRadius: R.card, borderWidth: 1, borderColor: C.line, backgroundColor: pressed ? C.press : C.card })}>
+                <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.band, alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name="podcasts" size={21} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <T v="label" numberOfLines={1}>{`“${q.trim()}” in podcasts`}</T>
+                  <T v="meta" color={C.ink2}>
+                    Shows and episodes to follow and play
+                  </T>
+                </View>
+                <Icon name="chevron-right" color={C.mute} />
+              </Pressable>
             ) : null}
 
             {!any.loading ? (

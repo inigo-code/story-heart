@@ -1,7 +1,8 @@
 import { XMLParser } from 'fast-xml-parser';
 
 import { UA } from './net';
-import { basicAuth, type Server } from './servers';
+import { hashOf } from './podcasts';
+import { basicAuth, keepList, keptList, type Server } from './servers';
 import { ENTITIES } from './xml';
 
 // OPDS catalogues (version 1, Atom): what Kavita, Calibre-Web, Calibre's content server, Komga, COPS and Ubooquity
@@ -113,7 +114,10 @@ export async function feed(server: Server, url = server.url): Promise<OpdsFeed> 
   let search: string | undefined;
   if (searchLink) {
     if (searchLink.href.includes('{searchTerms}')) search = searchLink.href;
-    else {
+    // The description is read once a catalogue, not with every page: it would double each page's wait.
+    else if ((search = templateOf(server))) {
+      // Known.
+    } else {
       // An OpenSearch description, which holds the address to search with.
       try {
         const d = xml.parse(await get(server, searchLink.href)) as { OpenSearchDescription?: { Url?: Record<string, string>[] } };
@@ -124,16 +128,25 @@ export async function feed(server: Server, url = server.url): Promise<OpdsFeed> 
       }
     }
   }
-  if (search) templates.set(server.id, search);
-  return { title: text(f.title).trim(), entries, next, search };
+  if (search && search !== templates.get(server.id)) {
+    templates.set(server.id, search);
+    keepList(`${server.id}:search`, search);
+  }
+  const got = { title: text(f.title).trim(), entries, next, search };
+  keepList(`${server.id}:${hashOf(url)}`, got);
+  return got;
 }
+
+/** A page of a catalogue as last seen, to show at once while it is asked for again. */
+export const keptFeed = (server: Server, url = server.url) => keptList<OpdsFeed>(`${server.id}:${hashOf(url)}`);
 
 /** Each catalogue's search address, as its first page gives it: most offer search only there, but it searches all. */
 const templates = new Map<string, string>();
+const templateOf = (server: Server) => templates.get(server.id) ?? keptList<string>(`${server.id}:search`);
 
 /** The address to search a catalogue with, from any of its pages (its first page is read once, if need be). */
 export async function searchTemplate(server: Server): Promise<string | undefined> {
-  const had = templates.get(server.id);
+  const had = templateOf(server);
   if (had) return had;
   return (await feed(server, server.url).catch(() => null))?.search;
 }

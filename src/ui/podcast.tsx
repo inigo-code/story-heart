@@ -11,7 +11,7 @@ import Svg from 'react-native-svg';
 
 import { downloadEpisode, episodeKey, episodePlayable, heardOf, playEpisode, queueEpisode, removeEpisode, useEpisodes } from '@/lib/episodes';
 import { placeOf, queueRemove, toggle, usePlayerWith, warm } from '@/lib/player';
-import { following, setFollowing, type Episode, type Show } from '@/lib/podcasts';
+import { following, setFollowing, sized, type Episode, type Show } from '@/lib/podcasts';
 
 import { Shapes, artFor, tintOf } from './cover';
 import { Flame } from './flame';
@@ -32,7 +32,7 @@ export function Artwork({ show, size }: { show: Pick<Show, 'title' | 'image'>; s
   if (show.image && !failed) {
     return (
       <Image
-        source={{ uri: show.image }}
+        source={{ uri: sized(show.image, size) }}
         style={{
           width: size,
           height: size,
@@ -40,7 +40,9 @@ export function Artwork({ show, size }: { show: Pick<Show, 'title' | 'image'>; s
           backgroundColor: C.band,
         }}
         contentFit="cover"
-        transition={150}
+        cachePolicy="memory-disk"
+        recyclingKey={show.image}
+        transition={120}
         onError={() => setFailed(true)}
         accessibilityIgnoresInvertColors
       />

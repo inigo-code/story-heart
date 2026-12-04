@@ -1,12 +1,13 @@
 import { useRouter } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, LinearTransition, ReduceMotion } from 'react-native-reanimated';
+import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { MiniPlayer } from '@/ui/miniPlayer';
-import { EASE_OUT, Tap, tick } from '@/ui/motion';
+import { Tap, tick } from '@/ui/motion';
 import { Icon, T } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
 import { C, TAB_BAR, lift } from '@/ui/theme';
@@ -59,6 +60,27 @@ function Fade({ height }: { height: number }) {
 function TabBar({ state, navigateToTab }: BarProps) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  // The tab tapped lights at once, and the page follows a frame later: a tab opened for the first time takes a moment
+  // to draw, and the bar shouldn't wait for it and then jump. The capsule changes in place, with no sliding: tabs are
+  // switched many times a day.
+  const current = state.routes[state.index]?.name;
+  const [want, setWant] = useState<{ name: string; from?: string } | null>(null);
+  // Only while the page it was tapped from is still open; once the new page is in, the bar follows the page.
+  const lit = want && want.from === current ? want.name : current;
+  // Once Home has settled, the other tabs are drawn behind it, so opening one is instant (and Podcasts has its lists
+  // from the phone ready).
+  useEffect(() => {
+    const t = setTimeout(() => {
+      for (const href of ['/library', '/podcasts', '/quotes'] as const) {
+        try {
+          router.prefetch(href);
+        } catch {
+          // Drawn when first opened instead.
+        }
+      }
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [router]);
   return (
     <>
       <Fade height={insets.bottom + TAB_BAR.gap + TAB_BAR.height / 2 + 40} />
@@ -68,14 +90,15 @@ function TabBar({ state, navigateToTab }: BarProps) {
           {state.routes.map((r) => {
             const tab = TABS.find((t) => t.name === r.name);
             if (!tab) return null;
-            const on = state.routes[state.index]?.name === r.name;
+            const on = lit === r.name;
             return (
-              <Animated.View key={r.key} layout={LinearTransition.duration(200).easing(EASE_OUT).reduceMotion(ReduceMotion.System)}>
+              <View key={r.key}>
                 <Pressable
                   onPress={() => {
                     if (on) return;
                     tick();
-                    navigateToTab(r.key);
+                    setWant({ name: r.name, from: current });
+                    requestAnimationFrame(() => setTimeout(() => navigateToTab(r.key), 0));
                   }}
                   accessibilityRole="tab"
                   accessibilityState={{ selected: on }}
@@ -90,7 +113,7 @@ function TabBar({ state, navigateToTab }: BarProps) {
                     </Animated.View>
                   ) : null}
                 </Pressable>
-              </Animated.View>
+              </View>
             );
           })}
           <View style={{ width: StyleSheet.hairlineWidth * 2, height: 26, backgroundColor: 'rgba(255,255,255,0.18)', marginHorizontal: 4 }} />

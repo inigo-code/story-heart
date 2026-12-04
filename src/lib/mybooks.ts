@@ -6,6 +6,7 @@ import { artFor } from '@/ui/cover';
 
 import { dropBook, fetchBook, keepBook } from './bookFiles';
 import type { Book } from './catalog';
+import type { Playable } from './player';
 import { renameBook } from './diary';
 import { addDownloaded, removeDownload } from './downloads';
 import { hashOf } from './podcasts';
@@ -88,9 +89,171 @@ export function formatOf(name: string): { format?: MyFormat; why?: string } {
 
 export const isComic = (m: Pick<Mine, 'format'>) => m.format === 'cbz' || m.format === 'cbt';
 
+// ---------- The reader's own audiobooks ----------
+
+/** An audiobook of the reader's own: one file (an M4B, an MP3) or the files of one folder, played in order. */
+export type MyAudio = {
+  id: string;
+  title: string;
+  author: string;
+  tracks: { uri: string; name: string }[];
+  size: number;
+  at: number;
+  /** "Your files", or the folder it is in. */
+  from: string;
+  /** The folder it plays from (found there, played in place), or undefined when its files were copied in. */
+  folder?: string;
+  /** A picture in its folder (cover.jpg, folder.jpg), or none. */
+  cover?: string;
+};
+
+const AUDIO = /\.(mp3|m4a|m4b|aac|ogg|oga|opus|flac|wav)$/i;
+export const isAudioFile = (name: string) => AUDIO.test(name);
+const COVER = /^(cover|folder|front|album|art)[^/]*\.(jpe?g|png|webp)$/i;
+const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, undefined, { numeric: true });
+
+/** A track's name as a title: no kind, no leading numbers ("01 - Chapter One.mp3" → "Chapter One"). */
+export function trackTitle(name: string) {
+  return titleFrom(name).replace(/^\d+[\s._-]*/, '') || titleFrom(name);
+}
+
+/** Add audio files the reader picked as one audiobook (an M4B, or a book's MP3s picked together), copied into the app. */
+async function addAudioFiles(files: File[], from: string): Promise<{ id?: string; already?: boolean; why?: string }> {
+  const sorted = [...files].sort((a, b) => byName(a, b));
+  const size = sorted.reduce((n, f) => n + (f.size ?? 0), 0);
+  const id = `ma-${hashOf(sorted.map((f) => `${f.name}|${f.size ?? 0}`).join(','))}`;
+  if (state.audio[id]) return { id, already: true };
+  try {
+    const dir = new Directory(Paths.document, 'audio', id);
+    if (!dir.exists) dir.create({ intermediates: true, idempotent: true });
+    const tracks: MyAudio['tracks'] = [];
+    for (const [i, f] of sorted.entries()) {
+      const ext = /\.([a-z0-9]+)$/i.exec(f.name)?.[1] ?? 'mp3';
+      const to = new File(dir, `${String(i + 1).padStart(3, '0')}.${ext}`);
+      if (to.exists) to.delete();
+      await f.copy(to);
+      tracks.push({ uri: to.uri, name: f.name });
+    }
+    // One file is named after itself; several after what their names share ("Dune 01", "Dune 02" → "Dune").
+    // Parts picked together share a folder, whose name is the book's ("Dune/01.mp3", "Dune/02.mp3"); else what their
+    // names share ("Dune 01", "Dune 02" → "Dune").
+    const title = sorted.length === 1 ? titleFrom(sorted[0]!.name) : (parentName(sorted[0]!.uri) ?? sharedTitle(sorted.map((f) => f.name)));
+    set({ ...state, audio: { ...state.audio, [id]: { id, title, author: '', tracks, size, at: Date.now(), from } } });
+    return { id };
+  } catch {
+    return { why: 'Those files couldn’t be read. They may have moved, or be on a drive that isn’t connected.' };
+  }
+}
+
+/** The folder a picked file is in, from its address (the phone's documents give it as primary:Folder/Book/01.mp3). */
+function parentName(uri: string): string | undefined {
+  let path = uri;
+  try {
+    path = decodeURIComponent(decodeURIComponent(uri));
+  } catch {
+    // As it is.
+  }
+  const parts = path.split(/[/:]/).filter(Boolean);
+  const dir = parts[parts.length - 2];
+  return dir && !/^(primary|document|raw|msf|\d+|download|downloads|music|audiobooks|audio|media|external|com\.android\..*)$/i.test(dir) ? dir : undefined;
+}
+
+function sharedTitle(names: string[]) {
+  const t = names.map((n) => titleFrom(n));
+  let p = t[0]!;
+  for (const x of t) while (p && !x.startsWith(p)) p = p.slice(0, -1);
+  p = p.replace(/[\s._(-]*(part|chapter|disc|cd|track|ch)?[\s._-]*\d*$/i, '').trim();
+  return p.length >= 3 ? p : t[0]!;
+}
+
+/** Remove an audiobook from the app: its copied files go; one in a folder stays there. */
+export function removeAudio(id: string) {
+  const a = state.audio[id];
+  if (!a) return;
+  if (!a.folder) {
+    try {
+      const d = new Directory(Paths.document, 'audio', id);
+      if (d.exists) d.delete();
+    } catch {
+      // Cleared with the app's data.
+    }
+  }
+  const audio = { ...state.audio };
+  delete audio[id];
+  set({ ...state, audio, hidden: a.folder ? [...(state.hidden ?? []), id] : state.hidden });
+}
+
+/** One of the reader's audiobooks, by its id. */
+export const myAudio = (id: string): MyAudio | undefined => state.audio[id];
+
+/** The audiobooks in a chosen folder: each folder (three deep) whose own files are audio is one audiobook, its files
+ * in order. They play from the folder, not copied. Kept, so Library and Search list them without looking again. */
+export function scanAudio(folderUri: string, folderLabel: string): MyAudio[] | null {
+  const found: MyAudio[] = [];
+  const walk = (d: Directory, depth: number) => {
+    let files: File[] = [];
+    let cover: string | undefined;
+    for (const x of d.list()) {
+      if (x instanceof Directory) {
+        if (depth < 3) walk(x, depth + 1);
+      } else if (isAudioFile(x.name)) files.push(x);
+      else if (!cover && COVER.test(x.name)) cover = x.uri;
+    }
+    if (!files.length) return;
+    files = files.sort(byName);
+    const name = depth === 0 ? folderLabel : folderName(d);
+    // A folder of single books (one M4B each) is that many audiobooks; a folder of parts is one.
+    const singles = files.length > 1 && files.every((f) => /\.m4b$/i.test(f.name));
+    const groups = singles ? files.map((f) => [f]) : [files];
+    for (const g of groups) {
+      found.push({
+        id: `ma-${hashOf(g[0]!.uri)}`,
+        title: singles || g.length === 1 ? titleFrom(g[0]!.name) : name,
+        author: depth >= 2 ? folderName(d.parentDirectory) : '',
+        tracks: g.map((f) => ({ uri: f.uri, name: f.name })),
+        size: g.reduce((n, f) => n + (f.size ?? 0), 0),
+        at: Date.now(),
+        from: folderLabel,
+        folder: folderUri,
+        cover,
+      });
+    }
+  };
+  try {
+    walk(new Directory(folderUri), 0);
+  } catch {
+    return null;
+  }
+  // What was found replaces what this folder held before; a title or place the reader has stays with its id.
+  const audio = Object.fromEntries(Object.entries(state.audio).filter(([, a]) => a.folder !== folderUri));
+  const hidden = new Set(state.hidden ?? []);
+  // An audiobook already copied in from these same files (picked earlier) isn't listed twice.
+  const copied = new Set(Object.values(state.audio).filter((x) => !x.folder).map((x) => `${x.tracks.length}:${x.size}`));
+  for (const a of found) if (!hidden.has(a.id) && !copied.has(`${a.tracks.length}:${a.size}`)) audio[a.id] = { ...a, at: state.audio[a.id]?.at ?? a.at };
+  if (JSON.stringify(audio) !== JSON.stringify(state.audio)) set({ ...state, audio });
+  return found;
+}
+
+/** Look through every chosen folder again for audiobooks (when Library or Your books opens). */
+export function rescanAudio() {
+  for (const f of state.folders) scanAudio(f.uri, f.name);
+}
+
+/** One of the reader's audiobooks as the player plays it. */
+export function audioPlayable(a: MyAudio): Playable {
+  return {
+    key: `my:${a.id}`,
+    kind: 'audiobook',
+    title: a.title,
+    by: a.author || 'Your audiobook',
+    art: a.cover,
+    tracks: a.tracks.map((t) => ({ url: t.uri, title: a.tracks.length === 1 ? a.title : trackTitle(t.name), secs: 0 })),
+  };
+}
+
 // ---------- The list ----------
 
-type State = { books: Record<string, Mine>; folders: { uri: string; name: string }[] };
+type State = { books: Record<string, Mine>; folders: { uri: string; name: string }[]; audio: Record<string, MyAudio>; /** Folder audiobooks the reader removed, not found again. */ hidden?: string[] };
 const KEY = 'mybooks';
 let state: State = load();
 const listeners = new Set<() => void>();
@@ -101,7 +264,7 @@ function load(): State {
   try {
     const raw = storage.getItemSync(KEY);
     if (raw) {
-      const st: State = { books: {}, folders: [], ...(JSON.parse(raw) as Partial<State>) };
+      const st: State = { books: {}, folders: [], audio: {}, ...(JSON.parse(raw) as Partial<State>) };
       // Comics added before 1.0 could carry the app's own file name as their title: name them from the original.
       for (const m of Object.values(st.books)) {
         if (!/^my-[a-z0-9]+\.[a-z0-9.]+$/i.test(m.title) || !m.src) continue;
@@ -118,7 +281,7 @@ function load(): State {
   } catch {
     // A fresh start.
   }
-  return { books: {}, folders: [] };
+  return { books: {}, folders: [], audio: {} };
 }
 
 function set(next: State) {
@@ -174,12 +337,25 @@ export function bookOf(m: Mine): Book {
   };
 }
 
-/** Add one of the reader's files (from the picker or a folder). Resolves to the book's id, or why it couldn't. */
-export async function addFile(f: File, from: string): Promise<{ id?: string; why?: string }> {
+const same = (a: string) => a.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+/** A book already added that is this one: the same original, the same file (its kind and size, from anywhere), or the
+ * same title and author in the same kind of file (one book from two servers). Added once, opened from then on. */
+function copyOf(o: { src: string; format: MyFormat; size?: number; title?: string; author?: string }): Mine | undefined {
+  const t = o.title ? same(o.title) : '';
+  const a = o.author ? same(o.author) : '';
+  return Object.values(state.books).find(
+    (m) => m.src === o.src || (m.format === o.format && ((!!o.size && m.size === o.size) || (!!t && !!a && same(m.title) === t && same(m.author) === a))),
+  );
+}
+
+/** Add one of the reader's files (from the picker or a folder). Resolves to the book's id (with `already` when it was
+ * added before, so the reader is told rather than given a second copy), or why it couldn't. */
+export async function addFile(f: File, from: string): Promise<{ id?: string; why?: string; already?: boolean }> {
   const { format, why } = formatOf(f.name);
   if (!format) return { why };
-  const already = Object.values(state.books).find((m) => m.src === f.uri || (m.format === format && !!f.size && m.size === f.size));
-  if (already) return { id: already.id };
+  const already = copyOf({ src: f.uri, format, size: f.size ?? undefined });
+  if (already) return { id: already.id, already: true };
   const id = `my-${hashOf(`${f.uri}|${f.size ?? 0}`)}`;
   try {
     const size = await keepBook(id, f);
@@ -192,25 +368,34 @@ export async function addFile(f: File, from: string): Promise<{ id?: string; why
 }
 
 /** Pick files on the phone to add. Resolves to what was added and what couldn't be. */
-export async function pickFiles(): Promise<{ added: string[]; skipped: string[] }> {
+export async function pickFiles(): Promise<{ added: string[]; skipped: string[]; already: string[] }> {
   const got = await File.pickFileAsync({ multipleFiles: true, mimeTypes: '*/*' });
-  if (got.canceled || !got.result) return { added: [], skipped: [] };
+  if (got.canceled || !got.result) return { added: [], skipped: [], already: [] };
   const added: string[] = [];
   const skipped: string[] = [];
-  for (const f of got.result) {
+  const already: string[] = [];
+  const sounds = got.result.filter((f) => isAudioFile(f.name));
+  if (sounds.length) {
+    const r = await addAudioFiles(sounds, 'Your files');
+    if (r.id && r.already) already.push(r.id);
+    else if (r.id) added.push(r.id);
+    else skipped.push(r.why ?? sounds[0]!.name);
+  }
+  for (const f of got.result.filter((x) => !isAudioFile(x.name))) {
     const r = await addFile(f, 'Your files');
-    if (r.id) added.push(r.id);
+    if (r.id && r.already) already.push(r.id);
+    else if (r.id) added.push(r.id);
     else skipped.push(r.why ?? f.name);
   }
-  return { added, skipped };
+  return { added, skipped, already };
 }
 
 /** Add a book downloaded from the reader's server. */
-export async function addFromServer(o: { url: string; headers?: Record<string, string>; name: string; title: string; author: string; from: string; cover?: string; server?: Mine['server'] }, onProgress?: (part: number) => void): Promise<{ id?: string; why?: string }> {
+export async function addFromServer(o: { url: string; headers?: Record<string, string>; name: string; title: string; author: string; from: string; cover?: string; server?: Mine['server'] }, onProgress?: (part: number) => void): Promise<{ id?: string; why?: string; already?: boolean }> {
   const { format, why } = formatOf(o.name);
   if (!format) return { why };
-  const already = Object.values(state.books).find((m) => m.src === o.url);
-  if (already) return { id: already.id };
+  const already = copyOf({ src: o.url, format, title: o.title, author: o.author });
+  if (already) return { id: already.id, already: already.src !== o.url };
   const id = `my-${hashOf(o.url)}`;
   try {
     const size = await fetchBook(id, o.url, onProgress, { headers: o.headers, anyFormat: true });

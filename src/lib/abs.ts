@@ -1,6 +1,6 @@
 import { UA } from './net';
 import { onTick, placeOf, type Playable, type PlayerState } from './player';
-import { secretOf, serverById, type Server } from './servers';
+import { keepList, keepToken, keptList, nameOf, secretOf, serverById, tokenKept, type Server } from './servers';
 
 // Audiobookshelf: the reader's own audiobook server. Signing in gives a token (kept for the session; the password stays
 // in the secure store to sign in again). Its books play in the one player, chapter by chapter, and the place goes back
@@ -30,8 +30,11 @@ export async function signIn(url: string, user: string, password: string): Promi
 }
 
 async function tokenOf(s: Server, fresh = false): Promise<string> {
-  const had = tokens.get(s.id);
-  if (had && !fresh) return had;
+  const had = tokens.get(s.id) ?? (fresh ? '' : await tokenKept(s.id));
+  if (had && !fresh) {
+    tokens.set(s.id, had);
+    return had;
+  }
   const t = await signIn(s.url, s.user ?? '', await secretOf(s.id));
   if (!t) {
     // No token: a server that doesn't answer at all is away (or the phone is offline), not asking for a new password.
@@ -42,6 +45,7 @@ async function tokenOf(s: Server, fresh = false): Promise<string> {
     throw new Error(answers ? 'sign in' : 'unreachable');
   }
   tokens.set(s.id, t);
+  void keepToken(s.id, t);
   return t;
 }
 
@@ -62,8 +66,14 @@ export const tokenFor = (s: Server) => tokenOf(s);
 
 export async function libraries(s: Server): Promise<AbsLibrary[]> {
   const d = await api<{ libraries?: AbsLibrary[] }>(s, '/api/libraries');
-  return (d.libraries ?? []).filter((l) => l.mediaType === 'book');
+  const l = (d.libraries ?? []).filter((x) => x.mediaType === 'book');
+  keepList(`${s.id}:libs`, l);
+  return l;
 }
+
+/** The libraries and a library's first books as last seen, to show at once while the server is asked again. */
+export const keptLibraries = (s: Server) => keptList<AbsLibrary[]>(`${s.id}:libs`);
+export const keptItems = (s: Server, library: string) => keptList<{ items: AbsItem[]; total: number }>(`${s.id}:${library}:0`);
 
 type RawItem = {
   id: string;
@@ -86,7 +96,9 @@ const itemOf = (r: RawItem): AbsItem => ({
 /** A library's books, forty at a time, by title. */
 export async function items(s: Server, library: string, page = 0): Promise<{ items: AbsItem[]; total: number }> {
   const d = await api<{ results?: RawItem[]; total?: number }>(s, `/api/libraries/${library}/items?limit=40&page=${page}&sort=media.metadata.title&minified=1`);
-  return { items: (d.results ?? []).map(itemOf), total: d.total ?? 0 };
+  const r = { items: (d.results ?? []).map(itemOf), total: d.total ?? 0 };
+  if (page === 0) keepList(`${s.id}:${library}:0`, r);
+  return r;
 }
 
 export async function search(s: Server, library: string, q: string): Promise<AbsItem[]> {
@@ -131,7 +143,7 @@ export async function playableOf(s: Server, id: string): Promise<{ item: Playabl
     title: meta.title ?? '',
     by: meta.authorName ?? '',
     art: `${s.url}/api/items/${id}/cover?width=600&token=${encodeURIComponent(token)}`,
-    credit: meta.narratorName ? `Read by ${meta.narratorName}` : `From ${s.name}`,
+    credit: meta.narratorName ? `Read by ${meta.narratorName}` : `From ${nameOf(s)}`,
     tracks,
   };
   // The server's place, if the reader listened elsewhere since.

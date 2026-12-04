@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, TextInput, View } from 'react-native';
 
 import { feed } from '@/lib/opds';
-import { addServer, hostOf, removeServer, tidyUrl, useServers } from '@/lib/servers';
+import { addServer, hostOf, nameOf, removeServer, tidyUrl, useServers } from '@/lib/servers';
 import { SUGGESTED, readLink, removeList, useSourceLists, type Source } from '@/lib/sources';
 import { tick } from '@/ui/motion';
 import { Button, Icon, Page, Row, SectionHead, T, type IconName } from '@/ui/parts';
@@ -16,6 +16,7 @@ import { toast } from '@/ui/toast';
 const BUILT_IN: { icon: IconName; name: string; line: string }[] = [
   { icon: 'auto-stories', name: 'Project Gutenberg', line: '5,000 English classics, public domain' },
   { icon: 'translate', name: 'Tamil Wikisource', line: 'Tamil books Tamil Nadu made free, proofread by volunteers' },
+  { icon: 'menu-book', name: 'FreeTamilEbooks.com', line: 'New Tamil writing, shared by its writers under Creative Commons' },
   { icon: 'headphones', name: 'LibriVox', line: 'Free audiobooks read by volunteers' },
   { icon: 'view-day', name: 'Pepper&Carrot', line: 'David Revoy’s webcomic, in English and Tamil, CC BY 4.0' },
 ];
@@ -102,9 +103,9 @@ export default function Sources() {
   };
 
   return (
-    <Page title="Sources">
+    <Page title="Net Library">
       <T v="body" color={C.ink2} style={{ paddingHorizontal: GUTTER, marginTop: 2 }}>
-        Where Story Heart finds what you read and hear. Each source is a catalogue: it lists its books, comics and audiobooks and where they are, and nothing from it runs on your phone.
+        Your own servers and the catalogues you add, beside the free library. Each one lists its books, comics and audiobooks, and nothing from it runs on your phone.
       </T>
 
       <SectionHead title="In Story Heart" style={{ marginTop: 26 }} />
@@ -114,7 +115,7 @@ export default function Sources() {
         ))}
       </View>
 
-      <SectionHead title="Free catalogues" sub="Add one and it sits in your Library, beside the free library." style={{ marginTop: 26 }} />
+      <SectionHead title="Free catalogues" sub="Add one and it sits in your Net Library, in Library." style={{ marginTop: 26 }} />
       <View style={{ marginTop: 6 }}>{SUGGESTED.map(sourceRow)}</View>
 
       {lists.map((l) => (
@@ -136,7 +137,7 @@ export default function Sources() {
       <SectionHead title="Your servers" sub="Komga, Kavita, Calibre-Web, Calibre and Audiobookshelf." style={{ marginTop: 26 }} />
       <View style={{ marginTop: 6 }}>
         {servers.map((s, i) => (
-          <Row key={s.id} icon={s.kind === 'abs' ? 'headphones' : 'dns'} title={s.name} sub={hostOf(s.url)} divider={i > 0} onPress={() => open(s.id)} />
+          <Row key={s.id} icon={s.kind === 'abs' ? 'headphones' : 'dns'} title={nameOf(s)} sub={hostOf(s.url)} divider={i > 0} onPress={() => open(s.id)} />
         ))}
         <Row icon="add" title="Add your server" sub="With its address, and a name and password if it asks" divider={servers.length > 0} onPress={() => router.push('/server-add')} />
       </View>

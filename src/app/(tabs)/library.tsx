@@ -6,12 +6,15 @@ import type { SharedValue } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { COLLECTIONS, allBooks } from '@/lib/catalog';
-import { useServers } from '@/lib/servers';
+import { audioPlayable, bookOf, rescanAudio, useMyBooks, type MyAudio } from '@/lib/mybooks';
+import { play } from '@/lib/player';
+import { nameOf, useServers } from '@/lib/servers';
 import type { Book } from '@/lib/catalog';
-import { BookCover, BookRow, CollectionCard } from '@/ui/books';
+import { BookCover, BookRow, BookTile, CollectionCard } from '@/ui/books';
+import { Cover, artFor } from '@/ui/cover';
+import { openMenu } from '@/ui/menu';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { Icon, Later, RoundButton, SectionHead, T, TabPage } from '@/ui/parts';
-import type { IconName } from '@/ui/parts';
 import { C, F, GUTTER, R, fontFor, hasTamil, lift } from '@/ui/theme';
 
 // Library: every place books come from, one chip per source (the free library, this phone, the reader's own servers),
@@ -56,10 +59,95 @@ const ON_SHELF = 20;
 
 const FEATURED = ['pride-and-prejudice', 'meditations', 'ponniyin-selvan', 'frankenstein', 'sherlock-holmes', 'self-help'];
 
-const SOURCES: { id: string; label: string; icon: IconName; live?: boolean }[] = [
-  { id: 'free', label: 'Free library', icon: 'auto-stories', live: true },
-  { id: 'mine', label: 'Your books', icon: 'smartphone' },
-];
+/** Your books: the books and audiobooks the reader added from this phone (files, folders, their servers), newest
+ * first, before the free library, as a reader's own shelf comes first in every reading app. */
+function YourShelf() {
+  const router = useRouter();
+  const st = useMyBooks();
+  // A chosen folder's audiobooks are looked for again each time Library opens.
+  useEffect(() => {
+    const t = setTimeout(rescanAudio, 400);
+    return () => clearTimeout(t);
+  }, []);
+  const items = [
+    ...Object.values(st.books).map((m) => ({ at: m.at, book: bookOf(m) })),
+    ...Object.values(st.audio).map((a) => ({ at: a.at, audio: a })),
+  ].sort((x, y) => y.at - x.at);
+  if (!items.length) return null;
+  const listen = (a: MyAudio) => {
+    tick();
+    play(audioPlayable(a));
+    router.push('/player');
+  };
+  return (
+    <Rise i={0} style={{ marginTop: 22 }}>
+      <SectionHead title="Your books" sub={`${items.length} on this phone`} onPress={() => router.push('/mine')} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 14, gap: 14 }}>
+        {items.slice(0, 20).map((it) =>
+          'book' in it && it.book ? (
+            <BookTile key={it.book.id} b={it.book} width={108} titled />
+          ) : 'audio' in it && it.audio ? (
+            <Tap key={it.audio.id} onPress={() => listen(it.audio!)} accessibilityRole="button" accessibilityLabel={`${it.audio.title}, your audiobook. Play`} style={{ width: 108 }}>
+              <Cover width={108} title={it.audio.title} author={it.audio.author} uri={it.audio.cover} art={artFor(it.audio.title)} />
+              <View style={{ marginTop: 6 }}>
+                <T v="metaM" numberOfLines={2} style={{ fontSize: 13.5 }}>
+                  {it.audio.title}
+                </T>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+                  <Icon name="headphones" size={13} color={C.ink2} />
+                  <T v="meta" color={C.ink2} numberOfLines={1} style={{ fontSize: 12.5, flexShrink: 1 }}>
+                    {it.audio.tracks.length > 1 ? `Audiobook · ${it.audio.tracks.length} parts` : 'Audiobook'}
+                  </T>
+                </View>
+              </View>
+            </Tap>
+          ) : null,
+        )}
+      </ScrollView>
+    </Rise>
+  );
+}
+
+/** Net Library: the reader's own servers and catalogues (OPDS: Calibre, Kavita, Komga; Audiobookshelf), each a card
+ * that opens it, and one to add another. */
+function NetLibrary() {
+  const router = useRouter();
+  const servers = useServers();
+  const add = () => router.push('/sources');
+  return (
+    <Rise i={1} style={{ marginTop: 26 }}>
+      <SectionHead title="Net Library" sub={servers.length ? 'Your own servers and catalogues' : 'Your Calibre, Kavita, Komga or Audiobookshelf, and free catalogues'} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 14, gap: 12 }}>
+        {servers.map((sv) => (
+          <Tap key={sv.id} onPress={() => router.push({ pathname: '/server/[id]', params: { id: sv.id } })} accessibilityRole="button" accessibilityLabel={`${nameOf(sv)}, ${sv.kind === 'abs' ? 'audiobooks and podcasts' : 'books and comics'}`} scale={0.97} style={styles.net}>
+            <View style={styles.netIcon}>
+              <Icon name={sv.kind === 'abs' ? 'headphones' : 'dns'} size={22} filled />
+            </View>
+            <View style={{ gap: 2 }}>
+              <T v="label" numberOfLines={2}>
+                {nameOf(sv)}
+              </T>
+              <T v="meta" color={C.ink2} numberOfLines={1}>
+                {sv.kind === 'abs' ? 'Audiobooks, podcasts' : 'Books, comics'}
+              </T>
+            </View>
+          </Tap>
+        ))}
+        <Tap onPress={add} accessibilityRole="button" accessibilityLabel="Add to your Net Library" scale={0.97} style={[styles.net, { backgroundColor: 'transparent', borderWidth: 1, borderColor: C.outline, borderStyle: 'dashed', width: servers.length ? 132 : 220 }]}>
+          <View style={[styles.netIcon, { backgroundColor: C.band }]}>
+            <Icon name="add" size={22} />
+          </View>
+          <View style={{ gap: 2 }}>
+            <T v="label">{servers.length ? 'Add more' : 'Add a library'}</T>
+            <T v="meta" color={C.ink2} numberOfLines={2}>
+              {servers.length ? 'A server or catalogue' : 'A server of your own, or a free catalogue'}
+            </T>
+          </View>
+        </Tap>
+      </ScrollView>
+    </Rise>
+  );
+}
 
 export default function Library() {
   const router = useRouter();
@@ -71,8 +159,13 @@ export default function Library() {
   // With Audiobooks chosen every shelf is audiobooks, so their own row steps aside.
   const listen = filter === 'audio' ? [] : shown.filter((b) => b.audiobook);
   const collections = COLLECTIONS.filter((c) => c.books.some((id) => shown.some((b) => b.id === id)));
-  const servers = useServers();
-  const addLibrary = () => router.push('/sources');
+  const addMenu = () => {
+    tick();
+    openMenu('Add books', [
+      { icon: 'smartphone', label: 'From this phone: books and audiobooks', onPress: () => router.push('/mine') },
+      { icon: 'dns', label: 'To your Net Library: a server or catalogue', onPress: () => router.push('/sources') },
+    ]);
+  };
   // The shelves by kind are drawn a frame after the top of the page, so the page shows at once.
   const [rest, setRest] = useState(false);
   useEffect(() => {
@@ -81,42 +174,7 @@ export default function Library() {
   }, []);
 
   return (
-    <TabPage title="Library" actions={<RoundButton name="add" label="Sources" onPress={addLibrary} />}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 8 }}>
-        {SOURCES.map((s) => (
-          <Tap
-            key={s.id}
-            onPress={s.live ? undefined : () => router.push('/mine')}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: !!s.live }}
-            scale={0.95}
-            style={[styles.source, s.live ? styles.sourceOn : null]}>
-            <View style={[styles.logo, { backgroundColor: s.live ? C.flame : C.band }]}>
-              <Icon name={s.icon} size={15} color={s.live ? C.white : C.ink} filled />
-            </View>
-            <T v="label" color={s.live ? C.onInk : C.ink} style={{ fontSize: 13.5 }}>
-              {s.label}
-            </T>
-          </Tap>
-        ))}
-        {servers.map((sv) => (
-          <Tap key={sv.id} onPress={() => router.push({ pathname: '/server/[id]', params: { id: sv.id } })} accessibilityRole="button" scale={0.95} style={styles.source}>
-            <View style={[styles.logo, { backgroundColor: C.band }]}>
-              <Icon name={sv.kind === 'abs' ? 'headphones' : 'dns'} size={15} color={C.ink} filled />
-            </View>
-            <T v="label" style={{ fontSize: 13.5 }} numberOfLines={1}>
-              {sv.name}
-            </T>
-          </Tap>
-        ))}
-        <Tap onPress={addLibrary} accessibilityRole="button" scale={0.95} style={[styles.source, { borderStyle: 'dashed' }]}>
-          <Icon name="add" size={18} color={C.ink2} />
-          <T v="label" color={C.ink2} style={{ fontSize: 13.5 }}>
-            Sources
-          </T>
-        </Tap>
-      </ScrollView>
-
+    <TabPage title="Library" actions={<RoundButton name="add" label="Add books" onPress={addMenu} />}>
       <Pressable
         onPress={() => router.push('/search')}
         accessibilityRole="search"
@@ -128,6 +186,10 @@ export default function Library() {
         </T>
       </Pressable>
 
+      <YourShelf />
+      <NetLibrary />
+
+      <SectionHead title="Free library" sub="Free to read, listen to and keep: classics, Tamil books and comics" style={{ marginTop: 26 }} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 8, paddingTop: 14 }}>
         {FILTERS.map((f) => {
           const on = f.id === filter;
@@ -201,8 +263,8 @@ export default function Library() {
       })}
 
       <T v="meta" color={C.mute} style={{ textAlign: 'center', marginTop: 30, paddingHorizontal: GUTTER + 10 }}>
-        Every book here is public domain or nationalised: free to read and keep. From Standard Ebooks, Project Gutenberg
-        and Tamil Wikisource.
+        Every book here is free to read and keep: public domain, nationalised, or shared by its writer under Creative
+        Commons. From Project Gutenberg, Tamil Wikisource, FreeTamilEbooks.com and Pepper&amp;Carrot.
       </T>
     </TabPage>
   );
@@ -293,20 +355,8 @@ function FeaturedCard({ b, i, x, step, card }: { b: Book; i: number; x: SharedVa
 }
 
 const styles = StyleSheet.create({
-  source: {
-    minHeight: 40,
-    borderRadius: R.pill,
-    paddingLeft: 8,
-    paddingRight: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    borderWidth: 1,
-    borderColor: C.outline,
-    backgroundColor: C.card,
-  },
-  sourceOn: { backgroundColor: C.ink, borderColor: C.ink },
-  logo: { width: 24, height: 24, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },
+  net: { width: 150, minHeight: 112, borderRadius: R.card, backgroundColor: C.band, padding: 14, gap: 12, justifyContent: 'space-between' },
+  netIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' },
   search: {
     marginHorizontal: GUTTER,
     marginTop: 16,

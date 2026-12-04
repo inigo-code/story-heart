@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,7 +16,9 @@ import { toast } from '@/ui/toast';
 export default function PodcastSearch() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const [q, setQ] = useState('');
+  // Opened from the main search with its words, it searches for them at once.
+  const { q: asked } = useLocalSearchParams<{ q?: string }>();
+  const [q, setQ] = useState(asked ?? '');
   const [found, setFound] = useState<{ q: string; shows: Show[]; failed?: boolean } | null>(null);
   useEffect(() => {
     const term = q.trim();

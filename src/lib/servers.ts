@@ -51,6 +51,11 @@ export async function secretOf(id: string): Promise<string> {
   }
 }
 
+/** A server's sign-in token (Audiobookshelf), kept in the secure store like its password, so opening it doesn't sign
+ * in again each time the app starts. */
+export const tokenKept = (id: string) => secretOf(`${id}.token`);
+export const keepToken = (id: string, t: string) => keepSecret(`${id}.token`, t);
+
 async function keepSecret(id: string, v: string) {
   secrets.set(id, v);
   try {
@@ -100,10 +105,45 @@ export async function addServer(s: { kind: ServerKind; name: string; url: string
 
 export function removeServer(id: string) {
   void keepSecret(id, '');
+  void keepSecret(`${id}.token`, '');
   save(list.filter((x) => x.id !== id));
 }
 
 export const serverById = (id: string) => list.find((x) => x.id === id);
+
+/** A server's name as shown: its own name, or, for one added by its address alone, the kind of library it is (its
+ * address goes underneath, small). */
+export function nameOf(s: Server): string {
+  const n = s.name.trim();
+  const address = !n || n === hostOf(s.url) || /^(https?:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?\/?$/i.test(n);
+  if (!address) return n;
+  return s.kind === 'abs' ? 'Audiobookshelf' : 'Your catalogue';
+}
+
+/** Give a server the name its catalogue calls itself, when it was added by its address alone. */
+export function nameServer(id: string, title: string) {
+  const s = list.find((x) => x.id === id);
+  const t = title.trim();
+  if (!s || !t || t.length > 40 || nameOf(s) === s.name) return;
+  save(list.map((x) => (x.id === id ? { ...x, name: t } : x)));
+}
+
+/** A list from a server as it was last seen, kept with the app's data, so its page shows at once. */
+export function keptList<T>(key: string): T | undefined {
+  try {
+    const raw = storage.getItemSync(`srvlist:${key}`);
+    return raw ? (JSON.parse(raw) as T) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+export function keepList(key: string, v: unknown) {
+  try {
+    storage.setItemSync(`srvlist:${key}`, JSON.stringify(v));
+  } catch {
+    // Asked for again next time.
+  }
+}
 
 export function hostOf(url: string) {
   return url.replace(/^https?:\/\//i, '').split(/[/?#]/)[0] ?? url;

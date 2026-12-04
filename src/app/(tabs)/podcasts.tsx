@@ -8,14 +8,17 @@ import { Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } f
 
 import { heardOf, inProgress, useEpisodes } from '@/lib/episodes';
 import { usePlayerWith } from '@/lib/player';
-import { COUNTRIES, GENRES, chart, following, freshEpisodes, fromFollowed, homeCountry, knownShow, languageShows, onFollowing } from '@/lib/podcasts';
+import { COUNTRIES, GENRES, chart, following, freshEpisodes, fromFollowed, homeCountry, knownShow, languageShows, onFollowing, onFresh, refreshPodcasts } from '@/lib/podcasts';
 import type { Episode, Show } from '@/lib/podcasts';
+import { exportShows, importShows } from '@/lib/opmlFile';
 import { useSettings } from '@/lib/settings';
+import { openMenu } from '@/ui/menu';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { Button, Icon, SectionHead, T, TabPage } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
 import { ChartRow, EpisodeRow, OnAirHero, Shimmer, ShowTile } from '@/ui/podcast';
 import { C, GUTTER, R } from '@/ui/theme';
+import { toast } from '@/ui/toast';
 
 // Podcasts, in two places, as the podcast apps have them (Pocket Casts, Apple Podcasts, Overcast):
 // - Your shows, first once anything is followed: episodes begun (Continue listening), new episodes from the shows
@@ -25,20 +28,53 @@ import { C, GUTTER, R } from '@/ui/theme';
 //   episodes from the top shows; a shelf for each genre; and Tamil shows. Charts come from Apple Podcasts' public
 //   charts, episodes from each show's own feed.
 
-/** Loads `load()` for `key`; while a new key loads, the old answer is hidden (null), so placeholders show. */
+// What each list last answered, kept while the app runs: a list comes back drawn at once when the tab is opened again,
+// and the lists themselves come from the phone first (lib/podcasts), so the page never starts blank twice.
+const answers = new Map<string, unknown>();
+/** Bumped when lists fetched behind the page come in, or the reader pulls to refresh, so every list loads again. */
+let round = 0;
+const roundListeners = new Set<() => void>();
+function nextRound() {
+  round++;
+  roundListeners.forEach((l) => l());
+}
+onFresh(nextRound);
+const roundStore = {
+  sub: (l: () => void) => {
+    roundListeners.add(l);
+    return () => void roundListeners.delete(l);
+  },
+  get: () => round,
+};
+
+/** Loads `load()` for `key`: what it last answered at once, then the answer again whenever fresh lists come in. While a
+ * new key loads for the first time, null, so placeholders show. */
 function useLoad<T>(load: () => Promise<T>, key: string): { data: T | null; failed: boolean } {
-  const [state, setState] = useState<{ key: string; data: T | null; failed: boolean }>({ key: '', data: null, failed: false });
+  const fresh = useSyncExternalStore(roundStore.sub, roundStore.get, roundStore.get);
+  const [state, setState] = useState<{ key: string; data: T | null; failed: boolean }>(() => ({ key, data: (answers.get(key) as T | undefined) ?? null, failed: false }));
   useEffect(() => {
     let live = true;
     load()
-      .then((data) => live && setState({ key, data, failed: false }))
-      .catch(() => live && setState({ key, data: null, failed: true }));
+      .then((data) => {
+        answers.set(key, data);
+        if (live) setState({ key, data, failed: false });
+      })
+      .catch(() => live && setState((st) => (st.key === key && st.data ? st : { key, data: null, failed: true })));
     return () => {
       live = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
-  return state.key === key ? state : { data: null, failed: false };
+  }, [key, fresh]);
+  if (state.key === key) return state;
+  const known = answers.get(key) as T | undefined;
+  return { data: known ?? null, failed: false };
+}
+
+/** Pull to refresh: every list is asked for again from the network, and the page waits for the main ones. */
+async function pullFresh(wait: () => Promise<unknown>[]) {
+  refreshPodcasts();
+  await Promise.allSettled(wait());
+  nextRound();
 }
 
 function Shelf({ title, load, k }: { title: string; load: () => Promise<Show[]>; k: string }) {
@@ -71,6 +107,32 @@ function RowsSkeleton({ n = 4 }: { n?: number }) {
       ))}
     </>
   );
+}
+
+/** Bring shows from another podcast app (its OPML file), and say what came. */
+async function bringShows() {
+  tick();
+  const r = await importShows();
+  if (!r) return;
+  if (r.why) return toast(r.why, undefined, 'info');
+  const had = r.had ? ` ${r.had} you already follow.` : '';
+  toast(r.added ? `${r.added === 1 ? 'One show' : `${r.added} shows`} added to Your shows.${had}` : `You already follow all of these.`, undefined, 'podcasts');
+}
+
+/** Move shows in or out: import another app's list, or hand this one over. */
+function moveShows() {
+  tick();
+  openMenu('Move your shows', [
+    { icon: 'download', label: 'Bring shows from another app', onPress: () => void bringShows() },
+    {
+      icon: 'ios-share',
+      label: 'Send your shows to another app',
+      onPress: () =>
+        void exportShows()
+          .then((n) => (n ? undefined : toast('Follow a show first.', undefined, 'info')))
+          .catch(() => toast('That couldn’t be shared. Try again.', undefined, 'info')),
+    },
+  ]);
 }
 
 /** The shows followed, as their ids; redrawn when one is followed or unfollowed anywhere. */
@@ -139,6 +201,9 @@ function Yours({ onDiscover }: { onDiscover: () => void }) {
           </T>
           <Button label="Find shows" icon="explore" onPress={onDiscover} style={{ alignSelf: 'flex-start', marginTop: 6 }} />
         </Rise>
+        <Rise style={{ marginTop: 14, paddingHorizontal: GUTTER }}>
+          <ActionRow icon="download" label="Bring your shows from another app" sub="From Pocket Casts, AntennaPod, Overcast and most podcast apps: export your shows as an OPML file, then pick it here." onPress={() => void bringShows()} />
+        </Rise>
       </>
     );
   }
@@ -190,11 +255,10 @@ function Yours({ onDiscover }: { onDiscover: () => void }) {
         </View>
       </Rise>
 
-      {downloads ? (
-        <Rise style={{ marginTop: 24, paddingHorizontal: GUTTER }}>
-          <PlaceRow icon="download-done" label="Downloaded episodes" sub={`${downloads} on this phone`} href="/downloads" />
-        </Rise>
-      ) : null}
+      <Rise style={{ marginTop: 24, paddingHorizontal: GUTTER, gap: 10 }}>
+        {downloads ? <PlaceRow icon="download-done" label="Downloaded episodes" sub={`${downloads} on this phone`} href="/downloads" /> : null}
+        <ActionRow icon="swap-horiz" label="Move your shows" sub="Bring them from another podcast app, or send them to one" onPress={moveShows} />
+      </Rise>
     </>
   );
 }
@@ -203,6 +267,21 @@ function PlaceRow({ icon, label, sub, href }: { icon: IconName; label: string; s
   const router = useRouter();
   return (
     <Tap onPress={() => router.push(href)} accessibilityRole="button" accessibilityLabel={`${label}, ${sub}`} scale={0.98} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: C.band, borderRadius: R.card, padding: 14 }}>
+      <Icon name={icon} size={24} />
+      <View style={{ flex: 1 }}>
+        <T v="label">{label}</T>
+        <T v="meta" color={C.ink2}>
+          {sub}
+        </T>
+      </View>
+      <Icon name="chevron-right" size={22} color={C.mute} />
+    </Tap>
+  );
+}
+
+function ActionRow({ icon, label, sub, onPress }: { icon: IconName; label: string; sub: string; onPress: () => void }) {
+  return (
+    <Tap onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}. ${sub}`} scale={0.98} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: C.band, borderRadius: R.card, padding: 14 }}>
       <Icon name={icon} size={24} />
       <View style={{ flex: 1 }}>
         <T v="label">{label}</T>
@@ -231,7 +310,7 @@ export default function Podcasts() {
     setPlaceNow(p);
   };
   return place === 'yours' ? (
-    <TabPage title="Podcasts">
+    <TabPage title="Podcasts" onRefresh={() => pullFresh(() => [fromFollowed(30, 40)])}>
       <Places place={place} onPlace={setPlace} />
       <Yours onDiscover={() => setPlace('discover')} />
     </TabPage>
@@ -286,6 +365,7 @@ function Discover({ place, onPlace }: { place: Place; onPlace: (p: Place) => voi
   return (
     <TabPage
       title="Podcasts"
+      onRefresh={() => pullFresh(() => [chart(cc, genre.genre, 50)])}
       actions={
         <Pressable
           onPress={() => setPicking(true)}

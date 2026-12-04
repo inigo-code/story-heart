@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, RefreshControl, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import type { StyleProp, TextProps, TextStyle, ViewStyle } from 'react-native';
 import Animated, { interpolate, useAnimatedReaction, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
@@ -213,9 +213,11 @@ function drawSoon(show: () => void) {
 }
 
 /**
- * A section drawn when the page scrolls to within a screen of it, and kept after; until then a space about its height
- * (`height`), so the page below doesn't move much. On a tab page's scroll only; anywhere else it is drawn at once
- * (still a frame later, in turn with the others).
+ * A section drawn while the page stands still, soon after it opens, one section a frame; or sooner, when the page is
+ * scrolled to within two screens of it. Drawing a shelf (its covers and pictures) takes the same thread as scrolling,
+ * so sections drawn during a fling made the scroll shake; drawn in the still moments, they are there before the reader
+ * scrolls. Until then a space about its height (`height`). Off a tab page's scroll it is drawn at once (still a frame
+ * later, in turn with the others).
  */
 export function Later({ height, children }: { height: number; children: ReactNode }) {
   const y = useContext(ScrollY);
@@ -224,7 +226,20 @@ export function Later({ height, children }: { height: number; children: ReactNod
   const [shown, setShown] = useState(false);
   const reveal = () => drawSoon(() => setShown(true));
   useEffect(() => {
-    if (!y) drawSoon(() => setShown(true));
+    if (!y) {
+      drawSoon(() => setShown(true));
+      return;
+    }
+    // Drawn once the page has stood still a moment: the scroll is read twice, a little apart.
+    let t: ReturnType<typeof setTimeout>;
+    const when = (wait: number) => {
+      t = setTimeout(() => {
+        const at = y.get();
+        t = setTimeout(() => (y.get() === at ? drawSoon(() => setShown(true)) : when(300)), 120);
+      }, wait);
+    };
+    when(500);
+    return () => clearTimeout(t);
   }, [y]);
   useAnimatedReaction(
     () => (y && top != null ? y.get() + screen * 2 > top : false),
@@ -237,9 +252,29 @@ export function Later({ height, children }: { height: number; children: ReactNod
   return <View style={{ height }} onLayout={(e) => setTop(e.nativeEvent.layout.y)} />;
 }
 
-export function TabPage({ title, actions, children, gap = 0 }: { title: string; actions?: ReactNode; children: ReactNode; gap?: number }) {
+/** Pull to refresh, as every podcast app has it: the spinner in the page's own ink while `onRefresh` runs. */
+export function usePull(onRefresh: (() => Promise<unknown>) | undefined, offset = 0) {
+  const [busy, setBusy] = useState(false);
+  if (!onRefresh) return undefined;
+  return (
+    <RefreshControl
+      refreshing={busy}
+      onRefresh={() => {
+        setBusy(true);
+        onRefresh().finally(() => setBusy(false));
+      }}
+      progressViewOffset={offset}
+      colors={[C.ink]}
+      tintColor={C.ink}
+      progressBackgroundColor={C.card}
+    />
+  );
+}
+
+export function TabPage({ title, actions, children, gap = 0, onRefresh }: { title: string; actions?: ReactNode; children: ReactNode; gap?: number; onRefresh?: () => Promise<unknown> }) {
   const insets = useSafeAreaInsets();
   const room = useTabBarRoom();
+  const pull = usePull(onRefresh, insets.top);
   const y = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => {
     y.set(e.contentOffset.y);
@@ -249,7 +284,7 @@ export function TabPage({ title, actions, children, gap = 0 }: { title: string; 
   return (
     <View style={{ flex: 1, backgroundColor: C.page }}>
       <ScrollY.Provider value={y}>
-        <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: room, gap }} showsVerticalScrollIndicator={false}>
+        <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} refreshControl={pull} contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: room, gap }} showsVerticalScrollIndicator={false}>
           <View style={styles.tabHead}>
             <Animated.View style={[{ transformOrigin: 'left center' }, big]}>
               <T v="display" accessibilityRole="header">
@@ -272,7 +307,7 @@ export function TabPage({ title, actions, children, gap = 0 }: { title: string; 
 
 /** A pushed page: a round back button, then a big title, then the content. Scrolled, a solid bar with the back button
  * and the title comes over the content (DESIGN.md: solid bars over scrolling content). */
-export function Page({ title, children, actions }: { title?: string; children: ReactNode; actions?: ReactNode }) {
+export function Page({ title, sub, children, actions }: { title?: string; sub?: string; children: ReactNode; actions?: ReactNode }) {
   const insets = useSafeAreaInsets();
   const mini = useMiniRoom();
   const router = useRouter();
@@ -301,8 +336,13 @@ export function Page({ title, children, actions }: { title?: string; children: R
           <View style={{ flexDirection: 'row', gap: 8 }}>{actions}</View>
         </View>
         {title ? (
-          <T v="display" accessibilityRole="header" style={{ paddingHorizontal: GUTTER, marginTop: 14, marginBottom: 8 }}>
+          <T v="display" accessibilityRole="header" numberOfLines={3} style={{ paddingHorizontal: GUTTER, marginTop: 14, marginBottom: sub ? 2 : 8 }}>
             {title}
+          </T>
+        ) : null}
+        {sub ? (
+          <T v="meta" color={C.ink2} numberOfLines={1} style={{ paddingHorizontal: GUTTER, marginBottom: 12 }}>
+            {sub}
           </T>
         ) : null}
         {children}

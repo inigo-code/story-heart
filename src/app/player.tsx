@@ -12,8 +12,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { book as findBook } from '@/lib/catalog';
 import { SPEEDS, addClip, clipsOf, fractionOf, markHeard, play, playClip, queueClear, queueMove, queueRemove, removeClip, seekBy, seekTo, setRate, setSleep, skipTo, stop, toggle, usePlayer } from '@/lib/player';
 import type { Clip, Playable } from '@/lib/player';
+import { sized } from '@/lib/podcasts';
 import { BookCover } from '@/ui/books';
-import { artFor, tintOf } from '@/ui/cover';
+import { Cover, artFor, tintOf } from '@/ui/cover';
 import { SheetBackdrop, SheetPressable, Tap, tick } from '@/ui/motion';
 import { Icon, RoundButton, T } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
@@ -119,7 +120,10 @@ export default function PlayerPage() {
           {b ? (
             <BookCover b={b} width={cover} />
           ) : item.art ? (
-            <Image source={{ uri: item.art }} style={{ width: cover, height: cover, borderRadius: R.card }} contentFit="cover" />
+            <Image source={{ uri: item.art }} style={{ width: cover, height: cover, borderRadius: R.card }} contentFit="cover" cachePolicy="memory-disk" />
+          ) : item.key.startsWith('my:') ? (
+            // The reader's own audiobook without a picture: a designed cover, as the library's books have.
+            <Cover width={Math.round(cover / 1.5)} title={item.title} author={item.by} art={artFor(item.title)} />
           ) : (
             <View style={{ width: cover, height: cover, borderRadius: R.card, backgroundColor: 'rgba(255,255,255,0.1)' }} />
           )}
@@ -236,7 +240,7 @@ export default function PlayerPage() {
           ) : null}
           {item.kind === 'audiobook' ? (
             <T v="small" color="rgba(255,255,255,0.5)" style={{ textAlign: 'center' }}>
-              {`${item.key.startsWith('abs:') ? 'From your library' : 'Public domain'} · ${Math.round(fractionOf(s) * 100)}% heard`}
+              {`${item.key.startsWith('abs:') ? 'From your library' : item.key.startsWith('my:') ? 'From this phone' : 'Public domain'} · ${Math.round(fractionOf(s) * 100)}% heard`}
             </T>
           ) : null}
         </View>
@@ -508,7 +512,7 @@ function Queue({ queue, onPlay }: { queue: Playable[]; onPlay: (q: Playable) => 
       {queue.map((q, i) => (
         <View key={q.key} style={[styles.row, { gap: 4, paddingRight: 8 }]}>
           <Tap onPress={() => onPlay(q)} accessibilityRole="button" accessibilityLabel={`Play ${q.title} now`} scale={0.99} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}>
-            {q.art ? <Image source={{ uri: q.art }} style={{ width: 44, height: 44, borderRadius: 8, backgroundColor: C.band }} contentFit="cover" cachePolicy="memory-disk" /> : <View style={{ width: 44, height: 44, borderRadius: 8, backgroundColor: C.band }} />}
+            {q.art ? <Image source={{ uri: sized(q.art, 44) }} style={{ width: 44, height: 44, borderRadius: 8, backgroundColor: C.band }} contentFit="cover" cachePolicy="memory-disk" /> : <View style={{ width: 44, height: 44, borderRadius: 8, backgroundColor: C.band }} />}
             <View style={{ flex: 1, minWidth: 0 }}>
               <T v="label" numberOfLines={2} style={{ fontSize: 14.5 }}>
                 {q.title}

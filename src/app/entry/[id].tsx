@@ -1,19 +1,24 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Image } from 'expo-image';
 import { Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { percentOf, readAgain, recall, remove, setProgress, shelve, useDiary } from '@/lib/diary';
+import { bookInfo, keptInfo, type BookInfo } from '@/lib/bookinfo';
+import { allBooks } from '@/lib/catalog';
+import type { Book } from '@/lib/catalog';
+import { percentOf, readAgain, recall, remember, remove, setProgress, shelve, useDiary } from '@/lib/diary';
 import type { BookRef, Entry } from '@/lib/diary';
 import { tintOf } from '@/ui/cover';
+import { BookCover } from '@/ui/books';
 import { RefCover, SHELF_ICON, artOf, chooseShelf, shelfName } from '@/ui/diary';
 import { Stars, openLog, ratingWord } from '@/ui/log';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { QuoteCard } from '@/ui/quote';
-import { Button, Icon, RoundButton, T, useMiniRoom } from '@/ui/parts';
-import { C, F, GUTTER, R, fontFor } from '@/ui/theme';
+import { Button, Icon, RoundButton, SectionHead, T, useMiniRoom } from '@/ui/parts';
+import { C, F, GUTTER, R, fontFor, hasTamil } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 import { Track } from '@/ui/track';
 
@@ -190,6 +195,169 @@ function BookQuotes({ e }: { e: Entry }) {
   );
 }
 
+const norm = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const surname = (a: string) => norm(a.split(',')[0] ?? '').split(' ').pop() ?? '';
+
+/** The free library's own copy of a book found in search (same title, same author's surname), so it can be read here. */
+function freeCopyOf(b: BookRef): Book | undefined {
+  if (b.freeId || !b.authors) return undefined;
+  const t = norm(b.title.split(':')[0]!);
+  const who = surname(b.authors);
+  return allBooks().find((x) => norm(x.title.split(':')[0]!) === t && [x.author, x.authorRoman ?? ''].some((a) => a && surname(a) === who));
+}
+
+/** Free books here by the same author, first in "More by". */
+function freeByAuthor(b: BookRef, not?: string): Book[] {
+  const who = surname(b.authors);
+  if (!who || who.length < 3) return [];
+  return allBooks()
+    .filter((x) => x.id !== not && [x.author, x.authorRoman ?? ''].some((a) => a && surname(a) === who && norm(a).split(' ')[0] === norm(b.authors.split(',')[0]!).split(' ')[0]))
+    .slice(0, 8);
+}
+
+/** What the book is about, who wrote it and more by them, from Open Library or Google Books (lib/bookinfo). */
+function Details({ b }: { b: BookRef }) {
+  const router = useRouter();
+  const [info, setInfo] = useState<BookInfo | null | undefined>(() => keptInfo(b));
+  const [failed, setFailed] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [bioOpen, setBioOpen] = useState(false);
+  useEffect(() => {
+    let live = true;
+    bookInfo(b)
+      .then((i) => live && setInfo(i))
+      .catch(() => live && setFailed(true));
+    return () => {
+      live = false;
+    };
+  }, [b]);
+  const free = freeByAuthor(b);
+  const more = info?.more.slice(0, 12) ?? [];
+  const by = info?.author?.name ?? b.authors.split(',')[0];
+  if (info === null && !free.length) return null;
+  const loading = info === undefined && !failed;
+  return (
+    <View style={{ marginTop: 30 }}>
+      {info?.about ? (
+        <View style={{ paddingHorizontal: GUTTER }}>
+          <T v="section" accessibilityRole="header">
+            About this book
+          </T>
+          <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button" accessibilityHint={open ? 'Shows less' : 'Shows all of it'}>
+            <T v="read" color={C.ink2} numberOfLines={open ? undefined : 6} style={{ marginTop: 8, fontSize: 16.5, lineHeight: hasTamil(info.about) ? 34 : 26 }}>
+              {info.about}
+            </T>
+            {info.about.length > 320 ? (
+              <T v="metaM" style={{ marginTop: 6, textDecorationLine: 'underline' }}>
+                {open ? 'Less' : 'More'}
+              </T>
+            ) : null}
+          </Pressable>
+        </View>
+      ) : loading ? (
+        <View style={{ paddingHorizontal: GUTTER, gap: 8 }}>
+          <View style={{ width: '50%', height: 18, borderRadius: 6, backgroundColor: C.band }} />
+          <View style={{ width: '100%', height: 12, borderRadius: 6, backgroundColor: C.band }} />
+          <View style={{ width: '90%', height: 12, borderRadius: 6, backgroundColor: C.band }} />
+          <View style={{ width: '70%', height: 12, borderRadius: 6, backgroundColor: C.band }} />
+        </View>
+      ) : null}
+
+      {info?.subjects.length ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: GUTTER, marginTop: 14 }}>
+          {info.subjects.map((t) => (
+            <View key={t} style={{ minHeight: 30, paddingHorizontal: 12, borderRadius: R.pill, backgroundColor: C.band, justifyContent: 'center' }}>
+              <T v="meta">{t}</T>
+            </View>
+          ))}
+        </View>
+      ) : null}
+
+      {info?.author?.bio || info?.author?.photo ? (
+        <View style={{ paddingHorizontal: GUTTER, marginTop: 28 }}>
+          <T v="section" accessibilityRole="header">
+            About the author
+          </T>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 12 }}>
+            {info.author.photo ? (
+              <Image source={{ uri: info.author.photo }} style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: C.band }} contentFit="cover" cachePolicy="memory-disk" accessibilityIgnoresInvertColors />
+            ) : (
+              <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: C.band, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="person" size={26} color={C.ink2} />
+              </View>
+            )}
+            <View style={{ flex: 1 }}>
+              <T v="label">
+                {info.author.name}
+              </T>
+              {info.author.years ? (
+                <T v="meta" color={C.ink2}>
+                  {info.author.years}
+                </T>
+              ) : null}
+            </View>
+          </View>
+          {info.author.bio ? (
+            <Pressable onPress={() => setBioOpen((o) => !o)} accessibilityRole="button" accessibilityHint={bioOpen ? 'Shows less' : 'Shows all of it'}>
+              <T v="body" color={C.ink2} numberOfLines={bioOpen ? undefined : 4} style={{ marginTop: 10 }}>
+                {info.author.bio}
+              </T>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
+
+      {free.length || more.length ? (
+        <View style={{ marginTop: 28 }}>
+          <SectionHead title={`More by ${by}`} />
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 14, paddingTop: 14 }}>
+            {free.map((x) => (
+              <Tap key={x.id} onPress={() => router.push(`/book/${x.id}`)} accessibilityRole="button" accessibilityLabel={`${x.title}. Free to read here`} scale={0.97} style={{ width: 100 }}>
+                <BookCover b={x} width={100} flat />
+                <View style={{ alignSelf: 'flex-start', marginTop: 8, paddingHorizontal: 8, minHeight: 22, borderRadius: R.pill, backgroundColor: C.ink, justifyContent: 'center' }}>
+                  <T v="meta" color={C.onInk} style={{ fontSize: 12 }}>
+                    {x.audiobook ? 'Free · Read or listen' : 'Free to read'}
+                  </T>
+                </View>
+                <T v="meta" numberOfLines={2} style={{ marginTop: 4 }}>
+                  {x.title}
+                </T>
+              </Tap>
+            ))}
+            {more.map((r) => (
+              <Tap
+                key={r.key}
+                onPress={() => {
+                  remember(r);
+                  router.push({ pathname: '/entry/[id]', params: { id: r.key } });
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={`${r.title}${r.year ? `, ${r.year}` : ''}`}
+                scale={0.97}
+                style={{ width: 100 }}>
+                <RefCover b={r} width={100} flat />
+                <T v="meta" numberOfLines={2} style={{ marginTop: 8 }}>
+                  {r.title}
+                </T>
+                {r.year ? (
+                  <T v="meta" color={C.mute} style={{ fontSize: 12 }}>
+                    {r.year}
+                  </T>
+                ) : null}
+              </Tap>
+            ))}
+          </ScrollView>
+        </View>
+      ) : null}
+      {info?.about || more.length ? (
+        <T v="meta" color={C.mute} style={{ paddingHorizontal: GUTTER, marginTop: 18 }}>
+          {b.source === 'googlebooks' ? 'Details from Google Books' : 'Details from Open Library'}
+        </T>
+      ) : null}
+    </View>
+  );
+}
+
 export default function EntryPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
@@ -200,6 +368,8 @@ export default function EntryPage() {
   const b: BookRef | undefined = e?.book ?? recall(id ?? '');
   if (!b) return <Redirect href="/" />;
   const bg = tintOf(artOf(b));
+  // A book found in search that the free library also has can be read here, not only tracked.
+  const freeId = b.freeId ?? freeCopyOf(b)?.id;
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const dates = e
     ? ([
@@ -230,7 +400,7 @@ export default function EntryPage() {
 
         <Rise i={2} style={{ flexDirection: 'row', justifyContent: 'center', gap: 10, marginTop: 20, paddingHorizontal: GUTTER }}>
           <Button kind="light" small icon={e ? SHELF_ICON[e.shelf] : 'add'} label={e ? shelfName(e.shelf) : 'Put it on a shelf'} onPress={() => chooseShelf(b)} />
-          {b.freeId ? <Button kind="glass" small icon="menu-book" label="Free to read" onPress={() => router.push(`/book/${b.freeId}`)} /> : null}
+          {freeId ? <Button kind="glass" small icon="menu-book" label="Free to read here" onPress={() => router.push(`/book/${freeId}`)} /> : null}
         </Rise>
 
         <View style={{ backgroundColor: C.page, marginTop: 26, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 24, paddingHorizontal: GUTTER, paddingBottom: insets.bottom + 40 + mini, minHeight: 520 }}>
@@ -308,6 +478,9 @@ export default function EntryPage() {
                   }}
                 />
               ) : null}
+              <View style={{ marginHorizontal: -GUTTER }}>
+                <Details b={b} />
+              </View>
             </>
           ) : (
             <>
@@ -318,6 +491,9 @@ export default function EntryPage() {
                 Put it on a shelf to track it: one you want to read, one you’re reading, or one you’ve read.
               </T>
               <Button label="Put it on a shelf" icon="add" style={{ marginTop: 18 }} onPress={() => chooseShelf(b)} />
+              <View style={{ marginHorizontal: -GUTTER }}>
+                <Details b={b} />
+              </View>
             </>
           )}
         </View>

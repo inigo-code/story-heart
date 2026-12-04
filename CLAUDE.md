@@ -11,7 +11,7 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
 
 - `index.ts`: the entry.
 - `src/app/`: the routes. `(tabs)/` holds Home (`index`), Library, Podcasts and Quotes in a floating tab bar; pushed
-  pages: `search`, `book/[id]` (a free book), `read/[id]` (the reader), `entry/[id]` (a book in the diary), `shelf` (My shelves), `downloads` (books and episodes on the phone), `mine` (Your books: files, folders, libraries), `sources` (catalogues to add, and by link), `server-add`,
+  pages: `search`, `book/[id]` (a free book), `read/[id]` (the reader), `entry/[id]` (a book in the diary), `shelf` (My shelves), `downloads` (books and episodes on the phone), `mine` (Your books: files, folders, libraries), `sources` (Net Library: catalogues to add, and by link), `server-add`,
   `server/[id]` (an OPDS catalogue or an Audiobookshelf server), `player` (what's playing), `add` (a book
   by hand), `quote` (keep or edit a quote), `collection/[id]`, `kind/[tag]` (a Library shelf in full), `streak`, `goal`, `stats`, `recap`, `reminder`, `show/[id]`, `chart`, `podcast-search`, `profile` (You and settings), `account` (sign in and sync), `lock` (App lock), `backup`, `about`.
 - `src/lib/`: no UI. `settings.ts` (one kv-store value), `storage.ts` (expo-sqlite kv-store; `storage.web.ts` for the
@@ -26,14 +26,16 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
   `serverSync.ts`.
 - `src/lib/diary.ts`: the reader's books on three shelves, with progress, dates, rating and review, earlier readings,
   and quotes (one kv-store value until the tables of PLAN.md section 6). `booksearch.ts`: any book from Open Library, then Google Books (no keys; dev builds
-  fall back to a few public-domain books when the network is closed). `librivox.ts` (and `librivox.json`, by
+  fall back to a few public-domain books when the network is closed). `bookinfo.ts`: a found book's details (about, subjects, author, more by them), kept a month. `librivox.ts` (and `librivox.json`, by
   `tools/library/make_librivox.py`): the library's free audiobooks. `player.ts`: the one player (expo-audio) for
   audiobooks and episodes (it finds a file's real address ahead, `warm`), with the lock screen, speed, sleep timer, kept places, bookmarks of moments (`clips`) and Up next (`queue`). `progress.ts`: minutes a day (by kind) and the streak. `stats.ts`: a week, month or year's
   numbers. `reminder.ts` (expo-notifications; `.web.ts` none). `shareImage.ts` (a view as a story picture; `.web.ts` none).
   `lock.ts` (App lock: expo-local-authentication; `.web.ts` none). `backup.ts` (the diary as one file; `.web.ts` none).
   `supabase.ts` (null until its two EXPO_PUBLIC_ values are set) and `sync.ts` (the account and sync: `syncable`,
   `touch`, one `records` table; `supabase/schema.sql`, `supabase/SETUP.md`).
-  `podcasts.ts`: Apple's public charts, lookup and search, each show's RSS feed, and shows added by link.
+  `podcasts.ts`: Apple's public charts, lookup and search, each show's RSS feed (only its start is asked for), and shows added by link;
+  lists are kept on the phone and shown at once, refreshed behind (`onFresh`, `refreshPodcasts` for pull to refresh), and OPML in and
+  out (`opmlFile.ts`; `.web.ts` a file input and a download).
   `episodes.ts` and `episodeFiles.ts` (`.web.ts` streams): episodes to play and download. `downloads.ts` and `bookFiles.ts`
   (`.web.ts` for the preview): free books downloaded to the phone. `positions.ts`: where the reader left each book. `bookmarks.ts`: the reader's bookmarks. `pace.ts`: the reader's own
   reading speed, for time left. `volumeKeys.ts`: volume keys turn pages (the local module `modules/volume-keys`).
@@ -61,6 +63,7 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
   board), `story-heart-icon.svg`, `icon-preview.png`, `icon-launcher.png` (the icon in the emulator's app drawer).
 - `plugins/withHomeServers.js`: plain HTTP and the reader's own certificates, for home servers (the app's code keeps
   plain HTTP to home-network addresses).
+- `plugins/withBackToBackground.js`: Back on the first screen puts the app in the background instead of closing it.
 - `plugins/withOptionalHardware.js`: shared by all Heart Apps (master in `..\Tools\expo\`); keep it last in app.json.
 - `store/`: `listing.md` and `play-console.md` (drafts for Play), `graphics/` (Play graphics). The site's draft is in
   `..\Sites\Story Heart` (not published).

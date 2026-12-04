@@ -4,15 +4,15 @@
 
 import { Image } from 'expo-image';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Platform, TextInput, View } from 'react-native';
 
-import { items as absItems, libraries, playableOf, search as absSearch, tokenFor, type AbsItem, type AbsLibrary } from '@/lib/abs';
+import { items as absItems, keptItems, keptLibraries, libraries, playableOf, search as absSearch, tokenFor, type AbsItem, type AbsLibrary } from '@/lib/abs';
 import { lengthLabel } from '@/lib/librivox';
 import { addFromServer, mineFrom, useMyBooks } from '@/lib/mybooks';
-import { SignIn, feed, kavitaRef, searchTemplate, searchUrl, type OpdsEntry, type OpdsFeed } from '@/lib/opds';
+import { SignIn, feed, keptFeed, kavitaRef, searchTemplate, searchUrl, type OpdsEntry, type OpdsFeed } from '@/lib/opds';
 import { play } from '@/lib/player';
-import { basicAuth, isHome, removeServer, serverById, type Server } from '@/lib/servers';
+import { basicAuth, hostOf, isHome, nameOf, nameServer, removeServer, serverById, type Server } from '@/lib/servers';
 import { Tap, tick } from '@/ui/motion';
 import { Button, Chip, Icon, Page, RoundButton, T } from '@/ui/parts';
 import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
@@ -34,7 +34,8 @@ export default function ServerPage() {
     router.back();
   };
   return (
-    <Page title={title || server.name} actions={!href ? <RoundButton name="delete-outline" label="Take this library off" onPress={forget} /> : undefined}>
+    // A long web address never makes the title: the library's name does, with its address small under it.
+    <Page title={title || nameOf(server)} sub={title ? nameOf(server) : hostOf(server.url)} actions={!href ? <RoundButton name="delete-outline" label="Take this library off" onPress={forget} /> : undefined}>
       {server.kind === 'opds' ? <Catalogue server={server} href={href} /> : <Shelf server={server} words={q} />}
     </Page>
   );
@@ -62,7 +63,8 @@ function Problem({ signIn, home, onRetry }: { signIn?: boolean; home: boolean; o
 
 function Catalogue({ server, href }: { server: Server; href?: string }) {
   const router = useRouter();
-  const [page, setPage] = useState<OpdsFeed | null>(null);
+  // The page as last seen shows at once; it's asked for again behind it.
+  const [page, setPage] = useState<OpdsFeed | null>(() => keptFeed(server, href ?? server.url) ?? null);
   const [failed, setFailed] = useState<'' | 'down' | 'sign'>('');
   const [tries, setTries] = useState(0);
   const [q, setQ] = useState('');
@@ -73,10 +75,15 @@ function Catalogue({ server, href }: { server: Server; href?: string }) {
   useEffect(() => {
     let live = true;
     basicAuth(server).then((a) => live && setAuth(a));
-    searchTemplate(server).then((t) => live && setTemplate(t));
+    // Only a shelf deep in it needs the first page's search; the first page brings its own.
+    if (href) searchTemplate(server).then((t) => live && setTemplate(t));
     feed(server, href ?? server.url)
-      .then((f) => live && setPage(f))
-      .catch((e) => live && setFailed(e instanceof SignIn ? 'sign' : 'down'));
+      .then((f) => {
+        if (!href) nameServer(server.id, f.title);
+        if (live) setPage(f);
+      })
+      // With a page kept, a server that doesn't answer leaves it shown.
+      .catch((e) => live && setPage((p) => (p && !(e instanceof SignIn) ? p : (setFailed(e instanceof SignIn ? 'sign' : 'down'), null))));
     return () => {
       live = false;
     };
@@ -153,7 +160,7 @@ function OpdsBook({ server, e, auth }: { server: Server; e: OpdsEntry; auth: Rec
     setPart(0);
     // A book can come as several files (EPUB, PDF, MOBI), sometimes from different libraries: the next is tried if one
     // doesn't come.
-    let r: { id?: string; why?: string } = {};
+    let r: { id?: string; why?: string; already?: boolean } = {};
     for (const file of e.files) {
       r = await addFromServer(
         {
@@ -162,7 +169,7 @@ function OpdsBook({ server, e, auth }: { server: Server; e: OpdsEntry; auth: Rec
           name: `${e.title || 'book'}.${file.ext}`,
           title: e.title,
           author: e.author,
-          from: server.name,
+          from: nameOf(server),
           // A cover that needs signing in can't show in a book's cover; the book's own is taken when it opens instead.
           cover: server.user ? undefined : e.cover,
           server: { id: server.id, ref: kavitaRef(file.href) ?? file.href },
@@ -172,6 +179,7 @@ function OpdsBook({ server, e, auth }: { server: Server; e: OpdsEntry; auth: Rec
       if (r.id) break;
     }
     setPart(null);
+    if (r.already) toast('You already have this book, so your copy opens.', undefined, 'library-books');
     if (r.id) return router.push(`/read/${r.id}`);
     // A public catalogue that answers but whose book won't come: the book's library keeps it from apps.
     if (!isHome(server.url) && !server.user) setShut(true);
@@ -179,7 +187,7 @@ function OpdsBook({ server, e, auth }: { server: Server; e: OpdsEntry; auth: Rec
   };
   return (
     <View style={{ flexDirection: 'row', gap: 14, paddingHorizontal: GUTTER, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: C.line }}>
-      {e.cover ? <Image source={{ uri: e.cover, headers: auth }} style={{ width: 54, height: 80, borderRadius: R.sm, backgroundColor: C.band }} contentFit="cover" /> : <View style={{ width: 54, height: 80, borderRadius: R.sm, backgroundColor: C.band }} />}
+      {e.cover ? <Image source={{ uri: e.cover, headers: auth }} cachePolicy="memory-disk" recyclingKey={e.id} transition={120} style={{ width: 54, height: 80, borderRadius: R.sm, backgroundColor: C.band }} contentFit="cover" /> : <View style={{ width: 54, height: 80, borderRadius: R.sm, backgroundColor: C.band }} />}
       <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
         <T v="label" numberOfLines={2}>
           {e.title}
@@ -214,11 +222,18 @@ function OpdsBook({ server, e, auth }: { server: Server; e: OpdsEntry; auth: Rec
 
 function Shelf({ server, words }: { server: Server; words?: string }) {
   const router = useRouter();
-  const [libs, setLibs] = useState<AbsLibrary[] | null>(null);
-  const [lib, setLib] = useState('');
+  // The libraries and first page as last seen show at once; both are asked for again behind them.
+  const [libs, setLibs] = useState<AbsLibrary[] | null>(() => keptLibraries(server) ?? null);
+  const [lib, setLib] = useState(() => keptLibraries(server)?.[0]?.id ?? '');
   // The books of the library chosen (a list from another library isn't shown while the new one loads).
-  const [loaded, setList] = useState<{ lib: string; items: AbsItem[]; total: number; page: number } | null>(null);
-  const list = loaded?.lib === lib ? loaded : null;
+  const [loaded, setList] = useState<{ lib: string; items: AbsItem[]; total: number; page: number } | null>(() => {
+    const first = keptLibraries(server)?.[0]?.id;
+    const kept = first ? keptItems(server, first) : undefined;
+    return first && kept ? { ...kept, lib: first, page: 0 } : null;
+  });
+  // Another library chosen shows its first books as last seen until its own come.
+  const keptOfLib = useMemo(() => (lib ? keptItems(server, lib) : undefined), [server, lib]);
+  const list = loaded?.lib === lib ? loaded : keptOfLib ? { ...keptOfLib, lib, page: 0 } : null;
   const [failed, setFailed] = useState<'' | 'down' | 'sign'>('');
   const [tries, setTries] = useState(0);
   const [q, setQ] = useState(words ?? '');
@@ -229,9 +244,10 @@ function Shelf({ server, words }: { server: Server; words?: string }) {
     libraries(server)
       .then((l) => {
         setLibs(l);
-        setLib(l[0]?.id ?? '');
+        setLib((now) => (l.some((x) => x.id === now) ? now : (l[0]?.id ?? '')));
       })
-      .catch((e) => setFailed(String(e?.message) === 'sign in' ? 'sign' : 'down'));
+      // With libraries kept, a server that doesn't answer leaves them shown.
+      .catch((e) => (String(e?.message) === 'sign in' || !keptLibraries(server) ? setFailed(String(e?.message) === 'sign in' ? 'sign' : 'down') : undefined));
     tokenFor(server)
       .then(setToken)
       .catch(() => {});
@@ -240,7 +256,7 @@ function Shelf({ server, words }: { server: Server; words?: string }) {
     if (!lib) return;
     absItems(server, lib, 0)
       .then((r) => setList({ ...r, lib, page: 0 }))
-      .catch(() => setFailed('down'));
+      .catch(() => (keptItems(server, lib) ? undefined : setFailed('down')));
   }, [server, lib, tries]);
 
   const more = async () => {
@@ -274,7 +290,8 @@ function Shelf({ server, words }: { server: Server; words?: string }) {
         router.push('/player');
       } else if (it.ebook) {
         const t = await tokenFor(server);
-        const r = await addFromServer({ url: `${server.url}/api/items/${it.id}/ebook`, headers: { Authorization: `Bearer ${t}` }, name: `${it.title}.${it.ebook}`, title: it.title, author: it.author, from: server.name, server: { id: server.id, ref: it.id } });
+        const r = await addFromServer({ url: `${server.url}/api/items/${it.id}/ebook`, headers: { Authorization: `Bearer ${t}` }, name: `${it.title}.${it.ebook}`, title: it.title, author: it.author, from: nameOf(server), server: { id: server.id, ref: it.id } });
+        if (r.already) toast('You already have this book, so your copy opens.', undefined, 'library-books');
         if (r.id) router.push(`/read/${r.id}`);
         else toast(r.why ?? 'It couldn’t download.', undefined, 'cloud-off');
       }
@@ -308,7 +325,7 @@ function Shelf({ server, words }: { server: Server; words?: string }) {
       ) : null}
       {shown?.map((it) => (
         <Tap key={it.id} onPress={() => open(it)} disabled={!it.audio && !it.ebook} accessibilityRole="button" accessibilityLabel={`${it.title}, ${it.author}`} scale={0.99} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: GUTTER, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: C.line }}>
-          {token ? <Image source={{ uri: `${server.url}/api/items/${it.id}/cover?width=200&token=${encodeURIComponent(token)}` }} style={{ width: 56, height: 56, borderRadius: R.sm, backgroundColor: C.band }} contentFit="cover" /> : <View style={{ width: 56, height: 56, borderRadius: R.sm, backgroundColor: C.band }} />}
+          <AbsCover server={server} id={it.id} token={token} audio={it.audio} />
           <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
             <T v="label" numberOfLines={2}>
               {it.title}
@@ -325,5 +342,25 @@ function Shelf({ server, words }: { server: Server; words?: string }) {
       ))}
       {!found && list && list.items.length < list.total ? <Button kind="outline" label="More" style={{ marginHorizontal: GUTTER, marginTop: 16 }} onPress={more} /> : null}
     </View>
+  );
+}
+
+/** An Audiobookshelf book's cover, asked for with the sign-in (newer servers want it in the header) and kept on the
+ * phone, so the list draws its covers at once the next time. A book with none shows its kind. */
+function AbsCover({ server, id, token, audio }: { server: Server; id: string; token: string; audio: boolean }) {
+  const [none, setNone] = useState(false);
+  const box = { width: 56, height: 56, borderRadius: R.sm, backgroundColor: C.band, alignItems: 'center', justifyContent: 'center' } as const;
+  if (!token || none)
+    return <View style={box}>{none ? <Icon name={audio ? 'headphones' : 'menu-book'} size={24} color={C.mute} /> : null}</View>;
+  return (
+    <Image
+      source={{ uri: `${server.url}/api/items/${id}/cover?width=200&format=jpeg`, headers: { Authorization: `Bearer ${token}` }, cacheKey: `abs:${server.id}:${id}` }}
+      cachePolicy="memory-disk"
+      recyclingKey={id}
+      transition={120}
+      onError={() => setNone(true)}
+      style={box}
+      contentFit="cover"
+    />
   );
 }
