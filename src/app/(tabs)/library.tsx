@@ -14,6 +14,7 @@ import { BookCover, BookRow, BookTile, CollectionCard } from '@/ui/books';
 import { Cover, artFor } from '@/ui/cover';
 import { openMenu } from '@/ui/menu';
 import { Rise, Tap, tick } from '@/ui/motion';
+import { SummaryShelf } from '@/ui/summary';
 import { Icon, Later, RoundButton, SectionHead, T, TabPage } from '@/ui/parts';
 import { C, F, GUTTER, R, fontFor, hasTamil, lift } from '@/ui/theme';
 
@@ -238,6 +239,10 @@ export default function Library() {
           </Rise>
         </Later>
       ) : null}
+
+      <Later height={300}>
+        <SummaryShelf i={4} />
+      </Later>
 
       {mostRead.length ? (
         <Later height={300}>

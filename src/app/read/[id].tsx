@@ -959,105 +959,177 @@ function ComicSheet({ how, look, theme, setLook, onPick }: { how: ComicHow; look
   );
 }
 
+/** A small heading over each group of the sheet, quiet, in the page's own ink. */
+function LookLabel({ theme, children }: { theme: ReaderTheme; children: string }) {
+  return (
+    <T v="metaM" color={theme.mute} style={{ marginBottom: 8 }}>
+      {children}
+    </T>
+  );
+}
+
+/** A switch drawn in the page's ink, so it belongs to whichever page is open. */
+function PageSwitch({ on, theme }: { on: boolean; theme: ReaderTheme }) {
+  return (
+    <View style={{ width: 46, height: 28, borderRadius: 14, padding: 3, backgroundColor: on ? theme.fg : theme.line, alignItems: on ? 'flex-end' : 'flex-start' }}>
+      <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: on ? theme.bg : theme.bar }} />
+    </View>
+  );
+}
+
+/** Three lines with the chosen space between them: how the spacing looks, not a word for it. */
+function Spacing({ gap, color }: { gap: number; color: string }) {
+  return (
+    <View style={{ gap, alignItems: 'flex-start' }}>
+      {[22, 22, 14].map((w, k) => (
+        <View key={k} style={{ width: w, height: 2.5, borderRadius: 1.25, backgroundColor: color }} />
+      ))}
+    </View>
+  );
+}
+
+// Type and page, after Apple Books' Themes & Settings: a page that shows the choices as they're made, then the pages
+// to read on, the size, the face, the spacing and the layout, and the two switches together.
 function LookSheet({ look, theme, setLook }: { look: ReaderLook; theme: ReaderTheme; setLook: (p: Partial<ReaderLook>) => void }) {
   const i = SIZES.indexOf(look.size);
-  const step = (d: number) => setLook({ size: SIZES[Math.max(0, Math.min(SIZES.length - 1, (i < 0 ? 4 : i) + d))] });
-  const seg = (on: boolean) => ({ flex: 1, minHeight: 48, paddingVertical: 8, paddingHorizontal: 8, borderRadius: R.md, alignItems: 'center' as const, justifyContent: 'center' as const, borderWidth: on ? 2 : StyleSheet.hairlineWidth * 2, borderColor: on ? theme.fg : theme.line });
+  const at = i < 0 ? 4 : i;
+  const step = (d: number) => setLook({ size: SIZES[Math.max(0, Math.min(SIZES.length - 1, at + d))] });
+  const now = themeOf(themeIdOf(look));
+  const card = { borderRadius: R.card, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: theme.line } as const;
+  const choice = (on: boolean) => ({ flex: 1, minHeight: 64, borderRadius: R.md, alignItems: 'center' as const, justifyContent: 'center' as const, gap: 6, borderWidth: on ? 2 : StyleSheet.hairlineWidth * 2, borderColor: on ? theme.fg : theme.line, backgroundColor: on ? theme.bg : 'transparent' });
+  const face = look.family === 'serif' ? F.serif : F.sans;
   return (
-    <ScrollView contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 18, paddingBottom: 8 }}>
+    <ScrollView contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 22, paddingBottom: 8 }}>
       <T v="section" color={theme.fg} accessibilityRole="header">
         Type and page
       </T>
 
-      <View style={{ flexDirection: 'row', gap: 12, justifyContent: 'space-between' }}>
-        {THEMES.map((t) => {
-          const on = t.id === themeIdOf(look);
-          return (
-            <Tap key={t.id} onPress={() => setLook({ theme: t.id, themeSet: true })} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={t.name} scale={0.94} style={{ alignItems: 'center', gap: 6, flex: 1 }}>
-              <View style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: t.bg, borderWidth: on ? 3 : StyleSheet.hairlineWidth * 2, borderColor: on ? theme.fg : theme.line, alignItems: 'center', justifyContent: 'center' }}>
-                <T color={t.fg} style={{ fontFamily: F.serif, fontSize: 20, lineHeight: 24 }}>
-                  Aa
-                </T>
-              </View>
-              <T v="small" color={on ? theme.fg : theme.mute}>
-                {t.name}
+      {/* The page as it will read. */}
+      <View style={[card, { backgroundColor: now.bg, borderColor: now.line, paddingHorizontal: 18, paddingVertical: 16, marginTop: -6 }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <T color={now.mute} style={{ fontFamily: F.sans, fontSize: 12, marginBottom: 6 }}>
+          Chapter 1
+        </T>
+        <T color={now.fg} numberOfLines={3} style={{ fontFamily: face, fontSize: Math.min(look.size, 26), lineHeight: Math.min(look.size, 26) * look.leading, textAlign: look.justify ? 'justify' : 'left' }}>
+          It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.
+        </T>
+      </View>
+
+      <View>
+        <LookLabel theme={theme}>Page</LookLabel>
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          {THEMES.map((t) => {
+            const on = t.id === now.id;
+            return (
+              <Tap key={t.id} onPress={() => setLook({ theme: t.id, themeSet: true })} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={t.name} scale={0.94} style={{ flex: 1 }}>
+                <View style={{ height: 72, borderRadius: R.md, backgroundColor: t.bg, borderWidth: on ? 2.5 : StyleSheet.hairlineWidth * 2, borderColor: on ? theme.fg : theme.line, alignItems: 'center', justifyContent: 'center', gap: 2 }}>
+                  <T color={t.fg} style={{ fontFamily: F.serif, fontSize: 22, lineHeight: 26 }}>
+                    Aa
+                  </T>
+                  <T color={t.mute} style={{ fontFamily: F.sans, fontSize: 11.5 }}>
+                    {t.name}
+                  </T>
+                  {on ? (
+                    <View style={{ position: 'absolute', top: 5, right: 5 }}>
+                      <Icon name="check-circle" size={16} color={t.fg} filled />
+                    </View>
+                  ) : null}
+                </View>
+              </Tap>
+            );
+          })}
+        </View>
+      </View>
+
+      <View>
+        <LookLabel theme={theme}>{`Size · ${Math.round((look.size / 18) * 100)}%`}</LookLabel>
+        <View style={[card, { flexDirection: 'row', alignItems: 'center', minHeight: 56 }]} accessibilityLiveRegion="polite">
+          <Tap onPress={() => step(-1)} disabled={at === 0} accessibilityRole="button" accessibilityLabel="Smaller type" scale={0.9} style={{ width: 60, height: 56, alignItems: 'center', justifyContent: 'center', opacity: at === 0 ? 0.35 : 1 }}>
+            <T color={theme.fg} style={{ fontFamily: face, fontSize: 15 }}>
+              A
+            </T>
+          </Tap>
+          {/* One dot a size, the chosen one larger and dark: where the size sits between the smallest and largest. */}
+          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4 }}>
+            {SIZES.map((z, k) => (
+              <View key={z} style={{ width: k === at ? 10 : 5, height: k === at ? 10 : 5, borderRadius: 5, backgroundColor: k <= at ? theme.fg : theme.line }} />
+            ))}
+          </View>
+          <Tap onPress={() => step(1)} disabled={at === SIZES.length - 1} accessibilityRole="button" accessibilityLabel="Larger type" scale={0.9} style={{ width: 60, height: 56, alignItems: 'center', justifyContent: 'center', opacity: at === SIZES.length - 1 ? 0.35 : 1 }}>
+            <T color={theme.fg} style={{ fontFamily: face, fontSize: 25, lineHeight: 30 }}>
+              A
+            </T>
+          </Tap>
+        </View>
+      </View>
+
+      <View>
+        <LookLabel theme={theme}>Typeface</LookLabel>
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          {(['serif', 'sans'] as const).map((f) => (
+            <Tap key={f} onPress={() => setLook({ family: f })} accessibilityRole="radio" accessibilityState={{ checked: look.family === f }} accessibilityLabel={f === 'serif' ? 'Serif, like a printed book' : 'Sans, plain and open'} scale={0.97} style={choice(look.family === f)}>
+              <T color={theme.fg} style={{ fontFamily: f === 'serif' ? F.serif : F.sans, fontSize: 24, lineHeight: 28 }}>
+                Aa
+              </T>
+              <T v="small" color={look.family === f ? theme.fg : theme.mute}>
+                {f === 'serif' ? 'Book' : 'Plain'}
               </T>
             </Tap>
-          );
-        })}
-      </View>
-
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <Tap onPress={() => step(-1)} accessibilityRole="button" accessibilityLabel="Smaller type" scale={0.95} style={seg(false)}>
-          <T color={theme.fg} style={{ fontFamily: F.serif, fontSize: 16 }}>
-            A
-          </T>
-        </Tap>
-        <View style={{ minWidth: 72, paddingHorizontal: 4, alignItems: 'center' }} accessibilityLiveRegion="polite">
-          <T v="numeral" color={theme.fg} style={{ fontSize: 20 }}>
-            {`${Math.round((look.size / 18) * 100)}%`}
-          </T>
+          ))}
         </View>
-        <Tap onPress={() => step(1)} accessibilityRole="button" accessibilityLabel="Larger type" scale={0.95} style={seg(false)}>
-          <T color={theme.fg} style={{ fontFamily: F.serif, fontSize: 24, lineHeight: 28 }}>
-            A
-          </T>
-        </Tap>
       </View>
 
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        {(['serif', 'sans'] as const).map((f) => (
-          <Tap key={f} onPress={() => setLook({ family: f })} accessibilityRole="radio" accessibilityState={{ checked: look.family === f }} scale={0.97} style={seg(look.family === f)}>
-            <T color={theme.fg} style={{ fontFamily: f === 'serif' ? F.serif : F.sans, fontSize: 16 }}>
-              {f === 'serif' ? 'Serif' : 'Sans'}
-            </T>
-          </Tap>
-        ))}
+      <View style={{ flexDirection: 'row', gap: 18 }}>
+        <View style={{ flex: 3 }}>
+          <LookLabel theme={theme}>Line spacing</LookLabel>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {LEADINGS.map((l, k) => (
+              <Tap key={l.id} onPress={() => setLook({ leading: l.id })} accessibilityRole="radio" accessibilityState={{ checked: look.leading === l.id }} accessibilityLabel={`${l.name} lines`} scale={0.95} style={choice(look.leading === l.id)}>
+                <Spacing gap={3 + k * 3} color={look.leading === l.id ? theme.fg : theme.mute} />
+                <T v="small" color={look.leading === l.id ? theme.fg : theme.mute}>
+                  {l.name}
+                </T>
+              </Tap>
+            ))}
+          </View>
+        </View>
+        <View style={{ flex: 2 }}>
+          <LookLabel theme={theme}>Turn by</LookLabel>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {(
+              [
+                ['paginated', 'Pages', 'auto-stories'],
+                ['scrolled', 'Scroll', 'swap-vert'],
+              ] as const
+            ).map(([f, name, icon]) => (
+              <Tap key={f} onPress={() => setLook({ flow: f })} accessibilityRole="radio" accessibilityState={{ checked: look.flow === f }} accessibilityLabel={f === 'paginated' ? 'Turn pages' : 'Scroll down'} scale={0.95} style={choice(look.flow === f)}>
+                <Icon name={icon} size={20} color={look.flow === f ? theme.fg : theme.mute} />
+                <T v="small" color={look.flow === f ? theme.fg : theme.mute}>
+                  {name}
+                </T>
+              </Tap>
+            ))}
+          </View>
+        </View>
       </View>
 
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        {LEADINGS.map((l) => (
-          <Tap key={l.id} onPress={() => setLook({ leading: l.id })} accessibilityRole="radio" accessibilityState={{ checked: look.leading === l.id }} accessibilityLabel={`${l.name} lines`} scale={0.97} style={seg(look.leading === l.id)}>
-            <T v="bodyM" color={theme.fg}>
-              {l.name}
-            </T>
-          </Tap>
-        ))}
-      </View>
-
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        {(
-          [
-            ['paginated', 'Pages', 'auto-stories'],
-            ['scrolled', 'Scroll', 'swap-vert'],
-          ] as const
-        ).map(([f, name, icon]) => (
-          <Tap key={f} onPress={() => setLook({ flow: f })} accessibilityRole="radio" accessibilityState={{ checked: look.flow === f }} scale={0.97} style={[seg(look.flow === f), { flexDirection: 'row', gap: 8 }]}>
-            <Icon name={icon} size={20} color={theme.fg} />
-            <T v="bodyM" color={theme.fg}>
-              {name}
-            </T>
-          </Tap>
-        ))}
-      </View>
-
-      <Tap onPress={() => setLook({ justify: !look.justify })} accessibilityRole="switch" accessibilityState={{ checked: look.justify }} scale={0.98} style={[seg(look.justify), { flex: 0, flexDirection: 'row', gap: 10, justifyContent: 'flex-start', paddingHorizontal: 16 }]}>
-        <Icon name="format-align-justify" size={20} color={theme.fg} />
-        <T v="bodyM" color={theme.fg} style={{ flex: 1 }}>
-          Even edges
-        </T>
-        <Icon name={look.justify ? 'check-circle' : 'radio-button-unchecked'} size={22} color={look.justify ? theme.fg : theme.mute} filled={look.justify} />
-      </Tap>
-
-      {Platform.OS === 'android' ? (
-        <Tap onPress={() => setLook({ volumeKeys: !look.volumeKeys })} accessibilityRole="switch" accessibilityState={{ checked: look.volumeKeys }} scale={0.98} style={[seg(look.volumeKeys), { flex: 0, flexDirection: 'row', gap: 10, justifyContent: 'flex-start', paddingHorizontal: 16 }]}>
-          <Icon name="volume-up" size={20} color={theme.fg} />
+      <View style={card}>
+        <Tap onPress={() => setLook({ justify: !look.justify })} accessibilityRole="switch" accessibilityState={{ checked: look.justify }} scale={0.99} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 16 }}>
+          <Icon name="format-align-justify" size={20} color={theme.fg} />
           <T v="bodyM" color={theme.fg} style={{ flex: 1 }}>
-            Volume keys turn pages
+            Even edges
           </T>
-          <Icon name={look.volumeKeys ? 'check-circle' : 'radio-button-unchecked'} size={22} color={look.volumeKeys ? theme.fg : theme.mute} filled={look.volumeKeys} />
+          <PageSwitch on={look.justify} theme={theme} />
         </Tap>
-      ) : null}
+        {Platform.OS === 'android' ? (
+          <Tap onPress={() => setLook({ volumeKeys: !look.volumeKeys })} accessibilityRole="switch" accessibilityState={{ checked: look.volumeKeys }} scale={0.99} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 16, borderTopWidth: StyleSheet.hairlineWidth * 2, borderTopColor: theme.line }}>
+            <Icon name="volume-up" size={20} color={theme.fg} />
+            <T v="bodyM" color={theme.fg} style={{ flex: 1 }}>
+              Volume keys turn pages
+            </T>
+            <PageSwitch on={look.volumeKeys} theme={theme} />
+          </Tap>
+        ) : null}
+      </View>
     </ScrollView>
   );
 }

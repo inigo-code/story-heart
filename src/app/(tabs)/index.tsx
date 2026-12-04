@@ -15,6 +15,7 @@ import { ContinueCard, RefCover, SHELF_ICON } from '@/ui/diary';
 import { DayBadges, Ring, Week } from '@/ui/goal';
 import { listenTo } from '@/ui/listen';
 import { Rise, Tap, tick } from '@/ui/motion';
+import { SummaryShelf } from '@/ui/summary';
 import { Button, Icon, Later, RoundButton, SectionHead, T, TabPage } from '@/ui/parts';
 import { C, DARK, F, GUTTER, R, fontFor, hasTamil, lift } from '@/ui/theme';
 
@@ -82,6 +83,10 @@ export default function Home() {
           <SectionHead title="Chosen for you" onPress={() => router.push({ pathname: '/kind/[tag]', params: { tag: 'picks', title: 'Chosen for you' } })} />
           <BookRow books={picks} />
         </Rise>
+      </Later>
+
+      <Later height={300}>
+        <SummaryShelf i={3} limit={10} />
       </Later>
 
       {listen.length ? (

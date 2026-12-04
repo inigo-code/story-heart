@@ -3,6 +3,8 @@
 // scripts, forms, frames or images from the internet, cut into sections at its headings so the contents, search,
 // highlights and read-aloud work as they do in an EPUB.
 
+import { Readability } from '@mozilla/readability'
+
 const DOCS = /\.(txt|text|md|markdown|html?|xhtml|docx|odt|rtf)$/i
 export const isDocument = (name) => DOCS.test(name)
 
@@ -133,8 +135,36 @@ const clean = (doc) => {
     return doc.body?.innerHTML ?? ''
 }
 
+// An article saved from the web (Read later, src/lib/articles.ts marks it): only the article, as Instapaper and
+// Firefox's Reader View show it, found by Mozilla's Readability (Apache 2.0), with its title, site, writer and date
+// at the top.
+const ARTICLE = 'meta[name="story-heart-article"]'
+
+const fromArticle = (doc) => {
+    const meta = doc.querySelector(ARTICLE)
+    const saved = meta?.getAttribute('content') ?? ''
+    const a = new Readability(doc.cloneNode(true), { charThreshold: 300, keepClasses: false }).parse()
+    const lang = doc.documentElement.getAttribute('lang') ?? a?.lang ?? ''
+    if (!a?.content) return null
+    const body = new DOMParser().parseFromString(`<body>${a.content}</body>`, 'text/html')
+    // Its own first heading is the title again.
+    const h1 = body.querySelector('h1')
+    if (h1 && h1.textContent.trim() === (a.title ?? '').trim()) h1.remove()
+    const line = [a.siteName, a.byline, saved].filter(Boolean).map((s) => esc(String(s).trim())).join(' · ')
+    const head = `<h1>${esc(a.title ?? '')}</h1>${line ? `<p class="byline"><small>${line}</small></p>` : ''}`
+    return { html: head + clean(body), title: a.title ?? '', author: a.byline ?? a.siteName ?? '', lang }
+}
+
 const fromHTML = (text) => {
     const doc = new DOMParser().parseFromString(text, 'text/html')
+    if (doc.querySelector(ARTICLE)) {
+        try {
+            const got = fromArticle(doc)
+            if (got) return got
+        } catch {
+            // Read as the whole page instead.
+        }
+    }
     const title = doc.querySelector('title')?.textContent?.trim() ?? ''
     const author = doc.querySelector('meta[name="author" i]')?.getAttribute('content')?.trim() ?? ''
     const lang = doc.documentElement.getAttribute('lang') ?? ''

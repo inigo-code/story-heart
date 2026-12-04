@@ -73,10 +73,27 @@ A local build makes the app's code again only when a `.js`/`.ts` file changed: a
   - Not reproduced: the freeze after pull to refresh (fine with one followed show on the emulator). Suspect: a refresh
     asks again for every followed show's feed and every list on screen, all parsed on the JS thread. Try it with 30
     or more shows followed (bring an OPML).
+- **Done since (commit after 8db27cd), not yet built:** the Type and page sheet redesigned (a live page preview, page
+  tiles, a size track, typeface and spacing drawn, the two switches in one card); Podcasts finds the files of the begun
+  and three newest episodes ahead (ExoPlayer's own 2.5 s start buffer would need a patch of expo-audio: not done);
+  **summaries**: `src/lib/summary.ts` (Wikipedia search by title and author, the article's Plot/Synopsis/Summary or
+  its idea sections up to Reception, as clean paragraphs, kept a month), `src/app/summary.tsx` (read or Listen,
+  credits with the article's address and CC BY-SA 4.0), `src/ui/summary.tsx` (the Summary card on free and found book
+  pages, the Summaries shelf on Library and Home), `src/lib/summaries.ts` (46 popular books checked to have one),
+  `src/app/summaries.tsx` (all of them). **Articles begun:** `modules/share-intake` (a SEND `text/plain` share reaches
+  the app; app.json `intentFilters`, so the runtime fingerprint changes), `@mozilla/readability` bundled into the
+  reader's page (`reader/documents.js`: an HTML file with `<meta name="story-heart-article">` is read as its article
+  only). Still to write: `src/lib/articles.ts` (save a link: fetch, title/site/picture from its meta, the file in the
+  books folder as `ar-<hash>`, `addDownloaded`; feeds: RSS and Atom, popular ones to follow), `book()` in catalog for
+  `ar-` ids (kind Article, not put on diary shelves by the reader), `src/lib/shareIntake.ts` (take the share at start
+  and on `onShare`, save, toast, open Articles), and the Articles place (planned as a "Books | Articles" switch at the
+  top of Library, as Podcasts has, since a fifth tab doesn't fit a 360 dp bar).
+  Inigo also asked (2026-12-05): blurred cover art behind podcast pages and the player; popular RSS feeds offered in
+  the app.
 - **Still to do from those notes, in this order:**
-  1. The reader's Type and page sheet looks plain (`read/[id].tsx`, around the "Type and page" title): redesign it.
-  2. Streaming still starts a little slowly (`player.ts`: `warm`, `resolve`).
-  3. **Book summaries, like Headway, for popular books too:** Inigo wants a Summary link on any book's page (the free
+  1. (done) Type and page.
+  2. (done, partly) Streaming start.
+  3. **Book summaries, like Headway, for popular books too (done as above):** Inigo wants a Summary link on any book's page (the free
      library's, and books found in search) when a summary exists. The plan: Wikipedia's article on the book, its Plot,
      Synopsis or Summary section (CC BY-SA 4.0, credited with its source and licence on screen), found through
      Wikipedia's search by title and author, read in a page of the app, kept on the phone. No summary is written by

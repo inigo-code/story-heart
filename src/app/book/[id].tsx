@@ -21,6 +21,7 @@ import { SHELF_ICON, chooseShelf } from '@/ui/diary';
 import { listenTo } from '@/ui/listen';
 import { openMenu, type MenuItem } from '@/ui/menu';
 import { Rise, Tap, tick } from '@/ui/motion';
+import { SummaryCard } from '@/ui/summary';
 import { Button, Icon, RoundButton, SectionHead, T, useMiniRoom } from '@/ui/parts';
 import { C, F, GUTTER, R, fontFor, hasTamil } from '@/ui/theme';
 import { toast } from '@/ui/toast';
@@ -219,6 +220,8 @@ export default function BookPage() {
             </Tap>
           </Rise>
         )}
+        {/* Not for the reader's own files, whose titles may be anything. */}
+        {b.mine || comic ? null : <SummaryCard title={b.authorRoman && b.roman ? b.roman : b.title} author={by} lang={b.lang === 'ta' && !b.roman ? 'ta' : 'en'} />}
 
         <View style={{ backgroundColor: C.page, marginTop: 26, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 24, paddingBottom: insets.bottom + 40 + mini, minHeight: 600 }}>
           {b.about ? (

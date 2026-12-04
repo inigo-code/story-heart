@@ -15,6 +15,13 @@
     "android": {
       "versionCode": 4,
       "package": "com.inigocode.storyheart",
+      "intentFilters": [
+        {
+          "action": "SEND",
+          "category": ["DEFAULT"],
+          "data": [{ "mimeType": "text/plain" }]
+        }
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#24112F",
         "foregroundImage": "./assets/android-icon-foreground.png",

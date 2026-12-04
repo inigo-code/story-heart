@@ -6,8 +6,8 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
-import { heardOf, inProgress, useEpisodes } from '@/lib/episodes';
-import { usePlayerWith } from '@/lib/player';
+import { episodePlayable, heardOf, inProgress, useEpisodes } from '@/lib/episodes';
+import { usePlayerWith, warm } from '@/lib/player';
 import { COUNTRIES, GENRES, chart, following, freshEpisodes, fromFollowed, homeCountry, knownShow, languageShows, onFollowing, onFresh, refreshPodcasts } from '@/lib/podcasts';
 import type { Episode, Show } from '@/lib/podcasts';
 import { exportShows, importShows } from '@/lib/opmlFile';
@@ -179,6 +179,16 @@ function Yours({ onDiscover }: { onDiscover: () => void }) {
   const folders = foldersOf(shows);
   // Unheard only, as the podcast apps keep it; the ones begun are under Continue listening.
   const newest = (eps.data ?? []).filter((e) => !heardOf(e).done && !begun.some((b) => b.id === e.id && b.showId === e.showId));
+  // The episodes most likely played next (the ones begun, the three newest) have their files found ahead, past their
+  // redirects (a podcast's address often goes through two or three hosts), so Play starts sooner.
+  const likely = [...begun, ...newest.slice(0, 3)].filter((e) => e.audio).map((e) => `${e.showId}#${e.id}`).join(',');
+  useEffect(() => {
+    const t = setTimeout(() => {
+      for (const e of [...begun, ...newest.slice(0, 3)]) if (e.audio) warm(episodePlayable(e));
+    }, 1200);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [likely]);
 
   const going = begun.length ? (
     <Rise style={{ marginTop: 24, paddingHorizontal: GUTTER }}>

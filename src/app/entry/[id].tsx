@@ -16,6 +16,7 @@ import { BookCover } from '@/ui/books';
 import { RefCover, SHELF_ICON, artOf, chooseShelf, shelfName } from '@/ui/diary';
 import { Stars, openLog, ratingWord } from '@/ui/log';
 import { Rise, Tap, tick } from '@/ui/motion';
+import { SummaryCard } from '@/ui/summary';
 import { QuoteCard } from '@/ui/quote';
 import { Button, Icon, RoundButton, SectionHead, T, useMiniRoom } from '@/ui/parts';
 import { C, F, GUTTER, R, fontFor, hasTamil } from '@/ui/theme';
@@ -402,6 +403,7 @@ export default function EntryPage() {
           <Button kind="light" small icon={e ? SHELF_ICON[e.shelf] : 'add'} label={e ? shelfName(e.shelf) : 'Put it on a shelf'} onPress={() => chooseShelf(b)} />
           {freeId ? <Button kind="glass" small icon="menu-book" label="Free to read here" onPress={() => router.push(`/book/${freeId}`)} /> : null}
         </Rise>
+        {b.source === 'hand' ? null : <SummaryCard title={b.title} author={b.authors} lang={hasTamil(b.title) ? 'ta' : 'en'} cover={b.cover} free={freeId} />}
 
         <View style={{ backgroundColor: C.page, marginTop: 26, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 24, paddingHorizontal: GUTTER, paddingBottom: insets.bottom + 40 + mini, minHeight: 520 }}>
           {e ? (
