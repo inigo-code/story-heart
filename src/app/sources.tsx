@@ -108,11 +108,12 @@ export default function Sources() {
         Your own servers and the catalogues you add, beside the free library. Each one lists its books, comics and audiobooks, and nothing from it runs on your phone.
       </T>
 
-      <SectionHead title="In Story Heart" style={{ marginTop: 26 }} />
+      <SectionHead title="Your servers" sub="Komga, Kavita, Calibre-Web, Calibre and Audiobookshelf." style={{ marginTop: 26 }} />
       <View style={{ marginTop: 6 }}>
-        {BUILT_IN.map((b, i) => (
-          <Row key={b.name} icon={b.icon} title={b.name} sub={b.line} divider={i > 0} />
+        {servers.map((s, i) => (
+          <Row key={s.id} icon={s.kind === 'abs' ? 'headphones' : 'dns'} title={nameOf(s)} sub={hostOf(s.url)} divider={i > 0} onPress={() => open(s.id)} />
         ))}
+        <Row icon="add" title="Add your server" sub="With its address, and a name and password if it asks" divider={servers.length > 0} onPress={() => router.push('/server-add')} />
       </View>
 
       <SectionHead title="Free catalogues" sub="Add one and it sits in your Net Library, in Library." style={{ marginTop: 26 }} />
@@ -133,14 +134,6 @@ export default function Sources() {
           <View style={{ marginTop: 6 }}>{l.sources.map(sourceRow)}</View>
         </View>
       ))}
-
-      <SectionHead title="Your servers" sub="Komga, Kavita, Calibre-Web, Calibre and Audiobookshelf." style={{ marginTop: 26 }} />
-      <View style={{ marginTop: 6 }}>
-        {servers.map((s, i) => (
-          <Row key={s.id} icon={s.kind === 'abs' ? 'headphones' : 'dns'} title={nameOf(s)} sub={hostOf(s.url)} divider={i > 0} onPress={() => open(s.id)} />
-        ))}
-        <Row icon="add" title="Add your server" sub="With its address, and a name and password if it asks" divider={servers.length > 0} onPress={() => router.push('/server-add')} />
-      </View>
 
       <SectionHead title="Add by link" sub="A catalogue’s address, or a list of them that someone shares." style={{ marginTop: 26 }} />
       <View style={{ paddingHorizontal: GUTTER, marginTop: 12, gap: 10 }}>
@@ -169,6 +162,13 @@ export default function Sources() {
         <T v="small" color={C.mute}>
           Story Heart reads only what a catalogue lists. Catalogues you add are your choice: read what you have the right to read.
         </T>
+      </View>
+
+      <SectionHead title="Already in the free library" style={{ marginTop: 26 }} />
+      <View style={{ marginTop: 6 }}>
+        {BUILT_IN.map((b, i) => (
+          <Row key={b.name} icon={b.icon} title={b.name} sub={b.line} divider={i > 0} />
+        ))}
       </View>
     </Page>
   );

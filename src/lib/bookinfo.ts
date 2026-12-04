@@ -1,5 +1,5 @@
 import type { BookRef } from './diary';
-import { UA } from './net';
+import { fetchIn, UA } from './net';
 import { storage } from './storage';
 
 // A book's details for its page in the diary, as the reading apps show them (Goodreads, StoryGraph): what it is about,
@@ -38,7 +38,7 @@ function plain(t: unknown, max = 1400): string | undefined {
 }
 
 async function get<T>(url: string): Promise<T> {
-  const res = await fetch(url, { headers: UA });
+  const res = await fetchIn(url, { headers: UA });
   if (!res.ok) throw new Error(`info ${res.status}`);
   return (await res.json()) as T;
 }

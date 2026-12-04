@@ -9,7 +9,7 @@ import { Rise, tick } from '@/ui/motion';
 import { Button, Empty, Icon, Page, RoundButton, T } from '@/ui/parts';
 import { C, GUTTER, R } from '@/ui/theme';
 
-// My shelves: the three shelves as tabs, each a grid of covers standing on planks, newest first.
+// Your shelves: the three shelves as tabs, each a grid of covers standing on planks, newest first.
 
 const EMPTY: Record<Shelf, { title: string; line: string }> = {
   want: { title: 'Nothing waiting yet', line: 'Books you mean to read go here. Add one from search or any book’s page.' },
@@ -29,7 +29,7 @@ export default function ShelfPage() {
   const tile = Math.floor((Math.min(width, 520) - GUTTER * 2 - gap * (cols - 1)) / cols);
 
   return (
-    <Page title="My shelves" actions={<RoundButton name="add" label="Add a book" onPress={() => router.push('/search')} />}>
+    <Page title="Your shelves" actions={<RoundButton name="add" label="Add a book" onPress={() => router.push('/search')} />}>
       <View accessibilityRole="tablist" style={{ flexDirection: 'row', marginHorizontal: GUTTER, marginTop: 6, padding: 4, borderRadius: R.pill, backgroundColor: C.band }}>
         {SHELVES.map((x) => {
           const sel = x.id === s;

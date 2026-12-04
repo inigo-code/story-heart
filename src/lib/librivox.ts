@@ -1,6 +1,6 @@
 import type { Book } from './catalog';
 import { fromCatalog } from './diary';
-import { UA } from './net';
+import { fetchIn, UA } from './net';
 import { warm, type Playable } from './player';
 import { storage } from './storage';
 
@@ -66,7 +66,7 @@ export async function audiobookOf(b: Book): Promise<Playable | null> {
 async function fetchRecording(b: Book, id: number): Promise<Playable | null> {
   try {
     const url = `https://librivox.org/api/feed/audiobooks/?id=${id}&extended=1&format=json&fields={id,sections}`;
-    const res = await fetch(url, { headers: UA });
+    const res = await fetchIn(url, { headers: UA });
     if (!res.ok) return null;
     const data = (await res.json()) as { books?: { sections?: LvSection[] }[] };
     const sections = (data.books?.[0]?.sections ?? []).filter((s) => s.listen_url);

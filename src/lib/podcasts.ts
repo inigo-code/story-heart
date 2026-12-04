@@ -1,6 +1,7 @@
 import { XMLParser } from 'fast-xml-parser';
 import { PixelRatio } from 'react-native';
 
+import { fetchIn } from './net';
 import { storage } from './storage';
 import { touch } from './sync';
 import { ENTITIES } from './xml';
@@ -181,7 +182,7 @@ export function metShow(id: string): Show | undefined {
 }
 
 async function json<T>(url: string): Promise<T> {
-  const res = await fetch(url);
+  const res = await fetchIn(url);
   if (!res.ok) throw new Error(`podcasts ${res.status}`);
   return (await res.json()) as T;
 }
@@ -335,7 +336,7 @@ const FEED_START = 400_000;
 async function feedStart(feedUrl: string): Promise<string> {
   const req = feedRequest(feedUrl);
   try {
-    const res = await fetch(req.url, { headers: { ...req.headers, Range: `bytes=0-${FEED_START - 1}` } });
+    const res = await fetchIn(req.url, { headers: { ...req.headers, Range: `bytes=0-${FEED_START - 1}` } });
     if (res.status === 206) {
       const body = await res.text();
       const cut = firstItems(body);
@@ -350,7 +351,8 @@ async function feedStart(feedUrl: string): Promise<string> {
   } catch {
     // Asked again for the whole file.
   }
-  const res = await fetch(req.url, { headers: req.headers });
+  // The whole file can be large: a longer wait.
+  const res = await fetchIn(req.url, { headers: req.headers }, 45_000);
   if (!res.ok) throw new Error(`feed ${res.status}`);
   return firstItems(await res.text());
 }

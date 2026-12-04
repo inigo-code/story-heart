@@ -94,7 +94,8 @@ export default function Profile() {
       <Rise i={3} style={{ marginTop: 26 }}>
         <SectionHead title="Library" />
         <Group style={{ marginTop: 12 }}>
-          <Row icon="dns" title="Your books and libraries" sub="Your files, folders, Kavita, Calibre-Web, Audiobookshelf" onPress={() => router.push('/mine')} divider={false} />
+          <Row icon="phone-android" title="Your books" sub="Books and audiobooks from this phone" onPress={() => router.push('/mine')} divider={false} />
+          <Row icon="dns" title="Net Library" sub="Your servers and catalogues" onPress={() => router.push('/sources')} />
           <Row icon="download" title="Downloads and storage" value={downloaded ? sizeLabel(downloads.total) : undefined} onPress={() => router.push('/downloads')} />
         </Group>
       </Rise>

@@ -11,6 +11,7 @@ import { renameBook } from './diary';
 import { keepCover, lookCover } from './coverFind';
 import { addDownloaded, removeDownload } from './downloads';
 import { hashOf } from './podcasts';
+import { nameOf, serverById } from './servers';
 import { storage } from './storage';
 
 // The reader's own books: files picked on the phone, files in folders they chose (looked through each time Your books
@@ -332,7 +333,7 @@ export function bookOf(m: Mine): Book {
     lang: m.lang,
     about: '',
     kind: isComic(m) ? 'Comic' : 'Book',
-    source: m.from,
+    source: fromOf(m),
     licence: 'Your own copy',
     tags: [],
     art: artFor(m.title),
@@ -462,6 +463,14 @@ export function keepCoverFile(id: string, uri: string): string | undefined {
   } catch {
     return undefined;
   }
+}
+
+/** Where a book came from, as it is named now: its server's name (one added before servers were named by their
+ * catalogue said its address), a folder's plain name, or "Your files". */
+export function fromOf(m: { from: string; server?: Mine['server'] }): string {
+  const s = m.server ? serverById(m.server.id) : undefined;
+  if (s) return nameOf(s);
+  return /[:/]/.test(m.from) ? folderTitle(m.from) : m.from;
 }
 
 /** The books and audiobooks with no cover, to find one for. */

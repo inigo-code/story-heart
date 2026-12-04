@@ -11,7 +11,7 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
 
 - `index.ts`: the entry.
 - `src/app/`: the routes. `(tabs)/` holds Home (`index`), Library, Podcasts and Quotes in a floating tab bar; pushed
-  pages: `search`, `book/[id]` (a free book), `read/[id]` (the reader), `entry/[id]` (a book in the diary), `shelf` (My shelves), `downloads` (books and episodes on the phone), `mine` (Your books: files, folders, libraries), `sources` (Net Library: catalogues to add, and by link), `server-add`,
+  pages: `search`, `book/[id]` (a free book), `read/[id]` (the reader), `entry/[id]` (a book in the diary), `shelf` (My shelves), `downloads` (books and episodes on the phone), `mine` (Your books: files and folders from the phone), `sources` (Net Library: catalogues to add, and by link), `server-add`,
   `server/[id]` (an OPDS catalogue or an Audiobookshelf server), `player` (what's playing), `add` (a book
   by hand), `quote` (keep or edit a quote), `collection/[id]`, `kind/[tag]` (a Library shelf in full), `streak`, `goal`, `stats`, `recap`, `reminder`, `show/[id]`, `chart`, `podcast-search`, `profile` (You and settings), `account` (sign in and sync), `lock` (App lock), `backup`, `about`.
 - `src/lib/`: no UI. `settings.ts` (one kv-store value), `storage.ts` (expo-sqlite kv-store; `storage.web.ts` for the

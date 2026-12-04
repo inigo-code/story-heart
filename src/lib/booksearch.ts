@@ -1,5 +1,5 @@
 import type { BookRef } from './diary';
-import { UA } from './net';
+import { fetchIn, UA } from './net';
 
 // Finding any book for the diary: Open Library first (open data, no key), then Google Books (no key, its free daily
 // quota) for Indian and Tamil titles or when Open Library finds little. Only the words searched are sent. An ISBN
@@ -15,7 +15,7 @@ type OlDoc = { key?: string; title?: string; author_name?: string[]; first_publi
 async function openLibrary(q: string): Promise<BookRef[]> {
   const isbn = isbnOf(q);
   const query = isbn ? `isbn=${isbn}` : `q=${encodeURIComponent(q)}`;
-  const res = await fetch(`https://openlibrary.org/search.json?${query}&fields=key,title,author_name,first_publish_year,cover_i,number_of_pages_median,language&limit=20`, { headers: UA });
+  const res = await fetchIn(`https://openlibrary.org/search.json?${query}&fields=key,title,author_name,first_publish_year,cover_i,number_of_pages_median,language&limit=20`, { headers: UA });
   if (!res.ok) throw new Error(`openlibrary ${res.status}`);
   const data = (await res.json()) as { docs?: OlDoc[] };
   return (data.docs ?? [])
@@ -37,7 +37,7 @@ type GbItem = { id: string; volumeInfo?: { title?: string; subtitle?: string; au
 async function googleBooks(q: string): Promise<BookRef[]> {
   const isbn = isbnOf(q);
   const query = isbn ? `isbn:${isbn}` : encodeURIComponent(q);
-  const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${query}&maxResults=20&printType=books`);
+  const res = await fetchIn(`https://www.googleapis.com/books/v1/volumes?q=${query}&maxResults=20&printType=books`);
   if (!res.ok) throw new Error(`googlebooks ${res.status}`);
   const data = (await res.json()) as { items?: GbItem[] };
   return (data.items ?? [])

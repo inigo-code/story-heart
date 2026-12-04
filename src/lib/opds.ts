@@ -1,6 +1,6 @@
 import { XMLParser } from 'fast-xml-parser';
 
-import { UA } from './net';
+import { fetchIn, UA } from './net';
 import { hashOf } from './podcasts';
 import { basicAuth, keepList, keptList, type Server } from './servers';
 import { ENTITIES } from './xml';
@@ -85,7 +85,7 @@ const linksOf = (node: Record<string, unknown>, base: string): OpdsLink[] =>
 
 /** A page of the catalogue, and the address it came from (after any redirect, as its links are relative to that). */
 async function fetchPage(server: Server, url: string): Promise<{ body: string; at: string }> {
-  const res = await fetch(url, { headers: { ...UA, Accept: 'application/atom+xml, application/xml, text/xml, */*', ...(await basicAuth(server)) } });
+  const res = await fetchIn(url, { headers: { ...UA, Accept: 'application/atom+xml, application/xml, text/xml, */*', ...(await basicAuth(server)) } });
   if (res.status === 401 || res.status === 403) throw new SignIn();
   if (!res.ok) throw new Error(`opds ${res.status}`);
   return { body: await res.text(), at: res.url || url };
@@ -200,7 +200,7 @@ async function kavitaToken(url: string) {
   const [, base, key] = m;
   const had = kavitaTokens.get(base!);
   if (had) return { base: base!, token: had };
-  const res = await fetch(`${base}/api/Plugin/authenticate?apiKey=${encodeURIComponent(key!)}&pluginName=StoryHeart`, { method: 'POST', headers: UA });
+  const res = await fetchIn(`${base}/api/Plugin/authenticate?apiKey=${encodeURIComponent(key!)}&pluginName=StoryHeart`, { method: 'POST', headers: UA });
   if (!res.ok) return null;
   const token = ((await res.json()) as { token?: string }).token;
   if (!token) return null;
@@ -219,12 +219,12 @@ export async function kavitaProgress(server: Server, ref: string, page: number) 
     const auth = { ...UA, Authorization: `Bearer ${t.token}`, 'Content-Type': 'application/json' };
     let libraryId = libraryOf.get(`${t.base}/${seriesId}`);
     if (libraryId == null) {
-      const s = await fetch(`${t.base}/api/Series/${seriesId}`, { headers: auth });
+      const s = await fetchIn(`${t.base}/api/Series/${seriesId}`, { headers: auth });
       if (!s.ok) return;
       libraryId = ((await s.json()) as { libraryId?: number }).libraryId ?? 0;
       libraryOf.set(`${t.base}/${seriesId}`, libraryId);
     }
-    await fetch(`${t.base}/api/Reader/progress`, { method: 'POST', headers: auth, body: JSON.stringify({ seriesId, volumeId, chapterId, libraryId, pageNum: page }) });
+    await fetchIn(`${t.base}/api/Reader/progress`, { method: 'POST', headers: auth, body: JSON.stringify({ seriesId, volumeId, chapterId, libraryId, pageNum: page }) });
   } catch {
     // Kept on the phone; sent again with the next page turned.
   }

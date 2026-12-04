@@ -1,4 +1,4 @@
-import { UA } from './net';
+import { fetchIn, UA } from './net';
 import { onTick, placeOf, type Playable, type PlayerState } from './player';
 import { keepList, keepToken, keptList, nameOf, secretOf, serverById, tokenKept, type Server } from './servers';
 
@@ -16,7 +16,7 @@ const tokens = new Map<string, string>();
 /** Sign in; resolves to the token, or null when the name or password is wrong, or the server can't be reached. */
 export async function signIn(url: string, user: string, password: string): Promise<string | null> {
   try {
-    const res = await fetch(`${url}/login`, {
+    const res = await fetchIn(`${url}/login`, {
       method: 'POST',
       headers: { ...UA, 'Content-Type': 'application/json', 'x-return-tokens': 'true' },
       body: JSON.stringify({ username: user, password }),
@@ -38,7 +38,7 @@ async function tokenOf(s: Server, fresh = false): Promise<string> {
   const t = await signIn(s.url, s.user ?? '', await secretOf(s.id));
   if (!t) {
     // No token: a server that doesn't answer at all is away (or the phone is offline), not asking for a new password.
-    const answers = await fetch(`${s.url}/ping`, { headers: UA }).then(
+    const answers = await fetchIn(`${s.url}/ping`, { headers: UA }).then(
       () => true,
       () => false,
     );
@@ -52,7 +52,7 @@ async function tokenOf(s: Server, fresh = false): Promise<string> {
 async function api<T>(s: Server, path: string, init?: RequestInit): Promise<T> {
   for (const fresh of [false, true]) {
     const token = await tokenOf(s, fresh);
-    const res = await fetch(`${s.url}${path}`, { ...init, headers: { ...UA, 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...(init?.headers as Record<string, string>) } });
+    const res = await fetchIn(`${s.url}${path}`, { ...init, headers: { ...UA, 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...(init?.headers as Record<string, string>) } });
     if (res.status === 401 && !fresh) continue;
     if (!res.ok) throw new Error(`abs ${res.status}`);
     const t = await res.text();

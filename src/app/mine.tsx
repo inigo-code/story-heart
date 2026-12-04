@@ -3,13 +3,13 @@ import { useCallback, useState } from 'react';
 import { Platform, View } from 'react-native';
 
 import { sizeLabel } from '@/lib/downloads';
-import { addFolder, addFolderFile, audioPlayable, findCovers, folderTitle, myAudio, bookOf, isComic, pickFiles, removeAudio, removeFolder, removeMine, scanAudio, scanFolder, useMyBooks, type FolderFile, type Mine, type MyAudio } from '@/lib/mybooks';
+import { addFolder, addFolderFile, audioPlayable, findCovers, folderTitle, fromOf, myAudio, bookOf, isComic, pickFiles, removeAudio, removeFolder, removeMine, scanAudio, scanFolder, useMyBooks, type FolderFile, type Mine, type MyAudio } from '@/lib/mybooks';
 import { play } from '@/lib/player';
-import { hostOf, nameOf, useServers } from '@/lib/servers';
+import { nameOf, useServers } from '@/lib/servers';
 import { BookCover } from '@/ui/books';
 import { Cover, artFor } from '@/ui/cover';
 import { Rise, Tap, tick } from '@/ui/motion';
-import { Button, Icon, Page, SectionHead, T } from '@/ui/parts';
+import { Button, Icon, Page, Row, SectionHead, T } from '@/ui/parts';
 import { C, GUTTER, R } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
@@ -122,30 +122,15 @@ export default function YourBooks() {
         </T>
       ) : null}
 
-      <Rise i={2} style={{ marginTop: 28 }}>
-        <SectionHead title="Net Library" sub="Your own servers and catalogues" />
-        <View style={{ paddingHorizontal: GUTTER, marginTop: 6 }}>
-          {servers.map((s) => (
-            <Tap key={s.id} onPress={() => router.push({ pathname: '/server/[id]', params: { id: s.id } })} accessibilityRole="button" scale={0.99} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 60, borderBottomWidth: 1, borderBottomColor: C.line }}>
-              <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: C.band, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name={s.kind === 'abs' ? 'headphones' : 'dns'} size={20} filled />
-              </View>
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <T v="label" numberOfLines={1}>
-                  {nameOf(s)}
-                </T>
-                <T v="meta" color={C.ink2} numberOfLines={1}>
-                  {hostOf(s.url)}
-                </T>
-              </View>
-              <Icon name="chevron-right" color={C.ink2} />
-            </Tap>
-          ))}
-          <Button small kind="outline" icon="add" label="Add a library" style={{ alignSelf: 'flex-start', marginTop: 12 }} onPress={() => router.push('/server-add')} />
-          <T v="small" color={C.mute} style={{ marginTop: 8 }}>
-            Kavita, Calibre-Web, Calibre, Komga, COPS and Ubooquity by their catalogue (OPDS) address; Audiobookshelf by its own.
-          </T>
-        </View>
+      <Rise i={2} style={{ marginTop: 22 }}>
+        {/* Your servers and catalogues have their own page, the Net Library (in Library too); here, a way there. */}
+        <Row
+          icon="dns"
+          title="Net Library"
+          sub={servers.length ? `${servers.length === 1 ? 'One library' : `${servers.length} libraries`}: ${servers.map(nameOf).join(', ')}` : 'Your Calibre, Kavita, Komga or Audiobookshelf, and free catalogues'}
+          onPress={() => router.push('/sources')}
+          divider={false}
+        />
       </Rise>
 
       <View style={{ marginTop: 28 }}>
@@ -255,7 +240,7 @@ function AudioRow({ a, onOpen, onRemove }: { a: MyAudio; onOpen: () => void; onR
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <Icon name="headphones" size={13} color={C.mute} />
             <T v="small" color={C.mute} numberOfLines={1} style={{ flexShrink: 1 }}>
-              {`Audiobook${a.tracks.length > 1 ? ` · ${a.tracks.length} parts` : ''} · ${sizeLabel(a.size)} · ${a.from}`}
+              {`Audiobook${a.tracks.length > 1 ? ` · ${a.tracks.length} parts` : ''} · ${sizeLabel(a.size)} · ${fromOf(a)}`}
             </T>
           </View>
         </View>
@@ -283,7 +268,7 @@ function MineRow({ m, onOpen, onRemove }: { m: Mine; onOpen: () => void; onRemov
             </T>
           ) : null}
           <T v="small" color={C.mute} numberOfLines={1}>
-            {`${isComic(m) ? 'Comic' : KIND[m.format]} · ${sizeLabel(m.size)} · ${m.from}`}
+            {`${isComic(m) ? 'Comic' : KIND[m.format]} · ${sizeLabel(m.size)} · ${fromOf(m)}`}
           </T>
         </View>
       </Tap>
