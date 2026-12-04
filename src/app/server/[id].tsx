@@ -170,8 +170,8 @@ function OpdsBook({ server, e, auth }: { server: Server; e: OpdsEntry; auth: Rec
           title: e.title,
           author: e.author,
           from: nameOf(server),
-          // A cover that needs signing in can't show in a book's cover; the book's own is taken when it opens instead.
-          cover: server.user ? undefined : e.cover,
+          // One that needs the sign-in is downloaded with it.
+          cover: e.cover,
           server: { id: server.id, ref: kavitaRef(file.href) ?? file.href },
         },
         (p) => setPart(p),
@@ -290,7 +290,7 @@ function Shelf({ server, words }: { server: Server; words?: string }) {
         router.push('/player');
       } else if (it.ebook) {
         const t = await tokenFor(server);
-        const r = await addFromServer({ url: `${server.url}/api/items/${it.id}/ebook`, headers: { Authorization: `Bearer ${t}` }, name: `${it.title}.${it.ebook}`, title: it.title, author: it.author, from: nameOf(server), server: { id: server.id, ref: it.id } });
+        const r = await addFromServer({ url: `${server.url}/api/items/${it.id}/ebook`, headers: { Authorization: `Bearer ${t}` }, name: `${it.title}.${it.ebook}`, title: it.title, author: it.author, from: nameOf(server), cover: `${server.url}/api/items/${it.id}/cover?width=400&format=jpeg`, server: { id: server.id, ref: it.id } });
         if (r.already) toast('You already have this book, so your copy opens.', undefined, 'library-books');
         if (r.id) router.push(`/read/${r.id}`);
         else toast(r.why ?? 'It couldn’t download.', undefined, 'cloud-off');

@@ -14,7 +14,9 @@ The app downloads each EPUB, when a reader opens it, from the Internet Archive. 
 Heart. The list comes from the site's WordPress API (its OPDS feed is behind a bot wall, so it isn't used).
 
 Asked politely: one request at a time, half a second apart, with retries when told to slow down, and a User-Agent
-that says what this is. A run takes about an hour.
+that says what this is. A run takes a few hours. Each book's answer is kept in tools/library/freetamil-cache.json (not
+in git) as it goes, so a run that stops (the Internet Archive down, the connection lost) carries on where it left off
+when started again; a book is never left out because a server didn't answer.
 """
 
 import html
@@ -33,6 +35,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'src' / 'lib' / 'freetamil.json'
+CACHE = Path(__file__).resolve().parent / 'freetamil-cache.json'
 SITE = 'https://freetamilebooks.com/wp-json/wp/v2'
 UA = {'User-Agent': 'StoryHeart-catalogue/0.1 (Story Heart reading app; builds its Tamil book list; one request at a time)'}
 
@@ -85,7 +88,11 @@ def fetch(url, headers=None, timeout=90):
         except (urllib.error.URLError, TimeoutError, ConnectionError):
             pass
         time.sleep(10 * (attempt + 1))
-    raise RuntimeError(f'{url} kept failing; try again later')
+    raise Unreachable(f'{url} kept failing; try again later (what was read so far is kept)')
+
+
+class Unreachable(RuntimeError):
+    """A server that doesn't answer at all: the run stops instead of leaving books out."""
 
 
 def wp(path, **params):
@@ -258,61 +265,34 @@ def main():
     authors = {a['id']: html.unescape(a['name']) for a in wp('authors')}
     items = wp('ebooks', _fields='id,date,title,content,genres,authors')
     print(f'{len(items)} books on the site, {len(genres)} genres, {len(authors)} authors')
+    seen = json.loads(CACHE.read_text(encoding='utf-8')) if CACHE.exists() else {}
+    print(f'{len(seen)} books already read in an earlier run')
     books, why = [], Counter()
+
+    def keep(it, row=None, reason=None):
+        seen[str(it['id'])] = {'row': row} if row else {'why': reason}
+        CACHE.write_text(json.dumps(seen, ensure_ascii=False), encoding='utf-8')
+        if row:
+            books.append(row)
+        else:
+            why[reason] += 1
+
     for i, it in enumerate(items):
-        title = plain(it['title']['rendered']).replace(' | ', ' ')
-        content = it['content']['rendered']
-        ia = re.findall(r'archive\.org/details/([^"/?#\s]+)', content) or ia_from_download(content)
-        if not ia:
-            why['no Internet Archive copy'] += 1
+        had = seen.get(str(it['id']))
+        if had:
+            if had.get('row'):
+                books.append(had['row'])
+            else:
+                why[had['why']] += 1
             continue
-        ident = ia[0]
         try:
-            meta = json.load(fetch(f'https://archive.org/metadata/{ident}'))
-        except Exception:
-            why['Internet Archive item missing'] += 1
-            continue
-        files = meta.get('files', [])
-        epubs = [f for f in files if f['name'].lower().endswith('.epub')]
-        if not epubs:
-            why['no EPUB'] += 1
-            continue
-        ep = epubs[0]
-        size = int(ep.get('size', 0))
-        server, folder = meta.get('d1') or meta.get('server'), meta.get('dir')
-        url = f'https://{server}{folder}/{urllib.parse.quote(ep["name"])}' if server and folder else \
-            f'https://archive.org/download/{ident}/{urllib.parse.quote(ep["name"])}'
-        try:
-            texts = licence_text(zipfile.ZipFile(Remote(url, size)))
-        except Exception as e:
-            why[f'EPUB unreadable'] += 1
-            print('  unreadable', ident, str(e)[:80])
-            continue
-        code, said = classify(texts)
-        if not code:
-            why['NonCommercial' if said and re.search(r'non[- ]?commercial|\bnc\b|-nc|nc-|விற்பனை கூடாது|வணிக', said.lower()) else 'no licence named'] += 1
-            continue
-        names = [genres.get(g, '') for g in it.get('genres', [])]
-        joined = ' '.join(names) + ' ' + title
-        kind, tags = 'Book', []
-        for pat, k, ts in KINDS:
-            if re.search(pat, joined):
-                kind, tags = k, list(ts)
-                break
-        for name in names:
-            for pat, t in MORE_TAGS:
-                if re.search(pat, name) and t not in tags:
-                    tags.append(t)
-        tags.append('Tamil literature')
-        author = ', '.join(authors[a] for a in it.get('authors', []) if a in authors)
-        if not author:
-            why['no author'] += 1
-            continue
-        cover = 'cover.jpg' if any(f['name'] == 'cover.jpg' for f in files) else ''
-        books.append([it['id'], title, author, kind, [TAGS.index(t) for t in tags], it['date'][:4], ident, ep['name'],
-                      code, version(texts), size // 1024, cover, about_of(it)])
+            row, reason = read_book(it, genres, authors)
+        except Unreachable as e:
+            print(f'Stopped at {i}/{len(items)}: {e}')
+            sys.exit(1)
+        keep(it, row, reason)
         if (i + 1) % 25 == 0:
-            print(f'  {i + 1}/{len(items)}: {len(books)} kept')
+            print(f'  {i + 1}/{len(items)}: {len(books)} kept', flush=True)
     # Newest first, as the site lists them.
     books.sort(key=lambda b: -b[0])
     data = {'made': date.today().isoformat(), 'source': 'FreeTamilEbooks.com', 'tags': TAGS,
@@ -322,6 +302,63 @@ def main():
     print('left out:', dict(why))
     print('licences:', Counter(b[8] for b in books).most_common())
     print('kinds:', Counter(b[3] for b in books).most_common())
+
+
+def read_book(it, genres, authors):
+    """A book's row and None, or None and why it is left out. A server that doesn't answer at all raises Unreachable,
+    so the book is read again next run instead of being left out."""
+    title = plain(it['title']['rendered']).replace(' | ', ' ')
+    content = it['content']['rendered']
+    ia = re.findall(r'archive\.org/details/([^"/?#\s]+)', content) or ia_from_download(content)
+    if not ia:
+        return None, 'no Internet Archive copy'
+    ident = ia[0]
+    try:
+        meta = json.load(fetch(f'https://archive.org/metadata/{ident}'))
+    except Unreachable:
+        raise
+    except Exception:
+        return None, 'Internet Archive item missing'
+    if not meta:
+        # The Internet Archive answers {} for an item it doesn't have.
+        return None, 'Internet Archive item missing'
+    files = meta.get('files', [])
+    epubs = [f for f in files if f['name'].lower().endswith('.epub')]
+    if not epubs:
+        return None, 'no EPUB'
+    ep = epubs[0]
+    size = int(ep.get('size', 0))
+    server, folder = meta.get('d1') or meta.get('server'), meta.get('dir')
+    url = f'https://{server}{folder}/{urllib.parse.quote(ep["name"])}' if server and folder else         f'https://archive.org/download/{ident}/{urllib.parse.quote(ep["name"])}'
+    try:
+        texts = licence_text(zipfile.ZipFile(Remote(url, size)))
+    except Unreachable:
+        raise
+    except Exception as e:
+        print('  unreadable', ident, str(e)[:80])
+        return None, 'EPUB unreadable'
+    code, said = classify(texts)
+    if not code:
+        nc = said and re.search(r'non[- ]?commercial|nc|-nc|nc-|விற்பனை கூடாது|வணிக', said.lower())
+        return None, 'NonCommercial' if nc else 'no licence named'
+    names = [genres.get(g, '') for g in it.get('genres', [])]
+    joined = ' '.join(names) + ' ' + title
+    kind, tags = 'Book', []
+    for pat, k, ts in KINDS:
+        if re.search(pat, joined):
+            kind, tags = k, list(ts)
+            break
+    for name in names:
+        for pat, t in MORE_TAGS:
+            if re.search(pat, name) and t not in tags:
+                tags.append(t)
+    tags.append('Tamil literature')
+    author = ', '.join(authors[a] for a in it.get('authors', []) if a in authors)
+    if not author:
+        return None, 'no author'
+    cover = 'cover.jpg' if any(f['name'] == 'cover.jpg' for f in files) else ''
+    return [it['id'], title, author, kind, [TAGS.index(t) for t in tags], it['date'][:4], ident, ep['name'],
+            code, version(texts), size // 1024, cover, about_of(it)], None
 
 
 if __name__ == '__main__':

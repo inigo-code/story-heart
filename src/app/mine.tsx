@@ -3,14 +3,14 @@ import { useCallback, useState } from 'react';
 import { Platform, View } from 'react-native';
 
 import { sizeLabel } from '@/lib/downloads';
-import { addFolder, addFolderFile, audioPlayable, myAudio, bookOf, isComic, pickFiles, removeAudio, removeFolder, removeMine, scanAudio, scanFolder, useMyBooks, type FolderFile, type Mine, type MyAudio } from '@/lib/mybooks';
+import { addFolder, addFolderFile, audioPlayable, findCovers, folderTitle, myAudio, bookOf, isComic, pickFiles, removeAudio, removeFolder, removeMine, scanAudio, scanFolder, useMyBooks, type FolderFile, type Mine, type MyAudio } from '@/lib/mybooks';
 import { play } from '@/lib/player';
 import { hostOf, nameOf, useServers } from '@/lib/servers';
 import { BookCover } from '@/ui/books';
 import { Cover, artFor } from '@/ui/cover';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { Button, Icon, Page, SectionHead, T } from '@/ui/parts';
-import { C, GUTTER } from '@/ui/theme';
+import { C, GUTTER, R } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
 // Your books: the reader's own files (picked, or in folders they chose, looked through each time this opens) and their
@@ -25,6 +25,8 @@ export default function YourBooks() {
   const servers = useServers();
   const [busy, setBusy] = useState(false);
   const [scans, setScans] = useState<Record<string, FolderFile[] | null>>({});
+  // How many audiobooks each folder holds (those already copied in are listed once, above).
+  const [audioIn, setAudioIn] = useState<Record<string, number>>({});
   const books = Object.values(st.books).sort((a, b) => b.at - a.at);
   const audio = Object.values(st.audio).sort((a, b) => b.at - a.at);
   const phone = Platform.OS !== 'web';
@@ -33,11 +35,13 @@ export default function YourBooks() {
   useFocusEffect(
     useCallback(() => {
       const next: Record<string, FolderFile[] | null> = {};
+      const heard: Record<string, number> = {};
       for (const f of st.folders) {
         next[f.uri] = scanFolder(f.uri);
-        scanAudio(f.uri, f.name);
+        heard[f.uri] = scanAudio(f.uri, f.name)?.length ?? 0;
       }
       setScans(next);
+      setAudioIn(heard);
     }, [st.folders]),
   );
 
@@ -66,6 +70,17 @@ export default function YourBooks() {
       setBusy(false);
     }
   };
+  // Books and audiobooks with no cover: the reader can have them looked up (by title and author, only when asked).
+  const bare = books.filter((m) => !m.cover).length + audio.filter((a) => !a.cover).length;
+  const [finding, setFinding] = useState(false);
+  const covers = async () => {
+    tick();
+    setFinding(true);
+    const n = await findCovers().catch(() => 0);
+    setFinding(false);
+    toast(n ? `Found ${n === 1 ? 'a cover' : `${n} covers`}.` : 'No covers found for these. Check the connection, or the books’ titles.', undefined, 'image');
+  };
+
   const folder = async () => {
     tick();
     if (!(await addFolder())) return;
@@ -135,6 +150,18 @@ export default function YourBooks() {
 
       <View style={{ marginTop: 28 }}>
         <SectionHead title="On this phone" />
+        {phone && bare ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: GUTTER, marginTop: 12, padding: 14, borderRadius: R.card, backgroundColor: C.band }}>
+            <Icon name="image" size={22} color={C.ink2} />
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <T v="label">{bare === 1 ? 'One has no cover' : `${bare} have no cover`}</T>
+              <T v="small" color={C.ink2}>
+                Looked up by title and author on Open Library and Google Books.
+              </T>
+            </View>
+            <Button small kind="outline" label={finding ? 'Finding…' : 'Find covers'} onPress={covers} disabled={finding} />
+          </View>
+        ) : null}
         {books.length || audio.length ? (
           <View style={{ marginTop: 6 }}>
             {audio.map((a) => (
@@ -168,7 +195,7 @@ export default function YourBooks() {
             <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: GUTTER, paddingRight: 8 }}>
               <Icon name="folder" size={20} color={C.ink2} filled />
               <T v="section" numberOfLines={1} style={{ flex: 1, marginLeft: 8 }}>
-                {f.name}
+                {folderTitle(f.name)}
               </T>
               <Tap
                 onPress={() => {
@@ -177,7 +204,7 @@ export default function YourBooks() {
                   toast('Folder taken off. Its books you opened stay.', undefined, 'folder-off');
                 }}
                 accessibilityRole="button"
-                accessibilityLabel={`Stop showing ${f.name}`}
+                accessibilityLabel={`Stop showing ${folderTitle(f.name)}`}
                 scale={0.9}
                 style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name="close" size={20} color={C.ink2} />
@@ -189,11 +216,11 @@ export default function YourBooks() {
               </T>
             ) : !fresh.length ? (
               <T v="meta" color={C.ink2} style={{ paddingHorizontal: GUTTER }}>
-                {files?.length ? 'Every book in it is above.' : 'No books in it yet.'}
+                {files?.length || audioIn[f.uri] ? 'Every book in it is above.' : 'No books in it yet.'}
               </T>
             ) : (
               fresh.map((x) => (
-                <Tap key={x.uri} onPress={() => fromFolder(x, f.name)} accessibilityRole="button" scale={0.99} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: GUTTER, minHeight: 52, borderBottomWidth: 1, borderBottomColor: C.line }}>
+                <Tap key={x.uri} onPress={() => fromFolder(x, folderTitle(f.name))} accessibilityRole="button" scale={0.99} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: GUTTER, minHeight: 52, borderBottomWidth: 1, borderBottomColor: C.line }}>
                   <Icon name={/\.(cbz|cbt)$/i.test(x.name) ? 'collections' : 'description'} size={20} color={C.ink2} />
                   <T v="body" numberOfLines={1} style={{ flex: 1 }}>
                     {x.name}

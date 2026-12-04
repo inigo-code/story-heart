@@ -8,6 +8,7 @@ import { dropBook, fetchBook, keepBook } from './bookFiles';
 import type { Book } from './catalog';
 import type { Playable } from './player';
 import { renameBook } from './diary';
+import { keepCover, lookCover } from './coverFind';
 import { addDownloaded, removeDownload } from './downloads';
 import { hashOf } from './podcasts';
 import { storage } from './storage';
@@ -31,8 +32,10 @@ export type Mine = {
   from: string;
   /** The original's address (a picked file, a folder's file, a server's link), so it isn't added twice. */
   src?: string;
-  /** Its cover, made from the book when it first opened. */
+  /** Its cover, made from the book when it first opened, or found by its title (Find covers). */
   cover?: string;
+  /** The cover was found by its title, so the book's own, when it opens, takes its place. */
+  found?: boolean;
   /** Opened at least once, so its title and author are the book's own. */
   known?: boolean;
   /** A book from the reader's server, for sending progress back. */
@@ -188,7 +191,8 @@ export const myAudio = (id: string): MyAudio | undefined => state.audio[id];
 
 /** The audiobooks in a chosen folder: each folder (three deep) whose own files are audio is one audiobook, its files
  * in order. They play from the folder, not copied. Kept, so Library and Search list them without looking again. */
-export function scanAudio(folderUri: string, folderLabel: string): MyAudio[] | null {
+export function scanAudio(folderUri: string, label: string): MyAudio[] | null {
+  const folderLabel = folderTitle(label);
   const found: MyAudio[] = [];
   const walk = (d: Directory, depth: number) => {
     let files: File[] = [];
@@ -206,8 +210,9 @@ export function scanAudio(folderUri: string, folderLabel: string): MyAudio[] | n
     const singles = files.length > 1 && files.every((f) => /\.m4b$/i.test(f.name));
     const groups = singles ? files.map((f) => [f]) : [files];
     for (const g of groups) {
+      const id = `ma-${hashOf(g[0]!.uri)}`;
       found.push({
-        id: `ma-${hashOf(g[0]!.uri)}`,
+        id,
         title: singles || g.length === 1 ? titleFrom(g[0]!.name) : name,
         author: depth >= 2 ? folderName(d.parentDirectory) : '',
         tracks: g.map((f) => ({ uri: f.uri, name: f.name })),
@@ -215,7 +220,8 @@ export function scanAudio(folderUri: string, folderLabel: string): MyAudio[] | n
         at: Date.now(),
         from: folderLabel,
         folder: folderUri,
-        cover,
+        // A picture in the folder, else one found for it before (Find covers).
+        cover: cover ?? state.audio[id]?.cover,
       });
     }
   };
@@ -400,7 +406,9 @@ export async function addFromServer(o: { url: string; headers?: Record<string, s
   try {
     const size = await fetchBook(id, o.url, onProgress, { headers: o.headers, anyFormat: true });
     addDownloaded(id, size);
-    put({ id, title: o.title || titleFrom(o.name), author: o.author, lang: 'en', format, size, at: Date.now(), from: o.from, src: o.url, cover: o.cover, server: o.server });
+    // A cover the server gives only with its sign-in is kept on the phone, so it shows without one.
+    const cover = o.cover && o.headers?.Authorization ? await keepCover(id, o.cover, o.headers) : o.cover;
+    put({ id, title: o.title || titleFrom(o.name), author: o.author, lang: 'en', format, size, at: Date.now(), from: o.from, src: o.url, cover, server: o.server });
     return { id };
   } catch {
     return { why: 'It couldn’t download. Check the connection and the server, and try again.' };
@@ -417,7 +425,10 @@ export function noteOpened(id: string, meta: { title?: string; author?: string; 
   if (title && !m.known && !/^my-[a-z0-9]+\.[a-z0-9.]+$/i.test(title) && !/\.(cbz|cbt|zip|epub|mobi|azw3?|fb2|fbz)$/i.test(title)) next.title = title;
   if (meta.author?.trim() && !m.known) next.author = meta.author.trim();
   if (meta.lang && /^ta/i.test(meta.lang)) next.lang = 'ta';
-  if (meta.cover && !m.cover) next.cover = meta.cover;
+  if (meta.cover && (!m.cover || m.found)) {
+    next.cover = meta.cover;
+    delete next.found;
+  }
   put(next);
   renameBook(`free:${id}`, { title: next.title, authors: next.author, cover: next.cover });
 }
@@ -451,6 +462,35 @@ export function keepCoverFile(id: string, uri: string): string | undefined {
   } catch {
     return undefined;
   }
+}
+
+/** The books and audiobooks with no cover, to find one for. */
+export function coverless(): { books: Mine[]; audio: MyAudio[] } {
+  return { books: Object.values(state.books).filter((m) => !m.cover), audio: Object.values(state.audio).filter((a) => !a.cover) };
+}
+
+/** Find covers for the books and audiobooks without one (one at a time). How many were found. */
+export async function findCovers(): Promise<number> {
+  const { books, audio } = coverless();
+  let n = 0;
+  for (const m of books) {
+    const url = await lookCover(m.title, m.author);
+    const file = url ? await keepCover(m.id, url) : undefined;
+    const now = state.books[m.id];
+    if (!file || !now || now.cover) continue;
+    put({ ...now, cover: file, found: true });
+    renameBook(`free:${m.id}`, { title: now.title, authors: now.author, cover: file });
+    n++;
+  }
+  for (const a of audio) {
+    const url = await lookCover(a.title, a.author);
+    const file = url ? await keepCover(a.id, url) : undefined;
+    const now = state.audio[a.id];
+    if (!file || !now || now.cover) continue;
+    set({ ...state, audio: { ...state.audio, [a.id]: { ...now, cover: file } } });
+    n++;
+  }
+  return n;
 }
 
 /** Remove one of the reader's books from the app (the original file stays where it was). */
@@ -491,11 +531,14 @@ export async function addFolder(): Promise<boolean> {
 
 const folderName = (d: Directory) => {
   try {
-    return decodeURIComponent(d.name || d.uri.split(/[/%3A]/).pop() || 'A folder');
+    return folderTitle(decodeURIComponent(d.name || d.uri.split(/[/%3A]/).pop() || ''));
   } catch {
     return 'A folder';
   }
 };
+
+/** A folder's name as a person says it: the phone gives a chosen folder as "primary:Audiobooks" or a path. */
+export const folderTitle = (name: string) => name.replace(/^.*[:/]/, '').trim() || 'A folder';
 
 export function removeFolder(uri: string) {
   set({ ...state, folders: state.folders.filter((f) => f.uri !== uri) });
