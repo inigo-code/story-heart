@@ -10,13 +10,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { episodeKey, playEpisode, useEpisodes } from '@/lib/episodes';
 import { markHeard, placeOf, putPlaces } from '@/lib/player';
-import { ClosedShow, following, knownShow, metShow, peek, refreshPodcasts, setFollowing, show as loadShow } from '@/lib/podcasts';
+import { ClosedShow, following, knownShow, metShow, peek, refreshPodcasts, setFollowing, show as loadShow, sized } from '@/lib/podcasts';
 import type { Episode, Show } from '@/lib/podcasts';
 import { artFor, tintOf } from '@/ui/cover';
 import { openMenu, type MenuItem } from '@/ui/menu';
 import { Rise, tick } from '@/ui/motion';
 import { Button, RoundButton, T, useMiniRoom, usePull } from '@/ui/parts';
-import { Artwork, EpisodeRow, Shimmer } from '@/ui/podcast';
+import { Artwork, Backdrop, EpisodeRow, Shimmer } from '@/ui/podcast';
 import { C, GUTTER } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
@@ -66,6 +66,8 @@ export default function ShowPage() {
     router.push('/player');
   };
   const bg = tintOf(artFor(s?.title ?? id ?? ''));
+  // The artwork as its page shows it (the same picture, so it comes from the phone's cache), blurred behind.
+  const art = s?.image ? sized(s.image, 200) : undefined;
   const follow = () => {
     tick();
     const ids = following();
@@ -102,6 +104,7 @@ export default function ShowPage() {
 
   return (
     <View style={{ flex: 1, backgroundColor: bg }}>
+      <Backdrop uri={art} bg={bg} />
       <StatusBar style="light" />
       <ScrollView style={{ marginTop: insets.top + 56 }} showsVerticalScrollIndicator={false} refreshControl={pull}>
         <Rise i={0} style={{ alignItems: 'center', paddingTop: 6 }}>
@@ -157,7 +160,7 @@ export default function ShowPage() {
           </View>
         </View>
       </ScrollView>
-      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top + 56, backgroundColor: bg }} />
+      <Backdrop uri={art} bg={bg} height={insets.top + 56} />
       {/* Solid under the phone's own buttons, so nothing scrolls beneath them (DESIGN.md: solid bars). */}
       <View pointerEvents="none" style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: insets.bottom, backgroundColor: C.page }} />
       <View style={{ position: 'absolute', top: insets.top + 8, left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between' }}>

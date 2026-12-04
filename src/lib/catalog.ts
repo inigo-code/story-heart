@@ -1,6 +1,7 @@
 import type { CoverArt } from '@/ui/cover';
 import { artFor } from '@/ui/cover';
 
+import { articleBook } from './articles';
 import { mineBook } from './mybooks';
 
 // A first, hand-picked shelf of the free library: real public-domain and nationalised books for every kind of reader,
@@ -652,7 +653,7 @@ export const gutenbergBooks = (): Book[] => gutenberg().list;
 export const allBooks = (): Book[] => [...BOOKS, ...pepperCarrot().list, ...gutenberg().list, ...tamil().list, ...freeTamil().list];
 
 export const book = (id: string): Book | undefined =>
-  id.startsWith('my-') ? mineBook(id) : (BOOKS.find((b) => b.id === id) ?? (id.startsWith('pg-') ? gutenberg().byId.get(id) : id.startsWith('ta-') ? tamil().byId.get(id) : id.startsWith('pc-') ? pepperCarrot().byId.get(id) : id.startsWith('ft-') ? freeTamil().byId.get(id) : undefined));
+  id.startsWith('my-') ? mineBook(id) : id.startsWith('ar-') ? articleBook(id) : (BOOKS.find((b) => b.id === id) ?? (id.startsWith('pg-') ? gutenberg().byId.get(id) : id.startsWith('ta-') ? tamil().byId.get(id) : id.startsWith('pc-') ? pepperCarrot().byId.get(id) : id.startsWith('ft-') ? freeTamil().byId.get(id) : undefined));
 
 export type Collection = { id: string; title: string; line: string; books: string[] };
 

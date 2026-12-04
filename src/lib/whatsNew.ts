@@ -37,5 +37,12 @@ export const WHATS_NEW = {
     'Nearly 350 modern Tamil books from FreeTamilEbooks.com: novels, short stories, poetry, essays and more, shared free by their writers.',
     'Signed in, your podcasts follow you to your other phones too: the shows you follow, Continue listening and Up next.',
     'Your books without a cover can have one found: Find covers, in Your books. Books from a catalogue that needs signing in keep their covers too.',
+    'Read later: in your browser, tap Share, then Story Heart. The article is saved with the date and time, without the clutter, and reads like a book, even offline. Articles, in Library.',
+    'Feeds: follow BBC, The Guardian, Aeon, BBC தமிழ் and more, or any site, and read their newest articles in Story Heart.',
+    'Summaries of popular books, from Wikipedia: the key ideas or the story, to read or hear in a few minutes. On a book’s page, and a shelf in Library.',
+    'Your podcasts sit in folders by kind, each with its shows’ artwork. A show’s page and the player glow with its artwork.',
+    'The mini player has 10 seconds back and 30 on. Stop clears the player from your notifications too.',
+    'A new Type and page sheet in the reader, with a preview of your page as you change it.',
+    'A book found in search shows what it’s about more often, and its author’s name finds more by them.',
   ],
 };

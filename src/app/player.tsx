@@ -13,6 +13,7 @@ import { book as findBook } from '@/lib/catalog';
 import { SPEEDS, addClip, clipsOf, fractionOf, markHeard, play, playClip, queueClear, queueMove, queueRemove, removeClip, seekBy, seekTo, setRate, setSleep, skipTo, stop, toggle, usePlayer } from '@/lib/player';
 import type { Clip, Playable } from '@/lib/player';
 import { sized } from '@/lib/podcasts';
+import { Backdrop } from '@/ui/podcast';
 import { BookCover } from '@/ui/books';
 import { Cover, artFor, tintOf } from '@/ui/cover';
 import { SheetBackdrop, SheetPressable, Tap, tick } from '@/ui/motion';
@@ -76,6 +77,8 @@ export default function PlayerPage() {
   const b = item.bookId ? findBook(item.bookId) : undefined;
   // A book's page colour, or a show's (as on its page).
   const bg = tintOf(b ? b.art : artFor(item.by));
+  // An episode's or the reader's own audiobook's picture, blurred behind the player (a library book keeps its colour).
+  const blur = !b && item.art ? item.art : undefined;
   const part = item.tracks[s.index];
   const dur = s.duration || part?.secs || 0;
   const time = scrub != null ? scrub * dur : s.time;
@@ -104,6 +107,7 @@ export default function PlayerPage() {
 
   return (
     <View style={{ flex: 1, backgroundColor: bg }}>
+      {blur ? <Backdrop uri={blur} bg={bg} /> : null}
       <StatusBar style="light" />
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 28 }} showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 16 }}>
@@ -245,9 +249,9 @@ export default function PlayerPage() {
           ) : null}
         </View>
       </ScrollView>
-      <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: bg }} />
+      {blur ? <Backdrop uri={blur} bg={bg} height={insets.top} /> : <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: bg }} />}
       {/* And under the phone's own buttons, so the credits never run beneath them. */}
-      <View pointerEvents="none" style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: insets.bottom, backgroundColor: bg }} />
+      {blur ? <Backdrop uri={blur} bg={bg} edge="bottom" height={insets.bottom} /> : <View pointerEvents="none" style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: insets.bottom, backgroundColor: bg }} />}
 
       <Modal visible={!!sheet} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setSheet(null)}>
         <SheetBackdrop onPress={() => setSheet(null)} accessibilityLabel="Close">

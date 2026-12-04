@@ -47,66 +47,40 @@ A local build makes the app's code again only when a `.js`/`.ts` file changed: a
 (`gutenberg.json`, `tamil.json`, `freetamil.json` and the like), delete
 `C:\sh\android\app\build\generated\assets\react\release\index.android.bundle` first, or the APK keeps the old list.
 
+Copying to the short copy: from PowerShell, `robocopy <project> C:\sh /MIR /XD node_modules android .git .expo dist design docs
+store tools`, then copy each `modules\<name>\android` on its own (`/XD android` skips them; without them the app quietly
+lacks PDF pages, volume keys and sharing). Never give `/XD` the project's full `android` path with `/MIR`: robocopy then
+deletes `C:\sh\android` (it happened on 2026-12-05; `npx expo prebuild -p android --no-install` in C:\sh and the cmake lines
+put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copies into a folder `sh` inside the project.
+
 ## Open work
 
-- **Inigo's notes of 2026-12-05 (phone test of test2), in progress. Not committed yet; not pushed (`eaf1fc0`, the
-  FreeTamilEbooks commit, isn't pushed either).** Done in the working tree, typecheck and lint clean, not yet built for
-  the phone:
-  - A found book's page (`entry/[id]`) had two "Put it on a shelf" buttons: the card under it is gone. When Open Library
-    has no description, Google Books is asked by title and author (and the other way round, `aboutElsewhere` in
-    `bookinfo.ts`); an author's bio loses Wikipedia's "[1]" marks; details with no description are asked again after a week.
-  - Home's "Chosen for you" opened Library: it opens all the picks now (`/kind/picks`).
-  - A book page's author (with its arrow) did nothing: it opens Search with their name (`search?q=`).
-  - Your own books (from a server or the phone) said "Reading this book comes in a later update" on their page:
-    `read()` checked only `epub`/`pages`; it uses `canRead` now.
-  - Stop left Android's media card in the notifications: expo-audio keeps a basic media session while a player holds
-    something, so `stop()` now also `remove()`s the player (a new one is made on the next Play). Not yet checked on a phone.
-  - The player's credits ran under the phone's three buttons: a solid strip under them on the player, book, found-book,
-    show and shelf pages and every `Page`.
-  - The mini player has back 10 and on 30 beside play.
-  - The tab bar's capsule opened empty for half a second before its name faded in (seen in a screen recording at 20
-    frames a second): the name now comes in the same frame. This was the "buttons turn dark" glitch.
-  - The free book page's top-right save button duplicated Save: gone (More still has it).
-  - Podcasts: "Your shows" is "Your podcasts" everywhere, and the shows sit in folders by genre (Apple's first category;
-    single-show genres go into More once there are over five folders): `foldersOf` and `FolderCard` in `ui/podcast.tsx`,
-    each folder's page `src/app/podcast-folder.tsx`. Not yet seen on screen.
-  - Not reproduced: the freeze after pull to refresh (fine with one followed show on the emulator). Suspect: a refresh
-    asks again for every followed show's feed and every list on screen, all parsed on the JS thread. Try it with 30
-    or more shows followed (bring an OPML).
-- **Done since (commit after 8db27cd), not yet built:** the Type and page sheet redesigned (a live page preview, page
-  tiles, a size track, typeface and spacing drawn, the two switches in one card); Podcasts finds the files of the begun
-  and three newest episodes ahead (ExoPlayer's own 2.5 s start buffer would need a patch of expo-audio: not done);
-  **summaries**: `src/lib/summary.ts` (Wikipedia search by title and author, the article's Plot/Synopsis/Summary or
-  its idea sections up to Reception, as clean paragraphs, kept a month), `src/app/summary.tsx` (read or Listen,
-  credits with the article's address and CC BY-SA 4.0), `src/ui/summary.tsx` (the Summary card on free and found book
-  pages, the Summaries shelf on Library and Home), `src/lib/summaries.ts` (46 popular books checked to have one),
-  `src/app/summaries.tsx` (all of them). **Articles begun:** `modules/share-intake` (a SEND `text/plain` share reaches
-  the app; app.json `intentFilters`, so the runtime fingerprint changes), `@mozilla/readability` bundled into the
-  reader's page (`reader/documents.js`: an HTML file with `<meta name="story-heart-article">` is read as its article
-  only). Still to write: `src/lib/articles.ts` (save a link: fetch, title/site/picture from its meta, the file in the
-  books folder as `ar-<hash>`, `addDownloaded`; feeds: RSS and Atom, popular ones to follow), `book()` in catalog for
-  `ar-` ids (kind Article, not put on diary shelves by the reader), `src/lib/shareIntake.ts` (take the share at start
-  and on `onShare`, save, toast, open Articles), and the Articles place (planned as a "Books | Articles" switch at the
-  top of Library, as Podcasts has, since a fifth tab doesn't fit a 360 dp bar).
-  Inigo also asked (2026-12-05): blurred cover art behind podcast pages and the player; popular RSS feeds offered in
-  the app.
-- **Still to do from those notes, in this order:**
-  1. (done) Type and page.
-  2. (done, partly) Streaming start.
-  3. **Book summaries, like Headway, for popular books too (done as above):** Inigo wants a Summary link on any book's page (the free
-     library's, and books found in search) when a summary exists. The plan: Wikipedia's article on the book, its Plot,
-     Synopsis or Summary section (CC BY-SA 4.0, credited with its source and licence on screen), found through
-     Wikipedia's search by title and author, read in a page of the app, kept on the phone. No summary is written by
-     Story Heart or copied from Headway or Blinkist (their summaries are their own work).
-  4. **Articles: read later and RSS feeds** (Instapaper, Raindrop.io, Feedly). Inigo: any article or web page shared
-     from the browser through Android's share sheet is saved to the app, made into a clean article (the reader's
-     `documents.js` already makes web pages into books) and kept with its date and time. Needs a share intent
-     (an `intent-filter` for `SEND` `text/plain` through a config plugin, and reading the shared text at start).
-     Feeds: add by link or OPML, articles listed newest first, read in the app. Likely its own tab ("Articles") between
-     Podcasts and Quotes.
-  5. Hunt more bugs like these on the emulator (dead arrows, wrong destinations, duplicate buttons, text under the
-     phone's buttons, placeholders that say "later"), then build an arm64 test APK (`dist/storyheart-1.0.1-test3.apk`),
-     QA.md rows for all of it, What's new lines, commit as Inigo, and ask before pushing.
+- **Inigo's notes of 2026-12-05 (phone test of test2): done, in commits `8db27cd`, `2e24d01` and the Articles commit
+  after them (none pushed, nor `eaf1fc0`).** Test APK `dist/storyheart-1.0.1-test3.apk` (arm64 and x86_64,
+  debug-signed). QA.md 87 to 98 say what each fix was and what was seen on the emulator. In short:
+  - Found-book pages: one "Put it on a shelf", descriptions from the other source when one has none; the author opens
+    Search with their name; "Chosen for you" opens all the picks; your own books open in the reader from their page.
+  - Stop clears Android's media card (the player is released; checked with `dumpsys notification`); the mini player
+    has back 10 and on 30; solid strips under the phone's buttons everywhere; the tab capsule's empty flash is gone.
+  - Your podcasts in genre folders (`foldersOf`, `FolderCard`: one show's artwork whole, two or three leant one on
+    another, four as a mosaic; `podcast-folder`); a show's page and an episode in the player sit on their artwork,
+    blurred (`Backdrop` in `ui/podcast.tsx`).
+  - The Type and page sheet, with a live preview.
+  - **Summaries** from Wikipedia (`summary.ts`, `summary.tsx`, `summaries.tsx`; 46 popular books checked).
+  - **Articles** (`articles.ts`, `shareIntake.ts`, `modules/share-intake`, `src/app/articles.tsx`, `ui/articles.tsx`):
+    Android's share sheet sends a page's address; it is fetched once (the app's own user agent), its scripts and styles
+    dropped, its lead picture fetched into a data: address, marked with the date and time saved, and kept as an `ar-`
+    book (`.html`); the reader runs Readability on it (hidden screen-reader text removed first) and heads it with the
+    title, site, writer, date and picture. Read later lists unread and read, with minutes and progress; long-press to
+    mark read or delete (with Undo). Feeds: any site's RSS or Atom (found from any of its pages), items kept on the
+    phone half an hour, opening one keeps its page for a week unless saved; `POPULAR` lists 32 feeds in 8 topics,
+    each checked on 2026-12-05 to read and to give whole articles to the app (Ars Technica, Nature, ESPNcricinfo and
+    others refuse apps or give teasers, so aren't offered). Library has an Articles shelf.
+  - Not reproduced: the freeze after pull to refresh, now also with six shows followed (refresh, then switching tabs
+    at once). If it comes back on the phone, note how many shows and what was on screen.
+  - Still open: streaming's first seconds (ExoPlayer's 2.5 s start buffer needs a patch of expo-audio); a heard
+    episode (one marked Heard) started at 0:26 on the emulator rather than the start, to look into; articles keep only
+    their lead picture (the others would each need fetching into the file).
   Inigo's aim for 1.0.1: one app for everything read and heard, easy to find your way in, polished and smooth.
 
 - **Inigo's notes of 2026-12-04 (QA.md 56 to 63), in the working tree for 1.0.1:** the foot under the tab bar is fully

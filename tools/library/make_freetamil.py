@@ -339,7 +339,7 @@ def read_book(it, genres, authors):
         return None, 'EPUB unreadable'
     code, said = classify(texts)
     if not code:
-        nc = said and re.search(r'non[- ]?commercial|nc|-nc|nc-|விற்பனை கூடாது|வணிக', said.lower())
+        nc = said and re.search(r'non[- ]?commercial|\bnc\b|-nc|nc-|விற்பனை கூடாது|வணிக', said.lower())
         return None, 'NonCommercial' if nc else 'no licence named'
     names = [genres.get(g, '') for g in it.get('genres', [])]
     joined = ' '.join(names) + ' ' + title

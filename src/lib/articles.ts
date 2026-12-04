@@ -1,0 +1,595 @@
+import { XMLParser } from 'fast-xml-parser';
+import { useSyncExternalStore } from 'react';
+
+import { artFor } from '@/ui/cover';
+
+import { dropBook, keepText } from './bookFiles';
+import type { Book } from './catalog';
+import { addDownloaded, isDownloaded, removeDownload } from './downloads';
+import { fetchIn, UA } from './net';
+import { hashOf } from './podcasts';
+import { storage } from './storage';
+import { ENTITIES } from './xml';
+
+// Articles: Read later and feeds, as Instapaper, Raindrop and Feedly do them. A web page shared to Story Heart from
+// the browser (modules/share-intake), or saved by its link, is fetched once and kept on the phone with the date and
+// time it was saved; the reader shows only the article (Mozilla's Readability, in reader/documents.js), with its title,
+// site, writer and lead picture, and reads it like a book: themes, sizes, highlights, Look up, read aloud. Feeds are
+// any site's RSS or Atom feed, read on the phone; an item opens the same way and can be saved for later. Nothing about
+// the reader is sent anywhere: the page and the feed are asked for directly, as a browser would.
+
+export type Article = {
+  id: string;
+  url: string;
+  title: string;
+  site: string;
+  byline?: string;
+  excerpt?: string;
+  /** Its lead picture's address (the page's og:image), for the list. */
+  image?: string;
+  published?: number;
+  savedAt: number;
+  /** Read to its end. */
+  readAt?: number;
+  words?: number;
+  lang: 'en' | 'ta';
+  /** In Read later. An article opened from a feed and not saved is kept a week, then goes. */
+  saved: boolean;
+  /** Its page hasn't come: `waiting` (no connection; fetched when there is one) or `failed` (the site wouldn't give it). */
+  state?: 'waiting' | 'failed';
+  /** How far it has been read, 0 to 1. */
+  progress?: number;
+};
+
+export type Feed = { id: string; url: string; title: string; site?: string; image?: string; lang?: 'en' | 'ta'; at: number; /** The address it was followed by (a page of the site, or a feed that moved). */ asked?: string };
+
+export type FeedItem = { id: string; feed: string; title: string; link: string; date: number; excerpt: string; image?: string; author?: string };
+
+type State = { list: Article[]; feeds: Feed[] };
+
+const KEY = 'articles';
+const WEEK = 7 * 24 * 3600 * 1000;
+const FRESH = 30 * 60 * 1000;
+
+let state: State = load();
+const listeners = new Set<() => void>();
+
+function load(): State {
+  try {
+    const raw = storage.getItemSync(KEY);
+    const s = raw ? (JSON.parse(raw) as Partial<State>) : {};
+    return { list: s.list ?? [], feeds: s.feeds ?? [] };
+  } catch {
+    return { list: [], feeds: [] };
+  }
+}
+
+function set(next: State) {
+  state = next;
+  try {
+    storage.setItemSync(KEY, JSON.stringify(state));
+  } catch {
+    // Still holds for this session.
+  }
+  listeners.forEach((l) => l());
+}
+
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => {
+    listeners.delete(l);
+  };
+};
+
+export function useArticles(): State {
+  return useSyncExternalStore(
+    subscribe,
+    () => state,
+    () => state,
+  );
+}
+
+export const articleById = (id: string) => state.list.find((a) => a.id === id);
+
+function update(id: string, patch: Partial<Article>) {
+  set({ ...state, list: state.list.map((a) => (a.id === id ? { ...a, ...patch } : a)) });
+}
+
+// ---------- Saving a page ----------
+
+/** The page's address without what only tracks the click (utm_ and the like) and without its #part. */
+export function canonical(url: string): string {
+  try {
+    const u = new URL(url.trim());
+    u.hash = '';
+    for (const k of [...u.searchParams.keys()]) if (/^(utm_|fbclid|gclid|mc_|ref$|ref_src|igshid|si$|cmpid|ito)/i.test(k)) u.searchParams.delete(k);
+    return u.toString();
+  } catch {
+    return url.trim();
+  }
+}
+
+/** The first web address in a shared text ("Title https://…"), or null. */
+export function linkIn(text: string): string | null {
+  const m = /https?:\/\/[^\s<>"']+/i.exec(text);
+  return m ? m[0].replace(/[).,;!?»”’]+$/, '') : null;
+}
+
+const idOf = (url: string) => `ar-${hashOf(canonical(url))}`;
+
+const hostOf = (url: string) => {
+  try {
+    return new URL(url).hostname.replace(/^(www|m|amp)\./, '');
+  } catch {
+    return '';
+  }
+};
+
+const ENT: Record<string, string> = { amp: '&', quot: '"', apos: '’', '#39': '’', lt: '<', gt: '>', nbsp: ' ', ndash: '–', mdash: '—', hellip: '…', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”' };
+export const unescape = (s: string) =>
+  s
+    .replace(/&#(\d+);/g, (_, d: string) => String.fromCodePoint(Number(d)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, x: string) => String.fromCodePoint(parseInt(x, 16)))
+    .replace(/&([a-z0-9#]+);/gi, (all, e: string) => ENT[e.toLowerCase()] ?? all)
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/** A <meta> in the page by its property or name. */
+function metaOf(html: string, ...names: string[]): string | undefined {
+  for (const n of names) {
+    const a = new RegExp(`<meta[^>]+(?:property|name|itemprop)=["']${n}["'][^>]*content=["']([^"']*)["']`, 'i').exec(html);
+    const b = a ?? new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name|itemprop)=["']${n}["']`, 'i').exec(html);
+    const v = b?.[1] && unescape(b[1]);
+    if (v) return v;
+  }
+  return undefined;
+}
+
+const absolute = (href: string | undefined, base: string) => {
+  if (!href) return undefined;
+  try {
+    return new URL(unescape(href), base).toString();
+  } catch {
+    return undefined;
+  }
+};
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** "5 Dec 2026, 2:32 pm", the way the lists and the article's top line say when it was saved. */
+export function whenSaved(at: number): string {
+  const d = new Date(at);
+  const h = d.getHours();
+  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}, ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`;
+}
+
+/** Minutes to read, at an unhurried pace. */
+export const minutesOf = (a: Pick<Article, 'words'>) => (a.words ? Math.max(1, Math.round(a.words / 230)) : 0);
+
+/** A picture as a data: address (the reader's page shows only what the phone hands it), or undefined past `max`. */
+async function dataUrl(url: string, max = 700_000): Promise<string | undefined> {
+  try {
+    const res = await fetchIn(url, { headers: UA }, 15_000);
+    if (!res.ok || !/^image\//i.test(res.headers.get('content-type') ?? 'image/')) return undefined;
+    const blob = await res.blob();
+    if (blob.size > max || blob.size < 200) return undefined;
+    return await new Promise<string | undefined>((resolve) => {
+      const r = new FileReader();
+      r.onload = () => resolve(typeof r.result === 'string' ? r.result : undefined);
+      r.onerror = () => resolve(undefined);
+      r.readAsDataURL(blob);
+    });
+  } catch {
+    return undefined;
+  }
+}
+
+const inFlight = new Map<string, Promise<Article | undefined>>();
+
+/** Save a page for later (or open one from a feed, `saved: false`). Resolves to its article, which holds `state` when
+ * the page didn't come. A page saved before is not fetched again; saving it marks it for Read later. */
+export function saveArticle(url: string, hint: { title?: string; site?: string; image?: string; excerpt?: string; saved?: boolean } = {}): Promise<Article | undefined> {
+  const link = canonical(url);
+  const id = idOf(link);
+  const saved = hint.saved ?? true;
+  const old = articleById(id);
+  if (old && !old.state && isDownloaded(id)) {
+    if (saved && !old.saved) update(id, { saved: true, savedAt: Date.now() });
+    return Promise.resolve(articleById(id));
+  }
+  const busy = inFlight.get(id);
+  if (busy) {
+    if (saved) void busy.then((a) => a && !a.saved && update(id, { saved: true }));
+    return busy;
+  }
+  if (!old) {
+    const a: Article = {
+      id,
+      url: link,
+      title: hint.title || hostOf(link),
+      site: hint.site || hostOf(link),
+      excerpt: hint.excerpt,
+      image: hint.image,
+      savedAt: Date.now(),
+      lang: 'en',
+      saved,
+      state: 'waiting',
+    };
+    set({ ...state, list: [a, ...state.list] });
+  } else update(id, { state: 'waiting', ...(saved && !old.saved ? { saved: true, savedAt: Date.now() } : null) });
+  const job = fetchPage(id, link).finally(() => inFlight.delete(id));
+  inFlight.set(id, job);
+  return job;
+}
+
+async function fetchPage(id: string, link: string): Promise<Article | undefined> {
+  let html: string;
+  let where = link;
+  try {
+    const res = await fetchIn(link, { headers: { ...UA, Accept: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.5' } }, 25_000);
+    if (!res.ok || !/html|xml/i.test(res.headers.get('content-type') ?? 'text/html')) {
+      update(id, { state: 'failed' });
+      return articleById(id);
+    }
+    where = res.url || link;
+    html = await res.text();
+  } catch {
+    update(id, { state: 'waiting' });
+    return articleById(id);
+  }
+  const a = articleById(id);
+  if (!a) return undefined;
+  // What the page says of itself.
+  const ld = [...html.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]!).join(' ');
+  const ldDate = /"datePublished"\s*:\s*"([^"]+)"/.exec(ld)?.[1];
+  const ldAuthor = /"author"\s*:\s*(?:\[\s*)?\{[^}]*?"name"\s*:\s*"([^"]+)"/.exec(ld)?.[1];
+  const titleTag = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1];
+  const title = metaOf(html, 'og:title', 'twitter:title') || (titleTag && unescape(titleTag)) || a.title;
+  const site = metaOf(html, 'og:site_name', 'application-name') || a.site;
+  // A writer's name, never an address (some sites put the writer's Facebook page there).
+  const byline = [metaOf(html, 'author', 'parsely-author', 'sailthru.author', 'article:author'), ldAuthor && unescape(ldAuthor)].find((n) => n && !isLink(n));
+  const excerpt = metaOf(html, 'og:description', 'description', 'twitter:description') || a.excerpt;
+  const image = absolute(metaOf(html, 'og:image', 'og:image:url', 'twitter:image', 'twitter:image:src'), where) || a.image;
+  const when = Date.parse(metaOf(html, 'article:published_time', 'datePublished', 'date', 'pubdate') ?? ldDate ?? '');
+  const langAttr = /<html[^>]*\blang=["']?([a-z-]+)/i.exec(html)?.[1] ?? '';
+  const lang: 'en' | 'ta' = /^ta/i.test(langAttr) || /[஀-௿]/.test(title) ? 'ta' : 'en';
+  // A rough count from its paragraphs, for the minutes it takes.
+  const words = [...html.matchAll(/<p[\s>][\s\S]*?<\/p>/gi)].reduce((n, m) => n + m[0].replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length, 0);
+  // What runs is dropped before it is kept (the reader drops it too); the page's own marks of an article stay for
+  // Readability. The saved date and the lead picture go in as two marks of Story Heart's own.
+  const lead = image ? await dataUrl(image) : undefined;
+  const marks =
+    `<meta name="story-heart-article" content="${esc(`Saved ${whenSaved(a.savedAt)}`)}">` +
+    (lead ? `<meta name="story-heart-image" content="${lead}">` : '') +
+    `<meta name="story-heart-site" content="${esc(site)}">`;
+  const body = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<link[^>]*>/gi, '');
+  const kept = /<head[^>]*>/i.test(body) ? body.replace(/<head[^>]*>/i, (h) => h + marks) : `<head>${marks}</head>${body}`;
+  try {
+    const size = keepText(id, kept);
+    addDownloaded(id, size);
+  } catch {
+    update(id, { state: 'failed' });
+    return articleById(id);
+  }
+  update(id, { title: untail(title, site), site, byline, excerpt, image, published: Number.isFinite(when) ? when : undefined, words: words || undefined, lang, state: undefined });
+  return articleById(id);
+}
+
+/** A page's title without its site's name after it ("… - BBC News", "… | The Guardian"). */
+function untail(title: string, site: string): string {
+  const parts = title.trim().split(/\s+[-|–—:]\s+/);
+  if (parts.length < 2) return title.trim();
+  const last = parts[parts.length - 1]!.toLowerCase();
+  const s = site.toLowerCase();
+  const t = title.trim();
+  return s && last.length > 2 && (last === s || s.includes(last) || last.includes(s)) ? t.slice(0, t.length - parts[parts.length - 1]!.length).replace(/\s+[-|–—:]\s*$/, '') : t;
+}
+
+const isLink = (s: string) => /^(https?:|www\.)|\.(com|org|net)\b|\//i.test(s.trim());
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+/** Fetch the pages that didn't come (saved with no connection). Quietly; the list shows them as they arrive. */
+export function retryWaiting() {
+  for (const a of state.list) if (a.state === 'waiting' && !inFlight.has(a.id)) void saveArticle(a.url, { saved: a.saved });
+}
+
+/** Try a page again that the site wouldn't give. */
+export const retryArticle = (a: Article) => saveArticle(a.url, { saved: a.saved });
+
+/** Keep an article in Read later, or take it out (it stays read in the list of a feed). */
+export function setSaved(id: string, saved: boolean) {
+  update(id, saved ? { saved, savedAt: Date.now() } : { saved });
+}
+
+export function markRead(id: string, read = true) {
+  update(id, { readAt: read ? Date.now() : undefined, ...(read ? { progress: 1 } : { progress: 0 }) });
+}
+
+export function noteProgress(id: string, fraction: number) {
+  const a = articleById(id);
+  if (!a) return;
+  if (fraction >= 0.97 && !a.readAt) return update(id, { progress: 1, readAt: Date.now() });
+  if (Math.abs((a.progress ?? 0) - fraction) >= 0.02) update(id, { progress: Math.min(1, fraction) });
+}
+
+/** Delete an article and its page from the phone. Returns the undo (the page stays a few seconds for it). */
+export function removeArticle(id: string): () => void {
+  const a = articleById(id);
+  const at = state.list.findIndex((x) => x.id === id);
+  if (!a) return () => {};
+  set({ ...state, list: state.list.filter((x) => x.id !== id) });
+  const t = setTimeout(() => removeDownload(id), 6500);
+  return () => {
+    clearTimeout(t);
+    const list = [...state.list];
+    list.splice(Math.min(at, list.length), 0, a);
+    set({ ...state, list });
+  };
+}
+
+/** Articles opened from a feed and never saved go after a week. */
+export function tidyArticles() {
+  const now = Date.now();
+  const gone = state.list.filter((a) => !a.saved && now - a.savedAt > WEEK);
+  if (!gone.length) return;
+  for (const a of gone) dropBook(a.id);
+  set({ ...state, list: state.list.filter((a) => !gone.includes(a)) });
+}
+
+/** An article as the reader's Book: its own page, never downloaded again. */
+export function articleBook(id: string): Book | undefined {
+  const a = articleById(id);
+  if (!a) return undefined;
+  return {
+    id,
+    title: a.title,
+    author: (a.byline && !isLink(a.byline) ? a.byline : '') || a.site,
+    lang: a.lang,
+    about: a.excerpt ?? '',
+    kind: 'Article',
+    source: a.site,
+    licence: `Saved ${whenSaved(a.savedAt)} from ${hostOf(a.url)}, for your own reading`,
+    tags: [],
+    art: artFor(a.title),
+    cover: a.image,
+    file: `${id}.html`,
+    mine: true,
+  };
+}
+
+// ---------- Feeds ----------
+
+const xml = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@', textNodeName: '#text', processEntities: ENTITIES, isArray: (n) => n === 'item' || n === 'entry' || n === 'link' || n === 'media:content' || n === 'media:thumbnail' || n === 'enclosure' });
+
+type Node = Record<string, unknown> | string | undefined;
+const text = (n: unknown): string => {
+  if (n == null) return '';
+  if (typeof n === 'string' || typeof n === 'number') return String(n);
+  if (Array.isArray(n)) return text(n[0]);
+  const o = n as Record<string, unknown>;
+  return text(o['#text'] ?? o['@href'] ?? '');
+};
+const plain = (html: string) => unescape(html.replace(/<[^>]+>/g, ' ')).slice(0, 400);
+
+/** A feed's items, newest first, from its RSS, Atom or RDF. */
+function itemsOf(body: string, feed: string, base: string): { title: string; site?: string; image?: string; items: FeedItem[] } | null {
+  let doc: Record<string, Node>;
+  try {
+    doc = xml.parse(body.slice(0, 1_500_000)) as Record<string, Node>;
+  } catch {
+    return null;
+  }
+  const rss = (doc.rss as Record<string, Node> | undefined)?.channel as Record<string, unknown> | undefined;
+  const rdf = doc['rdf:RDF'] as Record<string, unknown> | undefined;
+  const atom = doc.feed as Record<string, unknown> | undefined;
+  const ch = rss ?? (rdf?.channel as Record<string, unknown> | undefined) ?? atom;
+  if (!ch) return null;
+  const raw = ((rss?.item ?? rdf?.item ?? atom?.entry) as Record<string, unknown>[] | undefined) ?? [];
+  const items: FeedItem[] = [];
+  for (const it of raw.slice(0, 60)) {
+    const links = (it.link as unknown[] | undefined) ?? [];
+    const alt = links.find((l) => typeof l === 'object' && l && (!(l as Record<string, string>)['@rel'] || (l as Record<string, string>)['@rel'] === 'alternate'));
+    const link = absolute(text(alt ?? links[0]) || text(it.guid), base);
+    if (!link || !/^https?:/i.test(link)) continue;
+    const content = text(it['content:encoded'] ?? it.content ?? it.description ?? it.summary);
+    const media = ((it['media:content'] as Record<string, string>[] | undefined) ?? []).find((m) => !m['@medium'] || m['@medium'] === 'image' || /^image/.test(m['@type'] ?? ''));
+    const thumb = (it['media:thumbnail'] as Record<string, string>[] | undefined)?.[0];
+    const enc = ((it.enclosure as Record<string, string>[] | undefined) ?? []).find((e) => /^image/.test(e['@type'] ?? ''));
+    const inline = /<img[^>]+src=["']([^"']+)["']/i.exec(content)?.[1];
+    const date = Date.parse(text(it.pubDate ?? it.published ?? it.updated ?? it['dc:date']));
+    const author = text(it['dc:creator'] ?? (it.author as Record<string, unknown> | undefined)?.name ?? it.author);
+    items.push({
+      id: hashOf(canonical(link)),
+      feed,
+      title: plain(text(it.title)) || hostOf(link),
+      link,
+      date: Number.isFinite(date) ? date : 0,
+      excerpt: plain(content).slice(0, 220),
+      image: absolute(media?.['@url'] ?? thumb?.['@url'] ?? enc?.['@url'] ?? inline, base),
+      author: author && !/@/.test(author) ? plain(author) : undefined,
+    });
+  }
+  items.sort((a, b) => b.date - a.date);
+  const img = ch.image as Record<string, unknown> | undefined;
+  return {
+    title: plain(text(ch.title)) || hostOf(base),
+    site: absolute(text(Array.isArray(ch.link) ? (ch.link as unknown[]).find((l) => typeof l === 'string' || !(l as Record<string, string>)['@rel'] || (l as Record<string, string>)['@rel'] === 'alternate') : ch.link), base),
+    image: absolute(text(img?.url) || text(ch.icon) || text(ch.logo), base),
+    items,
+  };
+}
+
+const looksLikeFeed = (s: string) => /<(rss|feed|rdf:RDF)[\s>]/i.test(s.slice(0, 3000));
+
+/** Follow a site's feed: its RSS or Atom address, or any page of the site (its feed is found in the page). Resolves to
+ * the feed's id; rejects when there is none. */
+export async function addFeed(input: string, hint: { title?: string; lang?: 'en' | 'ta' } = {}): Promise<string> {
+  let url = input.trim();
+  if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
+  const res = await fetchIn(url, { headers: { ...UA, Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml, text/html;q=0.8' } }, 20_000);
+  if (!res.ok) throw new Error('none');
+  let body = await res.text();
+  let feedUrl = res.url || url;
+  if (!looksLikeFeed(body)) {
+    // A page: its <link rel="alternate" type="application/rss+xml">.
+    const tag = [...body.matchAll(/<link[^>]+>/gi)].map((m) => m[0]).find((t) => /rel=["']?alternate/i.test(t) && /application\/(rss|atom)\+xml/i.test(t));
+    const href = tag && /href=["']([^"']+)["']/i.exec(tag)?.[1];
+    const next = absolute(href, feedUrl);
+    if (!next) throw new Error('none');
+    const r2 = await fetchIn(next, { headers: UA }, 20_000);
+    if (!r2.ok) throw new Error('none');
+    body = await r2.text();
+    feedUrl = r2.url || next;
+    if (!looksLikeFeed(body)) throw new Error('none');
+  }
+  const id = `fd-${hashOf(feedUrl)}`;
+  const got = itemsOf(body, id, feedUrl);
+  if (!got) throw new Error('none');
+  keepItems(id, got.items);
+  if (!state.feeds.some((f) => f.id === id)) {
+    const f: Feed = { id, url: feedUrl, title: hint.title || got.title, site: got.site, image: got.image, lang: hint.lang, at: Date.now(), asked: url };
+    set({ ...state, feeds: [...state.feeds, f] });
+  }
+  return id;
+}
+
+export function removeFeed(id: string) {
+  set({ ...state, feeds: state.feeds.filter((f) => f.id !== id) });
+  try {
+    storage.removeItemSync(`feeditems:${id}`);
+  } catch {
+    // Left to be overwritten.
+  }
+}
+
+export const feedByUrl = (url: string) => state.feeds.find((f) => f.url === url || f.asked === url || f.id === `fd-${hashOf(url)}`);
+
+function keptItems(id: string): { at: number; items: FeedItem[] } | null {
+  try {
+    const raw = storage.getItemSync(`feeditems:${id}`);
+    return raw ? (JSON.parse(raw) as { at: number; items: FeedItem[] }) : null;
+  } catch {
+    return null;
+  }
+}
+
+function keepItems(id: string, items: FeedItem[]) {
+  try {
+    storage.setItemSync(`feeditems:${id}`, JSON.stringify({ at: Date.now(), items }));
+  } catch {
+    // Asked again next time.
+  }
+}
+
+/** What the phone has of a feed's items, at once (empty before it was first read). */
+export const itemsKept = (id: string): FeedItem[] => keptItems(id)?.items ?? [];
+
+/** A feed's items: what the phone has when it was read in the last half hour, else the feed asked again (what the
+ * phone has when it can't be). */
+export async function feedItems(f: Feed, force = false): Promise<FeedItem[]> {
+  const old = keptItems(f.id);
+  if (old && !force && Date.now() - old.at < FRESH) return old.items;
+  try {
+    const res = await fetchIn(f.url, { headers: UA }, 20_000);
+    if (!res.ok) return old?.items ?? [];
+    const got = itemsOf(await res.text(), f.id, f.url);
+    if (!got) return old?.items ?? [];
+    keepItems(f.id, got.items);
+    return got.items;
+  } catch {
+    return old?.items ?? [];
+  }
+}
+
+/** Every followed feed's items together, newest first. */
+export async function allItems(force = false): Promise<FeedItem[]> {
+  const lists = await Promise.all(state.feeds.map((f) => feedItems(f, force)));
+  return lists.flat().sort((a, b) => b.date - a.date);
+}
+
+/** The article an item opens, when it has been opened before. */
+export const articleOfItem = (it: FeedItem) => articleById(idOf(it.link));
+
+/** Open a feed's item: its page is fetched and kept (not in Read later until saved). */
+export function openItem(it: FeedItem, f?: Feed) {
+  return saveArticle(it.link, { title: it.title, site: f?.title, image: it.image, excerpt: it.excerpt, saved: false });
+}
+
+// ---------- Feeds to suggest ----------
+
+/** Popular feeds that give their whole articles to an app (each checked: the feed reads, its articles open). */
+export const POPULAR: { topic: string; feeds: { title: string; url: string; lang?: 'ta' }[] }[] = [
+  {
+    topic: 'News',
+    feeds: [
+      { title: 'BBC News', url: 'https://feeds.bbci.co.uk/news/rss.xml' },
+      { title: 'The Guardian', url: 'https://www.theguardian.com/world/rss' },
+      { title: 'NPR', url: 'https://feeds.npr.org/1001/rss.xml' },
+      { title: 'Al Jazeera', url: 'https://www.aljazeera.com/xml/rss/all.xml' },
+      { title: 'The Hindu', url: 'https://www.thehindu.com/news/national/feeder/default.rss' },
+    ],
+  },
+  {
+    topic: 'தமிழ்',
+    feeds: [
+      { title: 'BBC தமிழ்', url: 'https://feeds.bbci.co.uk/tamil/rss.xml', lang: 'ta' },
+      { title: 'Oneindia தமிழ்', url: 'https://tamil.oneindia.com/rss/tamil-news-fb.xml', lang: 'ta' },
+      { title: 'ஆனந்த விகடன்', url: 'https://www.vikatan.com/api/v1/collections/latest-news.rss', lang: 'ta' },
+    ],
+  },
+  {
+    topic: 'Books',
+    feeds: [
+      { title: 'Literary Hub', url: 'https://lithub.com/feed/' },
+      { title: 'Book Riot', url: 'https://bookriot.com/feed/' },
+      { title: 'Guardian Books', url: 'https://www.theguardian.com/books/rss' },
+      { title: 'The Public Domain Review', url: 'https://publicdomainreview.org/rss.xml' },
+      { title: 'Open Culture', url: 'https://www.openculture.com/feed' },
+    ],
+  },
+  {
+    topic: 'Ideas',
+    feeds: [
+      { title: 'Aeon', url: 'https://aeon.co/feed.rss' },
+      { title: 'Psyche', url: 'https://psyche.co/feed' },
+      { title: 'The Marginalian', url: 'https://www.themarginalian.org/feed/' },
+      { title: 'Farnam Street', url: 'https://fs.blog/feed/' },
+      { title: 'Seth’s Blog', url: 'https://seths.blog/feed/' },
+    ],
+  },
+  {
+    topic: 'Technology',
+    feeds: [
+      { title: 'The Verge', url: 'https://www.theverge.com/rss/index.xml' },
+      { title: 'Hacker News', url: 'https://hnrss.org/frontpage' },
+      { title: 'TechCrunch', url: 'https://techcrunch.com/feed/' },
+      { title: 'BBC Technology', url: 'https://feeds.bbci.co.uk/news/technology/rss.xml' },
+    ],
+  },
+  {
+    topic: 'Science',
+    feeds: [
+      { title: 'Quanta Magazine', url: 'https://www.quantamagazine.org/feed/' },
+      { title: 'NASA', url: 'https://www.nasa.gov/news-release/feed/' },
+      { title: 'ScienceDaily', url: 'https://www.sciencedaily.com/rss/all.xml' },
+      { title: 'Guardian Science', url: 'https://www.theguardian.com/science/rss' },
+    ],
+  },
+  {
+    topic: 'Culture and travel',
+    feeds: [
+      { title: 'Smithsonian', url: 'https://www.smithsonianmag.com/rss/latest_articles/' },
+      { title: 'Atlas Obscura', url: 'https://www.atlasobscura.com/feeds/latest' },
+      { title: 'BBC Culture', url: 'https://www.bbc.com/culture/feed.rss' },
+    ],
+  },
+  {
+    topic: 'Business and sport',
+    feeds: [
+      { title: 'BBC Business', url: 'https://feeds.bbci.co.uk/news/business/rss.xml' },
+      { title: 'Guardian Business', url: 'https://www.theguardian.com/uk/business/rss' },
+      { title: 'BBC Sport', url: 'https://feeds.bbci.co.uk/sport/rss.xml' },
+    ],
+  },
+];

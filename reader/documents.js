@@ -140,19 +140,37 @@ const clean = (doc) => {
 // at the top.
 const ARTICLE = 'meta[name="story-heart-article"]'
 
+/** A page's title without its site's name after it ("… - BBC News", "… | The Guardian"). */
+const untail = (title, site) => {
+    const t = title.trim()
+    const parts = t.split(/\s+[-|–—:]\s+/)
+    if (parts.length < 2) return t
+    const last = parts[parts.length - 1].toLowerCase()
+    const s = (site ?? '').toLowerCase()
+    return s && last.length > 2 && (last === s || s.includes(last) || last.includes(s)) ? t.slice(0, t.length - parts[parts.length - 1].length).replace(/\s+[-|–—:]\s*$/, '') : t
+}
+
 const fromArticle = (doc) => {
     const meta = doc.querySelector(ARTICLE)
     const saved = meta?.getAttribute('content') ?? ''
-    const a = new Readability(doc.cloneNode(true), { charThreshold: 300, keepClasses: false }).parse()
+    // Text only screen readers hear ("Image caption,"), and what the page hides, isn't the article.
+    const copy = doc.cloneNode(true)
+    for (const el of copy.querySelectorAll('[hidden], [aria-hidden="true"], .sr-only, .screen-reader-text, [class*="visually-hidden" i], [class*="VisuallyHidden"], [class*="offscreen" i]')) el.remove()
+    const a = new Readability(copy, { charThreshold: 300, keepClasses: false }).parse()
     const lang = doc.documentElement.getAttribute('lang') ?? a?.lang ?? ''
     if (!a?.content) return null
     const body = new DOMParser().parseFromString(`<body>${a.content}</body>`, 'text/html')
     // Its own first heading is the title again.
     const h1 = body.querySelector('h1')
-    if (h1 && h1.textContent.trim() === (a.title ?? '').trim()) h1.remove()
-    const line = [a.siteName, a.byline, saved].filter(Boolean).map((s) => esc(String(s).trim())).join(' · ')
-    const head = `<h1>${esc(a.title ?? '')}</h1>${line ? `<p class="byline"><small>${line}</small></p>` : ''}`
-    return { html: head + clean(body), title: a.title ?? '', author: a.byline ?? a.siteName ?? '', lang }
+    if (h1 && [a.title, untail(a.title ?? '', a.siteName ?? '')].some((t) => (t ?? '').trim() === h1.textContent.trim())) h1.remove()
+    const site = a.siteName || (doc.querySelector('meta[name="story-heart-site"]')?.getAttribute('content') ?? '')
+    const title = untail(a.title ?? '', site)
+    const line = [site, a.byline !== site ? a.byline : '', saved].filter(Boolean).map((s) => esc(String(s).trim())).join(' · ')
+    // Its lead picture, fetched by the app when it was saved (the page itself fetches nothing).
+    const lead = doc.querySelector('meta[name="story-heart-image"]')?.getAttribute('content') ?? ''
+    const picture = /^data:image\/[a-z+.-]+;base64,[A-Za-z0-9+/=]+$/i.test(lead) ? `<p class="lead"><img src="${lead}" alt=""/></p>` : ''
+    const head = `<h1 class="title">${esc(title)}</h1>${line ? `<p class="byline"><small>${line}</small></p>` : ''}${picture}`
+    return { html: head + clean(body), title, author: a.byline ?? a.siteName ?? '', lang }
 }
 
 const fromHTML = (text) => {
@@ -490,6 +508,9 @@ table { border-collapse: collapse; margin: 1em 0; }
 td { border: 1px solid rgba(128,128,128,0.4); padding: 0.3em 0.5em; vertical-align: top; }
 pre { white-space: pre-wrap; font-family: monospace; font-size: 0.9em; }
 blockquote { margin: 1em 1.5em; }
+.byline { opacity: 0.7; margin-top: -0.3em; }
+.lead img { width: 100%; border-radius: 8px; }
+h1.title { font-size: 1.6em; line-height: 1.3; }
 `
 
 /** Cut a document's HTML into sections at its top headings (h1, else h2), and into parts of a readable size. */
@@ -556,7 +577,10 @@ export const makeDocument = async (file) => {
             const blob = new Blob([str], { type: 'text/html' })
             const url = URL.createObjectURL(blob)
             urls.push(url)
-            return { id: index, load: () => url, createDocument: () => new DOMParser().parseFromString(str, 'text/html'), size: blob.size, linear: 'yes' }
+            // Its size as text, for progress and time left: a picture carried inside (a saved article's, a Word file's)
+            // would otherwise count as pages of reading.
+            const size = new Blob([str.replace(/src="data:[^"]*"/g, 'src=""')]).size
+            return { id: index, load: () => url, createDocument: () => new DOMParser().parseFromString(str, 'text/html'), size, linear: 'yes' }
         }),
         toc: parts.map((p, index) => (p.title ? { label: p.title, href: String(index) } : null)).filter(Boolean),
         resolveHref: (href) => {

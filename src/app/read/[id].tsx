@@ -10,6 +10,7 @@ import { AppState, Modal, Platform, ScrollView, StyleSheet, View } from 'react-n
 import Animated, { FadeIn, FadeOut, ReduceMotion, SlideInDown, SlideInUp, SlideOutDown, SlideOutUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { noteProgress } from '@/lib/articles';
 import { readBookBytes, readBookParts } from '@/lib/bookFiles';
 import { addBookmark, removeBookmark, useBookmarks, type Bookmark } from '@/lib/bookmarks';
 import { book as findBook, canRead, type Book } from '@/lib/catalog';
@@ -88,6 +89,8 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
   const [marked, setMarked] = useState<string | null>(null);
   const marks = useBookmarks(b.id);
   const ref = fromCatalog(b);
+  /** A page saved from the web (Articles): read like a book, kept out of the diary. */
+  const article = b.kind === 'Article';
   const highlights = useDiary()
     .quotesOf(ref.key)
     .filter((q) => !!q.cfi);
@@ -171,7 +174,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
       if (again) savePosition(b.id, { cfi: '', fraction: 0, askedEnd: false });
       const cfi = at || (again ? '' : pos?.cfi || '');
       const name = b.file ?? `${b.id}.epub`;
-      const meta = !!b.mine && !mine(b.id)?.known;
+      const meta = !!b.mine && !article && !mine(b.id)?.known;
       if (Platform.OS === 'web') {
         const bytes = await readBookBytes(b.id);
         if (!bytes) return setPhase('failed');
@@ -254,7 +257,8 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
         setPhase('reading');
         active.current = Date.now();
         const e = entry(ref.key);
-        if (!e || e.shelf === 'want') shelve(ref, 'reading');
+        // A saved article isn't a book of the diary: it keeps its own place in Articles.
+        if (!article && (!e || e.shelf === 'want')) shelve(ref, 'reading');
         if (startAloud) setTimeout(() => void aloud.start(), 600);
         return;
       }
@@ -280,6 +284,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
           }
         }
         savePosition(b.id, { cfi: p.cfi, fraction: p.fraction, chapter: p.chapter });
+        if (article) return noteProgress(b.id, p.fraction);
         if (b.mine) reportPlace(b.id, p.section?.current);
         const e = entry(ref.key);
         if (!e || e.shelf !== 'reading') return;

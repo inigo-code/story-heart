@@ -53,3 +53,10 @@ export async function readBookBytes(id: string): Promise<ArrayBuffer | null> {
   const res = await (await caches.open(CACHE)).match(keyOf(id));
   return res ? res.arrayBuffer() : null;
 }
+
+/** The preview keeps a saved article's page in the cache like a book. */
+export function keepText(id: string, text: string): number {
+  const blob = new Blob([text], { type: 'text/html' });
+  caches.open(CACHE).then((c) => c.put(keyOf(id), new Response(blob))).catch(() => {});
+  return blob.size;
+}

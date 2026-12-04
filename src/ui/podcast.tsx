@@ -5,7 +5,7 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import Svg from 'react-native-svg';
 
@@ -417,6 +417,19 @@ export function FolderCard({ folder, width, fresh, onPress }: { folder: Folder; 
       <View style={{ width: inner, height: inner, flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         {four.length === 1 ? (
           <Artwork show={four[0]!} size={inner} />
+        ) : four.length < 4 ? (
+          // Two or three shows: their artwork stacked like records leant one on another, the newest in front.
+          (() => {
+            const s = Math.round(inner * (four.length === 2 ? 0.74 : 0.64));
+            const step = (inner - s) / (four.length - 1);
+            return four
+              .map((sh, k) => (
+                <View key={sh.id} style={{ position: 'absolute', left: step * k, top: inner - s - step * k, padding: 3, borderRadius: Math.max(6, s * 0.08) + 3, backgroundColor: C.band }}>
+                  <Artwork show={sh} size={s - 6} />
+                </View>
+              ))
+              .reverse();
+          })()
         ) : (
           [0, 1, 2, 3].map((i) =>
             four[i] ? (
@@ -445,5 +458,23 @@ export function FolderCard({ folder, width, fresh, onPress }: { folder: Folder; 
         ) : null}
       </View>
     </Tap>
+  );
+}
+
+/** Behind a show's page or an episode in the player, as Apple Podcasts and Spotify have it: the artwork, blurred to
+ * colour and light, under a soft shade so white type reads on any picture. `edge` and `height` cut it to a strip
+ * (the bar under the status bar, or under the phone's buttons) that lines up with the whole. The show's colour stands
+ * in until the picture comes, and for a show without one. */
+export function Backdrop({ uri, bg, edge = 'top', height }: { uri?: string; bg: string; edge?: 'top' | 'bottom'; height?: number }) {
+  const { height: screen } = useWindowDimensions();
+  return (
+    <View pointerEvents="none" style={[{ position: 'absolute', left: 0, right: 0, overflow: 'hidden', backgroundColor: bg }, height == null ? { top: 0, bottom: 0 } : { [edge]: 0, height }]}>
+      {uri ? (
+        <>
+          <Image source={{ uri }} blurRadius={45} contentFit="cover" cachePolicy="memory-disk" transition={250} style={{ position: 'absolute', left: -60, right: -60, [edge]: -60, height: screen + 200 }} />
+          <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.34)' }} />
+        </>
+      ) : null}
+    </View>
   );
 }

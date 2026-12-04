@@ -18,7 +18,7 @@ export function quotePlace(page: string | undefined, start = false): string | nu
   const p = page?.trim();
   if (!p) return null;
   if (/^\d+$/.test(p)) return `${start ? 'Page' : 'page'} ${p}`;
-  return /^chapter/i.test(p) || !/^[IVXLC]+$/.test(p) ? p : `Chapter ${p}`;
+  return /^chapter\b/i.test(p) || !/^[IVXLC]+$/.test(p) ? p : `Chapter ${p}`;
 }
 
 export function QuoteCard({ q, showBook = true }: { q: Quote; showBook?: boolean }) {

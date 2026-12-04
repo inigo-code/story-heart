@@ -10,6 +10,7 @@ import { audioPlayable, bookOf, rescanAudio, useMyBooks, type MyAudio } from '@/
 import { play } from '@/lib/player';
 import { nameOf, useServers } from '@/lib/servers';
 import type { Book } from '@/lib/catalog';
+import { ArticlesShelf } from '@/ui/articles';
 import { BookCover, BookRow, BookTile, CollectionCard } from '@/ui/books';
 import { Cover, artFor } from '@/ui/cover';
 import { openMenu } from '@/ui/menu';
@@ -189,6 +190,7 @@ export default function Library() {
 
       <YourShelf />
       <NetLibrary />
+      <ArticlesShelf i={2} />
 
       <SectionHead title="Free library" sub="Free to read, listen to and keep: classics, Tamil books and comics" style={{ marginTop: 26 }} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 8, paddingTop: 14 }}>

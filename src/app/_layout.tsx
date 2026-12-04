@@ -4,7 +4,7 @@
 
 import { useFonts } from 'expo-font';
 import { NavigationBar } from 'expo-navigation-bar';
-import { Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -21,6 +21,8 @@ import { onFinished } from '@/lib/player';
 // Podcasts' sync sources, registered before the first sync.
 import '@/lib/podSync';
 import { startProblemLog } from '@/lib/problemReport';
+import { retryWaiting } from '@/lib/articles';
+import { startShareIntake } from '@/lib/shareIntake';
 import { useSettings } from '@/lib/settings';
 import { CelebrationHost } from '@/ui/celebrate';
 import { ShelfSheetHost } from '@/ui/diary';
@@ -31,7 +33,7 @@ import { WhatsNew } from '@/ui/whatsNew';
 import { LockGate } from '@/ui/lockGate';
 import { MenuHost } from '@/ui/menu';
 import { PageMini } from '@/ui/miniPlayer';
-import { ToastHost } from '@/ui/toast';
+import { ToastHost, toast } from '@/ui/toast';
 import { C, DARK } from '@/ui/theme';
 import { Welcome } from '@/ui/welcome';
 
@@ -64,6 +66,30 @@ const WEB_FONTS: Record<string, number> =
         'NotoSerifTamil-Regular': require('../../assets/fonts/NotoSerifTamil-Regular.ttf'),
       }
     : {};
+
+/** A page shared to Story Heart (the share sheet's "Story Heart"): saved to Read later, and Articles opens. */
+function ShareHost() {
+  const router = useRouter();
+  // Pages saved with no connection are fetched when the app next opens.
+  useEffect(() => {
+    const t = setTimeout(retryWaiting, 4000);
+    return () => clearTimeout(t);
+  }, []);
+  useEffect(
+    () =>
+      startShareIntake((url, saving) => {
+        if (!url || !saving) return toast('There was no web address in what was shared.', undefined, 'link-off');
+        toast('Saving to Read later…', undefined, 'bookmark');
+        setTimeout(() => router.navigate('/articles'), 250);
+        void saving.then((a) => {
+          if (!a) return;
+          toast(a.state === 'failed' ? 'The link is saved, but the site didn’t let Story Heart keep its page.' : a.state === 'waiting' ? 'Saved. Its page comes when you’re online.' : 'Saved to Read later', undefined, 'bookmark');
+        });
+      }),
+    [router],
+  );
+  return null;
+}
 
 export default function RootLayout() {
   const [loaded, failed] = useFonts({ ...Rounded.font, ...Outlined.font, ...WEB_FONTS });
@@ -116,6 +142,7 @@ export default function RootLayout() {
               <Stack.Screen name="player" options={{ animation: reduced ? 'fade' : 'slide_from_bottom' }} />
             </Stack>
             <PageMini />
+            <ShareHost />
             <ShelfSheetHost />
             <MenuHost />
             <LogSheetHost />
