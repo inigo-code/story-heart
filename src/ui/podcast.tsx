@@ -5,16 +5,17 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Platform, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import Svg from 'react-native-svg';
 
-import { downloadEpisode, episodeKey, heardOf, playEpisode, removeEpisode, useEpisodes } from '@/lib/episodes';
-import { placeOf, toggle, usePlayerWith } from '@/lib/player';
+import { downloadEpisode, episodeKey, heardOf, playEpisode, queueEpisode, removeEpisode, useEpisodes } from '@/lib/episodes';
+import { placeOf, queueRemove, toggle, usePlayerWith } from '@/lib/player';
 import { following, setFollowing, type Episode, type Show } from '@/lib/podcasts';
 
 import { Shapes, artFor, tintOf } from './cover';
 import { Flame } from './flame';
+import { openMenu } from './menu';
 import { Tap, TapCard, tick } from './motion';
 import { Icon, T } from './parts';
 import { C, F, R, fontFor, hasTamil, lift } from './theme';
@@ -175,7 +176,9 @@ export function EpisodeRow({ ep, rank, image, onShow }: { ep: Episode; rank?: nu
   // How far into a begun episode, for the bar under its line.
   const part = !heard.done && place && place.time > 30 && ep.minutes ? Math.min(1, place.time / (ep.minutes * 60)) : 0;
   const [open, setOpen] = useState(false);
-  const when = [onShow ? null : ep.show, ago(ep.date), current ? null : heard.done ? 'Heard' : heard.left ? `${heard.left} min left` : `${ep.minutes} min`].filter(Boolean).join(' · ');
+  // Its place in Up next (0 when it isn't there), as the podcast apps mark it.
+  const queued = usePlayerWith((s) => s.queue.findIndex((q) => q.key === key) + 1);
+  const when = [queued ? (queued === 1 ? 'Up next' : `Up next, ${queued}`) : null, onShow ? null : ep.show, ago(ep.date), current ? null : heard.done ? 'Heard' : heard.left ? `${heard.left} min left` : `${ep.minutes} min`].filter(Boolean).join(' · ');
   const playIt = () => {
     tick();
     if (current) return toggle();
@@ -192,11 +195,28 @@ export function EpisodeRow({ ep, rank, image, onShow }: { ep: Episode; rank?: nu
     }
     downloadEpisode(ep).then((ok) => toast(ok ? 'Downloaded. It plays with no connection.' : 'It couldn’t download. Check the connection and try again.', undefined, ok ? 'download-done' : 'cloud-off'));
   };
+  const queue = (where: 'next' | 'last') => {
+    tick();
+    if (!ep.audio) return toast('This one can’t be played', undefined, 'headphones');
+    const r = queueEpisode(ep, where);
+    toast(r === 'playing' ? 'Playing it now' : where === 'next' ? 'It plays next' : 'Added to the end of Up next', undefined, 'queue-music');
+  };
+  // A long press: what else to do with it.
+  const more = () => {
+    tick();
+    openMenu(ep.title, [
+      ...(current ? [] : [{ icon: 'playlist-play' as const, label: 'Play next', onPress: () => queue('next') }, { icon: 'playlist-add' as const, label: 'Play last', onPress: () => queue('last') }]),
+      ...(queued ? [{ icon: 'playlist-remove' as const, label: 'Take out of Up next', onPress: () => queueRemove(key) }] : []),
+      ...(onShow ? [] : [{ icon: 'podcasts' as const, label: 'Go to the show', onPress: () => router.push(`/show/${ep.showId}`) }]),
+    ]);
+  };
   const button = { width: 38, height: 38, borderRadius: 19, alignItems: 'center' as const, justifyContent: 'center' as const };
   return (
     <View>
       <TapCard
         onPress={() => (onShow ? setOpen((o) => !o) : router.push(`/show/${ep.showId}`))}
+        onLongPress={more}
+        accessibilityHint="Press and hold for Play next and Play last"
         accessibilityLabel={`${ep.title}, from ${ep.show}, ${ep.minutes} minutes${heard.done ? ', heard' : ''}`}
         scale={0.99}
         style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 }}>
@@ -234,10 +254,30 @@ export function EpisodeRow({ ep, rank, image, onShow }: { ep: Episode; rank?: nu
           <Icon name={mine === 2 ? 'pause' : 'play-arrow'} size={22} color={current ? C.onInk : C.ink} filled />
         </Tap>
       </TapCard>
-      {open && ep.about ? (
-        <T v="body" color={C.ink2} style={{ paddingLeft: 72, paddingBottom: 10, fontSize: 15, lineHeight: 22 }}>
-          {ep.about}
-        </T>
+      {open ? (
+        <View style={{ paddingLeft: 72, paddingBottom: 12, gap: 10 }}>
+          {ep.about ? (
+            <T v="body" color={C.ink2} style={{ fontSize: 15, lineHeight: 22 }}>
+              {ep.about}
+            </T>
+          ) : null}
+          {current || !ep.audio ? null : (
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Tap onPress={() => queue('next')} accessibilityRole="button" scale={0.95} style={styles.chip}>
+                <Icon name="playlist-play" size={18} color={C.ink} />
+                <T v="label" style={{ fontSize: 13.5 }}>
+                  Play next
+                </T>
+              </Tap>
+              <Tap onPress={() => queue('last')} accessibilityRole="button" scale={0.95} style={styles.chip}>
+                <Icon name="playlist-add" size={18} color={C.ink} />
+                <T v="label" style={{ fontSize: 13.5 }}>
+                  Play last
+                </T>
+              </Tap>
+            </View>
+          )}
+        </View>
       ) : null}
     </View>
   );
@@ -323,3 +363,7 @@ export function OnAirHero({ show, where }: { show: Show; where: string }) {
     </TapCard>
   );
 }
+
+const styles = StyleSheet.create({
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 38, paddingHorizontal: 14, borderRadius: R.pill, backgroundColor: C.band },
+});

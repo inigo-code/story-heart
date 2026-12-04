@@ -15,6 +15,7 @@ export const WHATS_NEW = {
     'Quicker and steadier everywhere: pages open whole, tabs switch at once, sheets slide up straight away, and nothing wobbles. Smoother while something plays.',
     'A dark look: Story Heart follows your phone, or choose Light or Dark in You.',
     'A fuller player: any speed from half to three times, bookmarks for moments to come back to, chapters, an episode’s notes, and a menu for going to the book or show.',
+    'Up next for podcasts: press and hold an episode for Play next or Play last, and it plays when this one ends.',
     'Read aloud keeps its controls on screen while it reads, with a paragraph back and on.',
     'Covers on the welcome and Home show at once.',
   ],

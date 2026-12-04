@@ -66,6 +66,8 @@ the best app of its kind, not against nothing.
 | 51 | Player | Stop sits at the top right, where Close usually is; few tools | | **1.0.1**: a menu (⋯) holds Go to the book or show, Bookmarks, Mark as played and Stop; under the controls: any speed from 0.5× to 3×, sleep, chapters, bookmarks of moments, an episode's notes |
 | 52 | Everywhere | No dark theme | Colours were fixed | **1.0.1**: Same as phone, Light or Dark (You > Look); the reader's page follows until a theme is picked |
 | 53 | Start, Library, Home | Taps lag and pages are slow to fill, worst at start and on the first visit to Library | Every shelf of covers was put on screen at once (Library held the phone for about 2.8 s on the emulator, Home about 1.7 s at start), and each row drew three screens of covers ahead | **1.0.1**: sections off screen are drawn as the page scrolls near them, one a frame, and rows draw less ahead. On the emulator Home draws in 0.2 s (was 0.9) and no stall at start or in Library passes 0.26 s (was 1.2 and 1.3 s) |
+| 54 | Podcasts | No Up next: an episode's end stops everything | | **1.0.1**: Play next and Play last (press and hold an episode, or open it on its show page), the list in the player (play now, move, remove, clear); the next one starts when an episode ends, or when it's marked played. Checked on the emulator |
+| 55 | Library, Home | Scrolling stutters just after a shelf appears | Each row was a list that measured and filled itself behind the scenes | **1.0.1**: a row draws its first five covers, and the rest a few a frame once it's swiped |
 
 Motion checked on the emulator by recording the screen (about 10 frames a second): tab switches, a page opening, the
 More menu and the shelf sheet. Feel (press timing, sheet speed, the slide) still wants a real phone: the emulator drops
@@ -86,7 +88,7 @@ They open on **your** shows; discovery is a second place. All four have:
 - **Your shows**: the followed shows as a grid of artwork, each with its count of new episodes. **1.0.1**
 - **New episodes** from them, newest first, each with Played, a place (minutes left) and download. **1.0.1**
 - **Continue listening** / In progress: episodes started and not finished. **1.0.1**
-- **Up next**: a queue you add to (Play next, Play last) and reorder; playing goes on to the next. 1.1
+- **Up next**: a queue you add to (Play next, Play last) and reorder; playing goes on to the next. **1.0.1** (press and hold an episode, or open it on its show; the list is in the player)
 - Downloaded episodes, and a history of what you heard. Downloads exists (You > Downloads); a link from Your shows. **1.0.1**
 - Per show: sort newest or oldest, mark all played, unfollow, notifications for new episodes, auto-download. Unfollow and mark played **1.0.1**; the rest 1.1
 - Skip silence, volume boost, chapters, trim intro. Chapters 1.1; the rest later.

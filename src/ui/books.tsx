@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import type { Book, Collection } from '@/lib/catalog';
 import { book as findBook } from '@/lib/catalog';
@@ -45,24 +46,41 @@ export function BookTile({ b, width = 118, titled }: { b: Book; width?: number; 
   );
 }
 
-/** A row of covers that runs off the right edge, so it reads as "more this way". */
-/** A shelf of covers that scrolls sideways. Only the covers in view (and a few beyond) are drawn, so a library page with
- * many shelves of twenty opens quickly. */
+/** How many covers a row draws at first: a little more than a phone's width. */
+const FIRST = 5;
+
+/**
+ * A shelf of covers that runs off the right edge and scrolls sideways. It draws the first few at once and the rest when
+ * the reader first swipes it (a few a frame), so a page of many shelves opens quickly: a list that measured and filled
+ * itself behind each row held the phone up after every shelf appeared.
+ */
 export function BookRow({ books, width = 118, titled }: { books: Book[]; width?: number; titled?: boolean }) {
-  const step = width + ROW_GAP;
+  const [count, setCount] = useState(Math.min(FIRST, books.length));
+  const filling = useRef(false);
+  const more = () => {
+    if (filling.current || count >= books.length) return;
+    filling.current = true;
+    let n = count;
+    const step = () => {
+      n = Math.min(books.length, n + 4);
+      setCount(n);
+      if (n < books.length) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
   return (
-    <FlatList
+    <ScrollView
       horizontal
-      data={books}
-      keyExtractor={(b) => b.id}
       showsHorizontalScrollIndicator={false}
-      initialNumToRender={4}
-      maxToRenderPerBatch={3}
-      windowSize={2}
-      getItemLayout={(_, i) => ({ length: step, offset: GUTTER + step * i, index: i })}
-      contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 14, paddingBottom: 6, gap: ROW_GAP }}
-      renderItem={({ item }) => <BookTile b={item} width={width} titled={titled} />}
-    />
+      onScrollBeginDrag={more}
+      // A screen reader's scroll doesn't drag.
+      onScroll={more}
+      scrollEventThrottle={250}
+      contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 14, paddingBottom: 6, gap: ROW_GAP }}>
+      {books.slice(0, count).map((b) => (
+        <BookTile key={b.id} b={b} width={width} titled={titled} />
+      ))}
+    </ScrollView>
   );
 }
 

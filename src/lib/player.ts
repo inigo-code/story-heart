@@ -73,13 +73,15 @@ export type PlayerState = {
   sleepLeft: number | null;
   /** Counts each time places are marked heard or not, so lists showing "Heard" redraw. */
   marks: number;
+  /** What plays after this, in order (Up next, as the podcast apps have it). */
+  queue: Playable[];
 };
 
 const KEY = 'listening';
-type Saved = { last: Playable | null; places: Record<string, Kept>; rate: number };
+type Saved = { last: Playable | null; places: Record<string, Kept>; rate: number; queue?: Playable[] };
 
 const saved: Saved = load();
-let state: PlayerState = { item: saved.last, index: saved.last ? (saved.places[saved.last.key]?.index ?? 0) : 0, time: saved.last ? (saved.places[saved.last.key]?.time ?? 0) : 0, duration: 0, playing: false, buffering: false, failed: false, rate: saved.rate, sleep: null, sleepLeft: null, marks: 0 };
+let state: PlayerState = { item: saved.last, index: saved.last ? (saved.places[saved.last.key]?.index ?? 0) : 0, time: saved.last ? (saved.places[saved.last.key]?.time ?? 0) : 0, duration: 0, playing: false, buffering: false, failed: false, rate: saved.rate, sleep: null, sleepLeft: null, marks: 0, queue: saved.queue ?? [] };
 const listeners = new Set<() => void>();
 const finishers = new Set<(item: Playable) => void>();
 
@@ -213,6 +215,9 @@ function partEnded() {
   want(false);
   set({ playing: false, buffering: false, index: 0, time: 0 });
   finishers.forEach((f) => f(item));
+  // Up next: on to the next one, unless a sleep timer is running out.
+  const next = state.queue[0];
+  if (next && state.sleep === null) play(next);
 }
 
 function metadata() {
@@ -311,6 +316,7 @@ setInterval(() => {
 
 /** Play something: from where it was left, or a given part. */
 export function play(item: Playable, from?: { index: number; time?: number }) {
+  if (state.queue.some((q) => q.key === item.key)) setQueue(state.queue.filter((q) => q.key !== item.key));
   const kept = saved.places[item.key];
   const at = from ?? (kept && !kept.done ? { index: kept.index, time: kept.time } : { index: 0, time: 0 });
   const same = state.item?.key === item.key && loadedKey === `${item.key}#${at.index}`;
@@ -452,6 +458,43 @@ export function usePlayerWith<T>(pick: (s: PlayerState) => T): T {
 }
 
 export const SPEEDS = [0.8, 1, 1.2, 1.5, 1.8, 2];
+
+function setQueue(queue: Playable[]) {
+  saved.queue = queue;
+  persist();
+  set({ queue });
+}
+
+/** Add to Up next: to play after this one, or at the end. Already there, it moves. Nothing playing, it plays. */
+export function queueAdd(item: Playable, where: 'next' | 'last'): 'playing' | 'queued' {
+  if (!state.item || state.item.key === item.key) {
+    play(item);
+    return 'playing';
+  }
+  const rest = state.queue.filter((q) => q.key !== item.key);
+  setQueue(where === 'next' ? [item, ...rest] : [...rest, item]);
+  return 'queued';
+}
+
+export function queueRemove(key: string) {
+  setQueue(state.queue.filter((q) => q.key !== key));
+}
+
+/** Move one up (-1) or down (1) in Up next. */
+export function queueMove(key: string, by: -1 | 1) {
+  const q = [...state.queue];
+  const i = q.findIndex((x) => x.key === key);
+  const j = i + by;
+  if (i < 0 || j < 0 || j >= q.length) return;
+  [q[i], q[j]] = [q[j]!, q[i]!];
+  setQueue(q);
+}
+
+export function queueClear() {
+  setQueue([]);
+}
+
+export const isQueued = (key: string) => state.queue.some((q) => q.key === key);
 
 /** The moments marked in what's playing (or in `key`), in the order they come. */
 export const clipsOf = (key?: string): Clip[] => (key ?? state.item?.key ? (saved.places[(key ?? state.item?.key)!]?.clips ?? []) : []);

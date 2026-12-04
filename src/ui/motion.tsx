@@ -102,13 +102,18 @@ export function TapCard({
   children,
   style,
   onPress,
+  onLongPress,
   accessibilityLabel,
+  accessibilityHint,
   scale = 0.985,
 }: {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
   onPress: () => void;
+  /** More things to do with it (a menu), as a long press. */
+  onLongPress?: () => void;
   accessibilityLabel: string;
+  accessibilityHint?: string;
   scale?: number;
 }) {
   const s = useSharedValue(1);
@@ -117,6 +122,8 @@ export function TapCard({
     <Animated.View style={[style, a]}>
       <Pressable
         onPress={onPress}
+        onLongPress={onLongPress}
+        accessibilityHint={accessibilityHint}
         onPressIn={() => s.set(withTiming(scale, PRESS_IN))}
         onPressOut={() => s.set(withTiming(1, PRESS_OUT))}
         accessibilityRole="link"

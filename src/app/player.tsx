@@ -10,8 +10,8 @@ import { ActivityIndicator, Modal, ScrollView, StyleSheet, View, useWindowDimens
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { book as findBook } from '@/lib/catalog';
-import { SPEEDS, addClip, clipsOf, fractionOf, markHeard, playClip, removeClip, seekBy, seekTo, setRate, setSleep, skipTo, stop, toggle, usePlayer } from '@/lib/player';
-import type { Clip } from '@/lib/player';
+import { SPEEDS, addClip, clipsOf, fractionOf, markHeard, play, playClip, queueClear, queueMove, queueRemove, removeClip, seekBy, seekTo, setRate, setSleep, skipTo, stop, toggle, usePlayer } from '@/lib/player';
+import type { Clip, Playable } from '@/lib/player';
 import { BookCover } from '@/ui/books';
 import { artFor, tintOf } from '@/ui/cover';
 import { SheetBackdrop, SheetPressable, Tap, tick } from '@/ui/motion';
@@ -59,7 +59,7 @@ export default function PlayerPage() {
   const { width } = useWindowDimensions();
   const s = usePlayer();
   const [scrub, setScrub] = useState<number | null>(null);
-  const [sheet, setSheet] = useState<null | 'parts' | 'sleep' | 'speed' | 'clips' | 'notes' | 'more'>(null);
+  const [sheet, setSheet] = useState<null | 'parts' | 'sleep' | 'speed' | 'clips' | 'notes' | 'more' | 'queue'>(null);
   const item = s.item;
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
   if (!item) {
@@ -207,6 +207,7 @@ export default function PlayerPage() {
           {many ? <Tool icon="format-list-bulleted" label="Chapters" a11y="All the chapters" onPress={() => setSheet('parts')} /> : null}
           <Tool icon="bookmark-add" label="Bookmark" a11y="Bookmark this moment" onPress={mark} onLongPress={() => setSheet('clips')} />
           {item.about ? <Tool icon="notes" label="Notes" a11y="The episode's notes" onPress={() => setSheet('notes')} /> : null}
+          {item.kind === 'episode' || s.queue.length ? <Tool icon="queue-music" label={s.queue.length ? `Up next ${s.queue.length}` : 'Up next'} a11y={`Up next: ${s.queue.length || 'nothing yet'}`} on={s.queue.length > 0} onPress={() => setSheet('queue')} /> : null}
         </View>
         {clips.length ? (
           <Tap onPress={() => setSheet('clips')} accessibilityRole="button" scale={0.97} style={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 14, marginTop: 10 }}>
@@ -247,6 +248,7 @@ export default function PlayerPage() {
                 <>
                   {where ? <Row icon={b ? 'menu-book' : 'podcasts'} label={b ? 'Go to the book' : 'Go to the show'} onPress={() => goTo(where)} /> : null}
                   <Row icon="bookmarks" label={clips.length ? `Bookmarks (${clips.length})` : 'Bookmarks'} onPress={() => setSheet('clips')} />
+                  <Row icon="queue-music" label={s.queue.length ? `Up next (${s.queue.length})` : 'Up next'} onPress={() => setSheet('queue')} />
                   {item.kind === 'episode' ? (
                     <Row
                       icon="check-circle-outline"
@@ -254,10 +256,13 @@ export default function PlayerPage() {
                       onPress={() => {
                         tick();
                         const key = item.key;
+                        const next = s.queue[0];
                         setSheet(null);
                         stop();
                         markHeard([key], true);
-                        close();
+                        // On to Up next, as at an episode's end.
+                        if (next) play(next);
+                        else close();
                       }}
                     />
                   ) : null}
@@ -272,6 +277,15 @@ export default function PlayerPage() {
                     }}
                   />
                 </>
+              ) : sheet === 'queue' ? (
+                <Queue
+                  queue={s.queue}
+                  onPlay={(q) => {
+                    tick();
+                    setSheet(null);
+                    play(q);
+                  }}
+                />
               ) : sheet === 'speed' ? (
                 <SpeedPicker rate={s.rate} />
               ) : sheet === 'notes' ? (
@@ -364,12 +378,12 @@ export default function PlayerPage() {
   );
 }
 
-const SHEET_TITLES = { parts: 'Chapters', sleep: 'Sleep timer', speed: 'Speed', clips: 'Bookmarks', notes: 'Episode notes', more: '' };
+const SHEET_TITLES = { parts: 'Chapters', sleep: 'Sleep timer', speed: 'Speed', clips: 'Bookmarks', notes: 'Episode notes', queue: 'Up next', more: '' };
 
 /** One of the tools under the controls: an icon over its name, white when it's set. */
 function Tool({ icon, label, a11y, on, onPress, onLongPress }: { icon: IconName; label: string; a11y: string; on?: boolean; onPress: () => void; onLongPress?: () => void }) {
   return (
-    <Tap onPress={onPress} onLongPress={onLongPress} accessibilityRole="button" accessibilityLabel={a11y} scale={0.92} style={{ minWidth: 64, minHeight: 60, alignItems: 'center', justifyContent: 'center', gap: 5 }}>
+    <Tap onPress={onPress} onLongPress={onLongPress} accessibilityRole="button" accessibilityLabel={a11y} scale={0.92} style={{ minWidth: 60, minHeight: 60, alignItems: 'center', justifyContent: 'center', gap: 5 }}>
       <View style={{ width: 44, height: 36, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.white : 'rgba(255,255,255,0.14)' }}>
         <Icon name={icon} size={21} color={on ? '#111111' : C.white} />
       </View>
@@ -463,6 +477,52 @@ function Clips({ clips, partTitle, onPlay, onRemove, onAdd }: { clips: Clip[]; p
         <Icon name="bookmark-add" size={22} color={C.ink} />
         <T v="label" style={{ flex: 1 }}>
           Bookmark this moment
+        </T>
+      </Tap>
+    </View>
+  );
+}
+
+/** Up next: what plays after this, in order. Each plays now with a tap, moves up or down, or comes out. */
+function Queue({ queue, onPlay }: { queue: Playable[]; onPlay: (q: Playable) => void }) {
+  const small = { width: 40, height: 44, alignItems: 'center' as const, justifyContent: 'center' as const };
+  if (!queue.length) {
+    return (
+      <T v="body" color={C.mute} style={{ paddingHorizontal: GUTTER, paddingBottom: 12 }}>
+        Nothing yet. Press and hold an episode for Play next or Play last, and it plays when this one ends.
+      </T>
+    );
+  }
+  return (
+    <View>
+      {queue.map((q, i) => (
+        <View key={q.key} style={[styles.row, { gap: 4, paddingRight: 8 }]}>
+          <Tap onPress={() => onPlay(q)} accessibilityRole="button" accessibilityLabel={`Play ${q.title} now`} scale={0.99} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}>
+            {q.art ? <Image source={{ uri: q.art }} style={{ width: 44, height: 44, borderRadius: 8, backgroundColor: C.band }} contentFit="cover" cachePolicy="memory-disk" /> : <View style={{ width: 44, height: 44, borderRadius: 8, backgroundColor: C.band }} />}
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <T v="label" numberOfLines={2} style={{ fontSize: 14.5 }}>
+                {q.title}
+              </T>
+              <T v="small" color={C.mute} numberOfLines={1}>
+                {q.by}
+              </T>
+            </View>
+          </Tap>
+          <Tap onPress={() => queueMove(q.key, -1)} disabled={i === 0} accessibilityRole="button" accessibilityLabel="Move up" scale={0.9} style={[small, { opacity: i === 0 ? 0.3 : 1 }]}>
+            <Icon name="keyboard-arrow-up" size={22} color={C.ink} />
+          </Tap>
+          <Tap onPress={() => queueMove(q.key, 1)} disabled={i === queue.length - 1} accessibilityRole="button" accessibilityLabel="Move down" scale={0.9} style={[small, { opacity: i === queue.length - 1 ? 0.3 : 1 }]}>
+            <Icon name="keyboard-arrow-down" size={22} color={C.ink} />
+          </Tap>
+          <Tap onPress={() => queueRemove(q.key)} accessibilityRole="button" accessibilityLabel={`Take ${q.title} out of Up next`} scale={0.9} style={small}>
+            <Icon name="close" size={20} color={C.mute} />
+          </Tap>
+        </View>
+      ))}
+      <Tap onPress={queueClear} accessibilityRole="button" scale={0.98} style={[styles.row, { borderBottomWidth: 0 }]}>
+        <Icon name="clear-all" size={22} color={C.ink} />
+        <T v="label" style={{ flex: 1 }}>
+          Clear Up next
         </T>
       </Tap>
     </View>

@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 import { dropEpisode, episodeUri, fetchEpisode, hasEpisode, nameFor } from './episodeFiles';
 import type { Playable } from './player';
-import { placeOf, places, play } from './player';
+import { placeOf, places, play, queueAdd } from './player';
 import { hashOf, type Episode } from './podcasts';
 import { storage } from './storage';
 
@@ -65,6 +65,18 @@ let started: Record<string, Episode> = (() => {
 
 /** Play an episode, kept among those begun. */
 export function playEpisode(ep: Episode) {
+  remember(ep);
+  play(episodePlayable(ep));
+}
+
+/** Put an episode in Up next, after this one or at the end (or play it, if nothing is playing). */
+export function queueEpisode(ep: Episode, where: 'next' | 'last') {
+  remember(ep);
+  return queueAdd(episodePlayable(ep), where);
+}
+
+/** Keep an episode's details, for Continue listening once it's begun. */
+function remember(ep: Episode) {
   const key = episodeKey(ep);
   started = { ...started, [key]: ep };
   // The fifty most recent are plenty.
@@ -79,7 +91,6 @@ export function playEpisode(ep: Episode) {
   } catch {
     // Kept for this session.
   }
-  play(episodePlayable(ep));
 }
 
 /** Episodes begun and not heard to the end, the latest first. */
