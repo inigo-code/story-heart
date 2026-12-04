@@ -9,14 +9,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeInDown, FadeOutDown, ReduceMotion } from 'react-native-reanimated';
 
 import { book as findBook } from '@/lib/catalog';
-import { fractionOf, stop, toggle, usePlayer } from '@/lib/player';
+import { fractionOf, seekBy, stop, toggle, usePlayer } from '@/lib/player';
 import { sized } from '@/lib/podcasts';
 import { BookCover } from '@/ui/books';
 import { Tap, tick } from '@/ui/motion';
 import { Icon, T } from '@/ui/parts';
 import { C, R } from '@/ui/theme';
 
-// What's playing, over the tab bar: its cover, title and part, a hairline of how far it has got, and play or pause.
+// What's playing, over the tab bar: its cover, title and part, a hairline of how far it has got, back 10 seconds, play
+// or pause, and on 30 (as Pocket Casts and Audible have them).
 // A tap opens the player. It shows whenever something has been put on, playing or paused, until it's stopped: while
 // it's paused a cross beside Play stops it and puts it away (its place is kept). Off the
 // tabs (a book, a show, Downloads, Stats) the same bar sits at the foot of the page (PageMini), as in Audible and the
@@ -51,6 +52,9 @@ export function MiniPlayer({ ink, cream }: { ink: string; cream: string }) {
             {part ?? ''}
           </T>
         </View>
+        <Tap onPress={() => seekBy(-10)} accessibilityRole="button" accessibilityLabel="Back 10 seconds" scale={0.88} style={{ width: 40, height: 46, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="replay-10" size={24} color={cream} />
+        </Tap>
         <Tap
           onPress={() => {
             tick();
@@ -62,6 +66,9 @@ export function MiniPlayer({ ink, cream }: { ink: string; cream: string }) {
           style={{ width: 46, height: 46, alignItems: 'center', justifyContent: 'center' }}>
           {s.buffering ? <ActivityIndicator size={40} color={cream} style={StyleSheet.absoluteFill} /> : null}
           <Icon name={s.failed ? 'refresh' : s.playing ? 'pause' : 'play-arrow'} size={s.buffering ? 22 : 30} color={cream} filled />
+        </Tap>
+        <Tap onPress={() => seekBy(30)} accessibilityRole="button" accessibilityLabel="On 30 seconds" scale={0.88} style={{ width: 40, height: 46, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="forward-30" size={24} color={cream} />
         </Tap>
         {s.playing ? null : (
           <Tap
@@ -84,7 +91,7 @@ export function MiniPlayer({ ink, cream }: { ink: string; cream: string }) {
 
 /** Pages off the tabs where the mini player shows at the foot: everywhere one might look while listening, not the
  * reader or the player, and not a page for typing (its field and keyboard need the room). */
-const WITH_MINI = new Set(['book', 'show', 'collection', 'kind', 'entry', 'shelf', 'downloads', 'mine', 'server', 'chart', 'stats', 'streak', 'goal', 'recap', 'profile', 'about', 'backup', 'sources']);
+const WITH_MINI = new Set(['book', 'show', 'collection', 'kind', 'entry', 'shelf', 'downloads', 'mine', 'server', 'chart', 'stats', 'streak', 'goal', 'recap', 'profile', 'about', 'backup', 'sources', 'podcast-folder']);
 
 export function PageMini() {
   const insets = useSafeAreaInsets();

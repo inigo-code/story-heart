@@ -246,6 +246,8 @@ export default function PlayerPage() {
         </View>
       </ScrollView>
       <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: bg }} />
+      {/* And under the phone's own buttons, so the credits never run beneath them. */}
+      <View pointerEvents="none" style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: insets.bottom, backgroundColor: bg }} />
 
       <Modal visible={!!sheet} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setSheet(null)}>
         <SheetBackdrop onPress={() => setSheet(null)} accessibilityLabel="Close">

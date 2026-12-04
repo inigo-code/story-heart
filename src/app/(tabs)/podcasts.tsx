@@ -16,12 +16,12 @@ import { openMenu } from '@/ui/menu';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { Button, Icon, SectionHead, T, TabPage } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
-import { ChartRow, EpisodeRow, OnAirHero, Shimmer, ShowTile } from '@/ui/podcast';
+import { ChartRow, EpisodeRow, FolderCard, OnAirHero, Shimmer, ShowTile, foldersOf } from '@/ui/podcast';
 import { C, GUTTER, R } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
 // Podcasts, in two places, as the podcast apps have them (Pocket Casts, Apple Podcasts, Overcast):
-// - Your shows, first once anything is followed: episodes begun (Continue listening), new episodes from the shows
+// - Your podcasts, first once anything is followed: episodes begun (Continue listening), new episodes from the shows
 //   followed, the shows themselves as a grid with how many new episodes each has, and the episodes downloaded.
 // - Discover: what's on air where the reader is. The chart for their country (India by default, or wherever the phone
 //   says), by genre: its number one as a big card, the next nine as a ranked list, the top 100 a tap away; fresh
@@ -116,17 +116,17 @@ async function bringShows() {
   if (!r) return;
   if (r.why) return toast(r.why, undefined, 'info');
   const had = r.had ? ` ${r.had} you already follow.` : '';
-  toast(r.added ? `${r.added === 1 ? 'One show' : `${r.added} shows`} added to Your shows.${had}` : `You already follow all of these.`, undefined, 'podcasts');
+  toast(r.added ? `${r.added === 1 ? 'One show' : `${r.added} shows`} added to Your podcasts.${had}` : `You already follow all of these.`, undefined, 'podcasts');
 }
 
 /** Move shows in or out: import another app's list, or hand this one over. */
 function moveShows() {
   tick();
-  openMenu('Move your shows', [
+  openMenu('Move your podcasts', [
     { icon: 'download', label: 'Bring shows from another app', onPress: () => void bringShows() },
     {
       icon: 'ios-share',
-      label: 'Send your shows to another app',
+      label: 'Send your podcasts to another app',
       onPress: () =>
         void exportShows()
           .then((n) => (n ? undefined : toast('Follow a show first.', undefined, 'info')))
@@ -136,7 +136,7 @@ function moveShows() {
 }
 
 /** The shows followed, as their ids; redrawn when one is followed or unfollowed anywhere. */
-// Kept current all the time, not only while Your shows is on screen: a show followed from Discover is there on return.
+// Kept current all the time, not only while Your podcasts is on screen: a show followed from Discover is there on return.
 let followedNow = following();
 onFollowing(() => {
   followedNow = following();
@@ -148,9 +148,10 @@ const followStore = {
 
 const DAY = 24 * 3600 * 1000;
 
-/** Your shows: what's begun, what's new, the shows, and what's on the phone. */
+/** Your podcasts: what's begun, what's new, the shows, and what's on the phone. */
 function Yours({ onDiscover }: { onDiscover: () => void }) {
   const { width } = useWindowDimensions();
+  const router = useRouter();
   const ids = useSyncExternalStore(followStore.sub, followStore.get, followStore.get);
   const eps = useLoad<Episode[]>(() => fromFollowed(30, 40), `yours:${ids.join(',')}`);
   // Redrawn when what's playing changes, plays or pauses, or episodes are marked heard, and each time the tab comes
@@ -173,6 +174,9 @@ function Yours({ onDiscover }: { onDiscover: () => void }) {
   }
   shows.sort((a, b) => (latest.get(b.id) ?? 0) - (latest.get(a.id) ?? 0));
   const tile = Math.floor((width - GUTTER * 2 - 24) / 3);
+  const half = Math.floor((width - GUTTER * 2 - 12) / 2);
+  // Folders by genre once the shows span more than one (Pocket Casts' folders, made for the reader).
+  const folders = foldersOf(shows);
   // Unheard only, as the podcast apps keep it; the ones begun are under Continue listening.
   const newest = (eps.data ?? []).filter((e) => !heardOf(e).done && !begun.some((b) => b.id === e.id && b.showId === e.showId));
 
@@ -202,7 +206,7 @@ function Yours({ onDiscover }: { onDiscover: () => void }) {
           <Button label="Find shows" icon="explore" onPress={onDiscover} style={{ alignSelf: 'flex-start', marginTop: 6 }} />
         </Rise>
         <Rise style={{ marginTop: 14, paddingHorizontal: GUTTER }}>
-          <ActionRow icon="download" label="Bring your shows from another app" sub="From Pocket Casts, AntennaPod, Overcast and most podcast apps: export your shows as an OPML file, then pick it here." onPress={() => void bringShows()} />
+          <ActionRow icon="download" label="Bring your podcasts from another app" sub="From Pocket Casts, AntennaPod, Overcast and most podcast apps: export your podcasts as an OPML file, then pick it here." onPress={() => void bringShows()} />
         </Rise>
       </>
     );
@@ -247,17 +251,31 @@ function Yours({ onDiscover }: { onDiscover: () => void }) {
       </Rise>
 
       <Rise style={{ marginTop: 28 }}>
-        <SectionHead title="Your shows" sub={`${ids.length} followed`} />
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: GUTTER, paddingTop: 14 }}>
-          {shows.map((sh) => (
-            <ShowTile key={sh.id} show={sh} size={tile} fresh={fresh.get(sh.id)} />
-          ))}
-        </View>
+        <SectionHead title="Your podcasts" sub={folders.length > 1 ? `${ids.length} followed, in ${folders.length} folders by genre` : `${ids.length} followed`} />
+        {folders.length > 1 ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: GUTTER, paddingTop: 14 }}>
+            {folders.map((f) => (
+              <FolderCard
+                key={f.name}
+                folder={f}
+                width={half}
+                fresh={f.shows.reduce((n, sh) => n + (fresh.get(sh.id) ?? 0), 0)}
+                onPress={() => router.push({ pathname: '/podcast-folder', params: { g: f.name } })}
+              />
+            ))}
+          </View>
+        ) : (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: GUTTER, paddingTop: 14 }}>
+            {shows.map((sh) => (
+              <ShowTile key={sh.id} show={sh} size={tile} fresh={fresh.get(sh.id)} />
+            ))}
+          </View>
+        )}
       </Rise>
 
       <Rise style={{ marginTop: 24, paddingHorizontal: GUTTER, gap: 10 }}>
         {downloads ? <PlaceRow icon="download-done" label="Downloaded episodes" sub={`${downloads} on this phone`} href="/downloads" /> : null}
-        <ActionRow icon="swap-horiz" label="Move your shows" sub="Bring them from another podcast app, or send them to one" onPress={moveShows} />
+        <ActionRow icon="swap-horiz" label="Move your podcasts" sub="Bring them from another podcast app, or send them to one" onPress={moveShows} />
       </Rise>
     </>
   );
@@ -298,7 +316,7 @@ type Place = 'yours' | 'discover';
 /** The place last open, kept while the app runs. */
 let lastPlace: Place | null = null;
 const PLACES: { id: Place; label: string; icon: IconName }[] = [
-  { id: 'yours', label: 'Your shows', icon: 'podcasts' },
+  { id: 'yours', label: 'Your podcasts', icon: 'podcasts' },
   { id: 'discover', label: 'Discover', icon: 'explore' },
 ];
 

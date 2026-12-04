@@ -377,3 +377,73 @@ export function OnAirHero({ show, where }: { show: Show; where: string }) {
 const styles = StyleSheet.create({
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 38, paddingHorizontal: 14, borderRadius: R.pill, backgroundColor: C.band },
 });
+
+// ---------- Your podcasts in folders, by genre ----------
+
+export type Folder = { name: string; shows: Show[] };
+
+/** The shows followed, in folders by their genre (Apple's first category for each), the fullest first. A genre with one
+ * show joins "More" once there are many folders, so the page isn't a wall of folders of one. */
+export function foldersOf(shows: Show[]): Folder[] {
+  const by = new Map<string, Show[]>();
+  for (const s of shows) {
+    const g = s.categories[0]?.trim() || 'More';
+    by.set(g, [...(by.get(g) ?? []), s]);
+  }
+  let all = [...by.entries()].map(([name, list]) => ({ name, shows: list }));
+  if (all.length > 5) {
+    const lone = all.filter((f) => f.shows.length === 1 && f.name !== 'More');
+    if (lone.length > 1) {
+      const more = all.find((f) => f.name === 'More')?.shows ?? [];
+      all = [...all.filter((f) => f.shows.length > 1 && f.name !== 'More'), { name: 'More', shows: [...more, ...lone.flatMap((f) => f.shows)] }];
+    }
+  }
+  return all.sort((a, b) => (a.name === 'More' ? 1 : b.name === 'More' ? -1 : b.shows.length - a.shows.length || a.name.localeCompare(b.name)));
+}
+
+/** A folder: up to four of its shows' artwork in a square, as a phone's home screen folds apps, its genre and how many
+ * shows (and new episodes) it holds. */
+export function FolderCard({ folder, width, fresh, onPress }: { folder: Folder; width: number; fresh: number; onPress: () => void }) {
+  const inner = width - 20;
+  const cell = (inner - 6) / 2;
+  const four = folder.shows.slice(0, 4);
+  return (
+    <Tap
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${folder.name}, ${folder.shows.length} ${folder.shows.length === 1 ? 'show' : 'shows'}${fresh ? `, ${fresh} new episodes` : ''}`}
+      scale={0.97}
+      style={{ width, borderRadius: R.card, backgroundColor: C.band, padding: 10 }}>
+      <View style={{ width: inner, height: inner, flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        {four.length === 1 ? (
+          <Artwork show={four[0]!} size={inner} />
+        ) : (
+          [0, 1, 2, 3].map((i) =>
+            four[i] ? (
+              <Artwork key={four[i]!.id} show={four[i]!} size={cell} />
+            ) : (
+              <View key={i} style={{ width: cell, height: cell, borderRadius: Math.max(6, cell * 0.08), backgroundColor: C.line }} />
+            ),
+          )
+        )}
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10, gap: 8 }}>
+        <View style={{ flex: 1 }}>
+          <T v="label" numberOfLines={1}>
+            {folder.name}
+          </T>
+          <T v="meta" color={C.ink2} numberOfLines={1}>
+            {`${folder.shows.length} ${folder.shows.length === 1 ? 'show' : 'shows'}`}
+          </T>
+        </View>
+        {fresh ? (
+          <View style={{ minWidth: 26, height: 26, borderRadius: 13, paddingHorizontal: 8, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' }}>
+            <T v="small" color={C.onInk} allowFontScaling={false}>
+              {fresh > 99 ? '99+' : String(fresh)}
+            </T>
+          </View>
+        ) : null}
+      </View>
+    </Tap>
+  );
+}

@@ -72,7 +72,7 @@ export default function ShowPage() {
     const next = followed ? ids.filter((x) => x !== id) : [...ids, id!];
     setFollowing(next);
     setFollowed(!followed);
-    toast(followed ? 'Unfollowed' : 'Following. Its new episodes wait in Podcasts, Your shows.', undefined, 'podcasts');
+    toast(followed ? 'Unfollowed' : 'Following. Its new episodes wait in Podcasts, Your podcasts.', undefined, 'podcasts');
   };
   // As the podcast apps do: said, with a way back. Given the list it marks (not read from the page), so a menu opened
   // before the episodes came still marks the right ones.
@@ -158,6 +158,8 @@ export default function ShowPage() {
         </View>
       </ScrollView>
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top + 56, backgroundColor: bg }} />
+      {/* Solid under the phone's own buttons, so nothing scrolls beneath them (DESIGN.md: solid bars). */}
+      <View pointerEvents="none" style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: insets.bottom, backgroundColor: C.page }} />
       <View style={{ position: 'absolute', top: insets.top + 8, left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between' }}>
         <RoundButton name="close" label="Close" glass onPress={() => (router.canGoBack() ? router.back() : router.replace('/podcasts'))} />
         <RoundButton name="more-horiz" label="More" glass onPress={moreMenu} />

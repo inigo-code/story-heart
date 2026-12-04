@@ -10,14 +10,14 @@ import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring } 
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { allBooks, book as findBook } from '@/lib/catalog';
+import { allBooks, canRead, book as findBook } from '@/lib/catalog';
 import { SHELVES, fromCatalog, shelve, useDiary } from '@/lib/diary';
 import { download, removeLater, sizeLabel, useDownloads } from '@/lib/downloads';
 import { lengthLabel, prepareAudiobook } from '@/lib/librivox';
 import { positionOf } from '@/lib/positions';
 import { BookCover, BookRow } from '@/ui/books';
 import { tintOf } from '@/ui/cover';
-import { SHELF_ICON, chooseShelf, shelfName } from '@/ui/diary';
+import { SHELF_ICON, chooseShelf } from '@/ui/diary';
 import { listenTo } from '@/ui/listen';
 import { openMenu, type MenuItem } from '@/ui/menu';
 import { Rise, Tap, tick } from '@/ui/motion';
@@ -102,7 +102,7 @@ export default function BookPage() {
   };
   const read = () => {
     tick();
-    if (!b.epub && !b.pages) return soon(b.lang === 'ta' ? 'Reading Tamil books' : 'Reading this book');
+    if (!canRead(b)) return soon(b.lang === 'ta' ? 'Reading Tamil books' : 'Reading this book');
     router.push(`/read/${b.id}`);
   };
   const listen = () => {
@@ -143,12 +143,19 @@ export default function BookPage() {
               {b.roman}
             </T>
           ) : null}
-          <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6 }}>
+          {/* Everything by the author: the free library's books and any in print. */}
+          <Tap
+            onPress={() => router.push({ pathname: '/search', params: { q: by } })}
+            disabled={!by || b.mine}
+            accessibilityRole="button"
+            accessibilityLabel={`${by}. More by them`}
+            scale={0.97}
+            style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6, minHeight: 36 }}>
             <T v="bodyM" color="rgba(255,255,255,0.92)" style={{ fontSize: 16 }}>
               {by}
             </T>
-            <Icon name="chevron-right" size={20} color="rgba(255,255,255,0.7)" />
-          </View>
+            {by && !b.mine ? <Icon name="chevron-right" size={20} color="rgba(255,255,255,0.7)" /> : null}
+          </Tap>
           <T v="meta" color="rgba(255,255,255,0.7)" style={{ marginTop: 6, textAlign: 'center' }}>
             {[b.tags.find((t) => t !== 'Classics' && t !== 'Tamil literature') ?? b.kind, b.year, b.licence.split(',')[0]].filter(Boolean).join(' · ')}
           </T>
@@ -271,12 +278,12 @@ export default function BookPage() {
 
       {/* A solid bar in the book's colour, so nothing scrolls through the buttons. */}
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top + 56, backgroundColor: bg }} />
+      {/* Solid under the phone's own buttons, so nothing scrolls beneath them (DESIGN.md: solid bars). */}
+      <View pointerEvents="none" style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: insets.bottom, backgroundColor: C.page }} />
       <View pointerEvents="box-none" style={{ position: 'absolute', top: insets.top + 8, left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between' }}>
         <RoundButton name="close" label="Close" glass onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <RoundButton name={e ? SHELF_ICON[e.shelf] : 'add'} label={e ? `On ${shelfName(e.shelf)}. Change shelf` : 'Want to read'} glass filled={!!e} onPress={save} />
-          <RoundButton name="more-horiz" label="More" glass onPress={moreMenu} />
-        </View>
+        {/* Saving is the Save button under the title (and in More): one place for it. */}
+        <RoundButton name="more-horiz" label="More" glass onPress={moreMenu} />
       </View>
     </View>
   );

@@ -467,6 +467,14 @@ export function stop() {
   } catch {
     // No lock screen on the web.
   }
+  // Let the player go too: Android keeps a media card in the notifications for as long as a player holds something,
+  // even with the lock screen's controls cleared. The next Play makes a new one.
+  try {
+    player?.remove();
+  } catch {
+    // Already gone.
+  }
+  player = null;
   saved.last = null;
   persist();
   tickers.forEach((t) => t({ ...state, playing: false }));

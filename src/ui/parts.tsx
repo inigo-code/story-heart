@@ -322,6 +322,8 @@ export function Page({ title, sub, children, actions }: { title?: string; sub?: 
       {/* The status bar's strip stays solid; the bar under it comes in as the page scrolls. Until then only its back
           button (over the page's own) takes a tap. */}
       <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: C.page, zIndex: 2 }} />
+      {/* Solid under the phone's own buttons, so nothing scrolls beneath them (DESIGN.md: solid bars). */}
+      <View pointerEvents="none" style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: insets.bottom, backgroundColor: C.page, zIndex: 2 }} />
       <Animated.View pointerEvents="box-none" style={[styles.bar, { height: insets.top + 56, paddingTop: insets.top, zIndex: 3 }, bar]}>
         <View style={{ position: 'absolute', left: 16, bottom: 8 }}>
           <RoundButton name="arrow-back" label="Back" onPress={back} />

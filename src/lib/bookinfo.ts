@@ -20,6 +20,8 @@ function plain(t: unknown, max = 1400): string | undefined {
     .replace(/<[^>]+>/g, '')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
     .replace(/\(\[source\]\[\d+\]\)|\[\d+\]:.*$/gim, '')
+    // Wikipedia's footnote marks ("lawyer,[1] leadership expert[2]").
+    .replace(/\[\d+\]/g, '')
     .replace(/-{3,}[\s\S]*$/, '')
     .replace(/^\s*[*_~]{3,}\s*$/gm, '')
     .replace(/&quot;/g, '"')
@@ -134,6 +136,27 @@ async function fromGoogle(b: BookRef): Promise<BookInfo> {
   };
 }
 
+/** What a book is about from the other source, found by its title and author, when the first has nothing to say (Open
+ * Library often has no description for a new book; Google Books, none for some old ones). */
+async function aboutElsewhere(b: BookRef): Promise<string | undefined> {
+  const title = b.title.split(':')[0]!.trim();
+  const author = b.authors.split(',')[0]!.trim();
+  const same = (x: string) => x.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  if (b.source === 'openlibrary') {
+    const q = `intitle:"${title}"${author ? ` inauthor:"${author}"` : ''}`;
+    const r = await get<{ items?: GbVolume[] }>(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=5&printType=books`).catch(() => null);
+    const v = r?.items?.map((i) => i.volumeInfo).find((x) => x?.description && x.title && same(x.title) === same(title));
+    return plain(v?.description);
+  }
+  const r = await get<{ docs?: { key?: string; title?: string }[] }>(
+    `https://openlibrary.org/search.json?title=${encodeURIComponent(title)}${author ? `&author=${encodeURIComponent(author)}` : ''}&fields=key,title&limit=3`,
+  ).catch(() => null);
+  const d = r?.docs?.find((x) => x.key && x.title && same(x.title) === same(title));
+  if (!d) return undefined;
+  const w = await get<OlWork>(`https://openlibrary.org${d.key}.json`).catch(() => null);
+  return plain(w?.description);
+}
+
 /** The details of a book found in search, or null for one with no source to ask (added by hand, or a free one, whose
  * own page has them). Rejects with no connection and nothing kept. */
 export async function bookInfo(b: BookRef): Promise<BookInfo | null> {
@@ -146,9 +169,11 @@ export async function bookInfo(b: BookRef): Promise<BookInfo | null> {
   } catch {
     old = null;
   }
-  if (old && Date.now() - old.at < MONTH) return old.data;
+  // Details with nothing about the book are asked again after a week.
+  if (old && Date.now() - old.at < (old.data.about ? MONTH : MONTH / 4)) return old.data;
   try {
     const data = b.source === 'openlibrary' ? await fromOpenLibrary(b) : await fromGoogle(b);
+    if (!data.about) data.about = await aboutElsewhere(b).catch(() => undefined);
     try {
       storage.setItemSync(k, JSON.stringify({ at: Date.now(), data }));
     } catch {

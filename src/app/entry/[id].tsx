@@ -483,23 +483,17 @@ export default function EntryPage() {
               </View>
             </>
           ) : (
-            <>
-              <T v="section" accessibilityRole="header">
-                Keep it in your diary
-              </T>
-              <T v="read" color={C.ink2} style={{ marginTop: 6, fontSize: 16.5, lineHeight: 25 }}>
-                Put it on a shelf to track it: one you want to read, one you’re reading, or one you’ve read.
-              </T>
-              <Button label="Put it on a shelf" icon="add" style={{ marginTop: 18 }} onPress={() => chooseShelf(b)} />
-              <View style={{ marginHorizontal: -GUTTER }}>
-                <Details b={b} />
-              </View>
-            </>
+            // Not on a shelf yet: the button above puts it on one; here, what it is.
+            <View style={{ marginHorizontal: -GUTTER, marginTop: -30 }}>
+              <Details b={b} />
+            </View>
           )}
         </View>
       </ScrollView>
 
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top + 56, backgroundColor: bg }} />
+      {/* Solid under the phone's own buttons, so nothing scrolls beneath them (DESIGN.md: solid bars). */}
+      <View pointerEvents="none" style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: insets.bottom, backgroundColor: C.page }} />
       <View pointerEvents="box-none" style={{ position: 'absolute', top: insets.top + 8, left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between' }}>
         <RoundButton name="close" label="Close" glass onPress={back} />
         {e ? (

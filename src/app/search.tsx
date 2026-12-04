@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -138,7 +138,9 @@ function Pill({ icon, label }: { icon: 'menu-book' | 'auto-stories' | 'headphone
 export default function Search() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const [q, setQ] = useState('');
+  // Opened with a search already in it (a book page's author: everything by them).
+  const asked = useLocalSearchParams<{ q?: string }>().q;
+  const [q, setQ] = useState(asked ?? '');
   const [all, setAll] = useState(false);
   const every = useMemo(() => (q.trim() ? allBooks().filter((b) => matches(b, q)) : []), [q]);
   // The free library can match hundreds (a kind of book); the first ones show, then the rest on a tap.
@@ -157,7 +159,7 @@ export default function Search() {
         <View style={{ flex: 1, minHeight: 50, borderRadius: R.pill, backgroundColor: C.band, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 10 }}>
           <Icon name="search" size={21} color={C.ink2} />
           <TextInput
-            autoFocus
+            autoFocus={!asked}
             value={q}
             onChangeText={(t) => {
               setQ(t);

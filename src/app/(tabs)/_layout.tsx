@@ -2,7 +2,6 @@ import { useRouter } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
@@ -105,12 +104,12 @@ function TabBar({ state, navigateToTab }: BarProps) {
                   accessibilityLabel={tab.label}
                   style={{ minHeight: 46, minWidth: 44, borderRadius: 23, paddingHorizontal: on ? 14 : 11, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: on ? CREAM : 'transparent' }}>
                   <TabIcon name={tab.icon} on={on} />
+                  {/* The name comes with the capsule, in the same frame: a fade waited for the new page to draw, and the
+                      capsule showed empty for half a second, like a glitch. */}
                   {on ? (
-                    <Animated.View entering={FadeIn.duration(150).reduceMotion(ReduceMotion.System)}>
-                      <T v="label" color={INK} allowFontScaling={false} numberOfLines={1} style={{ fontSize: 13.5 }}>
-                        {tab.label}
-                      </T>
-                    </Animated.View>
+                    <T v="label" color={INK} allowFontScaling={false} numberOfLines={1} style={{ fontSize: 13.5 }}>
+                      {tab.label}
+                    </T>
                   ) : null}
                 </Pressable>
               </View>

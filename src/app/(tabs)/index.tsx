@@ -79,7 +79,7 @@ export default function Home() {
 
       <Later height={300}>
         <Rise i={2} style={{ marginTop: 26 }}>
-          <SectionHead title="Chosen for you" onPress={() => router.navigate('/library')} />
+          <SectionHead title="Chosen for you" onPress={() => router.push({ pathname: '/kind/[tag]', params: { tag: 'picks', title: 'Chosen for you' } })} />
           <BookRow books={picks} />
         </Rise>
       </Later>

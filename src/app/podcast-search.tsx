@@ -39,7 +39,7 @@ export default function PodcastSearch() {
     setAdding(true);
     addFeed(q.trim())
       .then((id) => {
-        toast('Added. It’s with your shows.', undefined, 'podcasts');
+        toast('Added. It’s with your podcasts.', undefined, 'podcasts');
         router.replace(`/show/${id}`);
       })
       .catch(() => toast('That link isn’t a podcast feed, or it can’t be reached.', undefined, 'link-off'))

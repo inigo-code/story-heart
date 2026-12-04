@@ -49,6 +49,49 @@ A local build makes the app's code again only when a `.js`/`.ts` file changed: a
 
 ## Open work
 
+- **Inigo's notes of 2026-12-05 (phone test of test2), in progress. Not committed yet; not pushed (`eaf1fc0`, the
+  FreeTamilEbooks commit, isn't pushed either).** Done in the working tree, typecheck and lint clean, not yet built for
+  the phone:
+  - A found book's page (`entry/[id]`) had two "Put it on a shelf" buttons: the card under it is gone. When Open Library
+    has no description, Google Books is asked by title and author (and the other way round, `aboutElsewhere` in
+    `bookinfo.ts`); an author's bio loses Wikipedia's "[1]" marks; details with no description are asked again after a week.
+  - Home's "Chosen for you" opened Library: it opens all the picks now (`/kind/picks`).
+  - A book page's author (with its arrow) did nothing: it opens Search with their name (`search?q=`).
+  - Your own books (from a server or the phone) said "Reading this book comes in a later update" on their page:
+    `read()` checked only `epub`/`pages`; it uses `canRead` now.
+  - Stop left Android's media card in the notifications: expo-audio keeps a basic media session while a player holds
+    something, so `stop()` now also `remove()`s the player (a new one is made on the next Play). Not yet checked on a phone.
+  - The player's credits ran under the phone's three buttons: a solid strip under them on the player, book, found-book,
+    show and shelf pages and every `Page`.
+  - The mini player has back 10 and on 30 beside play.
+  - The tab bar's capsule opened empty for half a second before its name faded in (seen in a screen recording at 20
+    frames a second): the name now comes in the same frame. This was the "buttons turn dark" glitch.
+  - The free book page's top-right save button duplicated Save: gone (More still has it).
+  - Podcasts: "Your shows" is "Your podcasts" everywhere, and the shows sit in folders by genre (Apple's first category;
+    single-show genres go into More once there are over five folders): `foldersOf` and `FolderCard` in `ui/podcast.tsx`,
+    each folder's page `src/app/podcast-folder.tsx`. Not yet seen on screen.
+  - Not reproduced: the freeze after pull to refresh (fine with one followed show on the emulator). Suspect: a refresh
+    asks again for every followed show's feed and every list on screen, all parsed on the JS thread. Try it with 30
+    or more shows followed (bring an OPML).
+- **Still to do from those notes, in this order:**
+  1. The reader's Type and page sheet looks plain (`read/[id].tsx`, around the "Type and page" title): redesign it.
+  2. Streaming still starts a little slowly (`player.ts`: `warm`, `resolve`).
+  3. **Book summaries, like Headway, for popular books too:** Inigo wants a Summary link on any book's page (the free
+     library's, and books found in search) when a summary exists. The plan: Wikipedia's article on the book, its Plot,
+     Synopsis or Summary section (CC BY-SA 4.0, credited with its source and licence on screen), found through
+     Wikipedia's search by title and author, read in a page of the app, kept on the phone. No summary is written by
+     Story Heart or copied from Headway or Blinkist (their summaries are their own work).
+  4. **Articles: read later and RSS feeds** (Instapaper, Raindrop.io, Feedly). Inigo: any article or web page shared
+     from the browser through Android's share sheet is saved to the app, made into a clean article (the reader's
+     `documents.js` already makes web pages into books) and kept with its date and time. Needs a share intent
+     (an `intent-filter` for `SEND` `text/plain` through a config plugin, and reading the shared text at start).
+     Feeds: add by link or OPML, articles listed newest first, read in the app. Likely its own tab ("Articles") between
+     Podcasts and Quotes.
+  5. Hunt more bugs like these on the emulator (dead arrows, wrong destinations, duplicate buttons, text under the
+     phone's buttons, placeholders that say "later"), then build an arm64 test APK (`dist/storyheart-1.0.1-test3.apk`),
+     QA.md rows for all of it, What's new lines, commit as Inigo, and ask before pushing.
+  Inigo's aim for 1.0.1: one app for everything read and heard, easy to find your way in, polished and smooth.
+
 - **Inigo's notes of 2026-12-04 (QA.md 56 to 63), in the working tree for 1.0.1:** the foot under the tab bar is fully
   solid; play starts sooner (book pages fetch their LibriVox recording, kept on the phone once heard; `warm` in
   `player.ts` finds a file's address past its redirects ahead, as archive.org's chain alone costs about 1.7 s; the last
