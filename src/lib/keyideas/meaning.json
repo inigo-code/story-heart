@@ -1,0 +1,156 @@
+[
+  {
+    "id": "mans-search-for-meaning",
+    "title": "Man’s Search for Meaning",
+    "author": "Viktor E. Frankl",
+    "year": 1946,
+    "cat": "meaning",
+    "hook": "Even in the worst conditions, we can choose our attitude.",
+    "about": "Psychiatrist Viktor Frankl survived Nazi concentration camps. In the first part of his book he describes life there and what helped some prisoners endure. In the second he sets out logotherapy, his approach built on the idea that our main drive is not pleasure or power but meaning.",
+    "forWho": ["Anyone going through a hard time", "Readers seeking purpose", "People interested in psychology and history"],
+    "ideas": [
+      { "t": "Life in the camps", "p": ["Frankl describes three phases prisoners went through: shock on arrival, apathy as suffering became routine, and disorientation after liberation.", "Amid starvation and cruelty, he noticed that those who held on to something, a person they loved, work to finish, a faith, were more likely to survive."] },
+      { "t": "The last of the freedoms", "p": ["Everything can be taken from a person except one thing: the freedom to choose one’s attitude in any given circumstances.", "Frankl saw prisoners who gave away their last bread to comfort others. Even in the camps, people decided what kind of person they would become."] },
+      { "t": "Meaning, not pleasure", "p": ["Frankl believed the deepest human drive is the will to meaning. When it’s frustrated, people may fill the emptiness with pleasure or power, without finding peace.", "Meaning isn’t invented; it’s discovered, and it’s specific to each person and moment."] },
+      { "t": "Three paths to meaning", "p": ["We find meaning by creating a work or doing a deed; by experiencing something or encountering someone, especially through love; and by the attitude we take to unavoidable suffering.", "Suffering itself has no meaning, but how we bear it can give life meaning when it cannot be avoided."] },
+      { "t": "Life asks the questions", "p": ["Rather than asking what we expect from life, Frankl suggests asking what life expects from us. Each situation is a question we answer through our actions.", "Responsibility is at the heart of this view: we are responsible for answering well."] }
+    ],
+    "takeaways": ["We can always choose our attitude", "Meaning is our deepest drive", "Meaning comes from work, love and courage in suffering", "Life asks us questions; we answer by acting", "A why to live helps us bear almost any how"]
+  },
+  {
+    "id": "ikigai",
+    "title": "Ikigai",
+    "author": "Héctor García and Francesc Miralles",
+    "year": 2016,
+    "cat": "meaning",
+    "hook": "The Japanese secret to a long and happy life.",
+    "about": "The authors visited Okinawa, home to many of the world’s oldest people, to learn how they live. They connect long life to ikigai, a reason for being, and to habits of activity, community, gentle eating and flow.",
+    "forWho": ["Anyone seeking a sense of purpose", "Readers curious about longevity", "People who like gentle, practical philosophy"],
+    "ideas": [
+      { "t": "A reason to get up", "p": ["Ikigai roughly means a reason for being: what makes life worth living. In Okinawa, many elders can name theirs, from tending a garden to caring for grandchildren.", "There’s no word for retirement in the traditional sense. People keep doing what they love for as long as they can."] },
+      { "t": "Stay active, don’t retire", "p": ["Okinawan elders move throughout the day: gardening, walking, light exercise. They rarely do intense workouts, but they almost never sit still for long.", "Keeping the mind active matters too: learning, playing games and staying curious."] },
+      { "t": "Eat lightly", "p": ["A traditional saying advises stopping eating when you’re about eighty percent full. Okinawan meals are varied, rich in vegetables and modest in portion.", "Food is eaten slowly and often with others."] },
+      { "t": "Find flow", "p": ["Flow is the state of being fully absorbed in an activity that challenges you just enough. Time seems to vanish.", "Choose tasks that are neither too easy nor too hard, remove distractions, and focus on one thing at a time."] },
+      { "t": "Community and calm", "p": ["Okinawans belong to close groups, called moai, that support each other emotionally and financially throughout life. Strong friendships protect health.", "They also cultivate calm: not rushing, smiling, giving thanks, and living in the moment."] }
+    ],
+    "takeaways": ["Find your reason for being", "Keep moving and keep learning", "Eat until mostly full", "Seek flow in your activities", "Nurture close friendships and calm"]
+  },
+  {
+    "id": "four-agreements",
+    "title": "The Four Agreements",
+    "author": "Don Miguel Ruiz",
+    "year": 1997,
+    "cat": "meaning",
+    "hook": "Four simple promises to yourself for personal freedom.",
+    "about": "Drawing on Toltec wisdom, Don Miguel Ruiz argues that we grow up accepting agreements about who we are and how the world works, many of which cause suffering. He offers four new agreements to replace them.",
+    "forWho": ["Readers wanting a short guide to inner peace", "Anyone struggling with self-judgement", "People drawn to spiritual teaching"],
+    "ideas": [
+      { "t": "Domestication and the dream", "p": ["From childhood we learn rules and beliefs from family and society. We come to judge ourselves by them, often harshly.", "Ruiz calls this domestication. Breaking old agreements and making new ones is the path to freedom."] },
+      { "t": "Be impeccable with your word", "p": ["Words are powerful; they can create or destroy. Speak with integrity, say only what you mean, and avoid using words against yourself or gossiping about others.", "Ruiz sees this as the most important agreement and the hardest to keep."] },
+      { "t": "Don’t take anything personally", "p": ["Nothing others do is because of you. What people say and do reflects their own beliefs and experiences.", "When you stop taking things personally, you’re freed from much needless suffering."] },
+      { "t": "Don’t make assumptions", "p": ["We assume we know what others think and feel, then react to our assumptions. This causes misunderstanding and drama.", "Find the courage to ask questions and express what you really want."] },
+      { "t": "Always do your best", "p": ["Your best changes from moment to moment: it’s different when you’re tired or well rested. Simply do your best in each situation.", "Doing your best frees you from self-judgement and regret, and makes the other three agreements possible."] }
+    ],
+    "takeaways": ["Speak with integrity", "Others’ actions are about them, not you", "Ask instead of assuming", "Do your best, whatever it is today", "Replace old agreements with freeing ones"]
+  },
+  {
+    "id": "meditations",
+    "title": "Meditations",
+    "author": "Marcus Aurelius",
+    "year": 180,
+    "cat": "meaning",
+    "free": true,
+    "hook": "A Roman emperor’s private notes on living well.",
+    "about": "Marcus Aurelius, emperor of Rome, wrote these notes to himself, never meaning to publish them. They’re a Stoic’s reminders: focus on what you control, act with virtue, accept what nature brings, and remember how short life is. The book is in the public domain and free to read in Story Heart.",
+    "forWho": ["Anyone curious about Stoic philosophy", "People seeking calm under pressure", "Leaders who carry heavy responsibility"],
+    "ideas": [
+      { "t": "Gratitude to his teachers", "p": ["The first book lists what Marcus learned from family, friends and teachers: modesty, self-control, patience, honesty, the value of a simple life.", "It’s a model of how to look for the good in the people around us."] },
+      { "t": "What’s in your control", "p": ["Some things are up to us: our judgements, choices and actions. Most things are not: other people, events, fame, health.", "Peace comes from focusing on our own judgements. It’s not things that disturb us, but our opinions about them."] },
+      { "t": "Prepare for difficult people", "p": ["Marcus begins some days by reminding himself he’ll meet ungrateful, arrogant and dishonest people. They act from ignorance of good and evil.", "He can’t be harmed by them unless he chooses to be, and he’s made to work with them, like hands and feet."] },
+      { "t": "Life is short", "p": ["Again and again he reminds himself how brief life is. Emperors, cities and empires all pass away and are forgotten.", "This isn’t gloomy but freeing: there’s no time to waste on what doesn’t matter. Do each act as if it were your last."] },
+      { "t": "Accept nature’s course", "p": ["Everything changes; change is nature’s way. Loss and death are part of the whole, not evils.", "Love what happens, Marcus advises, since it’s woven into the fabric of things, and make your own part in it good."] },
+      { "t": "Serve the common good", "p": ["We’re made for one another, like bees in a hive. What doesn’t benefit the hive doesn’t benefit the bee.", "Do your duty, act justly and kindly, and don’t expect praise for it, as a vine bears grapes without asking for thanks."] }
+    ],
+    "takeaways": ["Focus on your judgements and actions", "Expect difficult people and don’t be harmed by them", "Remember life is short", "Accept change as nature’s way", "Act for the common good without seeking praise"]
+  },
+  {
+    "id": "art-of-war",
+    "title": "The Art of War",
+    "author": "Sun Tzu",
+    "year": -500,
+    "cat": "money",
+    "free": true,
+    "hook": "Win by knowing yourself, your rival and the ground.",
+    "about": "This ancient Chinese text on strategy, attributed to the general Sun Tzu, has been read for centuries by soldiers, leaders and business people. Its core message is that the best victories are won before battle, through planning, knowledge and deception. It is in the public domain and free to read in Story Heart.",
+    "forWho": ["Strategists, leaders and managers", "Anyone facing competition", "Readers of classic philosophy"],
+    "ideas": [
+      { "t": "Win without fighting", "p": ["The highest skill isn’t winning a hundred battles but defeating the enemy without fighting at all. Battle is costly even for the winner.", "Disrupt your opponent’s plans and alliances first; attacking cities is the last resort."] },
+      { "t": "Know yourself and the enemy", "p": ["If you know the enemy and know yourself, you need not fear the outcome of a hundred battles. Knowing only yourself gives an even chance; knowing neither means defeat.", "Information is everything, which is why Sun Tzu values spies so highly."] },
+      { "t": "Plan before you act", "p": ["Victory comes from careful calculation beforehand. Compare the two sides on moral purpose, weather, terrain, command and discipline.", "The general who makes many calculations before battle wins; the one who makes few loses."] },
+      { "t": "All warfare is deception", "p": ["When able, appear unable; when near, appear far. Lure the enemy with bait, strike where they are unprepared.", "Shape the situation so the opponent moves as you wish."] },
+      { "t": "Be like water", "p": ["Water shapes its course according to the ground. An army should avoid strength and strike weakness, adapting to circumstances.", "There are no fixed rules in war; success comes from flexibility."] },
+      { "t": "Leadership", "p": ["A good general is wise, sincere, humane, courageous and strict. Treat soldiers like your own children and they will follow you anywhere.", "Avoid the general’s faults: recklessness, cowardice, a hot temper, too much concern for reputation, or too much worry for the troops to make hard choices."] }
+    ],
+    "takeaways": ["The best victory needs no battle", "Know yourself and your rival", "Calculate before acting", "Strike weakness, avoid strength, adapt like water", "Lead with wisdom, care and discipline"]
+  },
+  {
+    "id": "the-prince",
+    "title": "The Prince",
+    "author": "Niccolò Machiavelli",
+    "year": 1532,
+    "cat": "history",
+    "free": true,
+    "hook": "A blunt guide to how power is won and kept.",
+    "about": "Written in 1513 by a Florentine diplomat, The Prince describes how rulers gain and hold power, as it really happens rather than as it ought to. Its frankness about deception and force made Machiavelli’s name a byword for cunning. It is in the public domain and free to read in Story Heart.",
+    "forWho": ["Readers of politics and history", "Anyone curious about power", "People who like classic, provocative texts"],
+    "ideas": [
+      { "t": "Kinds of principalities", "p": ["Machiavelli sorts states by how they were acquired: inherited, newly won, by one’s own arms or others’, by skill or fortune, by crime or by the people’s favour.", "Inherited states are easiest to hold; new ones are hardest, because the new ruler makes enemies of those who lost out."] },
+      { "t": "Rely on your own arms", "p": ["Mercenaries and borrowed troops are useless or dangerous: disloyal in peace, cowardly in war. A wise prince builds his own army.", "A ruler’s main study should be the art of war, even in peaceful times."] },
+      { "t": "How things are, not how they should be", "p": ["Machiavelli writes about how people actually behave. A prince who always acts virtuously among many who don’t will come to ruin.", "So a prince must learn when not to be good, and use that knowledge as necessity requires."] },
+      { "t": "Better feared than loved?", "p": ["It would be best to be both, but if one must choose, it is safer to be feared than loved. Love is fickle; fear of punishment is constant.", "But a prince must avoid being hated, above all by not taking his subjects’ property or women."] },
+      { "t": "The fox and the lion", "p": ["A ruler must be both a fox, to recognise traps, and a lion, to frighten wolves. He should appear merciful, faithful, humane and religious, while being ready to act otherwise.", "People judge by appearances and results."] },
+      { "t": "Fortune and virtù", "p": ["Fortune controls about half of what happens, Machiavelli says; the other half is up to us. Like a river, fortune can be held back by dykes built in calm times.", "Virtù, a mix of skill, boldness and adaptability, lets a ruler master fortune."] }
+    ],
+    "takeaways": ["New power is harder to hold than inherited power", "Depend on your own strength", "Deal with people as they are", "Avoid hatred above all", "Prepare for fortune with skill and boldness"]
+  },
+  {
+    "id": "as-a-man-thinketh",
+    "title": "As a Man Thinketh",
+    "author": "James Allen",
+    "year": 1903,
+    "cat": "meaning",
+    "free": true,
+    "hook": "Your thoughts shape your character and your life.",
+    "about": "James Allen’s short essay argues that our thoughts are the seeds of our character, circumstances and health. By tending our minds as a gardener tends a garden, we can shape the life we live. It is in the public domain and free to read in Story Heart.",
+    "forWho": ["Readers who like short, classic self-help", "Anyone wanting to change their outlook", "People who enjoy reflective writing"],
+    "ideas": [
+      { "t": "Thought and character", "p": ["A person is literally what they think. Character is the sum of all their thoughts.", "Just as a plant springs from a seed, every action springs from hidden seeds of thought."] },
+      { "t": "The mind is a garden", "p": ["The mind can be cultivated or left to run wild. If no useful seeds are planted, weeds will grow.", "A person who weeds out wrong thoughts and cultivates good ones becomes the master gardener of their soul."] },
+      { "t": "Circumstances reveal us", "p": ["Circumstances don’t make a person; they reveal them. Our outer conditions tend to reflect our inner state.", "People often want to improve their circumstances but not themselves, and so remain bound."] },
+      { "t": "Thought and health", "p": ["Allen believed the body responds to the mind. Fearful, anxious thoughts weaken it; clean, happy thoughts build vigour.", "Cheerfulness and goodwill, he wrote, are better than any medicine."] },
+      { "t": "Purpose and calm", "p": ["Thoughts must be linked to purpose, or they drift. Set a purpose and pursue it steadily, gaining strength through effort.", "The calm mind is the fruit of long self-control. Serenity is power."] }
+    ],
+    "takeaways": ["Thoughts are the seeds of character", "Tend your mind like a garden", "Circumstances reveal the inner self", "Mind and body affect each other", "Purpose and calm bring strength"]
+  },
+  {
+    "id": "thirukkural-ta",
+    "title": "திருக்குறள்",
+    "author": "திருவள்ளுவர்",
+    "year": -100,
+    "cat": "meaning",
+    "lang": "ta",
+    "free": true,
+    "hook": "வாழ்க்கைக்கு வழிகாட்டும் 1330 குறள்கள், மூன்று பகுதிகளில்.",
+    "about": "திருவள்ளுவர் எழுதிய திருக்குறள் அறம், பொருள், இன்பம் என்ற மூன்று பால்களில் 133 அதிகாரங்களாக, 1330 குறள்களில் வாழ்வின் நெறிகளைச் சொல்கிறது. ஒவ்வொரு குறளும் இரண்டு அடிகளில் ஒரு முழுக் கருத்தைத் தருகிறது. இது பொதுக் களத்தில் உள்ளது; Story Heart-இல் இலவசமாகப் படிக்கலாம்.",
+    "forWho": ["தமிழின் செவ்வியல் நூலை அறிய விரும்புவோர்", "வாழ்க்கை நெறிகளைச் சுருக்கமாகத் தேடுவோர்", "மாணவர்கள், ஆசிரியர்கள், பெற்றோர்"],
+    "ideas": [
+      { "t": "அறத்துப்பால்: நல்வாழ்வின் அடிப்படை", "p": ["முதல் பகுதி அறம் பற்றியது: கடவுள் வாழ்த்து, மழையின் சிறப்பு, நீத்தார் பெருமை எனத் தொடங்கி, இல்வாழ்க்கை, அன்பு, விருந்தோம்பல், இனிய சொல், நன்றியறிதல் ஆகியவற்றைப் பேசுகிறது.", "இல்லறம், துறவறம் இரண்டுக்கும் வள்ளுவர் நெறி சொல்கிறார். அன்பே வாழ்வின் உயிர் என்பதும், பிறருக்கு நன்மை செய்வதே அறம் என்பதும் இப்பகுதியின் மையம்."] },
+      { "t": "இனிய சொல்லும் நன்றியும்", "p": ["இனிமையான சொற்கள் இருக்கும்போது கடுஞ்சொல் பேசுவது, கனி இருக்கக் காயைப் பறிப்பது போன்றது என்கிறார் வள்ளுவர்.", "ஒருவர் செய்த சிறு உதவியையும் பெரிதாக மதித்து நன்றி மறவாமை உயர்ந்த பண்பு. நன்றி மறப்பது மட்டும் தப்ப முடியாத குற்றம்."] },
+      { "t": "பொருட்பால்: ஆட்சியும் வாழ்க்கைத் திறனும்", "p": ["இரண்டாம் பகுதி பெரியது: அரசன், அமைச்சர், படை, நட்பு, கல்வி, முயற்சி ஆகியவற்றைப் பற்றிப் பேசுகிறது. நல்ல ஆட்சி மக்களைக் காக்க வேண்டும் என்பது இதன் அடிப்படை.", "கல்வியின் பெருமையும், கேள்வி அறிவும், ஆராய்ந்து தெளியும் திறனும் வாழ்வில் வெற்றிக்கு வழி என்கிறார்."] },
+      { "t": "முயற்சியும் நட்பும்", "p": ["முயற்சி செல்வத்தைத் தரும்; முயற்சியின்மை வறுமையைத் தரும். விதியையும் வெல்லும் வல்லமை விடாமுயற்சிக்கு உண்டு.", "உண்மையான நட்பு, உடை நழுவும்போது உடனே பிடிக்கும் கை போல, துன்பத்தில் உடனே உதவுவது. நண்பரை ஆராய்ந்து தேர்ந்தெடுக்க வேண்டும்."] },
+      { "t": "காமத்துப்பால்: காதலின் நுட்பம்", "p": ["மூன்றாம் பகுதி அகவாழ்வைப் பேசுகிறது: களவு, கற்பு என இரண்டு இயல்களில் காதலர்களின் சந்திப்பு, பிரிவு, ஏக்கம், ஊடல் ஆகியவற்றை நுட்பமாகச் சொல்கிறது.", "பெரும்பாலும் காதலர்களின் குரலிலேயே அமைந்த இக்குறள்கள், அன்பின் மென்மையையும் ஊடலின் இனிமையையும் கவிதையாகத் தருகின்றன."] },
+      { "t": "எல்லோருக்குமான நூல்", "p": ["எந்த ஒரு மதத்தையோ இனத்தையோ சாராமல், எல்லா மனிதருக்கும் பொருந்தும் கருத்துகளைச் சொல்வதால் திருக்குறள் உலகப் பொதுமறை என்று போற்றப்படுகிறது.", "பல மொழிகளில் மொழிபெயர்க்கப்பட்ட இந்நூல், இன்றும் அன்றாட வாழ்வுக்கு வழிகாட்டுகிறது."] }
+    ],
+    "takeaways": ["அன்பும் அறமும் வாழ்வின் அடிப்படை", "இனிய சொல் பேசு, நன்றி மறவாதே", "கற்றல், முயற்சி, நல்ல நட்பு வெற்றிக்கு வழி", "காதலையும் நுட்பமாகப் பேசுகிறது", "எல்லா மனிதருக்குமான பொதுமறை"]
+  }
+]

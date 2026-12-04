@@ -3,11 +3,13 @@ import { View } from 'react-native';
 
 import { useDiary } from '@/lib/diary';
 import { sizeLabel, useDownloads } from '@/lib/downloads';
+import { useProfile } from '@/lib/profile';
 import { useProgress } from '@/lib/progress';
 import { setSettings, useSettings } from '@/lib/settings';
 import { timeLabel } from '@/lib/stats';
 import { accountsOn, useSync } from '@/lib/sync';
-import { Rise } from '@/ui/motion';
+import { Avatar } from '@/ui/avatar';
+import { Rise, Tap } from '@/ui/motion';
 import { openMenu } from '@/ui/menu';
 import { restartApp, updatesOn } from '@/ui/updates';
 import { Button, Group, Icon, Page, Row, SectionHead, T } from '@/ui/parts';
@@ -27,6 +29,7 @@ export default function Profile() {
   const sync = useSync();
   const diary = useDiary();
   const downloads = useDownloads();
+  const me = useProfile();
   const downloaded = Object.keys(downloads.done).length;
   // A new look restarts the app (its colours are set as it starts), once the menu has gone.
   const chooseLook = () =>
@@ -52,6 +55,25 @@ export default function Profile() {
   ];
   return (
     <Page title="You">
+      <Rise i={0}>
+        <Tap
+          onPress={() => router.push('/profile-edit')}
+          accessibilityRole="button"
+          accessibilityLabel="Edit your profile"
+          scale={0.98}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: GUTTER, paddingVertical: 4, marginBottom: 14 }}>
+          <Avatar uri={me.photo} name={me.name} size={72} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <T v="title" numberOfLines={2}>
+              {me.name || 'Add your name'}
+            </T>
+            <T v="meta" color={C.ink2} numberOfLines={2}>
+              {me.bio || (me.name ? 'Add a line about what you love to read' : 'And a photo, for Home and your friends')}
+            </T>
+          </View>
+          <Icon name="edit" size={20} color={C.mute} />
+        </Tap>
+      </Rise>
       <Rise i={0} style={{ flexDirection: 'row', gap: 10, paddingHorizontal: GUTTER, marginTop: 6 }}>
         {stats.map((x) => (
           <View key={x.label} style={{ flex: 1, backgroundColor: C.band, borderRadius: R.card, paddingVertical: 16, alignItems: 'center' }}>
@@ -86,6 +108,7 @@ export default function Profile() {
           <Row icon="local-fire-department" title="Daily reading" value={s.dailyMinutes ? `${s.dailyMinutes} min` : 'Off'} onPress={() => setSettings({ onboarded: false })} divider={false} />
           <Row icon="flag" title="Yearly goal" value={s.goal ? `${s.goal} books` : 'Not set'} onPress={() => router.push('/goal')} />
           <Row icon="bar-chart" title="Statistics" sub="Books, pages, minutes and streaks" onPress={() => router.push('/stats')} />
+          {accountsOn ? <Row icon="group" title="Friends" sub="Read along with the people you add" onPress={() => router.push('/friends')} /> : null}
           <Row icon="auto-awesome" title="Recap" sub="Your month or year, as a picture to share" onPress={() => router.push('/recap')} />
           <Row icon="notifications-none" title="Reading reminder" value={s.reminderOn ? timeLabel(s.reminderMinutes) : 'Off'} onPress={() => router.push('/reminder')} />
         </Group>

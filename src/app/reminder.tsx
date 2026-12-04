@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { Platform, ScrollView, Switch, View } from 'react-native';
+import { Platform, ScrollView, View } from 'react-native';
 
 import { allowReminders, openPhoneSettings, syncReminder } from '@/lib/reminder';
 import { setSettings, useSettings } from '@/lib/settings';
 import { timeLabel } from '@/lib/stats';
 import { Rise, tick } from '@/ui/motion';
-import { Button, Chip, Group, Page, RoundButton, T } from '@/ui/parts';
+import { Button, Chip, Group, Page, RoundButton, T, Toggle } from '@/ui/parts';
 import { C, F, GUTTER } from '@/ui/theme';
 
 // The reading reminder: off until the reader turns it on, once a day at their time. Turning it on asks Android's
@@ -48,15 +48,7 @@ export default function Reminder() {
             <T v="bodyM" style={{ flex: 1 }}>
               Remind me to read
             </T>
-            <Switch
-              value={s.reminderOn}
-              onValueChange={turn}
-              disabled={!phone}
-              accessibilityLabel="Remind me to read"
-              trackColor={{ false: C.outline, true: C.ink }}
-              thumbColor={C.white}
-              ios_backgroundColor={C.outline}
-            />
+            <Toggle value={s.reminderOn} onChange={turn} disabled={!phone} label="Remind me to read" />
           </View>
         </Group>
         {!phone ? (

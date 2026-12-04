@@ -96,7 +96,7 @@ export default function AddLibrary() {
           {problem}
         </T>
       ) : null}
-      <Button label={trying ? 'Trying it…' : 'Add'} icon="check" style={{ marginHorizontal: GUTTER, marginTop: 20 }} onPress={save} disabled={!url.trim() || trying} />
+      <Button label={trying ? 'Trying it…' : 'Add'} icon="check" style={{ marginHorizontal: GUTTER, marginTop: 20 }} onPress={save} disabled={!url.trim()} busy={trying} />
       <T v="small" color={C.mute} style={{ paddingHorizontal: GUTTER, marginTop: 12 }}>
         Story Heart talks only to this server. The password is kept in your phone’s secure storage, never in backups.
       </T>

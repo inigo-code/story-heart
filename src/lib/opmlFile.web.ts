@@ -2,7 +2,7 @@ import { followFromOpml, opmlOf, opmlShows } from './podcasts';
 
 // The web preview: a file input to import, and a download to export.
 
-export function importShows(): Promise<{ added: number; had: number; why?: string } | null> {
+export function importShows(onRead?: (shows: number) => void): Promise<{ added: number; had: number; why?: string } | null> {
   return new Promise((done) => {
     const input = document.createElement('input');
     input.type = 'file';
@@ -12,6 +12,7 @@ export function importShows(): Promise<{ added: number; had: number; why?: strin
       if (!f) return done(null);
       void f.text().then((text) => {
         const shows = opmlShows(text);
+        if (shows.length) onRead?.(shows.length);
         done(shows.length ? followFromOpml(shows) : { added: 0, had: 0, why: 'That file has no shows in it. Pick the OPML file your podcast app exported.' });
       });
     };

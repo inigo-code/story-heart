@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { counts, dayKey, useProgress } from '@/lib/progress';
 import { useSettings } from '@/lib/settings';
@@ -7,6 +7,7 @@ import { longestRun } from '@/lib/stats';
 import { artFor } from '@/ui/cover';
 import { Flame } from '@/ui/flame';
 import { Rise } from '@/ui/motion';
+import { Embers, MILESTONES, Medal, nextMilestone, useCountUp } from '@/ui/streakFx';
 import { Icon, Page, T } from '@/ui/parts';
 import { C, F, GUTTER, R } from '@/ui/theme';
 
@@ -18,6 +19,7 @@ const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 export default function Streak() {
   const { days, streak, today } = useProgress();
+  const shown = useCountUp(streak);
   const s = useSettings();
   const [offset, setOffset] = useState(0);
   const now = new Date();
@@ -32,9 +34,13 @@ export default function Streak() {
   const weeks = Array.from({ length: cells.length / 7 }, (_, w) => cells.slice(w * 7, w * 7 + 7));
   const goal = s.dailyMinutes || 15;
   const readThisMonth = cells.filter((d) => d && counts(days[dayKey(d)] ?? 0)).length;
+  const best = longestRun(days);
+  const next = nextMilestone(Math.max(streak, 0));
+  // Badges are earned by the longest run, so a broken streak keeps what it won.
+  const badges = MILESTONES.filter((m) => m.n <= Math.max(best, 30) || m.n <= (next?.n ?? 0));
   const stats = [
     { n: streak, label: streak === 1 ? 'day in a row' : 'days in a row' },
-    { n: longestRun(days), label: 'longest run' },
+    { n: best, label: 'longest run' },
     { n: readThisMonth, label: readThisMonth === 1 ? 'day this month' : 'days this month' },
   ];
 
@@ -42,7 +48,7 @@ export default function Streak() {
     <Page>
       <Rise reveal i={0} style={{ flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: GUTTER, marginTop: 10, gap: 14 }}>
         <View style={{ flex: 1 }}>
-          <T style={{ fontFamily: F.display, fontSize: 56, lineHeight: 60, letterSpacing: -1.2, color: C.ink }}>{streak ? `Day ${streak}` : 'Day one'}</T>
+          <T style={{ fontFamily: F.display, fontSize: 56, lineHeight: 60, letterSpacing: -1.2, color: C.ink }}>{streak ? `Day ${shown || 1}` : 'Day one'}</T>
           <T v="body" color={C.ink2} style={{ marginTop: 4 }}>
             {streak
               ? counts(today)
@@ -51,7 +57,10 @@ export default function Streak() {
               : `Read ${goal} minutes, and your first spine goes on the shelf.`}
           </T>
         </View>
-        <Flame size={96} lit={streak > 0} flicker={streak > 0} />
+        <View style={{ width: 110, height: 130, alignItems: 'center', justifyContent: 'flex-end' }}>
+          {streak > 0 ? <Embers width={110} height={150} count={counts(today) ? 14 : 7} /> : null}
+          <Flame size={96} lit={streak > 0} flicker={streak > 0} />
+        </View>
       </Rise>
 
       <Rise reveal i={1} style={{ flexDirection: 'row', gap: 10, paddingHorizontal: GUTTER, marginTop: 20 }}>
@@ -65,7 +74,35 @@ export default function Streak() {
         ))}
       </Rise>
 
-      <Rise reveal i={2} style={{ paddingHorizontal: GUTTER, marginTop: 28 }}>
+      <Rise reveal i={2} style={{ marginTop: 28 }}>
+        <View style={{ paddingHorizontal: GUTTER }}>
+          <T v="section">Badges</T>
+          <T v="meta" color={C.ink2} style={{ marginTop: 2 }}>
+            {next ? `Read ${next.n - streak} more ${next.n - streak === 1 ? 'day' : 'days'} in a row for your next badge.` : 'Every badge is yours.'}
+          </T>
+        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 14, paddingTop: 14 }}>
+          {badges.map((m) => {
+            const earned = best >= m.n;
+            const isNext = m.n === next?.n;
+            return (
+              <View key={m.n} style={{ width: 76, alignItems: 'center', gap: 6 }} accessible accessibilityLabel={`${m.name}${earned ? ', earned' : isNext ? `, ${m.n - streak} days to go` : ''}`}>
+                <Medal n={m.n} earned={earned} size={68} />
+                <T v="small" color={earned ? C.ink : C.mute} style={{ textAlign: 'center' }} numberOfLines={2}>
+                  {m.name}
+                </T>
+                {isNext ? (
+                  <View style={{ alignSelf: 'stretch', height: 4, borderRadius: 2, backgroundColor: C.band, overflow: 'hidden' }}>
+                    <View style={{ width: `${Math.round((streak / m.n) * 100)}%`, height: 4, backgroundColor: C.flame }} />
+                  </View>
+                ) : null}
+              </View>
+            );
+          })}
+        </ScrollView>
+      </Rise>
+
+      <Rise reveal i={3} style={{ paddingHorizontal: GUTTER, marginTop: 28 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <T v="section" style={{ flex: 1 }}>
             {label}

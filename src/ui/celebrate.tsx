@@ -1,5 +1,6 @@
 import * as Haptics from 'expo-haptics';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { ComponentRef } from 'react';
 import { Modal, Platform, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
@@ -16,10 +17,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, Path, RadialGradient, Stop } from 'react-native-svg';
 
 import { counts, dayKey, onCelebrate, useProgress } from '@/lib/progress';
+import { shareView } from '@/lib/shareImage';
 
 import { artFor } from './cover';
 import { Flame } from './flame';
 import { Button, T } from './parts';
+import { Burst, Embers, Medal, RollNumber, milestoneOf, nextMilestone } from './streakFx';
+import { toast } from './toast';
 import { C, F } from './theme';
 
 // The streak celebration, Story Heart's own: reading by lamplight. When the day's goal is met the screen dims to a
@@ -108,10 +112,14 @@ function Celebration({ streak, onDone }: { streak: number; onDone: () => void })
     lamp.set(withSequence(withTiming(1, { duration: 700, reduceMotion: RM }), withRepeat(withTiming(0.82, { duration: 1800, easing: Easing.inOut(Easing.sin), reduceMotion: RM }), -1, true)));
     rise.set(withDelay(1500, withSpring(1, { damping: 10, stiffness: 120, reduceMotion: RM })));
     words.set(withDelay(1900, withTiming(1, { duration: 500, reduceMotion: RM })));
-    const h = setTimeout(() => {
-      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    }, 1600);
-    return () => clearTimeout(h);
+    const buzz = (ms: number, f: () => Promise<void>) => setTimeout(() => Platform.OS !== 'web' && f().catch(() => {}), ms);
+    // The flame lands, the number rolls over, the day drops onto the shelf: a beat for each.
+    const hs = [
+      buzz(1600, () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)),
+      buzz(2050, () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)),
+      buzz(2100 + weekdayNow() * 140 + 200, () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)),
+    ];
+    return () => hs.forEach(clearTimeout);
   }, [lamp, rise, words]);
 
   const lampStyle = useAnimatedStyle(() => ({ opacity: lamp.get() * 0.8 }));
@@ -127,8 +135,16 @@ function Celebration({ streak, onDone }: { streak: number; onDone: () => void })
     return { read: i === weekday || (i < weekday && counts(m)), minutes: m };
   });
 
+  const badge = milestoneOf(streak);
+  const next = nextMilestone(streak);
+  const card = useRef<ComponentRef<typeof View>>(null);
+  const share = async () => {
+    const ok = await shareView(card, 'Share your streak').catch(() => false);
+    if (!ok) toast('Sharing isn’t available on this phone.', undefined, 'ios-share');
+  };
+
   return (
-    <View style={{ flex: 1, backgroundColor: NIGHT, paddingTop: insets.top + 10, paddingBottom: insets.bottom + 18 }}>
+    <View ref={card} collapsable={false} style={{ flex: 1, backgroundColor: NIGHT, paddingTop: insets.top + 10, paddingBottom: insets.bottom + 18 }}>
       <Animated.View pointerEvents="none" style={[styles.lamp, lampStyle]}>
         <Svg width={720} height={720}>
           <Defs>
@@ -143,8 +159,14 @@ function Celebration({ streak, onDone }: { streak: number; onDone: () => void })
       </Animated.View>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
         <View style={{ width: 240, height: 230, alignItems: 'center', justifyContent: 'flex-end' }}>
+          <View style={{ position: 'absolute', top: -40, width: 240, height: 230, alignItems: 'center', justifyContent: 'center' }}>
+            <Burst size={260} delay={1550} />
+          </View>
           <Animated.View style={[{ position: 'absolute', top: 0 }, flameStyle]}>
             <Flame size={150} flicker />
+          </Animated.View>
+          <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: -60, left: 0, width: 240, height: 230 }, wordStyle]}>
+            <Embers width={240} height={230} count={badge ? 24 : 16} />
           </Animated.View>
           <View>
             <OpenBook width={240} />
@@ -153,10 +175,28 @@ function Celebration({ streak, onDone }: { streak: number; onDone: () => void })
         </View>
 
         <Animated.View style={[{ alignItems: 'center', marginTop: 22 }, wordStyle]}>
-          <T style={{ fontFamily: F.display, fontSize: 64, lineHeight: 70, color: PAGE, letterSpacing: -1.5 }}>{`Day ${streak}`}</T>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
+            <T style={{ fontFamily: F.display, fontSize: 64, lineHeight: 70, color: PAGE, letterSpacing: -1.5 }}>Day </T>
+            <RollNumber from={Math.max(0, streak - 1)} to={streak} delay={2000} height={70} style={{ fontFamily: F.display, fontSize: 64, lineHeight: 70, color: PAGE, letterSpacing: -1.5 }} />
+          </View>
           <T v="bodyM" color="rgba(251,243,226,0.75)" style={{ fontSize: 16 }}>
             {streak === 1 ? 'Your reading streak begins tonight' : 'of your reading streak'}
           </T>
+          {badge ? (
+            <View style={{ alignItems: 'center', marginTop: 18, gap: 6 }}>
+              <Medal n={badge.n} earned size={92} shine />
+              <T v="label" color={PAGE}>{`New badge: ${badge.name}`}</T>
+            </View>
+          ) : next ? (
+            <View style={{ alignItems: 'center', marginTop: 16, gap: 8, width: 220 }}>
+              <T v="meta" color="rgba(251,243,226,0.7)">
+                {`${next.n - streak} ${next.n - streak === 1 ? 'day' : 'days'} to your ${next.name.toLowerCase()} badge`}
+              </T>
+              <View style={{ alignSelf: 'stretch', height: 6, borderRadius: 3, backgroundColor: 'rgba(251,243,226,0.15)', overflow: 'hidden' }}>
+                <Progress part={streak / next.n} />
+              </View>
+            </View>
+          ) : null}
         </Animated.View>
 
         <View style={{ marginTop: 34, alignItems: 'center' }}>
@@ -178,11 +218,24 @@ function Celebration({ streak, onDone }: { streak: number; onDone: () => void })
           </T>
         </View>
       </View>
-      <Animated.View style={[{ paddingHorizontal: 22 }, wordStyle]}>
-        <Button label="Keep reading" kind="light" onPress={onDone} />
+      <Animated.View style={[{ paddingHorizontal: 22, flexDirection: 'row', gap: 10 }, wordStyle]}>
+        <Button label="Share" kind="glass" icon="ios-share" onPress={share} style={{ flex: 1 }} />
+        <Button label="Keep reading" kind="light" onPress={onDone} style={{ flex: 1.6 }} />
       </Animated.View>
     </View>
   );
+}
+
+const weekdayNow = () => (new Date().getDay() + 6) % 7;
+
+/** The way to the next badge, filling once the words are up. */
+function Progress({ part }: { part: number }) {
+  const p = useSharedValue(0);
+  useEffect(() => {
+    p.set(withDelay(2600, withTiming(Math.min(1, part), { duration: 900, easing: Easing.out(Easing.cubic), reduceMotion: RM })));
+  }, [p, part]);
+  const a = useAnimatedStyle(() => ({ width: `${p.get() * 100}%` }));
+  return <Animated.View style={[{ height: 6, borderRadius: 3, backgroundColor: C.flame }, a]} />;
 }
 
 /** Mounted once at the root: shows the celebration whenever progress reports today's goal met. */

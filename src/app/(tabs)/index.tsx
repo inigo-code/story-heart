@@ -6,15 +6,18 @@ import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring } 
 import { BOOKS, COLLECTIONS, picksFor, todaysPick } from '@/lib/catalog';
 import type { Book } from '@/lib/catalog';
 import { SHELVES, useDiary } from '@/lib/diary';
+import { useProfile } from '@/lib/profile';
 import { previewCelebration, useProgress } from '@/lib/progress';
 import { useSettings } from '@/lib/settings';
 import { finishedIn } from '@/lib/stats';
+import { Avatar } from '@/ui/avatar';
 import { BookCover, BookRow, CollectionCard } from '@/ui/books';
 import { tintOf } from '@/ui/cover';
 import { ContinueCard, RefCover, SHELF_ICON } from '@/ui/diary';
 import { DayBadges, Ring, Week } from '@/ui/goal';
 import { listenTo } from '@/ui/listen';
 import { Rise, Tap, tick } from '@/ui/motion';
+import { FriendsLately } from '@/ui/friends';
 import { SummaryShelf } from '@/ui/summary';
 import { Button, Icon, Later, RoundButton, SectionHead, T, TabPage } from '@/ui/parts';
 import { C, DARK, F, GUTTER, R, fontFor, hasTamil, lift } from '@/ui/theme';
@@ -24,6 +27,14 @@ import { C, DARK, F, GUTTER, R, fontFor, hasTamil, lift } from '@/ui/theme';
 // the reader likes, free audiobooks, collections and the daily reading. An empty diary asks what they're reading.
 
 const YEAR = new Date().getFullYear();
+
+/** Good morning, afternoon or evening, by name when the reader has given one. */
+function greeting(name: string) {
+  const h = new Date().getHours();
+  const part = h < 5 ? 'Reading late' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  const first = name.trim().split(/\s+/)[0];
+  return first ? `${part}, ${first}` : part;
+}
 
 export default function Home() {
   const router = useRouter();
@@ -38,14 +49,22 @@ export default function Home() {
   const reading = diary.on('reading');
   const finished = finishedIn(diary.all, new Date(YEAR, 0, 1), new Date(YEAR + 1, 0, 1)).length;
   const { width } = useWindowDimensions();
+  const me = useProfile();
 
   return (
     <TabPage
       title="Home"
+      sub={greeting(me.name)}
       actions={
         <>
           <DayBadges streak={streak} minutes={minutes} goal={s.dailyMinutes || 15} onPress={() => router.push('/streak')} onLongPress={previewCelebration} />
-          <RoundButton name="account-circle" label="You" size={28} filled onPress={() => router.push('/profile')} />
+          {me.photo || me.name ? (
+            <Tap onPress={() => router.push('/profile')} accessibilityRole="button" accessibilityLabel="You" hitSlop={4} scale={0.92}>
+              <Avatar uri={me.photo} name={me.name} size={40} />
+            </Tap>
+          ) : (
+            <RoundButton name="account-circle" label="You" size={28} filled onPress={() => router.push('/profile')} />
+          )}
         </>
       }>
       {reading.length ? (
@@ -65,6 +84,8 @@ export default function Home() {
       ) : null}
 
       {diary.all.length ? <Shelves /> : <StartDiary />}
+
+      <FriendsLately i={1} />
 
       <Rise
         i={1}

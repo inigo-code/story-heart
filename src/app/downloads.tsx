@@ -11,6 +11,7 @@ import { book as findBook, type Book } from '@/lib/catalog';
 import { fromCatalog, percentOf, useDiary } from '@/lib/diary';
 import { removeDownload, removeLater, sizeLabel, useDownloads, type Download } from '@/lib/downloads';
 import { heardOf, removeEpisode, useEpisodes } from '@/lib/episodes';
+import { keptCount, tidyKept } from '@/lib/tidy';
 import { BookCover } from '@/ui/books';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { Button, Chip, Icon, Page, T } from '@/ui/parts';
@@ -31,6 +32,12 @@ export default function Downloads() {
   const { done, total, busyAll } = useDownloads();
   const diary = useDiary();
   const [sort, setSort] = useState<Sort>('newest');
+  const [kept, setKept] = useState<number | null>(null);
+  useEffect(() => {
+    keptCount()
+      .then(setKept)
+      .catch(() => setKept(0));
+  }, []);
   const free = freeSpace();
   const episodes = useEpisodes();
   const eps = Object.values(episodes.done).sort((x, y) => (sort === 'largest' ? y.size - x.size : y.at - x.at));
@@ -155,6 +162,28 @@ export default function Downloads() {
               style={{ marginTop: 18 }}
             />
           ) : null}
+        </View>
+      ) : null}
+
+      {kept ? (
+        <View style={{ marginHorizontal: GUTTER, marginTop: 30, padding: 16, borderRadius: R.card, backgroundColor: C.band, gap: 10 }}>
+          <T v="label">Kept from the web</T>
+          <T v="meta" color={C.ink2}>
+            {`Book details, summaries, podcast lists and feeds (${kept}), kept so pages open at once. Old ones go by themselves; clearing them only means they load again.`}
+          </T>
+          <Button
+            small
+            kind="outline"
+            icon="cleaning-services"
+            label="Clear them now"
+            style={{ alignSelf: 'flex-start' }}
+            onPress={async () => {
+              tick();
+              const n = await tidyKept(true).catch(() => 0);
+              setKept(0);
+              toast(n ? 'Cleared. Pages load fresh next time.' : 'Nothing to clear.', undefined, 'cleaning-services');
+            }}
+          />
         </View>
       ) : null}
     </Page>

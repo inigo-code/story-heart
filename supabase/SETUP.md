@@ -31,6 +31,16 @@ project, and the nightly backup's first run passed on 2026-12-03).
 - `entitlements`: Premium, for version 1.1; readers can read their own row and never write it.
 - `delete_my_account()`: the app's Delete account.
 
+Then a second query: paste all of [friends.sql](friends.sql), **Run** (also safe to run again). It makes Friends and
+profile photos:
+
+- the `avatars` storage bucket (private; each reader writes only their own folder, and friends can read it);
+- `invite_codes`, `friendships`, `invite_attempts` (ten wrong codes an hour at most) and `entry_reactions`;
+- the functions the app calls: `my_invite_code`, `redeem_invite`, `remove_friend`, `my_friends`, `friend_shelf`,
+  `friends_feed`, `book_friends`, `react_entry` and `reactions_to_me`. They show a friend only what that friend shares
+  (You → your profile → What friends see), and never anyone else's records. Without this query the app works as
+  before, and Friends says it can't be reached.
+
 ## 3. Sign-in by emailed code
 
 The app signs in with a six-digit code sent by email (no passwords).
@@ -43,6 +53,8 @@ The app signs in with a six-digit code sent by email (no passwords).
    example subject `Your Story Heart code: {{ .Token }}` and a body that shows `{{ .Token }}` large, with a line
    saying it expires in an hour and can be ignored if they didn't ask. Story Heart's is
    [email-templates/code.html](email-templates/code.html): paste it into both, with the subject from its first lines.
+   It shows the logo from the site (`heartapps.github.io/story-heart/assets/icon.png`): paste it again after any
+   change to the file (the logo came in on 2026-12-05).
 4. **Authentication → Rate Limits**: leave the defaults.
 
 ## 4. Connect the app

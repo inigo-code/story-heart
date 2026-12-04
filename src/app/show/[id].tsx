@@ -32,6 +32,8 @@ export default function ShowPage() {
   // What the phone holds for the show comes at once; the feed is read again behind it when it is old.
   const [data, setData] = useState<{ show: Show; episodes: Episode[] } | null | undefined>(() => peek(`show:${id}`));
   const [closed, setClosed] = useState(false);
+  // A long feed is drawn 30 episodes at a time, so the page opens at once.
+  const [many, setMany] = useState(30);
   const [followed, setFollowed] = useState(() => following().includes(id ?? ''));
   const load = () =>
     loadShow(id ?? '')
@@ -147,7 +149,7 @@ export default function ShowPage() {
             </T>
           ) : null}
           <View style={{ marginTop: 8 }}>
-            {episodes?.map((e) => <EpisodeRow key={e.id} ep={e} image={s?.image} onShow />) ??
+            {episodes?.slice(0, many).map((e) => <EpisodeRow key={e.id} ep={e} image={s?.image} onShow />) ??
               Array.from({ length: 4 }, (_, i) => (
                 <View key={i} style={{ flexDirection: 'row', gap: 14, paddingVertical: 10 }}>
                   <Shimmer width={58} height={58} />
@@ -157,6 +159,9 @@ export default function ShowPage() {
                   </View>
                 </View>
               ))}
+            {episodes && episodes.length > many ? (
+              <Button kind="outline" small label={`Show more · ${episodes.length - many}`} onPress={() => setMany((n) => n + 40)} style={{ alignSelf: 'center', marginTop: 14 }} />
+            ) : null}
           </View>
         </View>
       </ScrollView>

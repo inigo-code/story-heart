@@ -1,0 +1,31 @@
+import { Image } from 'expo-image';
+import { View } from 'react-native';
+
+import { initials } from '@/lib/profile';
+
+import { Icon, T } from './parts';
+import { C, F, fontFor } from './theme';
+
+// A person's face: their photo, else the first letters of their name, else a quiet figure. Round, on the band.
+
+export function Avatar({ uri, name, size = 40, ring }: { uri?: string | null; name?: string; size?: number; ring?: string }) {
+  const letters = initials(name ?? '');
+  const border = ring ? { borderWidth: Math.max(2, size / 22), borderColor: ring } : null;
+  if (uri)
+    return (
+      <View style={[{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', backgroundColor: C.band }, border]}>
+        <Image source={{ uri }} style={{ flex: 1 }} contentFit="cover" transition={160} recyclingKey={uri} accessibilityIgnoresInvertColors />
+      </View>
+    );
+  return (
+    <View style={[{ width: size, height: size, borderRadius: size / 2, backgroundColor: C.band, alignItems: 'center', justifyContent: 'center' }, border]}>
+      {letters ? (
+        <T style={{ fontFamily: fontFor(F.sansBold, letters), fontSize: size * 0.38, lineHeight: size * 0.5, color: C.ink2 }} maxFontSizeMultiplier={1.2}>
+          {letters}
+        </T>
+      ) : (
+        <Icon name="person" size={size * 0.56} color={C.mute} filled />
+      )}
+    </View>
+  );
+}

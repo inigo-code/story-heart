@@ -3,13 +3,13 @@
 'use no memo';
 
 import { useState } from 'react';
-import { Platform, Switch, View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { lockSupport } from '@/lib/lock';
 import { setSettings, useSettings } from '@/lib/settings';
 import { confirmLock } from '@/ui/lockGate';
 import { Rise, tick } from '@/ui/motion';
-import { Chip, Group, Page, T } from '@/ui/parts';
+import { Chip, Group, Page, T, Toggle } from '@/ui/parts';
 import { C, GUTTER } from '@/ui/theme';
 
 // App lock: Story Heart opens behind the phone's own fingerprint, face or screen lock, and locks again after a while
@@ -54,7 +54,7 @@ export default function Lock() {
             <T v="bodyM" style={{ flex: 1 }}>
               Lock Story Heart
             </T>
-            <Switch value={s.lockOn} onValueChange={turn} disabled={!phone} accessibilityLabel="Lock Story Heart" trackColor={{ false: C.outline, true: C.ink }} thumbColor={C.white} ios_backgroundColor={C.outline} />
+            <Toggle value={s.lockOn} onChange={turn} disabled={!phone} label="Lock Story Heart" />
           </View>
         </Group>
         {problem ? (

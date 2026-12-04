@@ -44,5 +44,12 @@ export const WHATS_NEW = {
     'The mini player has 10 seconds back and 30 on. Stop clears the player from your notifications too.',
     'A new Type and page sheet in the reader, with a preview of your page as you change it.',
     'A book found in search shows what it’s about more often, and its author’s name finds more by them.',
+    'Summaries the way the summary apps do them: 30 popular books in their key ideas, a few minutes each, page by page or read aloud. A new one every day, and Continue where you left off. Wikipedia still tells the story of a novel.',
+    'Your profile: a name, a photo and a line about you. Tap your face at the top of You.',
+    'Friends: share your code, add theirs, and see what they’re reading, their streaks and their reviews, and cheer them on. You choose what they see.',
+    'Streaks to be proud of: the flame bursts when you keep it going, and badges for three days, a week, a month, a hundred days and more.',
+    'Audiobooks and the other Library shelves can be narrowed by kind, language and order.',
+    'Smoother moving between pages and scrolling, a spinner while podcasts or your own books come in, and old saved pages from the web tidied away by themselves.',
+    'Text no longer runs over itself at the top and foot of the reader, and buttons work on the first tap.',
   ],
 };

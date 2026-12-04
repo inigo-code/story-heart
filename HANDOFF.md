@@ -55,6 +55,16 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **Inigo's notes of 2026-12-05, second batch (QA.md 99 to 112), in the working tree:** profile (name, photo, bio,
+  sharing), Friends (`supabase/friends.sql`, `friends.ts`, `ui/friends.tsx`, `friends`, `friend/[id]`), key ideas of
+  30 books (`keyIdeas.ts`, `keyideas/*.json`, `ideas/[id]`), streak effects and badges (`streakFx.tsx`), shelf filters,
+  smoother pages (`Settled`), loading feedback, `tidy.ts`, the email logo, What's new lines. **Inigo to do:** run
+  `supabase/friends.sql` in the SQL editor, and paste `email-templates/code.html` into Confirm signup and Magic Link.
+  Checked in the web preview (profile, Friends, Summaries, the ideas reader, Streak). **Not yet checked on a device:**
+  the shared emulator (1.5 GB) was swapping under Kural Heart's tests and its system UI stopped answering, and drive C
+  has under 4 GB free. Test APK `dist/storyheart-1.0.1-test4.apk`: check the photo picker, the ideas reader and
+  Listen, the celebration (long-press the week's badges in a dev build, or read 15 minutes), Friends with two
+  accounts, opening a large book of your own, and the reader's labels.
 - **Inigo's notes of 2026-12-05 (phone test of test2): done, in commits `8db27cd`, `2e24d01` and the Articles commit
   after them (none pushed, nor `eaf1fc0`).** Test APK `dist/storyheart-1.0.1-test3.apk` (arm64 and x86_64,
   debug-signed). QA.md 87 to 98 say what each fix was and what was seen on the emulator. In short:

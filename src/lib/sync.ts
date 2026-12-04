@@ -13,7 +13,7 @@ import { supabase } from './supabase';
 // begun (for Continue listening) and Up next. Book and audio files, the reader's own servers and their passwords, and
 // the app's settings never leave the phone.
 
-export type Kind = 'entry' | 'quote' | 'position' | 'bookmarks' | 'place' | 'day' | 'prefs' | 'show' | 'episode' | 'queue';
+export type Kind = 'entry' | 'quote' | 'position' | 'bookmarks' | 'place' | 'day' | 'prefs' | 'show' | 'episode' | 'queue' | 'profile';
 
 /** The kinds the server's table names (supabase/schema.sql checks them). Later kinds ride in 'prefs' as
  * `kind:id`, so a new kind needs no change on the server. */
@@ -206,6 +206,15 @@ async function entitlement(user: string) {
 
 let session: Session | null = null;
 let running: Promise<void> | null = null;
+const synced = new Set<() => void>();
+
+/** Hear each sync that went through (the profile sends a new photo then). */
+export function onSynced(fn: () => void) {
+  synced.add(fn);
+  return () => {
+    synced.delete(fn);
+  };
+}
 
 /** Send what changed here, then take what changed elsewhere. Never throws; the status says how it went. */
 export function syncNow(): Promise<void> {
@@ -240,6 +249,7 @@ export function syncNow(): Promise<void> {
       meta.lastSyncedAt = Date.now();
       saveMeta();
       setStatus({ state: 'synced', at: meta.lastSyncedAt, premium: meta.premium });
+      synced.forEach((f) => f());
     } catch (e) {
       setStatus({ state: 'error', problem: plainly(e) });
     } finally {
@@ -309,6 +319,9 @@ export function startSync() {
     if (s === 'active' && session) later(500);
   });
 }
+
+/** The signed-in account's id, or null. */
+export const userId = () => session?.user.id ?? null;
 
 /** Premium, from the account (false when signed out). Nothing is sold in version 1. */
 export const usePremium = () => useSync().premium;

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Platform, TextInput, View } from 'react-native';
 
+import { removeMyPhotos } from '@/lib/profile';
 import { accountsOn, deleteAccount, sendCode, signOut, syncNow, useSync, verifyCode } from '@/lib/sync';
 import { Rise, tick } from '@/ui/motion';
 import { Button, Group, Icon, Page, T } from '@/ui/parts';
@@ -57,6 +58,8 @@ export default function Account() {
   const remove = async () => {
     tick();
     setBusy(true);
+    // The photo is in storage, which the account's deletion doesn't reach.
+    await removeMyPhotos().catch(() => {});
     const p = await deleteAccount();
     setBusy(false);
     setDeleting(false);
@@ -188,11 +191,11 @@ export default function Account() {
       <Rise i={2} style={{ paddingHorizontal: GUTTER, marginTop: 18, gap: 8 }}>
         {sent ? (
           <>
-            <Button label={busy ? 'Signing in…' : 'Sign in'} icon="login" disabled={code.trim().length < 6 || busy} onPress={verify} />
+            <Button label={busy ? 'Signing in…' : 'Sign in'} icon="login" disabled={code.trim().length < 6} busy={busy} onPress={verify} />
             <Button small kind="quiet" label="Send a new code" onPress={send} disabled={busy} />
           </>
         ) : (
-          <Button label={busy ? 'Sending…' : 'Email me a code'} icon="mail-outline" disabled={!valid || busy} onPress={send} />
+          <Button label={busy ? 'Sending…' : 'Email me a code'} icon="mail-outline" disabled={!valid} busy={busy} onPress={send} />
         )}
         <T v="small" color={C.mute} style={{ textAlign: 'center', marginTop: 6 }}>
           Your email is used only to sign in. No ads, no tracking, never sold.

@@ -1,7 +1,7 @@
-import { useRouter } from 'expo-router';
+import { useNavigation, useRouter } from 'expo-router';
 import { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Pressable, RefreshControl, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, RefreshControl, StyleSheet, Switch, Text, View, useWindowDimensions } from 'react-native';
 import type { StyleProp, TextProps, TextStyle, ViewStyle } from 'react-native';
 import Animated, { interpolate, useAnimatedReaction, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
@@ -77,6 +77,7 @@ export function Button({
   disabled,
   style,
   small,
+  busy,
 }: {
   label: string;
   icon?: IconName;
@@ -85,15 +86,17 @@ export function Button({
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   small?: boolean;
+  /** Working on it: a spinner in place of the icon, and no second press. */
+  busy?: boolean;
 }) {
   const k = BUTTON[kind];
   return (
     <Pressable
       onPress={onPress}
-      disabled={disabled}
+      disabled={disabled || busy}
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled: !!disabled }}
+      accessibilityState={{ disabled: !!disabled, busy: !!busy }}
       style={({ pressed }) => [
         {
           height: small ? 40 : 52,
@@ -104,7 +107,7 @@ export function Button({
           alignItems: 'center',
           justifyContent: 'center',
           gap: 8,
-          opacity: disabled ? 0.4 : 1,
+          opacity: disabled && !busy ? 0.4 : busy ? 0.85 : 1,
           backgroundColor: pressed ? k.pressed : k.bg,
           borderWidth: k.border ? 1.5 : 0,
           borderColor: k.border,
@@ -112,7 +115,7 @@ export function Button({
         },
         style,
       ]}>
-      {icon ? <Icon name={icon} size={small ? 19 : 21} color={k.fg} filled /> : null}
+      {busy ? <ActivityIndicator size="small" color={k.fg} /> : icon ? <Icon name={icon} size={small ? 19 : 21} color={k.fg} filled /> : null}
       <T v="label" color={k.fg} numberOfLines={1} style={small ? { fontSize: 14 } : { fontSize: 16 }}>
         {label}
       </T>
@@ -219,15 +222,39 @@ function drawSoon(show: () => void) {
  * scrolls. Until then a space about its height (`height`). Off a tab page's scroll it is drawn at once (still a frame
  * later, in turn with the others).
  */
+/** False while the page is still sliding in, then true: what's below the fold waits, so the slide stays smooth. */
+export function useSettled() {
+  const nav = useNavigation();
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setSettled(true), 480);
+    const off = nav.addListener('transitionEnd' as never, () => {
+      clearTimeout(t);
+      setSettled(true);
+    });
+    return () => {
+      clearTimeout(t);
+      off();
+    };
+  }, [nav]);
+  return settled;
+}
+
+/** Drawn once the page has finished sliding in; until then a space of `height`. */
+export function Settled({ height = 0, children }: { height?: number; children: ReactNode }) {
+  return useSettled() ? <>{children}</> : <View style={{ height }} />;
+}
+
 export function Later({ height, children }: { height: number; children: ReactNode }) {
   const y = useContext(ScrollY);
+  const settled = useSettled();
   const { height: screen } = useWindowDimensions();
   const [top, setTop] = useState<number | null>(null);
   const [shown, setShown] = useState(false);
   const reveal = () => drawSoon(() => setShown(true));
   useEffect(() => {
     if (!y) {
-      drawSoon(() => setShown(true));
+      if (settled) drawSoon(() => setShown(true));
       return;
     }
     // Drawn once the page has stood still a moment: the scroll is read twice, a little apart.
@@ -240,7 +267,7 @@ export function Later({ height, children }: { height: number; children: ReactNod
     };
     when(500);
     return () => clearTimeout(t);
-  }, [y]);
+  }, [y, settled]);
   useAnimatedReaction(
     () => (y && top != null ? y.get() + screen * 2 > top : false),
     (near, was) => {
@@ -271,7 +298,7 @@ export function usePull(onRefresh: (() => Promise<unknown>) | undefined, offset 
   );
 }
 
-export function TabPage({ title, actions, children, gap = 0, onRefresh }: { title: string; actions?: ReactNode; children: ReactNode; gap?: number; onRefresh?: () => Promise<unknown> }) {
+export function TabPage({ title, sub, actions, children, gap = 0, onRefresh }: { title: string; sub?: string; actions?: ReactNode; children: ReactNode; gap?: number; onRefresh?: () => Promise<unknown> }) {
   const insets = useSafeAreaInsets();
   const room = useTabBarRoom();
   const pull = usePull(onRefresh, insets.top);
@@ -284,9 +311,14 @@ export function TabPage({ title, actions, children, gap = 0, onRefresh }: { titl
   return (
     <View style={{ flex: 1, backgroundColor: C.page }}>
       <ScrollY.Provider value={y}>
-        <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} refreshControl={pull} contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: room, gap }} showsVerticalScrollIndicator={false}>
+        <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" refreshControl={pull} contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: room, gap }} showsVerticalScrollIndicator={false}>
           <View style={styles.tabHead}>
-            <Animated.View style={[{ transformOrigin: 'left center' }, big]}>
+            <Animated.View style={[{ transformOrigin: 'left center', flexShrink: 1 }, big]}>
+              {sub ? (
+                <T v="metaM" color={C.ink2} numberOfLines={1}>
+                  {sub}
+                </T>
+              ) : null}
               <T v="display" accessibilityRole="header">
                 {title}
               </T>
@@ -332,7 +364,7 @@ export function Page({ title, sub, children, actions }: { title?: string; sub?: 
           {title ?? ''}
         </T>
       </Animated.View>
-      <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 40 + mini }} showsVerticalScrollIndicator={false}>
+      <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 40 + mini }} showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 16 }}>
           <RoundButton name="arrow-back" label="Back" onPress={back} />
           <View style={{ flexDirection: 'row', gap: 8 }}>{actions}</View>
@@ -519,8 +551,24 @@ const styles = StyleSheet.create({
   tabHead: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-end',
     paddingHorizontal: GUTTER,
     marginBottom: 18,
   },
 });
+
+/** The one on/off switch: ink when on, its knob in the ink's opposite colour so it shows in the dark look too. */
+export function Toggle({ value, onChange, label, disabled }: { value: boolean; onChange: (on: boolean) => void; label: string; disabled?: boolean }) {
+  return (
+    <Switch
+      value={value}
+      onValueChange={onChange}
+      disabled={disabled}
+      accessibilityLabel={label}
+      trackColor={{ false: C.outline, true: C.ink }}
+      thumbColor={value ? C.onInk : C.white}
+      ios_backgroundColor={C.outline}
+      {...(Platform.OS === 'web' ? { activeThumbColor: C.onInk } : null)}
+    />
+  );
+}

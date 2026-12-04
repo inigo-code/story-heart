@@ -1,0 +1,155 @@
+[
+  {
+    "id": "atomic-habits",
+    "title": "Atomic Habits",
+    "author": "James Clear",
+    "year": 2018,
+    "cat": "habits",
+    "hook": "Tiny changes, repeated daily, add up to remarkable results.",
+    "about": "James Clear argues that lasting change rarely comes from one big decision. It comes from small habits, improved a little at a time, inside a system that makes the good ones easy and the bad ones hard. His book gives a practical model for building habits that stick, and for breaking the ones that don’t serve you.",
+    "forWho": ["Anyone who keeps starting resolutions and dropping them", "People who want a simple, practical method instead of motivation", "Managers and coaches who help others change"],
+    "ideas": [
+      { "t": "Small improvements compound", "p": ["Getting one percent better each day barely shows at first. But habits work like compound interest: the gains multiply, and after a year the difference is enormous. The same is true in reverse, where small bad habits quietly pile up.", "Results often lag behind effort. Clear calls this the plateau of latent potential: you put in work and see nothing, until suddenly the progress breaks through. Most people quit in the flat part of the curve, just before it bends."] },
+      { "t": "Forget goals, build systems", "p": ["Winners and losers often share the same goals, so goals can’t be what separates them. What differs is the system: the daily processes that lead to results. A goal is a single moment; a system is something you live every day.", "Focusing on the system also frees you from the trap of postponing happiness until you arrive. You can be satisfied any day your system is running, and you keep going after a goal is reached instead of slipping back."] },
+      { "t": "Change who you are, not just what you do", "p": ["The deepest habits are tied to identity. Someone trying to quit smoking who says “I’m trying to quit” is still a smoker in their own mind; someone who says “I don’t smoke” has changed who they are.", "Every action is a small vote for the type of person you want to become. You don’t need a unanimous vote, just a majority. Start by deciding who you want to be, then prove it to yourself with small wins."] },
+      { "t": "The four laws of behaviour change", "p": ["Every habit runs through a loop: a cue, a craving, a response and a reward. To build a good habit, make each step work for you: make it obvious, make it attractive, make it easy and make it satisfying.", "To break a bad habit, invert the laws: make it invisible, unattractive, difficult and unsatisfying. The rest of the method is a toolkit for each of these four levers."] },
+      { "t": "Make it obvious", "p": ["Many failures to act are really failures to notice. Be specific about when and where you’ll do a habit: “I will read for ten minutes at 9 pm in my chair.” Plans this concrete are far more likely to happen.", "Habit stacking helps too: attach a new habit to one you already have. After I pour my morning tea, I will write one line in my journal. And design your space so the cues for good habits are in plain sight, and the cues for bad ones are out of view."] },
+      { "t": "Make it attractive and easy", "p": ["We’re drawn to what we look forward to. Pair a habit you need with one you enjoy, like listening to a favourite podcast only while you walk. Join groups where your desired behaviour is normal, because we copy the people around us.", "Reduce friction for good habits and add it for bad ones. The two-minute rule says any new habit should start as something you can do in two minutes: put on your running shoes, read one page. Master showing up before you try to improve."] },
+      { "t": "Make it satisfying, and never miss twice", "p": ["We repeat what feels good right away. Since many good habits pay off only later, give yourself an immediate reward, or track your streak so progress is visible. Crossing off a day is its own small pleasure.", "Life will interrupt you. The rule that matters is never missing twice: one slip is an accident, two is the start of a new habit. Get back on track quickly, even with a smaller version of the habit."] }
+    ],
+    "takeaways": ["Aim to get one percent better every day and let the gains compound", "Design systems rather than chasing goals", "Build habits that reinforce the person you want to be", "Make good habits obvious, attractive, easy and satisfying", "Start with two minutes, and never miss twice"]
+  },
+  {
+    "id": "power-of-habit",
+    "title": "The Power of Habit",
+    "author": "Charles Duhigg",
+    "year": 2012,
+    "cat": "habits",
+    "hook": "Why we do what we do, and how to change it.",
+    "about": "Journalist Charles Duhigg draws on neuroscience and stories from people, companies and movements to show how habits form and how they can be reshaped. A large share of what we do each day is habit rather than choice, and understanding the loop behind it is the first step to change.",
+    "forWho": ["Readers who enjoy science told through stories", "Anyone fighting a stubborn habit", "Leaders curious about culture in teams and companies"],
+    "ideas": [
+      { "t": "The habit loop", "p": ["Habits form because the brain is always looking for ways to save effort. When a routine is repeated, it gets stored as an automatic sequence, and the thinking part of the brain can rest.", "Every habit has three parts: a cue that triggers it, a routine that you carry out, and a reward that tells the brain the loop is worth remembering. Over time the cue and reward become linked by anticipation."] },
+      { "t": "Cravings drive habits", "p": ["What makes a habit powerful is craving. Once the brain expects a reward, the cue alone produces a longing for it. That anticipation is why a smell from a bakery can pull you in even when you’re not hungry.", "Advertisers have long used this. Products that create a clear cue and a satisfying signal of reward, like a tingle or a fresh scent, become routines because people start to crave that signal."] },
+      { "t": "The golden rule of habit change", "p": ["You can rarely delete a habit, but you can change it. Keep the same cue and the same reward, and swap the routine in the middle. This is the core of many successful programmes for changing behaviour.", "To do it, find the cue (often a time, place, emotional state, other people or a preceding action), work out which reward you actually crave, then plan a new routine that delivers that reward. Belief, often supported by a group, helps the change last when stress returns."] },
+      { "t": "Keystone habits", "p": ["Some habits matter more than others because they set off chains of other changes. Regular exercise, for example, often leads people to eat better and be more patient at work, without trying.", "Keystone habits work by creating small wins and new structures. Duhigg tells how a focus on worker safety transformed an entire aluminium company, because improving safety meant improving communication and every process along the way."] },
+      { "t": "Willpower is a habit too", "p": ["Willpower behaves like a muscle: it tires with use, but it can be strengthened. People who build it in one area, such as study or exercise, often find it spreads into others.", "Planning ahead for difficult moments makes self-control far easier. Writing down exactly how you’ll respond to a predictable challenge turns willpower into a routine, so you don’t have to summon it on the spot."] },
+      { "t": "Habits of organisations and societies", "p": ["Companies run on habits, which show up as routines and unwritten truces between groups. A crisis can be an opportunity to remake those habits, because it opens people to change.", "Movements grow through habits too. Strong ties among friends get them started, weak ties across a community spread them, and new habits give people a shared identity that keeps them going."] }
+    ],
+    "takeaways": ["Habits run on a loop of cue, routine and reward", "Craving is what gives habits their power", "Keep the cue and reward, change the routine", "Look for keystone habits that change much else", "Plan ahead to turn willpower into a habit"]
+  },
+  {
+    "id": "deep-work",
+    "title": "Deep Work",
+    "author": "Cal Newport",
+    "year": 2016,
+    "cat": "habits",
+    "hook": "Focused work is rare, valuable and can be trained.",
+    "about": "Computer scientist Cal Newport defines deep work as concentrated effort, free from distraction, that pushes your abilities to their limit. In a world of constant messages and meetings, he argues, the ability to focus deeply is becoming both rarer and more valuable, and he shows how to build it.",
+    "forWho": ["Knowledge workers drowning in email and chat", "Students who want to learn hard things faster", "Creators who struggle to find time for their real work"],
+    "ideas": [
+      { "t": "Deep work is valuable and rare", "p": ["Two abilities matter most in a changing economy: learning hard things quickly and producing work of high quality. Both depend on deep, undistracted focus.", "Yet modern workplaces push us towards shallow work: answering messages, attending meetings, reacting. Shallow work feels productive and is easy to measure, which is why it crowds out the work that actually creates value."] },
+      { "t": "Attention residue", "p": ["When you switch from one task to another, part of your attention stays behind on the first. This residue lowers your performance on the next task, even if the switch was brief, like a quick glance at your inbox.", "A day of constant small switches leaves you permanently working at reduced capacity. Long, unbroken blocks of focus are not a luxury; they’re how your mind does its best work."] },
+      { "t": "Choose a rhythm for depth", "p": ["There are several ways to make room for deep work. Some people retreat almost completely, cutting out shallow obligations. Others split their time into long stretches of depth and stretches of availability.", "For most people, a rhythmic approach works best: the same time each day set aside for deep work, so it becomes a habit. Journalists can even learn to switch into depth whenever a gap appears, but that takes practice."] },
+      { "t": "Ritualise your focus", "p": ["Don’t rely on willpower to start. Decide in advance where you’ll work, for how long, and what rules apply: no internet, a word count to hit, a specific question to answer.", "Sometimes a grand gesture helps, like working in a different place to signal that this time matters. Working alongside others can help too, as long as there are moments of real concentration in between conversations."] },
+      { "t": "Embrace boredom", "p": ["Focus is a skill, and constant distraction weakens it. If you reach for your phone every time you’re bored, your brain learns to crave novelty and struggles to concentrate when it counts.", "Instead of scheduling breaks from distraction, schedule breaks from focus: set specific times when you’re allowed online, and stay offline outside them. Productive meditation, working through one problem in your head on a walk, trains the same muscle."] },
+      { "t": "Quit or limit social media", "p": ["Newport suggests judging each tool by whether its benefits outweigh its costs for your most important goals, not by whether it has any benefit at all.", "Try a thirty-day break from social platforms without announcing it. Afterwards, ask whether those weeks were worse, and whether anyone noticed. Many people find they don’t miss them."] },
+      { "t": "Drain the shallows", "p": ["Plan every minute of your working day in blocks. The point isn’t rigidity, but awareness: you see where time goes and make deliberate choices about it.", "Make yourself harder to reach for trivial matters, ask for less, and finish work at a fixed time. A clear shutdown ritual at day’s end lets your mind rest, which restores the energy needed for tomorrow’s depth."] }
+    ],
+    "takeaways": ["Deep, undistracted focus is a superpower in modern work", "Every switch leaves residue that lowers your performance", "Set a regular rhythm and rituals for deep work", "Train focus by resisting constant distraction", "Plan your day and end work with a shutdown ritual"]
+  },
+  {
+    "id": "essentialism",
+    "title": "Essentialism",
+    "author": "Greg McKeown",
+    "year": 2014,
+    "cat": "habits",
+    "hook": "Less, but better: the disciplined pursuit of what matters.",
+    "about": "Greg McKeown argues that trying to do everything leads to spreading yourself thin and making little progress on anything. An essentialist chooses the few things that matter most, gives them full effort, and politely declines the rest.",
+    "forWho": ["People who feel busy but not productive", "Anyone who struggles to say no", "Leaders setting priorities for a team"],
+    "ideas": [
+      { "t": "The way of the essentialist", "p": ["The nonessentialist says yes to almost everything, reacting to whatever is loudest. The result is a life of a millimetre of progress in a million directions.", "The essentialist asks a different question: what is the one thing I could do now that would make the biggest contribution? Doing fewer things, but doing them better, is the core idea."] },
+      { "t": "You always have a choice", "p": ["Many of us feel trapped by obligations, but much of that is learned helplessness. We forget we can choose. Recognising that choice is the first step.", "If you don’t prioritise your life, someone else will. When you hand over decisions by default, other people’s priorities fill your days."] },
+      { "t": "Almost everything is noise", "p": ["Only a few things are truly vital; most are trivial. Distinguishing the two requires time to explore: space to think, read and play, which busy people often skip.", "Sleep is part of this. Being well rested protects your ability to judge what matters. Sacrificing sleep to do more usually means doing less of value."] },
+      { "t": "Use extreme criteria", "p": ["When deciding whether to take something on, use a simple test: if it isn’t a clear yes, it’s a no. Scoring opportunities out of a hundred and only accepting those above ninety saves you from many lukewarm commitments.", "This applies to clutter as well as commitments. Ask of each thing: if I didn’t already have this, how much would I pay to get it?"] },
+      { "t": "Say no gracefully", "p": ["Saying no feels awkward because we fear disappointing people. But people respect clear boundaries more than half-hearted yeses.", "Separate the decision from the relationship. You can decline the request while showing you value the person. Options include “Let me check my calendar and get back to you,” or offering a smaller alternative."] },
+      { "t": "Build systems that make it easy", "p": ["Instead of forcing essential work through sheer effort, design routines that make it the default. A morning routine that starts with your most important task protects it from interruptions.", "Add buffers to plans, because things usually take longer than expected. Remove obstacles one at a time. Small wins, celebrated, build momentum."] }
+    ],
+    "takeaways": ["Do fewer things, but do them better", "Remember that you always have a choice", "Make time to explore what truly matters", "If it isn’t a clear yes, it’s a no", "Design routines that protect the essential"]
+  },
+  {
+    "id": "seven-habits",
+    "title": "The 7 Habits of Highly Effective People",
+    "author": "Stephen R. Covey",
+    "year": 1989,
+    "cat": "habits",
+    "hook": "Character first: a principled path from dependence to interdependence.",
+    "about": "Stephen Covey argues that real effectiveness comes from character, not quick techniques. His seven habits take a person from dependence (relying on others) to independence (taking charge of oneself) to interdependence (working well with others), with a final habit for renewal.",
+    "forWho": ["Anyone wanting a framework for personal growth", "Managers building trust and teamwork", "People who value principles over tips and tricks"],
+    "ideas": [
+      { "t": "Paradigms and principles", "p": ["How we see the world shapes how we act. Covey calls these mental maps paradigms. Changing behaviour without changing the paradigm behind it rarely lasts.", "He contrasts a focus on personality, quick fixes and social techniques, with a focus on character: integrity, humility, patience. Lasting effectiveness grows from character aligned with timeless principles."] },
+      { "t": "Habit 1: Be proactive", "p": ["Between what happens to us and how we respond, there’s a space where we choose. Proactive people take responsibility for their responses rather than blaming circumstances.", "Focus your energy on your circle of influence, the things you can actually affect, rather than your circle of concern. As you act on what you can change, your influence grows."] },
+      { "t": "Habit 2: Begin with the end in mind", "p": ["Everything is created twice: first in the mind, then in reality. Decide what you want your life to stand for before you climb the ladder, so you don’t discover it was leaning against the wrong wall.", "Covey suggests writing a personal mission statement, a short description of who you want to be and what you want to do, as a compass for daily decisions."] },
+      { "t": "Habit 3: Put first things first", "p": ["Sort tasks by urgency and importance. Most people live in the urgent quadrants, putting out fires. Effective people spend more time on what’s important but not urgent: planning, relationships, prevention, growth.", "Plan by the week rather than the day, around your roles and goals, and learn to say no to the unimportant so you can say yes to what matters."] },
+      { "t": "Habits 4 to 6: Win together", "p": ["Think win-win: seek agreements that benefit everyone, rather than assuming one side must lose. Seek first to understand, then to be understood: listen to understand, not to reply, and people become open to your view.", "Synergise: when people with different strengths respect their differences, the whole becomes more than the sum of its parts. Creative cooperation often finds a third option no one had imagined."] },
+      { "t": "Habit 7: Sharpen the saw", "p": ["A woodcutter too busy to sharpen his saw works harder and achieves less. Renewal is what keeps all the other habits going.", "Covey describes four areas to renew regularly: physical (exercise, rest, food), mental (reading, learning), social and emotional (relationships, service), and spiritual (values, reflection, nature)."] }
+    ],
+    "takeaways": ["Effectiveness grows from character and principles", "Respond by choice, and act within your circle of influence", "Define your end goal and plan around what’s important", "Seek win-win, listen first, and value differences", "Keep renewing body, mind, heart and spirit"]
+  },
+  {
+    "id": "getting-things-done",
+    "title": "Getting Things Done",
+    "author": "David Allen",
+    "year": 2001,
+    "cat": "habits",
+    "hook": "Get everything out of your head to think clearly.",
+    "about": "David Allen’s method rests on a simple insight: your mind is for having ideas, not holding them. By capturing every commitment in a trusted system and deciding the next action for each, you free your attention to focus on the work in front of you, with a mind like still water.",
+    "forWho": ["People juggling many projects and roles", "Anyone who lies awake remembering tasks", "Teams that want clearer next steps"],
+    "ideas": [
+      { "t": "Open loops drain you", "p": ["Every unfinished commitment you hold in your head, from a call to return to a project to start, is an open loop. Your mind keeps reminding you of them, often at the wrong time.", "The stress comes less from having too much to do than from not having it clearly defined and parked somewhere you trust. Once everything is captured, your mind relaxes."] },
+      { "t": "Capture everything", "p": ["Collect every idea, task and commitment into a small number of inboxes: a paper tray, a notes app, an email inbox. Nothing should live only in your head.", "A first full sweep can take hours, but the relief is striking. After that, capturing becomes a habit you do as soon as something comes to mind."] },
+      { "t": "Clarify: what’s the next action?", "p": ["Go through each item and decide what it is. Is it actionable? If not, bin it, file it for reference, or put it on a someday list.", "If it is, decide the very next physical action. If it takes less than two minutes, do it now. Otherwise delegate it, or put it on a list. Anything needing more than one step is a project, and needs its own next action."] },
+      { "t": "Organise by context", "p": ["Keep lists sorted by where or with what you can act: calls, at the computer, errands, at home. When you’re in a place, you can see exactly what you could do there.", "Keep a projects list, a waiting-for list for things others owe you, a calendar only for things that must happen on a given day, and a someday list for ideas you’re not committed to yet."] },
+      { "t": "Review weekly", "p": ["The weekly review keeps the system trustworthy. Once a week, empty your inboxes, update your lists, look ahead at the calendar, and check that every project has a next action.", "Without the review, lists go stale and your mind starts holding things again. With it, you get a regular moment of perspective on your whole life."] },
+      { "t": "Choose what to do in the moment", "p": ["With everything captured, deciding what to do now becomes easier. Consider your context, the time you have, your energy, and then priority.", "Allen also offers levels of perspective, from current actions up to projects, areas of responsibility, goals, vision and purpose, so daily work stays connected to what matters."] }
+    ],
+    "takeaways": ["Your mind is for having ideas, not holding them", "Capture every commitment in a trusted place", "Decide the next physical action for each item", "Keep lists by context and review them weekly", "Choose what to do by context, time, energy and priority"]
+  },
+  {
+    "id": "how-to-win-friends",
+    "title": "How to Win Friends and Influence People",
+    "author": "Dale Carnegie",
+    "year": 1936,
+    "cat": "people",
+    "hook": "Timeless rules for warmth, respect and persuasion.",
+    "about": "Dale Carnegie’s classic shows that getting on with people is a skill. His principles are simple: show real interest, make others feel important, avoid needless criticism, and lead by encouragement. Decades later, they still describe how trust is built.",
+    "forWho": ["Anyone who finds social situations hard", "People in sales, teaching or management", "Readers who want kinder, more effective conversations"],
+    "ideas": [
+      { "t": "Don’t criticise, condemn or complain", "p": ["Criticism puts people on the defensive and makes them justify themselves. Even when someone is clearly wrong, they rarely see it that way.", "Instead of condemning, try to understand why people do what they do. It’s more useful and breeds tolerance and kindness."] },
+      { "t": "Give honest appreciation", "p": ["One of the deepest human desires is to feel important. People respond warmly to sincere appreciation, and it’s rarely given.", "This isn’t flattery, which is insincere and easily seen through. It’s noticing what people do well and saying so."] },
+      { "t": "Become genuinely interested in others", "p": ["You make more friends in two months by being interested in other people than in two years trying to get them interested in you.", "Remember names, smile, and encourage others to talk about themselves. Talk in terms of their interests. Good listeners are seen as good conversationalists."] },
+      { "t": "Win people to your way of thinking", "p": ["The only way to win an argument is to avoid it. Even if you win on the facts, the other person resents it.", "Show respect for others’ opinions and never say outright that they’re wrong. If you’re wrong, admit it quickly. Begin in a friendly way, get early agreement, and let the other person feel the idea is theirs."] },
+      { "t": "Lead without causing resentment", "p": ["Begin with praise, call attention to mistakes indirectly, and talk about your own mistakes first. Ask questions instead of giving orders.", "Let the other person save face. Praise every improvement, give people a fine reputation to live up to, and make faults seem easy to correct."] }
+    ],
+    "takeaways": ["Avoid criticism; seek to understand", "Offer sincere appreciation", "Show real interest and listen well", "Avoid arguments and let others keep their pride", "Lead by encouragement and example"]
+  },
+  {
+    "id": "nonviolent-communication",
+    "title": "Nonviolent Communication",
+    "author": "Marshall B. Rosenberg",
+    "year": 1999,
+    "cat": "people",
+    "hook": "Four steps to speak honestly and listen with empathy.",
+    "about": "Psychologist Marshall Rosenberg offers a way of speaking and listening that reduces conflict and builds connection. Instead of blame and demands, it asks us to express observations, feelings, needs and requests, and to hear the same in others.",
+    "forWho": ["Couples, parents and families in conflict", "Teams that want calmer disagreements", "Anyone who wants to be heard without hurting"],
+    "ideas": [
+      { "t": "Language that blocks compassion", "p": ["Much everyday speech is quietly violent: judging, labelling, comparing, demanding, denying responsibility. It provokes defence rather than understanding.", "Rosenberg suggests a different focus: what is alive in each of us right now, and what would make life more wonderful."] },
+      { "t": "Observe without evaluating", "p": ["The first step is to describe what happened, as a camera would see it, without mixing in judgement. “You came in at eleven” is an observation; “You’re always late” is an evaluation.", "Separating the two is surprisingly hard, but it lets the other person hear you without immediately defending themselves."] },
+      { "t": "Name feelings, not thoughts", "p": ["Next, say how you feel: worried, lonely, delighted. Be careful with words that sound like feelings but are really interpretations of others, like “ignored” or “betrayed”.", "A rich vocabulary of feelings helps. It makes you more honest and helps others connect with you."] },
+      { "t": "Connect feelings to needs", "p": ["Our feelings come from our own needs, met or unmet, not from what others do. Others may trigger them, but they don’t cause them.", "Saying “I feel anxious because I need to know you’re safe” takes responsibility and points to something universal that anyone can understand."] },
+      { "t": "Make clear requests", "p": ["Finally, ask for a concrete action, in positive language: what you want, not what you don’t want. “Would you text me if you’ll be after ten?”", "A request isn’t a demand. If refusal brings blame or guilt, it was a demand. True requests leave the other person free to say no."] },
+      { "t": "Listen with empathy", "p": ["The same four steps work in listening. Behind harsh words, try to hear what the other person observes, feels, needs and requests.", "Empathy means being present without rushing to fix, advise or reassure. When people feel heard, they become far more willing to hear you."] }
+    ],
+    "takeaways": ["Describe what happened without judging", "Name your feelings honestly", "Link feelings to universal needs", "Ask for concrete actions, not demands", "Listen for feelings and needs behind words"]
+  }
+]

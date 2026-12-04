@@ -7,7 +7,7 @@ import { followFromOpml, opmlOf, opmlShows } from './podcasts';
 // AntennaPod, Overcast, Apple Podcasts on a Mac). The file is picked or handed over by the phone; nothing is sent.
 
 /** Pick another app's OPML file and follow its shows. Null when nothing was picked. */
-export async function importShows(): Promise<{ added: number; had: number; why?: string } | null> {
+export async function importShows(onRead?: (shows: number) => void): Promise<{ added: number; had: number; why?: string } | null> {
   let f: File;
   try {
     const picked = await File.pickFileAsync({ mimeTypes: '*/*' });
@@ -24,6 +24,7 @@ export async function importShows(): Promise<{ added: number; had: number; why?:
   }
   const shows = opmlShows(text);
   if (!shows.length) return { added: 0, had: 0, why: 'That file has no shows in it. Pick the OPML file your podcast app exported.' };
+  onRead?.(shows.length);
   return followFromOpml(shows);
 }
 

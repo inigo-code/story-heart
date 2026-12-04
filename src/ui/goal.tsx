@@ -1,12 +1,13 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { Easing, ReduceMotion, useAnimatedProps, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, ReduceMotion, useAnimatedProps, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 
 import { counts, dayKey } from '@/lib/progress';
 
 import { Flame } from './flame';
 import { Tap } from './motion';
+import { Burst } from './streakFx';
 import { Icon, T } from './parts';
 import { C, alpha } from './theme';
 
@@ -38,6 +39,18 @@ export function Ring({ done, goal, size = 40, stroke = 3.5, children }: { done: 
 
 /** The streak and today's ring, for the top of Home. A long press plays the celebration in development builds. */
 export function DayBadges({ streak, minutes, goal, onPress, onLongPress }: { streak: number; minutes: number; goal: number; onPress?: () => void; onLongPress?: () => void }) {
+  // When the streak grows while Home is open (the day's goal just met), the flame jumps and throws sparks.
+  const was = useRef(streak);
+  const [won, setWon] = useState(0);
+  const pop = useSharedValue(1);
+  useEffect(() => {
+    if (streak > was.current) {
+      pop.set(withSequence(withTiming(1.6, { duration: 180, easing: Easing.out(Easing.quad), reduceMotion: ReduceMotion.System }), withSpring(1, { damping: 7, stiffness: 180, reduceMotion: ReduceMotion.System })));
+      setWon((n) => n + 1);
+    }
+    was.current = streak;
+  }, [streak, pop]);
+  const popStyle = useAnimatedStyle(() => ({ transform: [{ scale: pop.get() }] }));
   return (
     <Tap
       onPress={onPress}
@@ -46,7 +59,12 @@ export function DayBadges({ streak, minutes, goal, onPress, onLongPress }: { str
       accessibilityLabel={`${streak} day streak. ${Math.round(minutes)} of ${goal} minutes today`}
       scale={0.94}
       style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40, borderRadius: 20, backgroundColor: C.card, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: C.line, paddingLeft: 9, paddingRight: 4, gap: 6 }}>
-      <Flame size={20} lit={streak > 0} />
+      <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+        {won ? <Burst key={won} size={46} /> : null}
+        <Animated.View style={popStyle}>
+          <Flame size={20} lit={streak > 0} flicker={streak > 0 && minutes >= goal} />
+        </Animated.View>
+      </View>
       <T v="label" style={{ fontSize: 14 }}>
         {streak}
       </T>

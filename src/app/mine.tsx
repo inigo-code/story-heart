@@ -112,7 +112,7 @@ export default function YourBooks() {
 
       {phone ? (
         <Rise i={1} style={{ flexDirection: 'row', gap: 10, paddingHorizontal: GUTTER, marginTop: 16 }}>
-          <Button label={busy ? 'Adding…' : 'Add files'} icon="note-add" style={{ flex: 1 }} onPress={add} disabled={busy} />
+          <Button label={busy ? 'Adding…' : 'Add files'} icon="note-add" style={{ flex: 1 }} onPress={add} busy={busy} />
           <Button kind="outline" label="Add a folder" icon="create-new-folder" style={{ flex: 1 }} onPress={folder} />
         </Rise>
       ) : null}

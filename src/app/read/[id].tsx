@@ -486,7 +486,8 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
         {/* A strip fills the screen, as webtoon apps have it: its page and place show with the controls. */}
         {reading && !comicHow?.strip ? (
           <>
-            <View pointerEvents="none" style={[styles.quiet, { top: 0, height: MARGIN }]}>
+            {/* Solid, so text scrolled under them (Scroll) never shows through the chapter's name or the time left. */}
+            <View pointerEvents="none" style={[styles.quiet, { top: 0, height: MARGIN, backgroundColor: theme.bg }]}>
               <T v="small" color={theme.mute} numberOfLines={1} style={{ maxWidth: '70%' }}>
                 {chapterShown || b.title}
               </T>
@@ -496,7 +497,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
                 </View>
               ) : null}
             </View>
-            <View pointerEvents="none" style={[styles.quiet, { bottom: 0, height: MARGIN, justifyContent: 'space-between', flexDirection: 'row', paddingHorizontal: GUTTER + 2 }]}>
+            <View pointerEvents="none" style={[styles.quiet, { bottom: 0, height: MARGIN, backgroundColor: theme.bg, justifyContent: 'space-between', flexDirection: 'row', paddingHorizontal: GUTTER + 2 }]}>
               <T v="small" color={theme.mute}>
                 {page ? `Page ${page.current + 1} of ${page.total}` : left ? `${left} min left in chapter` : ''}
               </T>

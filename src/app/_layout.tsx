@@ -23,6 +23,7 @@ import '@/lib/podSync';
 import { startProblemLog } from '@/lib/problemReport';
 import { retryWaiting } from '@/lib/articles';
 import { startShareIntake } from '@/lib/shareIntake';
+import { startTidy } from '@/lib/tidy';
 import { useSettings } from '@/lib/settings';
 import { CelebrationHost } from '@/ui/celebrate';
 import { ShelfSheetHost } from '@/ui/diary';
@@ -101,6 +102,7 @@ export default function RootLayout() {
     if (ready) SplashScreen.hideAsync().catch(() => {});
   }, [ready]);
   useEffect(() => warmLibrary(), []);
+  useEffect(() => startTidy(), []);
   useEffect(() => startAbsSync(), []);
   // The reading reminder is set again each time the app opens, so a changed time or a restored phone always holds.
   useEffect(() => {

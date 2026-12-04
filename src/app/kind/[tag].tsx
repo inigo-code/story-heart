@@ -1,12 +1,13 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useMemo } from 'react';
-import { FlatList, View, useWindowDimensions } from 'react-native';
+import { useMemo, useState } from 'react';
+import { FlatList, ScrollView, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { allBooks, picksFor } from '@/lib/catalog';
 import { useSettings } from '@/lib/settings';
 import { BookTile } from '@/ui/books';
-import { RoundButton, T, useMiniRoom } from '@/ui/parts';
+import { tick } from '@/ui/motion';
+import { Chip, RoundButton, T, useMiniRoom } from '@/ui/parts';
 import { C, GUTTER } from '@/ui/theme';
 
 // One shelf of the free library in full ("See all" from a Library shelf): every book of its kinds, the hand-picked
@@ -26,7 +27,33 @@ export default function KindPage() {
   const tags = useMemo(() => (tag ?? '').split(','), [tag]);
   const audio = tags.includes('audio');
   const { langs, interests } = useSettings();
-  const books = useMemo(() => (tags.includes('picks') ? picksFor(langs, interests) : allBooks().filter((b) => (audio ? !!b.audiobook : tags.includes('*') ? b.lang === 'en' && b.id.startsWith('pg-') : b.tags.some((t) => tags.includes(t))))), [tags, audio, langs, interests]);
+  const shelf = useMemo(() => (tags.includes('picks') ? picksFor(langs, interests) : allBooks().filter((b) => (audio ? !!b.audiobook : tags.includes('*') ? b.lang === 'en' && b.id.startsWith('pg-') : b.tags.some((t) => tags.includes(t))))), [tags, audio, langs, interests]);
+  // Narrowing a shelf, as the audiobook apps have it: by kind of book, language, and in order of most read, A to Z, or
+  // (audiobooks) shortest first.
+  const [genre, setGenre] = useState<string | null>(null);
+  const [lang, setLang] = useState<'all' | 'en' | 'ta'>('all');
+  const [order, setOrder] = useState<'popular' | 'az' | 'short'>('popular');
+  const genres = useMemo(() => {
+    const n = new Map<string, number>();
+    for (const b of shelf) for (const t of b.tags) if (!tags.includes(t)) n.set(t, (n.get(t) ?? 0) + 1);
+    return [...n].filter(([, c]) => c >= 3 && c < shelf.length).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([t]) => t);
+  }, [shelf, tags]);
+  const both = useMemo(() => shelf.some((b) => b.lang === 'ta') && shelf.some((b) => b.lang !== 'ta'), [shelf]);
+  const books = useMemo(() => {
+    const list = shelf.filter((b) => (!genre || b.tags.includes(genre)) && (lang === 'all' || (lang === 'ta' ? b.lang === 'ta' : b.lang !== 'ta')));
+    if (order === 'az') return [...list].sort((a, b) => a.title.localeCompare(b.title));
+    if (order === 'short') return [...list].sort((a, b) => (a.librivox?.[1] ?? 9e9) - (b.librivox?.[1] ?? 9e9));
+    return list;
+  }, [shelf, genre, lang, order]);
+  const pick = <V,>(set: (v: V) => void, v: V) => {
+    tick();
+    set(v);
+  };
+  const ORDERS: { id: typeof order; label: string }[] = [
+    { id: 'popular', label: 'Most read' },
+    { id: 'az', label: 'A to Z' },
+    ...(audio ? [{ id: 'short' as const, label: 'Shortest' }] : []),
+  ];
   const tile = Math.floor((width - GUTTER * 2 - GAP * (COLUMNS - 1)) / COLUMNS);
 
   return (
@@ -47,8 +74,31 @@ export default function KindPage() {
             <T v="display" accessibilityRole="header" style={{ paddingHorizontal: GUTTER, marginTop: 14 }}>
               {title ?? tags.join(', ')}
             </T>
-            <T v="meta" color={C.ink2} style={{ paddingHorizontal: GUTTER, marginTop: 4 }}>
-              {books.length ? `${books.length.toLocaleString('en-IN')} free ${audio ? (books.length === 1 ? 'audiobook' : 'audiobooks') : books.length === 1 ? 'book' : 'books'}` : 'No books on this shelf yet.'}
+            {genres.length ? (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 8, paddingTop: 14 }}>
+                <Chip label="All" on={!genre} onPress={() => pick(setGenre, null)} />
+                {genres.map((g) => (
+                  <Chip key={g} label={g} on={genre === g} onPress={() => pick(setGenre, genre === g ? null : g)} />
+                ))}
+              </ScrollView>
+            ) : null}
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 16, rowGap: 8, paddingHorizontal: GUTTER, marginTop: 14 }}>
+              {ORDERS.map((o) => (
+                <T key={o.id} v="metaM" color={order === o.id ? C.ink : C.mute} onPress={() => pick(setOrder, o.id)} accessibilityRole="radio" accessibilityState={{ checked: order === o.id }} suppressHighlighting>
+                  {o.label}
+                </T>
+              ))}
+              {both ? <View style={{ width: 1, height: 14, backgroundColor: C.line }} /> : null}
+              {both
+                ? (['all', 'en', 'ta'] as const).map((l) => (
+                    <T key={l} v="metaM" color={lang === l ? C.ink : C.mute} onPress={() => pick(setLang, l)} accessibilityRole="radio" accessibilityState={{ checked: lang === l }} suppressHighlighting>
+                      {l === 'all' ? 'All languages' : l === 'en' ? 'English' : 'தமிழ்'}
+                    </T>
+                  ))
+                : null}
+            </View>
+            <T v="meta" color={C.ink2} style={{ paddingHorizontal: GUTTER, marginTop: 10 }}>
+              {books.length ? `${books.length.toLocaleString('en-IN')} free ${audio ? (books.length === 1 ? 'audiobook' : 'audiobooks') : books.length === 1 ? 'book' : 'books'}` : (shelf.length ? 'Nothing here with these choices.' : 'No books on this shelf yet.')}
             </T>
           </View>
         }

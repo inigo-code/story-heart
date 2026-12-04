@@ -2,7 +2,10 @@ import { useRouter } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 
 import { allBooks } from '@/lib/catalog';
-import { SUMMARIES, type Summed } from '@/lib/summaries';
+import { KEY_IDEAS, findKeyIdeas, inProgress, minutesOf, useKeyProgress } from '@/lib/keyIdeas';
+import type { KeyIdeas } from '@/lib/keyIdeas';
+import { useSettings } from '@/lib/settings';
+import type { Summed } from '@/lib/summaries';
 import { useSummary } from '@/lib/summary';
 
 import { Cover, artFor } from './cover';
@@ -10,10 +13,42 @@ import { Rise, Tap, tick } from './motion';
 import { Icon, SectionHead, T } from './parts';
 import { C, GUTTER, R } from './theme';
 
-// The Summary card on a book's page (a free one's, or one found in search), as Headway puts it beside a book: shown
-// only once Wikipedia is found to have a summary of the book, and opening it in the app.
+// The Summary card on a book's page (a free one's, or one found in search), as Headway puts it beside a book: the book's
+// key ideas when Story Heart has them, else Wikipedia's summary once one is found.
 
-export function SummaryCard({ title, author, lang, cover, free, i = 3 }: { title: string; author: string; lang: 'en' | 'ta'; cover?: string; free?: string; i?: number }) {
+export function SummaryCard(props: { title: string; author: string; lang: 'en' | 'ta'; cover?: string; free?: string; i?: number }) {
+  const k = findKeyIdeas(props.title, props.author);
+  return k ? <KeyIdeasCard k={k} i={props.i} /> : <WikiCard {...props} />;
+}
+
+function KeyIdeasCard({ k, i = 3 }: { k: KeyIdeas; i?: number }) {
+  const router = useRouter();
+  return (
+    <Rise i={i}>
+      <Tap
+        onPress={() => (tick(), router.push({ pathname: '/ideas/[id]', params: { id: k.id } }))}
+        accessibilityRole="button"
+        accessibilityLabel={`Key ideas. ${k.ideas.length} ideas in ${minutesOf(k)} minutes`}
+        scale={0.985}
+        style={{ marginHorizontal: 18, marginTop: 10, backgroundColor: 'rgba(0,0,0,0.18)', borderRadius: R.card, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ width: 46, height: 46, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="lightbulb" color={C.white} filled />
+        </View>
+        <View style={{ flex: 1 }}>
+          <T v="label" color={C.white}>
+            Key ideas
+          </T>
+          <T v="meta" color="rgba(255,255,255,0.75)">
+            {`${k.ideas.length} ideas in ${minutesOf(k)} minutes, to read or hear`}
+          </T>
+        </View>
+        <Icon name="chevron-right" size={22} color="rgba(255,255,255,0.75)" />
+      </Tap>
+    </Rise>
+  );
+}
+
+function WikiCard({ title, author, lang, cover, free, i = 3 }: { title: string; author: string; lang: 'en' | 'ta'; cover?: string; free?: string; i?: number }) {
   const router = useRouter();
   const ref = useSummary(title, author, lang);
   if (!ref) return null;
@@ -60,23 +95,43 @@ function freeCopy(s: Summed): string | undefined {
   return allBooks().find((b) => normTitle(b.roman ?? b.title) === t && (b.authorRoman ?? b.author).toLowerCase().includes(who))?.id;
 }
 
-/** The Summaries shelf: popular books in a few minutes each, ideas first (Headway's library, from Wikipedia). */
+/** The Summaries shelf: popular books' key ideas in a few minutes each, the ones begun first (Headway's library). */
 export function SummaryShelf({ i = 3, limit = 16 }: { i?: number; limit?: number }) {
   const router = useRouter();
-  const open = (s: Summed) => {
-    tick();
-    const free = freeCopy(s);
-    router.push({ pathname: '/summary', params: { title: s.title, author: s.author, lang: 'en', ...(free ? { free } : {}) } });
-  };
+  const s = useSettings();
+  const progress = useKeyProgress();
+  const begun = inProgress(progress);
+  const rest = KEY_IDEAS.filter((k) => !begun.includes(k) && s.langs.includes(k.lang ?? 'en'));
   return (
     <Rise i={i} style={{ marginTop: 26 }}>
-      <SectionHead title="Summaries" sub="Popular books in a few minutes each, from Wikipedia" onPress={() => router.push('/summaries')} />
+      <SectionHead title="Summaries" sub="Popular books’ key ideas, in a few minutes each" onPress={() => router.push('/summaries')} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 14, paddingTop: 14 }}>
-        {SUMMARIES.slice(0, limit).map((s) => (
-          <SummaryTile key={s.title} s={s} width={108} onPress={() => open(s)} />
+        {[...begun, ...rest].slice(0, limit).map((k) => (
+          <KeyTile key={k.id} k={k} width={108} part={progress[k.id] && !progress[k.id]!.finishedAt ? (progress[k.id]!.most ?? 0) / (k.ideas.length + 1) : undefined} />
         ))}
       </ScrollView>
     </Rise>
+  );
+}
+
+/** A summary's cover with how long it takes, and how far the reader got. */
+export function KeyTile({ k, width, part }: { k: KeyIdeas; width: number; part?: number }) {
+  const router = useRouter();
+  return (
+    <Tap onPress={() => (tick(), router.push({ pathname: '/ideas/[id]', params: { id: k.id } }))} accessibilityRole="button" accessibilityLabel={`${k.title}, ${k.author}. Key ideas in ${minutesOf(k)} minutes`} scale={0.97} style={{ width }}>
+      <Cover width={width} title={k.title} author={k.author} art={artFor(k.title)} />
+      {part ? (
+        <View style={{ height: 3, borderRadius: 2, backgroundColor: C.band, marginTop: 8, overflow: 'hidden' }}>
+          <View style={{ width: `${Math.max(6, Math.round(part * 100))}%`, height: 3, backgroundColor: C.ink }} />
+        </View>
+      ) : null}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: part ? 6 : 8 }}>
+        <Icon name="schedule" size={13} color={C.ink2} />
+        <T v="meta" color={C.ink2} style={{ fontSize: 12 }}>
+          {`${minutesOf(k)} min · ${k.ideas.length} ideas`}
+        </T>
+      </View>
+    </Tap>
   );
 }
 

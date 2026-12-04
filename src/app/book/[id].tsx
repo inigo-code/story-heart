@@ -21,8 +21,9 @@ import { SHELF_ICON, chooseShelf } from '@/ui/diary';
 import { listenTo } from '@/ui/listen';
 import { openMenu, type MenuItem } from '@/ui/menu';
 import { Rise, Tap, tick } from '@/ui/motion';
+import { BookFriends } from '@/ui/friends';
 import { SummaryCard } from '@/ui/summary';
-import { Button, Icon, RoundButton, SectionHead, T, useMiniRoom } from '@/ui/parts';
+import { Button, Icon, RoundButton, SectionHead, Settled, T, useMiniRoom } from '@/ui/parts';
 import { C, F, GUTTER, R, fontFor, hasTamil } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
@@ -224,6 +225,7 @@ export default function BookPage() {
         {b.mine || comic ? null : <SummaryCard title={b.authorRoman && b.roman ? b.roman : b.title} author={by} lang={b.lang === 'ta' && !b.roman ? 'ta' : 'en'} />}
 
         <View style={{ backgroundColor: C.page, marginTop: 26, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 24, paddingBottom: insets.bottom + 40 + mini, minHeight: 600 }}>
+          <BookFriends bookKey={`free:${b.id}`} />
           {b.about ? (
             <View style={{ paddingHorizontal: GUTTER }}>
               <T v="section" accessibilityRole="header">
@@ -271,10 +273,12 @@ export default function BookPage() {
           </View>
 
           {alike.length ? (
-            <View style={{ marginTop: 28 }}>
-              <SectionHead title={more.length ? `More by ${by}` : 'You may also like'} />
-              <BookRow books={alike} width={108} />
-            </View>
+            <Settled height={240}>
+              <View style={{ marginTop: 28 }}>
+                <SectionHead title={more.length ? `More by ${by}` : 'You may also like'} />
+                <BookRow books={alike} width={108} />
+              </View>
+            </Settled>
           ) : null}
         </View>
       </ScrollView>

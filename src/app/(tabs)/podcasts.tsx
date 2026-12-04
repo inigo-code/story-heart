@@ -18,7 +18,7 @@ import { Button, Icon, SectionHead, T, TabPage } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
 import { ChartRow, EpisodeRow, FolderCard, OnAirHero, Shimmer, ShowTile, foldersOf } from '@/ui/podcast';
 import { C, GUTTER, R } from '@/ui/theme';
-import { toast } from '@/ui/toast';
+import { toast, working } from '@/ui/toast';
 
 // Podcasts, in two places, as the podcast apps have them (Pocket Casts, Apple Podcasts, Overcast):
 // - Your podcasts, first once anything is followed: episodes begun (Continue listening), new episodes from the shows
@@ -112,7 +112,8 @@ function RowsSkeleton({ n = 4 }: { n?: number }) {
 /** Bring shows from another podcast app (its OPML file), and say what came. */
 async function bringShows() {
   tick();
-  const r = await importShows();
+  let done = () => {};
+  const r = await importShows((n) => (done = working(n === 1 ? 'Adding one show…' : `Adding ${n} shows…`))).finally(() => done());
   if (!r) return;
   if (r.why) return toast(r.why, undefined, 'info');
   const had = r.had ? ` ${r.had} you already follow.` : '';
