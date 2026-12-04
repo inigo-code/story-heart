@@ -95,7 +95,9 @@ apps, build your own version of it and don't fail to be creative"). What is Stor
 - **A shelf of days.** The streak is books, not fire: the celebration is reading by lamplight (a book opens and turns
   its pages, the story flame rises from its gutter, "Day 4" in the serif, and the day drops onto this week's shelf as a
   spine). The streak page is a bookcase calendar: each week a shelf, each day read a spine, taller for longer.
-- **The story flame** is the app's own mark, and it is the streak's flame everywhere.
+- **The icon** is the book that sounds: an open book in the flame's orange with cream pages, and rising from it a
+  sound wave whose rose bars make a heart, on warm near-black (`scripts/make-icons.mjs`, chosen 2026-12-04).
+- **The story flame** was the first icon; it stays the streak's flame everywhere.
 - **The ink tab bar:** one ink pill; the open tab unfolds into a cream capsule with its name; search lives inside it.
 - **A bookmark ribbon** drops onto a cover when the book goes on a shelf.
 - **Three books for three shelves.** Putting a book on a shelf opens a sheet where Want to read, Reading now and Read

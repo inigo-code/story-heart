@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><defs><radialGradient id="glow" cx="50%" cy="42%" r="72%"><stop offset="0" stop-color="#2a2622"/><stop offset="1" stop-color="#131110"/></radialGradient></defs><rect width="512" height="512" rx="112" fill="url(#glow)"/>
+  <path d="M110 246V226a146 146 0 0 1 292 0V246" fill="none" stroke="#F2843A" stroke-width="26" stroke-linecap="round"/>
+  <rect x="164" y="152" width="222" height="270" rx="22" fill="#F3EEE7"/>
+  <rect x="372" y="222" width="12" height="5" rx="2.5" fill="#d8cdbd"/><rect x="372" y="265.52" width="12" height="5" rx="2.5" fill="#d8cdbd"/><rect x="372" y="309.03999999999996" width="12" height="5" rx="2.5" fill="#d8cdbd"/><rect x="372" y="352.56" width="12" height="5" rx="2.5" fill="#d8cdbd"/>
+  <rect x="140" y="140" width="222" height="286" rx="28" fill="#FBF6EC"/>
+  <path d="M140 345.91999999999996h222v52.08000000000001a28 28 0 0 1-28 28H168a28 28 0 0 1-28-28z" fill="#EFE3CC"/>
+  <path d="M168 140h14v286h-14a28 28 0 0 1-28-28V168a28 28 0 0 1 28-28z" fill="#d8c3a0"/>
+  <circle cx="262" cy="262" r="60" fill="#121110"/>
+  <circle cx="262" cy="262" r="57.42" fill="none" stroke="#F2843A" stroke-width="5.2"/>
+  <circle cx="262" cy="262" r="47.400000000000006" fill="#2a1608"/>
+  <circle cx="262" cy="262" r="47.400000000000006" fill="none" stroke="#77391a" stroke-width="3.0"/>
+  <path transform="translate(262 264) scale(0.290) translate(-256 -262)" d="M256 382C176 320 138 274 138 224C138 184 169 154 208 154C229 154 246 164 256 182C266 164 283 154 304 154C343 154 374 184 374 224C374 274 336 320 256 382Z" fill="#FF4D6D"/>
+  <circle cx="240.26086956521738" cy="238.231884057971" r="5.5" fill="#F3EEE7" opacity=".85"/>
+  <rect x="212" y="380" width="100" height="16" rx="8" fill="#d8c3a0"/>
+  <g fill="none" stroke="#F2843A" stroke-width="12" stroke-linecap="round"><path d="M191.4 299.6 A80 80 0 0 1 191.4 224.4"/><path d="M171.4 304.3 A100 100 0 0 1 171.4 219.7"/><path d="M332.6 224.4 A80 80 0 0 1 332.6 299.6"/><path d="M352.6 219.7 A100 100 0 0 1 352.6 304.3"/></g>
+  <rect x="82" y="230" width="56" height="116" rx="24.08" fill="#121110" stroke="#ffd8b8" stroke-width="7"/><rect x="96" y="248" width="28" height="80" rx="12" fill="#F2843A"/><rect x="374" y="230" width="56" height="116" rx="24.08" fill="#121110" stroke="#ffd8b8" stroke-width="7"/><rect x="388" y="248" width="28" height="80" rx="12" fill="#F2843A"/></svg>

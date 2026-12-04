@@ -88,6 +88,16 @@ compares it with the other apps'. Both previews are the canvas's third board. **
 and 24 dp. When the Expo app is made here, keep `assets/`, `scripts/` and `store/` (resvg then
 comes from the app's own node_modules; until then the script borrows Kural Heart's).
 
+### A new icon, 2026-12-04
+Inigo found the story flame with its heart religious. Rounds 4 to 11 in `design/icon-ideas/` tried a listening book,
+headphone bands, minimal signals ("doesn't match the other icons"), the Heart Apps family's lens style, a book in
+headphones in the app's flame orange, and, after a search of about 200 Play icons (six audiobook apps already put a
+book in headphones; Audible and others are orange tiles with waves), a speaking book. Inigo asked for fresh ideas
+with no references; round 12 (`round12-fresh.png`, `make_round12_fresh.mjs`) has four, and **Inigo chose idea 2**:
+an open book in the flame's orange, cream pages, and a sound wave rising from it whose rose bars make a heart, on
+warm near-black. Book, audiobook and podcast in one shape. `scripts/make-icons.mjs` renders the set from it. The
+story flame stays the streak's flame.
+
 ### The new look, built, 2026-12-02
 Inigo found Endpapers and two later rounds short of Headway and Blinkist, asked to start fresh, connected Mobbin and
 had the app built in the direction drawn from it (`design/fresh/D.png`): Apple Books' structure, Headway's streak and

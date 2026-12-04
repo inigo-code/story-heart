@@ -52,8 +52,15 @@ and `--profile production` (the Play bundle). Each bumps versionCode in app.json
   a cross on the paused mini player; Audiobooks on Home, in Library (row, chip, See all at `/kind/audio`) and Search;
   Search's "In your libraries" (`librarySearch.ts`), and every catalogue page keeps its search; the reader's pinch for
   type size, sliding page turns (foliate's `animated`, off with reduce motion), and volume keys as the media volume
-  while reading aloud (`setMediaVolume` in `modules/volume-keys`). **Open:** the logo: Inigo finds the flame and heart
-  religious; three new directions in `design/icon-ideas/round4.png` (`make_round4.mjs`) wait for a choice.
+  while reading aloud (`setMediaVolume` in `modules/volume-keys`). The logo, which Inigo found religious, is replaced
+  (QA.md 65): after rounds 4 to 12 in `design/icon-ideas/` (signals, the family's style, book with headphones, a
+  Play search of about 200 icons, then fresh ideas) Inigo chose round 12's idea 2, an open book with a sound wave
+  rising from it whose bars make a heart. `scripts/make-icons.mjs` draws it (adaptive mark at 0.66); the notification
+  glyph (a whole heart over the book) is `story()` in `Tools\expo
+otification-icons.mjs`; the feature graphic's
+  icon, the site draft's icon and favicon, and `assets/story-heart.png` on the Kural, Mentor, Prompt and Watch Heart
+  sites (committed there, not pushed) and `Tools\heart-apps\icons\story-heart.png` all show it. It is native: it
+  reaches phones with the next APK.
 - **Pending work, done on 2026-12-03 ("do pending").**
   - **Keep-alive and backup:** `supabase/schema.sql` gains `ping()` (returns 1, open to signed-out callers; already run
     on the project), because the tables are closed to them. In the backups repo (`Prompt Heart\backups`, private

@@ -52,12 +52,13 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
   `log.tsx` (`Stars`, the log sheet `openLog`), `miniPlayer.tsx` (over the tab bar), `listen.ts` (`listenTo`), `quote.tsx` (`QuoteCard`), `track.tsx` (the one slider), `celebrate.tsx` and `flame.tsx`
   (the streak), `podcast.tsx`, `welcome.tsx`, `icons.tsx` (Material Icons rounded and outlined), `toast.tsx`, `whatsNew.tsx`, `updates.tsx` (the over-the-air update check and restart), `lockGate.tsx` (the lock screen over the app).
 - `assets/fonts/`: static cuts made by `tools/fonts/make_fonts.py` from `assets/fonts/source/` (variable fonts, OFL).
-- `scripts/make-icons.mjs`: the launcher, adaptive, splash, favicon and Play icons from the story flame.
+- `scripts/make-icons.mjs`: the launcher, adaptive, splash, favicon and Play icons from the mark (an open book with a
+  heart of sound bars rising from it; the rounds that led to it are in `design/icon-ideas/`).
   `scripts/ota.mjs`: over-the-air updates per channel.
 - `docs/`: the README's `hero.png` and `gallery.png`, made from demo-diary screenshots by
   `python -I tools/readme/make_readme_images.py <screens dir>` (after Kural Heart's).
 - `design/`: `fresh/` (the directions; `D` is the one built), `directions/make_premium.py` (the earlier Endpapers
-  board), `story-heart-icon.svg`, `icon-preview.png`.
+  board), `story-heart-icon.svg`, `icon-preview.png`, `icon-launcher.png` (the icon in the emulator's app drawer).
 - `plugins/withHomeServers.js`: plain HTTP and the reader's own certificates, for home servers (the app's code keeps
   plain HTTP to home-network addresses).
 - `plugins/withOptionalHardware.js`: shared by all Heart Apps (master in `..\Tools\expo\`); keep it last in app.json.

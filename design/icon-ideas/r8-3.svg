@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><defs><radialGradient id="glow" cx="50%" cy="42%" r="72%"><stop offset="0" stop-color="#2a2622"/><stop offset="1" stop-color="#131110"/></radialGradient></defs><rect width="512" height="512" rx="112" fill="url(#glow)"/>
+    <g fill="none" stroke="#F3EEE7" stroke-width="16" stroke-linecap="round"><path d="M110.1 360.4 A176 176 0 0 1 110.1 163.6"/><path d="M70.7 369.0 A214 214 0 0 1 70.7 155.0"/><path d="M401.9 163.6 A176 176 0 0 1 401.9 360.4"/><path d="M441.3 155.0 A214 214 0 0 1 441.3 369.0"/></g>
+    <rect x="156" y="130" width="236" height="272" rx="22" fill="#F3EEE7"/>
+  <rect x="378" y="200.5" width="12" height="5" rx="2.5" fill="#d8cdbd"/><rect x="378" y="244.36" width="12" height="5" rx="2.5" fill="#d8cdbd"/><rect x="378" y="288.22" width="12" height="5" rx="2.5" fill="#d8cdbd"/><rect x="378" y="332.08000000000004" width="12" height="5" rx="2.5" fill="#d8cdbd"/>
+  <rect x="132" y="118" width="236" height="288" rx="28" fill="#9d87ff"/>
+  <path d="M132 325.36h236v52.640000000000015a28 28 0 0 1-28 28H160a28 28 0 0 1-28-28z" fill="#8169ec"/>
+  <path d="M160 118h14v288h-14a28 28 0 0 1-28-28V146a28 28 0 0 1 28-28z" fill="#5b45b8"/>
+  <circle cx="261" cy="247.6" r="82" fill="#121110"/>
+  <circle cx="261" cy="247.6" r="78.474" fill="none" stroke="#ddd4ff" stroke-width="7.1"/>
+  <circle cx="261" cy="247.6" r="64.78" fill="#1c1530"/>
+  <circle cx="261" cy="247.6" r="64.78" fill="none" stroke="#3e2f78" stroke-width="4.1"/>
+  <path transform="translate(261 249.6) scale(0.396) translate(-256 -262)" d="M256 382C176 320 138 274 138 224C138 184 169 154 208 154C229 154 246 164 256 182C266 164 283 154 304 154C343 154 374 184 374 224C374 274 336 320 256 382Z" fill="#FF4D6D"/>
+  <circle cx="231.28985507246378" cy="215.1169082125604" r="7.5" fill="#F3EEE7" opacity=".85"/>
+  <rect x="211" y="360" width="100" height="16" rx="8" fill="#5b45b8"/></svg>

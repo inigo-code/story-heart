@@ -77,6 +77,7 @@ the best app of its kind, not against nothing.
 | 62 | Reader | Pages jump when turned (a tap, a volume key, a swipe let go) | foliate animates only when asked | **1.0.1**: the page slides over in 300 ms, at once with reduce motion on |
 | 63 | Read aloud | The volume keys turn pages instead of changing the voice's volume | The keys turned pages whenever the reader was open | **1.0.1**: while it reads aloud the keys are the media volume, even between sentences |
 | 64 | Library | A section head loses its last word ("Most read this") | Android measures a title set with negative letter spacing a hair short | **1.0.1**: section heads at natural spacing |
+| 65 | Icon | The flame and heart looks religious | | **1.0.1**: a new icon, an open book with a sound wave rising from it whose bars make a heart (book, audiobook and podcast in one); chosen from twelve rounds in `design/icon-ideas/` and checked against about 200 Play icons (none close; six audiobook apps put a book in headphones, which it avoids) |
 
 Motion checked on the emulator by recording the screen (about 10 frames a second): tab switches, a page opening, the
 More menu and the shelf sheet. Feel (press timing, sheet speed, the slide) still wants a real phone: the emulator drops

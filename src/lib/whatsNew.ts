@@ -22,6 +22,7 @@ export const WHATS_NEW = {
     'Audiobooks and episodes start sooner after Play, and what you were listening to is ready the moment you open the app.',
     'Stop is under the player’s controls, and the mini player has a cross while it’s paused.',
     'Search looks in your own libraries too: your catalogues and Audiobookshelf.',
+    'A new icon: an open book with a heart of sound rising from it.',
     'In the reader, pinch to change the type size; pages slide over when turned. While a book is read aloud, the volume keys change its volume.',
   ],
 };

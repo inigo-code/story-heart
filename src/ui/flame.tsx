@@ -4,8 +4,8 @@ import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import { DARK } from './theme';
 
-// The streak's flame is Story Heart's own mark (the story flame, with a heart at its core), drawn from the icon's
-// paths in scripts/make-icons.mjs. Lit, it flickers gently; out, it is grey and still.
+// The streak's flame (the story flame, with a heart at its core), from the paths of Story Heart's first icon (until
+// 2026-12-04). Lit, it flickers gently; out, it is grey and still.
 
 const FLAME =
   'M512 692 C412 688 338 612 338 500 C338 420 376 362 418 312 C420 360 440 392 470 404 C452 316 476 226 540 140 C560 230 650 290 680 400 C704 486 690 600 616 656 C586 678 552 690 512 692 Z';
