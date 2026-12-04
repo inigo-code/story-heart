@@ -15,6 +15,13 @@ The library, reader, player, podcasts and Premium are new.
 
 ## 2. What changed
 
+### Modern Tamil books, 2026-12-05
+**FreeTamilEbooks.com** (the Kaniyam Foundation) adds modern Tamil writing whose writers chose an open licence: 348
+books beside Wikisource's classics (`tools/library/make_freetamil.py` into `src/lib/freetamil.json`). Only CC BY, CC
+BY-SA, CC BY-ND and public domain (CC0), read from each EPUB; NonCommercial is left out, as Story Heart sells an
+optional Premium. The books download from the Internet Archive, where the site keeps them. A book Wikisource also has
+is offered once, from Wikisource.
+
 ### The Tamil library's source, 2026-12-03 (milestone 4)
 **Tamil Wikisource** gives the Tamil library: every scanned book whose pages volunteers proofread or validated, that
 the Tamil Nadu government nationalised, and whose text is transcluded into a readable page (506 books, built by

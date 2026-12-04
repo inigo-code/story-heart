@@ -19,7 +19,8 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
   Heart Apps\Tools\expo\problem-report).
 - `src/lib/catalog.ts`: the hand-picked free books (each with its designed cover), collections and genres, and the
   English library from `gutenberg.json` (built by `tools/library/make_gutenberg.py`) and the Tamil library from `tamil.json`
-  (`tools/library/make_tamil.py`), and the free comic Pepper&Carrot from `peppercarrot.json`
+  (`tools/library/make_tamil.py`), and modern Tamil books from FreeTamilEbooks.com in `freetamil.json`
+  (`tools/library/make_freetamil.py`; resumable), and the free comic Pepper&Carrot from `peppercarrot.json`
   (`tools/library/make_peppercarrot.py`; its pages download into one CBT). `net.ts`: the app's user agent. `mybooks.ts`: the reader's own books (files, folders, from their servers). `coverFind.ts`: Find covers for them (Open Library, Google Books). `covers.ts`: the hand-picked books' covers, bundled (`assets/covers/`), by their Standard Ebooks address. `pdf.ts`: the PDF page module
   (`modules/pdf-pages`, Android's PdfRenderer).
   `sources.ts` (suggested catalogues and source lists: OPDS addresses only, never code), `servers.ts` (passwords in expo-secure-store), `opds.ts` (OPDS 1 and Kavita's progress), `abs.ts` (Audiobookshelf), `librarySearch.ts` (Search's "In your libraries"),

@@ -43,6 +43,10 @@ Local Android builds follow Kural Heart's CLAUDE.md (a short copy at C:\sh, the 
 testing. Releases are EAS builds: `eas build -p android --profile preview` (the APK, ARM only, for GitHub and F-Droid)
 and `--profile production` (the Play bundle). Each bumps versionCode in app.json: commit it. Ask Inigo before each one.
 
+A local build makes the app's code again only when a `.js`/`.ts` file changed: after a change to a library list alone
+(`gutenberg.json`, `tamil.json`, `freetamil.json` and the like), delete
+`C:\sh\android\app\build\generated\assets\react\release\index.android.bundle` first, or the APK keeps the old list.
+
 ## Open work
 
 - **Inigo's notes of 2026-12-04 (QA.md 56 to 63), in the working tree for 1.0.1:** the foot under the tab bar is fully
@@ -271,6 +275,13 @@ otification-icons.mjs`; the feature graphic's
   and its file 6.5 s later, so the toast's Undo brings it back; opening it meanwhile keeps it. Checked on the emulator
   (sort, remove, Undo, the file still there after) and in the web preview (the file gone after the Undo window). Not
   yet tried: "Remove finished books" with a finished book on the phone.
+- **FreeTamilEbooks, 2026-12-05:** 348 modern Tamil books (377 kept of 907; 29 more are the same books as Wikisource's,
+  matched by title, and the Wikisource copy stays), from `src/lib/freetamil.json` (ids `ft-<site id>`, built by
+  `python -I tools/library/make_freetamil.py`, a few hours, resumable through `tools/library/freetamil-cache.json`).
+  Each licence is read from the EPUB itself: 174 public domain (CC0, many of them nationalised writers), 150 CC BY-SA,
+  14 CC BY, 10 CC BY-ND; 435 NonCommercial and 64 with no licence named are left out. A sample of eight public-domain
+  ones each said CC0 or Public Domain outright. They download from the Internet Archive when opened (no CORS there,
+  so not in the web preview). Checked on the emulator: see QA.md 85.
 - Milestone 3 is done, bar a check on a real mid-range phone (Library speed, search speed in a long book).
 - **Milestone 4, the Tamil library (2026-12-03):** 506 proofread nationalised books from Tamil Wikisource
   (`src/lib/tamil.json`, ids `ta-<page id>`, built by `python -I tools/library/make_tamil.py`, a few minutes, polite to

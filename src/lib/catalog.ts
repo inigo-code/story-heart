@@ -551,11 +551,13 @@ let ftCache: { list: Book[]; byId: Map<string, Book> } | null = null;
 function freeTamil() {
   if (ftCache) return ftCache;
   const data = require('./freetamil.json') as FtData;
-  // A book already offered (hand-picked, or from Wikisource) isn't offered twice.
-  const offered = new Set([...BOOKS.filter((b) => b.lang === 'ta'), ...tamil().list].map((b) => `${b.title}|${b.author}`));
+  // A book already offered (hand-picked, or from Wikisource) isn't offered twice. By its title alone, spaces and
+  // marks aside: the two sources write an author differently ("அறிஞர் அண்ணா", "அண்ணாதுரை"; "ரா.சீனிவாசன்", "ரா. சீனிவாசன்").
+  const key = (t: string) => t.replace(/[\s.\-–—:,!?()‘’'"]+/g, '');
+  const offered = new Set([...BOOKS.filter((b) => b.lang === 'ta'), ...tamil().list].map((b) => key(b.title)));
   const list: Book[] = [];
   for (const [n, title, author, kind, tags, year, item, epub, code, ver, size, cover, about] of data.books) {
-    if (offered.has(`${title}|${author}`)) continue;
+    if (offered.has(key(title))) continue;
     const id = `ft-${n}`;
     const name = data.licences[code] ?? code;
     list.push({

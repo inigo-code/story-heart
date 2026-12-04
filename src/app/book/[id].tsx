@@ -5,7 +5,7 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { ScrollView, Share, View } from 'react-native';
+import { ScrollView, Share, useWindowDimensions, View } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -58,6 +58,8 @@ export default function BookPage() {
   const { get } = useDiary();
   const downloads = useDownloads();
   const [fetching, setFetching] = useState(false);
+  // At a large text size the two buttons go one above the other, so neither label is cut short.
+  const big = useWindowDimensions().fontScale >= 1.5;
   // Its audiobook is fetched while the page is read, so Listen starts at once.
   useEffect(() => {
     if (b?.librivox) prepareAudiobook(b);
@@ -163,20 +165,20 @@ export default function BookPage() {
         ) : null}
 
         <Rise i={2} style={{ marginHorizontal: 18, marginTop: 22, backgroundColor: GLASS, borderRadius: R.card, padding: 16, gap: 14 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 }}>
+          <View style={big ? { gap: 4 } : { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <T v="label" color={C.white}>
                 {comic ? 'Comic' : 'Book'}
               </T>
               <Icon name="info" size={16} color="rgba(255,255,255,0.7)" />
             </View>
-            <T v="meta" color="rgba(255,255,255,0.8)" numberOfLines={1} style={{ flexShrink: 1 }}>
+            <T v="meta" color="rgba(255,255,255,0.8)" numberOfLines={big ? undefined : 1} style={{ flexShrink: 1 }}>
               {[b.parts, b.source].filter(Boolean).join(' · ')}
             </T>
           </View>
-          <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Button kind="glass" label={e ? (e.shelf === 'read' ? 'Read it' : SHELVES.find((x) => x.id === e.shelf)!.short) : 'Save'} icon={e ? SHELF_ICON[e.shelf] : 'bookmark-add'} style={{ flex: 1 }} onPress={save} />
-            <Button kind="light" label={readLabel} style={{ flex: 1.4 }} onPress={read} />
+          <View style={{ flexDirection: big ? 'column-reverse' : 'row', gap: 10 }}>
+            <Button kind="glass" label={e ? (e.shelf === 'read' ? 'Read it' : SHELVES.find((x) => x.id === e.shelf)!.short) : 'Save'} icon={e ? SHELF_ICON[e.shelf] : 'bookmark-add'} style={big ? undefined : { flex: 1 }} onPress={save} />
+            <Button kind="light" label={readLabel} style={big ? undefined : { flex: 1.4 }} onPress={read} />
           </View>
         </Rise>
 
