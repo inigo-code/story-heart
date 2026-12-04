@@ -77,7 +77,7 @@ export function PageMini() {
   if (!WITH_MINI.has(segments[0] ?? '')) return null;
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, bottom: insets.bottom + 4 }}>
-      <MiniPlayer ink={C.ink} cream="#FBF3E2" />
+      <MiniPlayer ink={C.deep} cream="#FBF3E2" />
     </View>
   );
 }

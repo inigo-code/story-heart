@@ -108,6 +108,16 @@ export function useAloud(view: React.RefObject<ReaderHandle | null>, bookLang: s
     setSpeaking(false);
   };
 
+  /** A paragraph back or on, said from its start (and playing, if it was paused). */
+  const jump = async (cmd: 'aloud-back' | 'aloud-skip') => {
+    turn.current++;
+    await Speech.stop().catch(() => {});
+    setSpeaking(true);
+    send({ cmd });
+  };
+  const back = () => void jump('aloud-back');
+  const skip = () => void jump('aloud-skip');
+
   const toggle = () => (speaking ? pause() : start(on ? 'resume' : 'here'));
 
   /** The next speed; said from the sentence it's on. */
@@ -129,17 +139,21 @@ export function useAloud(view: React.RefObject<ReaderHandle | null>, bookLang: s
     if (speakingNow.current) speak(m.items, m.lang);
   };
 
-  return { on, speaking, rate, start, pause, stop, toggle, faster, onPage };
+  return { on, speaking, rate, start, pause, stop, toggle, back, skip, faster, onPage };
 }
 
 export type AloudControl = ReturnType<typeof useAloud>;
 
-/** The bar at the foot of the page while it reads aloud: play or pause, the speed, and stop. */
+/** The bar at the foot of the page while it reads aloud: a paragraph back, play or pause, a paragraph on, the speed,
+ * and stop. It stays while it reads; nothing on the page covers it. */
 export function AloudBar({ aloud, theme }: { aloud: AloudControl; theme: ReaderTheme }) {
   const button = { width: 44, height: 44, alignItems: 'center' as const, justifyContent: 'center' as const };
   const speed = `${String(aloud.rate).replace(/^0\./, '.')}×`;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 52, paddingHorizontal: 6, borderRadius: 26, backgroundColor: theme.bar, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: theme.line }}>
+      <Tap onPress={aloud.back} accessibilityRole="button" accessibilityLabel="Back a paragraph" scale={0.9} style={button}>
+        <Icon name="fast-rewind" size={24} color={theme.fg} filled />
+      </Tap>
       <Tap
         onPress={() => {
           tick();
@@ -151,9 +165,9 @@ export function AloudBar({ aloud, theme }: { aloud: AloudControl; theme: ReaderT
         style={button}>
         <Icon name={aloud.speaking ? 'pause' : 'play-arrow'} size={28} color={theme.fg} filled />
       </Tap>
-      <T v="label" color={theme.fg} style={{ paddingHorizontal: 4 }}>
-        {aloud.speaking ? 'Reading aloud' : 'Paused'}
-      </T>
+      <Tap onPress={aloud.skip} accessibilityRole="button" accessibilityLabel="On a paragraph" scale={0.9} style={button}>
+        <Icon name="fast-forward" size={24} color={theme.fg} filled />
+      </Tap>
       <Tap onPress={aloud.faster} accessibilityRole="button" accessibilityLabel={`Speed ${aloud.rate} times. Change it`} scale={0.94} style={{ minHeight: 44, minWidth: 50, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' }}>
         <T v="numeral" color={theme.fg} style={{ fontSize: 16 }}>
           {speed}
@@ -161,7 +175,7 @@ export function AloudBar({ aloud, theme }: { aloud: AloudControl; theme: ReaderT
       </Tap>
       <View style={{ width: StyleSheet.hairlineWidth * 2, height: 26, backgroundColor: theme.line, marginHorizontal: 4 }} />
       <Tap onPress={aloud.stop} accessibilityRole="button" accessibilityLabel="Stop reading aloud" scale={0.9} style={button}>
-        <Icon name="close" size={22} color={theme.fg} />
+        <Icon name="stop" size={24} color={theme.fg} filled />
       </Tap>
     </View>
   );

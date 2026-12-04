@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
+import { DARK } from './theme';
+
 // The streak's flame is Story Heart's own mark (the story flame, with a heart at its core), drawn from the icon's
 // paths in scripts/make-icons.mjs. Lit, it flickers gently; out, it is grey and still.
 
@@ -37,13 +39,13 @@ export function Flame({ size = 24, lit = true, flicker = false }: { size?: numbe
       <Svg width={w} height={size} viewBox="320 120 400 590">
         <Defs>
           <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={lit ? '#FFD66E' : '#D9D7D3'} />
-            <Stop offset="1" stopColor={lit ? '#F2843A' : '#BDBAB5'} />
+            <Stop offset="0" stopColor={lit ? '#FFD66E' : DARK ? '#4A4A4E' : '#D9D7D3'} />
+            <Stop offset="1" stopColor={lit ? '#F2843A' : DARK ? '#38383C' : '#BDBAB5'} />
           </LinearGradient>
         </Defs>
         <Path d={FLAME} fill={`url(#${id})`} />
-        <Path d={INNER} fill={lit ? '#FFE7A3' : '#E8E6E2'} />
-        <Path d={HEART} fill={lit ? '#FF4D6D' : '#C9C6C1'} />
+        <Path d={INNER} fill={lit ? '#FFE7A3' : DARK ? '#55555A' : '#E8E6E2'} />
+        <Path d={HEART} fill={lit ? '#FF4D6D' : DARK ? '#444448' : '#C9C6C1'} />
       </Svg>
     </Animated.View>
   );

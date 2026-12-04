@@ -35,6 +35,8 @@ export type Settings = {
   updateCheck: boolean;
   /** The reader's page: theme, type size, family, spacing, pages or scroll. */
   reader: ReaderLook;
+  /** The app's look: as the phone has it, or always light or dark. Read at start by ui/theme.ts. */
+  appearance: 'system' | 'light' | 'dark';
 };
 
 const DEFAULTS: Settings = {
@@ -51,6 +53,7 @@ const DEFAULTS: Settings = {
   opened: false,
   updateCheck: true,
   reader: READER_LOOK,
+  appearance: 'system',
 };
 
 const KEY = 'settings';

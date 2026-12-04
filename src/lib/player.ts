@@ -37,10 +37,23 @@ export type Playable = {
   book?: BookRef;
   /** Who read or made it, shown with it. */
   credit?: string;
+  /** An episode's notes, as plain text. */
+  about?: string;
+  /** When an episode came out. */
+  date?: number;
   tracks: Track[];
 };
 
-type Kept = { index: number; time: number; at: number; done?: boolean };
+/** A moment the listener marked, to come back to (as the audiobook apps' bookmarks). */
+export type Clip = { index: number; time: number; at: number };
+
+/** The place kept in each thing heard, with its marked moments (synced with the place). */
+type Kept = { index: number; time: number; at: number; done?: boolean; clips?: Clip[] };
+
+const withClips = (key: string, p: Kept): Kept => {
+  const clips = saved.places[key]?.clips;
+  return clips?.length ? { ...p, clips } : p;
+};
 
 export type PlayerState = {
   item: Playable | null;
@@ -194,7 +207,7 @@ function partEnded() {
   while (i < item.tracks.length && item.tracks[i]!.url === item.tracks[state.index]!.url) i++;
   if (i < item.tracks.length) return load_(i, 0, true);
   // The end: kept as heard, so it starts again from the top next time.
-  saved.places[item.key] = { index: 0, time: 0, at: Date.now(), done: true };
+  saved.places[item.key] = withClips(item.key, { index: 0, time: 0, at: Date.now(), done: true });
   persist();
   shared(item.key);
   want(false);
@@ -246,7 +259,7 @@ function keep(force = false) {
   if (!item) return;
   const old = saved.places[item.key];
   if (!force && old && old.index === state.index && Math.abs(old.time - state.time) < 4) return;
-  saved.places[item.key] = { index: state.index, time: Math.floor(state.time), at: Date.now() };
+  saved.places[item.key] = withClips(item.key, { index: state.index, time: Math.floor(state.time), at: Date.now() });
   saved.last = item;
   persist();
   shared(item.key);
@@ -396,7 +409,7 @@ export const places = (): Record<string, Kept> => saved.places;
 export function markHeard(keys: string[], heard: boolean) {
   for (const k of keys) {
     if (k === state.item?.key) continue;
-    if (heard) saved.places[k] = { index: 0, time: 0, at: Date.now(), done: true };
+    if (heard) saved.places[k] = withClips(k, { index: 0, time: 0, at: Date.now(), done: true });
     else delete saved.places[k];
     shared(k);
   }
@@ -439,3 +452,41 @@ export function usePlayerWith<T>(pick: (s: PlayerState) => T): T {
 }
 
 export const SPEEDS = [0.8, 1, 1.2, 1.5, 1.8, 2];
+
+/** The moments marked in what's playing (or in `key`), in the order they come. */
+export const clipsOf = (key?: string): Clip[] => (key ?? state.item?.key ? (saved.places[(key ?? state.item?.key)!]?.clips ?? []) : []);
+
+/** Mark this moment in what's playing; one already within a few seconds of it is kept instead. */
+export function addClip(): Clip | undefined {
+  const item = state.item;
+  if (!item) return undefined;
+  const clip: Clip = { index: state.index, time: Math.floor(state.time), at: Date.now() };
+  const old = saved.places[item.key] ?? { index: state.index, time: clip.time, at: clip.at };
+  const near = (old.clips ?? []).find((c) => c.index === clip.index && Math.abs(c.time - clip.time) < 5);
+  if (near) return near;
+  const clips = [...(old.clips ?? []), clip].sort((a, b) => a.index - b.index || a.time - b.time);
+  saved.places[item.key] = { ...old, index: state.index, time: clip.time, at: clip.at, done: undefined, clips };
+  persist();
+  shared(item.key);
+  set({ marks: state.marks + 1 });
+  return clip;
+}
+
+export function removeClip(at: number) {
+  const item = state.item;
+  const old = item ? saved.places[item.key] : undefined;
+  if (!item || !old) return;
+  saved.places[item.key] = { ...old, at: Date.now(), clips: (old.clips ?? []).filter((c) => c.at !== at) };
+  persist();
+  shared(item.key);
+  set({ marks: state.marks + 1 });
+}
+
+/** Go to a marked moment and play from it. */
+export function playClip(c: Clip) {
+  if (!state.item || c.index >= state.item.tracks.length) return;
+  if (c.index === state.index && player?.isLoaded) {
+    seekTo(c.time);
+    if (!state.playing) toggle();
+  } else load_(c.index, c.time, true);
+}

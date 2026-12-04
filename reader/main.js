@@ -342,7 +342,9 @@ const lightAloud = (range) => {
     } catch {
         // An older WebView reads without the light.
     }
-    view.renderer.scrollToAnchor(range, true)
+    // Turned to as a place, not a selection: foliate selects a 'selection' anchor, and the app would take the spoken
+    // sentence for the reader's own pick (Highlight up, the read-aloud bar hidden).
+    view.renderer.scrollToAnchor(range)
 }
 
 const unlightAloud = () => {
@@ -563,6 +565,13 @@ const receive = async (cmd) => {
             case 'aloud-mark':
                 return view?.tts?.setMark(cmd.mark)
             case 'aloud-next':
+                if (!aloudOn || !view?.tts) return
+                return await sendBlock(view.tts.next())
+            // A paragraph back (or the chapter's first, from its first) and a paragraph on.
+            case 'aloud-back':
+                if (!aloudOn || !view?.tts) return
+                return await sendBlock(view.tts.prev() ?? view.tts.start())
+            case 'aloud-skip':
                 if (!aloudOn || !view?.tts) return
                 return await sendBlock(view.tts.next())
             case 'aloud-stop':

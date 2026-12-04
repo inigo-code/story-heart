@@ -151,12 +151,12 @@ export function Welcome() {
                           flexDirection: 'row',
                           alignItems: 'center',
                           gap: 14,
-                          backgroundColor: on ? C.band : C.white,
+                          backgroundColor: on ? C.band : C.card,
                           borderWidth: on ? 2 : 1,
                           borderColor: on ? C.ink : C.outline,
                         }}>
                         <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: on ? C.ink : C.band, alignItems: 'center', justifyContent: 'center' }}>
-                          <Icon name={g.icon} size={22} color={on ? C.white : C.ink} />
+                          <Icon name={g.icon} size={22} color={on ? C.onInk : C.ink} />
                         </View>
                         <View style={{ flex: 1 }}>
                           <T v="label" style={{ fontSize: 16 }}>{`${g.min} minutes`}</T>

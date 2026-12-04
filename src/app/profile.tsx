@@ -8,11 +8,18 @@ import { setSettings, useSettings } from '@/lib/settings';
 import { timeLabel } from '@/lib/stats';
 import { accountsOn, useSync } from '@/lib/sync';
 import { Rise } from '@/ui/motion';
-import { updatesOn } from '@/ui/updates';
+import { openMenu } from '@/ui/menu';
+import { restartApp, updatesOn } from '@/ui/updates';
 import { Button, Group, Icon, Page, Row, SectionHead, T } from '@/ui/parts';
-import { C, GUTTER, R } from '@/ui/theme';
+import { C, DARK, GUTTER, R } from '@/ui/theme';
 
 // You: the reader's numbers, the account (optional), reading goals, downloads and settings, then About.
+
+const APPEARANCES = [
+  { id: 'system', label: 'Same as phone', icon: 'brightness-auto' },
+  { id: 'light', label: 'Light', icon: 'light-mode' },
+  { id: 'dark', label: 'Dark', icon: 'dark-mode' },
+] as const;
 
 export default function Profile() {
   const router = useRouter();
@@ -21,6 +28,20 @@ export default function Profile() {
   const diary = useDiary();
   const downloads = useDownloads();
   const downloaded = Object.keys(downloads.done).length;
+  // A new look restarts the app (its colours are set as it starts), once the menu has gone.
+  const chooseLook = () =>
+    openMenu(
+      'Appearance',
+      APPEARANCES.map((a) => ({
+        icon: a.id === s.appearance ? 'check' : a.icon,
+        label: a.label,
+        onPress: () => {
+          if (a.id === s.appearance) return;
+          setSettings({ appearance: a.id });
+          setTimeout(restartApp, 350);
+        },
+      })),
+    );
   const { total, streak } = useProgress();
   const read = diary.on('read').length;
   const minutes = Math.round(total);
@@ -42,7 +63,7 @@ export default function Profile() {
         ))}
       </Rise>
 
-      <Rise i={1} style={{ marginHorizontal: GUTTER, marginTop: 14, borderRadius: R.hero, backgroundColor: C.ink, padding: 20, gap: 14 }}>
+      <Rise i={1} style={{ marginHorizontal: GUTTER, marginTop: 14, borderRadius: R.hero, backgroundColor: C.deep, padding: 20, gap: 14 }}>
         <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
           <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}>
             <Icon name={sync.email ? 'cloud-done' : 'lock'} size={22} color={C.white} filled />
@@ -79,6 +100,13 @@ export default function Profile() {
       </Rise>
 
       <Rise i={4} style={{ marginTop: 26 }}>
+        <SectionHead title="Look" />
+        <Group style={{ marginTop: 12 }}>
+          <Row icon={DARK ? 'dark-mode' : 'light-mode'} title="Appearance" value={APPEARANCES.find((a) => a.id === s.appearance)?.label ?? 'Same as phone'} onPress={chooseLook} divider={false} />
+        </Group>
+      </Rise>
+
+      <Rise i={5} style={{ marginTop: 26 }}>
         <SectionHead title="Privacy" />
         <Group style={{ marginTop: 12 }}>
           <Row icon="lock" title="App lock" value={s.lockOn ? 'On' : 'Off'} onPress={() => router.push('/lock')} divider={false} />
@@ -87,7 +115,7 @@ export default function Profile() {
         </Group>
       </Rise>
 
-      <Rise i={5} style={{ marginTop: 26 }}>
+      <Rise i={6} style={{ marginTop: 26 }}>
         <Group>
           <Row icon="info" title="About Story Heart" sub="What’s new, sources, Heart Apps, Report a problem" onPress={() => router.push('/about')} divider={false} />
         </Group>

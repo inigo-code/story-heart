@@ -8,7 +8,7 @@ import { hoursLabel, longestRun, numbersFor, periodOf, type Span } from '@/lib/s
 import { Rise, Tap } from '@/ui/motion';
 import { Button, Chip, Icon, Page, SectionHead, T } from '@/ui/parts';
 import { RefCover } from '@/ui/refCover';
-import { C, F, GUTTER, R } from '@/ui/theme';
+import { C, DARK, F, GUTTER, R } from '@/ui/theme';
 
 // Statistics: time read and listened, books and pages finished, and the days read, by week, month or year. Worked out
 // on the phone from the diary and the day's minutes; nothing is sent anywhere.
@@ -23,7 +23,7 @@ const SPANS: { id: Span; label: string }[] = [
 const KINDS = [
   { id: 'read', label: 'Reading', color: C.ink },
   { id: 'book', label: 'Audiobooks', color: '#8E8E93' },
-  { id: 'podcast', label: 'Podcasts', color: '#CFCCC7' },
+  { id: 'podcast', label: 'Podcasts', color: DARK ? '#55555A' : '#CFCCC7' },
 ] as const;
 
 export default function Stats() {

@@ -30,7 +30,7 @@ import { LockGate } from '@/ui/lockGate';
 import { MenuHost } from '@/ui/menu';
 import { PageMini } from '@/ui/miniPlayer';
 import { ToastHost } from '@/ui/toast';
-import { C } from '@/ui/theme';
+import { C, DARK } from '@/ui/theme';
 import { Welcome } from '@/ui/welcome';
 
 // Notes errors and crashes for "Report a problem" (About), from the first moment.
@@ -95,9 +95,9 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <View style={{ flex: 1, backgroundColor: C.page }}>
-        <StatusBar style="dark" />
+        <StatusBar style={DARK ? 'light' : 'dark'} />
         {/* The system's buttons sit on the page, with no grey scrim (enforceContrast is off in app.json). */}
-        <NavigationBar style="dark" />
+        <NavigationBar style={DARK ? 'light' : 'dark'} />
         {!s.onboarded ? (
           <Welcome />
         ) : (

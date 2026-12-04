@@ -25,7 +25,25 @@ hero. Calm and expensive, never busy.
 Rules:
 - **Colour comes from books.** A book's page, its hero card and (later) its player take the cover's colour (`tintOf`).
 - The interface never adds colour of its own beyond the flame. No gradients on text, no glows, no purple.
-- Bars over scrolling content are solid (the book page's top bar is in the book's colour).
+- Bars over scrolling content are solid (the book page's top bar is in the book's colour). The floating tab bar
+  stands on the page's own colour rising from the foot of the screen, so nothing scrolls visibly under it or under the
+  phone's navigation buttons.
+
+### Dark
+
+Same as the phone by default, or always light or dark (You > Look > Appearance; a change restarts the app, as the
+colours are set when it starts: `SCHEME`, `DARK` and `C` in `src/ui/theme.ts`). Still black, white and grey, as
+Apple Books has it at night: the page near black, lifted surfaces a step lighter.
+
+| Name | Light | Dark | Use |
+| --- | --- | --- | --- |
+| Ink / Ink 2 / Mute | `#111111` / `#6B6B70` / `#6F6F74` | `#F2F2F2` / `#A6A6AB` / `#94949A` | Text, chosen chips |
+| Page / Band / Card | `#FFFFFF` / `#F5F3F0` / `#FFFFFF` | `#0B0B0C` / `#18181A` / `#1D1D20` | Page, soft bands, cards and light buttons |
+| On ink | `#FFFFFF` | `#111111` | Type on an ink chip or button (it turns light at night) |
+| Deep | `#111111` | `#222225` | What stays dark at night too: the tab bar, mini player, toast, account card |
+| White | `#FFFFFF` | `#FFFFFF` | Type on a book's colour, a picture or the flame |
+
+The reader's page follows the app (Paper by day, Night when the app is dark) until the reader picks a theme.
 
 ## Type
 

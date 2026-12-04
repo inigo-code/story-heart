@@ -10,7 +10,7 @@ import { useServers } from '@/lib/servers';
 import type { Book } from '@/lib/catalog';
 import { BookCover, BookRow, CollectionCard } from '@/ui/books';
 import { Rise, Tap, tick } from '@/ui/motion';
-import { Icon, RoundButton, SectionHead, T, TabPage } from '@/ui/parts';
+import { Icon, Later, RoundButton, SectionHead, T, TabPage } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
 import { C, F, GUTTER, R, fontFor, hasTamil, lift } from '@/ui/theme';
 
@@ -33,8 +33,8 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: 'ta', label: 'தமிழ்' },
 ];
 
-const PAPER = '#FBF6EC';
-const PAPER2 = '#F4ECDD';
+const PAPER = C.paper;
+const PAPER2 = C.paper2;
 
 const SHELVES: { title: string; tags: string[] }[] = [
   { title: 'Novels that last', tags: ['Literary fiction', 'Romance'] },
@@ -92,7 +92,7 @@ export default function Library() {
             <View style={[styles.logo, { backgroundColor: s.live ? C.flame : C.band }]}>
               <Icon name={s.icon} size={15} color={s.live ? C.white : C.ink} filled />
             </View>
-            <T v="label" color={s.live ? C.white : C.ink} style={{ fontSize: 13.5 }}>
+            <T v="label" color={s.live ? C.onInk : C.ink} style={{ fontSize: 13.5 }}>
               {s.label}
             </T>
           </Tap>
@@ -139,7 +139,7 @@ export default function Library() {
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
               style={{ minHeight: 34, paddingHorizontal: 14, borderRadius: R.pill, justifyContent: 'center', backgroundColor: on ? C.ink : C.band }}>
-              <T v="label" color={on ? C.white : C.ink} style={{ fontSize: 13.5 }}>
+              <T v="label" color={on ? C.onInk : C.ink} style={{ fontSize: 13.5 }}>
                 {f.label}
               </T>
             </Pressable>
@@ -154,28 +154,34 @@ export default function Library() {
       ) : null}
 
       {collections.length ? (
-        <Rise i={2} style={{ backgroundColor: C.band, marginTop: 26, paddingTop: 20, paddingBottom: 22 }}>
-          <SectionHead title="Collections" />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 14, gap: 12 }}>
-            {collections.map((c) => (
-              <CollectionCard key={c.id} c={c} />
-            ))}
-          </ScrollView>
-        </Rise>
+        <Later height={330}>
+          <Rise i={2} style={{ backgroundColor: C.band, marginTop: 26, paddingTop: 20, paddingBottom: 22 }}>
+            <SectionHead title="Collections" />
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 14, gap: 12 }}>
+              {collections.map((c) => (
+                <CollectionCard key={c.id} c={c} />
+              ))}
+            </ScrollView>
+          </Rise>
+        </Later>
       ) : null}
 
       {listen.length ? (
-        <Rise i={3} style={{ marginTop: 26 }}>
-          <SectionHead title="Listen free" sub="Read by LibriVox volunteers. Your phone can read any other book aloud." />
-          <BookRow books={listen} width={108} titled />
-        </Rise>
+        <Later height={320}>
+          <Rise i={3} style={{ marginTop: 26 }}>
+            <SectionHead title="Listen free" sub="Read by LibriVox volunteers. Your phone can read any other book aloud." />
+            <BookRow books={listen} width={108} titled />
+          </Rise>
+        </Later>
       ) : null}
 
       {mostRead.length ? (
-        <Rise i={4} style={{ marginTop: 26 }}>
-          <SectionHead title="Most read this month" sub="On Project Gutenberg" onPress={() => seeAll(['*'], 'Most read')} />
-          <BookRow books={mostRead} width={108} titled />
-        </Rise>
+        <Later height={300}>
+          <Rise i={4} style={{ marginTop: 26 }}>
+            <SectionHead title="Most read this month" sub="On Project Gutenberg" onPress={() => seeAll(['*'], 'Most read')} />
+            <BookRow books={mostRead} width={108} titled />
+          </Rise>
+        </Later>
       ) : null}
 
       {(rest ? SHELVES : []).map((sh, i) => {
@@ -183,10 +189,12 @@ export default function Library() {
         if (!books.length) return null;
         const more = books.length > ON_SHELF;
         return (
-          <Rise key={sh.title} i={5 + i} style={{ marginTop: 26 }}>
-            <SectionHead title={sh.title} onPress={more ? () => seeAll(sh.tags, sh.title) : undefined} />
-            <BookRow books={books.slice(0, ON_SHELF)} width={108} titled />
-          </Rise>
+          <Later key={sh.title} height={290}>
+            <Rise i={5 + i} style={{ marginTop: 26 }}>
+              <SectionHead title={sh.title} onPress={more ? () => seeAll(sh.tags, sh.title) : undefined} />
+              <BookRow books={books.slice(0, ON_SHELF)} width={108} titled />
+            </Rise>
+          </Later>
         );
       })}
 
@@ -293,7 +301,7 @@ const styles = StyleSheet.create({
     gap: 8,
     borderWidth: 1,
     borderColor: C.outline,
-    backgroundColor: C.white,
+    backgroundColor: C.card,
   },
   sourceOn: { backgroundColor: C.ink, borderColor: C.ink },
   logo: { width: 24, height: 24, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },

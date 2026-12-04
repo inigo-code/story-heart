@@ -2,8 +2,37 @@
 // Covers lead and lend their colour; the interface itself is black, white and grey; titles are big; each screen has
 // one hero. The only brand colour is the story flame's orange, kept for the streak and the day's ring.
 
-/** Colours. */
-export const C = {
+import { Appearance } from 'react-native';
+
+import { storage } from '../lib/storage';
+
+/** The app's look: as the phone has it, or always light or dark (Settings, under You). */
+export type Appearance_ = 'system' | 'light' | 'dark';
+
+/** The look chosen for this run, read once at start (settings are read synchronously; theme.ts can't import them). A
+ * change in You restarts the app, so every screen's styles are made again in the other colours. */
+function chosen(): 'light' | 'dark' {
+  let a: Appearance_ = 'system';
+  try {
+    const raw = storage.getItemSync('settings');
+    a = (raw ? (JSON.parse(raw) as { appearance?: Appearance_ }).appearance : undefined) ?? 'system';
+  } catch {
+    // The phone's.
+  }
+  if (a === 'light' || a === 'dark') return a;
+  return Appearance.getColorScheme() === 'dark' ? 'dark' : 'light';
+}
+
+export const SCHEME = chosen();
+export const DARK = SCHEME === 'dark';
+try {
+  // Native pieces (dialogs, pickers, the keyboard) follow the app's look, not the phone's.
+  Appearance.setColorScheme?.(SCHEME);
+} catch {
+  // Older React Native: they follow the phone.
+}
+
+const LIGHT = {
   ink: '#111111',
   ink2: '#6B6B70',
   /** Quiet text, placeholders and chevrons: the lightest grey that keeps AA contrast (4.5:1) on the page and the band. */
@@ -16,15 +45,53 @@ export const C = {
   band: '#F5F3F0',
   /** A pressed or selected quiet surface (the open tab's capsule). */
   press: '#EFEEEC',
+  /** A card or a light button on the page (white by day). */
+  card: '#FFFFFF',
+  /** Type and icons on an ink surface (a selected chip, a filled button): white by day, near black at night. */
+  onInk: '#FFFFFF',
+  /** The deep surfaces that stay dark at night too: the tab bar, the mini player, a toast, the account card. */
+  deep: '#111111',
   flame: '#F2843A',
   flameSoft: '#FFF1E6',
   /** Free, public domain: the one place green appears. */
   free: '#1F7A4D',
   freeSoft: '#E6F3EC',
+  /** White itself: type on a book's colour, a picture or the flame. The same at night. */
   white: '#FFFFFF',
   /** Paper: the ground of a kept quote, and the library's open-book spreads. */
   paper: '#FBF6EC',
-} as const;
+  /** Paper's deeper half (the open book's left page). */
+  paper2: '#F4ECDD',
+  /** The wooden plank a shelf of covers stands on. */
+  plank: '#DCCFBD',
+};
+
+/** Night: black, white and grey still, lifted surfaces a step lighter than the page, as Apple Books has it. Quiet text
+ * keeps AA contrast on the page and the band. */
+const NIGHT: typeof LIGHT = {
+  ink: '#F2F2F2',
+  ink2: '#A6A6AB',
+  mute: '#94949A',
+  line: '#2A2A2D',
+  outline: '#38383B',
+  page: '#0B0B0C',
+  band: '#18181A',
+  press: '#26262A',
+  card: '#1D1D20',
+  onInk: '#111111',
+  deep: '#222225',
+  flame: '#F2843A',
+  flameSoft: '#3A2416',
+  free: '#5CC48D',
+  freeSoft: '#12301F',
+  white: '#FFFFFF',
+  paper: '#1E1B16',
+  paper2: '#17150F',
+  plank: '#3A332A',
+};
+
+/** Colours, for this run's look. */
+export const C = DARK ? NIGHT : LIGHT;
 
 /**
  * Font families, one static file per weight and optical size (tools/fonts/make_fonts.py). Never set fontWeight on

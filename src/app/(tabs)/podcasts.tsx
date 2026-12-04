@@ -175,7 +175,7 @@ function Yours({ onDiscover }: { onDiscover: () => void }) {
               setMore(true);
             }}
             accessibilityRole="button"
-            style={({ pressed }) => [styles.outline, { backgroundColor: pressed ? C.press : C.white }]}>
+            style={({ pressed }) => [styles.outline, { backgroundColor: pressed ? C.press : C.card }]}>
             <T v="label" style={{ fontSize: 14 }}>{`${newest.length - 8} more`}</T>
           </Pressable>
         ) : null}
@@ -249,8 +249,8 @@ function Places({ place, onPlace }: { place: Place; onPlace: (p: Place) => void 
           const on = p.id === place;
           return (
             <Tap key={p.id} onPress={() => !on && onPlace(p.id)} accessibilityRole="tab" accessibilityState={{ selected: on }} scale={0.95} style={[styles.place, on ? styles.placeOn : null]}>
-              <Icon name={p.icon} size={18} color={on ? C.white : C.ink} filled={on} />
-              <T v="label" color={on ? C.white : C.ink} style={{ fontSize: 13.5 }}>
+              <Icon name={p.icon} size={18} color={on ? C.onInk : C.ink} filled={on} />
+              <T v="label" color={on ? C.onInk : C.ink} style={{ fontSize: 13.5 }}>
                 {p.label}
               </T>
             </Tap>
@@ -314,7 +314,7 @@ function Discover({ place, onPlace }: { place: Place; onPlace: (p: Place) => voi
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
               style={{ minHeight: 34, paddingHorizontal: 14, borderRadius: R.pill, justifyContent: 'center', backgroundColor: on ? C.ink : C.band }}>
-              <T v="label" color={on ? C.white : C.ink} style={{ fontSize: 13.5 }}>
+              <T v="label" color={on ? C.onInk : C.ink} style={{ fontSize: 13.5 }}>
                 {x.label}
               </T>
             </Pressable>
@@ -335,7 +335,7 @@ function Discover({ place, onPlace }: { place: Place; onPlace: (p: Place) => voi
           <Pressable
             onPress={() => router.push({ pathname: '/chart', params: { cc, g } })}
             accessibilityRole="button"
-            style={({ pressed }) => ({ marginTop: 8, minHeight: 46, borderRadius: R.pill, borderWidth: 1, borderColor: C.outline, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? C.press : C.white })}>
+            style={({ pressed }) => ({ marginTop: 8, minHeight: 46, borderRadius: R.pill, borderWidth: 1, borderColor: C.outline, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? C.press : C.card })}>
             <T v="label" style={{ fontSize: 14 }}>{`See the top ${top.data.length}`}</T>
           </Pressable>
         ) : null}
@@ -412,7 +412,7 @@ function Discover({ place, onPlace }: { place: Place; onPlace: (p: Place) => voi
 }
 
 const styles = StyleSheet.create({
-  place: { minHeight: 40, borderRadius: R.pill, paddingLeft: 12, paddingRight: 14, flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: C.outline, backgroundColor: C.white },
+  place: { minHeight: 40, borderRadius: R.pill, paddingLeft: 12, paddingRight: 14, flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: C.outline, backgroundColor: C.card },
   placeOn: { backgroundColor: C.ink, borderColor: C.ink },
   outline: { marginTop: 8, minHeight: 46, borderRadius: R.pill, borderWidth: 1, borderColor: C.outline, alignItems: 'center', justifyContent: 'center' },
 });

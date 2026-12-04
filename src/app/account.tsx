@@ -77,7 +77,7 @@ export default function Account() {
   if (sync.email) {
     return (
       <Page title="Account">
-        <Rise i={0} style={{ marginHorizontal: GUTTER, borderRadius: R.hero, backgroundColor: C.ink, padding: 20, gap: 4 }}>
+        <Rise i={0} style={{ marginHorizontal: GUTTER, borderRadius: R.hero, backgroundColor: C.deep, padding: 20, gap: 4 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <Icon name={sync.state === 'error' ? 'cloud-off' : 'cloud-done'} size={22} color={C.white} filled />
             <T v="label" color={C.white} numberOfLines={1} style={{ flex: 1 }}>

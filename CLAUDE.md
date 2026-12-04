@@ -20,7 +20,7 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
 - `src/lib/catalog.ts`: the hand-picked free books (each with its designed cover), collections and genres, and the
   English library from `gutenberg.json` (built by `tools/library/make_gutenberg.py`) and the Tamil library from `tamil.json`
   (`tools/library/make_tamil.py`), and the free comic Pepper&Carrot from `peppercarrot.json`
-  (`tools/library/make_peppercarrot.py`; its pages download into one CBT). `net.ts`: the app's user agent. `mybooks.ts`: the reader's own books (files, folders, from their servers). `pdf.ts`: the PDF page module
+  (`tools/library/make_peppercarrot.py`; its pages download into one CBT). `net.ts`: the app's user agent. `mybooks.ts`: the reader's own books (files, folders, from their servers). `covers.ts`: the hand-picked books' covers, bundled (`assets/covers/`), by their Standard Ebooks address. `pdf.ts`: the PDF page module
   (`modules/pdf-pages`, Android's PdfRenderer).
   `sources.ts` (suggested catalogues and source lists: OPDS addresses only, never code), `servers.ts` (passwords in expo-secure-store), `opds.ts` (OPDS 1 and Kavita's progress), `abs.ts` (Audiobookshelf),
   `serverSync.ts`.
@@ -45,8 +45,9 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
   (read aloud with the phone's voice, expo-speech), `look.ts`
   (themes, sizes), `fonts.ts` (the page's @font-face rules).
 - `vendor/foliate-js/`: the reading engine, MIT, copied from its author's GitHub at a pinned commit (see its README).
-- `src/ui/`: `theme.ts` (tokens `C`, fonts `F`, `fontFor`, type scale, radii), `parts.tsx` (text, icons, buttons,
-  round header buttons, page frames, rows, chips, tags), `cover.tsx` (real and designed covers, `artFor`, `tintOf`),
+- `src/ui/`: `theme.ts` (tokens `C`, chosen at start for light or dark (`SCHEME`, `DARK`, the `appearance` setting;
+  a change restarts the app), fonts `F`, `fontFor`, type scale, radii), `parts.tsx` (text, icons, buttons,
+  round header buttons, page frames, rows, chips, tags, `Later`: a tab page's section drawn as it scrolls near), `cover.tsx` (real and designed covers, `artFor`, `tintOf`),
   `books.tsx` (tiles, rows, stacks, collection cards), `goal.tsx` (ring, streak, week), `motion.tsx` (`Tap`, `Rise`, `tick`, `SheetBackdrop` and `SheetPressable` for every bottom sheet), `diary.tsx` (the shelf sheet `chooseShelf`, Continue card, shelf tiles), `refCover.tsx` (a diary book's cover),
   `log.tsx` (`Stars`, the log sheet `openLog`), `miniPlayer.tsx` (over the tab bar), `listen.ts` (`listenTo`), `quote.tsx` (`QuoteCard`), `track.tsx` (the one slider), `celebrate.tsx` and `flame.tsx`
   (the streak), `podcast.tsx`, `welcome.tsx`, `icons.tsx` (Material Icons rounded and outlined), `toast.tsx`, `whatsNew.tsx`, `updates.tsx` (the over-the-air update check and restart), `lockGate.tsx` (the lock screen over the app).
@@ -79,6 +80,8 @@ before running `eas build`, `eas update` or `eas init`.
 
 ## Rules
 
+- Colours come from `C`, never fixed hex, so the dark look holds: `C.onInk` on an ink chip, `C.card` for a card,
+  `C.deep` for what stays dark at night, `C.white` only on a book's colour, a picture or the flame.
 - Follow `DESIGN.md`: the interface is black, white and grey; colour comes only from books (`tintOf`) and the flame
   (streak and ring); big serif titles; one hero a screen; solid bars over scrolling content.
 - Fonts are separate families per weight (`F`); never set `fontWeight`. Tamil text goes through `T` or `fontFor`, so it

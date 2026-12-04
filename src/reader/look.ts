@@ -1,6 +1,8 @@
 // The reader's page: its themes, type sizes and spacing. The page is the one place the app takes colours that aren't
 // a book's or the flame's: paper, sepia, night and black, for reading by day and in the dark (DESIGN.md).
 
+import { DARK } from '@/ui/theme';
+
 export type ThemeId = 'paper' | 'sepia' | 'night' | 'black';
 
 export type ReaderTheme = {
@@ -24,6 +26,9 @@ export const THEMES: ReaderTheme[] = [
 ];
 
 export const themeOf = (id: ThemeId) => THEMES.find((t) => t.id === id) ?? THEMES[0];
+
+/** The page's theme: the reader's choice, or Night when the app is dark and they haven't chosen one. */
+export const themeIdOf = (l: ReaderLook): ThemeId => (l.theme === 'paper' && !l.themeSet && DARK ? 'night' : l.theme);
 
 /** Type sizes in CSS pixels; 18 is the default, so 36 is 200%. */
 export const SIZES = [14, 15, 16, 17, 18, 20, 22, 24, 26, 28, 32, 36];
@@ -61,6 +66,8 @@ export type ReaderLook = {
   highlight: HighlightId;
   /** Read aloud's speed (1 is the voice's own). */
   aloudRate?: number;
+  /** The reader picked the theme themselves (else the page follows the app: Paper by day, Night when it's dark). */
+  themeSet?: boolean;
 };
 
 export const READER_LOOK: ReaderLook = { theme: 'paper', size: 18, family: 'serif', leading: 1.55, justify: false, flow: 'paginated', volumeKeys: true, highlight: 'yellow' };
@@ -74,7 +81,7 @@ export const chapterName = (label?: string) => {
 
 /** What the reader's page needs to draw it (sent into the WebView). */
 export function pageLook(l: ReaderLook, margin: number) {
-  const t = themeOf(l.theme);
+  const t = themeOf(themeIdOf(l));
   return {
     bg: t.bg,
     fg: t.fg,

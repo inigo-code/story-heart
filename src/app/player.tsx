@@ -10,17 +10,22 @@ import { ActivityIndicator, Modal, ScrollView, StyleSheet, View, useWindowDimens
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { book as findBook } from '@/lib/catalog';
-import { SPEEDS, fractionOf, seekBy, seekTo, setRate, setSleep, skipTo, stop, toggle, usePlayer } from '@/lib/player';
+import { SPEEDS, addClip, clipsOf, fractionOf, markHeard, playClip, removeClip, seekBy, seekTo, setRate, setSleep, skipTo, stop, toggle, usePlayer } from '@/lib/player';
+import type { Clip } from '@/lib/player';
 import { BookCover } from '@/ui/books';
 import { artFor, tintOf } from '@/ui/cover';
 import { SheetBackdrop, SheetPressable, Tap, tick } from '@/ui/motion';
 import { Icon, RoundButton, T } from '@/ui/parts';
+import type { IconName } from '@/ui/parts';
+import { toast } from '@/ui/toast';
 import { Track } from '@/ui/track';
 import { C, GUTTER, R } from '@/ui/theme';
 
-// The player: what's playing, large, on its book's own colour (the cover's tint, as on its page). The part's place
-// with a slider; back 10 seconds, play, on 30; the part before and after; speed, a sleep timer and the parts
-// (chapters) to jump to; who read it. The lock screen and notification carry the same controls.
+// The player, as the audiobook and podcast apps have it: what's playing, large, on its book's own colour (the cover's
+// tint, as on its page). The part's place with a slider; back 10 seconds, play, on 30; the part before and after.
+// Under them a row of tools: the speed (any speed from half to three times), a sleep timer, the chapters, bookmarks
+// for moments to come back to, and an episode's notes. Going to the book or show, marking an episode played, and
+// stopping live in the menu at the top, away from the thumb. The lock screen and notification carry the controls.
 
 const clock = (secs: number) => {
   const s = Math.max(0, Math.floor(secs));
@@ -35,6 +40,9 @@ const leftLabel = (secs: number) => {
   const m = Math.round(secs / 60);
   return m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${Math.max(1, m)} min`;
 };
+
+/** "1.2×", ".8×". */
+const speedLabel = (r: number) => `${String(Math.round(r * 10) / 10).replace(/^0\./, '.')}×`;
 
 const SLEEPS: { label: string; v: number | 'part' | null }[] = [
   { label: 'Off', v: null },
@@ -51,12 +59,12 @@ export default function PlayerPage() {
   const { width } = useWindowDimensions();
   const s = usePlayer();
   const [scrub, setScrub] = useState<number | null>(null);
-  const [sheet, setSheet] = useState<null | 'parts' | 'sleep'>(null);
+  const [sheet, setSheet] = useState<null | 'parts' | 'sleep' | 'speed' | 'clips' | 'notes' | 'more'>(null);
   const item = s.item;
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
   if (!item) {
     return (
-      <View style={{ flex: 1, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center', gap: 16 }}>
+      <View style={{ flex: 1, backgroundColor: C.deep, alignItems: 'center', justifyContent: 'center', gap: 16 }}>
         <T v="body" color={C.white}>
           Nothing is playing.
         </T>
@@ -78,6 +86,20 @@ export default function PlayerPage() {
   const sleepOn = s.sleep !== null;
   const sleepLeft = s.sleepLeft;
   const button = { width: 56, height: 56, alignItems: 'center' as const, justifyContent: 'center' as const };
+  const clips = clipsOf(item.key);
+  const from = item.kind === 'episode' ? 'Podcast' : item.key.startsWith('abs:') ? 'Your library' : 'Audiobook';
+  // Leave the player for the book's or the show's page.
+  const goTo = (path: string) => {
+    setSheet(null);
+    close();
+    setTimeout(() => router.push(path as never), 0);
+  };
+  const where = b ? `/book/${b.id}` : item.showId ? `/show/${item.showId}` : null;
+  const mark = () => {
+    tick();
+    const c = addClip();
+    if (c) toast(`Bookmarked at ${clock(c.time)}${many ? ` in part ${c.index + 1}` : ''}`, { label: 'See all', run: () => setSheet('clips') }, 'bookmark');
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: bg }}>
@@ -85,16 +107,12 @@ export default function PlayerPage() {
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 28 }} showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 16 }}>
           <RoundButton name="keyboard-arrow-down" label="Close the player" glass onPress={close} />
-          <RoundButton
-            name="stop"
-            label="Stop and put it away"
-            glass
-            onPress={() => {
-              tick();
-              stop();
-              close();
-            }}
-          />
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 }}>
+            <T v="metaM" color={dim} numberOfLines={1}>
+              {from}
+            </T>
+          </View>
+          <RoundButton name="more-horiz" label="More" glass onPress={() => setSheet('more')} />
         </View>
 
         <View style={{ alignItems: 'center', marginTop: 18 }}>
@@ -183,19 +201,22 @@ export default function PlayerPage() {
           {s.failed ? 'This part didn’t come. Tap play to try again.' : s.buffering ? 'Loading…' : ' '}
         </T>
 
-        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 10, marginTop: 22, paddingHorizontal: GUTTER, flexWrap: 'wrap' }}>
-          <Chip
-            icon="speed"
-            label={`${s.rate}×`}
-            a11y={`Speed ${s.rate} times. Change it`}
-            onPress={() => {
-              tick();
-              setRate(SPEEDS[(SPEEDS.indexOf(s.rate) + 1) % SPEEDS.length] ?? 1);
-            }}
-          />
-          <Chip icon="bedtime" label={sleepOn ? (sleepLeft ? `${sleepLeft} min` : item.kind === 'episode' ? 'End' : 'End of part') : 'Sleep'} on={sleepOn} a11y="Sleep timer" onPress={() => setSheet('sleep')} />
-          {many ? <Chip icon="format-list-bulleted" label="Parts" a11y="All the parts" onPress={() => setSheet('parts')} /> : null}
+        <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', marginTop: 18, paddingHorizontal: 10 }}>
+          <Tool icon="speed" label={speedLabel(s.rate)} a11y={`Speed ${s.rate} times. Change it`} on={s.rate !== 1} onPress={() => setSheet('speed')} />
+          <Tool icon="bedtime" label={sleepOn ? (sleepLeft ? `${sleepLeft} min` : 'End') : 'Sleep'} a11y="Sleep timer" on={sleepOn} onPress={() => setSheet('sleep')} />
+          {many ? <Tool icon="format-list-bulleted" label="Chapters" a11y="All the chapters" onPress={() => setSheet('parts')} /> : null}
+          <Tool icon="bookmark-add" label="Bookmark" a11y="Bookmark this moment" onPress={mark} onLongPress={() => setSheet('clips')} />
+          {item.about ? <Tool icon="notes" label="Notes" a11y="The episode's notes" onPress={() => setSheet('notes')} /> : null}
         </View>
+        {clips.length ? (
+          <Tap onPress={() => setSheet('clips')} accessibilityRole="button" scale={0.97} style={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 14, marginTop: 10 }}>
+            <Icon name="bookmarks" size={16} color={dim} />
+            <T v="metaM" color={dim}>
+              {`${clips.length} ${clips.length === 1 ? 'bookmark' : 'bookmarks'}`}
+            </T>
+            <Icon name="chevron-right" size={16} color={dim} />
+          </Tap>
+        ) : null}
 
         <View style={{ paddingHorizontal: GUTTER, marginTop: 28, gap: 4 }}>
           {item.credit ? (
@@ -216,11 +237,71 @@ export default function PlayerPage() {
         <SheetBackdrop onPress={() => setSheet(null)} accessibilityLabel="Close">
           <SheetPressable style={{ backgroundColor: C.page, borderTopLeftRadius: 26, borderTopRightRadius: 26, maxHeight: '78%', paddingBottom: insets.bottom + 16 }}>
             <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: C.line, marginTop: 10, marginBottom: 10 }} />
-            <T v="section" style={{ paddingHorizontal: GUTTER, marginBottom: 6 }}>
-              {sheet === 'sleep' ? 'Sleep timer' : 'Parts'}
-            </T>
+            {sheet === 'more' ? null : (
+              <T v="section" style={{ paddingHorizontal: GUTTER, marginBottom: 6 }}>
+                {SHEET_TITLES[sheet ?? 'parts']}
+              </T>
+            )}
             <ScrollView>
-              {sheet === 'sleep'
+              {sheet === 'more' ? (
+                <>
+                  {where ? <Row icon={b ? 'menu-book' : 'podcasts'} label={b ? 'Go to the book' : 'Go to the show'} onPress={() => goTo(where)} /> : null}
+                  <Row icon="bookmarks" label={clips.length ? `Bookmarks (${clips.length})` : 'Bookmarks'} onPress={() => setSheet('clips')} />
+                  {item.kind === 'episode' ? (
+                    <Row
+                      icon="check-circle-outline"
+                      label="Mark as played"
+                      onPress={() => {
+                        tick();
+                        const key = item.key;
+                        setSheet(null);
+                        stop();
+                        markHeard([key], true);
+                        close();
+                      }}
+                    />
+                  ) : null}
+                  <Row
+                    icon="stop-circle"
+                    label="Stop and close the player"
+                    onPress={() => {
+                      tick();
+                      setSheet(null);
+                      stop();
+                      close();
+                    }}
+                  />
+                </>
+              ) : sheet === 'speed' ? (
+                <SpeedPicker rate={s.rate} />
+              ) : sheet === 'notes' ? (
+                <View style={{ paddingHorizontal: GUTTER, paddingBottom: 8, gap: 8 }}>
+                  <T v="label">{item.title}</T>
+                  {item.date ? (
+                    <T v="meta" color={C.mute}>
+                      {new Date(item.date).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}
+                    </T>
+                  ) : null}
+                  <T v="body" color={C.ink2} selectable>
+                    {item.about}
+                  </T>
+                </View>
+              ) : sheet === 'clips' ? (
+                <Clips
+                  clips={clips}
+                  partTitle={(c) => (many ? item.tracks[c.index]?.title : undefined)}
+                  onPlay={(c) => {
+                    tick();
+                    playClip(c);
+                    setSheet(null);
+                  }}
+                  onRemove={(c) => {
+                    tick();
+                    removeClip(c.at);
+                  }}
+                  onAdd={mark}
+                />
+              ) : sheet === 'sleep'
                 ? SLEEPS.map((o) => {
                     const on = o.v === null ? !sleepOn : o.v === 'part' ? s.sleep === 'part' : false;
                     return (
@@ -283,14 +364,108 @@ export default function PlayerPage() {
   );
 }
 
-function Chip({ icon, label, a11y, on, onPress }: { icon: 'speed' | 'bedtime' | 'format-list-bulleted'; label: string; a11y: string; on?: boolean; onPress: () => void }) {
+const SHEET_TITLES = { parts: 'Chapters', sleep: 'Sleep timer', speed: 'Speed', clips: 'Bookmarks', notes: 'Episode notes', more: '' };
+
+/** One of the tools under the controls: an icon over its name, white when it's set. */
+function Tool({ icon, label, a11y, on, onPress, onLongPress }: { icon: IconName; label: string; a11y: string; on?: boolean; onPress: () => void; onLongPress?: () => void }) {
   return (
-    <Tap onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y} scale={0.95} style={{ minHeight: 44, paddingHorizontal: 16, borderRadius: R.pill, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: on ? C.white : 'rgba(255,255,255,0.14)' }}>
-      <Icon name={icon} size={19} color={on ? C.ink : C.white} />
-      <T v="label" color={on ? C.ink : C.white} style={{ fontSize: 14 }}>
+    <Tap onPress={onPress} onLongPress={onLongPress} accessibilityRole="button" accessibilityLabel={a11y} scale={0.92} style={{ minWidth: 64, minHeight: 60, alignItems: 'center', justifyContent: 'center', gap: 5 }}>
+      <View style={{ width: 44, height: 36, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.white : 'rgba(255,255,255,0.14)' }}>
+        <Icon name={icon} size={21} color={on ? '#111111' : C.white} />
+      </View>
+      <T v="small" color={on ? C.white : 'rgba(255,255,255,0.78)'} numberOfLines={1}>
         {label}
       </T>
     </Tap>
+  );
+}
+
+/** A row of the menu. */
+function Row({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+  return (
+    <Tap onPress={onPress} accessibilityRole="button" scale={0.99} style={styles.row}>
+      <Icon name={icon} size={22} color={C.ink} />
+      <T v="body" style={{ flex: 1 }}>
+        {label}
+      </T>
+    </Tap>
+  );
+}
+
+const STEP = 0.1;
+const SLOWEST = 0.5;
+const FASTEST = 3;
+
+/** Any speed from half to three times, a tenth at a time, and the usual ones a tap away. */
+function SpeedPicker({ rate }: { rate: number }) {
+  const to = (r: number) => {
+    tick();
+    setRate(Math.round(Math.max(SLOWEST, Math.min(FASTEST, r)) * 10) / 10);
+  };
+  const round = { width: 56, height: 56, borderRadius: 28, alignItems: 'center' as const, justifyContent: 'center' as const, backgroundColor: C.band };
+  return (
+    <View style={{ paddingHorizontal: GUTTER, paddingBottom: 8, gap: 18 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Tap onPress={() => to(rate - STEP)} disabled={rate <= SLOWEST} accessibilityRole="button" accessibilityLabel="Slower" scale={0.9} style={[round, { opacity: rate <= SLOWEST ? 0.4 : 1 }]}>
+          <Icon name="remove" size={26} color={C.ink} />
+        </Tap>
+        <T v="numeral" style={{ fontSize: 44, lineHeight: 50 }} accessibilityLiveRegion="polite">
+          {speedLabel(rate)}
+        </T>
+        <Tap onPress={() => to(rate + STEP)} disabled={rate >= FASTEST} accessibilityRole="button" accessibilityLabel="Faster" scale={0.9} style={[round, { opacity: rate >= FASTEST ? 0.4 : 1 }]}>
+          <Icon name="add" size={26} color={C.ink} />
+        </Tap>
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
+        {SPEEDS.map((v) => {
+          const on = Math.abs(v - rate) < 0.01;
+          return (
+            <Tap key={v} onPress={() => to(v)} accessibilityRole="button" accessibilityState={{ selected: on }} scale={0.94} style={{ minHeight: 40, minWidth: 58, paddingHorizontal: 12, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.ink : C.band }}>
+              <T v="label" color={on ? C.onInk : C.ink} style={{ fontSize: 14 }}>
+                {speedLabel(v)}
+              </T>
+            </Tap>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+/** The moments marked in what's playing: each plays from its moment, and goes with a tap on its cross. */
+function Clips({ clips, partTitle, onPlay, onRemove, onAdd }: { clips: Clip[]; partTitle: (c: Clip) => string | undefined; onPlay: (c: Clip) => void; onRemove: (c: Clip) => void; onAdd: () => void }) {
+  return (
+    <View>
+      {clips.length ? null : (
+        <T v="body" color={C.mute} style={{ paddingHorizontal: GUTTER, paddingBottom: 12 }}>
+          Bookmark a moment to come back to it, as you would a page.
+        </T>
+      )}
+      {clips.map((c) => (
+        <View key={c.at} style={styles.row}>
+          <Tap onPress={() => onPlay(c)} accessibilityRole="button" accessibilityLabel={`Play from ${clock(c.time)}`} scale={0.99} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}>
+            <Icon name="play-circle-outline" size={24} color={C.ink} />
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <T v="label">{clock(c.time)}</T>
+              {partTitle(c) ? (
+                <T v="small" color={C.mute} numberOfLines={1}>
+                  {partTitle(c)}
+                </T>
+              ) : null}
+            </View>
+          </Tap>
+          <Tap onPress={() => onRemove(c)} accessibilityRole="button" accessibilityLabel={`Remove the bookmark at ${clock(c.time)}`} scale={0.9} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="close" size={20} color={C.mute} />
+          </Tap>
+        </View>
+      ))}
+      <Tap onPress={onAdd} accessibilityRole="button" scale={0.98} style={[styles.row, { borderBottomWidth: 0 }]}>
+        <Icon name="bookmark-add" size={22} color={C.ink} />
+        <T v="label" style={{ flex: 1 }}>
+          Bookmark this moment
+        </T>
+      </Tap>
+    </View>
   );
 }
 

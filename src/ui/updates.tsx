@@ -1,6 +1,6 @@
 import * as Updates from 'expo-updates';
 import { useEffect, useState } from 'react';
-import { AppState, Modal, Pressable, View } from 'react-native';
+import { AppState, DevSettings, Modal, Pressable, View } from 'react-native';
 
 import { useSettings } from '@/lib/settings';
 
@@ -11,6 +11,17 @@ import { C, R } from './theme';
 // checks by itself (checkAutomatically is NEVER in app.json): the app checks at launch and on each return, only while
 // "Updates" is on in You, then offers a restart once the new version has downloaded. What's new follows the restart.
 export const updatesOn = Updates.isEnabled && !__DEV__;
+
+/** Start the app again at once (a new look). Without expo-updates (a development build) React Native reloads it. */
+export function restartApp() {
+  Updates.reloadAsync().catch(() => {
+    try {
+      DevSettings.reload();
+    } catch {
+      // Applies next time the app opens.
+    }
+  });
+}
 
 export function UpdatePrompt() {
   const s = useSettings();

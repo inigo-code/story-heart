@@ -3,6 +3,7 @@ import { Tabs } from 'expo-router/js-tabs';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, LinearTransition, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { MiniPlayer } from '@/ui/miniPlayer';
 import { EASE_OUT, Tap, tick } from '@/ui/motion';
@@ -21,6 +22,8 @@ const TABS: { name: string; icon: IconName; label: string }[] = [
 ];
 
 const CREAM = '#FBF3E2';
+// Black on the cream capsule, by day and at night.
+const INK = '#111111';
 
 type BarProps = {
   state: { index: number; routes: { name: string; key: string }[] };
@@ -29,50 +32,73 @@ type BarProps = {
 
 /** A tab's icon: filled and dark when it's the tab you're on. Tabs are switched many times a day, so it doesn't bounce. */
 function TabIcon({ name, on }: { name: IconName; on: boolean }) {
-  return <Icon name={name} size={22} color={on ? C.ink : '#B9B4AC'} filled={on} />;
+  return <Icon name={name} size={22} color={on ? INK : '#B9B4AC'} filled={on} />;
+}
+
+/** The page's own colour rising from the foot of the screen to the middle of the bar, so what scrolls under the bar
+ * fades out there and never shows through the phone's navigation buttons below it. */
+function Fade({ height }: { height: number }) {
+  const solid = Math.min(0.92, (height - 40) / height);
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height }}>
+      <Svg width="100%" height="100%">
+        <Defs>
+          <LinearGradient id="foot" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={C.page} stopOpacity={0} />
+            <Stop offset={String(1 - solid)} stopColor={C.page} stopOpacity={0.94} />
+            <Stop offset="1" stopColor={C.page} stopOpacity={1} />
+          </LinearGradient>
+        </Defs>
+        <Rect x="0" y="0" width="100%" height="100%" fill="url(#foot)" />
+      </Svg>
+    </View>
+  );
 }
 
 function TabBar({ state, navigateToTab }: BarProps) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   return (
-    <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, bottom: insets.bottom + TAB_BAR.gap }}>
-      <MiniPlayer ink={C.ink} cream={CREAM} />
-      <View style={[styles.bar, lift]}>
-        {state.routes.map((r) => {
-          const tab = TABS.find((t) => t.name === r.name);
-          if (!tab) return null;
-          const on = state.routes[state.index]?.name === r.name;
-          return (
-            <Animated.View key={r.key} layout={LinearTransition.duration(200).easing(EASE_OUT).reduceMotion(ReduceMotion.System)}>
-              <Pressable
-                onPress={() => {
-                  if (on) return;
-                  tick();
-                  navigateToTab(r.key);
-                }}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: on }}
-                accessibilityLabel={tab.label}
-                style={{ minHeight: 46, minWidth: 44, borderRadius: 23, paddingHorizontal: on ? 14 : 11, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: on ? CREAM : 'transparent' }}>
-                <TabIcon name={tab.icon} on={on} />
-                {on ? (
-                  <Animated.View entering={FadeIn.duration(150).reduceMotion(ReduceMotion.System)}>
-                    <T v="label" color={C.ink} allowFontScaling={false} numberOfLines={1} style={{ fontSize: 13.5 }}>
-                      {tab.label}
-                    </T>
-                  </Animated.View>
-                ) : null}
-              </Pressable>
-            </Animated.View>
-          );
-        })}
-        <View style={{ width: StyleSheet.hairlineWidth * 2, height: 26, backgroundColor: 'rgba(255,255,255,0.18)', marginHorizontal: 4 }} />
-        <Tap onPress={() => router.push('/search')} accessibilityRole="search" accessibilityLabel="Search" scale={0.9} style={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="search" size={23} color={CREAM} />
-        </Tap>
+    <>
+      <Fade height={insets.bottom + TAB_BAR.gap + TAB_BAR.height / 2 + 40} />
+      <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, bottom: insets.bottom + TAB_BAR.gap }}>
+        <MiniPlayer ink={C.deep} cream={CREAM} />
+        <View style={[styles.bar, lift]}>
+          {state.routes.map((r) => {
+            const tab = TABS.find((t) => t.name === r.name);
+            if (!tab) return null;
+            const on = state.routes[state.index]?.name === r.name;
+            return (
+              <Animated.View key={r.key} layout={LinearTransition.duration(200).easing(EASE_OUT).reduceMotion(ReduceMotion.System)}>
+                <Pressable
+                  onPress={() => {
+                    if (on) return;
+                    tick();
+                    navigateToTab(r.key);
+                  }}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: on }}
+                  accessibilityLabel={tab.label}
+                  style={{ minHeight: 46, minWidth: 44, borderRadius: 23, paddingHorizontal: on ? 14 : 11, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: on ? CREAM : 'transparent' }}>
+                  <TabIcon name={tab.icon} on={on} />
+                  {on ? (
+                    <Animated.View entering={FadeIn.duration(150).reduceMotion(ReduceMotion.System)}>
+                      <T v="label" color={INK} allowFontScaling={false} numberOfLines={1} style={{ fontSize: 13.5 }}>
+                        {tab.label}
+                      </T>
+                    </Animated.View>
+                  ) : null}
+                </Pressable>
+              </Animated.View>
+            );
+          })}
+          <View style={{ width: StyleSheet.hairlineWidth * 2, height: 26, backgroundColor: 'rgba(255,255,255,0.18)', marginHorizontal: 4 }} />
+          <Tap onPress={() => router.push('/search')} accessibilityRole="search" accessibilityLabel="Search" scale={0.9} style={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="search" size={23} color={CREAM} />
+          </Tap>
+        </View>
       </View>
-    </View>
+    </>
   );
 }
 
@@ -93,7 +119,7 @@ const styles = StyleSheet.create({
   bar: {
     height: TAB_BAR.height,
     borderRadius: TAB_BAR.height / 2,
-    backgroundColor: C.ink,
+    backgroundColor: C.deep,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',

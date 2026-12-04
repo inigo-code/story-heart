@@ -58,7 +58,7 @@ function ChooseBook({ onPick }: { onPick: (b: BookRef) => void }) {
       <Pressable
         onPress={() => router.push('/search')}
         accessibilityRole="button"
-        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: GUTTER, marginTop: 14, padding: 16, borderRadius: R.card, borderWidth: 1, borderColor: C.line, backgroundColor: pressed ? C.press : C.white })}>
+        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: GUTTER, marginTop: 14, padding: 16, borderRadius: R.card, borderWidth: 1, borderColor: C.line, backgroundColor: pressed ? C.press : C.card })}>
         <Icon name="search" size={22} />
         <T v="label" style={{ flex: 1 }}>
           {books.length ? 'Another book' : 'Find the book first'}

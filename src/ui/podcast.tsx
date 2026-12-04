@@ -123,7 +123,7 @@ export function ShowTile({ show, rank, size = 150, fresh }: { show: Show; rank?:
       <Artwork show={show} size={size} />
       {fresh ? (
         <View style={{ position: 'absolute', top: 6, right: 6, minWidth: 24, height: 24, borderRadius: 12, paddingHorizontal: 7, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' }}>
-          <T v="small" color={C.white} allowFontScaling={false}>
+          <T v="small" color={C.onInk} allowFontScaling={false}>
             {fresh > 9 ? '9+' : String(fresh)}
           </T>
         </View>
@@ -231,7 +231,7 @@ export function EpisodeRow({ ep, rank, image, onShow }: { ep: Episode; rank?: nu
           </Tap>
         ) : null}
         <Tap onPress={playIt} accessibilityRole="button" accessibilityLabel={mine === 2 ? 'Pause' : 'Play'} scale={0.9} style={[button, { backgroundColor: current ? C.ink : C.band }]}>
-          <Icon name={mine === 2 ? 'pause' : 'play-arrow'} size={22} color={current ? C.white : C.ink} filled />
+          <Icon name={mine === 2 ? 'pause' : 'play-arrow'} size={22} color={current ? C.onInk : C.ink} filled />
         </Tap>
       </TapCard>
       {open && ep.about ? (
@@ -263,7 +263,7 @@ export function FollowToggle({ id, light }: { id: string; light?: boolean }) {
       scale={0.9}
       style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? (light ? C.white : C.ink) : light ? 'rgba(255,255,255,0.16)' : C.band }}>
       <Animated.View style={a}>
-        <Icon name={on ? 'check' : 'add'} size={22} color={on ? (light ? C.ink : C.white) : light ? C.white : C.ink} />
+        <Icon name={on ? 'check' : 'add'} size={22} color={on ? (light ? '#111111' : C.onInk) : light ? C.white : C.ink} />
       </Animated.View>
     </Tap>
   );

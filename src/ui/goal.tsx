@@ -45,7 +45,7 @@ export function DayBadges({ streak, minutes, goal, onPress, onLongPress }: { str
       accessibilityRole="button"
       accessibilityLabel={`${streak} day streak. ${Math.round(minutes)} of ${goal} minutes today`}
       scale={0.94}
-      style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40, borderRadius: 20, backgroundColor: C.white, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: C.line, paddingLeft: 9, paddingRight: 4, gap: 6 }}>
+      style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40, borderRadius: 20, backgroundColor: C.card, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: C.line, paddingLeft: 9, paddingRight: 4, gap: 6 }}>
       <Flame size={20} lit={streak > 0} />
       <T v="label" style={{ fontSize: 14 }}>
         {streak}
@@ -86,7 +86,7 @@ export function Week({ days }: { days: Record<string, number> }) {
                 borderRadius: 17,
                 alignItems: 'center',
                 justifyContent: 'center',
-                backgroundColor: on ? C.flame : isToday ? C.white : 'transparent',
+                backgroundColor: on ? C.flame : isToday ? C.card : 'transparent',
                 borderWidth: on ? 0 : 1.5,
                 borderColor: isToday ? C.ink : C.line,
               }}>

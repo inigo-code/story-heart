@@ -1,16 +1,19 @@
 import { useRouter } from 'expo-router';
+import { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import type { StyleProp, TextProps, TextStyle, ViewStyle } from 'react-native';
-import Animated, { interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, { interpolate, useAnimatedReaction, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import type { SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import { usePlayerWith } from '@/lib/player';
 
 import { Outlined, Rounded } from './icons';
 import type { IconName } from './icons';
 import { Tap } from './motion';
-import { C, GUTTER, R, TAB_BAR, TAMIL_LEADING, TYPE, fontFor, hasTamil } from './theme';
+import { C, DARK, GUTTER, R, TAB_BAR, TAMIL_LEADING, TYPE, fontFor, hasTamil } from './theme';
 import type { TypeRole } from './theme';
 
 // The small pieces every screen is built from: text, icons, buttons, rows and the page frames.
@@ -57,9 +60,10 @@ export function T({ v = 'body', color = C.ink, style, children, ...rest }: TProp
 export type ButtonKind = 'fill' | 'light' | 'outline' | 'glass' | 'quiet';
 
 const BUTTON: Record<ButtonKind, { bg: string; fg: string; pressed: string; border?: string }> = {
-  fill: { bg: C.ink, fg: C.white, pressed: '#333333' },
-  light: { bg: C.white, fg: C.ink, pressed: '#ECEAE6' },
-  outline: { bg: C.white, fg: C.ink, pressed: C.press, border: C.ink },
+  fill: { bg: C.ink, fg: C.onInk, pressed: DARK ? '#D6D6D6' : '#333333' },
+  // On a book's colour: white with black type, at night too.
+  light: { bg: C.white, fg: '#111111', pressed: '#ECEAE6' },
+  outline: { bg: C.card, fg: C.ink, pressed: C.press, border: C.ink },
   glass: { bg: 'rgba(255,255,255,0.18)', fg: C.white, pressed: 'rgba(255,255,255,0.28)' },
   quiet: { bg: 'transparent', fg: C.ink, pressed: C.press },
 };
@@ -158,7 +162,7 @@ export function RoundButton({
         gap: 4,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: tone ? tone.bg : glass ? 'rgba(255,255,255,0.16)' : C.white,
+        backgroundColor: tone ? tone.bg : glass ? 'rgba(255,255,255,0.16)' : C.card,
         borderWidth: glass ? 0 : StyleSheet.hairlineWidth * 2,
         borderColor: tone ? tone.line : C.line,
       }}>
@@ -185,6 +189,54 @@ export function useMiniRoom() {
  * A tab's page: the big serif title at the top left with its actions beside it, then the content, which scrolls. As
  * the big title scrolls away, a compact solid bar with the title fades in, as Apple's apps do.
  */
+/** How far a tab page has scrolled, for the sections drawn as it nears them (Later). */
+const ScrollY = createContext<SharedValue<number> | null>(null);
+
+// Sections waiting to be drawn, one a frame, so a page full of covers never holds the phone up for long: a tap still
+// gets through between them.
+const waiting: (() => void)[] = [];
+let draining = false;
+function drawSoon(show: () => void) {
+  waiting.push(show);
+  if (draining) return;
+  draining = true;
+  const next = () => {
+    const f = waiting.shift();
+    if (!f) {
+      draining = false;
+      return;
+    }
+    f();
+    requestAnimationFrame(next);
+  };
+  requestAnimationFrame(next);
+}
+
+/**
+ * A section drawn when the page scrolls to within a screen of it, and kept after; until then a space about its height
+ * (`height`), so the page below doesn't move much. On a tab page's scroll only; anywhere else it is drawn at once
+ * (still a frame later, in turn with the others).
+ */
+export function Later({ height, children }: { height: number; children: ReactNode }) {
+  const y = useContext(ScrollY);
+  const { height: screen } = useWindowDimensions();
+  const [top, setTop] = useState<number | null>(null);
+  const [shown, setShown] = useState(false);
+  const reveal = () => drawSoon(() => setShown(true));
+  useEffect(() => {
+    if (!y) drawSoon(() => setShown(true));
+  }, [y]);
+  useAnimatedReaction(
+    () => (y && top != null ? y.get() + screen * 2 > top : false),
+    (near, was) => {
+      if (near && !was) scheduleOnRN(reveal);
+    },
+    [top, screen],
+  );
+  if (shown) return <>{children}</>;
+  return <View style={{ height }} onLayout={(e) => setTop(e.nativeEvent.layout.y)} />;
+}
+
 export function TabPage({ title, actions, children, gap = 0 }: { title: string; actions?: ReactNode; children: ReactNode; gap?: number }) {
   const insets = useSafeAreaInsets();
   const room = useTabBarRoom();
@@ -196,17 +248,19 @@ export function TabPage({ title, actions, children, gap = 0 }: { title: string; 
   const big = useAnimatedStyle(() => ({ opacity: interpolate(y.get(), [0, 40], [1, 0], 'clamp'), transform: [{ scale: interpolate(y.get(), [-80, 0], [1.08, 1], 'clamp') }] }));
   return (
     <View style={{ flex: 1, backgroundColor: C.page }}>
-      <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: room, gap }} showsVerticalScrollIndicator={false}>
-        <View style={styles.tabHead}>
-          <Animated.View style={[{ transformOrigin: 'left center' }, big]}>
-            <T v="display" accessibilityRole="header">
-              {title}
-            </T>
-          </Animated.View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>{actions}</View>
-        </View>
-        {children}
-      </Animated.ScrollView>
+      <ScrollY.Provider value={y}>
+        <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: room, gap }} showsVerticalScrollIndicator={false}>
+          <View style={styles.tabHead}>
+            <Animated.View style={[{ transformOrigin: 'left center' }, big]}>
+              <T v="display" accessibilityRole="header">
+                {title}
+              </T>
+            </Animated.View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>{actions}</View>
+          </View>
+          {children}
+        </Animated.ScrollView>
+      </ScrollY.Provider>
       <Animated.View pointerEvents="none" style={[styles.bar, { height: insets.top + 46, paddingTop: insets.top }, bar]}>
         <T v="label" style={{ fontSize: 16 }}>
           {title}
@@ -363,12 +417,12 @@ export function Chip({ label, icon, on, onPress }: { label: string; icon?: IconN
         flexDirection: 'row',
         alignItems: 'center',
         gap: 7,
-        backgroundColor: on ? C.ink : C.white,
+        backgroundColor: on ? C.ink : C.card,
         borderWidth: on ? 0 : 1,
         borderColor: C.outline,
       }}>
-      {on ? <Icon name="check" size={18} color={C.white} /> : icon ? <Icon name={icon} size={18} color={C.ink} /> : null}
-      <T v="label" color={on ? C.white : C.ink} style={{ fontSize: 13.5 }}>
+      {on ? <Icon name="check" size={18} color={C.onInk} /> : icon ? <Icon name={icon} size={18} color={C.ink} /> : null}
+      <T v="label" color={on ? C.onInk : C.ink} style={{ fontSize: 13.5 }}>
         {label}
       </T>
     </Tap>

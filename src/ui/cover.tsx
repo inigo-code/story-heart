@@ -1,7 +1,9 @@
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import { Image as Picture, StyleSheet, Text, View } from 'react-native';
+import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
+
+import { bundledCover } from '../lib/covers';
 
 import { F, bookShadow, fontFor, hasTamil, shade } from './theme';
 
@@ -145,21 +147,12 @@ export function Shapes({ kind, bg, fg }: CoverArt) {
 }
 
 /** The light along a book's spine and its slight curve, over any cover. */
-function Spine({ width, height, id }: { width: number; height: number; id: string }) {
-  return (
-    <Svg width={width} height={height} style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Defs>
-        <LinearGradient id={id} x1="0" y1="0" x2="1" y2="0">
-          <Stop offset="0" stopColor="#000" stopOpacity={0.26} />
-          <Stop offset="0.024" stopColor="#fff" stopOpacity={0.2} />
-          <Stop offset="0.065" stopColor="#fff" stopOpacity={0} />
-          <Stop offset="0.085" stopColor="#000" stopOpacity={0.05} />
-          <Stop offset="0.13" stopColor="#000" stopOpacity={0} />
-        </LinearGradient>
-      </Defs>
-      <Rect width={width} height={height} fill={`url(#${id})`} />
-    </Svg>
-  );
+// The spine's light and shade, as one small picture stretched over the cover: a list of covers draws many at once,
+// and a picture costs far less to draw than a gradient each.
+const SPINE = require('../../assets/covers/spine.png');
+
+function Spine() {
+  return <Picture source={SPINE} resizeMode="stretch" style={StyleSheet.absoluteFill} pointerEvents="none" />;
 }
 
 // Measured widths of the cover faces, in ems a character, at their widest (tools: a word in each face at 100px):
@@ -207,8 +200,6 @@ export function fitTitle(title: string, author: string | undefined, width: numbe
   return { size: least, by, lead };
 }
 
-let spineIds = 0;
-
 export type CoverProps = {
   width: number;
   title: string;
@@ -226,7 +217,8 @@ export function Cover({ width, title, author, uri, art, flat }: CoverProps) {
   const height = Math.round(width * 1.5);
   const [failed, setFailed] = useState(false);
   const [wide, setWide] = useState(false);
-  const [spine] = useState(() => `spine${++spineIds}`);
+  const local = uri ? bundledCover(uri) : undefined;
+  const source = local ?? (uri ? { uri } : undefined);
   const tamil = hasTamil(title);
   const fit = fitTitle(title, author, width, height);
   const fs = fit.size;
@@ -241,8 +233,8 @@ export function Cover({ width, title, author, uri, art, flat }: CoverProps) {
         {uri && !failed ? (
           <>
             {/* Art wider than tall (a comic episode's picture) is shown whole, over a blur of itself, not cut to a strip. */}
-            <Image source={{ uri }} style={{ width, height }} contentFit="cover" cachePolicy="memory-disk" blurRadius={wide ? 18 : 0} transition={150} onLoad={(e) => setWide(e.source.width > e.source.height * 1.1)} onError={() => setFailed(true)} />
-            {wide ? <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="contain" /> : null}
+            <Image source={source} style={{ width, height }} contentFit="cover" cachePolicy="memory-disk" blurRadius={wide ? 18 : 0} transition={local ? 0 : 150} onLoad={(e) => setWide(e.source.width > e.source.height * 1.1)} onError={() => setFailed(true)} />
+            {wide ? <Image source={source} style={StyleSheet.absoluteFill} contentFit="contain" /> : null}
           </>
         ) : (
           <>
@@ -278,7 +270,7 @@ export function Cover({ width, title, author, uri, art, flat }: CoverProps) {
             </View>
           </>
         )}
-        <Spine width={width} height={height} id={spine} />
+        <Spine />
       </View>
     </View>
   );

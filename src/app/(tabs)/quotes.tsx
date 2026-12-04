@@ -58,7 +58,7 @@ export default function Quotes() {
             accessibilityRole="tab"
             accessibilityState={{ selected: !only }}
             style={{ minHeight: 36, paddingHorizontal: 14, borderRadius: R.pill, justifyContent: 'center', backgroundColor: !only ? C.ink : C.band }}>
-            <T v="label" color={!only ? C.white : C.ink} style={{ fontSize: 13.5 }}>
+            <T v="label" color={!only ? C.onInk : C.ink} style={{ fontSize: 13.5 }}>
               All
             </T>
           </Pressable>
@@ -114,7 +114,7 @@ function FirstQuote({ action }: { action: ReactNode }) {
         </T>
       </Rise>
       <Rise i={1}>
-        <View style={[{ marginHorizontal: GUTTER, marginTop: 18, borderRadius: R.hero, backgroundColor: '#FBF4E6', padding: 24, gap: 18 }, lift]}>
+        <View style={[{ marginHorizontal: GUTTER, marginTop: 18, borderRadius: R.hero, backgroundColor: C.paper, padding: 24, gap: 18 }, lift]}>
           <Icon name="format-quote" size={40} color="#B23A1E" filled />
           <T style={{ fontFamily: F.serif, fontSize: 24, lineHeight: 34, color: C.ink, letterSpacing: -0.2 }}>
             Where the mind is without fear and the head is held high; where knowledge is free.

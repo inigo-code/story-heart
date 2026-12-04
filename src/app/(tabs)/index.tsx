@@ -15,8 +15,8 @@ import { ContinueCard, RefCover, SHELF_ICON } from '@/ui/diary';
 import { DayBadges, Ring, Week } from '@/ui/goal';
 import { listenTo } from '@/ui/listen';
 import { Rise, Tap, tick } from '@/ui/motion';
-import { Button, Icon, RoundButton, SectionHead, T, TabPage } from '@/ui/parts';
-import { C, F, GUTTER, R, fontFor, hasTamil, lift } from '@/ui/theme';
+import { Button, Icon, Later, RoundButton, SectionHead, T, TabPage } from '@/ui/parts';
+import { C, DARK, F, GUTTER, R, fontFor, hasTamil, lift } from '@/ui/theme';
 
 // Home: the reader's own books first, never a feed (Apple Books' Home, with Headway's streak and Blinkist's book of the
 // day). The books being read lead, as Continue cards; then the three shelves; then today's free book, picks from what
@@ -77,97 +77,105 @@ export default function Home() {
         <TodayCard b={today} />
       </Rise>
 
-      <Rise i={2} style={{ marginTop: 26 }}>
-        <SectionHead title="Chosen for you" onPress={() => router.navigate('/library')} />
-        <BookRow books={picks} />
-      </Rise>
+      <Later height={300}>
+        <Rise i={2} style={{ marginTop: 26 }}>
+          <SectionHead title="Chosen for you" onPress={() => router.navigate('/library')} />
+          <BookRow books={picks} />
+        </Rise>
+      </Later>
 
       {listen.length ? (
-        <Rise i={3} style={{ marginTop: 26 }}>
-          <SectionHead title="Listen free" sub="Audiobooks read by volunteers" onPress={() => router.navigate('/library')} />
-          <BookRow books={listen} width={108} />
-        </Rise>
+        <Later height={280}>
+          <Rise i={3} style={{ marginTop: 26 }}>
+            <SectionHead title="Listen free" sub="Audiobooks read by volunteers" onPress={() => router.navigate('/library')} />
+            <BookRow books={listen} width={108} />
+          </Rise>
+        </Later>
       ) : null}
 
-      <Rise
-        i={4}
-        style={{
-          backgroundColor: C.band,
-          marginTop: 28,
-          paddingTop: 20,
-          paddingBottom: 22,
-        }}>
-        <SectionHead title="Little libraries" sub="Hand-picked shelves to wander" />
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{
-            paddingHorizontal: GUTTER,
-            paddingTop: 14,
-            gap: 12,
-          }}>
-          {collections.map((c) => (
-            <CollectionCard key={c.id} c={c} />
-          ))}
-        </ScrollView>
-      </Rise>
-
-      <Rise i={5} style={{ marginTop: 26, paddingHorizontal: GUTTER }}>
-        <T v="section" accessibilityRole="header">
-          Your reading
-        </T>
-        <View
+      <Later height={330}>
+        <Rise
+          i={4}
           style={{
-            marginTop: 14,
-            borderRadius: R.card,
-            borderWidth: 1,
-            borderColor: C.line,
-            padding: 18,
-            gap: 18,
+            backgroundColor: C.band,
+            marginTop: 28,
+            paddingTop: 20,
+            paddingBottom: 22,
           }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <View
-              style={{
-                width: 44,
-                height: 44,
-                borderRadius: 22,
-                backgroundColor: C.flameSoft,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}>
-              <Icon name="local-fire-department" size={24} color={C.flame} filled />
-            </View>
-            <View style={{ flex: 1 }}>
-              <T v="label">{s.dailyMinutes ? `${s.dailyMinutes} minutes a day` : 'Read a little every day'}</T>
-              <T v="meta" color={C.ink2}>
-                {`Reading and listening both count. ${streak > 1 ? `${streak.toLocaleString('en-IN')} days in a row.` : minutes > 0 ? 'Come back tomorrow to start a streak.' : 'Start a streak today.'}`}
-              </T>
-            </View>
-          </View>
-          <Week days={days} />
-          <Tap
-            onPress={() => router.push('/goal')}
-            accessibilityRole="button"
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 10,
-              borderTopWidth: 1,
-              borderTopColor: C.line,
-              paddingTop: 16,
+          <SectionHead title="Little libraries" sub="Hand-picked shelves to wander" />
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{
+              paddingHorizontal: GUTTER,
+              paddingTop: 14,
+              gap: 12,
             }}>
-            {s.goal ? (
-              <Ring done={finished} goal={s.goal} size={30} stroke={3}>
-                <Icon name="flag" size={14} />
-              </Ring>
-            ) : (
-              <Icon name="flag" size={22} />
-            )}
-            <T v="bodyM" style={{ flex: 1 }}>{s.goal ? `${finished} of ${s.goal} books in ${YEAR}` : `Set a goal for ${YEAR}`}</T>
-            <Icon name="chevron-right" color={C.mute} />
-          </Tap>
-        </View>
-      </Rise>
+            {collections.map((c) => (
+              <CollectionCard key={c.id} c={c} />
+            ))}
+          </ScrollView>
+        </Rise>
+      </Later>
+
+      <Later height={320}>
+        <Rise i={5} style={{ marginTop: 26, paddingHorizontal: GUTTER }}>
+          <T v="section" accessibilityRole="header">
+            Your reading
+          </T>
+          <View
+            style={{
+              marginTop: 14,
+              borderRadius: R.card,
+              borderWidth: 1,
+              borderColor: C.line,
+              padding: 18,
+              gap: 18,
+            }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <View
+                style={{
+                  width: 44,
+                  height: 44,
+                  borderRadius: 22,
+                  backgroundColor: C.flameSoft,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}>
+                <Icon name="local-fire-department" size={24} color={C.flame} filled />
+              </View>
+              <View style={{ flex: 1 }}>
+                <T v="label">{s.dailyMinutes ? `${s.dailyMinutes} minutes a day` : 'Read a little every day'}</T>
+                <T v="meta" color={C.ink2}>
+                  {`Reading and listening both count. ${streak > 1 ? `${streak.toLocaleString('en-IN')} days in a row.` : minutes > 0 ? 'Come back tomorrow to start a streak.' : 'Start a streak today.'}`}
+                </T>
+              </View>
+            </View>
+            <Week days={days} />
+            <Tap
+              onPress={() => router.push('/goal')}
+              accessibilityRole="button"
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 10,
+                borderTopWidth: 1,
+                borderTopColor: C.line,
+                paddingTop: 16,
+              }}>
+              {s.goal ? (
+                <Ring done={finished} goal={s.goal} size={30} stroke={3}>
+                  <Icon name="flag" size={14} />
+                </Ring>
+              ) : (
+                <Icon name="flag" size={22} />
+              )}
+              <T v="bodyM" style={{ flex: 1 }}>{s.goal ? `${finished} of ${s.goal} books in ${YEAR}` : `Set a goal for ${YEAR}`}</T>
+              <Icon name="chevron-right" color={C.mute} />
+            </Tap>
+          </View>
+        </Rise>
+      </Later>
     </TabPage>
   );
 }
@@ -223,12 +231,12 @@ function StartDiary() {
           {[
             [56, C.ink],
             [66, C.flame],
-            [48, '#C9C2B8'],
+            [48, DARK ? '#5A554E' : '#C9C2B8'],
           ].map(([h, c], i) => (
             <View key={i} style={{ width: 16, height: h as number, borderRadius: 3, backgroundColor: c as string, transform: [{ rotate: i === 2 ? '14deg' : '0deg' }], marginLeft: i === 2 ? 6 : 0 }} />
           ))}
         </View>
-        <View style={{ width: 74, height: 5, borderRadius: 2, backgroundColor: '#DCCFBD' }} />
+        <View style={{ width: 74, height: 5, borderRadius: 2, backgroundColor: C.plank }} />
       </View>
       <View style={{ flex: 1, gap: 10 }}>
         <View>

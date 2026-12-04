@@ -57,8 +57,8 @@ export function BookRow({ books, width = 118, titled }: { books: Book[]; width?:
       keyExtractor={(b) => b.id}
       showsHorizontalScrollIndicator={false}
       initialNumToRender={4}
-      maxToRenderPerBatch={4}
-      windowSize={3}
+      maxToRenderPerBatch={3}
+      windowSize={2}
       getItemLayout={(_, i) => ({ length: step, offset: GUTTER + step * i, index: i })}
       contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 14, paddingBottom: 6, gap: ROW_GAP }}
       renderItem={({ item }) => <BookTile b={item} width={width} titled={titled} />}
@@ -92,7 +92,7 @@ export function CollectionCard({ c, width = 312 }: { c: Collection; width?: numb
       onPress={() => router.push(`/collection/${c.id}`)}
       accessibilityRole="button"
       accessibilityLabel={`${c.title}. ${c.line}`}
-      style={{ width, minHeight: 170, borderRadius: R.card, backgroundColor: C.white, borderWidth: 1, borderColor: C.line, flexDirection: 'row', overflow: 'hidden' }}>
+      style={{ width, minHeight: 170, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, flexDirection: 'row', overflow: 'hidden' }}>
       <View style={{ flex: 1, padding: 18, justifyContent: 'space-between' }}>
         <T v="section" numberOfLines={3} style={{ fontSize: 21, lineHeight: 25 }}>
           {c.title}
@@ -109,5 +109,5 @@ export function CollectionCard({ c, width = 312 }: { c: Collection; width?: numb
 }
 
 const styles = StyleSheet.create({
-  plank: { height: 5, marginLeft: -8, marginRight: -8, marginTop: 1, borderRadius: 2, backgroundColor: '#DCCFBD' },
+  plank: { height: 5, marginLeft: -8, marginRight: -8, marginTop: 1, borderRadius: 2, backgroundColor: C.plank },
 });

@@ -112,7 +112,7 @@ export default function Streak() {
                   );
                 })}
               </View>
-              <View style={{ height: 5, borderRadius: 3, backgroundColor: '#D9CBB7' }} />
+              <View style={{ height: 5, borderRadius: 3, backgroundColor: C.plank }} />
               <View style={{ flexDirection: 'row', marginTop: 5 }}>
                 {week.map((d, i) => {
                   const isToday = !!d && dayKey(d) === dayKey(now);

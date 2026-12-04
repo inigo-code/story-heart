@@ -28,7 +28,7 @@ import { compareCfi, type Place, type ReaderHandle, type ReaderMessage, type Toc
 import { AloudBar, useAloud } from '@/reader/aloud';
 import { readerFontCSS } from '@/reader/fonts';
 import { PdfReader } from '@/reader/pdf';
-import { HIGHLIGHTS, LEADINGS, SIZES, THEMES, chapterName, highlightColor, pageLook, themeOf, type HighlightId, type ReaderLook, type ReaderTheme } from '@/reader/look';
+import { HIGHLIGHTS, LEADINGS, SIZES, THEMES, chapterName, highlightColor, pageLook, themeIdOf, themeOf, type HighlightId, type ReaderLook, type ReaderTheme } from '@/reader/look';
 import { ReaderView } from '@/reader/ReaderView';
 import { SearchBar, SearchPanel, type BookSearch } from '@/reader/search';
 import { BookCover } from '@/ui/books';
@@ -72,7 +72,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const look = useSettings().reader;
-  const theme = themeOf(look.theme);
+  const theme = themeOf(themeIdOf(look));
   const view = useRef<ReaderHandle>(null);
   const [phase, setPhase] = useState<Phase>(() => (isDownloaded(b.id) ? 'opening' : canRead(b) ? 'getting' : 'unavailable'));
   const [fileReady, setFileReady] = useState(() => isDownloaded(b.id));
@@ -555,7 +555,8 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
         </>
       ) : null}
 
-      {reading && aloud.on && !shownQuote && !picked ? (
+      {/* While it reads aloud its bar stays: a highlight's or a pick's buttons sit above it. */}
+      {reading && aloud.on ? (
         <Animated.View entering={FadeIn.duration(160).reduceMotion(RM)} exiting={FadeOut.duration(120).reduceMotion(RM)} style={[styles.keep, { bottom: insets.bottom + (chrome ? 150 : 56) }]}>
           <AloudBar aloud={aloud} theme={theme} />
         </Animated.View>
@@ -568,13 +569,13 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
       ) : null}
 
       {reading && shownQuote && !picked ? (
-        <Animated.View entering={FadeIn.duration(160).reduceMotion(RM)} exiting={FadeOut.duration(120).reduceMotion(RM)} style={[styles.keep, { bottom: insets.bottom + 56 }]}>
+        <Animated.View entering={FadeIn.duration(160).reduceMotion(RM)} exiting={FadeOut.duration(120).reduceMotion(RM)} style={[styles.keep, { bottom: insets.bottom + (aloud.on ? (chrome ? 150 : 56) + 66 : 56) }]}>
           <HighlightBar q={shownQuote} theme={theme} onColour={(c) => recolour(shownQuote, c)} onNote={() => noteOn(shownQuote)} onRemove={() => unhighlight(shownQuote)} />
         </Animated.View>
       ) : null}
 
       {reading && picked ? (
-        <Animated.View entering={FadeIn.duration(160).reduceMotion(RM)} exiting={FadeOut.duration(120).reduceMotion(RM)} style={[styles.keep, { bottom: insets.bottom + (chrome ? 150 : 56) }]}>
+        <Animated.View entering={FadeIn.duration(160).reduceMotion(RM)} exiting={FadeOut.duration(120).reduceMotion(RM)} style={[styles.keep, { bottom: insets.bottom + (chrome ? 150 : 56) + (aloud.on ? 66 : 0) }]}>
           {canLookUp(picked.text) ? (
             <Tap onPress={define} accessibilityRole="button" accessibilityLabel="Look up this word" scale={0.96} style={[styles.keepButton, { backgroundColor: theme.bar, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: theme.line }]}>
               <Icon name="menu-book" color={theme.fg} size={20} />
@@ -585,7 +586,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
           ) : null}
           <Tap onPress={keep} accessibilityRole="button" accessibilityLabel="Highlight this line and keep it in Quotes" scale={0.96} style={styles.keepButton}>
             <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: highlightColor(look.highlight) }} />
-            <T v="label" color={C.white}>
+            <T v="label" color={C.onInk}>
               Highlight
             </T>
           </Tap>
@@ -911,9 +912,9 @@ function ComicSheet({ how, look, theme, setLook, onPick }: { how: ComicHow; look
       </T>
       <View style={{ flexDirection: 'row', gap: 12, justifyContent: 'space-between', marginTop: 6 }}>
         {THEMES.map((t) => {
-          const on = t.id === look.theme;
+          const on = t.id === themeIdOf(look);
           return (
-            <Tap key={t.id} onPress={() => setLook({ theme: t.id })} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${t.name} page`} scale={0.94} style={{ alignItems: 'center', gap: 6, flex: 1 }}>
+            <Tap key={t.id} onPress={() => setLook({ theme: t.id, themeSet: true })} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${t.name} page`} scale={0.94} style={{ alignItems: 'center', gap: 6, flex: 1 }}>
               <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: t.bg, borderWidth: on ? 3 : StyleSheet.hairlineWidth * 2, borderColor: on ? theme.fg : theme.line }} />
               <T v="small" color={on ? theme.fg : theme.mute}>
                 {t.name}
@@ -938,9 +939,9 @@ function LookSheet({ look, theme, setLook }: { look: ReaderLook; theme: ReaderTh
 
       <View style={{ flexDirection: 'row', gap: 12, justifyContent: 'space-between' }}>
         {THEMES.map((t) => {
-          const on = t.id === look.theme;
+          const on = t.id === themeIdOf(look);
           return (
-            <Tap key={t.id} onPress={() => setLook({ theme: t.id })} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={t.name} scale={0.94} style={{ alignItems: 'center', gap: 6, flex: 1 }}>
+            <Tap key={t.id} onPress={() => setLook({ theme: t.id, themeSet: true })} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={t.name} scale={0.94} style={{ alignItems: 'center', gap: 6, flex: 1 }}>
               <View style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: t.bg, borderWidth: on ? 3 : StyleSheet.hairlineWidth * 2, borderColor: on ? theme.fg : theme.line, alignItems: 'center', justifyContent: 'center' }}>
                 <T color={t.fg} style={{ fontFamily: F.serif, fontSize: 20, lineHeight: 24 }}>
                   Aa

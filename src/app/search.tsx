@@ -211,7 +211,7 @@ export default function Search() {
               <Pressable
                 onPress={() => router.push({ pathname: '/add', params: { q: q.trim() } })}
                 accessibilityRole="button"
-                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: GUTTER, marginTop: 18, padding: 16, borderRadius: R.card, borderWidth: 1, borderColor: C.line, backgroundColor: pressed ? C.press : C.white })}>
+                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: GUTTER, marginTop: 18, padding: 16, borderRadius: R.card, borderWidth: 1, borderColor: C.line, backgroundColor: pressed ? C.press : C.card })}>
                 <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.band, alignItems: 'center', justifyContent: 'center' }}>
                   <Icon name="edit" size={21} />
                 </View>

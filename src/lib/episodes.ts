@@ -49,7 +49,7 @@ export function episodePlayable(ep: Episode): Playable {
   const key = episodeKey(ep);
   const d = state.done[key];
   const url = d && hasEpisode(d.name) ? episodeUri(d.name) : ep.audio!;
-  return { key, kind: 'episode', title: ep.title, by: ep.show, art: ep.image, showId: ep.showId, tracks: [{ url, title: ep.title, secs: ep.minutes * 60 }] };
+  return { key, kind: 'episode', title: ep.title, by: ep.show, art: ep.image, showId: ep.showId, about: ep.about, date: ep.date, tracks: [{ url, title: ep.title, secs: ep.minutes * 60 }] };
 }
 
 // ---------- Episodes begun, for Continue listening (their details, as a place keeps only a key) ----------

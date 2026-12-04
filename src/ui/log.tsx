@@ -121,7 +121,7 @@ function DateField({ label, value, onChange, open, onOpen }: { label: string; va
         accessibilityRole="button"
         accessibilityState={{ selected: on }}
         style={{ minHeight: 36, paddingHorizontal: 14, borderRadius: R.pill, justifyContent: 'center', backgroundColor: on ? C.ink : C.band }}>
-        <T v="label" color={on ? C.white : C.ink} style={{ fontSize: 13.5 }}>
+        <T v="label" color={on ? C.onInk : C.ink} style={{ fontSize: 13.5 }}>
           {text}
         </T>
       </Pressable>

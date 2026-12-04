@@ -69,7 +69,7 @@ export default function About() {
               key={a.name}
               onPress={() => Linking.openURL(a.url)}
               accessibilityRole="link"
-              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 14, padding: 10, backgroundColor: pressed ? C.press : C.white })}>
+              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 14, padding: 10, backgroundColor: pressed ? C.press : C.card })}>
               <Image source={a.icon} style={{ width: 40, height: 40, borderRadius: 10 }} />
               <View style={{ flex: 1 }}>
                 <T v="label">{a.name}</T>
@@ -81,7 +81,7 @@ export default function About() {
             </Pressable>
           ))}
           <Pressable onPress={() => Linking.openURL(HEART_APPS_HOME)} accessibilityRole="link" style={{ alignSelf: 'flex-start', borderRadius: R.pill, backgroundColor: C.ink, paddingHorizontal: 16, paddingVertical: 9, marginTop: 2 }}>
-            <T v="label" color={C.white} style={{ fontSize: 14 }}>
+            <T v="label" color={C.onInk} style={{ fontSize: 14 }}>
               All Heart Apps
             </T>
           </Pressable>

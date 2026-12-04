@@ -19,7 +19,7 @@ import { addMinutes } from '@/lib/progress';
 import { useSettings } from '@/lib/settings';
 import { reportPlace } from '@/lib/serverSync';
 import { useVolumeKeys } from '@/lib/volumeKeys';
-import { themeOf } from '@/reader/look';
+import { themeIdOf, themeOf } from '@/reader/look';
 import { openLog } from '@/ui/log';
 import { RoundButton, T } from '@/ui/parts';
 import { GUTTER } from '@/ui/theme';
@@ -37,7 +37,7 @@ export function PdfReader({ b }: { b: Book }) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const look = useSettings().reader;
-  const theme = themeOf(look.theme);
+  const theme = themeOf(themeIdOf(look));
   const uri = useMemo(() => bookUri(b.id), [b.id]);
   const ref = useMemo(() => fromCatalog(b), [b]);
   const [doc, setDoc] = useState<{ pages: number; heights: number[] } | null>(null);

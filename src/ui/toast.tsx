@@ -47,7 +47,7 @@ export function ToastHost({ lift = TAB_BAR.height + TAB_BAR.gap }: { lift?: numb
       <View
         accessibilityLiveRegion="polite"
         style={{
-          backgroundColor: C.ink,
+          backgroundColor: C.deep,
           borderRadius: 16,
           paddingLeft: 16,
           paddingRight: 14,

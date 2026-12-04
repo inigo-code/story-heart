@@ -90,9 +90,9 @@ export default function Sources() {
           accessibilityLabel={there ? `Open ${src.name}` : `Add ${src.name}`}
           style={({ pressed }) => ({ minWidth: 76, minHeight: 38, paddingHorizontal: 14, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: there ? (pressed ? C.press : C.band) : pressed ? C.ink2 : C.ink })}>
           {busy ? (
-            <ActivityIndicator size="small" color={C.white} />
+            <ActivityIndicator size="small" color={C.onInk} />
           ) : (
-            <T v="label" color={there ? C.ink : C.white} style={{ fontSize: 14 }}>
+            <T v="label" color={there ? C.ink : C.onInk} style={{ fontSize: 14 }}>
               {there ? 'Open' : 'Add'}
             </T>
           )}

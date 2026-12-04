@@ -13,5 +13,9 @@ export const WHATS_NEW = {
     'Every top show’s episodes load, including the ones that said No connection.',
     'Share a book or a show from its More, and a quote as a card for your story. Mark a show’s episodes heard or new, with Undo.',
     'Quicker and steadier everywhere: pages open whole, tabs switch at once, sheets slide up straight away, and nothing wobbles. Smoother while something plays.',
+    'A dark look: Story Heart follows your phone, or choose Light or Dark in You.',
+    'A fuller player: any speed from half to three times, bookmarks for moments to come back to, chapters, an episode’s notes, and a menu for going to the book or show.',
+    'Read aloud keeps its controls on screen while it reads, with a paragraph back and on.',
+    'Covers on the welcome and Home show at once.',
   ],
 };
