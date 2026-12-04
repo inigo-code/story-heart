@@ -45,6 +45,15 @@ and `--profile production` (the Play bundle). Each bumps versionCode in app.json
 
 ## Open work
 
+- **Inigo's notes of 2026-12-04 (QA.md 56 to 63), in the working tree for 1.0.1:** the foot under the tab bar is fully
+  solid; play starts sooner (book pages fetch their LibriVox recording, kept on the phone once heard; `warm` in
+  `player.ts` finds a file's address past its redirects ahead, as archive.org's chain alone costs about 1.7 s; the last
+  thing playing is loaded paused 2.5 s after start, off the lock screen until it plays); Stop in the player's tools and
+  a cross on the paused mini player; Audiobooks on Home, in Library (row, chip, See all at `/kind/audio`) and Search;
+  Search's "In your libraries" (`librarySearch.ts`), and every catalogue page keeps its search; the reader's pinch for
+  type size, sliding page turns (foliate's `animated`, off with reduce motion), and volume keys as the media volume
+  while reading aloud (`setMediaVolume` in `modules/volume-keys`). **Open:** the logo: Inigo finds the flame and heart
+  religious; three new directions in `design/icon-ideas/round4.png` (`make_round4.mjs`) wait for a choice.
 - **Pending work, done on 2026-12-03 ("do pending").**
   - **Keep-alive and backup:** `supabase/schema.sql` gains `ping()` (returns 1, open to signed-out callers; already run
     on the project), because the tables are closed to them. In the backups repo (`Prompt Heart\backups`, private

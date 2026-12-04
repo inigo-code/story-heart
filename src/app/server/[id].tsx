@@ -10,7 +10,7 @@ import { ActivityIndicator, Platform, TextInput, View } from 'react-native';
 import { items as absItems, libraries, playableOf, search as absSearch, tokenFor, type AbsItem, type AbsLibrary } from '@/lib/abs';
 import { lengthLabel } from '@/lib/librivox';
 import { addFromServer, mineFrom, useMyBooks } from '@/lib/mybooks';
-import { SignIn, feed, kavitaRef, searchUrl, type OpdsEntry, type OpdsFeed } from '@/lib/opds';
+import { SignIn, feed, kavitaRef, searchTemplate, searchUrl, type OpdsEntry, type OpdsFeed } from '@/lib/opds';
 import { play } from '@/lib/player';
 import { basicAuth, isHome, removeServer, serverById, type Server } from '@/lib/servers';
 import { Tap, tick } from '@/ui/motion';
@@ -23,7 +23,7 @@ import { toast } from '@/ui/toast';
 // place goes back to the server), an ebook downloads to Your books.
 
 export default function ServerPage() {
-  const { id, href, title } = useLocalSearchParams<{ id: string; href?: string; title?: string }>();
+  const { id, href, title, q } = useLocalSearchParams<{ id: string; href?: string; title?: string; q?: string }>();
   const server = serverById(id ?? '');
   const router = useRouter();
   if (!server) return <Redirect href="/mine" />;
@@ -35,7 +35,7 @@ export default function ServerPage() {
   };
   return (
     <Page title={title || server.name} actions={!href ? <RoundButton name="delete-outline" label="Take this library off" onPress={forget} /> : undefined}>
-      {server.kind === 'opds' ? <Catalogue server={server} href={href} /> : <Shelf server={server} />}
+      {server.kind === 'opds' ? <Catalogue server={server} href={href} /> : <Shelf server={server} words={q} />}
     </Page>
   );
 }
@@ -68,9 +68,12 @@ function Catalogue({ server, href }: { server: Server; href?: string }) {
   const [q, setQ] = useState('');
   const [more, setMore] = useState(false);
   const [auth, setAuth] = useState<Record<string, string>>({});
+  // A shelf deep in the catalogue rarely offers search itself; the catalogue's own search (from its first page) does.
+  const [template, setTemplate] = useState<string | undefined>();
   useEffect(() => {
     let live = true;
     basicAuth(server).then((a) => live && setAuth(a));
+    searchTemplate(server).then((t) => live && setTemplate(t));
     feed(server, href ?? server.url)
       .then((f) => live && setPage(f))
       .catch((e) => live && setFailed(e instanceof SignIn ? 'sign' : 'down'));
@@ -91,16 +94,17 @@ function Catalogue({ server, href }: { server: Server; href?: string }) {
       setMore(false);
     }
   };
+  const search = page?.search ?? template;
   const find = () => {
-    if (!q.trim() || !page?.search) return;
-    router.push({ pathname: '/server/[id]', params: { id: server.id, href: searchUrl(page.search, q.trim()), title: `“${q.trim()}”` } });
+    if (!q.trim() || !search) return;
+    router.push({ pathname: '/server/[id]', params: { id: server.id, href: searchUrl(search, q.trim()), title: `“${q.trim()}”` } });
   };
 
   if (failed) return <Problem signIn={failed === 'sign'} home={isHome(server.url)} onRetry={() => (setFailed(''), setTries((n) => n + 1))} />;
   if (!page) return <ActivityIndicator color={C.ink2} style={{ marginTop: 40 }} />;
   return (
     <View>
-      {page.search ? (
+      {search ? (
         <View style={{ paddingHorizontal: GUTTER, marginBottom: 8 }}>
           <TextInput value={q} onChangeText={setQ} onSubmitEditing={find} placeholder="Search this library" placeholderTextColor={C.mute} returnKeyType="search" selectionColor={C.flame} accessibilityLabel="Search this library" style={[...field, inputFont(F.sans, 16, q)]} />
         </View>
@@ -208,7 +212,7 @@ function OpdsBook({ server, e, auth }: { server: Server; e: OpdsEntry; auth: Rec
 
 // ---------- Audiobookshelf ----------
 
-function Shelf({ server }: { server: Server }) {
+function Shelf({ server, words }: { server: Server; words?: string }) {
   const router = useRouter();
   const [libs, setLibs] = useState<AbsLibrary[] | null>(null);
   const [lib, setLib] = useState('');
@@ -217,7 +221,7 @@ function Shelf({ server }: { server: Server }) {
   const list = loaded?.lib === lib ? loaded : null;
   const [failed, setFailed] = useState<'' | 'down' | 'sign'>('');
   const [tries, setTries] = useState(0);
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState(words ?? '');
   const [found, setFound] = useState<AbsItem[] | null>(null);
   const [token, setToken] = useState('');
   const [opening, setOpening] = useState('');
@@ -248,6 +252,17 @@ function Shelf({ server }: { server: Server }) {
     if (!q.trim()) return setFound(null);
     setFound(await absSearch(server, lib, q.trim()).catch(() => []));
   };
+  // Opened from Search with its words: those books, in the library chosen.
+  useEffect(() => {
+    if (!lib || !words?.trim()) return;
+    let live = true;
+    absSearch(server, lib, words.trim())
+      .then((r) => live && setFound(r))
+      .catch(() => live && setFound([]));
+    return () => {
+      live = false;
+    };
+  }, [server, lib, words]);
   const open = async (it: AbsItem) => {
     if (opening) return;
     tick();

@@ -22,7 +22,7 @@ import { notePage, readerMinutes } from '@/lib/pace';
 import { positionOf, savePosition, type ComicHow } from '@/lib/positions';
 import { addMinutes } from '@/lib/progress';
 import { setSettings, useSettings } from '@/lib/settings';
-import { useVolumeKeys } from '@/lib/volumeKeys';
+import { useMediaVolume, useVolumeKeys } from '@/lib/volumeKeys';
 import { cleanWord } from '@/lib/wiktionary';
 import { compareCfi, type Place, type ReaderHandle, type ReaderMessage, type TocItem } from '@/reader/bridge';
 import { AloudBar, useAloud } from '@/reader/aloud';
@@ -104,6 +104,9 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
   const [comicHow, setComicHow] = useState<ComicHow | null>(null);
   /** Where the reader's pace was last measured from: foliate's minutes left, and when. */
   const anchor = useRef<{ total: number; at: number } | null>(null);
+  // A pinch on the page: the type size it began at, and the size shown while the fingers move.
+  const pinchFrom = useRef<number | null>(null);
+  const [pinching, setPinching] = useState<number | null>(null);
   const busy = useDownloads().busy(b.id);
   const active = useRef(0);
   const started = useRef(false);
@@ -216,11 +219,13 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
     };
   }, [phase]);
 
-  // Volume down turns forward and volume up back, while no sheet is open (there the keys change the volume).
-  useVolumeKeys(phase === 'reading' && !sheet && !finding && look.volumeKeys, (key) => {
+  // Volume down turns forward and volume up back, while no sheet is open (there the keys change the volume). While the
+  // book is read aloud they are the voice's volume, as in any player.
+  useVolumeKeys(phase === 'reading' && !sheet && !finding && !aloud.on && look.volumeKeys, (key) => {
     active.current = Date.now();
     view.current?.send({ cmd: key });
   });
+  useMediaVolume(aloud.on);
 
   // Minutes read: counted in five-second steps while the reader is turning pages, added to the day a minute at a time.
   useEffect(() => {
@@ -287,6 +292,22 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
         setProgress(ref.key, { percent: 1 });
         setTimeout(() => openLog(ref.key, true), 400);
         return;
+      }
+      case 'pinch': {
+        active.current = Date.now();
+        const from = pinchFrom.current ?? look.size;
+        pinchFrom.current = from;
+        const wanted = from * m.scale;
+        const size = SIZES.reduce((a, s) => (Math.abs(s - wanted) < Math.abs(a - wanted) ? s : a), SIZES[0]!);
+        if (m.done) {
+          pinchFrom.current = null;
+          setPinching(null);
+          if (size !== look.size) setSettings({ reader: { ...look, size } });
+          return;
+        }
+        // A light tick at each size passed, as a dial has.
+        if (size !== (pinching ?? from)) tick();
+        return setPinching(size);
       }
       case 'marked':
         return setMarked(m.cfi);
@@ -553,6 +574,17 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
             </View>
           </Animated.View>
         </>
+      ) : null}
+
+      {pinching != null ? (
+        <View pointerEvents="none" style={{ position: 'absolute', top: insets.top + 56, left: 0, right: 0, alignItems: 'center' }}>
+          <View accessibilityLiveRegion="polite" style={{ minHeight: 48, borderRadius: R.pill, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: theme.fg }}>
+            <T style={{ fontFamily: F.serif, fontSize: Math.min(34, pinching * 1.1), lineHeight: Math.min(40, pinching * 1.3), color: theme.bg }}>Aa</T>
+            <T v="label" color={theme.bg}>
+              {`Type size ${SIZES.indexOf(pinching) + 1} of ${SIZES.length}`}
+            </T>
+          </View>
+        </View>
       ) : null}
 
       {/* While it reads aloud its bar stays: a highlight's or a pick's buttons sit above it. */}

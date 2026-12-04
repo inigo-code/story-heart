@@ -1,7 +1,7 @@
 import type { useRouter } from 'expo-router';
 
 import type { Book } from '@/lib/catalog';
-import { audiobookOf } from '@/lib/librivox';
+import { audiobookOf, keepRecording } from '@/lib/librivox';
 import { play } from '@/lib/player';
 import { toast } from '@/ui/toast';
 
@@ -17,6 +17,7 @@ export async function listenTo(b: Book, router: ReturnType<typeof useRouter>) {
       return;
     }
     play(item);
+    keepRecording(item);
     router.push('/player');
     return;
   }

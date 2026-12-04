@@ -124,7 +124,18 @@ export async function feed(server: Server, url = server.url): Promise<OpdsFeed> 
       }
     }
   }
+  if (search) templates.set(server.id, search);
   return { title: text(f.title).trim(), entries, next, search };
+}
+
+/** Each catalogue's search address, as its first page gives it: most offer search only there, but it searches all. */
+const templates = new Map<string, string>();
+
+/** The address to search a catalogue with, from any of its pages (its first page is read once, if need be). */
+export async function searchTemplate(server: Server): Promise<string | undefined> {
+  const had = templates.get(server.id);
+  if (had) return had;
+  return (await feed(server, server.url).catch(() => null))?.search;
 }
 
 function entryOf(e: Record<string, unknown>, base: string): OpdsEntry {

@@ -38,14 +38,15 @@ function TabIcon({ name, on }: { name: IconName; on: boolean }) {
 /** The page's own colour rising from the foot of the screen to the middle of the bar, so what scrolls under the bar
  * fades out there and never shows through the phone's navigation buttons below it. */
 function Fade({ height }: { height: number }) {
-  const solid = Math.min(0.92, (height - 40) / height);
+  // Fully solid from 36 px down: a page that shows faintly behind the navigation buttons looks unfinished.
+  const fade = Math.min(0.5, 36 / height);
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height }}>
       <Svg width="100%" height="100%">
         <Defs>
           <LinearGradient id="foot" x1="0" y1="0" x2="0" y2="1">
             <Stop offset="0" stopColor={C.page} stopOpacity={0} />
-            <Stop offset={String(1 - solid)} stopColor={C.page} stopOpacity={0.94} />
+            <Stop offset={String(fade)} stopColor={C.page} stopOpacity={1} />
             <Stop offset="1" stopColor={C.page} stopOpacity={1} />
           </LinearGradient>
         </Defs>

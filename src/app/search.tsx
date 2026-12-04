@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
@@ -8,6 +9,8 @@ import type { Book } from '@/lib/catalog';
 import { findBooks } from '@/lib/booksearch';
 import { fromCatalog, remember } from '@/lib/diary';
 import type { BookRef } from '@/lib/diary';
+import { searchLibraries, type LibraryFound } from '@/lib/librarySearch';
+import { useServers } from '@/lib/servers';
 import { BookCover } from '@/ui/books';
 import { RefCover, ShelfButton } from '@/ui/diary';
 import { Rise, Tap, TapCard } from '@/ui/motion';
@@ -15,11 +18,12 @@ import { Button, Icon, RoundButton, T } from '@/ui/parts';
 import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
 
 // Search: one field for everything. The free library answers at once (title, author, its Tamil or Latin spelling, or
-// kind of book); then any book in print, from Open Library and Google Books, to put on a shelf; and, for a book no one
-// lists, Add by hand. Before typing, the kinds of book to browse.
+// kind of book); then the reader's own libraries (their catalogues and Audiobookshelf servers); then any book in
+// print, from Open Library and Google Books, to put on a shelf; and, for a book no one lists, Add by hand. Before
+// typing, the kinds of book to browse.
 
 function matches(b: Book, q: string) {
-  const hay = [b.title, b.roman, b.author, b.authorRoman, b.translator, b.kind, ...b.tags].filter(Boolean).join(' ').toLowerCase();
+  const hay = [b.title, b.roman, b.author, b.authorRoman, b.translator, b.kind, b.audiobook ? 'audiobooks' : '', ...b.tags].filter(Boolean).join(' ').toLowerCase();
   return q
     .toLowerCase()
     .split(/\s+/)
@@ -48,9 +52,33 @@ function useFound(q: string) {
   return state?.term === term ? { loading: false, books: state.books, failed: state.failed } : { loading: true, books: [] as BookRef[], failed: false };
 }
 
+/** What the reader's own libraries hold for `q`, asked for once they pause typing (none asked when they have none). */
+function useInLibraries(q: string) {
+  const servers = useServers();
+  const term = q.trim();
+  const [state, setState] = useState<{ term: string; found: LibraryFound[] } | null>(null);
+  useEffect(() => {
+    if (term.length < 2 || !servers.length) return;
+    let live = true;
+    const h = setTimeout(() => {
+      searchLibraries(servers, term).then((found) => live && setState({ term, found }));
+    }, 500);
+    return () => {
+      live = false;
+      clearTimeout(h);
+    };
+  }, [term, servers]);
+  if (term.length < 2 || !servers.length) return { loading: false, found: [] as LibraryFound[] };
+  return state?.term === term ? { loading: false, found: state.found } : { loading: true, found: [] as LibraryFound[] };
+}
+
+/** How many of a library's books show here before its own page. */
+const FROM_LIBRARY = 3;
+
 const SHOWN = 30;
 
 const KIND_ICON: Record<string, string> = {
+  Audiobooks: 'headphones',
   'Literary fiction': 'auto-stories',
   'Mystery & thriller': 'search',
   Romance: 'favorite',
@@ -79,9 +107,12 @@ export default function Search() {
   // The free library can match hundreds (a kind of book); the first ones show, then the rest on a tap.
   const found = all ? every : every.slice(0, SHOWN);
   const any = useFound(q);
+  const mine = useInLibraries(q);
+  const openLibrary = (f: LibraryFound) =>
+    router.push({ pathname: '/server/[id]', params: f.server.kind === 'opds' ? { id: f.server.id, href: f.href, title: `“${q.trim()}”` } : { id: f.server.id, q: q.trim() } });
   const freeTitles = new Set(found.map((b) => b.title.toLowerCase()));
   const others = any.books.filter((b) => !freeTitles.has(b.title.toLowerCase()));
-  const kinds = INTEREST_GROUPS.flatMap((g) => g.items).filter((k) => allBooks().some((b) => b.tags.includes(k)));
+  const kinds = ['Audiobooks', ...INTEREST_GROUPS.flatMap((g) => g.items).filter((k) => allBooks().some((b) => b.tags.includes(k)))];
 
   return (
     <View style={{ flex: 1, backgroundColor: C.page, paddingTop: insets.top + 8 }}>
@@ -167,9 +198,55 @@ export default function Search() {
               </>
             ) : null}
 
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: GUTTER, paddingTop: found.length ? 18 : 0, paddingBottom: 4 }}>
+            {mine.loading || mine.found.length ? (
+              <View style={{ paddingTop: found.length ? 18 : 0 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: GUTTER, paddingBottom: 4 }}>
+                  <T v="metaM" color={C.ink2}>
+                    {mine.loading ? 'Looking in your libraries' : 'In your libraries'}
+                  </T>
+                  {mine.loading ? <ActivityIndicator size="small" color={C.mute} /> : null}
+                </View>
+                {mine.found.map((f) => (
+                  <View key={f.server.id}>
+                    <Tap onPress={() => openLibrary(f)} accessibilityRole="button" accessibilityLabel={`${f.server.name}: ${f.hits.length} found. See them all`} scale={0.99} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingHorizontal: GUTTER }}>
+                      <Icon name={f.server.kind === 'abs' ? 'headphones' : 'dns'} size={18} color={C.ink2} filled />
+                      <T v="label" numberOfLines={1} style={{ flex: 1 }}>
+                        {f.server.name}
+                      </T>
+                      <T v="meta" color={C.ink2}>
+                        {f.hits.length > FROM_LIBRARY ? `See all ${f.hits.length}` : ''}
+                      </T>
+                      <Icon name="chevron-right" size={20} color={C.mute} />
+                    </Tap>
+                    {f.hits.slice(0, FROM_LIBRARY).map((h) => (
+                      <Tap key={h.id} onPress={() => openLibrary(f)} accessibilityRole="button" accessibilityLabel={`${h.title}${h.author ? `, ${h.author}` : ''}, in ${f.server.name}`} scale={0.99} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: GUTTER, paddingVertical: 8 }}>
+                        {h.cover ? (
+                          <Image source={{ uri: h.cover }} style={{ width: 52, height: h.audio ? 52 : 78, borderRadius: R.sm, backgroundColor: C.band }} contentFit="cover" />
+                        ) : (
+                          <View style={{ width: 52, height: h.audio ? 52 : 78, borderRadius: R.sm, backgroundColor: C.band, alignItems: 'center', justifyContent: 'center' }}>
+                            <Icon name={h.shelf ? 'folder' : h.audio ? 'headphones' : 'menu-book'} size={22} color={C.ink2} />
+                          </View>
+                        )}
+                        <View style={{ flex: 1 }}>
+                          <T v="label" numberOfLines={2}>
+                            {h.title}
+                          </T>
+                          {h.author ? (
+                            <T v="meta" color={C.ink2} numberOfLines={1}>
+                              {h.audio ? `Audiobook · ${h.author}` : h.author}
+                            </T>
+                          ) : null}
+                        </View>
+                      </Tap>
+                    ))}
+                  </View>
+                ))}
+              </View>
+            ) : null}
+
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: GUTTER, paddingTop: found.length || mine.found.length ? 18 : 0, paddingBottom: 4 }}>
               <T v="metaM" color={C.ink2}>
-                {any.loading ? 'Looking in every library' : others.length ? `For your diary · ${others.length}` : ''}
+                {any.loading ? 'Looking for any book in print' : others.length ? `For your diary · ${others.length}` : ''}
               </T>
               {any.loading ? <ActivityIndicator size="small" color={C.mute} /> : null}
             </View>
@@ -197,7 +274,7 @@ export default function Search() {
                 <ShelfButton b={b} />
               </TapCard>
             ))}
-            {!any.loading && !found.length && !others.length ? (
+            {!any.loading && !mine.loading && !found.length && !others.length && !mine.found.length ? (
               <View style={{ alignItems: 'center', paddingTop: 50, paddingHorizontal: GUTTER + 20, gap: 8 }}>
                 <Icon name={any.failed ? 'wifi-off' : 'search-off'} size={36} color={C.mute} />
                 <T v="label">{any.failed ? 'No connection' : 'No book by that name'}</T>

@@ -107,6 +107,8 @@ const applyLook = () => {
     r.setAttribute('gap', `${look.gap ?? 6}%`)
     r.setAttribute('max-inline-size', '720px')
     r.setAttribute('max-column-count', '1')
+    // A page slides over when turned (a tap, a volume key, a swipe let go), unless the phone asks for less motion.
+    r.toggleAttribute('animated', !matchMedia('(prefers-reduced-motion: reduce)').matches)
     r.setStyles?.(css(look))
 }
 
@@ -181,8 +183,34 @@ const wordNear = (doc, x, y) => {
     return range
 }
 
+// Two fingers spread or pinched change the type size, as in the reading apps: the app shows the size as they move and
+// sets it when they lift. Only in books whose text flows (a comic zooms its picture instead).
+const spread = (t) => Math.hypot(t[0].screenX - t[1].screenX, t[0].screenY - t[1].screenY)
+const listenForPinch = (doc) => {
+    let pinch = null
+    doc.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2 && view?.renderer?.setStyles) pinch = { from: spread(e.touches) || 1, scale: 1 }
+    }, { passive: true })
+    doc.addEventListener('touchmove', (e) => {
+        if (!pinch || e.touches.length !== 2) return
+        e.preventDefault()
+        const scale = spread(e.touches) / pinch.from
+        if (Math.abs(scale - pinch.scale) < 0.03) return
+        pinch.scale = scale
+        post({ type: 'pinch', scale, done: false })
+    }, { passive: false })
+    const end = (e) => {
+        if (!pinch || e.touches.length >= 2) return
+        post({ type: 'pinch', scale: pinch.scale, done: true })
+        pinch = null
+    }
+    doc.addEventListener('touchend', end)
+    doc.addEventListener('touchcancel', end)
+}
+
 const onLoad = ({ detail: { doc, index } }) => {
     doc.addEventListener('click', (e) => onTap(doc, e))
+    listenForPinch(doc)
     // A long press selects the word under the finger, but one that lands between words selects nothing (the browser
     // leaves an invisible caret). Then it takes the nearest word, so a press a little off still works.
     doc.addEventListener('contextmenu', (e) => {

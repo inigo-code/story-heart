@@ -24,8 +24,8 @@ import { C, GUTTER, R } from '@/ui/theme';
 // The player, as the audiobook and podcast apps have it: what's playing, large, on its book's own colour (the cover's
 // tint, as on its page). The part's place with a slider; back 10 seconds, play, on 30; the part before and after.
 // Under them a row of tools: the speed (any speed from half to three times), a sleep timer, the chapters, bookmarks
-// for moments to come back to, and an episode's notes. Going to the book or show, marking an episode played, and
-// stopping live in the menu at the top, away from the thumb. The lock screen and notification carry the controls.
+// for moments to come back to, Up next, and Stop, in reach of the thumb. Going to the book or show, an episode's
+// notes and marking it played live in the menu at the top. The lock screen and notification carry the controls.
 
 const clock = (secs: number) => {
   const s = Math.max(0, Math.floor(secs));
@@ -206,8 +206,17 @@ export default function PlayerPage() {
           <Tool icon="bedtime" label={sleepOn ? (sleepLeft ? `${sleepLeft} min` : 'End') : 'Sleep'} a11y="Sleep timer" on={sleepOn} onPress={() => setSheet('sleep')} />
           {many ? <Tool icon="format-list-bulleted" label="Chapters" a11y="All the chapters" onPress={() => setSheet('parts')} /> : null}
           <Tool icon="bookmark-add" label="Bookmark" a11y="Bookmark this moment" onPress={mark} onLongPress={() => setSheet('clips')} />
-          {item.about ? <Tool icon="notes" label="Notes" a11y="The episode's notes" onPress={() => setSheet('notes')} /> : null}
           {item.kind === 'episode' || s.queue.length ? <Tool icon="queue-music" label={s.queue.length ? `Up next ${s.queue.length}` : 'Up next'} a11y={`Up next: ${s.queue.length || 'nothing yet'}`} on={s.queue.length > 0} onPress={() => setSheet('queue')} /> : null}
+          <Tool
+            icon="stop-circle"
+            label="Stop"
+            a11y="Stop and close the player"
+            onPress={() => {
+              tick();
+              stop();
+              close();
+            }}
+          />
         </View>
         {clips.length ? (
           <Tap onPress={() => setSheet('clips')} accessibilityRole="button" scale={0.97} style={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 14, marginTop: 10 }}>
@@ -247,6 +256,7 @@ export default function PlayerPage() {
               {sheet === 'more' ? (
                 <>
                   {where ? <Row icon={b ? 'menu-book' : 'podcasts'} label={b ? 'Go to the book' : 'Go to the show'} onPress={() => goTo(where)} /> : null}
+                  {item.about ? <Row icon="notes" label="Episode notes" onPress={() => setSheet('notes')} /> : null}
                   <Row icon="bookmarks" label={clips.length ? `Bookmarks (${clips.length})` : 'Bookmarks'} onPress={() => setSheet('clips')} />
                   <Row icon="queue-music" label={s.queue.length ? `Up next (${s.queue.length})` : 'Up next'} onPress={() => setSheet('queue')} />
                   {item.kind === 'episode' ? (
@@ -383,7 +393,7 @@ const SHEET_TITLES = { parts: 'Chapters', sleep: 'Sleep timer', speed: 'Speed', 
 /** One of the tools under the controls: an icon over its name, white when it's set. */
 function Tool({ icon, label, a11y, on, onPress, onLongPress }: { icon: IconName; label: string; a11y: string; on?: boolean; onPress: () => void; onLongPress?: () => void }) {
   return (
-    <Tap onPress={onPress} onLongPress={onLongPress} accessibilityRole="button" accessibilityLabel={a11y} scale={0.92} style={{ minWidth: 60, minHeight: 60, alignItems: 'center', justifyContent: 'center', gap: 5 }}>
+    <Tap onPress={onPress} onLongPress={onLongPress} accessibilityRole="button" accessibilityLabel={a11y} scale={0.92} style={{ minWidth: 56, minHeight: 60, alignItems: 'center', justifyContent: 'center', gap: 5 }}>
       <View style={{ width: 44, height: 36, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.white : 'rgba(255,255,255,0.14)' }}>
         <Icon name={icon} size={21} color={on ? '#111111' : C.white} />
       </View>

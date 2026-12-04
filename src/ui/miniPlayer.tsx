@@ -9,14 +9,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeInDown, FadeOutDown, ReduceMotion } from 'react-native-reanimated';
 
 import { book as findBook } from '@/lib/catalog';
-import { fractionOf, toggle, usePlayer } from '@/lib/player';
+import { fractionOf, stop, toggle, usePlayer } from '@/lib/player';
 import { BookCover } from '@/ui/books';
 import { Tap, tick } from '@/ui/motion';
 import { Icon, T } from '@/ui/parts';
 import { C, R } from '@/ui/theme';
 
 // What's playing, over the tab bar: its cover, title and part, a hairline of how far it has got, and play or pause.
-// A tap opens the player. It shows whenever something has been put on, playing or paused, until it's stopped. Off the
+// A tap opens the player. It shows whenever something has been put on, playing or paused, until it's stopped: while
+// it's paused a cross beside Play stops it and puts it away (its place is kept). Off the
 // tabs (a book, a show, Downloads, Stats) the same bar sits at the foot of the page (PageMini), as in Audible and the
 // podcast apps, so what's playing can always be paused.
 
@@ -61,6 +62,19 @@ export function MiniPlayer({ ink, cream }: { ink: string; cream: string }) {
           {s.buffering ? <ActivityIndicator size={40} color={cream} style={StyleSheet.absoluteFill} /> : null}
           <Icon name={s.failed ? 'refresh' : s.playing ? 'pause' : 'play-arrow'} size={s.buffering ? 22 : 30} color={cream} filled />
         </Tap>
+        {s.playing ? null : (
+          <Tap
+            onPress={() => {
+              tick();
+              stop();
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Stop and put it away"
+            scale={0.88}
+            style={{ width: 40, height: 46, marginLeft: -6, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="close" size={22} color="rgba(251,243,226,0.72)" />
+          </Tap>
+        )}
         <View pointerEvents="none" style={{ position: 'absolute', left: 0, bottom: 0, height: 2, width: `${Math.round(fractionOf(s) * 1000) / 10}%`, backgroundColor: 'rgba(251,243,226,0.7)' }} />
       </Tap>
     </Animated.View>

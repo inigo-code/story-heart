@@ -1,7 +1,9 @@
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer, type AudioStatus } from 'expo-audio';
 import { useSyncExternalStore } from 'react';
+import { Platform } from 'react-native';
 
 import { entry, setProgress, shelve, type BookRef } from './diary';
+import { UA } from './net';
 import { addMinutes } from './progress';
 import { syncable, touch } from './sync';
 import { storage } from './storage';
@@ -148,6 +150,45 @@ export function onTick(f: (s: PlayerState) => void) {
 }
 
 const startOf = (i = state.index) => state.item?.tracks[i]?.start ?? 0;
+
+// ---------- Starting quickly ----------
+// Most free audio is reached through a redirect or two (archive.org sends each file to one of its servers, podcasts
+// pass through download counters), each a round trip before the first sound. The address it lands on is found ahead,
+// while the reader looks at the book or the player, and kept a while, so play goes straight to the file.
+
+const landed = new Map<string, { url: string; at: number }>();
+const LANDED_FOR = 20 * 60_000;
+
+function resolve(url: string | undefined): Promise<void> {
+  // A home server's address carries its token and doesn't redirect.
+  if (!url || !/^https:/i.test(url) || /[?&]token=/.test(url) || Platform.OS === 'web') return Promise.resolve();
+  const had = landed.get(url);
+  if (had && Date.now() - had.at < LANDED_FOR) return Promise.resolve();
+  landed.set(url, { url, at: Date.now() });
+  const c = new AbortController();
+  return fetch(url, { headers: { ...UA, Range: 'bytes=0-1' }, signal: c.signal })
+    .then((res) => {
+      c.abort();
+      if (res.ok && res.url && res.url !== url) landed.set(url, { url: res.url, at: Date.now() });
+    })
+    .catch(() => {
+      landed.delete(url);
+    });
+}
+
+/** Where to load a part from: the address its redirects land on, when that was found lately. */
+function sourceOf(url: string) {
+  const l = landed.get(url);
+  return l && Date.now() - l.at < LANDED_FOR ? l.url : url;
+}
+
+/** Get ready to play something soon (a book page with an audiobook, the next in Up next): its part found ahead. */
+export function warm(item: Playable | null | undefined) {
+  if (!item) return;
+  const kept = saved.places[item.key];
+  void resolve(item.tracks[kept && !kept.done ? kept.index : 0]?.url);
+}
+
 function ensurePlayer() {
   if (player) return player;
   setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: 'doNotMix' }).catch(() => {});
@@ -158,7 +199,16 @@ function ensurePlayer() {
 
 function onStatus(s: AudioStatus) {
   if (s.error) {
-    // Never the source's own words on screen: the player says plainly that this part didn't come.
+    // Never the source's own words on screen: the player says plainly that this part didn't come. The next try goes
+    // through the part's own address again, in case the one it landed on has moved.
+    const failedUrl = state.item?.tracks[state.index]?.url;
+    if (failedUrl) landed.delete(failedUrl);
+    // Not asked to play (made ready at start, or paused): nothing to say yet; Play loads it afresh.
+    if (!wanted) {
+      loadedKey = '';
+      loadedUrl = '';
+      return set({ buffering: false });
+    }
     want(false);
     return set({ playing: false, buffering: false, failed: true });
   }
@@ -242,12 +292,30 @@ function load_(index: number, time: number, play: boolean) {
   } else {
     pendingSeek = at;
     loadedUrl = part.url;
-    p.replace({ uri: part.url });
+    p.replace({ uri: sourceOf(part.url) });
   }
   p.setPlaybackRate(state.rate);
-  showOnLockScreen();
-  if (play) p.play();
+  // Made ready without playing (at start), it stays off the lock screen until it plays.
+  if (play) {
+    showOnLockScreen();
+    p.play();
+  }
   keep();
+  // What comes after is found ahead too: the next part, else the first in Up next.
+  const next = item.tracks.slice(index + 1).find((t) => t.url !== part.url);
+  if (next) void resolve(next.url);
+  else warm(state.queue[0]);
+}
+
+// What was playing when the app last closed is made ready a moment after it opens (found, loaded and at its place,
+// not playing), so the mini player's Play starts at once.
+if (Platform.OS !== 'web' && state.item) {
+  setTimeout(() => {
+    const url = state.item?.tracks[state.index]?.url;
+    void resolve(url).then(() => {
+      if (state.item && !loadedKey && !state.playing) load_(state.index, state.time, false);
+    });
+  }, 2500);
 }
 
 function showOnLockScreen() {
@@ -327,6 +395,7 @@ export function play(item: Playable, from?: { index: number; time?: number }) {
     if (!e || e.shelf === 'want') shelve(item.book, 'reading');
   }
   if (same && !from && !state.failed) {
+    showOnLockScreen();
     player?.play();
     want(true);
     set({ item, playing: true });
@@ -352,6 +421,7 @@ export function toggle() {
     keep(true);
   } else {
     // Shown as playing at once; the player's own update follows within half a second.
+    showOnLockScreen();
     player.play();
     want(true);
     set({ playing: true });

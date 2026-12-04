@@ -9,8 +9,8 @@ import { Platform, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import Svg from 'react-native-svg';
 
-import { downloadEpisode, episodeKey, heardOf, playEpisode, queueEpisode, removeEpisode, useEpisodes } from '@/lib/episodes';
-import { placeOf, queueRemove, toggle, usePlayerWith } from '@/lib/player';
+import { downloadEpisode, episodeKey, episodePlayable, heardOf, playEpisode, queueEpisode, removeEpisode, useEpisodes } from '@/lib/episodes';
+import { placeOf, queueRemove, toggle, usePlayerWith, warm } from '@/lib/player';
 import { following, setFollowing, type Episode, type Show } from '@/lib/podcasts';
 
 import { Shapes, artFor, tintOf } from './cover';
@@ -179,6 +179,10 @@ export function EpisodeRow({ ep, rank, image, onShow }: { ep: Episode; rank?: nu
   // Its place in Up next (0 when it isn't there), as the podcast apps mark it.
   const queued = usePlayerWith((s) => s.queue.findIndex((q) => q.key === key) + 1);
   const when = [queued ? (queued === 1 ? 'Up next' : `Up next, ${queued}`) : null, onShow ? null : ep.show, ago(ep.date), current ? null : heard.done ? 'Heard' : heard.left ? `${heard.left} min left` : `${ep.minutes} min`].filter(Boolean).join(' · ');
+  // Found ahead the moment a finger lands on Play or the notes open, so the first sound comes sooner.
+  const ready = () => {
+    if (ep.audio && !current) warm(episodePlayable(ep));
+  };
   const playIt = () => {
     tick();
     if (current) return toggle();
@@ -214,7 +218,11 @@ export function EpisodeRow({ ep, rank, image, onShow }: { ep: Episode; rank?: nu
   return (
     <View>
       <TapCard
-        onPress={() => (onShow ? setOpen((o) => !o) : router.push(`/show/${ep.showId}`))}
+        onPress={() => {
+          if (!onShow) return router.push(`/show/${ep.showId}`);
+          if (!open) ready();
+          setOpen((o) => !o);
+        }}
         onLongPress={more}
         accessibilityHint="Press and hold for Play next and Play last"
         accessibilityLabel={`${ep.title}, from ${ep.show}, ${ep.minutes} minutes${heard.done ? ', heard' : ''}`}
@@ -250,7 +258,7 @@ export function EpisodeRow({ ep, rank, image, onShow }: { ep: Episode; rank?: nu
             )}
           </Tap>
         ) : null}
-        <Tap onPress={playIt} accessibilityRole="button" accessibilityLabel={mine === 2 ? 'Pause' : 'Play'} scale={0.9} style={[button, { backgroundColor: current ? C.ink : C.band }]}>
+        <Tap onPress={playIt} onPressIn={ready} accessibilityRole="button" accessibilityLabel={mine === 2 ? 'Pause' : 'Play'} scale={0.9} style={[button, { backgroundColor: current ? C.ink : C.band }]}>
           <Icon name={mine === 2 ? 'pause' : 'play-arrow'} size={22} color={current ? C.onInk : C.ink} filled />
         </Tap>
       </TapCard>

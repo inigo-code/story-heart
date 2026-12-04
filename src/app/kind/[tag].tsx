@@ -10,6 +10,7 @@ import { C, GUTTER } from '@/ui/theme';
 
 // One shelf of the free library in full ("See all" from a Library shelf): every book of its kinds, the hand-picked
 // ones first, then the English library's most read. Thousands at most, so a list that draws only what is on screen.
+// The tag "audio" is every free audiobook, and "*" the English library's most read.
 
 const COLUMNS = 3;
 const GAP = 12;
@@ -21,7 +22,8 @@ export default function KindPage() {
   const mini = useMiniRoom();
   const { width } = useWindowDimensions();
   const tags = useMemo(() => (tag ?? '').split(','), [tag]);
-  const books = useMemo(() => allBooks().filter((b) => (tags.includes('*') ? b.lang === 'en' && b.id.startsWith('pg-') : b.tags.some((t) => tags.includes(t)))), [tags]);
+  const audio = tags.includes('audio');
+  const books = useMemo(() => allBooks().filter((b) => (audio ? !!b.audiobook : tags.includes('*') ? b.lang === 'en' && b.id.startsWith('pg-') : b.tags.some((t) => tags.includes(t)))), [tags, audio]);
   const tile = Math.floor((width - GUTTER * 2 - GAP * (COLUMNS - 1)) / COLUMNS);
 
   return (
@@ -43,7 +45,7 @@ export default function KindPage() {
               {title ?? tags.join(', ')}
             </T>
             <T v="meta" color={C.ink2} style={{ paddingHorizontal: GUTTER, marginTop: 4 }}>
-              {books.length ? `${books.length.toLocaleString('en-IN')} free ${books.length === 1 ? 'book' : 'books'}` : 'No books on this shelf yet.'}
+              {books.length ? `${books.length.toLocaleString('en-IN')} free ${audio ? (books.length === 1 ? 'audiobook' : 'audiobooks') : books.length === 1 ? 'book' : 'books'}` : 'No books on this shelf yet.'}
             </T>
           </View>
         }

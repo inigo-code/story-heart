@@ -22,6 +22,7 @@ type Filter = 'all' | 'en' | 'ta' | string;
 
 const FILTERS: { id: Filter; label: string }[] = [
   { id: 'all', label: 'All' },
+  { id: 'audio', label: 'Audiobooks' },
   { id: 'Literary fiction', label: 'Novels' },
   { id: 'Mystery & thriller', label: 'Mystery' },
   { id: 'Self-help', label: 'Self-help' },
@@ -63,11 +64,12 @@ const SOURCES: { id: string; label: string; icon: IconName; live?: boolean }[] =
 export default function Library() {
   const router = useRouter();
   const [filter, setFilter] = useState<Filter>('all');
-  const shown = allBooks().filter((b) => filter === 'all' || b.lang === filter || b.tags.includes(filter));
-  const mostRead = filter === 'all' || filter === 'en' ? shown.filter((b) => b.id.startsWith('pg-')).slice(0, ON_SHELF) : [];
+  const shown = allBooks().filter((b) => filter === 'all' || (filter === 'audio' ? !!b.audiobook : b.lang === filter || b.tags.includes(filter)));
+  const mostRead = filter === 'all' || filter === 'en' || filter === 'audio' ? shown.filter((b) => b.id.startsWith('pg-')).slice(0, ON_SHELF) : [];
   const seeAll = (tags: string[], title: string) => router.push({ pathname: '/kind/[tag]', params: { tag: tags.join(','), title } });
   const featured = FEATURED.map((id) => shown.find((b) => b.id === id)).filter(Boolean) as Book[];
-  const listen = shown.filter((b) => b.audiobook);
+  // With Audiobooks chosen every shelf is audiobooks, so their own row steps aside.
+  const listen = filter === 'audio' ? [] : shown.filter((b) => b.audiobook);
   const collections = COLLECTIONS.filter((c) => c.books.some((id) => shown.some((b) => b.id === id)));
   const servers = useServers();
   const addLibrary = () => router.push('/sources');
@@ -169,8 +171,8 @@ export default function Library() {
       {listen.length ? (
         <Later height={320}>
           <Rise i={3} style={{ marginTop: 26 }}>
-            <SectionHead title="Listen free" sub="Read by LibriVox volunteers. Your phone can read any other book aloud." />
-            <BookRow books={listen} width={108} titled />
+            <SectionHead title="Audiobooks" sub="Free, read by LibriVox volunteers. Your phone can read any other book aloud." onPress={() => seeAll(['audio'], 'Audiobooks')} />
+            <BookRow books={listen.slice(0, ON_SHELF)} width={108} titled />
           </Rise>
         </Later>
       ) : null}

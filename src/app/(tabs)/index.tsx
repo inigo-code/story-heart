@@ -87,7 +87,7 @@ export default function Home() {
       {listen.length ? (
         <Later height={280}>
           <Rise i={3} style={{ marginTop: 26 }}>
-            <SectionHead title="Listen free" sub="Audiobooks read by volunteers" onPress={() => router.navigate('/library')} />
+            <SectionHead title="Audiobooks" sub="Free, read by volunteers" onPress={() => router.push({ pathname: '/kind/[tag]', params: { tag: 'audio', title: 'Audiobooks' } })} />
             <BookRow books={listen} width={108} />
           </Rise>
         </Later>

@@ -317,8 +317,12 @@ export function SectionHead({ title, sub, onPress, action, style }: { title: str
     <View style={[{ paddingHorizontal: GUTTER }, style]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'button' : 'header'} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 2, flex: 1, minWidth: 0 }}>
-          {/* A known width to measure against: shrink-wrapped, Android cut a two-word title to its first word. */}
-          <T v="section" style={{ flexShrink: 1, minWidth: 0 }}>{title}</T>
+          {/* A known width to measure against: shrink-wrapped, Android cut a two-word title to its first word. Android
+              also measures a negatively tracked title a hair short and drops its last word ("Most read this"), so the
+              head is set at its natural spacing. */}
+          <T v="section" textBreakStrategy="simple" style={{ flexShrink: 1, minWidth: 0, letterSpacing: 0 }}>
+            {title}
+          </T>
           {onPress && !action ? <Icon name="chevron-right" size={24} color={C.mute} /> : null}
         </Pressable>
         {action ? (

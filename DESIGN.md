@@ -136,7 +136,7 @@ without a wobble; choices give a light haptic tick. Pages open with the phone's 
 fades in, searches fade over, the player rises); tabs switch at once. Sheets slide up over a page that dims. Pages
 opened many times a day are simply there; sections rise into place (50 ms apart) only on occasions: the welcome, a
 recap, a streak. Springs settle without bouncing, except a little on the reader's own acts (a rating's stars, a book
-landing on a shelf, Follow). Progress bars flow. All of it follows reduce motion. The web preview skips the rise (it
+landing on a shelf, Follow). Progress bars flow. A turned page in the reader slides over in 300 ms. All of it follows reduce motion. The web preview skips the rise (it
 leaves stale layers there).
 
 ## Don't

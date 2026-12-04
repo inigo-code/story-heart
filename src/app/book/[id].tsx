@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { allBooks, book as findBook } from '@/lib/catalog';
 import { SHELVES, fromCatalog, shelve, useDiary } from '@/lib/diary';
 import { download, removeLater, sizeLabel, useDownloads } from '@/lib/downloads';
-import { lengthLabel } from '@/lib/librivox';
+import { lengthLabel, prepareAudiobook } from '@/lib/librivox';
 import { positionOf } from '@/lib/positions';
 import { BookCover, BookRow } from '@/ui/books';
 import { tintOf } from '@/ui/cover';
@@ -58,6 +58,10 @@ export default function BookPage() {
   const { get } = useDiary();
   const downloads = useDownloads();
   const [fetching, setFetching] = useState(false);
+  // Its audiobook is fetched while the page is read, so Listen starts at once.
+  useEffect(() => {
+    if (b?.librivox) prepareAudiobook(b);
+  }, [b]);
   if (!b) return <Redirect href="/" />;
   const ref = fromCatalog(b);
   const e = get(ref.key);

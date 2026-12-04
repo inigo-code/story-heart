@@ -18,5 +18,10 @@ export const WHATS_NEW = {
     'Up next for podcasts: press and hold an episode for Play next or Play last, and it plays when this one ends.',
     'Read aloud keeps its controls on screen while it reads, with a paragraph back and on.',
     'Covers on the welcome and Home show at once.',
+    'Audiobooks have their own place: a row on Home and in Library with all 1,800 of them, and an Audiobooks choice in Library and Search.',
+    'Audiobooks and episodes start sooner after Play, and what you were listening to is ready the moment you open the app.',
+    'Stop is under the player’s controls, and the mini player has a cross while it’s paused.',
+    'Search looks in your own libraries too: your catalogues and Audiobookshelf.',
+    'In the reader, pinch to change the type size; pages slide over when turned. While a book is read aloud, the volume keys change its volume.',
   ],
 };

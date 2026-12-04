@@ -22,13 +22,13 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
   (`tools/library/make_tamil.py`), and the free comic Pepper&Carrot from `peppercarrot.json`
   (`tools/library/make_peppercarrot.py`; its pages download into one CBT). `net.ts`: the app's user agent. `mybooks.ts`: the reader's own books (files, folders, from their servers). `covers.ts`: the hand-picked books' covers, bundled (`assets/covers/`), by their Standard Ebooks address. `pdf.ts`: the PDF page module
   (`modules/pdf-pages`, Android's PdfRenderer).
-  `sources.ts` (suggested catalogues and source lists: OPDS addresses only, never code), `servers.ts` (passwords in expo-secure-store), `opds.ts` (OPDS 1 and Kavita's progress), `abs.ts` (Audiobookshelf),
+  `sources.ts` (suggested catalogues and source lists: OPDS addresses only, never code), `servers.ts` (passwords in expo-secure-store), `opds.ts` (OPDS 1 and Kavita's progress), `abs.ts` (Audiobookshelf), `librarySearch.ts` (Search's "In your libraries"),
   `serverSync.ts`.
 - `src/lib/diary.ts`: the reader's books on three shelves, with progress, dates, rating and review, earlier readings,
   and quotes (one kv-store value until the tables of PLAN.md section 6). `booksearch.ts`: any book from Open Library, then Google Books (no keys; dev builds
   fall back to a few public-domain books when the network is closed). `librivox.ts` (and `librivox.json`, by
   `tools/library/make_librivox.py`): the library's free audiobooks. `player.ts`: the one player (expo-audio) for
-  audiobooks and episodes, with the lock screen, speed, sleep timer, kept places, bookmarks of moments (`clips`) and Up next (`queue`). `progress.ts`: minutes a day (by kind) and the streak. `stats.ts`: a week, month or year's
+  audiobooks and episodes (it finds a file's real address ahead, `warm`), with the lock screen, speed, sleep timer, kept places, bookmarks of moments (`clips`) and Up next (`queue`). `progress.ts`: minutes a day (by kind) and the streak. `stats.ts`: a week, month or year's
   numbers. `reminder.ts` (expo-notifications; `.web.ts` none). `shareImage.ts` (a view as a story picture; `.web.ts` none).
   `lock.ts` (App lock: expo-local-authentication; `.web.ts` none). `backup.ts` (the diary as one file; `.web.ts` none).
   `supabase.ts` (null until its two EXPO_PUBLIC_ values are set) and `sync.ts` (the account and sync: `syncable`,

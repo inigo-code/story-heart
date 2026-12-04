@@ -39,6 +39,8 @@ export type ReaderMessage =
   | ({ type: 'relocate' } & Place)
   | { type: 'marked'; cfi: string | null }
   | { type: 'tap' }
+  /** Two fingers spreading or pinching on the page: how far, and whether they have lifted. */
+  | { type: 'pinch'; scale: number; done: boolean }
   | { type: 'selection'; text: string; cfi: string }
   // A tap on one of the book's highlights.
   | { type: 'highlight'; cfi: string }
