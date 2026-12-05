@@ -130,7 +130,7 @@ export default function Downloads() {
           <T v="body" color={C.ink2}>
             No books on this phone yet.
           </T>
-          <Button small label="Browse the library" onPress={() => router.push('/library')} />
+          <Button small label="Browse the library" onPress={() => router.navigate('/library')} />
         </Rise>
       ) : null}
 

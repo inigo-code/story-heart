@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { FlatList, ScrollView, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -7,7 +7,7 @@ import { allBooks, picksFor } from '@/lib/catalog';
 import { useSettings } from '@/lib/settings';
 import { BookTile } from '@/ui/books';
 import { tick } from '@/ui/motion';
-import { Chip, RoundButton, T, useMiniRoom } from '@/ui/parts';
+import { Chip, RoundButton, Segmented, T, useMiniRoom, useSettled } from '@/ui/parts';
 import { C, GUTTER } from '@/ui/theme';
 
 // One shelf of the free library in full ("See all" from a Library shelf): every book of its kinds, the hand-picked
@@ -16,6 +16,11 @@ import { C, GUTTER } from '@/ui/theme';
 // full: the hand-picked books in the reader's languages, what they like first.
 
 const COLUMNS = 3;
+/** Rows drawn while the page slides in: about a screenful under its title. */
+const FIRST_ROWS = 3;
+/** A to Z the way a reader expects (case and accents aside), made once: comparing with `localeCompare` made a
+ * collator for every pair, and sorting five thousand titles took the phone a second. */
+const byTitle = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
 const GAP = 12;
 
 // A shelf's name when it's opened by a link without one.
@@ -42,16 +47,17 @@ export default function KindPage() {
     return [...n].filter(([, c]) => c >= 3 && c < shelf.length).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([t]) => t);
   }, [shelf, tags]);
   const both = useMemo(() => shelf.some((b) => b.lang === 'ta') && shelf.some((b) => b.lang !== 'ta'), [shelf]);
+  // The choices light at once; the shelf follows a moment later, so a tap never waits for five thousand books.
+  const want = useDeferredValue({ genre, lang, order });
   const books = useMemo(() => {
-    const list = shelf.filter((b) => (!genre || b.tags.includes(genre)) && (lang === 'all' || (lang === 'ta' ? b.lang === 'ta' : b.lang !== 'ta')));
-    if (order === 'az') return [...list].sort((a, b) => a.title.localeCompare(b.title));
-    if (order === 'short') return [...list].sort((a, b) => (a.librivox?.[1] ?? 9e9) - (b.librivox?.[1] ?? 9e9));
+    const list = shelf.filter((b) => (!want.genre || b.tags.includes(want.genre)) && (want.lang === 'all' || (want.lang === 'ta' ? b.lang === 'ta' : b.lang !== 'ta')));
+    if (want.order === 'az') return [...list].sort((a, b) => byTitle.compare(a.title, b.title));
+    if (want.order === 'short') return [...list].sort((a, b) => (a.librivox?.[1] ?? 9e9) - (b.librivox?.[1] ?? 9e9));
     return list;
-  }, [shelf, genre, lang, order]);
-  const pick = <V,>(set: (v: V) => void, v: V) => {
-    tick();
-    set(v);
-  };
+  }, [shelf, want]);
+  // While the page slides in only its first rows are drawn; the rest come once it has stopped.
+  const settled = useSettled();
+  const data = settled ? books : books.slice(0, FIRST_ROWS * COLUMNS);
   const ORDERS: { id: typeof order; label: string }[] = [
     { id: 'popular', label: 'Most read' },
     { id: 'az', label: 'A to Z' },
@@ -62,13 +68,13 @@ export default function KindPage() {
   return (
     <View style={{ flex: 1, backgroundColor: C.page }}>
       <FlatList
-        data={books}
+        data={data}
         keyExtractor={(b) => b.id}
         numColumns={COLUMNS}
         // Counted in rows of three. A screenful and a row to open with (it was 18 rows, 54 covers, before the first
         // frame), then two rows at a time, quickly, as the shelf nears them; rows far off screen are let go by Android,
         // so a fling over a thousand covers stays light.
-        initialNumToRender={5}
+        initialNumToRender={FIRST_ROWS}
         maxToRenderPerBatch={2}
         updateCellsBatchingPeriod={30}
         windowSize={9}
@@ -85,26 +91,27 @@ export default function KindPage() {
             </T>
             {genres.length ? (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 8, paddingTop: 14 }}>
-                <Chip label="All" on={!genre} onPress={() => pick(setGenre, null)} />
+                <Chip label="All" on={!genre} onPress={() => (tick(), setGenre(null))} />
                 {genres.map((g) => (
-                  <Chip key={g} label={g} on={genre === g} onPress={() => pick(setGenre, genre === g ? null : g)} />
+                  <Chip key={g} label={g} on={genre === g} onPress={() => (tick(), setGenre(genre === g ? null : g))} />
                 ))}
               </ScrollView>
             ) : null}
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 16, rowGap: 8, paddingHorizontal: GUTTER, marginTop: 14 }}>
-              {ORDERS.map((o) => (
-                <T key={o.id} v="metaM" color={order === o.id ? C.ink : C.mute} onPress={() => pick(setOrder, o.id)} accessibilityRole="radio" accessibilityState={{ checked: order === o.id }} suppressHighlighting>
-                  {o.label}
-                </T>
-              ))}
-              {both ? <View style={{ width: 1, height: 14, backgroundColor: C.line }} /> : null}
-              {both
-                ? (['all', 'en', 'ta'] as const).map((l) => (
-                    <T key={l} v="metaM" color={lang === l ? C.ink : C.mute} onPress={() => pick(setLang, l)} accessibilityRole="radio" accessibilityState={{ checked: lang === l }} suppressHighlighting>
-                      {l === 'all' ? 'All languages' : l === 'en' ? 'English' : 'தமிழ்'}
-                    </T>
-                  ))
-                : null}
+            {/* Sort and language as real buttons (they were plain words, easy to miss), in a band each. */}
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: GUTTER, marginTop: 14 }}>
+              <Segmented label="Order" options={ORDERS} value={order} onChange={setOrder} />
+              {both ? (
+                <Segmented
+                  label="Language"
+                  options={[
+                    { id: 'all', label: 'All' },
+                    { id: 'en', label: 'English' },
+                    { id: 'ta', label: 'தமிழ்' },
+                  ]}
+                  value={lang}
+                  onChange={setLang}
+                />
+              ) : null}
             </View>
             <T v="meta" color={C.ink2} style={{ paddingHorizontal: GUTTER, marginTop: 10 }}>
               {books.length ? `${books.length.toLocaleString('en-IN')} free ${audio ? (books.length === 1 ? 'audiobook' : 'audiobooks') : books.length === 1 ? 'book' : 'books'}` : (shelf.length ? 'Nothing here with these choices.' : 'No books on this shelf yet.')}

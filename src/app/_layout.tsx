@@ -24,7 +24,7 @@ import { startProblemLog } from '@/lib/problemReport';
 import { retryWaiting } from '@/lib/articles';
 import { startShareIntake } from '@/lib/shareIntake';
 import { startAutoDownload } from '@/lib/autoDownload';
-import { markShown, whenShown } from '@/lib/start';
+import { markShown, noteTouch, whenShown } from '@/lib/start';
 import { startTidy } from '@/lib/tidy';
 import { useSettings } from '@/lib/settings';
 import { CelebrationHost } from '@/ui/celebrate';
@@ -108,6 +108,10 @@ function ShareHost() {
   return null;
 }
 
+/** A page opened again with the same book or shelf, by a second tap before the first had slid in, is the one page:
+ * tapping fast never stacks copies of it. */
+const once = (name: string, params: object) => `${name}:${JSON.stringify(params)}`;
+
 export default function RootLayout() {
   const [loaded, failed] = useFonts({ ...Rounded.font, ...Outlined.font, ...WEB_FONTS });
   const s = useSettings();
@@ -148,7 +152,7 @@ export default function RootLayout() {
   if (!ready) return null;
   return (
     <SafeAreaProvider>
-      <View style={{ flex: 1, backgroundColor: C.page }} onLayout={firstDrawn}>
+      <View style={{ flex: 1, backgroundColor: C.page }} onLayout={firstDrawn} onTouchStart={noteTouch}>
         <StatusBar style={DARK ? 'light' : 'dark'} />
         {/* The system's buttons sit on the page, with no grey scrim (enforceContrast is off in app.json). */}
         <NavigationBar style={DARK ? 'light' : 'dark'} />
@@ -164,8 +168,11 @@ export default function RootLayout() {
               <Stack.Screen name="(tabs)" />
               <Stack.Screen name="search" options={{ animation: 'fade' }} />
               <Stack.Screen name="podcast-search" options={{ animation: 'fade' }} />
-              <Stack.Screen name="read/[id]" options={{ animation: 'fade', gestureEnabled: false }} />
-              <Stack.Screen name="player" options={{ animation: reduced ? 'fade' : 'slide_from_bottom', presentation: 'transparentModal', contentStyle: { backgroundColor: 'transparent' } }} />
+              <Stack.Screen name="read/[id]" dangerouslySingular={once} options={{ animation: 'fade', gestureEnabled: false }} />
+              <Stack.Screen name="book/[id]" dangerouslySingular={once} />
+              <Stack.Screen name="entry/[id]" dangerouslySingular={once} />
+              <Stack.Screen name="kind/[tag]" dangerouslySingular={once} />
+              <Stack.Screen name="player" dangerouslySingular options={{ animation: reduced ? 'fade' : 'slide_from_bottom', presentation: 'transparentModal', contentStyle: { backgroundColor: 'transparent' } }} />
             </Stack>
             <PageMini />
             <ShareHost />

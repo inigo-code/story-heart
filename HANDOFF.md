@@ -70,6 +70,12 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   on Reading touched last, its percent and a nudge to finish it ("Listen" when the player's last audiobook is that
   book); none on a day already read; a tap opens `/entry/[id]`. `reminderBook` (on) keeps it plain when off, and so does App lock (PLAN.md). Tried on
   the emulator by moving its clock to the next evening: the note came and its tap opened the book.
+- **Smoother start, faster shelves, a calmer streak (QA.md 149-151), test APK `dist/storyheart-1.0.1-test20.apk`:**
+  measured with a throwaway build logging every JavaScript pause over 50 ms. The tab bar's prefetch now waits for an
+  idle screen and goes one tab at a time; `kind/[tag]` draws three rows until settled; `Segmented` is in parts.tsx; the
+  root Stack makes the reader, book, entry, kind and player pages singular; the celebration waits out the reader.
+  Still slow on first load (emulator): Library's catalogue (about 0.4 s), and something around Podcasts and Quotes'
+  first draw (about 1 and 1.5 s).
 - **Two ways to sign out (QA.md 148), test APK `dist/storyheart-1.0.1-test19.apk`:** Account's Sign out opens a
   choice, as in Watch Heart: keep everything, or remove everything. `signOut(true)` syncs first and stops if anything
   is still unsent; `src/lib/wipe.ts` (loaded only then, to keep it out of the sync/player import cycle) clears the

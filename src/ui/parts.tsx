@@ -12,7 +12,7 @@ import { usePlayerWith } from '@/lib/player';
 
 import { Outlined, Rounded } from './icons';
 import type { IconName } from './icons';
-import { Tap } from './motion';
+import { Tap, tick } from './motion';
 import { Ember } from './ember';
 import { BookGlow } from './glow';
 import { C, DARK, GUTTER, R, TAB_BAR, TAMIL_LEADING, TYPE, fontFor, hasTamil } from './theme';
@@ -544,6 +544,35 @@ export function Chip({ label, icon, on, onPress }: { label: string; icon?: IconN
         {label}
       </T>
     </Tap>
+  );
+}
+
+/** A few choices of which one holds (an order, a language), side by side in a band: the one chosen is a filled pill.
+ * For narrowing a list; a choice that adds or removes something is a Chip. */
+export function Segmented<V extends string>({ options, value, onChange, label }: { options: { id: V; label: string }[]; value: V; onChange: (v: V) => void; label: string }) {
+  return (
+    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ flexDirection: 'row', alignSelf: 'flex-start', padding: 3, borderRadius: R.pill, backgroundColor: C.band }}>
+      {options.map((o) => {
+        const on = o.id === value;
+        return (
+          <Pressable
+            key={o.id}
+            onPress={() => {
+              if (on) return;
+              tick();
+              onChange(o.id);
+            }}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: on }}
+            hitSlop={{ top: 4, bottom: 4 }}
+            style={{ height: 36, minWidth: 44, paddingHorizontal: 14, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.ink : 'transparent' }}>
+            <T v="label" color={on ? C.onInk : C.ink2} style={{ fontSize: 13.5 }}>
+              {o.label}
+            </T>
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }
 

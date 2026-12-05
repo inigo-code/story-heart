@@ -14,7 +14,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Defs, Path, RadialGradient, Stop } from 'react-native-svg';
+import { usePathname } from 'expo-router';
+import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
 import { counts, dayKey, onCelebrate, useProgress } from '@/lib/progress';
 import { shareView } from '@/lib/shareImage';
@@ -28,45 +29,15 @@ import { toast } from './toast';
 import { C, F } from './theme';
 
 // The streak celebration, Story Heart's own: reading by lamplight. When the day's goal is met the screen dims to a
-// lamp-lit page, a book opens and turns its pages, the story flame rises from its gutter, and the day takes its place
-// on this week's shelf as a new spine, coloured like a book. A streak is a shelf of days.
+// lamp-lit page, Ember rises cheering, and the day takes its place on this week's shelf as a new spine, coloured like a
+// book. A streak is a shelf of days. (It used to open a book with the flame rising from its gutter: the icon idea that
+// was dropped, so Ember stands alone now.) It never covers a book being read: met in the reader, a quiet note says so,
+// and the celebration waits until the book is closed.
 
 const RM = ReduceMotion.System;
 const DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const NIGHT = '#1B1612';
 const PAGE = '#FBF3E2';
-const PAGE2 = '#EFE0C2';
-
-/** The open book, from the app icon's shapes: two cream pages on an amber binding. */
-function OpenBook({ width }: { width: number }) {
-  const h = width * (250 / 600);
-  return (
-    <Svg width={width} height={h} viewBox="210 640 604 250">
-      <Path d="M512 694 C420 646 300 640 216 662 L216 852 C300 830 420 836 512 884 C604 836 724 830 808 852 L808 662 C724 640 604 646 512 694 Z" fill="#B97A1E" />
-      <Path d="M512 666 C428 622 322 614 250 634 L250 818 C322 798 428 806 512 850 Z" fill={PAGE} />
-      <Path d="M512 666 C596 622 702 614 774 634 L774 818 C702 798 596 806 512 850 Z" fill={PAGE2} />
-      {[0, 1, 2, 3].map((i) => (
-        <Path key={i} d={`M290 ${690 + i * 32} C350 ${678 + i * 32} 410 ${684 + i * 32} 470 ${704 + i * 32}`} stroke="#C9B48E" strokeWidth={12} strokeLinecap="round" fill="none" />
-      ))}
-    </Svg>
-  );
-}
-
-/** A right-hand page turning over the spine, a few times, quickly. */
-function TurningPage({ width }: { width: number }) {
-  const t = useSharedValue(0);
-  useEffect(() => {
-    t.set(withDelay(300, withRepeat(withTiming(1, { duration: 420, easing: Easing.inOut(Easing.cubic), reduceMotion: RM }), 3, false)));
-  }, [t]);
-  const a = useAnimatedStyle(() => ({ opacity: t.get() > 0 && t.get() < 1 ? 1 : 0, transform: [{ scaleX: 1 - t.get() * 2 }] }));
-  const w = width * 0.43;
-  return (
-    <Animated.View
-      pointerEvents="none"
-      style={[{ position: 'absolute', left: width / 2, top: width * 0.04, width: w, height: width * 0.3, backgroundColor: PAGE, borderTopRightRadius: 10, borderBottomRightRadius: 4, transformOrigin: 'left center' }, a]}
-    />
-  );
-}
 
 /** One day on the shelf: a spine that drops into place. Read days are coloured like books; the rest stay empty. */
 function Spine({ i, read, today, height, delay }: { i: number; read: boolean; today: boolean; height: number; delay: number }) {
@@ -111,14 +82,14 @@ function Celebration({ streak, onDone }: { streak: number; onDone: () => void })
 
   useEffect(() => {
     lamp.set(withSequence(withTiming(1, { duration: 700, reduceMotion: RM }), withRepeat(withTiming(0.82, { duration: 1800, easing: Easing.inOut(Easing.sin), reduceMotion: RM }), -1, true)));
-    rise.set(withDelay(1500, withSpring(1, { damping: 10, stiffness: 120, reduceMotion: RM })));
-    words.set(withDelay(1900, withTiming(1, { duration: 500, reduceMotion: RM })));
+    rise.set(withDelay(600, withSpring(1, { damping: 10, stiffness: 120, reduceMotion: RM })));
+    words.set(withDelay(1000, withTiming(1, { duration: 500, reduceMotion: RM })));
     const buzz = (ms: number, f: () => Promise<void>) => setTimeout(() => Platform.OS !== 'web' && f().catch(() => {}), ms);
     // The flame lands, the number rolls over, the day drops onto the shelf: a beat for each.
     const hs = [
-      buzz(1600, () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)),
-      buzz(2050, () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)),
-      buzz(2100 + weekdayNow() * 140 + 200, () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)),
+      buzz(700, () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)),
+      buzz(1150, () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)),
+      buzz(1200 + weekdayNow() * 140 + 200, () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)),
     ];
     return () => hs.forEach(clearTimeout);
   }, [lamp, rise, words]);
@@ -161,24 +132,20 @@ function Celebration({ streak, onDone }: { streak: number; onDone: () => void })
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
         <View style={{ width: 240, height: 230, alignItems: 'center', justifyContent: 'flex-end' }}>
           <View style={{ position: 'absolute', top: -40, width: 240, height: 230, alignItems: 'center', justifyContent: 'center' }}>
-            <Burst size={260} delay={1550} />
+            <Burst size={260} delay={650} />
           </View>
-          <Animated.View style={[{ position: 'absolute', top: 0 }, flameStyle]}>
-            <Ember size={150} mood="cheer" />
+          <Animated.View style={flameStyle}>
+            <Ember size={200} mood="cheer" />
           </Animated.View>
           <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: -60, left: 0, width: 240, height: 230 }, wordStyle]}>
             <Embers width={240} height={230} count={badge ? 24 : 16} />
           </Animated.View>
-          <View>
-            <OpenBook width={240} />
-            <TurningPage width={240} />
-          </View>
         </View>
 
         <Animated.View style={[{ alignItems: 'center', marginTop: 22 }, wordStyle]}>
           <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
             <T style={{ fontFamily: F.display, fontSize: 64, lineHeight: 70, color: PAGE, letterSpacing: -1.5 }}>Day </T>
-            <RollNumber from={Math.max(0, streak - 1)} to={streak} delay={2000} height={70} style={{ fontFamily: F.display, fontSize: 64, lineHeight: 70, color: PAGE, letterSpacing: -1.5 }} />
+            <RollNumber from={Math.max(0, streak - 1)} to={streak} delay={1100} height={70} style={{ fontFamily: F.display, fontSize: 64, lineHeight: 70, color: PAGE, letterSpacing: -1.5 }} />
           </View>
           <T v="bodyM" color="rgba(251,243,226,0.75)" style={{ fontSize: 16 }}>
             {streak === 1 ? 'Your reading streak begins tonight' : 'of your reading streak'}
@@ -203,7 +170,7 @@ function Celebration({ streak, onDone }: { streak: number; onDone: () => void })
         <View style={{ marginTop: 34, alignItems: 'center' }}>
           <View style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-end' }}>
             {week.map((d, i) => (
-              <Spine key={i} i={i} read={d.read} today={i === weekday} height={46 + Math.min(40, d.minutes) * 0.9 + (i % 3) * 6} delay={2100 + i * 140} />
+              <Spine key={i} i={i} read={d.read} today={i === weekday} height={46 + Math.min(40, d.minutes) * 0.9 + (i % 3) * 6} delay={1200 + i * 140} />
             ))}
           </View>
           <View style={{ width: 7 * 36 + 20, height: 6, borderRadius: 3, backgroundColor: '#6B4A2E', marginTop: 2 }} />
@@ -233,16 +200,41 @@ const weekdayNow = () => (new Date().getDay() + 6) % 7;
 function Progress({ part }: { part: number }) {
   const p = useSharedValue(0);
   useEffect(() => {
-    p.set(withDelay(2600, withTiming(Math.min(1, part), { duration: 900, easing: Easing.out(Easing.cubic), reduceMotion: RM })));
+    p.set(withDelay(1700, withTiming(Math.min(1, part), { duration: 900, easing: Easing.out(Easing.cubic), reduceMotion: RM })));
   }, [p, part]);
   const a = useAnimatedStyle(() => ({ width: `${p.get() * 100}%` }));
   return <Animated.View style={[{ height: 6, borderRadius: 3, backgroundColor: C.flame }, a]} />;
 }
 
-/** Mounted once at the root: shows the celebration whenever progress reports today's goal met. */
+/** Mounted once at the root: shows the celebration whenever progress reports today's goal met, but never over a book
+ * being read: there a note says so, and the celebration follows once the reader has left the book. */
 export function CelebrationHost() {
   const [streak, setStreak] = useState(0);
-  useEffect(() => onCelebrate((n) => setStreak(n)), []);
+  const [held, setHeld] = useState(0);
+  const path = usePathname();
+  const reading = path.startsWith('/read/');
+  const inBook = useRef(reading);
+  useEffect(() => {
+    inBook.current = reading;
+  }, [reading]);
+  useEffect(
+    () =>
+      onCelebrate((n) => {
+        if (!inBook.current) return setStreak(n);
+        setHeld(n);
+        toast(n > 1 ? `Today counts: day ${n} of your streak` : 'Today counts: your streak begins', undefined, 'local-fire-department');
+      }),
+    [],
+  );
+  useEffect(() => {
+    if (reading || !held) return;
+    // A moment after the book has gone, so the page it returned to is in place first.
+    const t = setTimeout(() => {
+      setStreak(held);
+      setHeld(0);
+    }, 700);
+    return () => clearTimeout(t);
+  }, [reading, held]);
   return (
     <Modal visible={streak > 0} animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setStreak(0)}>
       {streak > 0 ? <Celebration streak={streak} onDone={() => setStreak(0)} /> : null}

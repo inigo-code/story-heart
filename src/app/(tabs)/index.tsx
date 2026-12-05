@@ -216,7 +216,8 @@ function EmberSays({ streak, minutes, goal, name, book }: { streak: number; minu
   const router = useRouter();
   const { mood, line } = emberLine(streak, minutes, goal, name);
   const act = book ? 'Read' : 'Find a book';
-  const go = () => (book ? openContinue(router as never, book) : router.push('/library'));
+  // Library is a tab: `navigate` switches to it (a push laid a second set of tabs over Home at each tap).
+  const go = () => (book ? openContinue(router as never, book) : router.navigate('/library'));
   return (
     <Tap onPress={go} accessibilityRole="button" accessibilityLabel={`Ember: ${line} ${book ? `Read ${book.book.title}` : 'Find a book'}`} scale={0.98} style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6, paddingHorizontal: GUTTER, marginTop: -14, marginBottom: 24 }}>
       <Ember size={62} mood={mood} lit={mood !== 'asleep'} />

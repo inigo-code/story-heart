@@ -27,3 +27,13 @@ export function whenShown(fn: () => void, after = 0): () => void {
     if (t) clearTimeout(t);
   };
 }
+
+let lastTouch = 0;
+
+/** A finger touched the screen (the root view hears every touch). */
+export function noteTouch() {
+  lastTouch = Date.now();
+}
+
+/** Whether the reader has left the screen alone for `ms`: work that would hold the phone up waits for that. */
+export const idleFor = (ms: number) => Date.now() - lastTouch >= ms;

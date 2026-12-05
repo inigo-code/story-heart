@@ -1,3 +1,4 @@
+import { idleFor, whenShown } from '@/lib/start';
 import { useRouter } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { useEffect, useState } from 'react';
@@ -68,18 +69,28 @@ function TabBar({ state, navigateToTab }: BarProps) {
   // Only while the page it was tapped from is still open; once the new page is in, the bar follows the page.
   const lit = want && want.from === current ? want.name : current;
   // Once Home has settled, the other tabs are drawn behind it, so opening one is instant (and Podcasts has its lists
-  // from the phone ready).
+  // from the phone ready): one at a time, and only while the reader leaves the screen alone. All three at once, a
+  // second and a half in, held Home up for about a second just as the reader began to scroll it.
   useEffect(() => {
-    const t = setTimeout(() => {
-      for (const href of ['/library', '/podcasts', '/quotes'] as const) {
+    const left = ['/library', '/podcasts', '/quotes'] as const;
+    let i = 0;
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const next = () => {
+      t = setTimeout(() => {
+        if (!idleFor(2500)) return next();
         try {
-          router.prefetch(href);
+          router.prefetch(left[i]!);
         } catch {
           // Drawn when first opened instead.
         }
-      }
-    }, 1500);
-    return () => clearTimeout(t);
+        if (++i < left.length) next();
+      }, 1500);
+    };
+    const cancel = whenShown(next, 3000);
+    return () => {
+      cancel();
+      if (t) clearTimeout(t);
+    };
   }, [router]);
   return (
     <>
