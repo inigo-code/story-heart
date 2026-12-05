@@ -7,14 +7,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { MiniPlayer } from '@/ui/miniPlayer';
-import { Tap, tick } from '@/ui/motion';
+import { tick } from '@/ui/motion';
 import { Icon, T, useMiniRoom } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
 import { C, TAB_BAR, lift } from '@/ui/theme';
 
 // Story Heart's own tab bar: one solid ink pill. The open tab unfolds into a near-white capsule with its name beside its
-// icon, the others stay as quiet icons, and search sits at the bar's end after a hairline, so everything is in one
-// object under the thumb. The reader's profile and settings live behind the button at the top of Home.
+// icon, and the others stay as quiet icons, with room around them so none sits against the bar's edge. Search lives in
+// the tabs that have something to search (Library, Podcasts, Quotes), not here too. The reader's profile and settings
+// live behind the button at the top of Home.
 const TABS: { name: string; icon: IconName; label: string }[] = [
   { name: 'index', icon: 'home', label: 'Home' },
   { name: 'library', icon: 'local-library', label: 'Library' },
@@ -129,10 +130,6 @@ function TabBar({ state, navigateToTab }: BarProps) {
               </View>
             );
           })}
-          <View style={{ width: StyleSheet.hairlineWidth * 2, height: 26, backgroundColor: 'rgba(255,255,255,0.18)', marginHorizontal: 4 }} />
-          <Tap onPress={() => router.push('/search')} accessibilityRole="search" accessibilityLabel="Search" scale={0.9} style={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="search" size={23} color={LIGHT} />
-          </Tap>
         </View>
       </View>
     </>
@@ -160,6 +157,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 8,
+    // The capsule sits 10 from the top and foot (its radius plus 10 is the bar's, so the curves run together) and 16 from
+    // the ends: 8 put the first and last tab against the edge.
+    paddingHorizontal: 16,
   },
 });

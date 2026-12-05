@@ -188,7 +188,7 @@ export const R = { sm: 10, md: 14, card: 18, hero: 22, pill: 999 } as const;
 export const GUTTER = 22;
 
 /** The floating tab bar's height and its gap from the bottom; pages leave this much room below their content. */
-export const TAB_BAR = { height: 62, gap: 14 };
+export const TAB_BAR = { height: 66, gap: 14 };
 
 /** A soft lift for floating things (the tab bar, a card over a picture): an offset with a long blur. */
 export const lift = {

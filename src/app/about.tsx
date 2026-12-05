@@ -38,7 +38,7 @@ export default function About() {
 
       <Rise i={1} style={{ marginTop: 24 }}>
         <Group>
-          <Row icon="auto-awesome" title="What’s new" sub={`${WHATS_NEW.lines.length} changes in this version`} onPress={() => router.push('/whats-new')} />
+          <Row icon="auto-awesome" title="What’s new" sub={WHATS_NEW.lines.length === 1 ? 'One change in this update' : `${WHATS_NEW.lines.length} changes in this version`} onPress={() => router.push('/whats-new')} />
           <Row icon="volunteer-activism" title="Credits" sub="Where the books, audiobooks and podcasts come from" onPress={() => router.push('/credits')} divider={false} />
         </Group>
       </Rise>

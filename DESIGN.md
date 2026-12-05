@@ -71,9 +71,9 @@ Static cuts per weight (`tools/fonts/make_fonts.py`); never set `fontWeight`.
 
 - Page: a big serif title at the top left (`TabPage`), round 40dp header buttons (`RoundButton`, white with a hairline,
   or soft glass on a coloured page; the reader passes its page's own colours as `tone`), side gutter 22.
-- Tab bar: a floating white pill with four tabs (Home, Library, Podcasts, Quotes), the open one in a grey capsule with a
-  filled icon, and search as its own round button beside it. Profile and settings sit behind the round button at the
-  top of Home.
+- Tab bar: a floating ink pill with four tabs (Home, Library, Podcasts, Quotes), the open one in a near-white capsule
+  with a filled icon, 10 from the bar's top and foot and 16 from its ends. No search in the bar: Library, Podcasts and
+  Quotes each have their own. Profile and settings sit behind the round button at the top of Home.
 - Sections: serif head with a chevron when it opens more, an optional grey line under it; some sit on the soft band.
 - Covers in rows run off the right edge, each standing on a shelf plank. Nothing is drawn over a cover (real covers
   print their title anywhere): an audiobook shows headphones before the author's name under it.
@@ -115,7 +115,7 @@ apps, build your own version of it and don't fail to be creative"). What is Stor
   it (`PLANK`, `C.plankLip`, `C.plankShade`), in every row and grid of covers, the streak's bookcase and the empty
   diary; covers have a spine down their left edge.
 - **The ink tab bar:** one ink pill; the open tab unfolds into a near-white capsule with its name
-  (the same near-white as a chosen chip at night); search lives inside it.
+  (the same near-white as a chosen chip at night). Search is in the tabs, not the bar.
 - **A bookmark ribbon** drops onto a cover when the book goes on a shelf.
 - **Three books for three shelves.** Putting a book on a shelf opens a sheet where Want to read, Reading now and Read
   it stand as three cloth-bound books of different heights on a plank; they rise in one by one, and the chosen one
