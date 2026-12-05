@@ -301,6 +301,9 @@ export function useRefresh(refresh: Refresh | undefined) {
   }, [set, on]);
 }
 
+const PULL_MAX = 8000;
+const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
 /** Pull to refresh, as every podcast app has it: the spinner in the page's own ink while `onRefresh` runs. */
 export function usePull(onRefresh: (() => Promise<unknown>) | undefined, offset = 0) {
   const [busy, setBusy] = useState(false);
@@ -310,7 +313,12 @@ export function usePull(onRefresh: (() => Promise<unknown>) | undefined, offset 
       refreshing={busy}
       onRefresh={() => {
         setBusy(true);
-        onRefresh().finally(() => setBusy(false));
+        // The spinner shows the pull was felt, and never stays: past a few seconds the page keeps what it has and
+        // takes in the rest as it comes (a slow catalogue or feed mustn't hold it).
+        const settled = Promise.resolve()
+          .then(onRefresh)
+          .catch(() => {});
+        Promise.all([Promise.race([settled, wait(PULL_MAX)]), wait(450)]).then(() => setBusy(false));
       }}
       progressViewOffset={offset}
       colors={[C.ink]}

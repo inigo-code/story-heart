@@ -1,7 +1,7 @@
 import { XMLParser } from 'fast-xml-parser';
 import { PixelRatio } from 'react-native';
 
-import { fetchIn } from './net';
+import { UA, fetchIn } from './net';
 import { storage } from './storage';
 import { touch } from './sync';
 import { ENTITIES } from './xml';
@@ -329,32 +329,65 @@ function feedRequest(url: string): { url: string; headers: Record<string, string
   return { url: `${m[1]}${m[4]}`, headers: { Authorization: `Basic ${btoa(`${decodeURIComponent(m[2]!)}:${decodeURIComponent(m[3]!)}`)}` } };
 }
 
-/** The start of a feed, up to its first FEED_ITEMS episodes. Only the first part of the file is asked for (most
- * servers send just that), so a feed of years of episodes comes as fast as a short one; a server that can't is asked
- * for the whole file. */
+/** The start of a feed, up to its first FEED_ITEMS episodes. Only the first part of the file is asked for, and it is
+ * read as it comes: once it holds those episodes the rest isn't waited for. Most servers send just the part; some of the
+ * biggest (Megaphone's: Joe Rogan, Ramsey, The Rest Is History) send the whole file, 3 to 7 MB, whatever is asked, and
+ * waiting for all of it ran past the time allowed on a phone, so those shows had no cover, genre or episodes. */
 const FEED_START = 400_000;
-async function feedStart(feedUrl: string): Promise<string> {
+/** Past this much without FEED_ITEMS episodes (each one long), the feed is cut before the episode it cuts through. */
+const FEED_MOST = 2_000_000;
+function feedStart(feedUrl: string, ms = 20_000): Promise<string> {
   const req = feedRequest(feedUrl);
-  try {
-    const res = await fetchIn(req.url, { headers: { ...req.headers, Range: `bytes=0-${FEED_START - 1}` } });
-    if (res.status === 206) {
-      const body = await res.text();
+  return new Promise<string>((resolve, reject) => {
+    const x = new XMLHttpRequest();
+    let over = false;
+    let looked = 0;
+    const finish = (text: string | null, err?: Error) => {
+      if (over) return;
+      over = true;
+      clearTimeout(timer);
+      if (text !== null) resolve(text);
+      else reject(err ?? new Error('feed'));
+    };
+    const stop = (text: string) => {
+      finish(text);
+      x.abort();
+    };
+    const timer = setTimeout(() => {
+      const e = new Error('slow');
+      e.name = 'AbortError';
+      finish(null, e);
+      x.abort();
+    }, ms);
+    /** What has come so far, cut to its first episodes; null while more is wanted. */
+    const enough = (body: string, all: boolean): string | null => {
       const cut = firstItems(body);
       if (cut !== body) return cut;
-      // Fewer than FEED_ITEMS in the part sent: end it before the episode it cuts through.
+      if (all && x.status !== 206) return body;
+      if (!all && body.length < FEED_MOST) return null;
+      // A part (asked for, or too long to wait for) with fewer episodes: end it before the one it cuts through.
       const starts = [...body.matchAll(/<item[\s>]/g)];
       const last = starts[starts.length - 1];
-      if (last && last.index! > 0 && starts.length > 1) return `${body.slice(0, last.index)}</channel></rss>`;
-    } else if (res.ok) {
-      return firstItems(await res.text());
-    }
-  } catch {
-    // Asked again for the whole file.
-  }
-  // The whole file can be large: a longer wait.
-  const res = await fetchIn(req.url, { headers: req.headers }, 45_000);
-  if (!res.ok) throw new Error(`feed ${res.status}`);
-  return firstItems(await res.text());
+      return last && last.index! > 0 && starts.length > 1 ? `${body.slice(0, last.index)}</channel></rss>` : all ? body : null;
+    };
+    x.open('GET', req.url);
+    for (const [k, v] of Object.entries({ ...UA, ...req.headers, Range: `bytes=0-${FEED_START - 1}` })) x.setRequestHeader(k, v);
+    x.onprogress = () => {
+      if (over || x.status >= 300) return;
+      const body = x.responseText;
+      // Looked at every 64 KB as it comes, not at each piece.
+      if (body.length - looked < 65_536) return;
+      looked = body.length;
+      const got = enough(body, false);
+      if (got !== null) stop(got);
+    };
+    x.onload = () => {
+      if (x.status < 200 || x.status >= 300) return finish(null, new Error(`feed ${x.status}`));
+      finish(enough(x.responseText, true) ?? x.responseText);
+    };
+    x.onerror = () => finish(null, new TypeError('Network request failed'));
+    x.send();
+  });
 }
 
 /** Read a show's RSS feed: the show as the feed gives it, and its episodes that carry their own audio. */
@@ -395,31 +428,42 @@ async function readFeed(feedUrl: string, id: string, base?: Show): Promise<{ sho
 
 /** A show by its id: an Apple id (its feed found once with Apple's lookup), or a show added by its own feed's link
  * (`rss-…`). Its episodes are read from the feed. */
-export async function show(id: string, cc = homeCountry()): Promise<{ show: Show; episodes: Episode[] } | null> {
+export function show(id: string, cc = homeCountry()): Promise<{ show: Show; episodes: Episode[] } | null> {
+  return showIn(id, cc, false);
+}
+
+/** A show read behind the page (lists of new episodes, downloads): after the shows the reader opens. */
+export function showLater(id: string): Promise<{ show: Show; episodes: Episode[] } | null> {
+  return showIn(id, homeCountry(), true);
+}
+
+// Feeds are read a few at a time. Asked for all at once (forty shows imported from another app), the phone's own limit
+// of a few requests to one server (most podcasts share a handful of hosts) queued them, their time ran out while they
+// waited, and pull to refresh, the covers and the folders all waited for the slowest. A show opened goes first.
+const LANE = 6;
+let running = 0;
+const waiting: (() => void)[] = [];
+async function inLane<T>(run: () => Promise<T>, behind: boolean): Promise<T> {
+  if (running >= LANE) await new Promise<void>((go) => (behind ? waiting.push(go) : waiting.unshift(go)));
+  else running++;
   try {
-    return await cached<{ show: Show; episodes: Episode[] }>(`show:${id}`, 2 * HOUR, async (old) => {
-      if (id.startsWith('rss-')) {
-        const known = knownShow(id);
-        if (!known?.feedUrl) throw new Error('not found');
-        return readFeed(known.feedUrl, id, known);
-      }
-      // The feed already known (from a chart, a search or the last visit) is read straight away; Apple is asked only
-      // when it isn't, or when it no longer answers.
-      const base = old?.show ?? knownShow(id) ?? metShow(id);
-      const feed = base?.feedUrl;
-      if (feed) {
-        try {
-          return await readFeed(feed, id, base);
-        } catch {
-          // Moved: found again below.
-        }
-      }
-      const found = await json<{ results?: LookupResult[] }>(`https://itunes.apple.com/lookup?id=${encodeURIComponent(id)}&entity=podcast&country=${cc}`);
-      const r = found.results?.[0];
-      if (r && !r.feedUrl) throw new ClosedShow('closed');
-      if (!r?.feedUrl) throw new Error('not found');
-      return readFeed(r.feedUrl, id, fromLookup(r));
-    });
+    return await run();
+  } finally {
+    // The place passes straight to the next in line.
+    const next = waiting.shift();
+    if (next) next();
+    else running--;
+  }
+}
+
+async function showIn(id: string, cc: string, behind: boolean): Promise<{ show: Show; episodes: Episode[] } | null> {
+  try {
+    const got = await cached<{ show: Show; episodes: Episode[] }>(`show:${id}`, 2 * HOUR, (old) => inLane(() => readShow(id, cc, old), behind));
+    // The name, cover and genres kept for the followed list, put back when they were lost or never came (a show
+    // imported from another app, whose feed was kept before its cover was).
+    const k = knownShow(id);
+    if (!k || (!k.image && got.show.image) || (!k.categories.length && got.show.categories.length)) remember({ ...got.show, title: k?.title || got.show.title });
+    return got;
   } catch (e) {
     if (e instanceof ClosedShow) throw e;
     if (__DEV__) {
@@ -428,6 +472,30 @@ export async function show(id: string, cc = homeCountry()): Promise<{ show: Show
     }
     throw e;
   }
+}
+
+async function readShow(id: string, cc: string, old?: { show: Show; episodes: Episode[] }): Promise<{ show: Show; episodes: Episode[] }> {
+  if (id.startsWith('rss-')) {
+    const known = knownShow(id);
+    if (!known?.feedUrl) throw new Error('not found');
+    return readFeed(known.feedUrl, id, known);
+  }
+  // The feed already known (from a chart, a search or the last visit) is read straight away; Apple is asked only when
+  // it isn't, or when the feed has moved (not when the connection is slow or gone: asking Apple too would only wait).
+  const base = old?.show ?? knownShow(id) ?? metShow(id);
+  const feed = base?.feedUrl;
+  if (feed) {
+    try {
+      return await readFeed(feed, id, base);
+    } catch (e) {
+      if ((e as Error)?.name === 'AbortError' || e instanceof TypeError) throw e;
+    }
+  }
+  const found = await json<{ results?: LookupResult[] }>(`https://itunes.apple.com/lookup?id=${encodeURIComponent(id)}&entity=podcast&country=${cc}`);
+  const r = found.results?.[0];
+  if (r && !r.feedUrl) throw new ClosedShow('closed');
+  if (!r?.feedUrl) throw new Error('not found');
+  return readFeed(r.feedUrl, id, fromLookup(r));
 }
 
 /** A short, steady name for a text (an address, an episode's id): two 32-bit hashes, in base 36. */
@@ -493,7 +561,26 @@ function remember(sh: Show) {
   } catch {
     // Kept for this session.
   }
+  knownVersion++;
+  if (!knownTimer)
+    knownTimer = setTimeout(() => {
+      knownTimer = null;
+      knownListeners.forEach((f) => f());
+    }, 300);
 }
+
+// The followed lists redraw as each show's cover and genres come in, not after the slowest feed.
+let knownVersion = 0;
+let knownTimer: ReturnType<typeof setTimeout> | null = null;
+const knownListeners = new Set<() => void>();
+/** For useSyncExternalStore: redraw when shows' names, covers or genres change. */
+export const knownStore = {
+  sub: (f: () => void) => {
+    knownListeners.add(f);
+    return () => void knownListeners.delete(f);
+  },
+  get: () => knownVersion,
+};
 
 export const knownShow = (id: string): Show | undefined => knownShows()[id];
 
@@ -501,7 +588,7 @@ export const knownShow = (id: string): Show | undefined => knownShows()[id];
  * for two hours). */
 export async function fromFollowed(days = 30, max = 40, only?: string[]): Promise<Episode[]> {
   const ids = only ?? following();
-  const got = await Promise.all(ids.map((id) => show(id).catch(() => null)));
+  const got = await Promise.all(ids.map((id) => showLater(id).catch(() => null)));
   const since = Date.now() - days * 24 * HOUR;
   return got
     .flatMap((g) => (g ? g.episodes.filter((e) => e.date >= since).slice(0, 10) : []))
@@ -511,7 +598,7 @@ export async function fromFollowed(days = 30, max = 40, only?: string[]): Promis
 
 /** The newest episodes across the top few shows of a chart. */
 export async function freshEpisodes(shows: Show[], count = 6): Promise<Episode[]> {
-  const got = await Promise.all(shows.slice(0, count).map((s) => show(s.id).catch(() => null)));
+  const got = await Promise.all(shows.slice(0, count).map((s) => showLater(s.id).catch(() => null)));
   return got
     .map((g) => g?.episodes[0])
     .filter((e): e is Episode => !!e)

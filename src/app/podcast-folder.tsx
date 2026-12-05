@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import { View, useWindowDimensions } from 'react-native';
 
 import { heardOf } from '@/lib/episodes';
-import { following, fromFollowed, knownShow, onFollowing, onFresh, refreshPodcasts, type Episode, type Show } from '@/lib/podcasts';
+import { following, fromFollowed, knownShow, knownStore, onFollowing, onFresh, refreshPodcasts, type Episode, type Show } from '@/lib/podcasts';
 import { Rise } from '@/ui/motion';
 import { Page, T } from '@/ui/parts';
 import { EpisodeRow, ShowTile, foldersOf } from '@/ui/podcast';
@@ -26,9 +26,11 @@ export default function PodcastFolder() {
   useEffect(() => {
     const a = onFollowing(() => redraw((n) => n + 1));
     const b = onFresh(() => redraw((n) => n + 1));
+    const c = knownStore.sub(() => redraw((n) => n + 1));
     return () => {
       a();
       b();
+      c();
     };
   }, []);
   const shows = following()

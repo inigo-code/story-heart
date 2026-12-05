@@ -78,7 +78,9 @@ export default function ShowPage() {
     .sort((a, b) => b.date - a.date);
   const offline = data === null && !closed && downloaded.length > 0;
   // While the feed loads, the show as the chart or search named it, so its artwork and name are there at once.
-  const s = data?.show ?? (data === undefined || offline ? (knownShow(id ?? '') ?? metShow(id ?? '')) : undefined);
+  // Its name and cover stay when the feed doesn't answer (a show followed is known by them).
+  const s = data?.show ?? knownShow(id ?? '') ?? metShow(id ?? '');
+  const failed = data === null && !closed && !offline;
   const episodes = data?.episodes ?? (offline ? downloaded : undefined);
   const latest = episodes?.[0];
   const playLatest = () => {
@@ -134,7 +136,7 @@ export default function ShowPage() {
         </Rise>
         <Rise i={1} style={{ alignItems: 'center', paddingHorizontal: GUTTER + 6, paddingTop: 20 }}>
           <T v="title" color={C.white} style={{ textAlign: 'center' }}>
-            {s?.title ?? (data === null ? (closed ? 'Not open to everyone' : 'No connection') : ' ')}
+            {closed ? 'Not open to everyone' : (s?.title ?? (data === null ? 'No connection' : ' '))}
           </T>
           {closed ? (
             <T v="body" color="rgba(255,255,255,0.8)" style={{ marginTop: 6, textAlign: 'center' }}>
@@ -168,8 +170,20 @@ export default function ShowPage() {
               No connection. These are on your phone.
             </T>
           ) : null}
+          {failed ? (
+            <View style={{ marginTop: 10, gap: 12, alignItems: 'flex-start' }}>
+              <T v="body" color={C.ink2}>
+                Its episodes didn’t come. Check your connection, or try again.
+              </T>
+              <Button kind="outline" small label="Try again" icon="refresh" onPress={() => {
+                refreshPodcasts();
+                setData(undefined);
+                void load();
+              }} />
+            </View>
+          ) : null}
           <View style={{ marginTop: 8 }}>
-            {episodes?.slice(0, many).map((e) => <EpisodeRow key={e.id} ep={e} image={s?.image} onShow />) ??
+            {failed ? null : episodes?.slice(0, many).map((e) => <EpisodeRow key={e.id} ep={e} image={s?.image} onShow />) ??
               Array.from({ length: 4 }, (_, i) => (
                 <View key={i} style={{ flexDirection: 'row', gap: 14, paddingVertical: 10 }}>
                   <Shimmer width={58} height={58} />

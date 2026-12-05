@@ -55,6 +55,11 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **Podcasts imported in bulk (QA.md 141), test APK `dist/storyheart-1.0.1-test11.apk`:** feeds go through a lane of
+  six in `podcasts.ts` (`inLane`; `show` jumps the queue, `showLater` for lists and auto-download), are streamed with an
+  XHR and cut at 100 episodes (`feedStart`; Megaphone ignores Range and sends whole files), and `knownStore` redraws
+  Your podcasts and a folder as covers and genres come. `usePull` stops its spinner after 8 s on every page. Checked on
+  the emulator with 45 chart shows from an OPML; not yet on a real phone.
 - **Follows kept, folders, summaries, auto-download (QA.md 133 to 139), test APK `dist/storyheart-1.0.1-test10.apk`:**
   the start-up tidy-up had been deleting the shows followed (and imported shows' names) at every start; fixed in
   `tidy.ts`, but a phone that lost them gets them back only by sync or a new import. Folders use `genreOf` (Apple's top

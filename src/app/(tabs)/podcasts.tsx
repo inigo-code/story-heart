@@ -8,7 +8,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } f
 
 import { episodePlayable, heardOf, inProgress, useEpisodes } from '@/lib/episodes';
 import { usePlayerWith, warm } from '@/lib/player';
-import { COUNTRIES, GENRES, chart, following, freshEpisodes, fromFollowed, homeCountry, knownShow, languageShows, onFollowing, onFresh, refreshPodcasts } from '@/lib/podcasts';
+import { COUNTRIES, GENRES, chart, following, freshEpisodes, fromFollowed, homeCountry, knownShow, knownStore, languageShows, onFollowing, onFresh, refreshPodcasts } from '@/lib/podcasts';
 import type { Episode, Show } from '@/lib/podcasts';
 import { exportShows, importShows } from '@/lib/opmlFile';
 import { useSettings } from '@/lib/settings';
@@ -157,6 +157,8 @@ function Yours({ onDiscover }: { onDiscover: () => void }) {
   const { width } = useWindowDimensions();
   const router = useRouter();
   const ids = useSyncExternalStore(followStore.sub, followStore.get, followStore.get);
+  // Covers and genres as each feed answers (the folders form as they come).
+  useSyncExternalStore(knownStore.sub, knownStore.get, knownStore.get);
   const { autoEpisodes } = useSettings();
   const eps = useLoad<Episode[]>(() => fromFollowed(30, 40), `yours:${ids.join(',')}`);
   // Redrawn when what's playing changes, plays or pauses, or episodes are marked heard, and each time the tab comes

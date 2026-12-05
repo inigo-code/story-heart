@@ -63,5 +63,6 @@ export const WHATS_NEW = {
     'Summaries are fuller, with something to try after each idea, and there are 47 of them now. Wikipedia’s story of a book is marked From Wikipedia.',
     'Pull down to refresh your catalogues, Audiobookshelf, Read later, feeds, charts, podcast folders and friends.',
     'Story Heart opens more smoothly from its splash, shows open faster, and long shelves scroll more easily.',
+    'Podcasts brought from another app get their covers and folders within seconds, the biggest shows included, and pull to refresh never keeps spinning.',
   ],
 };

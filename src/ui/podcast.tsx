@@ -483,7 +483,7 @@ export function FolderCard({ folder, width, fresh, onPress }: { folder: Folder; 
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10, gap: 8 }}>
         <View style={{ flex: 1 }}>
-          <T v="label" numberOfLines={1}>
+          <T v="label" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
             {folder.name}
           </T>
           <T v="meta" color={C.ink2} numberOfLines={1}>

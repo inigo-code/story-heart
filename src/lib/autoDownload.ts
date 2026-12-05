@@ -5,7 +5,7 @@ import { useSyncExternalStore } from 'react';
 
 import { downloadEpisode, episodeKey, episodesDone, heardOf, isEpisodeDown, removeEpisode, type EpisodeDownload } from './episodes';
 import { isQueued, nowPlaying, placeOf } from './player';
-import { following, onFollowing, show, type Episode } from './podcasts';
+import { following, onFollowing, showLater, type Episode } from './podcasts';
 import { settings } from './settings';
 import { whenShown } from './start';
 import { storage } from './storage';
@@ -106,7 +106,7 @@ async function run() {
 
   // Each show's newest few, not heard, from the last three weeks.
   const since = Date.now() - DAYS * 24 * 3_600_000;
-  const shows = await Promise.all(following().map((id) => show(id).catch(() => null)));
+  const shows = await Promise.all(following().map((id) => showLater(id).catch(() => null)));
   const wanted = shows.flatMap((g) => (g ? g.episodes.filter((e) => e.date >= since && e.audio && !heardOf(e).done).slice(0, s.autoPerShow) : [])).sort((a, b) => b.date - a.date);
   tidy(s.autoPerShow, new Set(wanted.map(episodeKey)));
 
