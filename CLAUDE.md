@@ -55,7 +55,7 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
 - `vendor/foliate-js/`: the reading engine, MIT, copied from its author's GitHub at a pinned commit (see its README).
 - `src/ui/`: `theme.ts` (tokens `C`, chosen at start for light or dark (`SCHEME`, `DARK`, the `appearance` setting;
   a change restarts the app), fonts `F`, `fontFor`, type scale, radii), `parts.tsx` (text, icons, buttons,
-  round header buttons, page frames, rows, chips, tags, `Later`: a tab page's section drawn as it scrolls near), `cover.tsx` (real and designed covers, `artFor`, `tintOf`),
+  round header buttons, page frames, rows, chips, tags, `Later`: a tab page's section drawn as it scrolls near), `cover.tsx` (real and designed covers, `artFor`, `tintOf`; the designs' shapes and palette in `coverShapes.ts`, as bundled pictures in `coverPictures.ts`, made by `scripts/make-cover-shapes.mjs`),
   `books.tsx` (tiles, rows, stacks, collection cards), `goal.tsx` (ring, streak, week), `motion.tsx` (`Tap`, `Rise`, `tick`, `SheetBackdrop` and `SheetPressable` for every bottom sheet), `diary.tsx` (the shelf sheet `chooseShelf`, Continue card, shelf tiles), `refCover.tsx` (a diary book's cover),
   `log.tsx` (`Stars`, the log sheet `openLog`), `miniPlayer.tsx` (over the tab bar), `listen.ts` (`listenTo`), `quote.tsx` (`QuoteCard`), `track.tsx` (the one slider), `celebrate.tsx` and `flame.tsx`
   (the streak), `podcast.tsx`, `welcome.tsx`, `icons.tsx` (Material Icons rounded and outlined), `toast.tsx`, `whatsNew.tsx`, `updates.tsx` (the over-the-air update check and restart), `lockGate.tsx` (the lock screen over the app), `summary.tsx` (the Summary card and shelf, key ideas first), `avatar.tsx` (a photo or initials), `friends.tsx` (faces, the feed, reactions, Friends lately on Home, friends on a book's page), `streakFx.tsx` (embers, the burst, the rolling number, badges and `MILESTONES`), `articles.tsx` (Articles' rows and Library's shelf).
@@ -85,6 +85,7 @@ python -I tools/fonts/make_fonts.py
 python -I tools/dictionary/make_dictionary.py   # after downloading a new Open English WordNet edition
 node scripts/make-reader.mjs        # after changing reader/main.js or vendor/foliate-js
 node scripts/make-icons.mjs --preview design/icon-preview.png
+node scripts/make-cover-shapes.mjs   # after changing src/ui/coverShapes.ts (the designed covers' shapes or palette)
 ```
 
 Local APKs: as in Kural Heart's CLAUDE.md (a short copy, the cmake staging lines in `android/settings.gradle`). Ask

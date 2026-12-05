@@ -1,10 +1,12 @@
 import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Image as Picture, StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
+import Svg, { G, Path } from 'react-native-svg';
 
 import { bundledCover } from '../lib/covers';
 
+import { COVER_PICTURES } from './coverPictures';
+import { KINDS, PALETTE, shapePaths, tonesOf } from './coverShapes';
 import { DARK, F, bookShadow, fontFor, hasTamil, shade } from './theme';
 
 // Covers. A book with cover art shows it; a book without (most free Tamil books, any book offline) gets a cover Story
@@ -16,20 +18,6 @@ export type ShapeKind = 'arches' | 'rings' | 'bolt' | 'sun' | 'stripes' | 'dots'
 /** A designed cover: its ground, the colour of its shape and type, and the shape. */
 export type CoverArt = { bg: string; fg: string; kind: ShapeKind };
 
-const PALETTE: [string, string][] = [
-  ['#B8322A', '#FFD9B8'],
-  ['#1B2B5E', '#F7C843'],
-  ['#1E7A5C', '#E8F27A'],
-  ['#E0592A', '#FFF0D0'],
-  ['#F2B705', '#1D1D1F'],
-  ['#F29FB4', '#5A0F2A'],
-  ['#2E2E38', '#F06A43'],
-  ['#0F8B8D', '#FFE29A'],
-  ['#5B7FFF', '#FFE6F0'],
-  ['#7A2E8E', '#FFD166'],
-  ['#3A2A21', '#E9A23B'],
-];
-const KINDS: ShapeKind[] = ['arches', 'rings', 'bolt', 'sun', 'stripes', 'dots', 'waves', 'petals', 'grid'];
 
 /** A cover for any book, chosen from its title so the same book always gets the same one. */
 export function artFor(key: string): CoverArt {
@@ -60,97 +48,10 @@ export function tintOf(art: CoverArt): string {
   return shade(art.bg, -0.32);
 }
 
-export function Shapes({ kind, bg, fg }: CoverArt) {
-  const d = shade(bg, -0.22);
-  const l = shade(bg, 0.18);
-  switch (kind) {
-    case 'arches':
-      return (
-        <G>
-          {[70, 52, 34, 16].map((r, i) => (
-            <Path key={r} d={`M${100 - r} 300 V${232 - r * 0.2} A${r} ${r} 0 0 1 ${100 + r} ${232 - r * 0.2} V300Z`} fill={i % 2 ? bg : i === 0 ? fg : d} />
-          ))}
-          <Circle cx={150} cy={128} r={16} fill={fg} />
-        </G>
-      );
-    case 'rings':
-      return (
-        <G>
-          <Circle cx={132} cy={206} r={92} fill={d} />
-          <Circle cx={132} cy={206} r={66} fill="none" stroke={fg} strokeWidth={10} />
-          <Circle cx={132} cy={206} r={36} fill={fg} />
-          <Rect x={40} y={250} width={64} height={12} rx={6} fill={fg} transform="rotate(-38 72 256)" />
-        </G>
-      );
-    case 'bolt':
-      return (
-        <G>
-          <Rect x={0} y={180} width={200} height={120} fill={d} />
-          <Path d="M118 118 L70 208 H102 L84 290 L146 186 H112 L132 118Z" fill={fg} />
-        </G>
-      );
-    case 'sun':
-      return (
-        <G>
-          <Circle cx={100} cy={206} r={64} fill={fg} />
-          <Rect x={0} y={214} width={200} height={86} fill={d} />
-          {[0, 1, 2, 3].map((i) => (
-            <Rect key={i} x={30 + i * 8} y={232 + i * 16} width={140 - i * 16} height={5} rx={2.5} fill={fg} opacity={0.8 - i * 0.15} />
-          ))}
-        </G>
-      );
-    case 'stripes':
-      return (
-        <G transform="rotate(-18 100 220)">
-          {[0, 1, 2, 3, 4].map((i) => (
-            <Rect key={i} x={-40} y={150 + i * 34} width={300} height={17} fill={i % 2 ? fg : d} />
-          ))}
-        </G>
-      );
-    case 'dots':
-      return (
-        <G>
-          {Array.from({ length: 20 }, (_, i) => (
-            <Circle key={i} cx={28 + (i % 5) * 36} cy={150 + Math.floor(i / 5) * 34} r={i % 3 === 0 ? 11 : 6} fill={i % 3 === 0 ? fg : l} />
-          ))}
-        </G>
-      );
-    case 'waves':
-      return (
-        <G>
-          {[0, 1, 2, 3].map((i) => (
-            <Path key={i} d={`M0 ${178 + i * 30} q25 -18 50 0 t50 0 t50 0 t50 0 V300 H0Z`} fill={i % 2 ? fg : d} />
-          ))}
-          <Circle cx={150} cy={140} r={14} fill={fg} />
-        </G>
-      );
-    case 'petals':
-      return (
-        <G>
-          {[-60, -30, 0, 30, 60].map((r) => (
-            <Path key={r} d="M0 0 C-22 -40 -14 -76 0 -92 C14 -76 22 -40 0 0Z" fill={r ? d : fg} transform={`translate(100 210) rotate(${r})`} />
-          ))}
-          <Rect x={0} y={256} width={200} height={44} fill={fg} />
-        </G>
-      );
-    case 'grid':
-      return (
-        <G>
-          {Array.from({ length: 9 }, (_, i) => {
-            const x = 30 + (i % 3) * 52;
-            const y = 150 + Math.floor(i / 3) * 50;
-            return (
-              <Path
-                key={i}
-                d={`M${x - 20} ${y + 20} A20 20 0 0 1 ${x + 20} ${y + 20}Z`}
-                fill={i % 4 ? fg : d}
-                transform={`rotate(${(i * 90) % 360} ${x} ${y + 10})`}
-              />
-            );
-          })}
-        </G>
-      );
-  }
+/** A designed cover's shape, in its 200 by 300 box: a few paths (coverShapes.ts), not a view for every dot. */
+export function Shapes(art: CoverArt) {
+  const tone = tonesOf(art.bg, art.fg);
+  return shapePaths(art.kind).map((p, i) => <Path key={i} d={p.d} fill={tone[p.tone]} opacity={p.opacity} fillRule={p.evenOdd ? 'evenodd' : undefined} />);
 }
 
 /** The light along a book's spine and its slight curve, over any cover. */
@@ -233,6 +134,9 @@ export type CoverProps = {
   flat?: boolean;
 };
 
+/** The widest cover (dp) that shows its design as a picture: the pictures are 420 px across (make-cover-shapes.mjs). */
+const PICTURE_UP_TO = 140;
+
 /** A book's cover at any width (height is 1.5 times). Its title and author are read by TalkBack. */
 export function Cover({ width, title, author, uri, art, flat }: CoverProps) {
   const height = Math.round(width * 1.5);
@@ -242,6 +146,7 @@ export function Cover({ width, title, author, uri, art, flat }: CoverProps) {
   const source = local ?? (uri ? { uri } : undefined);
   const tamil = hasTamil(title);
   const fit = fitTitle(title, author, width, height);
+  const picture = width <= PICTURE_UP_TO ? COVER_PICTURES[`${art.kind}|${art.bg}|${art.fg}`] : undefined;
   const fs = fit.size;
   const by = fit.by;
   return (
@@ -259,12 +164,17 @@ export function Cover({ width, title, author, uri, art, flat }: CoverProps) {
           </>
         ) : (
           <>
-            <Svg width={width} height={height} viewBox="0 0 200 300" style={StyleSheet.absoluteFill}>
-              {/* The shape sits in the lower half, under the text zone; what runs past the foot is cut off. */}
-              <G transform="translate(0 34)">
-                <Shapes {...art} />
-              </G>
-            </Svg>
+            {/* The shape sits in the lower half, under the text zone; what runs past the foot is cut off. A small cover
+                shows its design as a picture (decoded away from the screen's thread and kept), a big one draws it. */}
+            {picture ? (
+              <Image source={picture} style={StyleSheet.absoluteFill} contentFit="fill" cachePolicy="memory" transition={0} accessibilityIgnoresInvertColors />
+            ) : (
+              <Svg width={width} height={height} viewBox="0 0 200 300" style={StyleSheet.absoluteFill}>
+                <G transform="translate(0 34)">
+                  <Shapes {...art} />
+                </G>
+              </Svg>
+            )}
             <View style={{ position: 'absolute', left: width * 0.09, right: width * 0.09, top: width * 0.1 }}>
               <Text
                 allowFontScaling={false}

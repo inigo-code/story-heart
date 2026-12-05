@@ -55,6 +55,10 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **Designed covers as pictures (QA.md 132), test APK `dist/storyheart-1.0.1-test9.apk`:** small covers show one of
+  99 bundled pictures (`assets/covers/shapes/`, made by `node scripts/make-cover-shapes.mjs` from `src/ui/coverShapes.ts`;
+  run it again after changing a shape or the palette); big ones draw the same paths. The Audiobooks shelf's first fling
+  went from about 12% janky frames to 8.5%; the rest is the tiles' text and views.
 - **Polish, smoothness and listening (QA.md 124 to 131), test APK `dist/storyheart-1.0.1-test8.apk`:** smart rewind on
   resume (`rewindFor` in `player.ts`: 5, 15 or 30 s back after 1 min, 15 min or 1 h away); the sleep timer fades out
   over its last 8 s (`fadeOut`, `endFade`) and has 5 and 10 minutes; the mini player's line runs smoothly (`Hairline`)
