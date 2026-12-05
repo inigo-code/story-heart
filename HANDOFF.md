@@ -16,9 +16,16 @@ QA.md item marked 1.0.1 is done and tested.
 **1.0.1 is built (2026-12-06)**, every QA.md item done: EAS production bundle `dist/storyheart-1.0.1.aab`
 (versionCode 5, build `1c1a02e3`) and preview APK `dist/storyheart-1.0.1.apk` (versionCode 6, ARM, build `c7c289e6`),
 both from `978c017`'s tree, signed with the upload key below, permissions as test23, Solar's icons, the Supabase
-project in the bundle. Play notes: `Tools\expo\play-notes\story-heart-1.0.1.txt`. Not yet done: pushing, the GitHub
-release, F-Droid, the sites (Story Heart's with invite.html and privacy.html, Heart Apps Home) and Play (Inigo uploads
-by hand to a closed test).
+project in the bundle. Play notes: `Tools\expo\play-notes\story-heart-1.0.1.txt`. Since done: pushed, GitHub release
+v1.0.1, F-Droid, both sites published.
+
+**Play closed test (2026-12-06):** the app exists in Play Console (`com.inigocode.storyheart`). Closed testing - Alpha
+holds a draft of `dist/storyheart-1.0.1-vc7.aab` (versionCode 7, build `d43b12a5`, from `f863818`: adds the reviewer
+login, `REVIEW_EMAIL` in `sync.ts`, a password field on Account for that address only), 178 countries, the "Heart Apps
+- Testers" list. Done: store listing (text from `store/listing.md`, the 7 screenshots from 2026-12-03, still with the
+old icons), store settings, privacy policy, ads, advertising ID, government, financial, health, Data safety (a draft).
+Left for Inigo: the Supabase user `storyheart-review@inigo.co.in` with a password, the same in Sign-in details, IARC's
+terms in Content ratings. Then: Target audience (13+), save Data safety, the rating questions, send for review.
 
 - **GitHub:** inigo-code/story-heart is public. Release `v1.0.0` (at `0a09856`) is back to a draft, so
   `releases/latest/download/storyheart.apk` answers 404 (and the README's download links with it) until 1.0.1.
