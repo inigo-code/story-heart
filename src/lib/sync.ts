@@ -288,13 +288,21 @@ export async function verifyCode(email: string, code: string): Promise<string | 
   return error ? plainly(error, 'check') : null;
 }
 
-/** Sign out. The diary stays on this phone; the account keeps its copy. */
-export async function signOut() {
-  if (!supabase) return;
+/** Sign out, keeping the diary on this phone or (`remove`) taking everything off it; the account keeps its copy either
+ * way. Before a removal every change goes up first, and a removal that can't send them stops with a plain reason. */
+export async function signOut(remove = false): Promise<string | null> {
+  if (!supabase) return null;
+  if (remove && session) {
+    await syncNow();
+    if (status.state === 'error' || Object.keys(meta.pending).length) return 'Some changes haven’t reached your account yet. Connect to the internet and try again.';
+  }
   await supabase.auth.signOut().catch(() => {});
   meta = { ...meta, pending: {}, lastPulledAt: null, user: null, premium: false };
   saveMeta();
   setStatus({ state: 'signed-out', email: null, premium: false });
+  // Asked for here, not imported above: the wipe reaches the player and the servers, which load this module themselves.
+  if (remove) await (await import('./wipe')).wipePhone();
+  return null;
 }
 
 /** Delete the account and every row it holds on the server. The phone keeps its own copy of the diary. */

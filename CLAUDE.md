@@ -36,7 +36,7 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
   `tools/library/make_librivox.py`): the library's free audiobooks. `player.ts`: the one player (expo-audio) for
   audiobooks and episodes (it finds a file's real address ahead, `warm`), with the lock screen, speed, sleep timer, kept places, bookmarks of moments (`clips`) and Up next (`queue`). `progress.ts`: minutes a day (by kind) and the streak. `stats.ts`: a week, month or year's
   numbers. `reminder.ts` (expo-notifications: two weeks of notes set ahead, again as the diary or the day's minutes change; a tap opens the book's diary page; `.web.ts` none) and `reminderNotes.ts` (what each note says: the book being read, how far, a nudge to finish it). `shareImage.ts` (a view as a story picture; `.web.ts` none).
-  `lock.ts` (App lock: expo-local-authentication; `.web.ts` none). `backup.ts` (the diary as one file; `.web.ts` none).
+  `lock.ts` (App lock: expo-local-authentication; `.web.ts` none). `backup.ts` (the diary as one file; `.web.ts` none). `wipe.ts`: Sign out and remove (everything off the phone, then a restart).
   `supabase.ts` (null until its two EXPO_PUBLIC_ values are set) and `sync.ts` (the account and sync: `syncable`, podcasts in `podSync.ts`,
   `touch`, one `records` table; `supabase/schema.sql`, `supabase/SETUP.md`).
   `podcasts.ts` (feeds read six at a time, `inLane`; streamed and cut at 100 episodes, `feedStart`; `knownStore` for covers as they come, `showsReady` for Your podcasts' first-load count; shows with a feed's own cover get Apple's sized copy once, `appleArt`): Apple's public charts, lookup and search, each show's RSS feed (only its start is asked for), and shows added by link;

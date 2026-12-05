@@ -10,7 +10,8 @@ import { toast } from '@/ui/toast';
 
 // The optional account: sign in with a code sent to an email address (no password to remember), and the diary, quotes,
 // places, bookmarks, minutes and goals follow the reader to their other phones. Signing out keeps everything on this
-// phone. Deleting the account removes every row it holds from the server, and says so first.
+// phone, or (the reader's choice) takes it all off and starts the app afresh. Deleting the account removes every row
+// it holds from the server, and says so first.
 
 const ago = (at: number | null) => {
   if (!at) return 'Not yet';
@@ -28,6 +29,7 @@ export default function Account() {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   const [deleting, setDeleting] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const field = [{ minHeight: 52, borderRadius: R.md, backgroundColor: C.band, paddingHorizontal: 16, color: C.ink }, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null];
   const valid = /^\S+@\S+\.\S+$/.test(email.trim());
 
@@ -54,6 +56,17 @@ export default function Account() {
       setCode('');
       toast('Signed in. Your diary is syncing.', undefined, 'cloud-done');
     }
+  };
+  const leave = async (removing: boolean) => {
+    tick();
+    setBusy(true);
+    setProblem('');
+    // Removing restarts the app on a fresh phone; nothing after it runs unless the changes couldn't be sent first.
+    const p = await signOut(removing);
+    setBusy(false);
+    setLeaving(false);
+    if (p) setProblem(p);
+    else toast('Signed out. Your diary stays on this phone.', undefined, 'logout');
   };
   const remove = async () => {
     tick();
@@ -102,19 +115,29 @@ export default function Account() {
         </Rise>
 
         <Rise i={2} style={{ marginTop: 24 }}>
-          <Group>
-            <Button
-              kind="quiet"
-              label="Sign out"
-              icon="logout"
-              style={{ justifyContent: 'flex-start', borderRadius: 0, height: 56 }}
-              onPress={async () => {
-                tick();
-                await signOut();
-                toast('Signed out. Your diary stays on this phone.', undefined, 'logout');
-              }}
-            />
-          </Group>
+          {leaving ? (
+            // Two ways out, as in Watch Heart: the account keeps its copy either way.
+            <View style={{ paddingHorizontal: GUTTER, gap: 10 }}>
+              <T v="label">Sign out?</T>
+              <T v="body" color={C.ink2}>
+                Your account keeps your diary either way: sign in again to get it back. Books and episodes on this phone, your
+                own books and your Net Libraries aren’t in the account, so removing takes them too.
+              </T>
+              <Button label="Sign out, keep everything on this phone" icon="logout" disabled={busy} style={{ marginTop: 4 }} onPress={() => leave(false)} />
+              <Button kind="outline" label={busy ? 'Removing…' : 'Sign out and remove everything'} icon="delete-outline" disabled={busy} onPress={() => leave(true)} />
+              <Button kind="quiet" label="Stay signed in" disabled={busy} onPress={() => setLeaving(false)} />
+            </View>
+          ) : (
+            <Group>
+              <Button
+                kind="quiet"
+                label="Sign out"
+                icon="logout"
+                style={{ justifyContent: 'flex-start', borderRadius: 0, height: 56 }}
+                onPress={() => (tick(), setProblem(''), setLeaving(true))}
+              />
+            </Group>
+          )}
         </Rise>
 
         <Rise i={3} style={{ paddingHorizontal: GUTTER, marginTop: 28, gap: 10 }}>
