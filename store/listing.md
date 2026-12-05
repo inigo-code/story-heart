@@ -51,10 +51,15 @@ A habit, gently
 • Recap: your month or year as a picture for your story
 • A reading reminder at your time, if you want one
 
+Friends, if you want them
+• Add friends by your invite code: no public profiles, no search for people, never your contacts
+• See their shelves and reviews, react, send them a book, read one together or share a goal
+• You choose what they see
+
 Private by default
 • No ads, no analytics, no tracking
 • No account needed: your diary stays on your phone
-• Sign in with your email only if you want your diary on your other phones
+• Sign in with your email only if you want your diary on your other phones, or friends
 • App lock with your fingerprint, face or screen lock, and backups to a file you keep
 
 Story Heart is free, with an optional Premium later; no book is ever behind it. Made by one person, Inigo.
