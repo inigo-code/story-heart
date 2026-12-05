@@ -125,6 +125,11 @@ the best app of its kind, not against nothing.
 | 110 | Email | The sign-in email had no logo | An orange dot stood in | **1.0.1**: the icon from the site; paste `supabase/email-templates/code.html` into Confirm signup and Magic Link again |
 | 111 | Switches | On switches had a teal knob in the web preview and a white knob on a white track in the dark look | | **1.0.1**: one `Toggle`, ink track and knob in the ink's opposite |
 | 112 | Friends | The add-a-friend field pushed Add off the screen; without the server the code spun for ever | | **1.0.1**: the field shrinks to fit; it says the code couldn't be fetched and offers Refresh |
+| 113 | Switches | In the dark look the on knob was a dark circle hanging off a white track, lost against the card | Android's knob overhangs the track | **1.0.1**: dark look, a white knob on a grey track; light look, black track and white knob. Seen on the emulator |
+| 114 | Screen readers | Buttons with an icon were read with a stray comma first (", 5 minutes, A page or two") | The icon's glyph counted as an empty word in the button's name | **1.0.1**: icons are hidden from screen readers. On the emulator the chips read "All", "Literary fiction" |
+| 115 | Library | A shelf opened by a link was titled with its tag ("audio") | | **1.0.1**: Audiobooks, Chosen for you, Comics, else the tag capitalised |
+| 116 | Downloads | A saved article showed as 1 KB | Its size was read from the file handle it was written through | **1.0.1**: read from a fresh handle (new saves) |
+| 117 | Code | The CBT writer (`bookFiles.ts`) held seven raw NUL bytes in its strings, so tools took the file for binary | | **1.0.1**: written as ` `; no other source file holds a control character |
 
 Motion checked on the emulator by recording the screen (about 10 frames a second): tab switches, a page opening, the
 More menu and the shelf sheet. Feel (press timing, sheet speed, the slide) still wants a real phone: the emulator drops

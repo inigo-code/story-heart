@@ -60,11 +60,13 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   30 books (`keyIdeas.ts`, `keyideas/*.json`, `ideas/[id]`), streak effects and badges (`streakFx.tsx`), shelf filters,
   smoother pages (`Settled`), loading feedback, `tidy.ts`, the email logo, What's new lines. **Inigo to do:** run
   `supabase/friends.sql` in the SQL editor, and paste `email-templates/code.html` into Confirm signup and Magic Link.
-  Checked in the web preview (profile, Friends, Summaries, the ideas reader, Streak). **Not yet checked on a device:**
-  the shared emulator (1.5 GB) was swapping under Kural Heart's tests and its system UI stopped answering, and drive C
-  has under 4 GB free. Test APK `dist/storyheart-1.0.1-test4.apk`: check the photo picker, the ideas reader and
-  Listen, the celebration (long-press the week's badges in a dev build, or read 15 minutes), Friends with two
-  accounts, opening a large book of your own, and the reader's labels.
+  **Seen on the emulator** (test5, `dist/storyheart-1.0.1-test5.apk`): the photo picker (no permission asked, the
+  square crop, the photo on You and Home), name and Home's greeting, Summaries, the ideas reader (swipe, Listen, which
+  stops on close, Continue), key ideas adding minutes, the celebration (Day 17 after the daily goal went from 20 to 15,
+  so earlier days counted; the emulator's demo now has 15), the Streak page's badges, Friends signed out, the reader's
+  labels in Pages and Scroll (no overlap), the Audiobooks shelf's filters, switches, spoken button names. Drive C has
+  under 4 GB free. **Still to check on a phone:** Friends with two accounts (after friends.sql), opening a large book
+  of your own, the celebration's motion at full speed.
 - **Inigo's notes of 2026-12-05 (phone test of test2): done, in commits `8db27cd`, `2e24d01` and the Articles commit
   after them (none pushed, nor `eaf1fc0`).** Test APK `dist/storyheart-1.0.1-test3.apk` (arm64 and x86_64,
   debug-signed). QA.md 87 to 98 say what each fix was and what was seen on the emulator. In short:

@@ -18,6 +18,9 @@ import { C, GUTTER } from '@/ui/theme';
 const COLUMNS = 3;
 const GAP = 12;
 
+// A shelf's name when it's opened by a link without one.
+const NAMES: Record<string, string> = { audio: 'Audiobooks', picks: 'Chosen for you', comics: 'Comics' };
+
 export default function KindPage() {
   const { tag, title } = useLocalSearchParams<{ tag: string; title?: string }>();
   const router = useRouter();
@@ -72,7 +75,7 @@ export default function KindPage() {
               <RoundButton name="arrow-back" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/library'))} />
             </View>
             <T v="display" accessibilityRole="header" style={{ paddingHorizontal: GUTTER, marginTop: 14 }}>
-              {title ?? tags.join(', ')}
+              {title ?? tags.map((t) => NAMES[t] ?? t.charAt(0).toUpperCase() + t.slice(1)).join(', ')}
             </T>
             {genres.length ? (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 8, paddingTop: 14 }}>

@@ -23,7 +23,8 @@ export type { IconName };
 /** An icon: outlined at rest, rounded and filled when `filled` (an open tab, a chosen option, a primary action). */
 export function Icon({ name, size = 24, color = C.ink, filled }: { name: IconName; size?: number; color?: string; filled?: boolean }) {
   const Set = filled ? Rounded : Outlined;
-  return <Set name={name} size={size} color={color} />;
+  // Hidden from screen readers: the glyph would otherwise join a button's spoken name as an empty word, with a comma.
+  return <Set name={name} size={size} color={color} accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden />;
 }
 
 type TProps = TextProps & { v?: TypeRole; color?: string; children?: ReactNode; style?: StyleProp<TextStyle> };
@@ -557,7 +558,8 @@ const styles = StyleSheet.create({
   },
 });
 
-/** The one on/off switch: ink when on, its knob in the ink's opposite colour so it shows in the dark look too. */
+/** The one on/off switch: black with a white knob when on; in the dark look a grey track with a white knob, since
+ *  Android's knob hangs over the track's ends and a dark one would vanish into a dark card. */
 export function Toggle({ value, onChange, label, disabled }: { value: boolean; onChange: (on: boolean) => void; label: string; disabled?: boolean }) {
   return (
     <Switch
@@ -565,10 +567,10 @@ export function Toggle({ value, onChange, label, disabled }: { value: boolean; o
       onValueChange={onChange}
       disabled={disabled}
       accessibilityLabel={label}
-      trackColor={{ false: C.outline, true: C.ink }}
-      thumbColor={value ? C.onInk : C.white}
+      trackColor={{ false: C.outline, true: DARK ? C.mute : C.ink }}
+      thumbColor={value ? (DARK ? C.ink : C.white) : DARK ? C.ink2 : C.white}
       ios_backgroundColor={C.outline}
-      {...(Platform.OS === 'web' ? { activeThumbColor: C.onInk } : null)}
+      {...(Platform.OS === 'web' ? { activeThumbColor: DARK ? C.ink : C.white } : null)}
     />
   );
 }
