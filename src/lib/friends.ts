@@ -110,6 +110,9 @@ export function useFriends(): State {
 
 export const friendById = (id: string) => state.friends.find((f) => f.id === id);
 
+/** What's kept, outside a component. */
+export const friendsState = () => state;
+
 /** The friends kept for this account, outside a component. */
 export const friendsNow = () => (state.user && state.user === userId() ? state.friends : []);
 
@@ -121,7 +124,8 @@ let refreshing: Promise<void> | null = null;
 export function refreshFriends(): Promise<void> {
   if (refreshing) return refreshing;
   refreshing = (async () => {
-    const user = userId();
+    // With the app closed (notes from friends), the sign-in hasn't been listened for yet: it's read from the phone.
+    const user = userId() ?? (supabase ? (await supabase.auth.getSession()).data.session?.user.id : undefined) ?? null;
     if (!supabase || !user) return;
     const [f, feed, toMe, extra] = await Promise.all([
       supabase.rpc('my_friends'),

@@ -157,6 +157,7 @@
           "enableBackgroundRemoteNotifications": false
         }
       ],
+      "expo-background-task",
       "./plugins/withHomeServers",
       "./plugins/withBackToBackground",
       "./plugins/withAppearanceAtStart",

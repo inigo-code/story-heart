@@ -69,10 +69,12 @@ async function setNotes() {
   }
 }
 
-/** Open the book a note was about. */
+/** Open what a note was about: the book, or Friends. */
 function opened(r: Notifications.NotificationResponse | null) {
-  const id = (r?.notification.request.content.data as { entry?: string } | undefined)?.entry;
-  if (id) router.push({ pathname: '/entry/[id]', params: { id } });
+  const data = r?.notification.request.content.data as { entry?: string; to?: string } | undefined;
+  if (data?.entry) router.push({ pathname: '/entry/[id]', params: { id: data.entry } });
+  // A note from friends (friendNotes.ts).
+  else if (data?.to === 'friends') router.push('/friends');
 }
 
 /** At start (after the splash): set the notes, keep them current, and open a tapped note's book. */

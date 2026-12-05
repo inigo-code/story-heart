@@ -26,6 +26,8 @@ export type Settings = {
   reminderMinutes: number;
   /** The reminder names the book being read and how far along it is (else it says only "a few pages?"). */
   reminderBook: boolean;
+  /** Notes from friends (friendNotes.ts): off until turned on. */
+  friendNotes: boolean;
   lockOn: boolean;
   /** Seconds in the background before App lock asks again (0: every time). */
   lockAfter: number;
@@ -58,6 +60,7 @@ const DEFAULTS: Settings = {
   reminderOn: false,
   reminderMinutes: 21 * 60,
   reminderBook: true,
+  friendNotes: false,
   lockOn: false,
   lockAfter: 60,
   seenWhatsNew: 0,

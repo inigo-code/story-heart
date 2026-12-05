@@ -14,7 +14,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { startAbsSync } from '@/lib/abs';
 import { startReminder } from '@/lib/reminder';
-import { startSync } from '@/lib/sync';
+import { startSync, useSync } from '@/lib/sync';
+import { syncFriendNotes } from '@/lib/friendNotes';
 import { warmLibrary } from '@/lib/catalog';
 import { entry, setProgress } from '@/lib/diary';
 import { onFinished } from '@/lib/player';
@@ -179,6 +180,7 @@ export default function RootLayout() {
             <ShelfSheetHost />
             <MenuHost />
             <AskHost />
+            <FriendNotesKeeper />
             <LogSheetHost />
             <WhatsNew />
             <UpdatePrompt />
@@ -189,4 +191,12 @@ export default function RootLayout() {
       </View>
     </SafeAreaProvider>
   );
+}
+
+/** Notes from friends' background check runs only while they're on and the reader is signed in. Its own component, so
+ * the sign-in's changes redraw nothing else. */
+function FriendNotesKeeper() {
+  const signedIn = !!useSync().email;
+  useEffect(() => whenShown(() => void syncFriendNotes(signedIn), 1500), [signedIn]);
+  return null;
 }

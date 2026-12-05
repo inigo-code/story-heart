@@ -98,6 +98,7 @@ export const WHATS_NEW = {
     'Share a quote with your friends from its page. They see the line and its book; your note stays yours.',
     'Let friends see the episode you’re listening to, if you like: it’s off until you turn it on, in What friends see.',
     'Friends gathers what friends did for you in For you, and You and Home show how many are new.',
+    'Notes from friends, if you like: at most one a day when a friend sends you a book, replies or asks you to read with them. Turn it on at the foot of Friends.',
     'Change your daily reading minutes and the kinds of book you like straight from You, without going through the welcome again.',
     'Tap Ember on Home to go straight back to your book.',
     'Home is lighter: Ember and the streak flame settle after a moment instead of moving all the time.',

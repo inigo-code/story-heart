@@ -64,8 +64,11 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   together, Goals together, For you), `app/thread.tsx`, `app/goal-together.tsx`, Send to a friend and Read together on
   a book's pages, Reply on reviews, Quotes on a friend's page, `percentOfFriend` (progress was shown as 0-100 of a 0-1
   number). Invites share `invite.html?code=` on the site (`..\Sites\Story Heart\invite.html`, Watch Heart's page;
-  not published), which opens `storyheart://friends?code=`. Friend notes (notifications) are not done: they need a
-  background task (a new library) or push (a Firebase project); waiting on Inigo's choice.
+  not published), which opens `storyheart://friends?code=`. The SQL is on the server now (2026-12-06; checked signed out: every function there,
+  each refused without an account). Notes from friends (QA.md 159, Inigo chose a background check over push):
+  `friendNotes.ts`, defined from `index.ts`, registered by `FriendNotesKeeper` in the layout while the switch is on
+  and the reader is signed in; `expo-background-task` and `expo-task-manager` are the two new packages (their plugin
+  touches only iOS, so `C:\sh` needed only `npm install`, no prebuild).
 - **Final pass before release (QA.md 143), test APK `dist/storyheart-1.0.1-test14.apk`:** Net Libraries take the
   reader's own name (`askName`), collections count their books, Your books splits by kind (by file type), first loads
   show a bar (`ui/progress.tsx`), Home's shelves are one card, Downloads leaves out Read later. Podcasts' background

@@ -1,3 +1,6 @@
-// The app's entry. Expo Router for now; the player's background service and the reminder's handler register here
-// once they exist (milestones 5 and 7), since Android can call them with the app closed.
+// The app's entry. Notes from friends' background check is defined here, before the app, since Android can call it with
+// the app closed. Then Expo Router.
+import { defineFriendTask } from './src/lib/friendNotes';
 import 'expo-router/entry';
+
+defineFriendTask();

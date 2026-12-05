@@ -11,7 +11,10 @@ import { Avatar } from '@/ui/avatar';
 import { Flame } from '@/ui/flame';
 import { FriendFace } from '@/ui/friends';
 import { Rise, Tap, tick } from '@/ui/motion';
-import { Button, Empty, Group, Icon, Later, Page, SectionHead, T } from '@/ui/parts';
+import { Button, Empty, Group, Icon, Later, Page, SectionHead, T, Toggle } from '@/ui/parts';
+import { syncFriendNotes } from '@/lib/friendNotes';
+import { allowReminders, openPhoneSettings } from '@/lib/reminder';
+import { setSettings, useSettings } from '@/lib/settings';
 import { Circles, NewsRow, RecsRow, TogetherList } from '@/ui/together';
 import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
 import { toast } from '@/ui/toast';
@@ -42,6 +45,7 @@ export default function Friends() {
   const [loading, setLoading] = useState(false);
   const [unreached, setUnreached] = useState(false);
   const signedIn = !!sync.email;
+  const notes = useSettings().friendNotes;
   // An invite link can arrive while this page is open, or before the reader has signed in (kept until they have).
   const [lastCode, setLastCode] = useState(params.code);
   if (params.code !== lastCode) {
@@ -77,6 +81,16 @@ export default function Friends() {
     );
   }
 
+  const turnNotes = async (on: boolean) => {
+    tick();
+    if (on) {
+      const ok = await allowReminders();
+      if (ok === 'blocked') return toast('Notifications are off for Story Heart in your phone’s settings.', { label: 'Settings', run: openPhoneSettings }, 'notifications-off');
+      if (ok !== 'yes') return;
+    }
+    setSettings({ friendNotes: on });
+    void syncFriendNotes(on);
+  };
   const add = async () => {
     const c = cleanCode(typed);
     if (c.length < 8 || busy) return;
@@ -274,6 +288,19 @@ export default function Friends() {
       </Rise>
 
 
+      <Rise i={5} style={{ marginTop: 28 }}>
+        <Group>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14 }}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <T v="bodyM">Notes from friends</T>
+              <T v="meta" color={C.ink2}>
+                At most one a day, when a friend sends you a book, replies, reacts or asks you to read with them. It may come a few hours later.
+              </T>
+            </View>
+            <Toggle value={notes} onChange={turnNotes} label="Notes from friends" />
+          </View>
+        </Group>
+      </Rise>
     </Page>
   );
 }
