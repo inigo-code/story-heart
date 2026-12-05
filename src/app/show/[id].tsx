@@ -24,6 +24,16 @@ import { toast } from '@/ui/toast';
 // what it is about, then its episodes on the white sheet, each to play or download. With no connection, the episodes
 // downloaded from it.
 
+/** Episodes drawn as the page slides in. */
+const FIRST = 8;
+
+const sameShow = (a: { show: Show; episodes: Episode[] }, b: { show: Show; episodes: Episode[] }) =>
+  a.episodes.length === b.episodes.length &&
+  a.episodes[0]?.id === b.episodes[0]?.id &&
+  a.show.title === b.show.title &&
+  a.show.image === b.show.image &&
+  a.show.description === b.show.description;
+
 export default function ShowPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
@@ -32,19 +42,29 @@ export default function ShowPage() {
   // What the phone holds for the show comes at once; the feed is read again behind it when it is old.
   const [data, setData] = useState<{ show: Show; episodes: Episode[] } | null | undefined>(() => peek(`show:${id}`));
   const [closed, setClosed] = useState(false);
-  // A long feed is drawn 30 episodes at a time, so the page opens at once.
-  const [many, setMany] = useState(30);
+  // The page slides in with its first few episodes; the rest of the first 30 are drawn once it's there, and a long
+  // feed 40 more at a time. Drawing 30 rows while the page slid in held the slide up.
+  const [many, setMany] = useState(FIRST);
+  useEffect(() => {
+    const t = setTimeout(() => setMany((n) => Math.max(n, 30)), 450);
+    return () => clearTimeout(t);
+  }, []);
   const [followed, setFollowed] = useState(() => following().includes(id ?? ''));
   const load = () =>
     loadShow(id ?? '')
-      .then(setData)
+      .then((got) =>
+        // The phone's copy read again is the same show: drawing it again would redo every row for nothing.
+        setData((d) => (d && got && sameShow(d, got) ? d : got)),
+      )
       .catch((e) => {
         setClosed(e instanceof ClosedShow);
         // A failed refresh keeps what is shown.
         setData((d) => d ?? null);
       });
   useEffect(() => {
-    void load();
+    // Shown from the phone already: checked again once the page has slid in, not during it.
+    const t = setTimeout(() => void load(), data ? 500 : 0);
+    return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
   const pull = usePull(() => {

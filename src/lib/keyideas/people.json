@@ -1,0 +1,374 @@
+[
+  {
+    "id": "never-split-the-difference",
+    "title": "Never Split the Difference",
+    "author": "Chris Voss",
+    "year": 2016,
+    "cat": "people",
+    "hook": "Negotiation is not a battle of arguments. It is the art of letting the other side have your way.",
+    "about": "Chris Voss spent years as the FBI’s lead international kidnapping negotiator. He found that the rational, win-win methods taught in business schools failed when lives were at stake, because people are not rational: they are emotional, and want above all to feel understood and in control. This book turns his hostage-negotiation techniques into tools for salary talks, buying a car, or deciding with a partner who does the dishes.",
+    "forWho": [
+      "Anyone who dreads asking for a raise or haggling",
+      "Managers, salespeople and freelancers",
+      "Parents and partners who want fewer stand-offs"
+    ],
+    "ideas": [
+      {
+        "t": "People are emotional, not rational",
+        "p": [
+          "Voss once sat in a Harvard negotiation class and beat the professors at their own role-plays, not with logic but with empathy. Daniel Kahneman’s work showed that people decide with fast, emotional System 1 thinking, then justify with reasons afterwards.",
+          "So the negotiator’s first job is not to argue but to discover what the other side really wants and fears. Every negotiation is an information-gathering exercise. You enter it not knowing the most important facts, called black swans: unknown unknowns that change everything once found.",
+          "Voss stresses that the goal is not to trick anyone. Tactical empathy means understanding the other person’s feelings and mindset in the moment, and showing it, so they feel safe enough to tell you what you need to know."
+        ],
+        "key": "Understand the feelings first; the facts come out once people feel safe.",
+        "try": "Before your next difficult conversation, write down what the other person might be afraid of."
+      },
+      {
+        "t": "Mirroring",
+        "p": [
+          "A mirror is simple: repeat the last one to three words the other person said, with an upward, curious tone. “The deadline is Friday.” “Friday?” People feel heard and tend to expand on what they said, giving you more information.",
+          "Voss tells of a colleague who used mirroring to handle a demanding boss: instead of saying no, she mirrored his request, and he ended up explaining and reconsidering it himself. Mirroring builds rapport because we instinctively trust people who seem like us.",
+          "Pair mirrors with the late-night FM DJ voice: slow, calm and warm, which soothes and signals control. Use a positive, playful voice most of the time, and keep the assertive voice for rare moments."
+        ],
+        "key": "Repeat their last few words as a question, and they’ll tell you more.",
+        "try": "In your next conversation, mirror three times, then stay quiet and see what you learn."
+      },
+      {
+        "t": "Labelling and the accusation audit",
+        "p": [
+          "A label names the other person’s feelings: “It seems like you’re frustrated with how long this is taking.” Use “it seems,” “it sounds,” or “it looks like,” not “I think,” which makes it about you. Then fall silent and let the label work.",
+          "Labelling fears defuses them, and labelling positives reinforces them. Voss suggests an accusation audit at the start of tough talks: list every bad thing the other person might think about you and say it first. “You probably think I’m being unfair.” Said aloud, accusations lose their sting.",
+          "Brain research suggests that naming an emotion calms the brain’s fear response. When someone says “that’s right” after a label, you’ve truly understood them."
+        ],
+        "key": "Name their feelings and fears out loud, and they lose their grip.",
+        "try": "Before asking for something, list the three worst things they might think, and say them first."
+      },
+      {
+        "t": "Get to “that’s right,” not “you’re right”",
+        "p": [
+          "“You’re right” usually means someone wants you to stop talking. “That’s right” means they feel you’ve truly understood them, and it’s often a turning point. Voss reached “that’s right” with a terrorist group leader in the Philippines by summarising his feelings and position perfectly.",
+          "A summary is a paraphrase plus a label: restating their view and naming the emotion behind it. It shows you’ve listened, not just waited to talk.",
+          "Voss also values “no.” Pushing people to say yes makes them defensive. Saying no makes people feel safe and in control. So ask questions they can say no to: “Is now a bad time to talk?” or “Have you given up on this project?”"
+        ],
+        "key": "“That’s right” is the breakthrough; “you’re right” is a brush-off.",
+        "try": "Turn one request into a no-oriented question, like “Would it be a terrible idea to…?”"
+      },
+      {
+        "t": "Calibrated questions",
+        "p": [
+          "Open questions that start with “what” or “how” give the other side the illusion of control while making them solve your problem. “How am I supposed to do that?” is one of Voss’s favourites: it says no politely and invites the other person to find a way.",
+          "Avoid “why,” which sounds like an accusation. Instead: “What about this is important to you?” “How can we solve this?” “What’s the biggest challenge you face?” These questions slow things down and uncover hidden needs.",
+          "Voss used calibrated questions with kidnappers to get proof the hostage was alive without demanding it: “How do we know he’s okay?” The kidnapper had to think about the hostage as a person, and explain."
+        ],
+        "key": "Ask “how” and “what,” and let them solve your problem.",
+        "try": "Next time you face an unreasonable demand, answer with “How am I supposed to do that?”"
+      },
+      {
+        "t": "Bend their reality",
+        "p": [
+          "Splitting the difference is a bad outcome: wearing one black shoe and one brown one. Voss argues for anchoring emotions first, so the other side fears loss, which Kahneman showed weighs more than gain.",
+          "For numbers, he describes the Ackerman model: set your target price, open at 65 percent of it, then raise to 85, 95 and 100 percent in shrinking steps, using empathy and “no” in between. End on a precise, non-round number, like £37,893, which feels carefully calculated. Throw in a small non-monetary item to show you’ve reached your limit.",
+          "Deadlines are often arbitrary and more flexible than they look. And Voss advises letting the other side go first on price when you can, unless you are sure of the market."
+        ],
+        "key": "Shape their sense of loss and use precise numbers, rather than meeting in the middle.",
+        "try": "Before your next price talk, work out your target and your 65-85-95-100 steps."
+      },
+      {
+        "t": "Find the black swan",
+        "p": [
+          "Every negotiation hides things neither side knows. Voss calls these black swans. They often come out in unguarded moments: at the start, the end, or in side remarks. Listen carefully and ask about what doesn’t make sense.",
+          "He describes the 7-38-55 rule: in emotional communication, words carry less weight than tone and body language. Watch for mismatches: when someone says yes but their voice or body says no. He also uses the rule of three: get agreement three times in different ways to make sure it’s real.",
+          "People who seem irrational are usually ill-informed, constrained by things you don’t know, or have hidden interests. Find these, and a stuck deal often unlocks."
+        ],
+        "key": "The hidden fact you don’t know often decides the deal; look for it.",
+        "try": "When someone acts unreasonably, ask yourself what they might know or face that you don’t."
+      }
+    ],
+    "takeaways": [
+      "Use tactical empathy: understand feelings before arguing facts",
+      "Mirror and label to get people talking",
+      "Aim for “that’s right,” and welcome “no”",
+      "Ask calibrated “how” and “what” questions",
+      "Don’t split the difference; find the hidden black swans"
+    ]
+  },
+  {
+    "id": "crucial-conversations",
+    "title": "Crucial Conversations",
+    "author": "Kerry Patterson, Joseph Grenny, Ron McMillan and Al Switzler",
+    "year": 2002,
+    "cat": "people",
+    "hook": "When stakes are high, opinions differ and emotions run strong, how you talk decides what happens.",
+    "about": "A crucial conversation is one where the stakes are high, opinions vary and emotions run strong: asking for a raise, ending a relationship, giving a colleague hard feedback, talking to a teenager about their friends. Most of us handle these badly, falling silent or turning aggressive. The authors studied people who handle them well and set out the skills that let anyone keep talking honestly and respectfully when it matters most.",
+    "forWho": [
+      "Anyone who avoids hard conversations or regrets how they went",
+      "Managers who must give difficult feedback",
+      "Couples and families with recurring arguments"
+    ],
+    "ideas": [
+      {
+        "t": "The pool of shared meaning",
+        "p": [
+          "When people disagree, each brings their own opinions, feelings and experiences. The authors picture a pool of shared meaning: the more information everyone adds to it, the better the decisions, and the more people commit to them.",
+          "In crucial conversations we often do the opposite: we hold back or force our views, and the pool stays shallow. Dialogue, the free flow of meaning between people, fills it.",
+          "Decisions made from a full pool are better because more facts and ideas are in play, and they are acted on more willingly because people helped make them. Silence and force both empty the pool."
+        ],
+        "key": "The more everyone shares honestly, the better the decision and the stronger the commitment.",
+        "try": "In your next disagreement, ask the other person to tell you everything they see before you decide."
+      },
+      {
+        "t": "Start with heart",
+        "p": [
+          "Skilled people begin by working on themselves. Under pressure we lose sight of what we really want and start trying to win, punish or keep the peace. Ask: what do I really want for myself, for the other person, and for the relationship? And how would I behave if I really wanted that?",
+          "Refuse the sucker’s choice, the belief that you must choose between honesty and kindness, or between getting your way and keeping a friend. Look for an “and”: how can I be candid and respectful?",
+          "The authors tell of people who realise mid-argument that they have drifted from solving a problem to scoring a point. Noticing this shift and returning to your real goal is the first skill."
+        ],
+        "key": "Remember what you really want, and refuse to choose between honesty and respect.",
+        "try": "Before a hard talk, write down what you want for yourself, for them, and for the relationship."
+      },
+      {
+        "t": "Watch for silence and violence",
+        "p": [
+          "Learn to notice when a conversation turns crucial: your body reacts, emotions rise, or someone starts to withdraw or attack. Silence includes masking (sarcasm, sugar-coating), avoiding the topic and withdrawing. Violence includes controlling, labelling and attacking.",
+          "Watch your own style under stress too. Most of us lean towards one or the other. Spotting the signs early lets you step out of the content and fix the conditions for dialogue.",
+          "The aim is dual processing: following what is being said while also watching how it is going. When you notice safety slipping, that is your cue to act."
+        ],
+        "key": "When people go silent or attack, they no longer feel safe.",
+        "try": "Notice your own usual style under stress, silence or violence, and name it to yourself."
+      },
+      {
+        "t": "Make it safe",
+        "p": [
+          "People feel unsafe when they doubt your purpose or your respect. Mutual purpose means they believe you care about their goals. Mutual respect means they believe you respect them as a person. When either is at risk, step out of the content and rebuild it.",
+          "Apologise when you’ve made a mistake. When someone misreads your intent, use contrasting: “I don’t want you to think I’m unhappy with your work. I do want to talk about deadlines.”",
+          "When goals clash, use CRIB: commit to seek mutual purpose, recognise the purpose behind the strategy, invent a mutual purpose, and brainstorm new strategies."
+        ],
+        "key": "Safety comes from mutual purpose and mutual respect; rebuild them first.",
+        "try": "Use a contrasting statement in your next tense conversation: “I don’t mean…; I do mean…”"
+      },
+      {
+        "t": "Master your stories",
+        "p": [
+          "Between what someone does and how we feel, we tell ourselves a story. The authors call this the path to action: see and hear, tell a story, feel, then act. Change the story and you change the feeling.",
+          "Three clever stories keep us stuck: the victim story (“it’s not my fault”), the villain story (“it’s all their fault”) and the helpless story (“there’s nothing I can do”). They justify bad behaviour.",
+          "To retrace the path, separate facts from story and ask: why would a reasonable, rational and decent person do this? What is my role in the problem? What do I really want? Often the full story is gentler than the clever one."
+        ],
+        "key": "It’s the story you tell about what happened that makes you angry; check it.",
+        "try": "When upset, write the facts in one column and the story you’re telling in another."
+      },
+      {
+        "t": "STATE your path",
+        "p": [
+          "To speak persuasively without being abrasive, use STATE: share your facts, tell your story, ask for others’ paths, talk tentatively, and encourage testing. Start with facts, which are least controversial, then explain your conclusion.",
+          "Talk tentatively: “I’m starting to wonder whether…” rather than “You obviously…”. This isn’t weakness; it invites others to add to the pool. Encourage disagreement explicitly: “Does anyone see it differently?”",
+          "When others are silent or angry, explore their paths with AMPP: ask, mirror their emotions, paraphrase, and prime by guessing their view when they won’t share. Then agree where you agree, build where something is missing, and compare where you differ."
+        ],
+        "key": "Lead with facts, share your story tentatively, and invite others to challenge it.",
+        "try": "Begin your next difficult point with a fact both of you would agree on."
+      },
+      {
+        "t": "Move to action",
+        "p": [
+          "Dialogue is not decision-making. Before acting, agree how decisions will be made: by command, consultation, voting or consensus. Many arguments are really about not knowing who decides.",
+          "Then make assignments clear: who does what by when, and how you’ll follow up. Write it down. Vague endings, where everyone thinks someone else will act, waste the conversation.",
+          "The authors end with practice: the skills feel awkward at first, but they become natural. People who use them report better relationships, health and careers, because problems get solved instead of buried."
+        ],
+        "key": "Decide how you’ll decide, then agree who does what by when.",
+        "try": "End your next meeting by saying aloud who will do what, by when, and how you’ll check."
+      }
+    ],
+    "takeaways": [
+      "Fill the pool of shared meaning with honest information",
+      "Start with heart and refuse the sucker’s choice",
+      "Restore safety through mutual purpose and respect",
+      "Check the stories you tell yourself",
+      "Speak tentatively, listen fully, and end with clear actions"
+    ]
+  },
+  {
+    "id": "daring-greatly",
+    "title": "Daring Greatly",
+    "author": "Brené Brown",
+    "year": 2012,
+    "cat": "people",
+    "hook": "Vulnerability is not weakness. It is our most accurate measure of courage.",
+    "about": "Researcher Brené Brown spent years studying shame, worthiness and connection. She found that the people who live most fully, whom she calls wholehearted, embrace vulnerability rather than avoiding it. Taking her title from Theodore Roosevelt’s speech about the man in the arena, she shows how fear of being seen keeps us from love, creativity and belonging, and how to dare greatly at home, at work and in parenting.",
+    "forWho": [
+      "Anyone held back by fear of failure or judgement",
+      "Parents, teachers and leaders",
+      "People who feel they are never quite enough"
+    ],
+    "ideas": [
+      {
+        "t": "The culture of never enough",
+        "p": [
+          "Brown argues we live in a culture of scarcity: never good enough, never thin enough, never safe enough. It shows up as shame, comparison and disengagement, and it shapes families, schools and workplaces.",
+          "The opposite of scarcity is not abundance but enough: worthiness. Wholehearted people believe they are worthy of love and belonging as they are, not once they have achieved something.",
+          "Scarcity thinking keeps us measuring ourselves against others and against impossible standards. It drains joy, because no achievement is ever enough to quiet it."
+        ],
+        "key": "The answer to “never enough” is not more; it is believing you are enough.",
+        "try": "Notice one moment today when you think “I’m not enough,” and say to yourself, “I am enough.”"
+      },
+      {
+        "t": "Myths about vulnerability",
+        "p": [
+          "Vulnerability is uncertainty, risk and emotional exposure. Brown names myths: that it is weakness, that some people don’t do it, that it means letting it all hang out, and that we can go it alone.",
+          "In fact, vulnerability is the birthplace of love, belonging, joy, courage and creativity. Asking for help, saying “I love you” first, starting a business, or sharing work you care about are all vulnerable, and all brave.",
+          "Vulnerability is not oversharing. It is sharing with people who have earned the right to hear our stories. Brown uses the image of a marble jar: trust is built from small moments, one marble at a time."
+        ],
+        "key": "Every brave act involves vulnerability: it is courage, not weakness.",
+        "try": "Think of someone who has filled your marble jar, and share something real with them this week."
+      },
+      {
+        "t": "Understanding shame",
+        "p": [
+          "Guilt says “I did something bad.” Shame says “I am bad.” Brown’s research links guilt to positive change and shame to addiction, depression, violence and bullying. Shame needs secrecy, silence and judgement to grow.",
+          "Shame shows up differently for men and women in her research. Women often feel pressure to do it all perfectly and effortlessly; men often feel pressure not to be seen as weak.",
+          "Shame resilience means recognising shame and its triggers, checking it against reality, reaching out to someone you trust, and speaking about it. Shame can’t survive being spoken with empathy."
+        ],
+        "key": "Guilt says “I did something bad”; shame says “I am bad.” Speak shame and it shrinks.",
+        "try": "When you feel shame, talk to one trusted person about it rather than hiding it."
+      },
+      {
+        "t": "The armour we wear",
+        "p": [
+          "To avoid vulnerability we use armour. Foreboding joy is rehearsing tragedy in our happiest moments: seeing a sleeping child and imagining disaster. Perfectionism is the belief that if we look perfect, we can avoid shame. Numbing, with food, drink, work or screens, dulls the dark feelings and the good ones too.",
+          "Other shields include cynicism, cool detachment, and oversharing to control the story.",
+          "Brown found that the antidote to foreboding joy is gratitude: when joy feels frightening, practise gratitude instead of picturing disaster. The antidote to perfectionism is self-compassion; to numbing, setting boundaries and feeling feelings."
+        ],
+        "key": "The armour that keeps out pain also keeps out joy.",
+        "try": "Next time joy feels scary, say thank you for the moment instead of imagining loss."
+      },
+      {
+        "t": "Mind the gap",
+        "p": [
+          "Brown describes the disengagement divide: the gap between the values we say we hold and the way we actually behave. In families, schools and organisations, people notice that gap and disengage.",
+          "To close it we must practise what we want others to do. Leaders who want innovation must tolerate failure. Parents who want honest children must be honest.",
+          "Culture is not what’s written on the wall. It is how we treat each other, what we reward, what we tolerate, and how we talk about failure."
+        ],
+        "key": "People don’t follow what we say we value; they follow what we do.",
+        "try": "Pick one value you claim and check whether your actions this week show it."
+      },
+      {
+        "t": "Daring leadership and wholehearted parenting",
+        "p": [
+          "Shame is often used as a management tool: blaming, belittling, public criticism. It kills creativity and trust. Daring leaders give feedback by sitting on the same side of the table, acknowledging strengths, and owning their part.",
+          "In parenting, Brown says, who we are matters more than what we know about parenting. Children learn worthiness from watching how we treat ourselves. She describes engaged feedback and letting children struggle, so they build hope and resilience.",
+          "The goal is not perfection but to model the courage to be imperfect. Saying sorry to a child when you’ve got it wrong teaches more than never being wrong."
+        ],
+        "key": "Children and teams learn courage from seeing us be imperfect and honest.",
+        "try": "Next time you get it wrong with someone you lead or parent, apologise plainly."
+      },
+      {
+        "t": "In the arena",
+        "p": [
+          "Roosevelt said the credit belongs to the man in the arena, whose face is marred by dust and sweat and blood, who strives and fails, and if he fails, at least fails while daring greatly. Brown took this as her guide.",
+          "The critics in the cheap seats will always be there. Brown suggests deciding whose opinions matter, perhaps writing their names on a small piece of paper. Everyone else’s view is not your measure.",
+          "Daring greatly means showing up and being seen when you can’t control the outcome. It is the path to the connection and meaning we most want."
+        ],
+        "key": "If you’re not in the arena getting your backside kicked, your feedback doesn’t count.",
+        "try": "Write the names of the few people whose opinion of you truly matters, on a small card."
+      }
+    ],
+    "takeaways": [
+      "Believe you are enough, against a culture of scarcity",
+      "See vulnerability as courage",
+      "Speak shame to someone you trust",
+      "Swap armour for gratitude, self-compassion and feeling",
+      "Show up in the arena even without guarantees"
+    ]
+  },
+  {
+    "id": "the-48-laws-of-power",
+    "title": "The 48 Laws of Power",
+    "author": "Robert Greene",
+    "year": 1998,
+    "cat": "people",
+    "hook": "Power is a game played everywhere. Know the rules, if only to defend yourself.",
+    "about": "Robert Greene distils three thousand years of history, from courtiers, generals, con artists and statesmen, into forty-eight laws of power. The book is deliberately amoral: it describes how power is won and lost rather than how it should be. Read as a guide to human behaviour, it helps you recognise manipulation and avoid naïve mistakes, even if you never want to use its darker tactics.",
+    "forWho": [
+      "People navigating office politics",
+      "Readers who love history and strategy",
+      "Anyone who wants to spot manipulation"
+    ],
+    "ideas": [
+      {
+        "t": "Never outshine the master",
+        "p": [
+          "The first law warns against making those above you feel insecure. Greene tells of Nicolas Fouquet, finance minister to Louis XIV, who threw a lavish party at his magnificent chateau to impress the young king. Within weeks, he was arrested and spent the rest of his life in prison.",
+          "People in power want to feel superior. Showing off your talents too openly can stir fear and envy. Greene suggests making those above you look brilliant.",
+          "Read more gently, the law is about awareness: notice how your successes look to others, especially those who control your future, and share credit generously."
+        ],
+        "key": "Making those above you feel threatened rarely ends well.",
+        "try": "Next time you share a success at work, credit the people above and around you."
+      },
+      {
+        "t": "Guard your reputation",
+        "p": [
+          "Reputation is the cornerstone of power, Greene writes. It can win battles before they start. Once damaged, it is hard to repair. Protect it fiercely and be alert to attacks.",
+          "He tells of P. T. Barnum building his name with outrageous showmanship, and of figures whose reputations collapsed from one scandal. Reputation is built by what people say about you when you’re not in the room.",
+          "Greene also advises courting attention: being talked about, even controversially, can be better than being ignored. Whether that suits you depends on your goals."
+        ],
+        "key": "Your reputation does your work before you arrive.",
+        "try": "Ask a trusted friend what people would say about you if asked, and listen honestly."
+      },
+      {
+        "t": "Say less than necessary",
+        "p": [
+          "Powerful people impress and intimidate by saying less. The more you say, the more likely you are to say something foolish. Silence makes others uneasy, and they rush to fill it, often revealing more than they meant to.",
+          "Greene recounts Coriolanus, a Roman war hero whose arrogant speeches turned the people against him, while his silence had earned their respect.",
+          "This connects with conceal your intentions: keep people guessing about your plans. Even outside power games, saying less and listening more is good advice."
+        ],
+        "key": "The less you say, the more weight your words carry.",
+        "try": "In your next meeting, speak only once, after listening to everyone else."
+      },
+      {
+        "t": "Make others come to you",
+        "p": [
+          "When you force others to act, you are in control. Greene tells how Talleyrand, the French statesman, is said to have tempted Napoleon to leave Elba, knowing the gamble would ruin him. Tempting an opponent onto your ground can decide a contest before it starts.",
+          "Using bait, appearing absent or creating demand makes people seek you out. Law 16, use absence to increase respect and honour, says that too much presence cheapens your value.",
+          "In everyday life, this can mean letting people discover your value rather than pushing it on them."
+        ],
+        "key": "Let people come to you, and you set the terms.",
+        "try": "Instead of chasing a decision, create a reason for the other side to approach you."
+      },
+      {
+        "t": "Win through actions, not arguments",
+        "p": [
+          "Any victory gained through argument is hollow, Greene says, because resentment lingers. Demonstrate instead. He tells of the architect Michelangelo, asked by a patron to change a statue’s nose. Michelangelo climbed up, pretended to chisel while dropping marble dust, and the patron declared it much improved.",
+          "People believe what they see more than what they’re told. Letting others save face keeps them on your side.",
+          "This law echoes Dale Carnegie: you can’t win an argument. Show results, and the argument becomes unnecessary."
+        ],
+        "key": "Show, don’t argue: proof persuades without making enemies.",
+        "try": "Instead of debating your idea, build a small example and show it."
+      },
+      {
+        "t": "Avoid the unhappy and unlucky",
+        "p": [
+          "Greene warns that emotional states are contagious. Spending time with those who constantly complain, blame or bring chaos can drag you down. He calls such people infectors.",
+          "Associate instead with the happy and fortunate. This sounds harsh, but it reflects research on how moods and habits spread through social networks.",
+          "A kinder reading: be careful where you spend your energy, and be wary of people who repeatedly bring drama into every situation, while still offering compassion."
+        ],
+        "key": "Moods spread; choose the people whose habits you want to catch.",
+        "try": "List the five people you spend most time with and how you feel after seeing each."
+      },
+      {
+        "t": "Know when to stop",
+        "p": [
+          "Law 47 says do not go past the mark you aimed for; in victory, learn when to stop. Many lose everything by pushing their luck after a win. Momentum breeds arrogance.",
+          "Law 48, assume formlessness, advises staying adaptable like water, never committing to one rigid shape that enemies can attack. Greene draws on Sun Tzu here.",
+          "The book’s deepest lesson may be self-control: emotion, especially anger and pride, is the enemy of good strategy. Those who master themselves are hard to manipulate."
+        ],
+        "key": "Stop when you’ve won, stay flexible, and keep your emotions in check.",
+        "try": "After your next success, decide what “enough” looks like before pushing for more."
+      }
+    ],
+    "takeaways": [
+      "Be aware of how your success looks to those above you",
+      "Guard your reputation and say less than necessary",
+      "Win through demonstration rather than argument",
+      "Choose your company carefully",
+      "Know when to stop, stay adaptable, and master your emotions"
+    ]
+  }
+]

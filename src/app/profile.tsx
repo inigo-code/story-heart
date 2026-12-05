@@ -61,7 +61,7 @@ export default function Profile() {
           accessibilityRole="button"
           accessibilityLabel="Edit your profile"
           scale={0.98}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: GUTTER, paddingVertical: 4, marginBottom: 14 }}>
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: GUTTER, paddingVertical: 4, marginBottom: 16 }}>
           <Avatar uri={me.photo} name={me.name} size={72} />
           <View style={{ flex: 1, gap: 2 }}>
             <T v="title" numberOfLines={2}>
@@ -74,18 +74,18 @@ export default function Profile() {
           <Icon name="edit" size={20} color={C.mute} />
         </Tap>
       </Rise>
-      <Rise i={0} style={{ flexDirection: 'row', gap: 10, paddingHorizontal: GUTTER, marginTop: 6 }}>
+      <Rise i={1} style={{ flexDirection: 'row', gap: 10, paddingHorizontal: GUTTER }}>
         {stats.map((x) => (
           <View key={x.label} style={{ flex: 1, backgroundColor: C.band, borderRadius: R.card, paddingVertical: 16, alignItems: 'center' }}>
             <T v="numeral">{x.n}</T>
-            <T v="small" color={C.ink2}>
+            <T v="small" color={C.ink2} style={{ textAlign: 'center', paddingHorizontal: 6 }}>
               {x.label}
             </T>
           </View>
         ))}
       </Rise>
 
-      <Rise i={1} style={{ marginHorizontal: GUTTER, marginTop: 14, borderRadius: R.hero, backgroundColor: C.deep, padding: 20, gap: 14 }}>
+      <Rise i={2} style={{ marginHorizontal: GUTTER, marginTop: 12, borderRadius: R.hero, backgroundColor: C.deep, padding: 20, gap: 14 }}>
         <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
           <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}>
             <Icon name={sync.email ? 'cloud-done' : 'lock'} size={22} color={C.white} filled />

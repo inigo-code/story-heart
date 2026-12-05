@@ -384,10 +384,51 @@ export type Folder = { name: string; shows: Show[] };
 
 /** The shows followed, in folders by their genre (Apple's first category for each), the fullest first. A genre with one
  * show joins "More" once there are many folders, so the page isn't a wall of folders of one. */
+// Apple's podcast genres, each under its top one. A show's genre comes from where it was met: Apple's chart gives the
+// top genre, its lookup often a sub-genre first ("Documentary"), and a show's own feed its own spelling ("Society &amp;
+// culture"), so the same show moved between folders. Its folder is its first genre's top one, spelled one way.
+const TOP: Record<string, string[]> = {
+  Arts: ['Books', 'Design', 'Fashion & Beauty', 'Food', 'Performing Arts', 'Visual Arts'],
+  Business: ['Careers', 'Entrepreneurship', 'Investing', 'Management', 'Marketing', 'Non-Profit'],
+  Comedy: ['Comedy Interviews', 'Improv', 'Stand-Up'],
+  Education: ['Courses', 'How To', 'Language Learning', 'Self-Improvement'],
+  Fiction: ['Comedy Fiction', 'Drama', 'Science Fiction'],
+  'Health & Fitness': ['Alternative Health', 'Fitness', 'Medicine', 'Mental Health', 'Nutrition', 'Sexuality'],
+  History: [],
+  'Kids & Family': ['Education for Kids', 'Parenting', 'Pets & Animals', 'Stories for Kids'],
+  Leisure: ['Animation & Manga', 'Automotive', 'Aviation', 'Crafts', 'Games', 'Hobbies', 'Home & Garden', 'Video Games'],
+  Music: ['Music Commentary', 'Music History', 'Music Interviews'],
+  News: ['Business News', 'Daily News', 'Entertainment News', 'News Commentary', 'Politics', 'Sports News', 'Tech News'],
+  'Religion & Spirituality': ['Buddhism', 'Christianity', 'Hinduism', 'Islam', 'Judaism', 'Religion', 'Spirituality'],
+  Science: ['Astronomy', 'Chemistry', 'Earth Sciences', 'Life Sciences', 'Mathematics', 'Natural Sciences', 'Nature', 'Physics', 'Social Sciences'],
+  'Society & Culture': ['Documentary', 'Personal Journals', 'Philosophy', 'Places & Travel', 'Relationships'],
+  Sports: ['Baseball', 'Basketball', 'Cricket', 'Fantasy Sports', 'Football', 'Golf', 'Hockey', 'Rugby', 'Running', 'Soccer', 'Swimming', 'Tennis', 'Volleyball', 'Wilderness', 'Wrestling'],
+  Technology: [],
+  'True Crime': [],
+  'TV & Film': ['After Shows', 'Film History', 'Film Interviews', 'Film Reviews', 'TV Reviews'],
+};
+const plainGenre = (g: string) =>
+  g
+    .replace(/&amp;/g, '&')
+    .replace(/\band\b/gi, '&')
+    .replace(/[^a-z&]+/gi, '')
+    .toLowerCase();
+const GENRE = new Map<string, string>();
+for (const [top, subs] of Object.entries(TOP)) for (const g of [top, ...subs]) GENRE.set(plainGenre(g), top);
+
+/** A show's folder: the top genre of the first of its genres Apple knows, or More. */
+export function genreOf(s: Show): string {
+  for (const c of s.categories) {
+    const top = GENRE.get(plainGenre(c));
+    if (top) return top;
+  }
+  return 'More';
+}
+
 export function foldersOf(shows: Show[]): Folder[] {
   const by = new Map<string, Show[]>();
   for (const s of shows) {
-    const g = s.categories[0]?.trim() || 'More';
+    const g = genreOf(s);
     by.set(g, [...(by.get(g) ?? []), s]);
   }
   let all = [...by.entries()].map(([name, list]) => ({ name, shows: list }));
@@ -465,13 +506,26 @@ export function FolderCard({ folder, width, fresh, onPress }: { folder: Folder; 
  * colour and light, under a soft shade so white type reads on any picture. `edge` and `height` cut it to a strip
  * (the bar under the status bar, or under the phone's buttons) that lines up with the whole. The show's colour stands
  * in until the picture comes, and for a show without one. */
+// The blur is made on a small copy of the artwork and scaled up to fill the page: the same soft colour, but blurring a
+// picture the size of the screen (radius 45, once for the page and again for its bar, each its own size) held a show's
+// page up as it opened. The page and its bar draw the same small picture, so it's blurred once.
+const BLUR_W = 60;
+
 export function Backdrop({ uri, bg, edge = 'top', height }: { uri?: string; bg: string; edge?: 'top' | 'bottom'; height?: number }) {
-  const { height: screen } = useWindowDimensions();
+  const { width, height: screen } = useWindowDimensions();
+  const k = (width + 120) / BLUR_W;
   return (
     <View pointerEvents="none" style={[{ position: 'absolute', left: 0, right: 0, overflow: 'hidden', backgroundColor: bg }, height == null ? { top: 0, bottom: 0 } : { [edge]: 0, height }]}>
       {uri ? (
         <>
-          <Image source={{ uri }} blurRadius={45} contentFit="cover" cachePolicy="memory-disk" transition={250} style={{ position: 'absolute', left: -60, right: -60, [edge]: -60, height: screen + 200 }} />
+          <Image
+            source={{ uri }}
+            blurRadius={6}
+            contentFit="cover"
+            cachePolicy="memory-disk"
+            transition={200}
+            style={{ position: 'absolute', left: -60, [edge]: -60, width: BLUR_W, height: (screen + 200) / k, transform: [{ scale: k }], transformOrigin: edge === 'top' ? 'left top' : 'left bottom' }}
+          />
           <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.34)' }} />
         </>
       ) : null}

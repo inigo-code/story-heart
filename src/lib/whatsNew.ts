@@ -58,5 +58,10 @@ export const WHATS_NEW = {
     'The sleep timer offers 5 and 10 minutes, and fades the sound out gently at the end instead of stopping mid-word.',
     'The Audiobooks shelf and the other long shelves scroll smoother, and the mini player’s line runs evenly as it plays.',
     'Search shows an icon for every kind of book, and nothing shows through between the mini player and the tab bar.',
+    'The shows you follow, and the ones you bring from another podcast app, stay followed when you open Story Heart again. Each show keeps to one folder.',
+    'New episodes can download by themselves: the newest from each show you follow, within the room you give them, on Wi-Fi unless you say otherwise. Turn it on in Downloads.',
+    'Summaries are fuller, with something to try after each idea, and there are 47 of them now. Wikipedia’s story of a book is marked From Wikipedia.',
+    'Pull down to refresh your catalogues, Audiobookshelf, Read later, feeds, charts, podcast folders and friends.',
+    'Story Heart opens more smoothly from its splash, shows open faster, and long shelves scroll more easily.',
   ],
 };

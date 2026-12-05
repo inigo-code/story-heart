@@ -23,6 +23,8 @@ import '@/lib/podSync';
 import { startProblemLog } from '@/lib/problemReport';
 import { retryWaiting } from '@/lib/articles';
 import { startShareIntake } from '@/lib/shareIntake';
+import { startAutoDownload } from '@/lib/autoDownload';
+import { markShown, whenShown } from '@/lib/start';
 import { startTidy } from '@/lib/tidy';
 import { useSettings } from '@/lib/settings';
 import { CelebrationHost } from '@/ui/celebrate';
@@ -43,7 +45,19 @@ startProblemLog();
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 // A quick fade from the splash into Home: the default lingers.
-SplashScreen.setOptions({ duration: 200, fade: true });
+SplashScreen.setOptions({ duration: 250, fade: true });
+
+/** The splash goes once the first page is drawn under it and the screen's thread is free again (two frames on), so its
+ * fade runs smoothly instead of beside the first page's drawing; then the work that waits for it starts (start.ts).
+ * If the page never says so, it goes after 3 s anyway. */
+let hidden = false;
+function hideSplash() {
+  if (hidden) return;
+  hidden = true;
+  SplashScreen.hideAsync().catch(() => {});
+  setTimeout(markShown, 300);
+}
+const firstDrawn = () => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(hideSplash, 30)));
 
 // On Android the fonts are built into the app (expo-font in app.json). The web preview loads them here instead.
 const WEB_FONTS: Record<string, number> =
@@ -101,16 +115,24 @@ export default function RootLayout() {
   const ready = loaded || !!failed;
 
   useEffect(() => {
-    if (ready) SplashScreen.hideAsync().catch(() => {});
+    if (!ready) return;
+    const t = setTimeout(hideSplash, 3000);
+    return () => clearTimeout(t);
   }, [ready]);
   useEffect(() => warmLibrary(), []);
   useEffect(() => startTidy(), []);
   useEffect(() => startAbsSync(), []);
+  useEffect(() => startAutoDownload(), []);
   // The reading reminder is set again each time the app opens, so a changed time or a restored phone always holds.
-  useEffect(() => {
-    syncReminder();
-    startSync();
-  }, []);
+  // Both after the splash has gone, so they don't share its fade.
+  useEffect(
+    () =>
+      whenShown(() => {
+        syncReminder();
+        startSync();
+      }, 600),
+    [],
+  );
   // An audiobook heard to its end finishes the book, and asks how it was (as the reader's last page does).
   useEffect(
     () =>
@@ -126,7 +148,7 @@ export default function RootLayout() {
   if (!ready) return null;
   return (
     <SafeAreaProvider>
-      <View style={{ flex: 1, backgroundColor: C.page }}>
+      <View style={{ flex: 1, backgroundColor: C.page }} onLayout={firstDrawn}>
         <StatusBar style={DARK ? 'light' : 'dark'} />
         {/* The system's buttons sit on the page, with no grey scrim (enforceContrast is off in app.json). */}
         <NavigationBar style={DARK ? 'light' : 'dark'} />
@@ -138,7 +160,7 @@ export default function RootLayout() {
                 Back slides it away (Android's own crossfade shows both pages at once, half see-through). Only the
                 reader (which fades in over its book), searches (a layer over what you were on) and the player (rising
                 from the mini player) differ. Reduce motion makes them all a fade. */}
-            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.page }, animation: reduced ? 'fade' : 'ios_from_right' }}>
+            <Stack screenOptions={{ headerShown: false, freezeOnBlur: true, contentStyle: { backgroundColor: C.page }, animation: reduced ? 'fade' : 'ios_from_right' }}>
               <Stack.Screen name="(tabs)" />
               <Stack.Screen name="search" options={{ animation: 'fade' }} />
               <Stack.Screen name="podcast-search" options={{ animation: 'fade' }} />

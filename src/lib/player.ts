@@ -6,6 +6,7 @@ import { entry, setProgress, shelve, type BookRef } from './diary';
 import { UA } from './net';
 import { addMinutes } from './progress';
 import { syncable, touch } from './sync';
+import { whenShown } from './start';
 import { storage } from './storage';
 
 // The one player: audiobooks now, podcast episodes later (milestone 6). One thing plays at a time, in parts (an
@@ -307,15 +308,15 @@ function load_(index: number, time: number, play: boolean) {
   else warm(state.queue[0]);
 }
 
-// What was playing when the app last closed is made ready a moment after it opens (found, loaded and at its place,
-// not playing), so the mini player's Play starts at once.
+// What was playing when the app last closed is made ready a moment after the first page is on screen (found, loaded
+// and at its place, not playing), so the mini player's Play starts at once. After the splash's fade, not during it.
 if (Platform.OS !== 'web' && state.item) {
-  setTimeout(() => {
+  whenShown(() => {
     const url = state.item?.tracks[state.index]?.url;
     void resolve(url).then(() => {
       if (state.item && !loadedKey && !state.playing) load_(state.index, state.time, false);
     });
-  }, 2500);
+  }, 1200);
 }
 
 function showOnLockScreen() {
@@ -605,6 +606,8 @@ function setQueue(queue: Playable[]) {
 
 /** Up next as it is. */
 export const upNext = () => state.queue;
+/** What's in the player now, read outside React. */
+export const nowPlaying = () => state.item;
 
 /** Up next as another phone has it (sync); what's playing here isn't put in it again. */
 export function replaceQueue(queue: Playable[]) {

@@ -10,3 +10,7 @@ export const Rounded = createIconSet(glyphs, 'MaterialIconsRound-Regular', requi
 export const Outlined = createIconSet(glyphs, 'MaterialIconsOutlined-Regular', require('../../assets/fonts/MaterialIconsOutlined-Regular.otf'));
 
 export type IconName = keyof typeof glyphs;
+
+/** An outlined icon as a letter, to set inside a line of text: one text view instead of a row of views. */
+export const ICON_FONT = 'MaterialIconsOutlined-Regular';
+export const glyph = (name: IconName) => String.fromCodePoint(glyphs[name]);

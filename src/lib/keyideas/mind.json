@@ -7,17 +7,90 @@
     "cat": "mind",
     "hook": "Two systems run your mind, and one of them makes predictable mistakes.",
     "about": "Nobel-winning psychologist Daniel Kahneman describes the two ways we think: a fast, intuitive system and a slow, deliberate one. Drawing on decades of research, he shows where intuition serves us, where it misleads us, and how those errors shape choices about money, risk and happiness.",
-    "forWho": ["Curious readers who like to understand their own minds", "Anyone making decisions under uncertainty", "People in finance, medicine, law or policy"],
-    "ideas": [
-      { "t": "System 1 and System 2", "p": ["System 1 is fast, automatic and effortless. It reads faces, finishes familiar phrases and drives on an empty road. System 2 is slow and effortful: it does long sums, checks arguments and resists temptation.", "We like to think of ourselves as System 2, but System 1 runs most of our lives. System 2 is lazy and often simply endorses what System 1 suggests."], "key": "Most of what we do is run by a quick, automatic mind that a slower, lazier one rarely checks." },
-      { "t": "What you see is all there is", "p": ["System 1 builds the most coherent story it can from whatever information is at hand, and ignores what’s missing. A story that hangs together feels true, even when it rests on very little evidence.", "This is why first impressions stick, why a single vivid example can outweigh statistics, and why we’re often more confident than we should be."], "key": "A story that hangs together feels true, however little lies behind it." },
-      { "t": "Heuristics and biases", "p": ["Faced with a hard question, System 1 quietly answers an easier one. Asked how likely something is, we judge how easily examples come to mind. Recent or dramatic events feel more common than they are.", "Anchoring is another trap: an arbitrary number, even one we know is random, pulls our later estimates towards it. Negotiators, shops and courtrooms are all affected."], "key": "When a question is hard, the mind quietly answers an easier one." },
-      { "t": "Overconfidence and the illusion of understanding", "p": ["After the fact, events seem predictable. Hindsight makes us believe we understood the past, which makes us think we can predict the future.", "Experts in unpredictable fields, such as stock picking or long-range forecasting, are often no better than simple formulas. Intuition is reliable only in regular environments with fast, clear feedback."], "key": "Looking back makes the past seem obvious and the future seem knowable." },
-      { "t": "Losses loom larger than gains", "p": ["Kahneman and Amos Tversky’s prospect theory shows that people judge outcomes as gains or losses from a reference point, not as total wealth. And losing hurts roughly twice as much as an equal gain pleases.", "Loss aversion explains why we hold on to bad investments, resist change, and value things more once we own them."], "key": "A loss hurts about twice as much as the same gain pleases." },
-      { "t": "Framing changes choices", "p": ["The same facts, described differently, lead to different decisions. A treatment with a 90 percent survival rate sounds better than one with a 10 percent death rate, though they’re identical.", "Seeing several decisions together, rather than one at a time, and asking how a choice would look if framed the other way, helps reduce these effects."], "key": "The same facts, put another way, lead to a different choice." },
-      { "t": "Two selves", "p": ["We have an experiencing self, living each moment, and a remembering self, which keeps score. The remembering self judges an experience mostly by its peak and its end, and largely ignores how long it lasted.", "Because the remembering self makes our decisions, we may choose experiences that make good memories rather than good moments. Knowing this helps us think about what we really want."], "key": "We remember an experience by its best or worst moment and its end, not its length." }
+    "forWho": [
+      "Curious readers who like to understand their own minds",
+      "Anyone making decisions under uncertainty",
+      "People in finance, medicine, law or policy"
     ],
-    "takeaways": ["Fast intuition runs most of our thinking", "A coherent story can feel true on thin evidence", "Easy questions often replace hard ones", "Losses weigh about twice as much as gains", "Memory judges by peaks and endings"]
+    "ideas": [
+      {
+        "t": "System 1 and System 2",
+        "p": [
+          "System 1 is fast, automatic and effortless. It reads faces, finishes familiar phrases and drives on an empty road. System 2 is slow and effortful: it does long sums, checks arguments and resists temptation.",
+          "We like to think of ourselves as System 2, but System 1 runs most of our lives. System 2 is lazy and often simply endorses what System 1 suggests.",
+          "Try the bat and ball puzzle: together they cost $1.10 and the bat costs a dollar more than the ball. Most people’s first answer, ten cents, is wrong; the ball costs five. System 1 offers the quick answer, and System 2, which is lazy, often signs off without checking. Kahneman found this even among students at top universities."
+        ],
+        "key": "Most of what we do is run by a quick, automatic mind that a slower, lazier one rarely checks.",
+        "try": "Before your next decision that matters, ask: what was my first answer, and have I actually checked it?"
+      },
+      {
+        "t": "What you see is all there is",
+        "p": [
+          "System 1 builds the most coherent story it can from whatever information is at hand, and ignores what’s missing. A story that hangs together feels true, even when it rests on very little evidence.",
+          "This is why first impressions stick, why a single vivid example can outweigh statistics, and why we’re often more confident than we should be.",
+          "Kahneman calls it WYSIATI: the mind builds the most coherent story it can from the information at hand, and does not ask what is missing. People who heard only one side of a legal case were more confident in their verdict than those who heard both. A good story feels true, and how little it rests on never comes to mind."
+        ],
+        "key": "A story that hangs together feels true, however little lies behind it.",
+        "try": "When you form an opinion today, ask: what would I need to know that I don’t?"
+      },
+      {
+        "t": "Heuristics and biases",
+        "p": [
+          "Faced with a hard question, System 1 quietly answers an easier one. Asked how likely something is, we judge how easily examples come to mind. Recent or dramatic events feel more common than they are.",
+          "Anchoring is another trap: an arbitrary number, even one we know is random, pulls our later estimates towards it. Negotiators, shops and courtrooms are all affected.",
+          "Anchoring: a random number spun on a wheel shifted people’s guesses about African countries in the UN. Availability: we judge how common something is by how easily examples come to mind, so dramatic news distorts risk. Representativeness: we judge by resemblance to a stereotype and ignore base rates, as in the famous case of Linda the bank teller."
+        ],
+        "key": "When a question is hard, the mind quietly answers an easier one.",
+        "try": "Next time you estimate something, start from the average for things like it, then adjust."
+      },
+      {
+        "t": "Overconfidence and the illusion of understanding",
+        "p": [
+          "After the fact, events seem predictable. Hindsight makes us believe we understood the past, which makes us think we can predict the future.",
+          "Experts in unpredictable fields, such as stock picking or long-range forecasting, are often no better than simple formulas. Intuition is reliable only in regular environments with fast, clear feedback.",
+          "Experts in many fields, stock pickers and pundits among them, do little better than chance, yet stay confident. Kahneman recommends the outside view: before planning, look at how similar projects turned out. He also recommends a pre-mortem: imagine it is a year later and the plan failed, and write down why. It frees people to voice doubts."
+        ],
+        "key": "Looking back makes the past seem obvious and the future seem knowable.",
+        "try": "Before your next plan starts, spend ten minutes on a pre-mortem: imagine it failed and list why."
+      },
+      {
+        "t": "Losses loom larger than gains",
+        "p": [
+          "Kahneman and Amos Tversky’s prospect theory shows that people judge outcomes as gains or losses from a reference point, not as total wealth. And losing hurts roughly twice as much as an equal gain pleases.",
+          "Loss aversion explains why we hold on to bad investments, resist change, and value things more once we own them.",
+          "Prospect theory, for which Kahneman won the Nobel Prize, shows losses hurt about twice as much as equal gains please. This explains the endowment effect: people value a mug more once it is theirs. It also explains why people take risks to avoid a sure loss but play safe with a sure gain. Narrow framing makes it worse; thinking in broad portfolios helps."
+        ],
+        "key": "A loss hurts about twice as much as the same gain pleases.",
+        "try": "Think of a choice you are avoiding because of what you might lose. Write down what you lose by not choosing."
+      },
+      {
+        "t": "Framing changes choices",
+        "p": [
+          "The same facts, described differently, lead to different decisions. A treatment with a 90 percent survival rate sounds better than one with a 10 percent death rate, though they’re identical.",
+          "Seeing several decisions together, rather than one at a time, and asking how a choice would look if framed the other way, helps reduce these effects.",
+          "Doctors told a surgery has a ninety percent survival rate choose it far more than those told it has a ten percent mortality rate, though the facts are the same. Defaults matter enormously too: organ donation rates are far higher in countries where you opt out than where you opt in. How a choice is presented often decides it."
+        ],
+        "key": "The same facts, put another way, lead to a different choice.",
+        "try": "Restate your next big decision in the opposite frame, gains as losses or the reverse, and see if your answer changes."
+      },
+      {
+        "t": "Two selves",
+        "p": [
+          "We have an experiencing self, living each moment, and a remembering self, which keeps score. The remembering self judges an experience mostly by its peak and its end, and largely ignores how long it lasted.",
+          "Because the remembering self makes our decisions, we may choose experiences that make good memories rather than good moments. Knowing this helps us think about what we really want.",
+          "In a study of colonoscopies, patients remembered the procedure by its worst moment and its end, not its length. Adding a few minutes of milder discomfort at the end made the memory better. The remembering self, which makes our choices, often disagrees with the experiencing self, which lives our days. Holidays are chosen for the memory, not the moments."
+        ],
+        "key": "We remember an experience by its best or worst moment and its end, not its length.",
+        "try": "Plan one pleasant ending for something this week, a good last hour to a trip or a kind word at a meeting’s end."
+      }
+    ],
+    "takeaways": [
+      "Fast intuition runs most of our thinking",
+      "A coherent story can feel true on thin evidence",
+      "Easy questions often replace hard ones",
+      "Losses weigh about twice as much as gains",
+      "Memory judges by peaks and endings"
+    ]
   },
   {
     "id": "mindset",
@@ -27,16 +100,80 @@
     "cat": "mind",
     "hook": "Believing you can grow changes how much you do.",
     "about": "Stanford psychologist Carol Dweck found that people hold one of two beliefs about ability. With a fixed mindset, talent is set at birth. With a growth mindset, it can be developed. This simple belief shapes how people handle challenge, effort and failure.",
-    "forWho": ["Parents and teachers", "Anyone afraid of failing at something new", "Coaches, managers and athletes"],
-    "ideas": [
-      { "t": "Two mindsets", "p": ["In a fixed mindset, every task is a test of how clever or talented you are. Success proves you’re good; failure proves you’re not. So you avoid challenges that might expose you.", "In a growth mindset, ability is a starting point. Challenges are chances to learn, and failure is information. People with this mindset seek out difficulty because that’s where growth happens."], "key": "Believe ability can grow, and a challenge becomes a chance to learn." },
-      { "t": "Effort is the path, not a sign of weakness", "p": ["People with a fixed mindset often believe that needing effort means you lack talent. So they give up early, or don’t try at all, to protect their image.", "In a growth mindset, effort is what turns potential into ability. Even the most gifted people became great through practice."], "key": "Effort is not a sign you lack talent; it is how talent becomes skill." },
-      { "t": "How praise shapes mindset", "p": ["Dweck’s studies found that children praised for being clever later chose easier tasks and did worse after setbacks. Children praised for their effort and strategies chose harder tasks and kept improving.", "Praise the process: the work, the approach, the persistence. Avoid labels like “gifted” that make children fear losing them."], "key": "Praise the effort and the method, not the cleverness." },
-      { "t": "Mindset in relationships", "p": ["A fixed mindset in love expects partners to be perfect matches from the start, and sees problems as signs of deep flaws. A growth mindset expects relationships to take work, and sees conflict as something to work through.", "The same is true of friendship and parenting: people and bonds can grow when we believe they can."], "key": "Good relationships are built over time, not found ready-made." },
-      { "t": "Leaders and teams", "p": ["Leaders with a fixed mindset often need to be the smartest in the room, surround themselves with admirers, and hide problems. Leaders with a growth mindset hire strong people, value learning, and face bad news openly.", "Organisations that reward learning over appearing clever tend to innovate more and recover from mistakes better."], "key": "The best leaders want to learn more than they want to look clever." },
-      { "t": "You can change your mindset", "p": ["Mindsets are beliefs, and beliefs can change. Start by noticing your fixed-mindset voice: the one that says you might fail, or that you’re not a natural.", "Talk back to it with a growth view, take on a challenge, and treat setbacks as lessons. Adding the word “yet” helps: “I can’t do this yet.”"], "key": "Notice the fixed voice in your head, and answer it with “not yet”." }
+    "forWho": [
+      "Parents and teachers",
+      "Anyone afraid of failing at something new",
+      "Coaches, managers and athletes"
     ],
-    "takeaways": ["Ability can be developed, not just discovered", "Effort is what builds skill", "Praise process, not talent", "Relationships and teams grow with work", "Notice the fixed voice and answer with “yet”"]
+    "ideas": [
+      {
+        "t": "Two mindsets",
+        "p": [
+          "In a fixed mindset, every task is a test of how clever or talented you are. Success proves you’re good; failure proves you’re not. So you avoid challenges that might expose you.",
+          "In a growth mindset, ability is a starting point. Challenges are chances to learn, and failure is information. People with this mindset seek out difficulty because that’s where growth happens.",
+          "Dweck’s research with children showed the difference plainly. Given puzzles too hard for them, some saw failure as proof they weren’t smart and wanted to stop; others rubbed their hands and said, “I love a challenge.” The second group weren’t more talented. They believed ability could grow, so a hard task was a chance to grow it."
+        ],
+        "key": "Believe ability can grow, and a challenge becomes a chance to learn.",
+        "try": "Next time you think “I’m not good at this,” add the word “yet” to the end of the sentence."
+      },
+      {
+        "t": "Effort is the path, not a sign of weakness",
+        "p": [
+          "People with a fixed mindset often believe that needing effort means you lack talent. So they give up early, or don’t try at all, to protect their image.",
+          "In a growth mindset, effort is what turns potential into ability. Even the most gifted people became great through practice.",
+          "In a fixed mindset, effort is embarrassing: if you were really good, you wouldn’t need to try. Dweck describes gifted people who stopped growing because they would not risk looking ordinary. In a growth mindset effort is what makes you good. She points to people like Michael Jordan, who was cut from his school team and outworked everyone afterwards."
+        ],
+        "key": "Effort is not a sign you lack talent; it is how talent becomes skill.",
+        "try": "Choose one skill where you’ve been afraid of looking bad, and practise it for twenty minutes this week."
+      },
+      {
+        "t": "How praise shapes mindset",
+        "p": [
+          "Dweck’s studies found that children praised for being clever later chose easier tasks and did worse after setbacks. Children praised for their effort and strategies chose harder tasks and kept improving.",
+          "Praise the process: the work, the approach, the persistence. Avoid labels like “gifted” that make children fear losing them.",
+          "In Dweck’s studies, children praised for being smart chose easier tasks afterwards and lied about their scores; children praised for effort chose harder tasks and enjoyed them more. Praise for intelligence teaches that the point is to look smart. Praise for strategies, effort and progress teaches that the point is to learn."
+        ],
+        "key": "Praise the effort and the method, not the cleverness.",
+        "try": "Today, praise someone for the way they worked at something rather than for being clever or talented."
+      },
+      {
+        "t": "Mindset in relationships",
+        "p": [
+          "A fixed mindset in love expects partners to be perfect matches from the start, and sees problems as signs of deep flaws. A growth mindset expects relationships to take work, and sees conflict as something to work through.",
+          "The same is true of friendship and parenting: people and bonds can grow when we believe they can.",
+          "In a fixed mindset, people expect a perfect partner and see conflict as a sign of flaws in someone’s character, theirs or the other’s. In a growth mindset, they expect relationships to need work and see problems as things to solve together. The same applies to friends and parents: blaming character ends conversations, and talking about behaviour keeps them going."
+        ],
+        "key": "Good relationships are built over time, not found ready-made.",
+        "try": "In your next argument with someone close, talk about the specific thing that happened, not what it says about them."
+      },
+      {
+        "t": "Leaders and teams",
+        "p": [
+          "Leaders with a fixed mindset often need to be the smartest in the room, surround themselves with admirers, and hide problems. Leaders with a growth mindset hire strong people, value learning, and face bad news openly.",
+          "Organisations that reward learning over appearing clever tend to innovate more and recover from mistakes better.",
+          "Dweck contrasts leaders like Lee Iacocca, who needed to be the genius and surrounded himself with admirers, with Lou Gerstner at IBM, who asked questions, listened and built a culture of learning. Fixed-mindset companies hide mistakes; growth-mindset ones learn from them. A team’s mindset often follows the boss’s."
+        ],
+        "key": "The best leaders want to learn more than they want to look clever.",
+        "try": "Ask a colleague or friend what you could have done better on something recent, and just listen."
+      },
+      {
+        "t": "You can change your mindset",
+        "p": [
+          "Mindsets are beliefs, and beliefs can change. Start by noticing your fixed-mindset voice: the one that says you might fail, or that you’re not a natural.",
+          "Talk back to it with a growth view, take on a challenge, and treat setbacks as lessons. Adding the word “yet” helps: “I can’t do this yet.”",
+          "Everyone is a mixture of both mindsets, and the fixed one has triggers: criticism, setbacks, someone better than you. Dweck suggests naming your fixed-mindset persona, noticing when it shows up, and talking back to it. Change is a process with backslides, not a single switch. Even learning about the brain’s ability to grow helped students’ grades."
+        ],
+        "key": "Notice the fixed voice in your head, and answer it with “not yet”.",
+        "try": "Write down the situation that most often triggers your fixed mindset, and what you’ll tell yourself next time."
+      }
+    ],
+    "takeaways": [
+      "Ability can be developed, not just discovered",
+      "Effort is what builds skill",
+      "Praise process, not talent",
+      "Relationships and teams grow with work",
+      "Notice the fixed voice and answer with “yet”"
+    ]
   },
   {
     "id": "grit",
@@ -46,16 +183,80 @@
     "cat": "mind",
     "hook": "Passion and perseverance beat talent over the long run.",
     "about": "Psychologist Angela Duckworth studied cadets, spelling champions, teachers and salespeople and found that the people who achieve the most aren’t always the most talented. They have grit: a lasting passion for a long-term goal, and the perseverance to keep going.",
-    "forWho": ["Anyone working towards a long goal", "Parents wanting to raise resilient children", "Coaches and educators"],
-    "ideas": [
-      { "t": "Talent isn’t enough", "p": ["We tend to admire natural talent and overlook effort. Yet talent only gives a head start. What we do with it matters more.", "Duckworth sums it up: talent times effort gives skill, and skill times effort gives achievement. Effort counts twice."], "key": "Talent gives you a start; effort counts twice on the way to achievement." },
-      { "t": "What grit is", "p": ["Grit combines passion, meaning a consistent focus on the same top-level goal over years, with perseverance, meaning hard work and resilience in the face of setbacks.", "Gritty people aren’t stubborn about every detail. They change tactics freely, but keep their ultimate direction."], "key": "Keep the same far goal for years, and change the route as often as you need." },
-      { "t": "Interest comes first", "p": ["Passion rarely arrives in a flash. It usually starts with interest, which grows through exploration and gets deeper with time.", "Give yourself room to sample different things, then commit more fully to what keeps drawing you back."], "key": "Passion usually begins as a small interest that you keep coming back to." },
-      { "t": "Deliberate practice", "p": ["Experts don’t just put in hours; they practise deliberately. They set stretch goals, focus fully, get immediate feedback, and refine their weaknesses again and again.", "This kind of practice is hard and not always fun. Making it a daily habit at a set time helps it happen."], "key": "Practise at the edge of your skill, with full attention and quick feedback." },
-      { "t": "Purpose and hope", "p": ["Mature passion is connected to purpose: the sense that your work matters to others. People who see their work as a calling tend to be grittier.", "Hope matters too: the belief that your own efforts can improve your future. It keeps you going after failure."], "key": "Knowing your work matters to others, and hoping it can get better, keeps you going." },
-      { "t": "Growing grit around you", "p": ["Grit can be fostered. Parents who are both demanding and supportive help children develop it, as do activities with a coach and a commitment to finish a season.", "Cultures of grit, in teams and families, make perseverance the norm, so individuals rise to meet it."], "key": "People rise to the perseverance around them." }
+    "forWho": [
+      "Anyone working towards a long goal",
+      "Parents wanting to raise resilient children",
+      "Coaches and educators"
     ],
-    "takeaways": ["Effort counts twice in achievement", "Grit is long-term passion plus perseverance", "Explore interests, then go deep", "Practise deliberately", "Connect your work to purpose and keep hope"]
+    "ideas": [
+      {
+        "t": "Talent isn’t enough",
+        "p": [
+          "We tend to admire natural talent and overlook effort. Yet talent only gives a head start. What we do with it matters more.",
+          "Duckworth sums it up: talent times effort gives skill, and skill times effort gives achievement. Effort counts twice.",
+          "At West Point, the US military academy, many cadets quit in the first summer of brutal training. Duckworth found the academy’s entrance score, which weighed grades, fitness and leadership, did not predict who would last. Her short grit scale did. The same pattern appeared in spelling bees and sales teams: staying power mattered more than talent at the start."
+        ],
+        "key": "Talent gives you a start; effort counts twice on the way to achievement.",
+        "try": "Think of something you gave up on. Write down whether it was lack of ability, or that you stopped too soon."
+      },
+      {
+        "t": "What grit is",
+        "p": [
+          "Grit combines passion, meaning a consistent focus on the same top-level goal over years, with perseverance, meaning hard work and resilience in the face of setbacks.",
+          "Gritty people aren’t stubborn about every detail. They change tactics freely, but keep their ultimate direction.",
+          "Duckworth offers two rough formulas: talent times effort equals skill, and skill times effort equals achievement. Effort counts twice. Grit is passion and perseverance for long-term goals, a top-level goal that gives meaning to many lower ones. Gritty people swap lower-level goals when they fail, but rarely give up the top one."
+        ],
+        "key": "Keep the same far goal for years, and change the route as often as you need.",
+        "try": "Write down your top-level goal and three smaller goals beneath it that serve it."
+      },
+      {
+        "t": "Interest comes first",
+        "p": [
+          "Passion rarely arrives in a flash. It usually starts with interest, which grows through exploration and gets deeper with time.",
+          "Give yourself room to sample different things, then commit more fully to what keeps drawing you back.",
+          "Passion usually isn’t found in a flash. It develops slowly: first a period of discovering interests, often playful, then years of developing them, then deepening. Duckworth suggests asking what you find yourself thinking about, and what you really care about, and then following it with patience instead of waiting for a perfect calling."
+        ],
+        "key": "Passion usually begins as a small interest that you keep coming back to.",
+        "try": "List three things you keep coming back to in your spare time. Pick one to explore more seriously this month."
+      },
+      {
+        "t": "Deliberate practice",
+        "p": [
+          "Experts don’t just put in hours; they practise deliberately. They set stretch goals, focus fully, get immediate feedback, and refine their weaknesses again and again.",
+          "This kind of practice is hard and not always fun. Making it a daily habit at a set time helps it happen.",
+          "Experts practise differently. Anders Ericsson’s research shows deliberate practice means a clear stretch goal, full concentration, immediate feedback, and repetition with reflection. It is often not fun. Spelling bee finalists who drilled alone did better than those who were simply quizzed. Gritty people do more of this hard kind of practice."
+        ],
+        "key": "Practise at the edge of your skill, with full attention and quick feedback.",
+        "try": "Pick one weak spot in a skill you care about and practise only that for fifteen focused minutes."
+      },
+      {
+        "t": "Purpose and hope",
+        "p": [
+          "Mature passion is connected to purpose: the sense that your work matters to others. People who see their work as a calling tend to be grittier.",
+          "Hope matters too: the belief that your own efforts can improve your future. It keeps you going after failure.",
+          "Duckworth tells of three bricklayers: one is laying bricks, one is building a church, one is building the house of God. Purpose, the sense that your work matters to others, keeps people going. Hope matters too: the belief that your own efforts can improve your future. Learned helplessness grows from setbacks you can’t control; hope grows from ones you overcome."
+        ],
+        "key": "Knowing your work matters to others, and hoping it can get better, keeps you going.",
+        "try": "Write one sentence on how your daily work helps someone else, and keep it where you’ll see it."
+      },
+      {
+        "t": "Growing grit around you",
+        "p": [
+          "Grit can be fostered. Parents who are both demanding and supportive help children develop it, as do activities with a coach and a commitment to finish a season.",
+          "Cultures of grit, in teams and families, make perseverance the norm, so individuals rise to meet it.",
+          "Grit can be grown from the outside. Duckworth found that wise parenting, both demanding and supportive, raises gritty children. Extracurricular activities done for at least two years predicted later grit. And being part of a gritty culture, a team or a family with high standards, pulls people up. Her family has a hard thing rule: everyone does something difficult."
+        ],
+        "key": "People rise to the perseverance around them.",
+        "try": "Adopt the hard thing rule: choose one hard thing you will stick with until a natural stopping point."
+      }
+    ],
+    "takeaways": [
+      "Effort counts twice in achievement",
+      "Grit is long-term passion plus perseverance",
+      "Explore interests, then go deep",
+      "Practise deliberately",
+      "Connect your work to purpose and keep hope"
+    ]
   },
   {
     "id": "quiet",
@@ -65,16 +266,80 @@
     "cat": "mind",
     "hook": "The power of introverts in a world that can’t stop talking.",
     "about": "Susan Cain argues that modern culture prizes the outgoing, talkative personality and undervalues introverts, who make up a third to a half of people. She explores the science of temperament and shows how introverts can thrive, and how schools and workplaces can make room for them.",
-    "forWho": ["Introverts and those who love them", "Teachers and parents of quiet children", "Managers designing workplaces"],
-    "ideas": [
-      { "t": "The extrovert ideal", "p": ["Over the twentieth century, Western culture shifted from valuing character to valuing personality: charm, confidence and visibility. Being bold and sociable became the model of success.", "As a result, many introverts feel something is wrong with them, and organisations miss out on their strengths."], "key": "A culture that prizes being outgoing overlooks the strengths of quiet people." },
-      { "t": "What introversion is", "p": ["Introverts and extroverts differ in how much stimulation they prefer. Introverts feel at their best in quieter settings and recharge alone; extroverts gain energy from people and activity.", "Introversion isn’t shyness, which is fear of social judgement. Many introverts are socially skilled; they simply need time alone afterwards."], "key": "Introverts recharge alone; that is a preference, not shyness." },
-      { "t": "Temperament has roots", "p": ["Research following babies who reacted strongly to new things found many grew into careful, introverted adults. Temperament seems partly inborn.", "But it isn’t destiny. We can stretch beyond our natural range, especially for things we care about."], "key": "Temperament is partly inborn, but we can still stretch beyond it." },
-      { "t": "The trouble with groupthink", "p": ["Open offices and constant brainstorming assume ideas come from groups. Yet research suggests people often think more creatively alone, and groups tend to follow the most confident voice rather than the best idea.", "Solitude is a key to deep thought and mastery. Good teams combine collaboration with time for private work."], "key": "Fresh ideas often come in solitude, not in a crowded meeting." },
-      { "t": "Quiet strength in leadership", "p": ["Introverted leaders can be very effective, especially with proactive teams, because they listen and let others run with ideas.", "Introverts also tend to think before acting, to persist, and to be cautious with risk, qualities that are valuable in many fields."], "key": "Quiet leaders listen, and let good ideas come from their team." },
-      { "t": "Living as an introvert", "p": ["Find your restorative niches: places and times to recharge. Spend your social energy on what matters most to you.", "Pretend extroversion when needed for a core personal project, then rest. Parents and teachers can help quiet children by valuing their nature rather than trying to fix it."], "key": "Find places to recharge, and spend your social energy on what matters to you." }
+    "forWho": [
+      "Introverts and those who love them",
+      "Teachers and parents of quiet children",
+      "Managers designing workplaces"
     ],
-    "takeaways": ["Introversion is a preference, not a flaw", "Introverts recharge alone; extroverts with people", "Solitude fuels deep thinking", "Quiet leaders listen and empower", "Find restorative niches and spend energy wisely"]
+    "ideas": [
+      {
+        "t": "The extrovert ideal",
+        "p": [
+          "Over the twentieth century, Western culture shifted from valuing character to valuing personality: charm, confidence and visibility. Being bold and sociable became the model of success.",
+          "As a result, many introverts feel something is wrong with them, and organisations miss out on their strengths.",
+          "Cain traces the shift from a culture of character, which prized duty and integrity, to a culture of personality in the twentieth century, which prized charm and self-promotion. Dale Carnegie’s public-speaking courses and the salesman’s ideal spread it. Today schools and offices often reward talking fast and loud, though confidence and good ideas are not the same thing."
+        ],
+        "key": "A culture that prizes being outgoing overlooks the strengths of quiet people.",
+        "try": "In your next meeting, notice who speaks most, and ask one quieter person what they think."
+      },
+      {
+        "t": "What introversion is",
+        "p": [
+          "Introverts and extroverts differ in how much stimulation they prefer. Introverts feel at their best in quieter settings and recharge alone; extroverts gain energy from people and activity.",
+          "Introversion isn’t shyness, which is fear of social judgement. Many introverts are socially skilled; they simply need time alone afterwards.",
+          "Introverts are not shy or antisocial: they prefer environments with less stimulation and recharge alone, while extroverts recharge among others. Introverts tend to think before speaking, work more slowly and carefully, and focus deeply. Many people sit somewhere between the two. Most of us know which setting leaves us drained and which fills us up."
+        ],
+        "key": "Introverts recharge alone; that is a preference, not shyness.",
+        "try": "After your next busy social event, give yourself some quiet time and notice how it changes your energy."
+      },
+      {
+        "t": "Temperament has roots",
+        "p": [
+          "Research following babies who reacted strongly to new things found many grew into careful, introverted adults. Temperament seems partly inborn.",
+          "But it isn’t destiny. We can stretch beyond our natural range, especially for things we care about.",
+          "Jerome Kagan’s studies found that some babies react strongly to new sights and sounds, and many grew into cautious, careful teenagers. Temperament has deep roots, but it is not destiny: we can stretch it, like a rubber band, only so far. Cain’s free trait theory suggests we can act out of character for things we love, if we get time to recover."
+        ],
+        "key": "Temperament is partly inborn, but we can still stretch beyond it.",
+        "try": "Choose one situation where you stretch beyond your nature, and plan a quiet place to recover afterwards."
+      },
+      {
+        "t": "The trouble with groupthink",
+        "p": [
+          "Open offices and constant brainstorming assume ideas come from groups. Yet research suggests people often think more creatively alone, and groups tend to follow the most confident voice rather than the best idea.",
+          "Solitude is a key to deep thought and mastery. Good teams combine collaboration with time for private work.",
+          "Brainstorming in groups, Cain notes, produces fewer and worse ideas than people working alone and then pooling them. Open-plan offices increase stress and distraction. Groups follow the most confident speaker, not the most correct. Cain cites Steve Wozniak, who designed the first Apple computer working alone late at night."
+        ],
+        "key": "Fresh ideas often come in solitude, not in a crowded meeting.",
+        "try": "Before your next group discussion, give everyone five minutes to write ideas alone first."
+      },
+      {
+        "t": "Quiet strength in leadership",
+        "p": [
+          "Introverted leaders can be very effective, especially with proactive teams, because they listen and let others run with ideas.",
+          "Introverts also tend to think before acting, to persist, and to be cautious with risk, qualities that are valuable in many fields.",
+          "Research by Adam Grant found introverted leaders often do better with proactive teams, because they listen and let people run with ideas. Cain points to Rosa Parks and Gandhi, quiet people whose strength lay in conviction rather than volume. Quiet leaders build trust by being thoughtful and steady rather than dazzling."
+        ],
+        "key": "Quiet leaders listen, and let good ideas come from their team.",
+        "try": "If you lead or join a team, try listening fully to one idea and helping its owner act on it."
+      },
+      {
+        "t": "Living as an introvert",
+        "p": [
+          "Find your restorative niches: places and times to recharge. Spend your social energy on what matters most to you.",
+          "Pretend extroversion when needed for a core personal project, then rest. Parents and teachers can help quiet children by valuing their nature rather than trying to fix it.",
+          "Cain suggests introverts find their core personal projects, the things they love enough to step outside their comfort zone for, and build restorative niches into their days. In relationships, introverts and extroverts can learn to meet each other halfway. Parents can help quiet children by gently exposing them to new things, without pushing them to be someone else."
+        ],
+        "key": "Find places to recharge, and spend your social energy on what matters to you.",
+        "try": "Name one restorative niche, a walk, a quiet room, a few minutes alone, and put it in tomorrow’s plan."
+      }
+    ],
+    "takeaways": [
+      "Introversion is a preference, not a flaw",
+      "Introverts recharge alone; extroverts with people",
+      "Solitude fuels deep thinking",
+      "Quiet leaders listen and empower",
+      "Find restorative niches and spend energy wisely"
+    ]
   },
   {
     "id": "influence",
@@ -84,16 +349,80 @@
     "cat": "mind",
     "hook": "Six principles that make people say yes.",
     "about": "Psychologist Robert Cialdini spent years studying salespeople, fundraisers and advertisers to find out why we agree to things. He identified a handful of mental shortcuts that make us say yes, and showed how to recognise when they’re being used against us.",
-    "forWho": ["Anyone who sells, persuades or negotiates", "Consumers who want to resist pressure", "Readers interested in social psychology"],
-    "ideas": [
-      { "t": "Shortcuts make us vulnerable", "p": ["In a busy world we rely on mental shortcuts, automatic responses that usually serve us well. But anyone who knows the trigger can set them off.", "Cialdini’s principles describe these triggers, so we can use them honestly and defend against their misuse."], "key": "The mental shortcuts that save us time can be turned against us." },
-      { "t": "Reciprocity", "p": ["We feel obliged to return favours. A small gift, even unwanted, creates a sense of debt that makes people more likely to agree to a request.", "Making a big request first, then retreating to a smaller one, works too: the retreat feels like a concession we should return."], "key": "A favour given makes us want to give one back." },
-      { "t": "Commitment and consistency", "p": ["Once we take a stand, especially publicly and in writing, we feel pressure to act consistently with it. A small first commitment can lead to much larger ones.", "To resist, notice the uneasy feeling of being trapped by consistency, and ask: knowing what I know now, would I make the same choice?"], "key": "Once we take a stand, we feel bound to keep standing there." },
-      { "t": "Social proof", "p": ["When unsure, we look at what others are doing. Testimonials, queues and claims like “bestselling” use this.", "Social proof is strongest when people are similar to us and the situation is uncertain. Watch for fake or misleading evidence of popularity."], "key": "When unsure, we copy what others are doing." },
-      { "t": "Liking and authority", "p": ["We say yes more easily to people we like, and we like those who are similar to us, compliment us, and cooperate with us. Attractiveness and familiarity help too.", "We also defer to authority, and even to its symbols: titles, uniforms, confident manner. Ask whether the person is truly an expert, and how honest they’re likely to be."], "key": "We say yes to people we like and to anyone who looks like an expert." },
-      { "t": "Scarcity", "p": ["Things seem more valuable when they’re rare or about to disappear. Limited-time offers and the phrase “only a few left” exploit this.", "When you feel the rush of scarcity, pause and ask whether you want the thing for its use or simply because it’s hard to get."], "key": "Things seem more precious when they’re about to run out." }
+    "forWho": [
+      "Anyone who sells, persuades or negotiates",
+      "Consumers who want to resist pressure",
+      "Readers interested in social psychology"
     ],
-    "takeaways": ["Automatic responses can be triggered by others", "We feel bound to return favours", "Small commitments lead to bigger ones", "We follow similar others and trust authority", "Scarcity raises perceived value"]
+    "ideas": [
+      {
+        "t": "Shortcuts make us vulnerable",
+        "p": [
+          "In a busy world we rely on mental shortcuts, automatic responses that usually serve us well. But anyone who knows the trigger can set them off.",
+          "Cialdini’s principles describe these triggers, so we can use them honestly and defend against their misuse.",
+          "A mother turkey cares for any chick that makes the right cheep, even a stuffed polecat with a recorder inside. Humans have similar fixed-action patterns. Cialdini describes a jewellery shop where turquoise sold out only after it was accidentally priced at double: buyers read the high price as a sign of quality. Our shortcuts save time, and can be exploited."
+        ],
+        "key": "The mental shortcuts that save us time can be turned against us.",
+        "try": "Next time you feel an instant urge to buy or agree, ask which shortcut might be at work."
+      },
+      {
+        "t": "Reciprocity",
+        "p": [
+          "We feel obliged to return favours. A small gift, even unwanted, creates a sense of debt that makes people more likely to agree to a request.",
+          "Making a big request first, then retreating to a smaller one, works too: the retreat feels like a concession we should return.",
+          "We feel obliged to return favours, even ones we didn’t ask for. Hare Krishna members gave flowers in airports and then asked for donations. Free samples work the same way. A related trick is rejection then retreat: ask for something big, get refused, then ask for something smaller, which feels like a concession you should match."
+        ],
+        "key": "A favour given makes us want to give one back.",
+        "try": "When someone gives you something unasked and then makes a request, judge the request on its own merits."
+      },
+      {
+        "t": "Commitment and consistency",
+        "p": [
+          "Once we take a stand, especially publicly and in writing, we feel pressure to act consistently with it. A small first commitment can lead to much larger ones.",
+          "To resist, notice the uneasy feeling of being trapped by consistency, and ask: knowing what I know now, would I make the same choice?",
+          "Once we take a stand, especially in writing or in public, we want to stay consistent with it. The foot-in-the-door tactic starts with a tiny request, such as a small sign in your window, and later a large one. Low-balling offers a good deal, then removes it once you’ve decided. Cialdini’s defence: listen for the feeling in your stomach that says you’re being trapped."
+        ],
+        "key": "Once we take a stand, we feel bound to keep standing there.",
+        "try": "Ask yourself of a commitment: knowing what I know now, would I make the same choice again?"
+      },
+      {
+        "t": "Social proof",
+        "p": [
+          "When unsure, we look at what others are doing. Testimonials, queues and claims like “bestselling” use this.",
+          "Social proof is strongest when people are similar to us and the situation is uncertain. Watch for fake or misleading evidence of popularity.",
+          "We decide what is right by watching what others do, especially when unsure and when they are like us. Laugh tracks work even though people know they’re fake. Cialdini tells of the murder of Kitty Genovese, where many witnesses did not help, partly because each looked to the others. If you need help in public, single out one person."
+        ],
+        "key": "When unsure, we copy what others are doing.",
+        "try": "Next time you’re swayed by “everyone is doing it,” ask whether those people know more than you."
+      },
+      {
+        "t": "Liking and authority",
+        "p": [
+          "We say yes more easily to people we like, and we like those who are similar to us, compliment us, and cooperate with us. Attractiveness and familiarity help too.",
+          "We also defer to authority, and even to its symbols: titles, uniforms, confident manner. Ask whether the person is truly an expert, and how honest they’re likely to be.",
+          "We say yes to people we like, and we like those who are attractive, similar, complimentary and familiar. Tupperware parties sell through friends. We also obey symbols of authority: titles, uniforms, expensive cars. In Milgram’s experiments, people gave what they thought were painful shocks because a man in a lab coat told them to."
+        ],
+        "key": "We say yes to people we like and to anyone who looks like an expert.",
+        "try": "Before you agree to something, separate how you feel about the person from how you feel about the offer."
+      },
+      {
+        "t": "Scarcity",
+        "p": [
+          "Things seem more valuable when they’re rare or about to disappear. Limited-time offers and the phrase “only a few left” exploit this.",
+          "When you feel the rush of scarcity, pause and ask whether you want the thing for its use or simply because it’s hard to get.",
+          "Things seem more valuable when they are rare or slipping away: limited editions, last chances, deadlines. Banning something makes people want it more. Cialdini notes that the rush of scarcity clouds thinking, so the defence is to notice the rush itself, then ask whether you want the thing for what it does, or just to have it."
+        ],
+        "key": "Things seem more precious when they’re about to run out.",
+        "try": "When you see “only a few left,” wait a day before buying and see if you still want it."
+      }
+    ],
+    "takeaways": [
+      "Automatic responses can be triggered by others",
+      "We feel bound to return favours",
+      "Small commitments lead to bigger ones",
+      "We follow similar others and trust authority",
+      "Scarcity raises perceived value"
+    ]
   },
   {
     "id": "power-of-now",
@@ -103,14 +432,69 @@
     "cat": "meaning",
     "hook": "Peace is found in the present moment, not in your thoughts.",
     "about": "Eckhart Tolle teaches that much suffering comes from identifying with the mind: its endless commentary, regrets about the past and worries about the future. By becoming present and watching our thoughts, he argues, we can find a deeper peace that’s always available.",
-    "forWho": ["Readers drawn to spiritual teaching", "People caught in worry or rumination", "Anyone curious about mindfulness"],
-    "ideas": [
-      { "t": "You are not your mind", "p": ["Most people are trapped in a constant stream of thought, and take that stream to be who they are. Tolle calls this identification with the mind.", "The first step to freedom is to watch your thoughts as an observer. In that watching, a gap opens, and you sense a stillness beneath the noise."], "key": "You are not the voice in your head; you are the one who hears it." },
-      { "t": "The present is all there is", "p": ["Life only ever happens now. The past is a memory and the future an imagined idea, both experienced in the present.", "Much anxiety comes from living in mental time, constantly projecting forward or looking back. Bringing attention to this moment dissolves much of it."], "key": "Life only happens now; worry lives in a past and future made of thought." },
-      { "t": "The pain-body", "p": ["Tolle describes an accumulation of old emotional pain that lives in us and can be triggered, taking over thoughts and reactions. He calls it the pain-body.", "When we notice it rising and stay present, without feeding it with thoughts, it loses its grip."], "key": "Old pain can take over, but noticing it in the moment loosens its hold." },
-      { "t": "Ways into the now", "p": ["Feel the energy inside your body. Pay full attention to your breath, or to ordinary activities like washing hands. Listen to the silence between sounds.", "These practices pull attention out of thought and into direct experience."], "key": "The body, the breath and silence are doors into the present." },
-      { "t": "Acceptance and surrender", "p": ["Surrender doesn’t mean passivity. It means accepting what is in this moment, instead of fighting it in your mind.", "From acceptance, action can come clearer and calmer. If you can change a situation, act; if you can’t, accept it fully, or leave it."], "key": "Accept this moment first, and act on it from there." }
+    "forWho": [
+      "Readers drawn to spiritual teaching",
+      "People caught in worry or rumination",
+      "Anyone curious about mindfulness"
     ],
-    "takeaways": ["Watch your thoughts instead of being them", "Life happens only in the present", "Notice old pain without feeding it", "Use body, breath and senses to come back to now", "Accept what is, then act clearly"]
+    "ideas": [
+      {
+        "t": "You are not your mind",
+        "p": [
+          "Most people are trapped in a constant stream of thought, and take that stream to be who they are. Tolle calls this identification with the mind.",
+          "The first step to freedom is to watch your thoughts as an observer. In that watching, a gap opens, and you sense a stillness beneath the noise.",
+          "Tolle describes the voice in the head that comments, judges and worries without pause. Most people identify completely with it. The first step to freedom is to watch the thinker: to notice the thoughts as an observer. When you do, a gap opens between thoughts, and in that gap is a quiet awareness that is more truly you than the stream of thinking."
+        ],
+        "key": "You are not the voice in your head; you are the one who hears it.",
+        "try": "For two minutes, sit still and watch your thoughts as if they belonged to someone else."
+      },
+      {
+        "t": "The present is all there is",
+        "p": [
+          "Life only ever happens now. The past is a memory and the future an imagined idea, both experienced in the present.",
+          "Much anxiety comes from living in mental time, constantly projecting forward or looking back. Bringing attention to this moment dissolves much of it.",
+          "Tolle observes that we live almost entirely in memory and expectation, so the present becomes a means to an end. Yet nothing has ever happened in the past or will happen in the future: everything happens now. Most anxiety comes from imagined futures. Asked whether you have a problem right now, this moment, the answer is often no."
+        ],
+        "key": "Life only happens now; worry lives in a past and future made of thought.",
+        "try": "When you feel anxious today, ask: what problem do I actually have in this exact moment?"
+      },
+      {
+        "t": "The pain-body",
+        "p": [
+          "Tolle describes an accumulation of old emotional pain that lives in us and can be triggered, taking over thoughts and reactions. He calls it the pain-body.",
+          "When we notice it rising and stay present, without feeding it with thoughts, it loses its grip.",
+          "Tolle calls the pain-body the accumulated emotional pain we carry, which wakes from time to time and feeds on negative thinking and drama. It can take over a person for hours. The way to dissolve it is not to fight it but to watch it with full attention when it rises. Observed, it loses its power to run you."
+        ],
+        "key": "Old pain can take over, but noticing it in the moment loosens its hold.",
+        "try": "Next time a familiar old hurt flares up, name it silently, “this is the old pain,” and watch it without acting."
+      },
+      {
+        "t": "Ways into the now",
+        "p": [
+          "Feel the energy inside your body. Pay full attention to your breath, or to ordinary activities like washing hands. Listen to the silence between sounds.",
+          "These practices pull attention out of thought and into direct experience.",
+          "Tolle suggests portals into the present: feel the energy inside your body, follow your breathing, listen to the silence behind sounds, give full attention to simple acts like washing your hands. Waiting, in queues or traffic, becomes a chance to be present instead of a waste of time. The more you return to the now, the easier it gets."
+        ],
+        "key": "The body, the breath and silence are doors into the present.",
+        "try": "Wash your hands or drink a cup of tea today giving it all your attention, from start to finish."
+      },
+      {
+        "t": "Acceptance and surrender",
+        "p": [
+          "Surrender doesn’t mean passivity. It means accepting what is in this moment, instead of fighting it in your mind.",
+          "From acceptance, action can come clearer and calmer. If you can change a situation, act; if you can’t, accept it fully, or leave it.",
+          "Surrender doesn’t mean passivity. It means accepting what is happening right now, then acting if action is needed. Stuck in the mud, you don’t pretend to be happy about it; you stop resisting the fact and get out. Tolle suggests three options in any situation: remove yourself, change it, or accept it totally. Complaining is none of these."
+        ],
+        "key": "Accept this moment first, and act on it from there.",
+        "try": "Pick one situation that frustrates you and decide: leave it, change it, or accept it fully."
+      }
+    ],
+    "takeaways": [
+      "Watch your thoughts instead of being them",
+      "Life happens only in the present",
+      "Notice old pain without feeding it",
+      "Use body, breath and senses to come back to now",
+      "Accept what is, then act clearly"
+    ]
   }
 ]

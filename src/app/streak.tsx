@@ -67,7 +67,7 @@ export default function Streak() {
         {stats.map((x) => (
           <View key={x.label} style={{ flex: 1, borderRadius: R.md, backgroundColor: C.band, paddingVertical: 14, alignItems: 'center' }}>
             <T v="numeral">{x.n}</T>
-            <T v="small" color={C.ink2}>
+            <T v="small" color={C.ink2} style={{ textAlign: 'center', paddingHorizontal: 6 }}>
               {x.label}
             </T>
           </View>

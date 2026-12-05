@@ -43,6 +43,9 @@ function set(next: State, persist = false) {
 /** An episode's key, for its kept place and its download. */
 export const episodeKey = (ep: Episode) => `ep:${ep.showId}#${ep.id}`;
 
+/** The episodes on the phone, read outside React. */
+export const episodesDone = () => state.done;
+
 export const isEpisodeDown = (key: string) => !!state.done[key] && hasEpisode(state.done[key]!.name);
 
 /** The episode as the player plays it: from the phone when it's downloaded. */

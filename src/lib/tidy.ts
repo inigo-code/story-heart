@@ -17,6 +17,9 @@ const KEPT: { prefix: string; days: number; not?: string }[] = [
   { prefix: 'feeditems:', days: 7 },
 ];
 
+/** The reader's own values under the answers' prefixes: never cleared, not even by Clear them now. */
+const OWN = new Set(['pod:following', 'pod:followedAt', 'pod:known', 'pod:started']);
+
 type Store = { getAllKeysAsync?: () => Promise<string[]>; getItemAsync?: (k: string) => Promise<string | null>; removeItemAsync?: (k: string) => Promise<void> };
 
 /** Remove what's kept from the web: all of it with `all`, else what's gone stale. How many went. */
@@ -28,16 +31,18 @@ export async function tidyKept(all = false): Promise<number> {
   let gone = 0;
   for (const k of keys) {
     const rule = KEPT.find((r) => k.startsWith(r.prefix) && !(r.not && k.startsWith(r.not)));
-    if (!rule) continue;
-    let at = 0;
-    if (!all) {
-      try {
-        at = (JSON.parse((await s.getItemAsync(k)) ?? '{}') as { at?: number }).at ?? 0;
-      } catch {
-        at = 0;
-      }
-      if (now - at < rule.days * DAY) continue;
+    if (!rule || OWN.has(k)) continue;
+    // Only answers kept from the web, which are stored with when they came (`{ at, data }`). A value without a time is
+    // the reader's own (the shows they follow, the names of shows imported from another app, what they've begun),
+    // which shares a prefix with the answers: it was taken for a stale answer and lost at every start.
+    let at: unknown;
+    try {
+      at = (JSON.parse((await s.getItemAsync(k)) ?? '{}') as { at?: unknown }).at;
+    } catch {
+      continue;
     }
+    if (typeof at !== 'number') continue;
+    if (!all && now - at < rule.days * DAY) continue;
     await s.removeItemAsync(k).catch(() => {});
     gone++;
   }
@@ -49,7 +54,7 @@ export async function keptCount(): Promise<number> {
   const s = storage as unknown as Store;
   if (!s.getAllKeysAsync) return 0;
   const keys = await s.getAllKeysAsync();
-  return keys.filter((k) => KEPT.some((r) => k.startsWith(r.prefix) && !(r.not && k.startsWith(r.not)))).length;
+  return keys.filter((k) => KEPT.some((r) => k.startsWith(r.prefix) && !(r.not && k.startsWith(r.not))) && !OWN.has(k)).length;
 }
 
 /** Old files in the cache folder (shared pictures, cropped photos, manipulated images), past `days`. */

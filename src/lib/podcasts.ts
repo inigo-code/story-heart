@@ -497,9 +497,10 @@ function remember(sh: Show) {
 
 export const knownShow = (id: string): Show | undefined => knownShows()[id];
 
-/** New episodes from the shows the reader follows, newest first (from each show's feed, cached for two hours). */
-export async function fromFollowed(days = 30, max = 40): Promise<Episode[]> {
-  const ids = following();
+/** New episodes from the shows the reader follows (or only `only` of them), newest first (from each show's feed, cached
+ * for two hours). */
+export async function fromFollowed(days = 30, max = 40, only?: string[]): Promise<Episode[]> {
+  const ids = only ?? following();
   const got = await Promise.all(ids.map((id) => show(id).catch(() => null)));
   const since = Date.now() - days * 24 * HOUR;
   return got

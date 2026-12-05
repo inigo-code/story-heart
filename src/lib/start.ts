@@ -1,0 +1,29 @@
+// The app's start in order: the first page is drawn under the splash, the splash fades away, and only then does work
+// that can wait begin (loading what was last playing, and so on). Work timed from the code's own start landed in the
+// middle of the splash's fade, which then ran at a few frames a second.
+
+let shown = false;
+const waiting = new Set<() => void>();
+
+/** The splash has gone and the first page is on screen (the root layout calls it). */
+export function markShown() {
+  if (shown) return;
+  shown = true;
+  for (const go of [...waiting]) go();
+  waiting.clear();
+}
+
+/** Runs `fn` `after` ms once the first page is on screen. Returns a cancel. */
+export function whenShown(fn: () => void, after = 0): () => void {
+  let t: ReturnType<typeof setTimeout> | undefined;
+  const go = () => {
+    waiting.delete(go);
+    t = setTimeout(fn, after);
+  };
+  if (shown) go();
+  else waiting.add(go);
+  return () => {
+    waiting.delete(go);
+    if (t) clearTimeout(t);
+  };
+}

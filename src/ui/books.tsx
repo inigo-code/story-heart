@@ -1,13 +1,14 @@
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { Book, Collection } from '@/lib/catalog';
 import { book as findBook } from '@/lib/catalog';
 
 import { Cover } from './cover';
+import { ICON_FONT, glyph } from './icons';
 import { Tap } from './motion';
-import { Icon, T } from './parts';
+import { T } from './parts';
 import { C, GUTTER, R } from './theme';
 
 // Book pieces shared by the home, the library, search and collections.
@@ -18,31 +19,33 @@ export function BookCover({ b, width, flat }: { b: Book; width: number; flat?: b
 
 /** A cover standing on its shelf plank. An audiobook shows headphones before the author's name; nothing is drawn over
  * the cover itself, since real covers print their title anywhere. */
+// A long shelf mounts hundreds of these as it's flung, so each is as few views as it can be: no animation hooks of its
+// own (the press shows at once, as a grid of covers does), the title and author as two texts with nothing around them,
+// and the headphones a letter inside the author's line.
 export function BookTile({ b, width = 118, titled }: { b: Book; width?: number; titled?: boolean }) {
   const router = useRouter();
   return (
-    <Tap
+    <Pressable
       onPress={() => router.push(`/book/${b.id}`)}
       accessibilityRole="button"
       accessibilityLabel={`${b.title}, ${b.authorRoman ?? b.author}${b.audiobook ? ', with an audiobook' : ''}`}
-      style={{ width }}>
+      style={({ pressed }) => [{ width }, pressed ? styles.pressed : null]}>
       <BookCover b={b} width={width} />
       {/* Covers stand on a shelf: a plank under each, running into the next across the gap. */}
       <View style={styles.plank} />
       {titled ? (
-        <View style={{ marginTop: 6 }}>
-          <T v="metaM" numberOfLines={2} style={{ fontSize: 13.5 }}>
-            {b.title}
-          </T>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-            {b.audiobook ? <Icon name="headphones" size={13} color={C.ink2} /> : null}
-            <T v="meta" color={C.ink2} numberOfLines={1} style={{ fontSize: 12.5, flexShrink: 1 }}>
-              {b.authorRoman ?? b.author}
-            </T>
-          </View>
-        </View>
+        <T v="metaM" numberOfLines={2} style={styles.title}>
+          {b.title}
+        </T>
       ) : null}
-    </Tap>
+      {titled ? (
+        <T v="meta" color={C.ink2} numberOfLines={1} style={styles.by}>
+          {b.audiobook ? <Text style={styles.glyph}>{glyph('headphones')}</Text> : null}
+          {b.audiobook ? ' ' : null}
+          {b.authorRoman ?? b.author}
+        </T>
+      ) : null}
+    </Pressable>
   );
 }
 
@@ -128,4 +131,8 @@ export function CollectionCard({ c, width = 312 }: { c: Collection; width?: numb
 
 const styles = StyleSheet.create({
   plank: { height: 5, marginLeft: -8, marginRight: -8, marginTop: 1, borderRadius: 2, backgroundColor: C.plank },
+  pressed: { transform: [{ scale: 0.97 }], opacity: 0.85 },
+  title: { fontSize: 13.5, marginTop: 6 },
+  by: { fontSize: 12.5 },
+  glyph: { fontFamily: ICON_FONT, fontSize: 13, color: C.ink2 },
 });

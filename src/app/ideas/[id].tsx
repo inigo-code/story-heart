@@ -248,7 +248,7 @@ function Reader({ k, onClose }: { k: KeyIdeas; onClose: () => void }) {
   const onEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => land(Math.round(e.nativeEvent.contentOffset.x / width));
 
   const textOf = (p: PageItem): string[] =>
-    p.kind === 'intro' ? [k.title, k.about] : p.kind === 'idea' ? [k.ideas[p.n]!.t, ...k.ideas[p.n]!.p, ...(k.ideas[p.n]!.key ? [k.ideas[p.n]!.key!] : [])] : [ta ? 'முக்கியமானவை' : 'What to take away', ...k.takeaways];
+    p.kind === 'intro' ? [k.title, k.about] : p.kind === 'idea' ? [k.ideas[p.n]!.t, ...k.ideas[p.n]!.p, ...(k.ideas[p.n]!.key ? [k.ideas[p.n]!.key!] : []), ...(k.ideas[p.n]!.try ? [k.ideas[p.n]!.try!] : [])] : [ta ? 'முக்கியமானவை' : 'What to take away', ...k.takeaways];
 
   const speakFrom = (n: number, r = rate) => {
     const mine = ++turn.current;
@@ -375,6 +375,7 @@ function Reader({ k, onClose }: { k: KeyIdeas; onClose: () => void }) {
                   <Para key={p} text={p} ta={ta} onHold={keep} />
                 ))}
                 {k.ideas[item.n]!.key ? <InOneLine text={k.ideas[item.n]!.key!} tint={mark} ta={ta} onHold={keep} /> : null}
+                {k.ideas[item.n]!.try ? <TryThis text={k.ideas[item.n]!.try!} ta={ta} /> : null}
               </View>
             ) : (
               <End k={k} tint={tint} at={at} pages={pages.length} onFree={(free) => router.push(`/book/${free}`)} onShelf={() => chooseShelf(book)} onDone={onClose} />
@@ -417,6 +418,23 @@ function InOneLine({ text, tint, ta, onHold }: { text: string; tint: string; ta:
           {ta ? 'ஒரு வரியில்' : 'In one line'}
         </T>
         <T onLongPress={() => (tick(), onHold(text))} suppressHighlighting style={{ fontFamily: fontFor(F.italic, text), fontSize: ta ? 18 : 22, lineHeight: ta ? 34 : 30, color: C.ink }}>
+          {text}
+        </T>
+      </View>
+    </View>
+  );
+}
+
+/** Something to do with the idea, today: as Headway's action points close a chapter. */
+function TryThis({ text, ta }: { text: string; ta: boolean }) {
+  return (
+    <View style={{ flexDirection: 'row', gap: 12, marginTop: 4, padding: 14, borderRadius: R.card, backgroundColor: C.band }}>
+      <Icon name="task-alt" size={20} color={C.ink} />
+      <View style={{ flex: 1, gap: 4 }}>
+        <T v="metaM" color={C.ink2}>
+          {ta ? 'செய்து பாருங்கள்' : 'Try this'}
+        </T>
+        <T v="body" style={{ fontFamily: fontFor(F.sans, text) }}>
           {text}
         </T>
       </View>

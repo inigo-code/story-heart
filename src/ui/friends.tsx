@@ -4,7 +4,7 @@ import { ScrollView, View } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
 import { book as findBook } from '@/lib/catalog';
-import { REACTIONS, bookFriends, freshen, friendById, keptPhoto, photoUrl, picked, react, streakFor, useFriends } from '@/lib/friends';
+import { REACTIONS, bookFriends, freshen, refreshFriends, friendById, keptPhoto, photoUrl, picked, react, streakFor, useFriends } from '@/lib/friends';
 import type { Friend, FriendEntry, Reaction } from '@/lib/friends';
 import { useSync } from '@/lib/sync';
 
@@ -14,7 +14,7 @@ import { RefCover } from './diary';
 import { Flame } from './flame';
 import { Stars } from './log';
 import { Rise, Tap, tick } from './motion';
-import { Icon, SectionHead, T } from './parts';
+import { Icon, SectionHead, T, useRefresh } from './parts';
 import { C, GUTTER, R, lift } from './theme';
 import { toast } from './toast';
 
@@ -180,6 +180,8 @@ export function FriendsLately({ i = 0 }: { i?: number }) {
   useEffect(() => {
     if (signedIn) freshen();
   }, [signedIn]);
+  // Pull Home down: what friends have been up to, asked for again.
+  useRefresh(signedIn ? () => refreshFriends().catch(() => {}) : undefined);
   if (!signedIn || !friends.length) return null;
   const items = feed.filter((x) => friendById(x.user)).slice(0, 12);
   return (

@@ -1,0 +1,334 @@
+[
+  {
+    "id": "thinking-in-bets",
+    "title": "Thinking in Bets",
+    "author": "Annie Duke",
+    "year": 2018,
+    "cat": "mind",
+    "hook": "A good decision can turn out badly. Judge the decision, not just the result.",
+    "about": "Annie Duke was a professional poker player before she studied decision-making. Poker taught her that life is not like chess, where the better player wins, but like poker: full of hidden information and luck. This book shows how to make better decisions when you can’t know everything, by thinking in probabilities, separating luck from skill, and building habits and friendships that keep you honest.",
+    "forWho": [
+      "Anyone facing big choices under uncertainty",
+      "People who beat themselves up over bad outcomes",
+      "Managers, investors and team leaders"
+    ],
+    "ideas": [
+      {
+        "t": "Life is poker, not chess",
+        "p": [
+          "In chess there is almost no luck: if you lose, you made a worse move. In poker, you can play perfectly and still lose a hand, because the cards are hidden and luck plays a part. Most of life is like poker.",
+          "Duke tells of Pete Carroll, the American football coach, whose team lost the 2015 Super Bowl after he called a pass play that was intercepted. Commentators called it the worst decision ever. Duke argues it was a reasonable call with a bad outcome.",
+          "Judging decisions by their results is called resulting. It makes us learn the wrong lessons: we repeat lucky bad choices and abandon unlucky good ones."
+        ],
+        "key": "A bad outcome doesn’t mean a bad decision; don’t learn from luck.",
+        "try": "Think of a choice that turned out badly and ask: given what I knew then, was it actually a bad decision?"
+      },
+      {
+        "t": "Every decision is a bet",
+        "p": [
+          "Whenever we choose, we bet on one future over others, using limited information. Taking a job, moving city, or choosing a school are bets. Seeing them this way helps us think about the odds and what we stand to win or lose.",
+          "Duke suggests saying “I’m not sure” more often, and putting a confidence level on beliefs: “I’m about seventy percent sure.” This makes it easier to update beliefs when new information arrives.",
+          "If someone offered to bet money on your belief, would you still be so sure? “Wanna bet?” forces us to check how strong our evidence really is."
+        ],
+        "key": "Treat every choice as a bet, and your beliefs as probabilities, not certainties.",
+        "try": "Put a percentage on one belief you hold strongly, and note what would change it."
+      },
+      {
+        "t": "We believe what we hear",
+        "p": [
+          "We tend to believe things first and check later, if at all. Once we believe something, we look for evidence that supports it and dismiss evidence against it. Clever people are often better at defending their wrong beliefs, not less likely to hold them.",
+          "Duke recounts an experiment where people told a statement was false still remembered it as true later. Repeating a myth, even to disprove it, can spread it.",
+          "Thinking in bets loosens our grip on beliefs. Instead of treating a belief as part of who we are, we treat it as our current best guess, open to revision."
+        ],
+        "key": "We believe first and check later, if ever; treat beliefs as best guesses.",
+        "try": "Choose one opinion you hold and look for the strongest argument against it."
+      },
+      {
+        "t": "Learn from outcomes wisely",
+        "p": [
+          "Outcomes come from a mix of skill and luck. Our self-serving bias credits our skill for good outcomes and blames luck for bad ones; with others, we do the reverse.",
+          "Duke calls the process of sorting skill from luck fielding outcomes. Ask what you could have done better even when things go well, and what you did well even when they don’t.",
+          "Envy and pride get in the way: we enjoy others’ bad luck and resent their good luck. Turning learning into a game, winning by being the best at accurately assessing your own play, changes the habit."
+        ],
+        "key": "Sort luck from skill honestly, especially when it flatters you.",
+        "try": "After your next win, write one thing that was luck and one thing you could have done better."
+      },
+      {
+        "t": "Build a truth-seeking group",
+        "p": [
+          "It is hard to see our own biases. Duke recommends a decision pod: a few people who agree to hold each other to accuracy, rewarding truth over comfort.",
+          "She borrows from the sociologist Robert Merton the norms of good science, which she calls CUDOS: communism (share all data), universalism (judge ideas, not messengers), disinterestedness (watch for conflicts of interest) and organised scepticism (encourage dissent).",
+          "In practice: tell the whole story, including details that make you look bad; judge ideas on their merits; and welcome people who disagree."
+        ],
+        "key": "Surround yourself with people who reward the truth, not agreement.",
+        "try": "Ask one friend to be your decision partner and tell you when you’re fooling yourself."
+      },
+      {
+        "t": "Time travel for better choices",
+        "p": [
+          "In the moment, our feelings shout louder than our future selves. Duke suggests ten-ten-ten thinking, from Suzy Welch: how will I feel about this in ten minutes, ten months and ten years?",
+          "She also recommends precommitment, like Ulysses tying himself to the mast to resist the Sirens. Set rules in advance: no shopping when tired, leave the casino after losing a set amount.",
+          "Finally, imagine the future: plan backwards from success (backcasting) and from failure (a pre-mortem). Picturing what could go wrong makes it easier to prepare for it."
+        ],
+        "key": "Ask your future self, and tie yourself to the mast before temptation comes.",
+        "try": "For a decision this week, ask how you’ll feel about it in ten minutes, ten months and ten years."
+      }
+    ],
+    "takeaways": [
+      "Judge decisions by their quality, not just results",
+      "Treat beliefs as bets with probabilities",
+      "Separate skill from luck, especially in your wins",
+      "Build a group that rewards truth",
+      "Consult your future self and precommit"
+    ]
+  },
+  {
+    "id": "range",
+    "title": "Range",
+    "author": "David Epstein",
+    "year": 2019,
+    "cat": "mind",
+    "hook": "In a world of specialists, generalists who sample widely often go further.",
+    "about": "We are told to start early and specialise, like Tiger Woods, who swung a golf club before he could walk. David Epstein argues that this works only in narrow, predictable fields. In most of life, where rules change and problems are new, people with broad experience, late starts and detours often do better, because they can connect ideas across fields.",
+    "forWho": [
+      "People who feel behind because they changed paths",
+      "Parents worried about early specialisation",
+      "Anyone who wants to learn and think more broadly"
+    ],
+    "ideas": [
+      {
+        "t": "Tiger and Roger",
+        "p": [
+          "Tiger Woods specialised in golf from infancy. Roger Federer played many sports as a child, including squash, basketball and football, and only focused on tennis later. Both became champions.",
+          "Epstein argues that Federer’s path is the more common one among top athletes: a sampling period of varied play, then later specialisation. Early variety builds broad skills and lets people find what fits them.",
+          "Golf is a kind learning environment: clear rules, quick feedback, repeated patterns. Most of life is wicked: rules are unclear, feedback is slow or misleading, and the past doesn’t predict the future."
+        ],
+        "key": "Early specialisation works in tidy fields; most of life is messier.",
+        "try": "Ask whether your field is kind (clear, repeatable) or wicked (changing, unclear), and how that should shape your learning."
+      },
+      {
+        "t": "Kind and wicked worlds",
+        "p": [
+          "In kind environments like chess, experience builds reliable intuition. In wicked environments, experience can mislead: Epstein tells of a doctor who believed he could diagnose typhoid by touching patients’ tongues, and was actually spreading it.",
+          "The psychologist Robin Hogarth coined these terms. In wicked worlds, experts often become more confident without becoming more accurate.",
+          "What helps in wicked worlds is breadth: drawing analogies from different fields, and stepping back to see the problem from outside."
+        ],
+        "key": "Where the rules keep changing, experience can make you confident but wrong.",
+        "try": "For a problem you face, find one analogy from a completely different field."
+      },
+      {
+        "t": "Learning, fast and slow",
+        "p": [
+          "Studies of maths teaching found that students learn more deeply when lessons are harder, making connections rather than following procedures. Struggle and slow progress feel worse but stick better.",
+          "Epstein points to desirable difficulties: spacing practice over time, testing yourself before you know the answer, and mixing different types of problems instead of repeating one type. These feel less effective, but they build flexible knowledge.",
+          "Fast progress in the short term can mean shallow learning. Long-term learning often looks slow."
+        ],
+        "key": "Learning that feels hard often lasts longest.",
+        "try": "Next time you study, test yourself before re-reading, and mix topics instead of doing one at a time."
+      },
+      {
+        "t": "Thinking outside experience",
+        "p": [
+          "Breakthroughs often come from outsiders. Epstein describes InnoCentive, a site where companies post problems they can’t solve. Solutions often come from people in other fields, such as a chemist solving a problem for a biologist.",
+          "Nintendo’s Gunpei Yokoi built the Game Boy using older, cheap technology, an approach he called lateral thinking with withered technology. His broad knowledge let him combine familiar parts in new ways.",
+          "Specialists dig deep in one place. Generalists move across fields and spot connections. Many breakthroughs need both."
+        ],
+        "key": "New ideas often come from combining what one field knows with another’s problem.",
+        "try": "Read something this week from a field you know nothing about."
+      },
+      {
+        "t": "Late starters and match quality",
+        "p": [
+          "Epstein argues people choose careers too early, before they know themselves. Match quality, how well your work fits your abilities and interests, matters more than an early start.",
+          "Studies of students in different systems found that those who specialised later often switched less and earned more over time, because they chose better.",
+          "Many people found their calling late: Van Gogh tried several careers before painting; Frances Hesselbein became head of the Girl Scouts at fifty-four."
+        ],
+        "key": "Testing different paths finds a better fit than committing early.",
+        "try": "List the things you’ve tried and what each taught you about where you fit."
+      },
+      {
+        "t": "Act first, then think",
+        "p": [
+          "We are told to introspect, find our passion, and then act. Epstein, drawing on the researcher Herminia Ibarra, says it often works the other way: we learn who we are by trying things.",
+          "Short-term planning, experimenting and adjusting, beats long-term plans in uncertain worlds. Treat your career as a series of experiments.",
+          "Quitting is not always failure. Epstein notes that people who switch to a better fit often grow faster than those who stay, because the new work suits them."
+        ],
+        "key": "You find yourself by trying things, not by thinking harder.",
+        "try": "Design a small, low-cost experiment to try out an interest you’ve been considering."
+      }
+    ],
+    "takeaways": [
+      "Sample widely before you specialise",
+      "Know whether your world is kind or wicked",
+      "Embrace learning that feels hard",
+      "Use analogies and outside views to solve problems",
+      "Treat your path as experiments, and don’t fear a late start"
+    ]
+  },
+  {
+    "id": "make-it-stick",
+    "title": "Make It Stick",
+    "author": "Peter C. Brown, Henry L. Roediger III and Mark A. McDaniel",
+    "year": 2014,
+    "cat": "mind",
+    "hook": "The ways most of us study feel productive and don’t work. Here is what does.",
+    "about": "Two learning scientists and a writer bring together decades of research on how people learn. Re-reading and highlighting, the favourite study methods, create an illusion of mastery. Retrieval practice, spacing, mixing and reflecting feel harder but build knowledge that lasts. The book shows how students, teachers, professionals and lifelong learners can study smarter.",
+    "forWho": [
+      "Students of any age",
+      "Teachers and trainers",
+      "Anyone learning a new skill or language"
+    ],
+    "ideas": [
+      {
+        "t": "Learning is misunderstood",
+        "p": [
+          "Most students re-read notes and textbooks. It feels productive because the material becomes familiar. But familiarity is not mastery: recognising something is easier than recalling it.",
+          "The authors call this the illusion of knowing. Re-reading creates fluency with the text, which we mistake for understanding.",
+          "Real learning requires effort. When learning is easy, it is often shallow and soon forgotten. Some difficulties are desirable: they make learning stronger."
+        ],
+        "key": "Feeling familiar with material is not the same as knowing it.",
+        "try": "Close your notes and write down everything you remember about a topic before re-reading."
+      },
+      {
+        "t": "Retrieval practice",
+        "p": [
+          "Recalling information from memory strengthens it more than re-reading does. Quizzing yourself, using flashcards, or explaining from memory all count. Each act of retrieval makes the memory easier to find later.",
+          "In one study, students who took repeated tests on material remembered far more a week later than those who studied it repeatedly, even though the second group felt more confident.",
+          "Tests are usually seen as measuring learning. The authors argue they are one of the best ways to cause it, especially low-stakes quizzes."
+        ],
+        "key": "Pulling knowledge from memory is what fixes it there.",
+        "try": "Turn your notes into ten questions and answer them tomorrow without looking."
+      },
+      {
+        "t": "Space it out",
+        "p": [
+          "Cramming works for tomorrow’s exam but fades quickly. Spacing study sessions over time leads to more durable learning, because some forgetting between sessions makes retrieval harder and more effective.",
+          "Surgeons trained in sessions spread over weeks performed better than those trained in one intensive day.",
+          "Spacing feels slower, but the knowledge lasts much longer."
+        ],
+        "key": "A little forgetting between sessions makes the next recall build stronger memory.",
+        "try": "Plan to review today’s learning again in two days, then in a week."
+      },
+      {
+        "t": "Mix it up",
+        "p": [
+          "Practising one kind of problem at a time, blocked practice, feels effective. Interleaving, mixing different types, feels messier but leads to better results.",
+          "In one study, baseball players who practised against a random mix of pitches hit better in games than those who practised one type at a time. Students who mixed maths problem types did much better on later tests.",
+          "Interleaving teaches you to recognise which approach fits which problem, the skill real life demands."
+        ],
+        "key": "Mixing types of practice teaches you to choose the right tool.",
+        "try": "In your next practice session, mix three different kinds of problems."
+      },
+      {
+        "t": "Try before you’re taught",
+        "p": [
+          "Trying to solve a problem before being shown the solution leads to better learning, even if your attempt is wrong. Generation makes the mind ready to receive the answer.",
+          "Reflection helps too: asking what went well, what could be better, and how it connects to what you know. Elaboration, explaining an idea in your own words, deepens understanding.",
+          "Errors are part of learning, not a sign of failure, as long as you get feedback."
+        ],
+        "key": "Struggle with a problem first, and the answer means more when it comes.",
+        "try": "Before reading the next chapter of something, guess what it will say."
+      },
+      {
+        "t": "Beyond learning styles",
+        "p": [
+          "Many people believe they are visual or auditory learners. The authors find little evidence that teaching to a preferred style improves learning.",
+          "What matters is matching the teaching to the content, and building mental models: structures that link facts together. Structure building, extracting key ideas and organising them, predicts success.",
+          "Intelligence is not fixed. Effort and good strategies can raise ability, echoing Carol Dweck’s growth mindset."
+        ],
+        "key": "Good strategies matter more than learning styles.",
+        "try": "Draw a simple map of how the main ideas of something you’re learning connect."
+      }
+    ],
+    "takeaways": [
+      "Don’t trust the feeling of familiarity",
+      "Test yourself often",
+      "Space and mix your practice",
+      "Try problems before being taught",
+      "Build mental models rather than relying on learning styles"
+    ]
+  },
+  {
+    "id": "the-courage-to-be-disliked",
+    "title": "The Courage to Be Disliked",
+    "author": "Ichiro Kishimi and Fumitake Koga",
+    "year": 2013,
+    "cat": "meaning",
+    "hook": "You can change, and be happy, from today, if you have the courage.",
+    "about": "Written as a dialogue over five nights between a sceptical young man and a philosopher, this Japanese bestseller introduces the psychology of Alfred Adler, a contemporary of Freud. Adler argued that we are not prisoners of our past, that all problems are relationship problems, and that freedom means being willing to be disliked. The result is a radical, freeing way of looking at your own life.",
+    "forWho": [
+      "People stuck in the past or in others’ expectations",
+      "Anyone who worries what others think",
+      "Readers curious about Adler’s psychology"
+    ],
+    "ideas": [
+      {
+        "t": "Your past doesn’t decide your future",
+        "p": [
+          "Freud looked for causes in the past: trauma explains behaviour. Adler denied this. He believed we act according to goals, and use the past to justify them. A man who never leaves his room may say anxiety keeps him in; Adler would say he creates anxiety to stay in.",
+          "This is called teleology: we are moved by purposes, not pushed by causes. It sounds harsh, but it means we can change.",
+          "The philosopher says that what matters is not what has been given to us, but what we do with it."
+        ],
+        "key": "It’s not what you were given, but what you do with it.",
+        "try": "Think of a habit you blame on your past, and ask what it gets you now."
+      },
+      {
+        "t": "All problems are relationship problems",
+        "p": [
+          "Adler said all problems are problems of interpersonal relationships. Even feelings of inferiority come from comparing ourselves with others.",
+          "Healthy feelings of inferiority push us to grow, comparing ourselves with our ideal self. An inferiority complex uses weakness as an excuse. A superiority complex covers it with boasting.",
+          "The young man protests, but the philosopher shows how loneliness, envy and fear all involve others."
+        ],
+        "key": "Measure yourself against your ideal, not against others.",
+        "try": "Notice one comparison you make today and replace it with comparing yourself to yesterday."
+      },
+      {
+        "t": "Separate your tasks",
+        "p": [
+          "Much unhappiness comes from intruding on others’ tasks or letting them intrude on ours. Ask: whose task is this? Who ultimately bears the consequences?",
+          "Studying is a child’s task. A parent can offer support, but forcing it intrudes. How others judge you is their task, not yours.",
+          "The philosopher uses the proverb: you can lead a horse to water, but you can’t make it drink. Separation of tasks frees you from trying to control others."
+        ],
+        "key": "Ask whose task it is; don’t carry what isn’t yours.",
+        "try": "Name one worry this week that is really someone else’s task, and let it go."
+      },
+      {
+        "t": "The courage to be disliked",
+        "p": [
+          "Freedom, Adler argued, means being disliked by some. If you try to please everyone, you live according to others’ expectations.",
+          "This doesn’t mean trying to be disliked, but accepting it as the cost of living your own life. The desire for recognition keeps us unfree.",
+          "Living for others’ approval means living someone else’s life. The courage to be disliked is the courage to be happy."
+        ],
+        "key": "Freedom is being willing to be disliked.",
+        "try": "Do one thing this week that’s right for you even if someone may disapprove."
+      },
+      {
+        "t": "Community feeling",
+        "p": [
+          "Adler’s goal is community feeling: seeing others as comrades rather than enemies. We feel worth when we feel useful to others.",
+          "He rejects both praise and rebuke, since they imply a vertical relationship of judging. Instead he favours horizontal relationships: equal but different, and saying thank you.",
+          "Contribution, not recognition, gives a sense of worth. You don’t need others to see it."
+        ],
+        "key": "We feel worth when we contribute, not when we’re praised.",
+        "try": "Replace praise with “thank you” in one conversation today."
+      },
+      {
+        "t": "Live in earnest, here and now",
+        "p": [
+          "Life is not a line leading to a goal, but a series of moments, like a dance. Each moment is complete in itself.",
+          "Focusing on the distant future or past is a life-lie. Shine a spotlight on here and now.",
+          "The meaning of life is what you give it. Adler suggests a guiding star: contribution to others. Following it, you won’t lose your way."
+        ],
+        "key": "Life is a series of moments; live each one fully.",
+        "try": "Choose one task today and give it your full attention as if it were the point."
+      }
+    ],
+    "takeaways": [
+      "You can change regardless of your past",
+      "Compare yourself to your ideal, not others",
+      "Separate your tasks from others’",
+      "Accept being disliked as the cost of freedom",
+      "Find worth in contribution and live here and now"
+    ]
+  }
+]

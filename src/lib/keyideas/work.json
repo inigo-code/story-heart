@@ -7,17 +7,90 @@
     "cat": "money",
     "hook": "Doing well with money is more about behaviour than intelligence.",
     "about": "Morgan Housel argues that financial success depends less on what you know and more on how you behave. Through short stories, he explores how our personal histories shape our views of risk, why patience and humility matter, and why being reasonable often beats being rational.",
-    "forWho": ["Anyone starting to save or invest", "People who find money stressful", "Readers who prefer stories to formulas"],
-    "ideas": [
-      { "t": "No one is crazy", "p": ["Everyone’s views on money come from their own experience. Someone who grew up during high inflation sees the world differently from someone who grew up in a long boom.", "Choices that look foolish to you may make sense given another person’s history. Your own views are just as shaped by luck of timing."], "key": "Everyone’s choices about money make sense in light of what they have lived through." },
-      { "t": "Luck and risk", "p": ["Outcomes are never just the result of decisions. Luck and risk play large parts, in both directions, and are hard to see.", "Be careful whom you admire and whom you dismiss. Focus less on individuals and more on broad patterns."], "key": "Luck and risk shape every outcome, more than we like to admit." },
-      { "t": "Know when you have enough", "p": ["The hardest financial skill is getting the goalpost to stop moving. Some people risk what they have and need for what they don’t have and don’t need.", "Comparison with others is endless. Enough is realising that more can lead you to regret."], "key": "Know what is enough, and stop risking what you need for what you don’t." },
-      { "t": "Compounding needs time", "p": ["Most of the wealth of great investors came after decades of steady growth. Time is the most powerful force in investing.", "The key is not earning the highest returns, but earning good returns you can stick with for a very long time."], "key": "The biggest returns come from staying in for a very long time." },
-      { "t": "Staying wealthy", "p": ["Getting money and keeping money are different skills. Keeping it requires humility and fear that it could all disappear.", "Plan for things to go wrong. Leave room for error, avoid ruin at all costs, and be optimistic about the long run while staying paranoid about the short run."], "key": "Making money takes taking risks; keeping it takes humility and room for error." },
-      { "t": "Wealth is what you don’t see", "p": ["Wealth is the money you didn’t spend: savings and investments not yet turned into things. We judge wealth by visible spending, which is often the opposite.", "Saving doesn’t need a goal. Savings give flexibility and control over your time, which Housel calls the highest dividend money pays."], "key": "Real wealth is the money you haven’t spent, and the freedom it buys." },
-      { "t": "Reasonable beats rational", "p": ["Perfectly rational plans often fail because people can’t stick with them. A reasonable plan you can live with is better.", "Expect volatility as the price of returns, not a penalty. Define your own game, and don’t take cues from people playing a different one."], "key": "A plan you can stick with beats a perfect one you will abandon." }
+    "forWho": [
+      "Anyone starting to save or invest",
+      "People who find money stressful",
+      "Readers who prefer stories to formulas"
     ],
-    "takeaways": ["Behaviour matters more than knowledge", "Respect the role of luck and risk", "Know when you have enough", "Give compounding time and avoid ruin", "Wealth is freedom over your time"]
+    "ideas": [
+      {
+        "t": "No one is crazy",
+        "p": [
+          "Everyone’s views on money come from their own experience. Someone who grew up during high inflation sees the world differently from someone who grew up in a long boom.",
+          "Choices that look foolish to you may make sense given another person’s history. Your own views are just as shaped by luck of timing.",
+          "Someone who grew up during high inflation will think about money differently from someone who grew up during a long boom. Housel points out that each of us is working from a tiny slice of experience, and what seems crazy to one person makes sense given another’s history. Lottery tickets bought mainly by low-income households look different seen through that lens."
+        ],
+        "key": "Everyone’s choices about money make sense in light of what they have lived through.",
+        "try": "Write down one money belief you hold and the experience that gave it to you."
+      },
+      {
+        "t": "Luck and risk",
+        "p": [
+          "Outcomes are never just the result of decisions. Luck and risk play large parts, in both directions, and are hard to see.",
+          "Be careful whom you admire and whom you dismiss. Focus less on individuals and more on broad patterns.",
+          "Bill Gates went to one of the very few high schools in the world with a computer in 1968. His school friend Kent Evans was just as gifted, but died in a mountaineering accident before they finished school. Luck and risk are two sides of the same coin. Housel suggests judging decisions by how they were made, not only by how they turned out."
+        ],
+        "key": "Luck and risk shape every outcome, more than we like to admit.",
+        "try": "Look at a past success and a past failure of yours. For each, name the luck involved."
+      },
+      {
+        "t": "Know when you have enough",
+        "p": [
+          "The hardest financial skill is getting the goalpost to stop moving. Some people risk what they have and need for what they don’t have and don’t need.",
+          "Comparison with others is endless. Enough is realising that more can lead you to regret.",
+          "Housel tells of Rajat Gupta, a business leader with a fortune of $100 million who went to prison for insider trading in pursuit of more. The hardest financial skill is getting the goalpost to stop moving. Enough doesn’t mean too little; it means seeing that risking what you have and need for what you don’t is never worth it."
+        ],
+        "key": "Know what is enough, and stop risking what you need for what you don’t.",
+        "try": "Write down what “enough” would look like for you, in plain terms, and keep it."
+      },
+      {
+        "t": "Compounding needs time",
+        "p": [
+          "Most of the wealth of great investors came after decades of steady growth. Time is the most powerful force in investing.",
+          "The key is not earning the highest returns, but earning good returns you can stick with for a very long time.",
+          "Warren Buffett’s fortune is mainly due to compounding over seventy-plus years: most of it came after his sixtieth birthday. Investors who earned higher returns for a shorter time ended up with less. Housel argues the key is not the highest returns but good-enough returns you can stick with for the longest time, without being forced out."
+        ],
+        "key": "The biggest returns come from staying in for a very long time.",
+        "try": "Find out what your savings would become at a modest return over thirty years, and let it sink in."
+      },
+      {
+        "t": "Staying wealthy",
+        "p": [
+          "Getting money and keeping money are different skills. Keeping it requires humility and fear that it could all disappear.",
+          "Plan for things to go wrong. Leave room for error, avoid ruin at all costs, and be optimistic about the long run while staying paranoid about the short run.",
+          "Getting money and keeping it are different skills. Getting it needs risk and optimism; keeping it needs humility and fear that what you’ve made can be taken away. Jesse Livermore made a fortune in the 1929 crash and later lost everything. Housel recommends a margin of safety and being optimistic about the long run while paranoid about what could stop you getting there."
+        ],
+        "key": "Making money takes taking risks; keeping it takes humility and room for error.",
+        "try": "Make sure you have enough set aside to get through a few months without income, and build it if not."
+      },
+      {
+        "t": "Wealth is what you don’t see",
+        "p": [
+          "Wealth is the money you didn’t spend: savings and investments not yet turned into things. We judge wealth by visible spending, which is often the opposite.",
+          "Saving doesn’t need a goal. Savings give flexibility and control over your time, which Housel calls the highest dividend money pays.",
+          "We see what people spend, not what they save. A flash car tells you someone had money, and now has less. Housel notes that wealth is the nice cars not bought, the money not spent. It gives options, flexibility and time. The greatest dividend money pays, he argues, is the ability to control your own time."
+        ],
+        "key": "Real wealth is the money you haven’t spent, and the freedom it buys.",
+        "try": "Before your next big purchase, ask whether you want the thing, or the respect you imagine it brings."
+      },
+      {
+        "t": "Reasonable beats rational",
+        "p": [
+          "Perfectly rational plans often fail because people can’t stick with them. A reasonable plan you can live with is better.",
+          "Expect volatility as the price of returns, not a penalty. Define your own game, and don’t take cues from people playing a different one.",
+          "A spreadsheet might say to invest everything in stocks; a person who will panic and sell in a crash is better off with a plan they can live with. Housel keeps more cash than a strict model would suggest, because it lets him sleep and stay invested. Being reasonable means choosing what you can stick with through bad times."
+        ],
+        "key": "A plan you can stick with beats a perfect one you will abandon.",
+        "try": "Choose one money habit you could keep up in a bad year as well as a good one, and set it up today."
+      }
+    ],
+    "takeaways": [
+      "Behaviour matters more than knowledge",
+      "Respect the role of luck and risk",
+      "Know when you have enough",
+      "Give compounding time and avoid ruin",
+      "Wealth is freedom over your time"
+    ]
   },
   {
     "id": "start-with-why",
@@ -27,16 +100,80 @@
     "cat": "money",
     "hook": "People don’t buy what you do; they buy why you do it.",
     "about": "Simon Sinek argues that the leaders and organisations that inspire loyalty start by communicating their purpose. He calls this the golden circle: why at the centre, then how, then what. Starting with why builds trust that manipulation can’t.",
-    "forWho": ["Founders and leaders", "Marketers and communicators", "Anyone searching for purpose at work"],
-    "ideas": [
-      { "t": "Manipulation or inspiration", "p": ["Most organisations drive behaviour through manipulation: price cuts, promotions, fear, novelty. These work in the short term but don’t build loyalty.", "Inspiring leaders draw people because of what they believe. People choose them even at a cost or inconvenience."], "key": "Discounts and fear buy a sale; a shared belief earns loyalty." },
-      { "t": "The golden circle", "p": ["Every organisation knows what it does, and some know how. Few can clearly say why: their purpose, cause or belief.", "Inspired organisations communicate from the inside out. They start with why, then explain how, and only then what they make."], "key": "Start with why you do it, then how, and only then what." },
-      { "t": "It’s biology", "p": ["Sinek links the golden circle to the brain. The parts that handle feelings, trust and decisions don’t process language; the outer layer handles facts and figures.", "That’s why decisions can feel right before we can explain them. Communicating why speaks to the part of us that decides."], "key": "We often decide with feelings first, and find the words later." },
-      { "t": "Clarity, discipline, consistency", "p": ["A clear why must be backed by disciplined how: the values and principles guiding action. And what an organisation does must consistently prove its why.", "When these align, people trust the organisation and believe what it says."], "key": "What you do every day has to prove what you say you believe." },
-      { "t": "Trust and the people who share your why", "p": ["Hire people who believe what you believe, not just people with the right skills. Shared purpose creates trust and goes the extra mile.", "Early adopters buy because they share your belief, and they carry an idea to the wider majority."], "key": "Hire and serve people who believe what you believe." },
-      { "t": "When why goes fuzzy", "p": ["As organisations grow, the founder’s why can fade. Success measured only by what, such as revenue and size, can push purpose aside.", "Organisations that last keep their why alive through leaders who embody it and stories that pass it on."], "key": "As an organisation grows, its reason for being has to be kept alive on purpose." }
+    "forWho": [
+      "Founders and leaders",
+      "Marketers and communicators",
+      "Anyone searching for purpose at work"
     ],
-    "takeaways": ["Inspire rather than manipulate", "Communicate why, then how, then what", "Decisions come from feeling as much as fact", "Align belief, values and action", "Hire and serve those who share your why"]
+    "ideas": [
+      {
+        "t": "Manipulation or inspiration",
+        "p": [
+          "Most organisations drive behaviour through manipulation: price cuts, promotions, fear, novelty. These work in the short term but don’t build loyalty.",
+          "Inspiring leaders draw people because of what they believe. People choose them even at a cost or inconvenience.",
+          "Manipulations work: discounts, fear, aspirational messages, peer pressure, novelty. They can win a transaction. But Sinek argues they don’t breed loyalty; customers leave as soon as someone cheaper or newer comes along, and the business must keep paying. Inspiration brings people back by choice, because they share what the company believes."
+        ],
+        "key": "Discounts and fear buy a sale; a shared belief earns loyalty.",
+        "try": "Look at how you persuade people at work. Is it mostly price and features, or a belief you share?"
+      },
+      {
+        "t": "The golden circle",
+        "p": [
+          "Every organisation knows what it does, and some know how. Few can clearly say why: their purpose, cause or belief.",
+          "Inspired organisations communicate from the inside out. They start with why, then explain how, and only then what they make.",
+          "Most companies communicate from the outside in: what they do, then how, and rarely why. Inspiring ones go inside out. Sinek uses Apple’s classic message: we believe in challenging the status quo; we do it by making beautifully designed, simple products; we happen to make computers. People don’t buy what you do, he says; they buy why you do it."
+        ],
+        "key": "Start with why you do it, then how, and only then what.",
+        "try": "Write one sentence about your work, or a project, that begins “I believe…” and leaves the what to last."
+      },
+      {
+        "t": "It’s biology",
+        "p": [
+          "Sinek links the golden circle to the brain. The parts that handle feelings, trust and decisions don’t process language; the outer layer handles facts and figures.",
+          "That’s why decisions can feel right before we can explain them. Communicating why speaks to the part of us that decides.",
+          "Sinek ties the golden circle to the brain. The outer layer, the what, matches the neocortex, which handles language and analysis. The why and how match the limbic brain, which handles feelings, trust and decisions, but not language. That’s why decisions so often “feel right” before we can explain them, and why facts alone rarely win hearts."
+        ],
+        "key": "We often decide with feelings first, and find the words later.",
+        "try": "Next time you present an idea, start with the feeling or belief behind it before any facts."
+      },
+      {
+        "t": "Clarity, discipline, consistency",
+        "p": [
+          "A clear why must be backed by disciplined how: the values and principles guiding action. And what an organisation does must consistently prove its why.",
+          "When these align, people trust the organisation and believe what it says.",
+          "A why is only useful if it is clear, if there is discipline in how it is lived out (the values and principles), and if the what, everything said and made, is consistent with it. Southwest Airlines’ belief in freedom for ordinary travellers shaped its low fares, simple fleet and fun culture. Every product and policy should prove the why."
+        ],
+        "key": "What you do every day has to prove what you say you believe.",
+        "try": "List three things you do. For each, check whether it clearly fits your why, and drop one that doesn’t."
+      },
+      {
+        "t": "Trust and the people who share your why",
+        "p": [
+          "Hire people who believe what you believe, not just people with the right skills. Shared purpose creates trust and goes the extra mile.",
+          "Early adopters buy because they share your belief, and they carry an idea to the wider majority.",
+          "The law of diffusion says new ideas spread from innovators and early adopters to the majority. Sinek argues you win the first fifteen percent or so by sharing a belief, not by features, and they then carry the idea to the rest. Martin Luther King gave the “I have a dream” speech, not the “I have a plan” speech, and people came because they believed."
+        ],
+        "key": "Hire and serve people who believe what you believe.",
+        "try": "Find the few people who already share your belief and give them a way to spread it."
+      },
+      {
+        "t": "When why goes fuzzy",
+        "p": [
+          "As organisations grow, the founder’s why can fade. Success measured only by what, such as revenue and size, can push purpose aside.",
+          "Organisations that last keep their why alive through leaders who embody it and stories that pass it on.",
+          "When founders leave, companies often forget why they exist and drift into chasing numbers. Sinek points to Walmart after Sam Walton’s death, when the focus on serving people slid into a focus on low prices at any cost. The split happens when success brings size and size brings distance. Leaders must keep telling the story of why."
+        ],
+        "key": "As an organisation grows, its reason for being has to be kept alive on purpose.",
+        "try": "Ask your team or family why you do what you do. If the answers differ, talk it through."
+      }
+    ],
+    "takeaways": [
+      "Inspire rather than manipulate",
+      "Communicate why, then how, then what",
+      "Decisions come from feeling as much as fact",
+      "Align belief, values and action",
+      "Hire and serve those who share your why"
+    ]
   },
   {
     "id": "zero-to-one",
@@ -46,16 +183,80 @@
     "cat": "money",
     "hook": "Real progress means creating something new, not copying.",
     "about": "Entrepreneur Peter Thiel, drawing on his Stanford course on start-ups, argues that the greatest value comes from building something genuinely new. Going from zero to one is creation; going from one to many is copying. His notes cover monopoly, secrets and the foundations of lasting companies.",
-    "forWho": ["Founders and would-be founders", "Investors and strategists", "Readers who enjoy contrarian thinking"],
-    "ideas": [
-      { "t": "The contrarian question", "p": ["Thiel’s favourite interview question: what important truth do very few people agree with you on? Good answers point to the future in a new way.", "Progress comes from seeing what others miss. Crowds can be wrong, and the best opportunities often hide in unpopular ideas."], "key": "Look for the important truths that few people agree with you on." },
-      { "t": "Competition is for losers", "p": ["Perfect competition drives profits to zero. Companies that compete fiercely often destroy each other.", "Great companies aim for a kind of monopoly: being so much better at something that no one else comes close. Such firms can plan for the long term and invest in progress."], "key": "Being so much better that nobody compares beats fighting rivals on price." },
-      { "t": "Building a monopoly", "p": ["Lasting monopolies tend to share traits: technology many times better than the next best, network effects, economies of scale, and a strong brand.", "Start small and dominate a niche, then expand. Avoid entering crowded markets with marginal improvements."], "key": "Start by owning a small market completely, then grow from there." },
-      { "t": "The last mover advantage", "p": ["Being first doesn’t matter if someone later takes the market. What matters is generating cash flows far into the future.", "Value a business by its durability. Plan for decades, not quarters."], "key": "What counts is not being first, but lasting longest." },
-      { "t": "Secrets exist", "p": ["Many people believe everything important has been discovered. Thiel argues there are still secrets, things not yet known or widely believed, in nature and about people.", "Companies are built on secrets. Look where others aren’t looking."], "key": "There are still undiscovered truths, and great companies are built on them." },
-      { "t": "Foundations matter", "p": ["A start-up messed up at its founding cannot be fixed. Choose co-founders carefully, keep ownership and control aligned, and give equity so people think long term.", "Sales and distribution matter as much as product. A great product nobody hears about fails."], "key": "Get the founding right, because it can’t be fixed later." }
+    "forWho": [
+      "Founders and would-be founders",
+      "Investors and strategists",
+      "Readers who enjoy contrarian thinking"
     ],
-    "takeaways": ["Create something new rather than copy", "Avoid competition by being uniquely better", "Dominate a small market, then grow", "Look for secrets others miss", "Get the foundations and distribution right"]
+    "ideas": [
+      {
+        "t": "The contrarian question",
+        "p": [
+          "Thiel’s favourite interview question: what important truth do very few people agree with you on? Good answers point to the future in a new way.",
+          "Progress comes from seeing what others miss. Crowds can be wrong, and the best opportunities often hide in unpopular ideas.",
+          "Thiel asks: what important truth do very few people agree with you on? It is hard to answer because most of what we know is what everyone knows. Going from zero to one means creating something new; going from one to n means copying what works. Globalisation spreads the old; technology creates the new, and the future depends on the second."
+        ],
+        "key": "Look for the important truths that few people agree with you on.",
+        "try": "Write down your honest answer to Thiel’s question, however small the truth seems."
+      },
+      {
+        "t": "Competition is for losers",
+        "p": [
+          "Perfect competition drives profits to zero. Companies that compete fiercely often destroy each other.",
+          "Great companies aim for a kind of monopoly: being so much better at something that no one else comes close. Such firms can plan for the long term and invest in progress.",
+          "In perfect competition, profits are driven to zero, so firms fight for survival and can’t plan long term. Monopolies, in Thiel’s sense, are businesses so good that no one else offers a close substitute, like Google in search. They can afford to care about workers, products and the future. Rivalry also makes people copy each other and lose sight of what matters."
+        ],
+        "key": "Being so much better that nobody compares beats fighting rivals on price.",
+        "try": "Look at your work or project: where are you copying rivals, and where could you be truly different?"
+      },
+      {
+        "t": "Building a monopoly",
+        "p": [
+          "Lasting monopolies tend to share traits: technology many times better than the next best, network effects, economies of scale, and a strong brand.",
+          "Start small and dominate a niche, then expand. Avoid entering crowded markets with marginal improvements.",
+          "Thiel names four traits of lasting monopolies: proprietary technology at least ten times better than the next best, network effects, economies of scale, and brand. Start small and dominate a niche, as Facebook began with Harvard students and Amazon with books, then expand to nearby markets. Avoid disrupting giants head on."
+        ],
+        "key": "Start by owning a small market completely, then grow from there.",
+        "try": "Name the smallest group of people your idea could serve better than anyone else, and start there."
+      },
+      {
+        "t": "The last mover advantage",
+        "p": [
+          "Being first doesn’t matter if someone later takes the market. What matters is generating cash flows far into the future.",
+          "Value a business by its durability. Plan for decades, not quarters.",
+          "Being first doesn’t matter if someone else does it better later. What counts is being the last to make a great development in a market and enjoying years of profit. Thiel argues for a definite optimism: having a concrete plan for the future rather than hoping for the best. He notes that value lies mostly in profits far in the future."
+        ],
+        "key": "What counts is not being first, but lasting longest.",
+        "try": "Write a concrete plan for one goal ten years out, with the steps that lead to it."
+      },
+      {
+        "t": "Secrets exist",
+        "p": [
+          "Many people believe everything important has been discovered. Thiel argues there are still secrets, things not yet known or widely believed, in nature and about people.",
+          "Companies are built on secrets. Look where others aren’t looking.",
+          "Most people believe there are no secrets left, everything easy is found and everything hard is impossible. Thiel disagrees: there are secrets of nature, still undiscovered, and secrets about people, things they don’t say. Great companies are built on a secret others missed, like Airbnb seeing that people would rent rooms to strangers."
+        ],
+        "key": "There are still undiscovered truths, and great companies are built on them.",
+        "try": "Ask: what do people around me need but don’t say out loud? Write down one guess."
+      },
+      {
+        "t": "Foundations matter",
+        "p": [
+          "A start-up messed up at its founding cannot be fixed. Choose co-founders carefully, keep ownership and control aligned, and give equity so people think long term.",
+          "Sales and distribution matter as much as product. A great product nobody hears about fails.",
+          "Thiel’s Law says a startup messed up at its foundation cannot be fixed. Choose co-founders with shared history, keep the board small, give everyone equity, pay modest cash salaries, and build a culture where people are united by a mission. Sales matter too: the best product doesn’t win by itself, so distribution must be planned from the start."
+        ],
+        "key": "Get the founding right, because it can’t be fixed later.",
+        "try": "Before starting anything with others, write down together who decides what, and how you’ll share rewards."
+      }
+    ],
+    "takeaways": [
+      "Create something new rather than copy",
+      "Avoid competition by being uniquely better",
+      "Dominate a small market, then grow",
+      "Look for secrets others miss",
+      "Get the foundations and distribution right"
+    ]
   },
   {
     "id": "sapiens",
@@ -65,16 +266,80 @@
     "cat": "history",
     "hook": "How a minor ape came to rule the world, through stories.",
     "about": "Historian Yuval Noah Harari tells the story of our species through four revolutions: cognitive, agricultural, unifying and scientific. His central claim is that humans dominate because we can cooperate in large numbers, thanks to shared stories such as gods, nations, money and laws.",
-    "forWho": ["Readers who love big-picture history", "Anyone curious about how societies work", "People who enjoy provocative arguments"],
-    "ideas": [
-      { "t": "The cognitive revolution", "p": ["About 70,000 years ago, Homo sapiens began behaving in new ways: making art, boats, complex tools, and spreading across the world. Harari links this to a change in how we used language.", "Our language let us gossip, share detailed information and, most importantly, talk about things that don’t exist."], "key": "Language that could talk about things that don’t exist changed our species." },
-      { "t": "The power of shared fictions", "p": ["Chimpanzees can cooperate only in small groups of individuals who know each other. Humans can cooperate in vast numbers with strangers because we believe in the same stories.", "Religions, nations, companies, human rights and money are all shared imagined orders. They exist because enough people believe in them, and they’re immensely powerful."], "key": "Strangers can work together because they believe the same stories." },
-      { "t": "The agricultural revolution", "p": ["Around 12,000 years ago, humans began farming. It allowed far more people to live, but Harari argues that for most individuals life got harder: more work, worse diets, more disease.", "Wheat, in a sense, domesticated us. Once populations grew, there was no going back."], "key": "Farming let more people live, but made most lives harder." },
-      { "t": "The unification of humankind", "p": ["Three universal orders have drawn humans together: money, empires and religions. Money is the most universal system of mutual trust ever devised.", "Empires spread cultures and ideas, often brutally, and their legacies shape the world today."], "key": "Money, empires and religions drew the world’s peoples together." },
-      { "t": "The scientific revolution", "p": ["Around 500 years ago, Europeans began to admit ignorance. The idea that we don’t know everything, and can discover more, drove science.", "Science, empire and capitalism fed each other: research produced power, power funded research, and credit based on trust in the future fuelled growth."], "key": "Science began when people admitted how much they didn’t know." },
-      { "t": "Are we happier?", "p": ["Despite enormous gains in power and wealth, it’s unclear whether people today are happier than foragers were. Happiness depends on expectations and biology as much as conditions.", "Harari ends by asking what we want to become, as technology gives us the power to redesign ourselves."], "key": "We grew far more powerful without clearly growing happier." }
+    "forWho": [
+      "Readers who love big-picture history",
+      "Anyone curious about how societies work",
+      "People who enjoy provocative arguments"
     ],
-    "takeaways": ["Language let humans share imagined stories", "Shared fictions enable mass cooperation", "Farming increased numbers, not necessarily well-being", "Money, empires and religion unified humankind", "Admitting ignorance launched science"]
+    "ideas": [
+      {
+        "t": "The cognitive revolution",
+        "p": [
+          "About 70,000 years ago, Homo sapiens began behaving in new ways: making art, boats, complex tools, and spreading across the world. Harari links this to a change in how we used language.",
+          "Our language let us gossip, share detailed information and, most importantly, talk about things that don’t exist.",
+          "Around seventy thousand years ago, Harari argues, Sapiens gained a new way of thinking and talking. Our language could pass on gossip, letting groups track who could be trusted, and it could describe things that do not exist. Neanderthals were strong and clever too, but this new language let Sapiens cooperate in larger and more flexible groups."
+        ],
+        "key": "Language that could talk about things that don’t exist changed our species.",
+        "try": "Think of one group you belong to, and ask what story holds it together."
+      },
+      {
+        "t": "The power of shared fictions",
+        "p": [
+          "Chimpanzees can cooperate only in small groups of individuals who know each other. Humans can cooperate in vast numbers with strangers because we believe in the same stories.",
+          "Religions, nations, companies, human rights and money are all shared imagined orders. They exist because enough people believe in them, and they’re immensely powerful.",
+          "Peugeot, Harari notes, is not its factories or its staff; it is a legal fiction that would exist even if every car were scrapped. Nations, money, human rights and religions are similar: they exist because millions believe in them together. These shared fictions let strangers cooperate. That is our superpower, and the source of our worst conflicts."
+        ],
+        "key": "Strangers can work together because they believe the same stories.",
+        "try": "Pick one thing you rely on daily, money, a law, a company, and notice that it works only because people believe in it."
+      },
+      {
+        "t": "The agricultural revolution",
+        "p": [
+          "Around 12,000 years ago, humans began farming. It allowed far more people to live, but Harari argues that for most individuals life got harder: more work, worse diets, more disease.",
+          "Wheat, in a sense, domesticated us. Once populations grew, there was no going back.",
+          "Harari calls farming history’s biggest fraud. Forager bands ate a varied diet and worked fewer hours. Farmers worked longer, ate a narrower diet, suffered new diseases and depended on harvests. The population grew, so there was no going back. Wheat, he says provocatively, domesticated humans: we moved to live beside it and tended it from dawn till dusk."
+        ],
+        "key": "Farming let more people live, but made most lives harder.",
+        "try": "Look at one convenience in your life and ask what it costs you in time or freedom."
+      },
+      {
+        "t": "The unification of humankind",
+        "p": [
+          "Three universal orders have drawn humans together: money, empires and religions. Money is the most universal system of mutual trust ever devised.",
+          "Empires spread cultures and ideas, often brutally, and their legacies shape the world today.",
+          "Three universal orders spread across the world: money, the most universal system of mutual trust ever devised; empires, which absorbed diverse peoples; and universal religions. Each made strangers part of one network. Harari notes that empires, despite their cruelty, spread shared cultures that later became the base for the ideas used to oppose them."
+        ],
+        "key": "Money, empires and religions drew the world’s peoples together.",
+        "try": "Notice how many strangers made the things you use today possible, and how trust lets that work."
+      },
+      {
+        "t": "The scientific revolution",
+        "p": [
+          "Around 500 years ago, Europeans began to admit ignorance. The idea that we don’t know everything, and can discover more, drove science.",
+          "Science, empire and capitalism fed each other: research produced power, power funded research, and credit based on trust in the future fuelled growth.",
+          "Around 1500 Europeans began to admit ignorance: maps left blank spaces to be explored. The scientific revolution combined this humility with experiments and the promise of power. Science, empire and capitalism fed each other: explorers, investors and scientists worked together. Credit, the belief that the future would be better than the present, financed growth."
+        ],
+        "key": "Science began when people admitted how much they didn’t know.",
+        "try": "List three things you are sure of. For one, ask what evidence would change your mind."
+      },
+      {
+        "t": "Are we happier?",
+        "p": [
+          "Despite enormous gains in power and wealth, it’s unclear whether people today are happier than foragers were. Happiness depends on expectations and biology as much as conditions.",
+          "Harari ends by asking what we want to become, as technology gives us the power to redesign ourselves.",
+          "Despite enormous power, Harari asks whether people are happier than foragers. Research suggests happiness depends more on expectations, relationships and biology than on wealth. Our brains keep resetting to a baseline. Buddhism suggests that the pursuit of feelings is itself the problem. Harari ends by asking what we want to want, as we gain the power to redesign ourselves."
+        ],
+        "key": "We grew far more powerful without clearly growing happier.",
+        "try": "Write down what makes you genuinely content on an ordinary day, and plan more of it."
+      }
+    ],
+    "takeaways": [
+      "Language let humans share imagined stories",
+      "Shared fictions enable mass cooperation",
+      "Farming increased numbers, not necessarily well-being",
+      "Money, empires and religion unified humankind",
+      "Admitting ignorance launched science"
+    ]
   },
   {
     "id": "guns-germs-steel",
@@ -84,16 +349,80 @@
     "cat": "history",
     "hook": "Geography, not genes, shaped which societies came to dominate.",
     "about": "Jared Diamond asks why Eurasian societies conquered so much of the world rather than the other way round. His answer: differences in geography and environment, from plants and animals available to domesticate to the shape of continents, gave some peoples a head start.",
-    "forWho": ["Readers of world history", "Anyone curious about inequality between nations", "Lovers of big explanations across disciplines"],
-    "ideas": [
-      { "t": "Yali’s question", "p": ["A New Guinean politician once asked Diamond why white people had so much cargo, and his people so little. The book is an attempt to answer him.", "Diamond rejects any idea of biological superiority. The differences, he argues, lie in environments."], "key": "Why some societies grew rich has to do with geography, not with people being different." },
-      { "t": "Farming was the head start", "p": ["Food production let societies grow larger, settle, store surpluses and support specialists like soldiers, priests and craftspeople.", "Regions that began farming early, like the Fertile Crescent, gained thousands of years of development."], "key": "Farming gave the first societies to grow food a head start of thousands of years." },
-      { "t": "Not every place had crops and animals to tame", "p": ["Eurasia happened to have many wild plants and large mammals suitable for domestication: wheat, barley, cattle, horses, sheep.", "Other continents had fewer. Most large animals in Africa or Australia could not be domesticated, for reasons of temperament, diet or breeding."], "key": "Eurasia happened to have the plants and animals that could be tamed." },
-      { "t": "Continents’ axes", "p": ["Eurasia stretches east to west, so places share similar latitudes, climates and day lengths. Crops and animals could spread easily along it.", "The Americas and Africa run north to south, across very different climates, which slowed the spread of farming and ideas."], "key": "Lands that run east to west let crops and ideas travel far." },
-      { "t": "Germs from animals", "p": ["Living closely with domesticated animals gave Eurasians diseases like smallpox and measles, and, over time, some resistance to them.", "When Europeans reached the Americas, these germs killed far more native people than weapons did."], "key": "Diseases from farm animals did more to conquer the Americas than weapons did." },
-      { "t": "Guns, steel and states", "p": ["Large, dense farming societies developed writing, metal tools, weapons and centralised governments. Competition among many states in Europe also encouraged innovation.", "These advantages, rooted in geography, explain the outcome of encounters such as the Spanish conquest of the Inca."], "key": "Dense farming societies produced writing, steel and states, and geography decided where they rose." }
+    "forWho": [
+      "Readers of world history",
+      "Anyone curious about inequality between nations",
+      "Lovers of big explanations across disciplines"
     ],
-    "takeaways": ["Environment, not biology, explains history’s winners", "Early farming gave a head start", "Domesticable species were unevenly spread", "East-west continents spread ideas faster", "Germs did much of the conquering"]
+    "ideas": [
+      {
+        "t": "Yali’s question",
+        "p": [
+          "A New Guinean politician once asked Diamond why white people had so much cargo, and his people so little. The book is an attempt to answer him.",
+          "Diamond rejects any idea of biological superiority. The differences, he argues, lie in environments.",
+          "Diamond met Yali, a local politician in New Guinea, in 1972. Yali asked why white people had so much cargo and New Guineans so little. Diamond’s answer, decades later, is that the differences between societies grew from differences in environments, not from differences in the people. New Guineans, he argues, are every bit as capable as anyone."
+        ],
+        "key": "Why some societies grew rich has to do with geography, not with people being different.",
+        "try": "When you see a big gap between people or places, ask what accidents of geography or history helped cause it."
+      },
+      {
+        "t": "Farming was the head start",
+        "p": [
+          "Food production let societies grow larger, settle, store surpluses and support specialists like soldiers, priests and craftspeople.",
+          "Regions that began farming early, like the Fertile Crescent, gained thousands of years of development.",
+          "Farming meant food surpluses, which meant denser populations, people who didn’t have to farm (kings, soldiers, scribes, craftsmen), and eventually writing and states. Where farming started early, in the Fertile Crescent and China, societies got a head start of thousands of years. Hunter-gatherers were not less able; they simply lacked the crops."
+        ],
+        "key": "Farming gave the first societies to grow food a head start of thousands of years.",
+        "try": "Think of a skill you have because someone before you had time and resources to develop it."
+      },
+      {
+        "t": "Not every place had crops and animals to tame",
+        "p": [
+          "Eurasia happened to have many wild plants and large mammals suitable for domestication: wheat, barley, cattle, horses, sheep.",
+          "Other continents had fewer. Most large animals in Africa or Australia could not be domesticated, for reasons of temperament, diet or breeding.",
+          "The Fertile Crescent had wild wheat, barley and peas that were easy to grow, and animals like sheep, goats, cattle and pigs that could be tamed. The Americas had almost no big animals that could be domesticated, and Australia had none. Of the world’s large wild mammals, only fourteen were ever domesticated, and most were in Eurasia."
+        ],
+        "key": "Eurasia happened to have the plants and animals that could be tamed.",
+        "try": "Look at a success you admire and list the advantages it started with that had nothing to do with effort."
+      },
+      {
+        "t": "Continents’ axes",
+        "p": [
+          "Eurasia stretches east to west, so places share similar latitudes, climates and day lengths. Crops and animals could spread easily along it.",
+          "The Americas and Africa run north to south, across very different climates, which slowed the spread of farming and ideas.",
+          "Eurasia stretches east to west, so crops spread easily along similar latitudes with similar seasons and day lengths. The Americas and Africa stretch north to south, across deserts and climates, so crops spread slowly. Maize took thousands of years to travel from Mexico to North America. Ideas and tools followed the same easy and hard routes."
+        ],
+        "key": "Lands that run east to west let crops and ideas travel far.",
+        "try": "Ask what helps ideas spread in your own world, and what blocks them."
+      },
+      {
+        "t": "Germs from animals",
+        "p": [
+          "Living closely with domesticated animals gave Eurasians diseases like smallpox and measles, and, over time, some resistance to them.",
+          "When Europeans reached the Americas, these germs killed far more native people than weapons did.",
+          "Living close to farm animals gave Eurasians diseases like smallpox, measles and influenza, and over centuries some immunity. When Europeans reached the Americas, these germs killed most of the native population, often before the Europeans themselves arrived. Diamond argues germs did more than guns to decide the conquest of the New World."
+        ],
+        "key": "Diseases from farm animals did more to conquer the Americas than weapons did.",
+        "try": "Notice how often history is decided by things no one planned, and keep that humility in your own plans."
+      },
+      {
+        "t": "Guns, steel and states",
+        "p": [
+          "Large, dense farming societies developed writing, metal tools, weapons and centralised governments. Competition among many states in Europe also encouraged innovation.",
+          "These advantages, rooted in geography, explain the outcome of encounters such as the Spanish conquest of the Inca.",
+          "Dense farming societies developed metalworking, writing, and centralised states that could organise armies and fleets. Diamond explains Pizarro’s capture of the Inca emperor Atahualpa with 168 men: steel swords, horses, guns, writing that carried news and a smallpox epidemic that had already split the empire. Each advantage traced back to the start farming gave."
+        ],
+        "key": "Dense farming societies produced writing, steel and states, and geography decided where they rose.",
+        "try": "Trace one advantage you have back as far as you can, and see how much of it you inherited."
+      }
+    ],
+    "takeaways": [
+      "Environment, not biology, explains history’s winners",
+      "Early farming gave a head start",
+      "Domesticable species were unevenly spread",
+      "East-west continents spread ideas faster",
+      "Germs did much of the conquering"
+    ]
   },
   {
     "id": "outliers",
@@ -103,16 +432,80 @@
     "cat": "history",
     "hook": "Success has hidden causes: opportunity, timing and culture.",
     "about": "Malcolm Gladwell argues that we focus too much on individual talent when explaining extraordinary success. Opportunities, the year you were born, the culture you inherit and the practice you could put in all matter, often more than we realise.",
-    "forWho": ["Readers who enjoy surprising stories", "Parents and educators", "Anyone who wonders why some succeed"],
-    "ideas": [
-      { "t": "The Matthew effect", "p": ["In Canadian ice hockey, a striking share of top players were born early in the year. The cut-off date meant they were older and bigger when first selected, so they got better coaching and more practice.", "Small early advantages grow into large ones. Success builds on success."], "key": "Small early advantages grow into large ones." },
-      { "t": "Ten thousand hours", "p": ["Gladwell popularised research suggesting that mastery takes around ten thousand hours of practice. The Beatles played thousands of hours in Hamburg clubs before their fame.", "But getting those hours requires opportunity: access to a computer, a stage or a coach at the right time."], "key": "Mastery takes years of practice, and the chance to practise." },
-      { "t": "Timing matters", "p": ["Many of the richest people in history were born in a small window that let them seize a new industry at the right moment.", "When you were born can shape your chances as much as who you are."], "key": "When you were born can matter as much as who you are." },
-      { "t": "Practical intelligence", "p": ["Beyond a certain point, extra intelligence matters less than social skills: knowing how to talk to people in authority and get what you need.", "Gladwell connects this to upbringing: some children are taught to negotiate with institutions, others to defer."], "key": "Knowing how to deal with people in charge matters more than a few extra points of IQ." },
-      { "t": "Cultural legacies", "p": ["Cultures pass on attitudes that shape behaviour long after their origins are forgotten. Gladwell links patterns in aviation safety to how directly people from different cultures speak to superiors.", "He also suggests that traditions of hard, meaningful work, like rice farming, shaped attitudes to persistence in maths."], "key": "Old cultural habits shape how we act long after we forget where they came from." },
-      { "t": "Opportunity can be designed", "p": ["If success depends on opportunity, then societies can create more of it: changing cut-off dates, extending school time, giving more people access.", "Outliers are not just gifted; they are products of history, community and chance."], "key": "Success is made by opportunity, and opportunity can be made for more people." }
+    "forWho": [
+      "Readers who enjoy surprising stories",
+      "Parents and educators",
+      "Anyone who wonders why some succeed"
     ],
-    "takeaways": ["Small early advantages compound", "Mastery needs many hours, and the chance to put them in", "Timing shapes opportunity", "Culture influences behaviour", "Societies can create more chances"]
+    "ideas": [
+      {
+        "t": "The Matthew effect",
+        "p": [
+          "In Canadian ice hockey, a striking share of top players were born early in the year. The cut-off date meant they were older and bigger when first selected, so they got better coaching and more practice.",
+          "Small early advantages grow into large ones. Success builds on success.",
+          "Gladwell found that in Canadian junior ice hockey, most top players were born in the first months of the year. The cut-off for age groups was January 1, so these children were older and bigger in their age group, got picked for better teams, got better coaching, and the small edge compounded. Success often comes from accumulated advantage."
+        ],
+        "key": "Small early advantages grow into large ones.",
+        "try": "Think of a small early advantage you or someone you know had, and how it grew."
+      },
+      {
+        "t": "Ten thousand hours",
+        "p": [
+          "Gladwell popularised research suggesting that mastery takes around ten thousand hours of practice. The Beatles played thousands of hours in Hamburg clubs before their fame.",
+          "But getting those hours requires opportunity: access to a computer, a stage or a coach at the right time.",
+          "Gladwell popularised research suggesting that world-class skill takes about ten thousand hours of practice. The Beatles played thousands of hours in Hamburg clubs before they became famous; Bill Gates had rare access to a computer as a teenager and programmed for years. The figure is a rough guide, and the practice had to be possible in the first place."
+        ],
+        "key": "Mastery takes years of practice, and the chance to practise.",
+        "try": "Add up roughly how many hours you’ve spent on your main skill, and plan the next hundred."
+      },
+      {
+        "t": "Timing matters",
+        "p": [
+          "Many of the richest people in history were born in a small window that let them seize a new industry at the right moment.",
+          "When you were born can shape your chances as much as who you are.",
+          "Many of the richest people in history, including Rockefeller and Carnegie, were born within a few years of each other in the 1830s, just right to profit from America’s industrial boom. Many software pioneers were born around 1955, ready when personal computers arrived. Being in the right place at the right moment shapes what talent can become."
+        ],
+        "key": "When you were born can matter as much as who you are.",
+        "try": "Ask what change is happening now in your field, and how you could be ready for it."
+      },
+      {
+        "t": "Practical intelligence",
+        "p": [
+          "Beyond a certain point, extra intelligence matters less than social skills: knowing how to talk to people in authority and get what you need.",
+          "Gladwell connects this to upbringing: some children are taught to negotiate with institutions, others to defer.",
+          "Chris Langan had a famously high IQ but struggled to finish college and make his way. Robert Oppenheimer, also brilliant, talked his way out of serious trouble at Cambridge. Gladwell argues the difference was practical intelligence, knowing how to talk to authority and ask for what you need, which children of educated families are often taught at home."
+        ],
+        "key": "Knowing how to deal with people in charge matters more than a few extra points of IQ.",
+        "try": "Next time you need help from an institution, prepare what to say and ask clearly, as if you belonged there."
+      },
+      {
+        "t": "Cultural legacies",
+        "p": [
+          "Cultures pass on attitudes that shape behaviour long after their origins are forgotten. Gladwell links patterns in aviation safety to how directly people from different cultures speak to superiors.",
+          "He also suggests that traditions of hard, meaningful work, like rice farming, shaped attitudes to persistence in maths.",
+          "Gladwell looks at plane crashes in which junior pilots hinted at problems instead of stating them, out of deference to the captain. Korean Air improved its record by training crews to speak more directly. He also suggests rice farming, with its year-round hard work, shaped cultures that value persistence, which may help explain strong maths performance in parts of Asia."
+        ],
+        "key": "Old cultural habits shape how we act long after we forget where they came from.",
+        "try": "If you see a problem at work, state it directly and clearly rather than hinting."
+      },
+      {
+        "t": "Opportunity can be designed",
+        "p": [
+          "If success depends on opportunity, then societies can create more of it: changing cut-off dates, extending school time, giving more people access.",
+          "Outliers are not just gifted; they are products of history, community and chance.",
+          "KIPP schools in poor neighbourhoods of New York gave children longer days, Saturday classes and shorter summer holidays. Their results improved dramatically. Gladwell notes that poorer children often lose ground over summer while richer ones keep learning. If success depends on opportunity, then opportunity can be built, by schools, communities and policy."
+        ],
+        "key": "Success is made by opportunity, and opportunity can be made for more people.",
+        "try": "Find one way you could give someone younger an opportunity that you once had, or wished you had."
+      }
+    ],
+    "takeaways": [
+      "Small early advantages compound",
+      "Mastery needs many hours, and the chance to put them in",
+      "Timing shapes opportunity",
+      "Culture influences behaviour",
+      "Societies can create more chances"
+    ]
   },
   {
     "id": "factfulness",
@@ -122,16 +515,80 @@
     "cat": "history",
     "hook": "The world is better than you think, and here’s why we get it wrong.",
     "about": "Physician and statistician Hans Rosling, with his son and daughter-in-law, shows that most people hold an outdated, overly gloomy view of the world. He explains ten instincts that distort our thinking and offers simple habits for seeing the world as it is.",
-    "forWho": ["Anyone who feels the news is all bad", "Teachers, journalists and policymakers", "Readers who like data told with warmth"],
-    "ideas": [
-      { "t": "We get the world wrong", "p": ["Rosling asked thousands of people simple questions about global health, poverty and education. Most did worse than chance, nearly always guessing that things were worse than they are.", "The problem isn’t lack of knowledge alone. Our instincts push us towards dramatic, negative views."], "key": "Most of us think the world is worse than it is, because our instincts lean towards drama." },
-      { "t": "The gap instinct", "p": ["We like to divide the world into two groups: rich and poor, developed and developing. But most people live in the middle.", "Rosling suggests four income levels instead. Most of humanity is on levels two and three, not in extreme poverty."], "key": "Most people live in the middle, not at the extremes." },
-      { "t": "The negativity instinct", "p": ["Bad news is more likely to be reported, and gradual improvements rarely make headlines. So we think things are getting worse.", "Things can be both bad and better. Child mortality is still too high, and it has fallen dramatically."], "key": "Things can be bad and getting better at the same time." },
-      { "t": "Straight lines and fear", "p": ["We assume trends will continue in a straight line, but many curves flatten or bend. Population growth, for example, is slowing as families get smaller.", "Fear makes us overrate frightening risks and miss real ones. Calculate the risk before reacting."], "key": "Trends bend, and frightening risks are not always the real ones." },
-      { "t": "Size, generalisation and blame", "p": ["A single number can mislead without comparison; always ask compared to what, and per person. Avoid treating whole groups as the same.", "When something goes wrong, we look for someone to blame. Look for causes and systems instead."], "key": "Compare every number with something, and look for causes, not culprits." },
-      { "t": "Factfulness as a habit", "p": ["Rosling’s cure is a set of habits: look for the majority in the middle, expect bad news, question straight lines, compare numbers, and resist urgency.", "A fact-based worldview is calmer and more useful. It helps us focus on the problems that most need solving."], "key": "Check the facts before you react, and the world looks calmer and clearer." }
+    "forWho": [
+      "Anyone who feels the news is all bad",
+      "Teachers, journalists and policymakers",
+      "Readers who like data told with warmth"
     ],
-    "takeaways": ["Most people are more pessimistic than the data", "Most of humanity lives in the middle", "Bad and better can both be true", "Compare numbers before judging them", "Look for systems, not villains"]
+    "ideas": [
+      {
+        "t": "We get the world wrong",
+        "p": [
+          "Rosling asked thousands of people simple questions about global health, poverty and education. Most did worse than chance, nearly always guessing that things were worse than they are.",
+          "The problem isn’t lack of knowledge alone. Our instincts push us towards dramatic, negative views.",
+          "Rosling asked thousands of people, including experts, simple questions about the world: how many girls finish primary school in low-income countries, how life expectancy has changed. Most did worse than chimpanzees choosing at random. The world has improved enormously, in poverty, child deaths and education, but our picture is stuck in the past and leans dramatic."
+        ],
+        "key": "Most of us think the world is worse than it is, because our instincts lean towards drama.",
+        "try": "Write down what you think the global average life expectancy is, then look it up."
+      },
+      {
+        "t": "The gap instinct",
+        "p": [
+          "We like to divide the world into two groups: rich and poor, developed and developing. But most people live in the middle.",
+          "Rosling suggests four income levels instead. Most of humanity is on levels two and three, not in extreme poverty.",
+          "The world isn’t split into rich and poor. Rosling divides it into four income levels, and most people live in the middle two. Talk of “developing” and “developed” countries hides this. When you see two groups with a gap between them, check the averages, the spread and the majority: often most people are in the middle."
+        ],
+        "key": "Most people live in the middle, not at the extremes.",
+        "try": "Next time you hear “us and them,” ask where most people actually fall between the two."
+      },
+      {
+        "t": "The negativity instinct",
+        "p": [
+          "Bad news is more likely to be reported, and gradual improvements rarely make headlines. So we think things are getting worse.",
+          "Things can be both bad and better. Child mortality is still too high, and it has fallen dramatically.",
+          "Bad news is more likely to be reported, and gradual improvements don’t make headlines. A world can be both bad and better: Rosling compares it to a premature baby in an incubator, still in danger but improving. Feeling that things are getting worse is often a feeling, not a fact. Remember the news is about the unusual."
+        ],
+        "key": "Things can be bad and getting better at the same time.",
+        "try": "After reading bad news today, look for one long-term trend on the same topic."
+      },
+      {
+        "t": "Straight lines and fear",
+        "p": [
+          "We assume trends will continue in a straight line, but many curves flatten or bend. Population growth, for example, is slowing as families get smaller.",
+          "Fear makes us overrate frightening risks and miss real ones. Calculate the risk before reacting.",
+          "Many trends are not straight lines: population growth is slowing as child deaths fall and families get smaller. Fear distorts risk: we fear plane crashes and terrorism far more than the numbers justify. Urgency pushes us into bad decisions. Rosling advises calming down, asking for data, and being wary of drastic action sold as the only option."
+        ],
+        "key": "Trends bend, and frightening risks are not always the real ones.",
+        "try": "When something feels urgent and frightening, wait a day and look for numbers before acting."
+      },
+      {
+        "t": "Size, generalisation and blame",
+        "p": [
+          "A single number can mislead without comparison; always ask compared to what, and per person. Avoid treating whole groups as the same.",
+          "When something goes wrong, we look for someone to blame. Look for causes and systems instead.",
+          "A single number seems large until compared with others; always ask what it is a share of. Generalising from one example puts whole countries or groups in one box. Blaming a villain stops us looking at systems. Rosling also warns about the single perspective: experts see problems through one lens, and every problem looks like a nail to someone with a hammer."
+        ],
+        "key": "Compare every number with something, and look for causes, not culprits.",
+        "try": "Next time you see a big number, find what it compares to before you react."
+      },
+      {
+        "t": "Factfulness as a habit",
+        "p": [
+          "Rosling’s cure is a set of habits: look for the majority in the middle, expect bad news, question straight lines, compare numbers, and resist urgency.",
+          "A fact-based worldview is calmer and more useful. It helps us focus on the problems that most need solving.",
+          "Factfulness is a habit: recognise when a dramatic story is pulling at you and check the instinct. Rosling admits he made mistakes too, including one in his medical work in Mozambique that he regretted. He hopes people will trust data, update their views, and see the world as it is, which helps them act wisely and feel less stressed."
+        ],
+        "key": "Check the facts before you react, and the world looks calmer and clearer.",
+        "try": "Pick one belief about the world you’ve held for years and check whether it is still true."
+      }
+    ],
+    "takeaways": [
+      "Most people are more pessimistic than the data",
+      "Most of humanity lives in the middle",
+      "Bad and better can both be true",
+      "Compare numbers before judging them",
+      "Look for systems, not villains"
+    ]
   },
   {
     "id": "why-we-sleep",
@@ -141,15 +598,79 @@
     "cat": "science",
     "hook": "Sleep is the foundation of health, memory and mood.",
     "about": "Neuroscientist Matthew Walker explains what sleep does for the body and mind, and what happens when we don’t get enough. His message is that sleep is not a luxury but a biological necessity, and that modern habits are cutting it short.",
-    "forWho": ["Anyone who sleeps badly", "Parents, students and shift workers", "Readers interested in health science"],
-    "ideas": [
-      { "t": "Two forces govern sleep", "p": ["Your body clock, the circadian rhythm, sets a daily cycle of alertness and sleepiness. Separately, a chemical called adenosine builds up the longer you’re awake, creating sleep pressure.", "Caffeine blocks adenosine, masking tiredness without removing it. When it wears off, the pressure is still there."], "key": "Your body clock and a build-up of sleep pressure decide when you feel sleepy." },
-      { "t": "The stages of sleep", "p": ["A night’s sleep moves through cycles of non-REM and REM sleep, about ninety minutes each. Deep non-REM sleep dominates early in the night, REM sleep later.", "Each stage has jobs. Cutting sleep short at either end removes specific benefits."], "key": "Each stage of sleep has its own job, so a short night loses some of them." },
-      { "t": "Sleep and memory", "p": ["Sleep before learning prepares the brain to take in new information. Sleep after learning helps fix it into long-term memory.", "REM sleep also helps us make creative connections and process emotional experiences, softening painful memories."], "key": "Sleep before learning makes room for new memories, and sleep after it keeps them." },
-      { "t": "The cost of too little", "p": ["Regularly sleeping less than seven hours is linked to many health problems: weakened immunity, weight gain, heart disease and poorer mental health.", "Tired people often underestimate how impaired they are. Drowsy driving causes many accidents."], "key": "Too little sleep harms almost every part of your health." },
-      { "t": "Modern life fights sleep", "p": ["Electric light, especially blue light from screens, delays the body’s release of melatonin. Alcohol fragments sleep and suppresses REM. Irregular schedules confuse the body clock.", "School and work hours often clash with natural rhythms, especially for teenagers, whose clocks run later."], "key": "Screens, alcohol and irregular hours all work against sleep." },
-      { "t": "Better sleep", "p": ["Keep a regular sleep schedule, even at weekends. Keep the bedroom cool, dark and quiet, and avoid screens before bed.", "Limit caffeine after midday and alcohol at night. If you can’t sleep, get up and do something relaxing rather than lying awake."], "key": "Go to bed and wake at the same times, in a cool, dark and quiet room." }
+    "forWho": [
+      "Anyone who sleeps badly",
+      "Parents, students and shift workers",
+      "Readers interested in health science"
     ],
-    "takeaways": ["Sleep is a biological necessity", "Body clock and sleep pressure govern sleep", "Sleep fixes memories and steadies emotions", "Short sleep harms body and mind", "Keep a regular schedule in a cool, dark room"]
+    "ideas": [
+      {
+        "t": "Two forces govern sleep",
+        "p": [
+          "Your body clock, the circadian rhythm, sets a daily cycle of alertness and sleepiness. Separately, a chemical called adenosine builds up the longer you’re awake, creating sleep pressure.",
+          "Caffeine blocks adenosine, masking tiredness without removing it. When it wears off, the pressure is still there.",
+          "The circadian rhythm is a roughly twenty-four-hour clock that tells you when to be awake. Sleep pressure comes from a chemical called adenosine that builds up the longer you’re awake. Caffeine blocks adenosine’s signal but doesn’t remove it, which is why you crash later. Caffeine also lingers for many hours, so an afternoon coffee can quietly harm your night’s sleep."
+        ],
+        "key": "Your body clock and a build-up of sleep pressure decide when you feel sleepy.",
+        "try": "Have your last coffee of the day before noon for a week and notice your sleep."
+      },
+      {
+        "t": "The stages of sleep",
+        "p": [
+          "A night’s sleep moves through cycles of non-REM and REM sleep, about ninety minutes each. Deep non-REM sleep dominates early in the night, REM sleep later.",
+          "Each stage has jobs. Cutting sleep short at either end removes specific benefits.",
+          "Sleep moves in ninety-minute cycles between non-REM sleep and REM sleep, the dreaming stage. Deep non-REM sleep dominates early in the night and REM later in the morning. Cutting the night short by setting an early alarm doesn’t trim sleep evenly: it cuts away a large share of the REM sleep that comes in the last hours."
+        ],
+        "key": "Each stage of sleep has its own job, so a short night loses some of them.",
+        "try": "Work out when you need to wake, count back eight hours, and set a bedtime alarm."
+      },
+      {
+        "t": "Sleep and memory",
+        "p": [
+          "Sleep before learning prepares the brain to take in new information. Sleep after learning helps fix it into long-term memory.",
+          "REM sleep also helps us make creative connections and process emotional experiences, softening painful memories.",
+          "Deep sleep moves memories from short-term storage in the hippocampus to long-term storage in the cortex, clearing room for new learning. Sleep before learning prepares the brain; sleep after learning fixes it. REM sleep connects ideas in new ways: people often solve problems after sleeping on them. All-nighters work against learning."
+        ],
+        "key": "Sleep before learning makes room for new memories, and sleep after it keeps them.",
+        "try": "Before an exam or big presentation, prepare earlier and sleep a full night before it."
+      },
+      {
+        "t": "The cost of too little",
+        "p": [
+          "Regularly sleeping less than seven hours is linked to many health problems: weakened immunity, weight gain, heart disease and poorer mental health.",
+          "Tired people often underestimate how impaired they are. Drowsy driving causes many accidents.",
+          "Walker links short sleep to higher risks of many illnesses, weakened immunity, weight gain, and drowsy-driving accidents. People who sleep six hours for a couple of weeks perform as badly as those who missed a night entirely, but they don’t notice. Some of his figures have been questioned by other scientists, yet the broad case for sleep is strong."
+        ],
+        "key": "Too little sleep harms almost every part of your health.",
+        "try": "Track your sleep for a week. If you’re averaging under seven hours, add thirty minutes."
+      },
+      {
+        "t": "Modern life fights sleep",
+        "p": [
+          "Electric light, especially blue light from screens, delays the body’s release of melatonin. Alcohol fragments sleep and suppresses REM. Irregular schedules confuse the body clock.",
+          "School and work hours often clash with natural rhythms, especially for teenagers, whose clocks run later.",
+          "Electric light, especially blue light from screens, delays melatonin, the hormone that signals darkness. Warm bedrooms, alcohol (which sedates but fragments sleep), irregular schedules and early school times all work against sleep. Alarm clocks jolt the heart. Walker argues society undervalues sleep, treating it as laziness rather than a basic need."
+        ],
+        "key": "Screens, alcohol and irregular hours all work against sleep.",
+        "try": "Dim the lights and put screens away an hour before bed tonight."
+      },
+      {
+        "t": "Better sleep",
+        "p": [
+          "Keep a regular sleep schedule, even at weekends. Keep the bedroom cool, dark and quiet, and avoid screens before bed.",
+          "Limit caffeine after midday and alcohol at night. If you can’t sleep, get up and do something relaxing rather than lying awake.",
+          "Walker’s advice: keep a regular schedule, even at weekends; keep the bedroom cool and dark; avoid caffeine and alcohol late in the day; don’t lie in bed awake for long, get up and do something calm instead. Exercise helps, but not too close to bedtime. For lasting insomnia, cognitive behavioural therapy works better than sleeping pills."
+        ],
+        "key": "Go to bed and wake at the same times, in a cool, dark and quiet room.",
+        "try": "Choose one change from the list, such as a fixed wake-up time, and keep it every day for two weeks."
+      }
+    ],
+    "takeaways": [
+      "Sleep is a biological necessity",
+      "Body clock and sleep pressure govern sleep",
+      "Sleep fixes memories and steadies emotions",
+      "Short sleep harms body and mind",
+      "Keep a regular schedule in a cool, dark room"
+    ]
   }
 ]

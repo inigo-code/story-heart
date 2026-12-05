@@ -26,7 +26,7 @@ import {
 import { ArticleRow, FeedBadge, ItemRow } from '@/ui/articles';
 import { openMenu } from '@/ui/menu';
 import { Rise, Tap, tick } from '@/ui/motion';
-import { Button, Chip, Empty, Icon, Page, RoundButton, SectionHead, T } from '@/ui/parts';
+import { Button, Chip, Empty, Icon, Page, RoundButton, SectionHead, T, useRefresh } from '@/ui/parts';
 import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
@@ -128,6 +128,8 @@ function Later({ onAdd }: { onAdd: () => void }) {
   const unread = saved.filter((a) => !a.readAt);
   const read = saved.filter((a) => !!a.readAt).sort((a, b) => (b.readAt ?? 0) - (a.readAt ?? 0));
   const shown = show === 'unread' ? unread : read;
+  // Pull down: pages saved with no connection are fetched again.
+  useRefresh(() => retryWaiting());
   const more = (a: Article) => {
     tick();
     openMenu(a.title, [
@@ -200,6 +202,8 @@ function Feeds() {
       live = false;
     };
   }, [key, round]);
+  // Pull down: every feed asked for its newest, as the refresh button does.
+  useRefresh(key ? () => allItems(true).then(setItems) : undefined);
   const byId = new Map(feeds.map((f) => [f.id, f]));
   const [limit, setLimit] = useState(25);
   const all = items.filter((it) => byId.has(it.feed) && (!only || it.feed === only));
@@ -318,7 +322,7 @@ function Popular() {
                   accessibilityState={{ checked: on, busy: busy === f.url }}
                   accessibilityLabel={f.title}
                   scale={0.95}
-                  style={{ height: 40, borderRadius: R.pill, paddingLeft: 11, paddingRight: 15, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: on ? C.ink : C.card, borderWidth: on ? 0 : 1, borderColor: C.outline }}>
+                  style={{ minHeight: 40, borderRadius: R.pill, paddingLeft: 11, paddingRight: 15, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: on ? C.ink : C.card, borderWidth: on ? 0 : 1, borderColor: C.outline }}>
                   {busy === f.url ? <ActivityIndicator size="small" color={on ? C.onInk : C.ink} /> : <Icon name={on ? 'check' : 'add'} size={18} color={on ? C.onInk : C.ink} />}
                   <T v="label" color={on ? C.onInk : C.ink} style={{ fontSize: 13.5 }}>
                     {f.title}

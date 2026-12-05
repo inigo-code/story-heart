@@ -55,6 +55,13 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **Follows kept, folders, summaries, auto-download (QA.md 133 to 139), test APK `dist/storyheart-1.0.1-test10.apk`:**
+  the start-up tidy-up had been deleting the shows followed (and imported shows' names) at every start; fixed in
+  `tidy.ts`, but a phone that lost them gets them back only by sync or a new import. Folders use `genreOf` (Apple's top
+  genres). New episodes download by themselves when the reader turns it on in Downloads (`autoDownload.ts`, the local
+  module `modules/network-kind`); it runs while the app is open (15 s after start, on return after an hour, after a
+  follow, after pull to refresh in Podcasts), not with the app closed. 47 key-ideas summaries with a Try this per idea.
+  Not yet seen on a real phone: auto-download over real Wi-Fi, and how smooth it all feels there.
 - **Designed covers as pictures (QA.md 132), test APK `dist/storyheart-1.0.1-test9.apk`:** small covers show one of
   99 bundled pictures (`assets/covers/shapes/`, made by `node scripts/make-cover-shapes.mjs` from `src/ui/coverShapes.ts`;
   run it again after changing a shape or the palette); big ones draw the same paths. The Audiobooks shelf's first fling

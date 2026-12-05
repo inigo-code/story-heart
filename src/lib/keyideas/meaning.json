@@ -7,15 +7,70 @@
     "cat": "meaning",
     "hook": "Even in the worst conditions, we can choose our attitude.",
     "about": "Psychiatrist Viktor Frankl survived Nazi concentration camps. In the first part of his book he describes life there and what helped some prisoners endure. In the second he sets out logotherapy, his approach built on the idea that our main drive is not pleasure or power but meaning.",
-    "forWho": ["Anyone going through a hard time", "Readers seeking purpose", "People interested in psychology and history"],
-    "ideas": [
-      { "t": "Life in the camps", "p": ["Frankl describes three phases prisoners went through: shock on arrival, apathy as suffering became routine, and disorientation after liberation.", "Amid starvation and cruelty, he noticed that those who held on to something, a person they loved, work to finish, a faith, were more likely to survive."], "key": "Those who had something to live for were more likely to survive." },
-      { "t": "The last of the freedoms", "p": ["Everything can be taken from a person except one thing: the freedom to choose one’s attitude in any given circumstances.", "Frankl saw prisoners who gave away their last bread to comfort others. Even in the camps, people decided what kind of person they would become."], "key": "Even when everything is taken, you can still choose your attitude." },
-      { "t": "Meaning, not pleasure", "p": ["Frankl believed the deepest human drive is the will to meaning. When it’s frustrated, people may fill the emptiness with pleasure or power, without finding peace.", "Meaning isn’t invented; it’s discovered, and it’s specific to each person and moment."], "key": "People need meaning more than pleasure, and each of us finds our own." },
-      { "t": "Three paths to meaning", "p": ["We find meaning by creating a work or doing a deed; by experiencing something or encountering someone, especially through love; and by the attitude we take to unavoidable suffering.", "Suffering itself has no meaning, but how we bear it can give life meaning when it cannot be avoided."], "key": "Meaning comes from what we create, whom we love, and how we bear what we can’t avoid." },
-      { "t": "Life asks the questions", "p": ["Rather than asking what we expect from life, Frankl suggests asking what life expects from us. Each situation is a question we answer through our actions.", "Responsibility is at the heart of this view: we are responsible for answering well."], "key": "Stop asking what you expect from life; life is asking something of you." }
+    "forWho": [
+      "Anyone going through a hard time",
+      "Readers seeking purpose",
+      "People interested in psychology and history"
     ],
-    "takeaways": ["We can always choose our attitude", "Meaning is our deepest drive", "Meaning comes from work, love and courage in suffering", "Life asks us questions; we answer by acting", "A why to live helps us bear almost any how"]
+    "ideas": [
+      {
+        "t": "Life in the camps",
+        "p": [
+          "Frankl describes three phases prisoners went through: shock on arrival, apathy as suffering became routine, and disorientation after liberation.",
+          "Amid starvation and cruelty, he noticed that those who held on to something, a person they loved, work to finish, a faith, were more likely to survive.",
+          "Frankl describes three stages: shock on arrival, then apathy as feelings dulled to survive, then after liberation a strange disbelief, where joy took time to return. He saw that prisoners who lost faith in the future, often around a date they had hoped to be freed, gave up and died soon after. Hope, or its loss, could decide survival."
+        ],
+        "key": "Those who had something to live for were more likely to survive.",
+        "try": "Think of a hard stretch in your life. What kept you going? Write it down."
+      },
+      {
+        "t": "The last of the freedoms",
+        "p": [
+          "Everything can be taken from a person except one thing: the freedom to choose one’s attitude in any given circumstances.",
+          "Frankl saw prisoners who gave away their last bread to comfort others. Even in the camps, people decided what kind of person they would become.",
+          "Everything can be taken from a person but one thing: the freedom to choose one’s attitude in any set of circumstances. Frankl saw prisoners give away their last bread to others. Between stimulus and response there is a space, and in that space is our freedom. The way we bear unavoidable suffering can itself give life meaning."
+        ],
+        "key": "Even when everything is taken, you can still choose your attitude.",
+        "try": "Next time something goes wrong, pause and choose your response before reacting."
+      },
+      {
+        "t": "Meaning, not pleasure",
+        "p": [
+          "Frankl believed the deepest human drive is the will to meaning. When it’s frustrated, people may fill the emptiness with pleasure or power, without finding peace.",
+          "Meaning isn’t invented; it’s discovered, and it’s specific to each person and moment.",
+          "Frankl disagreed with Freud, who saw people as driven by pleasure, and with Adler, who stressed power. The main drive, he said, is meaning. Success and happiness can’t be pursued directly; they follow as side effects of dedicating yourself to a cause greater than yourself or to another person. The existential vacuum, boredom and emptiness, comes from a lack of meaning."
+        ],
+        "key": "People need meaning more than pleasure, and each of us finds our own.",
+        "try": "Ask yourself: who or what am I doing this for? Write the answer down."
+      },
+      {
+        "t": "Three paths to meaning",
+        "p": [
+          "We find meaning by creating a work or doing a deed; by experiencing something or encountering someone, especially through love; and by the attitude we take to unavoidable suffering.",
+          "Suffering itself has no meaning, but how we bear it can give life meaning when it cannot be avoided.",
+          "Frankl named three sources of meaning: creating a work or doing a deed; experiencing something or encountering someone, such as love or beauty; and the attitude we take toward unavoidable suffering. In the camp, he found meaning in thinking of his wife, and in imagining himself giving lectures about the psychology of the camps after the war."
+        ],
+        "key": "Meaning comes from what we create, whom we love, and how we bear what we can’t avoid.",
+        "try": "Name one thing you create, one person or thing you love, and one hardship you’ve borne well."
+      },
+      {
+        "t": "Life asks the questions",
+        "p": [
+          "Rather than asking what we expect from life, Frankl suggests asking what life expects from us. Each situation is a question we answer through our actions.",
+          "Responsibility is at the heart of this view: we are responsible for answering well.",
+          "We shouldn’t ask what the meaning of life is in general, Frankl says. Life asks us, and we answer by our actions, moment by moment. His logotherapy helps people find meaning in their particular situations. He gave the example of a grieving widower: Frankl asked what would have happened if he had died first. His wife was spared that pain, and the man’s suffering took on meaning."
+        ],
+        "key": "Stop asking what you expect from life; life is asking something of you.",
+        "try": "Ask: what is life asking of me right now, in this particular situation?"
+      }
+    ],
+    "takeaways": [
+      "We can always choose our attitude",
+      "Meaning is our deepest drive",
+      "Meaning comes from work, love and courage in suffering",
+      "Life asks us questions; we answer by acting",
+      "A why to live helps us bear almost any how"
+    ]
   },
   {
     "id": "ikigai",
@@ -25,15 +80,70 @@
     "cat": "meaning",
     "hook": "The Japanese secret to a long and happy life.",
     "about": "The authors visited Okinawa, home to many of the world’s oldest people, to learn how they live. They connect long life to ikigai, a reason for being, and to habits of activity, community, gentle eating and flow.",
-    "forWho": ["Anyone seeking a sense of purpose", "Readers curious about longevity", "People who like gentle, practical philosophy"],
-    "ideas": [
-      { "t": "A reason to get up", "p": ["Ikigai roughly means a reason for being: what makes life worth living. In Okinawa, many elders can name theirs, from tending a garden to caring for grandchildren.", "There’s no word for retirement in the traditional sense. People keep doing what they love for as long as they can."], "key": "A long life is easier to live with a reason to get up each morning." },
-      { "t": "Stay active, don’t retire", "p": ["Okinawan elders move throughout the day: gardening, walking, light exercise. They rarely do intense workouts, but they almost never sit still for long.", "Keeping the mind active matters too: learning, playing games and staying curious."], "key": "Keep body and mind moving gently all your life." },
-      { "t": "Eat lightly", "p": ["A traditional saying advises stopping eating when you’re about eighty percent full. Okinawan meals are varied, rich in vegetables and modest in portion.", "Food is eaten slowly and often with others."], "key": "Eat slowly, eat varied food, and stop before you are full." },
-      { "t": "Find flow", "p": ["Flow is the state of being fully absorbed in an activity that challenges you just enough. Time seems to vanish.", "Choose tasks that are neither too easy nor too hard, remove distractions, and focus on one thing at a time."], "key": "Lose yourself in work that stretches you just enough." },
-      { "t": "Community and calm", "p": ["Okinawans belong to close groups, called moai, that support each other emotionally and financially throughout life. Strong friendships protect health.", "They also cultivate calm: not rushing, smiling, giving thanks, and living in the moment."], "key": "Close friends and an unhurried pace protect health as much as anything." }
+    "forWho": [
+      "Anyone seeking a sense of purpose",
+      "Readers curious about longevity",
+      "People who like gentle, practical philosophy"
     ],
-    "takeaways": ["Find your reason for being", "Keep moving and keep learning", "Eat until mostly full", "Seek flow in your activities", "Nurture close friendships and calm"]
+    "ideas": [
+      {
+        "t": "A reason to get up",
+        "p": [
+          "Ikigai roughly means a reason for being: what makes life worth living. In Okinawa, many elders can name theirs, from tending a garden to caring for grandchildren.",
+          "There’s no word for retirement in the traditional sense. People keep doing what they love for as long as they can.",
+          "Ikigai is often drawn as where what you love, what you’re good at, what the world needs and what you can be paid for overlap. García and Miralles found that people in Okinawa, among the longest-lived on earth, keep their ikigai into old age, whether it is caring for grandchildren, fishing or a craft. Having a reason to get up keeps people healthy."
+        ],
+        "key": "A long life is easier to live with a reason to get up each morning.",
+        "try": "Write down what you love, what you’re good at, what the world needs, and what pays. See where they overlap."
+      },
+      {
+        "t": "Stay active, don’t retire",
+        "p": [
+          "Okinawan elders move throughout the day: gardening, walking, light exercise. They rarely do intense workouts, but they almost never sit still for long.",
+          "Keeping the mind active matters too: learning, playing games and staying curious.",
+          "In Okinawa there is no word for retirement. Older people keep gardening, walking, gathering and working at a gentle pace. The authors recommend natural movement through the day, as well as practices like yoga, tai chi and radio taiso, a set of morning exercises done together. Movement and social contact keep both body and mind young."
+        ],
+        "key": "Keep body and mind moving gently all your life.",
+        "try": "Find a way to add movement to your day without a gym, such as walking to the shop or gardening."
+      },
+      {
+        "t": "Eat lightly",
+        "p": [
+          "A traditional saying advises stopping eating when you’re about eighty percent full. Okinawan meals are varied, rich in vegetables and modest in portion.",
+          "Food is eaten slowly and often with others.",
+          "Okinawans practise hara hachi bu: stop eating when you’re eighty percent full. Their diet is rich in vegetables, tofu, sweet potatoes and fish, eaten in small portions on small plates, and they drink green tea. The authors link eating less with lower rates of heart disease and better ageing."
+        ],
+        "key": "Eat slowly, eat varied food, and stop before you are full.",
+        "try": "At your next meal, use a smaller plate and stop when you’re mostly full."
+      },
+      {
+        "t": "Find flow",
+        "p": [
+          "Flow is the state of being fully absorbed in an activity that challenges you just enough. Time seems to vanish.",
+          "Choose tasks that are neither too easy nor too hard, remove distractions, and focus on one thing at a time.",
+          "Flow, a term from the psychologist Mihaly Csikszentmihalyi, is the state of being so absorbed that time disappears. It comes when a task is challenging but within reach, the goal is clear, and distractions are gone. The authors suggest that people with an ikigai spend much of their time in flow, and that craftsmen and artists keep this into old age."
+        ],
+        "key": "Lose yourself in work that stretches you just enough.",
+        "try": "Choose a task you enjoy, remove distractions, and give it your full attention for an hour."
+      },
+      {
+        "t": "Community and calm",
+        "p": [
+          "Okinawans belong to close groups, called moai, that support each other emotionally and financially throughout life. Strong friendships protect health.",
+          "They also cultivate calm: not rushing, smiling, giving thanks, and living in the moment.",
+          "Okinawan villages have moai, small groups that meet regularly and support each other financially and emotionally. Friendship and belonging lower stress and give a sense of security. The authors also draw on Stoicism and Japanese ideas like wabi-sabi, finding beauty in imperfection, and ichi-go ichi-e, treasuring each moment because it won’t come again."
+        ],
+        "key": "Close friends and an unhurried pace protect health as much as anything.",
+        "try": "Arrange a regular meetup with a few friends, even just once a month."
+      }
+    ],
+    "takeaways": [
+      "Find your reason for being",
+      "Keep moving and keep learning",
+      "Eat until mostly full",
+      "Seek flow in your activities",
+      "Nurture close friendships and calm"
+    ]
   },
   {
     "id": "four-agreements",
@@ -43,15 +153,70 @@
     "cat": "meaning",
     "hook": "Four simple promises to yourself for personal freedom.",
     "about": "Drawing on Toltec wisdom, Don Miguel Ruiz argues that we grow up accepting agreements about who we are and how the world works, many of which cause suffering. He offers four new agreements to replace them.",
-    "forWho": ["Readers wanting a short guide to inner peace", "Anyone struggling with self-judgement", "People drawn to spiritual teaching"],
-    "ideas": [
-      { "t": "Domestication and the dream", "p": ["From childhood we learn rules and beliefs from family and society. We come to judge ourselves by them, often harshly.", "Ruiz calls this domestication. Breaking old agreements and making new ones is the path to freedom."], "key": "Much of our suffering comes from rules we were taught and never chose." },
-      { "t": "Be impeccable with your word", "p": ["Words are powerful; they can create or destroy. Speak with integrity, say only what you mean, and avoid using words against yourself or gossiping about others.", "Ruiz sees this as the most important agreement and the hardest to keep."], "key": "Say only what you mean, and never turn words against yourself or others." },
-      { "t": "Don’t take anything personally", "p": ["Nothing others do is because of you. What people say and do reflects their own beliefs and experiences.", "When you stop taking things personally, you’re freed from much needless suffering."], "key": "What others say and do is about them, not you." },
-      { "t": "Don’t make assumptions", "p": ["We assume we know what others think and feel, then react to our assumptions. This causes misunderstanding and drama.", "Find the courage to ask questions and express what you really want."], "key": "Ask instead of assuming, and say what you really want." },
-      { "t": "Always do your best", "p": ["Your best changes from moment to moment: it’s different when you’re tired or well rested. Simply do your best in each situation.", "Doing your best frees you from self-judgement and regret, and makes the other three agreements possible."], "key": "Your best changes day to day; give it, and let regret go." }
+    "forWho": [
+      "Readers wanting a short guide to inner peace",
+      "Anyone struggling with self-judgement",
+      "People drawn to spiritual teaching"
     ],
-    "takeaways": ["Speak with integrity", "Others’ actions are about them, not you", "Ask instead of assuming", "Do your best, whatever it is today", "Replace old agreements with freeing ones"]
+    "ideas": [
+      {
+        "t": "Domestication and the dream",
+        "p": [
+          "From childhood we learn rules and beliefs from family and society. We come to judge ourselves by them, often harshly.",
+          "Ruiz calls this domestication. Breaking old agreements and making new ones is the path to freedom.",
+          "Ruiz uses Toltec wisdom from ancient Mexico. From childhood we are domesticated: taught beliefs and rules by parents, school and society, and rewarded or punished until we agree. We then judge and punish ourselves with an inner Judge and Victim. These agreements, most of which we never chose, make a dream of suffering. The four agreements are new ones to replace them."
+        ],
+        "key": "Much of our suffering comes from rules we were taught and never chose.",
+        "try": "Write down one rule about yourself you were taught as a child that you no longer agree with."
+      },
+      {
+        "t": "Be impeccable with your word",
+        "p": [
+          "Words are powerful; they can create or destroy. Speak with integrity, say only what you mean, and avoid using words against yourself or gossiping about others.",
+          "Ruiz sees this as the most important agreement and the hardest to keep.",
+          "The word is powerful: it can create or destroy. Being impeccable means not speaking against yourself or others, avoiding gossip, and using words in the direction of truth and love. Ruiz compares gossip to a computer virus spreading poison between minds. A single careless remark can stay with someone for years."
+        ],
+        "key": "Say only what you mean, and never turn words against yourself or others.",
+        "try": "For one day, say nothing about anyone who isn’t present that you wouldn’t say to their face."
+      },
+      {
+        "t": "Don’t take anything personally",
+        "p": [
+          "Nothing others do is because of you. What people say and do reflects their own beliefs and experiences.",
+          "When you stop taking things personally, you’re freed from much needless suffering.",
+          "What others say and do is a projection of their own reality, their own dream. Even praise is about them. When you don’t take things personally, you become immune to much needless suffering. This doesn’t mean ignoring feedback; it means not letting someone’s anger or opinion define your worth."
+        ],
+        "key": "What others say and do is about them, not you.",
+        "try": "Next time someone is rude to you, remind yourself it says more about their day than about you."
+      },
+      {
+        "t": "Don’t make assumptions",
+        "p": [
+          "We assume we know what others think and feel, then react to our assumptions. This causes misunderstanding and drama.",
+          "Find the courage to ask questions and express what you really want.",
+          "We assume others know what we want, and that we know what they think, then we suffer when we’re wrong. Many conflicts in relationships start with assumptions. The remedy is to ask questions and say clearly what you want. Communicate as clearly as you can, so there are no misunderstandings, sadness or drama."
+        ],
+        "key": "Ask instead of assuming, and say what you really want.",
+        "try": "Catch one assumption you’re making about someone today, and ask them directly instead."
+      },
+      {
+        "t": "Always do your best",
+        "p": [
+          "Your best changes from moment to moment: it’s different when you’re tired or well rested. Simply do your best in each situation.",
+          "Doing your best frees you from self-judgement and regret, and makes the other three agreements possible.",
+          "Your best changes from moment to moment: it will be different when you’re tired or sick. Doing your best means neither overdoing it, which drains you, nor doing less, which brings regret. When you always do your best, there is no room for the Judge to punish you. Action, not intention, is what matters, done for its own sake rather than reward."
+        ],
+        "key": "Your best changes day to day; give it, and let regret go.",
+        "try": "At the end of today, ask yourself whether you did your best given how you felt, and leave it there."
+      }
+    ],
+    "takeaways": [
+      "Speak with integrity",
+      "Others’ actions are about them, not you",
+      "Ask instead of assuming",
+      "Do your best, whatever it is today",
+      "Replace old agreements with freeing ones"
+    ]
   },
   {
     "id": "meditations",
@@ -62,16 +227,80 @@
     "free": true,
     "hook": "A Roman emperor’s private notes on living well.",
     "about": "Marcus Aurelius, emperor of Rome, wrote these notes to himself, never meaning to publish them. They’re a Stoic’s reminders: focus on what you control, act with virtue, accept what nature brings, and remember how short life is. The book is in the public domain and free to read in Story Heart.",
-    "forWho": ["Anyone curious about Stoic philosophy", "People seeking calm under pressure", "Leaders who carry heavy responsibility"],
-    "ideas": [
-      { "t": "Gratitude to his teachers", "p": ["The first book lists what Marcus learned from family, friends and teachers: modesty, self-control, patience, honesty, the value of a simple life.", "It’s a model of how to look for the good in the people around us."], "key": "Look for the good in the people who shaped you, and thank them for it." },
-      { "t": "What’s in your control", "p": ["Some things are up to us: our judgements, choices and actions. Most things are not: other people, events, fame, health.", "Peace comes from focusing on our own judgements. It’s not things that disturb us, but our opinions about them."], "key": "Things don’t trouble us; our judgements about them do." },
-      { "t": "Prepare for difficult people", "p": ["Marcus begins some days by reminding himself he’ll meet ungrateful, arrogant and dishonest people. They act from ignorance of good and evil.", "He can’t be harmed by them unless he chooses to be, and he’s made to work with them, like hands and feet."], "key": "Expect difficult people, and don’t let them make you one." },
-      { "t": "Life is short", "p": ["Again and again he reminds himself how brief life is. Emperors, cities and empires all pass away and are forgotten.", "This isn’t gloomy but freeing: there’s no time to waste on what doesn’t matter. Do each act as if it were your last."], "key": "Life is short, so spend none of it on what doesn’t matter." },
-      { "t": "Accept nature’s course", "p": ["Everything changes; change is nature’s way. Loss and death are part of the whole, not evils.", "Love what happens, Marcus advises, since it’s woven into the fabric of things, and make your own part in it good."], "key": "Change is how nature works; accept it and play your part well." },
-      { "t": "Serve the common good", "p": ["We’re made for one another, like bees in a hive. What doesn’t benefit the hive doesn’t benefit the bee.", "Do your duty, act justly and kindly, and don’t expect praise for it, as a vine bears grapes without asking for thanks."], "key": "What is good for everyone is good for you." }
+    "forWho": [
+      "Anyone curious about Stoic philosophy",
+      "People seeking calm under pressure",
+      "Leaders who carry heavy responsibility"
     ],
-    "takeaways": ["Focus on your judgements and actions", "Expect difficult people and don’t be harmed by them", "Remember life is short", "Accept change as nature’s way", "Act for the common good without seeking praise"]
+    "ideas": [
+      {
+        "t": "Gratitude to his teachers",
+        "p": [
+          "The first book lists what Marcus learned from family, friends and teachers: modesty, self-control, patience, honesty, the value of a simple life.",
+          "It’s a model of how to look for the good in the people around us.",
+          "Marcus opens the book by thanking the people who shaped him: his grandfather for good character, his mother for generosity, his teachers for Stoic philosophy, his adoptive father Antoninus for steadiness and fairness. Book One is a list of debts. It shows the humility of the most powerful man in the world, and a habit of noticing what others gave."
+        ],
+        "key": "Look for the good in the people who shaped you, and thank them for it.",
+        "try": "Write a short list of people who shaped you and what each one taught you."
+      },
+      {
+        "t": "What’s in your control",
+        "p": [
+          "Some things are up to us: our judgements, choices and actions. Most things are not: other people, events, fame, health.",
+          "Peace comes from focusing on our own judgements. It’s not things that disturb us, but our opinions about them.",
+          "Some things are up to us, our judgements, intentions and actions, and others are not, such as fame, wealth and other people’s choices. Marcus repeats that disturbance comes from our opinions about events, not from the events. Remove the judgement “I have been harmed,” and the harm is removed. This is the heart of Stoic calm."
+        ],
+        "key": "Things don’t trouble us; our judgements about them do.",
+        "try": "When something upsets you today, separate the event from your judgement of it."
+      },
+      {
+        "t": "Prepare for difficult people",
+        "p": [
+          "Marcus begins some days by reminding himself he’ll meet ungrateful, arrogant and dishonest people. They act from ignorance of good and evil.",
+          "He can’t be harmed by them unless he chooses to be, and he’s made to work with them, like hands and feet.",
+          "Marcus begins one entry by reminding himself that today he will meet interfering, ungrateful, arrogant and envious people. They act from ignorance of good and evil, and they cannot truly harm him. We are made for cooperation, like hands or feet. So he prepares to meet them without anger, and to correct them gently if he can."
+        ],
+        "key": "Expect difficult people, and don’t let them make you one.",
+        "try": "Each morning this week, take a minute to expect difficulty, and decide to meet it calmly."
+      },
+      {
+        "t": "Life is short",
+        "p": [
+          "Again and again he reminds himself how brief life is. Emperors, cities and empires all pass away and are forgotten.",
+          "This isn’t gloomy but freeing: there’s no time to waste on what doesn’t matter. Do each act as if it were your last.",
+          "Marcus often reflects on how brief life is, and how quickly even famous names are forgotten. Alexander the Great and his mule driver were both reduced to the same dust. This isn’t meant to depress but to focus: do each act as if it were your last, without hurry, pretence or self-pity, and stop wasting time on what others think."
+        ],
+        "key": "Life is short, so spend none of it on what doesn’t matter.",
+        "try": "Ask yourself before one task today: if this were the last thing I did, how would I do it?"
+      },
+      {
+        "t": "Accept nature’s course",
+        "p": [
+          "Everything changes; change is nature’s way. Loss and death are part of the whole, not evils.",
+          "Love what happens, Marcus advises, since it’s woven into the fabric of things, and make your own part in it good.",
+          "Everything changes: the universe is change, and life is opinion. Marcus compares time to a river of passing events. Loss, ageing and death are natural, as natural as ripening fruit. To resist them is to fight nature. Accepting them, even loving what happens, as the Stoics put it, brings peace and frees energy for what we can do."
+        ],
+        "key": "Change is how nature works; accept it and play your part well.",
+        "try": "Think of a change you’re resisting. Write how you would act if you accepted it fully."
+      },
+      {
+        "t": "Serve the common good",
+        "p": [
+          "We’re made for one another, like bees in a hive. What doesn’t benefit the hive doesn’t benefit the bee.",
+          "Do your duty, act justly and kindly, and don’t expect praise for it, as a vine bears grapes without asking for thanks.",
+          "Marcus saw himself as part of a whole, a citizen of the world. What doesn’t benefit the hive doesn’t benefit the bee. Our purpose is to act justly and serve the common good, and to do it without expecting thanks, as a vine bears grapes without asking for credit. Kindness, he wrote, is invincible when it is sincere."
+        ],
+        "key": "What is good for everyone is good for you.",
+        "try": "Do one helpful thing today without telling anyone about it."
+      }
+    ],
+    "takeaways": [
+      "Focus on your judgements and actions",
+      "Expect difficult people and don’t be harmed by them",
+      "Remember life is short",
+      "Accept change as nature’s way",
+      "Act for the common good without seeking praise"
+    ]
   },
   {
     "id": "art-of-war",
@@ -82,16 +311,80 @@
     "free": true,
     "hook": "Win by knowing yourself, your rival and the ground.",
     "about": "This ancient Chinese text on strategy, attributed to the general Sun Tzu, has been read for centuries by soldiers, leaders and business people. Its core message is that the best victories are won before battle, through planning, knowledge and deception. It is in the public domain and free to read in Story Heart.",
-    "forWho": ["Strategists, leaders and managers", "Anyone facing competition", "Readers of classic philosophy"],
-    "ideas": [
-      { "t": "Win without fighting", "p": ["The highest skill isn’t winning a hundred battles but defeating the enemy without fighting at all. Battle is costly even for the winner.", "Disrupt your opponent’s plans and alliances first; attacking cities is the last resort."], "key": "The greatest victory is the one that needs no battle." },
-      { "t": "Know yourself and the enemy", "p": ["If you know the enemy and know yourself, you need not fear the outcome of a hundred battles. Knowing only yourself gives an even chance; knowing neither means defeat.", "Information is everything, which is why Sun Tzu values spies so highly."], "key": "Know yourself and your opponent, and you need not fear the outcome." },
-      { "t": "Plan before you act", "p": ["Victory comes from careful calculation beforehand. Compare the two sides on moral purpose, weather, terrain, command and discipline.", "The general who makes many calculations before battle wins; the one who makes few loses."], "key": "Battles are won in the planning, before they begin." },
-      { "t": "All warfare is deception", "p": ["When able, appear unable; when near, appear far. Lure the enemy with bait, strike where they are unprepared.", "Shape the situation so the opponent moves as you wish."], "key": "Seem weak where you are strong, and strike where you are not expected." },
-      { "t": "Be like water", "p": ["Water shapes its course according to the ground. An army should avoid strength and strike weakness, adapting to circumstances.", "There are no fixed rules in war; success comes from flexibility."], "key": "Like water, avoid what is strong and flow towards what is weak." },
-      { "t": "Leadership", "p": ["A good general is wise, sincere, humane, courageous and strict. Treat soldiers like your own children and they will follow you anywhere.", "Avoid the general’s faults: recklessness, cowardice, a hot temper, too much concern for reputation, or too much worry for the troops to make hard choices."], "key": "Lead with wisdom and care, and people will follow you anywhere." }
+    "forWho": [
+      "Strategists, leaders and managers",
+      "Anyone facing competition",
+      "Readers of classic philosophy"
     ],
-    "takeaways": ["The best victory needs no battle", "Know yourself and your rival", "Calculate before acting", "Strike weakness, avoid strength, adapt like water", "Lead with wisdom, care and discipline"]
+    "ideas": [
+      {
+        "t": "Win without fighting",
+        "p": [
+          "The highest skill isn’t winning a hundred battles but defeating the enemy without fighting at all. Battle is costly even for the winner.",
+          "Disrupt your opponent’s plans and alliances first; attacking cities is the last resort.",
+          "Sun Tzu writes that the supreme art of war is to subdue the enemy without fighting. The best strategy attacks the enemy’s plans, then their alliances, then their army, and only last their cities. Prolonged war drains any state. In daily life, the lesson is to look for ways to achieve aims that avoid open conflict and needless cost."
+        ],
+        "key": "The greatest victory is the one that needs no battle.",
+        "try": "Before a confrontation, ask how you could get what you need without a fight."
+      },
+      {
+        "t": "Know yourself and the enemy",
+        "p": [
+          "If you know the enemy and know yourself, you need not fear the outcome of a hundred battles. Knowing only yourself gives an even chance; knowing neither means defeat.",
+          "Information is everything, which is why Sun Tzu values spies so highly.",
+          "If you know the enemy and yourself, you need not fear the result of a hundred battles. If you know yourself but not the enemy, for every victory you will suffer a defeat. If you know neither, you will lose every battle. Sun Tzu put great weight on intelligence and spies, because knowledge before acting is cheaper than learning through loss."
+        ],
+        "key": "Know yourself and your opponent, and you need not fear the outcome.",
+        "try": "Before your next negotiation, write down your strengths and weaknesses and the other side’s."
+      },
+      {
+        "t": "Plan before you act",
+        "p": [
+          "Victory comes from careful calculation beforehand. Compare the two sides on moral purpose, weather, terrain, command and discipline.",
+          "The general who makes many calculations before battle wins; the one who makes few loses.",
+          "Victorious warriors win first and then go to war; defeated warriors go to war first and then seek to win. Sun Tzu lists factors to weigh: moral law (unity of purpose), heaven (weather and timing), earth (terrain), the commander and discipline. Comparing these before acting shows who is likely to win. Calculation beats courage."
+        ],
+        "key": "Battles are won in the planning, before they begin.",
+        "try": "For a decision you face, list five factors that will decide the outcome, and how you score on each."
+      },
+      {
+        "t": "All warfare is deception",
+        "p": [
+          "When able, appear unable; when near, appear far. Lure the enemy with bait, strike where they are unprepared.",
+          "Shape the situation so the opponent moves as you wish.",
+          "When able, seem unable; when near, seem far. Appear where you are not expected and attack where the enemy is unprepared. Sun Tzu valued surprise and the indirect approach. In business and life, this can mean not revealing every plan, and choosing the moment and the place where your strengths count most."
+        ],
+        "key": "Seem weak where you are strong, and strike where you are not expected.",
+        "try": "Think of a goal where you’ve been predictable, and consider a less obvious route to it."
+      },
+      {
+        "t": "Be like water",
+        "p": [
+          "Water shapes its course according to the ground. An army should avoid strength and strike weakness, adapting to circumstances.",
+          "There are no fixed rules in war; success comes from flexibility.",
+          "Water shapes its course according to the ground; an army should shape its plan to the enemy. There are no constant conditions in war, just as water has no constant shape. Strike weakness, avoid strength. Sun Tzu also wrote of momentum: like a rolling log on a slope, a force well positioned can achieve what effort alone cannot."
+        ],
+        "key": "Like water, avoid what is strong and flow towards what is weak.",
+        "try": "Where a plan isn’t working, ask how you could adapt rather than push harder."
+      },
+      {
+        "t": "Leadership",
+        "p": [
+          "A good general is wise, sincere, humane, courageous and strict. Treat soldiers like your own children and they will follow you anywhere.",
+          "Avoid the general’s faults: recklessness, cowardice, a hot temper, too much concern for reputation, or too much worry for the troops to make hard choices.",
+          "A general should be wise, sincere, humane, courageous and strict. Treat soldiers like your children and they will follow you into deep valleys. Sun Tzu warns against five faults: recklessness, cowardice, a hasty temper, too much concern for honour, and over-concern for one’s men. Leaders must also give clear orders and keep discipline fair."
+        ],
+        "key": "Lead with wisdom and care, and people will follow you anywhere.",
+        "try": "Ask someone you lead or work with what one thing would help them do their best work."
+      }
+    ],
+    "takeaways": [
+      "The best victory needs no battle",
+      "Know yourself and your rival",
+      "Calculate before acting",
+      "Strike weakness, avoid strength, adapt like water",
+      "Lead with wisdom, care and discipline"
+    ]
   },
   {
     "id": "the-prince",
@@ -102,16 +395,80 @@
     "free": true,
     "hook": "A blunt guide to how power is won and kept.",
     "about": "Written in 1513 by a Florentine diplomat, The Prince describes how rulers gain and hold power, as it really happens rather than as it ought to. Its frankness about deception and force made Machiavelli’s name a byword for cunning. It is in the public domain and free to read in Story Heart.",
-    "forWho": ["Readers of politics and history", "Anyone curious about power", "People who like classic, provocative texts"],
-    "ideas": [
-      { "t": "Kinds of principalities", "p": ["Machiavelli sorts states by how they were acquired: inherited, newly won, by one’s own arms or others’, by skill or fortune, by crime or by the people’s favour.", "Inherited states are easiest to hold; new ones are hardest, because the new ruler makes enemies of those who lost out."], "key": "A new state is harder to hold than an inherited one, because those who lost it become your enemies." },
-      { "t": "Rely on your own arms", "p": ["Mercenaries and borrowed troops are useless or dangerous: disloyal in peace, cowardly in war. A wise prince builds his own army.", "A ruler’s main study should be the art of war, even in peaceful times."], "key": "Depend on your own strength, not on borrowed help." },
-      { "t": "How things are, not how they should be", "p": ["Machiavelli writes about how people actually behave. A prince who always acts virtuously among many who don’t will come to ruin.", "So a prince must learn when not to be good, and use that knowledge as necessity requires."], "key": "Rule for the world as it is, not as it ought to be." },
-      { "t": "Better feared than loved?", "p": ["It would be best to be both, but if one must choose, it is safer to be feared than loved. Love is fickle; fear of punishment is constant.", "But a prince must avoid being hated, above all by not taking his subjects’ property or women."], "key": "Be feared if you must, but never hated." },
-      { "t": "The fox and the lion", "p": ["A ruler must be both a fox, to recognise traps, and a lion, to frighten wolves. He should appear merciful, faithful, humane and religious, while being ready to act otherwise.", "People judge by appearances and results."], "key": "A ruler needs the fox’s cunning and the lion’s force." },
-      { "t": "Fortune and virtù", "p": ["Fortune controls about half of what happens, Machiavelli says; the other half is up to us. Like a river, fortune can be held back by dykes built in calm times.", "Virtù, a mix of skill, boldness and adaptability, lets a ruler master fortune."], "key": "Fortune decides half of what happens; the rest is ours to shape." }
+    "forWho": [
+      "Readers of politics and history",
+      "Anyone curious about power",
+      "People who like classic, provocative texts"
     ],
-    "takeaways": ["New power is harder to hold than inherited power", "Depend on your own strength", "Deal with people as they are", "Avoid hatred above all", "Prepare for fortune with skill and boldness"]
+    "ideas": [
+      {
+        "t": "Kinds of principalities",
+        "p": [
+          "Machiavelli sorts states by how they were acquired: inherited, newly won, by one’s own arms or others’, by skill or fortune, by crime or by the people’s favour.",
+          "Inherited states are easiest to hold; new ones are hardest, because the new ruler makes enemies of those who lost out.",
+          "Machiavelli sorts states into republics and principalities, and principalities into hereditary and new. Hereditary ones are easy to keep: the people are used to the family. New ones are hard, because the prince offends those who helped him take power and can’t satisfy all their hopes. Conquered lands with different customs are hardest; a prince may need to live there in person."
+        ],
+        "key": "A new state is harder to hold than an inherited one, because those who lost it become your enemies.",
+        "try": "Think of a new role or project you’re taking on, and ask who might resist it and why."
+      },
+      {
+        "t": "Rely on your own arms",
+        "p": [
+          "Mercenaries and borrowed troops are useless or dangerous: disloyal in peace, cowardly in war. A wise prince builds his own army.",
+          "A ruler’s main study should be the art of war, even in peaceful times.",
+          "Machiavelli distrusted mercenaries and allies’ troops: they are disunited, ambitious and unfaithful, brave among friends and cowardly before enemies. A prince must rely on his own army. Cesare Borgia, whom he admired, dismissed mercenaries and built his own forces. The broader point is about dependence: what others lend you, they can take away."
+        ],
+        "key": "Depend on your own strength, not on borrowed help.",
+        "try": "Find one thing you depend on someone else for, and plan how you could stand on your own if needed."
+      },
+      {
+        "t": "How things are, not how they should be",
+        "p": [
+          "Machiavelli writes about how people actually behave. A prince who always acts virtuously among many who don’t will come to ruin.",
+          "So a prince must learn when not to be good, and use that knowledge as necessity requires.",
+          "Machiavelli broke with the advice books of his time, which described ideal rulers. He set out to describe how people actually behave: ungrateful, fickle, eager for gain. A prince who always tries to be good among so many who are not will come to ruin. This made the book infamous, but it also made it one of the first works of political realism."
+        ],
+        "key": "Rule for the world as it is, not as it ought to be.",
+        "try": "Look at a situation you’re in and describe how people actually behave, not how they should."
+      },
+      {
+        "t": "Better feared than loved?",
+        "p": [
+          "It would be best to be both, but if one must choose, it is safer to be feared than loved. Love is fickle; fear of punishment is constant.",
+          "But a prince must avoid being hated, above all by not taking his subjects’ property or women.",
+          "It is best to be both loved and feared, but if you must choose, it is safer to be feared, because love is held by obligation that people break when it suits them, while fear is held by dread of punishment. But a prince must avoid being hated, above all by not taking his subjects’ property or women."
+        ],
+        "key": "Be feared if you must, but never hated.",
+        "try": "Think of a leader you respect. Note how they balance warmth and firmness."
+      },
+      {
+        "t": "The fox and the lion",
+        "p": [
+          "A ruler must be both a fox, to recognise traps, and a lion, to frighten wolves. He should appear merciful, faithful, humane and religious, while being ready to act otherwise.",
+          "People judge by appearances and results.",
+          "The prince must be like a fox to recognise traps and a lion to frighten wolves. Those who only act like lions don’t understand this. A prince need not have all the good qualities, but should seem to have them: merciful, faithful, humane, honest and religious. Most people judge by appearances and results, Machiavelli observes."
+        ],
+        "key": "A ruler needs the fox’s cunning and the lion’s force.",
+        "try": "Ask in a tricky situation: where do I need cleverness, and where do I need strength?"
+      },
+      {
+        "t": "Fortune and virtù",
+        "p": [
+          "Fortune controls about half of what happens, Machiavelli says; the other half is up to us. Like a river, fortune can be held back by dykes built in calm times.",
+          "Virtù, a mix of skill, boldness and adaptability, lets a ruler master fortune.",
+          "Fortune, Machiavelli wrote, controls about half of what happens, leaving the other half to us. He compared her to a raging river: in calm times wise people build dykes and embankments. Virtù, energy, skill and boldness, lets a prince seize chances and resist bad luck. He ends with an appeal for a leader to unite and free Italy."
+        ],
+        "key": "Fortune decides half of what happens; the rest is ours to shape.",
+        "try": "Use a calm period this week to build a buffer against a likely future problem."
+      }
+    ],
+    "takeaways": [
+      "New power is harder to hold than inherited power",
+      "Depend on your own strength",
+      "Deal with people as they are",
+      "Avoid hatred above all",
+      "Prepare for fortune with skill and boldness"
+    ]
   },
   {
     "id": "as-a-man-thinketh",
@@ -122,15 +479,70 @@
     "free": true,
     "hook": "Your thoughts shape your character and your life.",
     "about": "James Allen’s short essay argues that our thoughts are the seeds of our character, circumstances and health. By tending our minds as a gardener tends a garden, we can shape the life we live. It is in the public domain and free to read in Story Heart.",
-    "forWho": ["Readers who like short, classic self-help", "Anyone wanting to change their outlook", "People who enjoy reflective writing"],
-    "ideas": [
-      { "t": "Thought and character", "p": ["A person is literally what they think. Character is the sum of all their thoughts.", "Just as a plant springs from a seed, every action springs from hidden seeds of thought."], "key": "Every action grows from a thought, as a plant grows from a seed." },
-      { "t": "The mind is a garden", "p": ["The mind can be cultivated or left to run wild. If no useful seeds are planted, weeds will grow.", "A person who weeds out wrong thoughts and cultivates good ones becomes the master gardener of their soul."], "key": "Tend your mind like a garden, or weeds will grow on their own." },
-      { "t": "Circumstances reveal us", "p": ["Circumstances don’t make a person; they reveal them. Our outer conditions tend to reflect our inner state.", "People often want to improve their circumstances but not themselves, and so remain bound."], "key": "Circumstances don’t make us; they show what we already are." },
-      { "t": "Thought and health", "p": ["Allen believed the body responds to the mind. Fearful, anxious thoughts weaken it; clean, happy thoughts build vigour.", "Cheerfulness and goodwill, he wrote, are better than any medicine."], "key": "A cheerful, kindly mind is good medicine for the body." },
-      { "t": "Purpose and calm", "p": ["Thoughts must be linked to purpose, or they drift. Set a purpose and pursue it steadily, gaining strength through effort.", "The calm mind is the fruit of long self-control. Serenity is power."], "key": "Give your thoughts a purpose, and calm grows from steady effort." }
+    "forWho": [
+      "Readers who like short, classic self-help",
+      "Anyone wanting to change their outlook",
+      "People who enjoy reflective writing"
     ],
-    "takeaways": ["Thoughts are the seeds of character", "Tend your mind like a garden", "Circumstances reveal the inner self", "Mind and body affect each other", "Purpose and calm bring strength"]
+    "ideas": [
+      {
+        "t": "Thought and character",
+        "p": [
+          "A person is literally what they think. Character is the sum of all their thoughts.",
+          "Just as a plant springs from a seed, every action springs from hidden seeds of thought.",
+          "Allen writes that a person is literally what they think, their character being the complete sum of all their thoughts. Good thoughts and actions can never produce bad results, and bad thoughts and actions can never produce good results. He compares it to the law of sowing and reaping. Character is not an accident; it is built by daily thinking."
+        ],
+        "key": "Every action grows from a thought, as a plant grows from a seed.",
+        "try": "Notice the thought you return to most today, and ask what kind of character it is building."
+      },
+      {
+        "t": "The mind is a garden",
+        "p": [
+          "The mind can be cultivated or left to run wild. If no useful seeds are planted, weeds will grow.",
+          "A person who weeds out wrong thoughts and cultivates good ones becomes the master gardener of their soul.",
+          "The mind is like a garden: it can be cultivated or allowed to run wild, but it will bring forth either way. If no useful seeds are planted, weeds will grow. Allen encourages tending the mind like a gardener, removing wrong, useless and impure thoughts and cultivating right, useful and pure ones."
+        ],
+        "key": "Tend your mind like a garden, or weeds will grow on their own.",
+        "try": "Replace one recurring negative thought with a specific, useful one, and repeat it when the old one comes."
+      },
+      {
+        "t": "Circumstances reveal us",
+        "p": [
+          "Circumstances don’t make a person; they reveal them. Our outer conditions tend to reflect our inner state.",
+          "People often want to improve their circumstances but not themselves, and so remain bound.",
+          "Circumstances do not make a person, Allen says; they reveal them. Many people want to improve their circumstances but are unwilling to improve themselves. He gives the example of a poor man who wants better conditions but shirks his work. As thoughts change, circumstances tend to change with them over time, though Allen’s view can be too absolute."
+        ],
+        "key": "Circumstances don’t make us; they show what we already are.",
+        "try": "Pick one circumstance you want to change and name one change in yourself that would help."
+      },
+      {
+        "t": "Thought and health",
+        "p": [
+          "Allen believed the body responds to the mind. Fearful, anxious thoughts weaken it; clean, happy thoughts build vigour.",
+          "Cheerfulness and goodwill, he wrote, are better than any medicine.",
+          "Allen links thought to the body: fear and anxiety wear it down, while cheerful and calm thoughts help it. He says a sour face doesn’t come by chance but is made by sour thoughts. Modern science supports some of this through research on stress, though it would be wrong to blame illness on a person’s thinking."
+        ],
+        "key": "A cheerful, kindly mind is good medicine for the body.",
+        "try": "When you feel tension in your body today, stop and take three slow breaths."
+      },
+      {
+        "t": "Purpose and calm",
+        "p": [
+          "Thoughts must be linked to purpose, or they drift. Set a purpose and pursue it steadily, gaining strength through effort.",
+          "The calm mind is the fruit of long self-control. Serenity is power.",
+          "Without a purpose, Allen writes, people drift into worry, fear and self-pity. He advises setting a purpose and focusing thought on it, and if a large one feels too much, starting with doing small duties well. Calmness, he says, is the result of long self-control. The calm person, having learned how to govern himself, knows how to adapt to others."
+        ],
+        "key": "Give your thoughts a purpose, and calm grows from steady effort.",
+        "try": "Write down one clear purpose for this month and the first small duty that serves it."
+      }
+    ],
+    "takeaways": [
+      "Thoughts are the seeds of character",
+      "Tend your mind like a garden",
+      "Circumstances reveal the inner self",
+      "Mind and body affect each other",
+      "Purpose and calm bring strength"
+    ]
   },
   {
     "id": "thirukkural-ta",
@@ -142,15 +554,67 @@
     "free": true,
     "hook": "வாழ்க்கைக்கு வழிகாட்டும் 1330 குறள்கள், மூன்று பகுதிகளில்.",
     "about": "திருவள்ளுவர் எழுதிய திருக்குறள் அறம், பொருள், இன்பம் என்ற மூன்று பால்களில் 133 அதிகாரங்களாக, 1330 குறள்களில் வாழ்வின் நெறிகளைச் சொல்கிறது. ஒவ்வொரு குறளும் இரண்டு அடிகளில் ஒரு முழுக் கருத்தைத் தருகிறது. இது பொதுக் களத்தில் உள்ளது; Story Heart-இல் இலவசமாகப் படிக்கலாம்.",
-    "forWho": ["தமிழின் செவ்வியல் நூலை அறிய விரும்புவோர்", "வாழ்க்கை நெறிகளைச் சுருக்கமாகத் தேடுவோர்", "மாணவர்கள், ஆசிரியர்கள், பெற்றோர்"],
-    "ideas": [
-      { "t": "அறத்துப்பால்: நல்வாழ்வின் அடிப்படை", "p": ["முதல் பகுதி அறம் பற்றியது: கடவுள் வாழ்த்து, மழையின் சிறப்பு, நீத்தார் பெருமை எனத் தொடங்கி, இல்வாழ்க்கை, அன்பு, விருந்தோம்பல், இனிய சொல், நன்றியறிதல் ஆகியவற்றைப் பேசுகிறது.", "இல்லறம், துறவறம் இரண்டுக்கும் வள்ளுவர் நெறி சொல்கிறார். அன்பே வாழ்வின் உயிர் என்பதும், பிறருக்கு நன்மை செய்வதே அறம் என்பதும் இப்பகுதியின் மையம்."], "key": "அன்பும் பிறருக்கு நன்மை செய்வதுமே அறத்தின் அடிப்படை." },
-      { "t": "இனிய சொல்லும் நன்றியும்", "p": ["இனிமையான சொற்கள் இருக்கும்போது கடுஞ்சொல் பேசுவது, கனி இருக்கக் காயைப் பறிப்பது போன்றது என்கிறார் வள்ளுவர்.", "ஒருவர் செய்த சிறு உதவியையும் பெரிதாக மதித்து நன்றி மறவாமை உயர்ந்த பண்பு. நன்றி மறப்பது மட்டும் தப்ப முடியாத குற்றம்."], "key": "இனிய சொல் இருக்க, கடுஞ்சொல் தேவையில்லை; செய்த நன்றியை மறவாதே." },
-      { "t": "பொருட்பால்: ஆட்சியும் வாழ்க்கைத் திறனும்", "p": ["இரண்டாம் பகுதி பெரியது: அரசன், அமைச்சர், படை, நட்பு, கல்வி, முயற்சி ஆகியவற்றைப் பற்றிப் பேசுகிறது. நல்ல ஆட்சி மக்களைக் காக்க வேண்டும் என்பது இதன் அடிப்படை.", "கல்வியின் பெருமையும், கேள்வி அறிவும், ஆராய்ந்து தெளியும் திறனும் வாழ்வில் வெற்றிக்கு வழி என்கிறார்."], "key": "நல்லாட்சி மக்களைக் காக்கும்; கல்வியும் ஆராய்ந்த அறிவும் வெற்றிக்கு வழி." },
-      { "t": "முயற்சியும் நட்பும்", "p": ["முயற்சி செல்வத்தைத் தரும்; முயற்சியின்மை வறுமையைத் தரும். விதியையும் வெல்லும் வல்லமை விடாமுயற்சிக்கு உண்டு.", "உண்மையான நட்பு, உடை நழுவும்போது உடனே பிடிக்கும் கை போல, துன்பத்தில் உடனே உதவுவது. நண்பரை ஆராய்ந்து தேர்ந்தெடுக்க வேண்டும்."], "key": "விடாமுயற்சி செல்வம் தரும்; உண்மையான நண்பன் துன்பத்தில் உடனே துணை நிற்பான்." },
-      { "t": "காமத்துப்பால்: காதலின் நுட்பம்", "p": ["மூன்றாம் பகுதி அகவாழ்வைப் பேசுகிறது: களவு, கற்பு என இரண்டு இயல்களில் காதலர்களின் சந்திப்பு, பிரிவு, ஏக்கம், ஊடல் ஆகியவற்றை நுட்பமாகச் சொல்கிறது.", "பெரும்பாலும் காதலர்களின் குரலிலேயே அமைந்த இக்குறள்கள், அன்பின் மென்மையையும் ஊடலின் இனிமையையும் கவிதையாகத் தருகின்றன."], "key": "காதலின் சந்திப்பும் பிரிவும் ஊடலும், காதலர்களின் குரலிலேயே." },
-      { "t": "எல்லோருக்குமான நூல்", "p": ["எந்த ஒரு மதத்தையோ இனத்தையோ சாராமல், எல்லா மனிதருக்கும் பொருந்தும் கருத்துகளைச் சொல்வதால் திருக்குறள் உலகப் பொதுமறை என்று போற்றப்படுகிறது.", "பல மொழிகளில் மொழிபெயர்க்கப்பட்ட இந்நூல், இன்றும் அன்றாட வாழ்வுக்கு வழிகாட்டுகிறது."], "key": "எந்த மதத்துக்கும் இனத்துக்கும் உரியதல்ல: எல்லோருக்குமான வழிகாட்டி." }
+    "forWho": [
+      "தமிழின் செவ்வியல் நூலை அறிய விரும்புவோர்",
+      "வாழ்க்கை நெறிகளைச் சுருக்கமாகத் தேடுவோர்",
+      "மாணவர்கள், ஆசிரியர்கள், பெற்றோர்"
     ],
-    "takeaways": ["அன்பும் அறமும் வாழ்வின் அடிப்படை", "இனிய சொல் பேசு, நன்றி மறவாதே", "கற்றல், முயற்சி, நல்ல நட்பு வெற்றிக்கு வழி", "காதலையும் நுட்பமாகப் பேசுகிறது", "எல்லா மனிதருக்குமான பொதுமறை"]
+    "ideas": [
+      {
+        "t": "அறத்துப்பால்: நல்வாழ்வின் அடிப்படை",
+        "p": [
+          "முதல் பகுதி அறம் பற்றியது: கடவுள் வாழ்த்து, மழையின் சிறப்பு, நீத்தார் பெருமை எனத் தொடங்கி, இல்வாழ்க்கை, அன்பு, விருந்தோம்பல், இனிய சொல், நன்றியறிதல் ஆகியவற்றைப் பேசுகிறது.",
+          "இல்லறம், துறவறம் இரண்டுக்கும் வள்ளுவர் நெறி சொல்கிறார். அன்பே வாழ்வின் உயிர் என்பதும், பிறருக்கு நன்மை செய்வதே அறம் என்பதும் இப்பகுதியின் மையம்."
+        ],
+        "key": "அன்பும் பிறருக்கு நன்மை செய்வதுமே அறத்தின் அடிப்படை."
+      },
+      {
+        "t": "இனிய சொல்லும் நன்றியும்",
+        "p": [
+          "இனிமையான சொற்கள் இருக்கும்போது கடுஞ்சொல் பேசுவது, கனி இருக்கக் காயைப் பறிப்பது போன்றது என்கிறார் வள்ளுவர்.",
+          "ஒருவர் செய்த சிறு உதவியையும் பெரிதாக மதித்து நன்றி மறவாமை உயர்ந்த பண்பு. நன்றி மறப்பது மட்டும் தப்ப முடியாத குற்றம்."
+        ],
+        "key": "இனிய சொல் இருக்க, கடுஞ்சொல் தேவையில்லை; செய்த நன்றியை மறவாதே."
+      },
+      {
+        "t": "பொருட்பால்: ஆட்சியும் வாழ்க்கைத் திறனும்",
+        "p": [
+          "இரண்டாம் பகுதி பெரியது: அரசன், அமைச்சர், படை, நட்பு, கல்வி, முயற்சி ஆகியவற்றைப் பற்றிப் பேசுகிறது. நல்ல ஆட்சி மக்களைக் காக்க வேண்டும் என்பது இதன் அடிப்படை.",
+          "கல்வியின் பெருமையும், கேள்வி அறிவும், ஆராய்ந்து தெளியும் திறனும் வாழ்வில் வெற்றிக்கு வழி என்கிறார்."
+        ],
+        "key": "நல்லாட்சி மக்களைக் காக்கும்; கல்வியும் ஆராய்ந்த அறிவும் வெற்றிக்கு வழி."
+      },
+      {
+        "t": "முயற்சியும் நட்பும்",
+        "p": [
+          "முயற்சி செல்வத்தைத் தரும்; முயற்சியின்மை வறுமையைத் தரும். விதியையும் வெல்லும் வல்லமை விடாமுயற்சிக்கு உண்டு.",
+          "உண்மையான நட்பு, உடை நழுவும்போது உடனே பிடிக்கும் கை போல, துன்பத்தில் உடனே உதவுவது. நண்பரை ஆராய்ந்து தேர்ந்தெடுக்க வேண்டும்."
+        ],
+        "key": "விடாமுயற்சி செல்வம் தரும்; உண்மையான நண்பன் துன்பத்தில் உடனே துணை நிற்பான்."
+      },
+      {
+        "t": "காமத்துப்பால்: காதலின் நுட்பம்",
+        "p": [
+          "மூன்றாம் பகுதி அகவாழ்வைப் பேசுகிறது: களவு, கற்பு என இரண்டு இயல்களில் காதலர்களின் சந்திப்பு, பிரிவு, ஏக்கம், ஊடல் ஆகியவற்றை நுட்பமாகச் சொல்கிறது.",
+          "பெரும்பாலும் காதலர்களின் குரலிலேயே அமைந்த இக்குறள்கள், அன்பின் மென்மையையும் ஊடலின் இனிமையையும் கவிதையாகத் தருகின்றன."
+        ],
+        "key": "காதலின் சந்திப்பும் பிரிவும் ஊடலும், காதலர்களின் குரலிலேயே."
+      },
+      {
+        "t": "எல்லோருக்குமான நூல்",
+        "p": [
+          "எந்த ஒரு மதத்தையோ இனத்தையோ சாராமல், எல்லா மனிதருக்கும் பொருந்தும் கருத்துகளைச் சொல்வதால் திருக்குறள் உலகப் பொதுமறை என்று போற்றப்படுகிறது.",
+          "பல மொழிகளில் மொழிபெயர்க்கப்பட்ட இந்நூல், இன்றும் அன்றாட வாழ்வுக்கு வழிகாட்டுகிறது."
+        ],
+        "key": "எந்த மதத்துக்கும் இனத்துக்கும் உரியதல்ல: எல்லோருக்குமான வழிகாட்டி."
+      }
+    ],
+    "takeaways": [
+      "அன்பும் அறமும் வாழ்வின் அடிப்படை",
+      "இனிய சொல் பேசு, நன்றி மறவாதே",
+      "கற்றல், முயற்சி, நல்ல நட்பு வெற்றிக்கு வழி",
+      "காதலையும் நுட்பமாகப் பேசுகிறது",
+      "எல்லா மனிதருக்குமான பொதுமறை"
+    ]
   }
 ]

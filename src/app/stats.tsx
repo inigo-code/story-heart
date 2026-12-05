@@ -8,7 +8,7 @@ import { hoursLabel, longestRun, numbersFor, periodOf, type Span } from '@/lib/s
 import { Rise, Tap } from '@/ui/motion';
 import { Button, Chip, Icon, Page, SectionHead, T } from '@/ui/parts';
 import { RefCover } from '@/ui/refCover';
-import { C, DARK, F, GUTTER, R } from '@/ui/theme';
+import { C, F, GUTTER, R } from '@/ui/theme';
 
 // Statistics: time read and listened, books and pages finished, and the days read, by week, month or year. Worked out
 // on the phone from the diary and the day's minutes; nothing is sent anywhere.
@@ -22,8 +22,8 @@ const SPANS: { id: Span; label: string }[] = [
 /** The three kinds of time, in the interface's greys (colour is for books and the flame). */
 const KINDS = [
   { id: 'read', label: 'Reading', color: C.ink },
-  { id: 'book', label: 'Audiobooks', color: '#8E8E93' },
-  { id: 'podcast', label: 'Podcasts', color: DARK ? '#55555A' : '#CFCCC7' },
+  { id: 'book', label: 'Audiobooks', color: C.mute },
+  { id: 'podcast', label: 'Podcasts', color: C.outline },
 ] as const;
 
 export default function Stats() {
@@ -92,13 +92,27 @@ export default function Stats() {
             );
           })}
         </View>
-        <View style={{ flexDirection: 'row', marginTop: 6, gap: span === 'month' ? 2 : span === 'year' ? 6 : 10 }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-          {n.bars.map((b, i) => (
-            <T key={i} v="small" color={C.mute} allowFontScaling={false} style={{ flex: 1, textAlign: 'center', fontSize: span === 'month' ? 8 : 11 }}>
-              {span === 'month' && i % 5 !== 0 && i !== n.bars.length - 1 ? '' : b.label}
-            </T>
-          ))}
-        </View>
+        {span === 'month' ? (
+          // A month's thirty bars are too narrow for a date under each: the 1st, every fifth day and the last, each
+          // centred under its bar at the same size as a week's.
+          <View style={{ height: 15, marginTop: 6 }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+            {n.bars.map((b, i) =>
+              i % 5 === 0 || i === n.bars.length - 1 ? (
+                <T key={i} v="small" color={C.mute} allowFontScaling={false} style={{ position: 'absolute', left: `${((i + 0.5) / n.bars.length) * 100}%`, width: 28, marginLeft: -14, textAlign: 'center', fontSize: 11 }}>
+                  {b.label}
+                </T>
+              ) : null,
+            )}
+          </View>
+        ) : (
+          <View style={{ flexDirection: 'row', marginTop: 6, gap: span === 'year' ? 6 : 10 }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+            {n.bars.map((b, i) => (
+              <T key={i} v="small" color={C.mute} allowFontScaling={false} style={{ flex: 1, textAlign: 'center', fontSize: 11 }}>
+                {b.label}
+              </T>
+            ))}
+          </View>
+        )}
       </Rise>
 
       <Rise i={2} style={{ paddingHorizontal: GUTTER, marginTop: 22, gap: 10 }}>

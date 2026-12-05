@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { Image as Picture, StyleSheet, Text, View } from 'react-native';
+import { Image as Picture, Platform, StyleSheet, Text, View } from 'react-native';
 import Svg, { G, Path } from 'react-native-svg';
 
 import { bundledCover } from '../lib/covers';
@@ -149,13 +149,8 @@ export function Cover({ width, title, author, uri, art, flat }: CoverProps) {
   const picture = width <= PICTURE_UP_TO ? COVER_PICTURES[`${art.kind}|${art.bg}|${art.fg}`] : undefined;
   const fs = fit.size;
   const by = fit.by;
-  return (
-    <View
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel={author ? `${title}, ${author}` : title}
-      style={[{ width, height, borderTopLeftRadius: 3, borderBottomLeftRadius: 3, borderTopRightRadius: 7, borderBottomRightRadius: 7, backgroundColor: art.bg }, flat ? null : bookShadow]}>
-      <View style={{ flex: 1, borderTopLeftRadius: 3, borderBottomLeftRadius: 3, borderTopRightRadius: 7, borderBottomRightRadius: 7, overflow: 'hidden' }}>
+  const face = (
+    <>
         {uri && !failed ? (
           <>
             {/* Art wider than tall (a comic episode's picture) is shown whole, over a blur of itself, not cut to a strip. */}
@@ -202,7 +197,26 @@ export function Cover({ width, title, author, uri, art, flat }: CoverProps) {
           </>
         )}
         <Spine />
+    </>
+  );
+  const label = author ? `${title}, ${author}` : title;
+  // Android draws a view's shadow from its outline, outside what the view clips, so one view can clip its face and
+  // cast its shadow: a long shelf has a view fewer per cover. iOS clips the shadow too, so it keeps the two.
+  if (ONE_VIEW)
+    return (
+      <View accessible accessibilityRole="image" accessibilityLabel={label} style={[{ width, height, backgroundColor: art.bg }, styles.face, flat ? null : bookShadow]}>
+        {face}
       </View>
+    );
+  return (
+    <View accessible accessibilityRole="image" accessibilityLabel={label} style={[{ width, height, backgroundColor: art.bg }, styles.round, flat ? null : bookShadow]}>
+      <View style={[{ flex: 1 }, styles.face]}>{face}</View>
     </View>
   );
 }
+
+const ONE_VIEW = Platform.OS === 'android';
+const styles = StyleSheet.create({
+  round: { borderTopLeftRadius: 3, borderBottomLeftRadius: 3, borderTopRightRadius: 7, borderBottomRightRadius: 7 },
+  face: { borderTopLeftRadius: 3, borderBottomLeftRadius: 3, borderTopRightRadius: 7, borderBottomRightRadius: 7, overflow: 'hidden' },
+});

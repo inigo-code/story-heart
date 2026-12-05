@@ -37,6 +37,14 @@ export type Settings = {
   reader: ReaderLook;
   /** The app's look: as the phone has it, or always light or dark. Read at start by ui/theme.ts. */
   appearance: 'system' | 'light' | 'dark';
+  /** New episodes of the shows followed come down by themselves (autoDownload.ts). */
+  autoEpisodes: boolean;
+  /** How many of each show's newest, not yet heard, are kept on the phone. */
+  autoPerShow: number;
+  /** The room they may take, in MB. */
+  autoRoomMB: number;
+  /** Only on Wi-Fi (an unmetered connection), never on mobile data. */
+  autoWifiOnly: boolean;
 };
 
 const DEFAULTS: Settings = {
@@ -54,6 +62,10 @@ const DEFAULTS: Settings = {
   updateCheck: true,
   reader: READER_LOOK,
   appearance: 'system',
+  autoEpisodes: false,
+  autoPerShow: 2,
+  autoRoomMB: 1024,
+  autoWifiOnly: true,
 };
 
 const KEY = 'settings';

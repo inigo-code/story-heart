@@ -1,5 +1,5 @@
 import { useNavigation, useRouter } from 'expo-router';
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Platform, Pressable, RefreshControl, StyleSheet, Switch, Text, View, useWindowDimensions } from 'react-native';
 import type { StyleProp, TextProps, TextStyle, ViewStyle } from 'react-native';
@@ -280,6 +280,27 @@ export function Later({ height, children }: { height: number; children: ReactNod
   return <View style={{ height }} onLayout={(e) => setTop(e.nativeEvent.layout.y)} />;
 }
 
+type Refresh = () => Promise<unknown>;
+const PullSlot = createContext<((fn: Refresh | undefined) => void) | null>(null);
+
+/**
+ * Pull to refresh for the page this is drawn in, from a part of it that holds the list (a catalogue, a feed): while it
+ * is on screen, pulling the page down runs `refresh`.
+ */
+export function useRefresh(refresh: Refresh | undefined) {
+  const set = useContext(PullSlot);
+  const latest = useRef(refresh);
+  useEffect(() => {
+    latest.current = refresh;
+  });
+  const on = !!refresh;
+  useEffect(() => {
+    if (!set || !on) return;
+    set(() => latest.current?.() ?? Promise.resolve());
+    return () => set(undefined);
+  }, [set, on]);
+}
+
 /** Pull to refresh, as every podcast app has it: the spinner in the page's own ink while `onRefresh` runs. */
 export function usePull(onRefresh: (() => Promise<unknown>) | undefined, offset = 0) {
   const [busy, setBusy] = useState(false);
@@ -302,7 +323,9 @@ export function usePull(onRefresh: (() => Promise<unknown>) | undefined, offset 
 export function TabPage({ title, sub, actions, children, gap = 0, onRefresh }: { title: string; sub?: string; actions?: ReactNode; children: ReactNode; gap?: number; onRefresh?: () => Promise<unknown> }) {
   const insets = useSafeAreaInsets();
   const room = useTabBarRoom();
-  const pull = usePull(onRefresh, insets.top);
+  const [inner, setInner] = useState<Refresh | undefined>(undefined);
+  const register = useCallback((fn: Refresh | undefined) => setInner(() => fn), []);
+  const pull = usePull(onRefresh ?? inner, insets.top);
   const y = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => {
     y.set(e.contentOffset.y);
@@ -326,7 +349,7 @@ export function TabPage({ title, sub, actions, children, gap = 0, onRefresh }: {
             </Animated.View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>{actions}</View>
           </View>
-          {children}
+          <PullSlot.Provider value={register}>{children}</PullSlot.Provider>
         </Animated.ScrollView>
       </ScrollY.Provider>
       <Animated.View pointerEvents="none" style={[styles.bar, { height: insets.top + 46, paddingTop: insets.top }, bar]}>
@@ -340,8 +363,12 @@ export function TabPage({ title, sub, actions, children, gap = 0, onRefresh }: {
 
 /** A pushed page: a round back button, then a big title, then the content. Scrolled, a solid bar with the back button
  * and the title comes over the content (DESIGN.md: solid bars over scrolling content). */
-export function Page({ title, sub, children, actions }: { title?: string; sub?: string; children: ReactNode; actions?: ReactNode }) {
+export function Page({ title, sub, children, actions, onRefresh }: { title?: string; sub?: string; children: ReactNode; actions?: ReactNode; onRefresh?: Refresh }) {
   const insets = useSafeAreaInsets();
+  // A part of the page can offer its own refresh (useRefresh); the page's own comes first.
+  const [inner, setInner] = useState<Refresh | undefined>(undefined);
+  const register = useCallback((fn: Refresh | undefined) => setInner(() => fn), []);
+  const pull = usePull(onRefresh ?? inner, insets.top);
   const mini = useMiniRoom();
   const router = useRouter();
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -365,7 +392,7 @@ export function Page({ title, sub, children, actions }: { title?: string; sub?: 
           {title ?? ''}
         </T>
       </Animated.View>
-      <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 40 + mini }} showsVerticalScrollIndicator={false}>
+      <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" refreshControl={pull} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 40 + mini }} showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 16 }}>
           <RoundButton name="arrow-back" label="Back" onPress={back} />
           <View style={{ flexDirection: 'row', gap: 8 }}>{actions}</View>
@@ -380,7 +407,7 @@ export function Page({ title, sub, children, actions }: { title?: string; sub?: 
             {sub}
           </T>
         ) : null}
-        {children}
+        <PullSlot.Provider value={register}>{children}</PullSlot.Provider>
       </Animated.ScrollView>
     </View>
   );
@@ -511,7 +538,7 @@ export function Chip({ label, icon, on, onPress }: { label: string; icon?: IconN
 /** A small outlined tag under a cover, as Apple Books marks GET and SAMPLE. */
 export function Tag({ label, color = C.ink }: { label: string; color?: string }) {
   return (
-    <View style={{ borderWidth: 1.2, borderColor: color, borderRadius: 9, paddingHorizontal: 7, height: 19, justifyContent: 'center' }}>
+    <View style={{ borderWidth: 1.2, borderColor: color, borderRadius: 9, paddingHorizontal: 7, minHeight: 19, paddingVertical: 1, justifyContent: 'center' }}>
       <T v="small" color={color} style={{ fontSize: 10.5, lineHeight: 13, letterSpacing: 0.4 }}>
         {label}
       </T>

@@ -92,7 +92,7 @@ export default function SummaryPage() {
           </T>
         ) : null}
         <T v="meta" color={C.mute} style={{ marginTop: 6 }}>
-          {sum ? `Summary · ${minutes} min read` : 'Summary'}
+          {sum ? `From Wikipedia · ${minutes} min read` : 'From Wikipedia'}
         </T>
       </Rise>
 

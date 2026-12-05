@@ -7,9 +7,9 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
 
-import { articleOfItem, minutesOf, openItem, retryArticle, saveArticle, useArticles, whenSaved, type Article, type Feed, type FeedItem } from '@/lib/articles';
+import { articleOfItem, minutesOf, openItem, retryArticle, retryWaiting, saveArticle, useArticles, whenSaved, type Article, type Feed, type FeedItem } from '@/lib/articles';
 import { Rise, Tap, tick } from '@/ui/motion';
-import { Icon, SectionHead, T } from '@/ui/parts';
+import { Icon, SectionHead, T, useRefresh } from '@/ui/parts';
 import { C, GUTTER, R, hasTamil } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
@@ -164,6 +164,8 @@ export function ArticlesShelf({ i = 2 }: { i?: number }) {
   const router = useRouter();
   const { list, feeds } = useArticles();
   const unread = list.filter((a) => a.saved && !a.readAt);
+  // Pull Library down: pages saved with no connection are fetched again.
+  useRefresh(() => retryWaiting());
   const go = (tab?: string) => {
     tick();
     router.push({ pathname: '/articles', params: tab ? { tab } : {} });

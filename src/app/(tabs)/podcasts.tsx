@@ -13,6 +13,7 @@ import type { Episode, Show } from '@/lib/podcasts';
 import { exportShows, importShows } from '@/lib/opmlFile';
 import { useSettings } from '@/lib/settings';
 import { openMenu } from '@/ui/menu';
+import { autoDownload } from '@/lib/autoDownload';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { Button, Icon, SectionHead, T, TabPage } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
@@ -75,6 +76,8 @@ async function pullFresh(wait: () => Promise<unknown>[]) {
   refreshPodcasts();
   await Promise.allSettled(wait());
   nextRound();
+  // New episodes found: those wanted on the phone come down behind (autoDownload.ts, when it's on).
+  void autoDownload();
 }
 
 function Shelf({ title, load, k }: { title: string; load: () => Promise<Show[]>; k: string }) {
@@ -154,6 +157,7 @@ function Yours({ onDiscover }: { onDiscover: () => void }) {
   const { width } = useWindowDimensions();
   const router = useRouter();
   const ids = useSyncExternalStore(followStore.sub, followStore.get, followStore.get);
+  const { autoEpisodes } = useSettings();
   const eps = useLoad<Episode[]>(() => fromFollowed(30, 40), `yours:${ids.join(',')}`);
   // Redrawn when what's playing changes, plays or pauses, or episodes are marked heard, and each time the tab comes
   // back, so Continue listening stays true.
@@ -285,7 +289,13 @@ function Yours({ onDiscover }: { onDiscover: () => void }) {
       </Rise>
 
       <Rise style={{ marginTop: 24, paddingHorizontal: GUTTER, gap: 10 }}>
-        {downloads ? <PlaceRow icon="download-done" label="Downloaded episodes" sub={`${downloads} on this phone`} href="/downloads" /> : null}
+        {/* Downloads, and the switch for new episodes coming down by themselves (autoDownload.ts). */}
+        <PlaceRow
+          icon={downloads ? 'download-done' : 'download'}
+          label={downloads ? 'Downloaded episodes' : 'Downloads'}
+          sub={[downloads ? `${downloads} on this phone` : null, autoEpisodes ? 'New ones come by themselves' : 'Have new episodes come by themselves'].filter(Boolean).join(' · ')}
+          href="/downloads"
+        />
         <ActionRow icon="swap-horiz" label="Move your podcasts" sub="Bring them from another podcast app, or send them to one" onPress={moveShows} />
       </Rise>
     </>

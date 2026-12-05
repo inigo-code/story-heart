@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import { View, useWindowDimensions } from 'react-native';
 
 import { heardOf } from '@/lib/episodes';
-import { following, fromFollowed, knownShow, type Episode, type Show } from '@/lib/podcasts';
+import { following, fromFollowed, knownShow, onFollowing, onFresh, refreshPodcasts, type Episode, type Show } from '@/lib/podcasts';
 import { Rise } from '@/ui/motion';
 import { Page, T } from '@/ui/parts';
 import { EpisodeRow, ShowTile, foldersOf } from '@/ui/podcast';
@@ -21,22 +21,42 @@ const WEEK = 7 * 24 * 3600 * 1000;
 export default function PodcastFolder() {
   const { g } = useLocalSearchParams<{ g: string }>();
   const { width } = useWindowDimensions();
+  // Drawn again when a show is followed or let go, or a feed comes in with a show's genre.
+  const [, redraw] = useState(0);
+  useEffect(() => {
+    const a = onFollowing(() => redraw((n) => n + 1));
+    const b = onFresh(() => redraw((n) => n + 1));
+    return () => {
+      a();
+      b();
+    };
+  }, []);
   const shows = following()
     .map((id) => knownShow(id))
     .filter((x): x is Show => !!x);
   const folder = foldersOf(shows).find((f) => f.name === g);
   const ids = new Set(folder?.shows.map((s) => s.id) ?? []);
+  const idList = [...ids].join(',');
   const [eps, setEps] = useState<Episode[] | null>(null);
+  // Only this folder's shows' feeds, after the page has slid in.
   useEffect(() => {
     let live = true;
-    fromFollowed(30, 200)
-      .then((all) => live && setEps(all))
-      .catch(() => live && setEps([]));
+    const t = setTimeout(() => {
+      fromFollowed(30, 200, idList ? idList.split(',') : [])
+        .then((all) => live && setEps(all))
+        .catch(() => live && setEps([]));
+    }, 350);
     return () => {
       live = false;
+      clearTimeout(t);
     };
-  }, []);
+  }, [idList]);
   const [now] = useState(() => Date.now());
+  // Pull down: the shows' newest episodes asked for again.
+  const refresh = () => {
+    refreshPodcasts();
+    return fromFollowed(30, 200, [...ids]).then(setEps, () => {});
+  };
   const mine = (eps ?? []).filter((e) => ids.has(e.showId) && !heardOf(e).done);
   const fresh = new Map<string, number>();
   for (const e of mine) if (now - e.date < WEEK) fresh.set(e.showId, (fresh.get(e.showId) ?? 0) + 1);
@@ -44,7 +64,7 @@ export default function PodcastFolder() {
   const list = folder?.shows ?? [];
 
   return (
-    <Page title={g ?? 'Podcasts'} sub={`${list.length} ${list.length === 1 ? 'show' : 'shows'}`}>
+    <Page title={g ?? 'Podcasts'} sub={`${list.length} ${list.length === 1 ? 'show' : 'shows'}`} onRefresh={refresh}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: GUTTER, paddingTop: 8 }}>
         {list.map((sh) => (
           <ShowTile key={sh.id} show={sh} size={tile} fresh={fresh.get(sh.id)} />
@@ -61,6 +81,10 @@ export default function PodcastFolder() {
             ))}
           </View>
         </Rise>
+      ) : !list.length ? (
+        <T v="meta" color={C.ink2} style={{ paddingHorizontal: GUTTER, marginTop: 24 }}>
+          No shows in this folder now.
+        </T>
       ) : eps ? (
         <T v="meta" color={C.ink2} style={{ paddingHorizontal: GUTTER, marginTop: 24 }}>
           You’re up to date with these shows.

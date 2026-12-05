@@ -132,7 +132,7 @@ export default function TabsLayout() {
     <Tabs
       tabBar={(p) => <TabBar {...(p as unknown as BarProps)} />}
       backBehavior="history"
-      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: C.page }, animation: 'none' }}>
+      screenOptions={{ headerShown: false, freezeOnBlur: true, sceneStyle: { backgroundColor: C.page }, animation: 'none' }}>
       {TABS.map((t) => (
         <Tabs.Screen key={t.name} name={t.name} />
       ))}

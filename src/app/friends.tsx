@@ -115,6 +115,7 @@ export default function Friends() {
   return (
     <Page
       title="Friends"
+      onRefresh={reload}
       actions={
         <Tap onPress={reload} accessibilityRole="button" accessibilityLabel="Refresh" scale={0.92} style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: C.card, borderWidth: 1, borderColor: C.line }}>
           {loading ? <ActivityIndicator size="small" color={C.ink2} /> : <Icon name="refresh" size={21} />}

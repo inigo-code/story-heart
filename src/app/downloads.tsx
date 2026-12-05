@@ -4,7 +4,7 @@
 
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { freeSpace } from '@/lib/bookFiles';
 import { book as findBook, type Book } from '@/lib/catalog';
@@ -15,6 +15,7 @@ import { keptCount, tidyKept } from '@/lib/tidy';
 import { BookCover } from '@/ui/books';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { Button, Chip, Icon, Page, T } from '@/ui/parts';
+import { AutoEpisodes } from '@/ui/autoEpisodes';
 import { EpisodeRow } from '@/ui/podcast';
 import { C, GUTTER, R } from '@/ui/theme';
 import { toast } from '@/ui/toast';
@@ -135,6 +136,8 @@ export default function Downloads() {
           <Button small label="Browse the library" onPress={() => router.push('/library')} />
         </Rise>
       ) : null}
+
+      {Platform.OS === 'web' ? null : <AutoEpisodes />}
 
       {eps.length ? (
         <View style={{ marginTop: 28, paddingHorizontal: GUTTER }}>

@@ -28,7 +28,7 @@ function KeyIdeasCard({ k, i = 3 }: { k: KeyIdeas; i?: number }) {
       <Tap
         onPress={() => (tick(), router.push({ pathname: '/ideas/[id]', params: { id: k.id } }))}
         accessibilityRole="button"
-        accessibilityLabel={`Key ideas. ${k.ideas.length} ideas in ${minutesOf(k)} minutes`}
+        accessibilityLabel={`Summary. ${k.ideas.length} key ideas in ${minutesOf(k)} minutes`}
         scale={0.985}
         style={{ marginHorizontal: 18, marginTop: 10, backgroundColor: 'rgba(0,0,0,0.18)', borderRadius: R.card, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ width: 46, height: 46, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}>
@@ -36,10 +36,10 @@ function KeyIdeasCard({ k, i = 3 }: { k: KeyIdeas; i?: number }) {
         </View>
         <View style={{ flex: 1 }}>
           <T v="label" color={C.white}>
-            Key ideas
+            Summary
           </T>
           <T v="meta" color="rgba(255,255,255,0.75)">
-            {`${k.ideas.length} ideas in ${minutesOf(k)} minutes, to read or hear`}
+            {`${k.ideas.length} key ideas in ${minutesOf(k)} minutes, to read or hear`}
           </T>
         </View>
         <Icon name="chevron-right" size={22} color="rgba(255,255,255,0.75)" />
@@ -61,18 +61,18 @@ function WikiCard({ title, author, lang, cover, free, i = 3 }: { title: string; 
           router.push({ pathname: '/summary', params: { title, author, lang, ...(cover ? { cover } : {}), ...(free ? { free } : {}) } });
         }}
         accessibilityRole="button"
-        accessibilityLabel={`Summary. ${plot ? 'The story in a few minutes' : 'Its key ideas in a few minutes'}`}
+        accessibilityLabel={`From Wikipedia. ${plot ? 'How the story goes, endings included' : 'An overview of the book'}`}
         scale={0.985}
         style={{ marginHorizontal: 18, marginTop: 10, backgroundColor: 'rgba(0,0,0,0.18)', borderRadius: R.card, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ width: 46, height: 46, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="summarize" color={C.white} filled />
+          <Icon name="public" color={C.white} filled />
         </View>
         <View style={{ flex: 1 }}>
           <T v="label" color={C.white}>
-            Summary
+            From Wikipedia
           </T>
           <T v="meta" color="rgba(255,255,255,0.75)">
-            {plot ? 'The story in a few minutes, from Wikipedia' : 'Its key ideas in a few minutes, from Wikipedia'}
+            {plot ? 'How the story goes, endings included' : 'An overview of the book'}
           </T>
         </View>
         <Icon name="chevron-right" size={22} color="rgba(255,255,255,0.75)" />
@@ -84,7 +84,8 @@ function WikiCard({ title, author, lang, cover, free, i = 3 }: { title: string; 
 const normTitle = (s: string) =>
   s
     .toLowerCase()
-    .split(':')[0]!
+    // “Walden, and On The Duty Of Civil Disobedience” is Walden.
+    .split(/[:,]/)[0]!
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
 
@@ -137,12 +138,12 @@ export function KeyTile({ k, width, part }: { k: KeyIdeas; width: number; part?:
 
 export function SummaryTile({ s, width, onPress }: { s: Summed; width: number; onPress: () => void }) {
   return (
-    <Tap onPress={onPress} accessibilityRole="button" accessibilityLabel={`${s.title}, ${s.author}. ${s.kind === 'plot' ? 'The story' : 'Key ideas'} in a few minutes`} scale={0.97} style={{ width }}>
+    <Tap onPress={onPress} accessibilityRole="button" accessibilityLabel={`${s.title}, ${s.author}. ${s.kind === 'plot' ? 'The story' : 'An overview'}, from Wikipedia`} scale={0.97} style={{ width }}>
       <Cover width={width} title={s.title.split(':')[0]!} author={s.author} art={artFor(s.title)} />
       <View style={{ alignSelf: 'flex-start', marginTop: 8, paddingHorizontal: 8, minHeight: 22, borderRadius: R.pill, backgroundColor: C.band, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-        <Icon name="summarize" size={13} color={C.ink2} />
+        <Icon name="public" size={13} color={C.ink2} />
         <T v="meta" color={C.ink2} style={{ fontSize: 12 }}>
-          {s.kind === 'plot' ? 'The story' : 'Key ideas'}
+          {s.kind === 'plot' ? 'The story' : 'Overview'}
         </T>
       </View>
     </Tap>

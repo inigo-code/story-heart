@@ -369,8 +369,8 @@ const isLink = (s: string) => /^(https?:|www\.)|\.(com|org|net)\b|\//i.test(s.tr
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 /** Fetch the pages that didn't come (saved with no connection). Quietly; the list shows them as they arrive. */
-export function retryWaiting() {
-  for (const a of state.list) if (a.state === 'waiting' && !inFlight.has(a.id)) void saveArticle(a.url, { saved: a.saved });
+export function retryWaiting(): Promise<unknown> {
+  return Promise.all(state.list.filter((a) => a.state === 'waiting' && !inFlight.has(a.id)).map((a) => saveArticle(a.url, { saved: a.saved })));
 }
 
 /** Try a page again that the site wouldn't give. */

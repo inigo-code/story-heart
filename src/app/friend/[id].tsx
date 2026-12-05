@@ -80,7 +80,7 @@ export default function FriendPage() {
   ].filter((x): x is { n: string; label: string; flame?: boolean } => !!x);
 
   return (
-    <Page actions={<RoundButton name="more-horiz" label="More" onPress={menu} />}>
+    <Page actions={<RoundButton name="more-horiz" label="More" onPress={menu} />} onRefresh={() => friendShelf(id).then((r) => (setItems(r), setFailed(false)), () => setFailed(!items))}>
       <Rise i={0} style={{ alignItems: 'center', gap: 8, paddingHorizontal: GUTTER }}>
         <FriendFace f={f} size={104} ring={streak ? C.flame : undefined} />
         <T v="title" style={{ textAlign: 'center', marginTop: 6 }}>

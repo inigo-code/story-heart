@@ -1,8 +1,12 @@
 import { useSyncExternalStore } from 'react';
 
+import calm from './keyideas/calm.json';
 import habits from './keyideas/habits.json';
+import learning from './keyideas/learning.json';
 import meaning from './keyideas/meaning.json';
 import mind from './keyideas/mind.json';
+import money from './keyideas/money.json';
+import people from './keyideas/people.json';
 import work from './keyideas/work.json';
 import { dayKey } from './progress';
 import { storage } from './storage';
@@ -12,8 +16,8 @@ import { storage } from './storage';
 // licensed collection of such summaries exists, and Headway's and Blinkist's are their own work. Public-domain classics
 // lead to their free copies in the library. Wikipedia's summaries (summary.ts) still serve the books not here, novels most.
 
-/** An idea: its title, its paragraphs, and the idea in one line, set apart at the foot of its page. */
-export type Idea = { t: string; p: string[]; key?: string };
+/** An idea: its title, its paragraphs, the idea in one line, set apart at the foot of its page, and something to try. */
+export type Idea = { t: string; p: string[]; key?: string; try?: string };
 export type KeyIdeas = {
   id: string;
   title: string;
@@ -42,7 +46,7 @@ export const CATS: { id: CatId; label: string; icon: string }[] = [
   { id: 'science', label: 'Science and health', icon: 'science' },
 ];
 
-export const KEY_IDEAS: KeyIdeas[] = [...(habits as KeyIdeas[]), ...(mind as KeyIdeas[]), ...(work as KeyIdeas[]), ...(meaning as KeyIdeas[])];
+export const KEY_IDEAS: KeyIdeas[] = [habits, mind, learning, work, money, people, meaning, calm].flatMap((f) => f as KeyIdeas[]);
 
 export const keyIdeas = (id: string) => KEY_IDEAS.find((k) => k.id === id);
 
@@ -51,7 +55,7 @@ const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 
 /** Minutes to read it all (Tamil reads slower). */
 export function minutesOf(k: KeyIdeas): number {
-  const n = words(k.about) + k.ideas.reduce((m, i) => m + words(i.t) + words(i.key ?? '') + i.p.reduce((a, p) => a + words(p), 0), 0) + k.takeaways.reduce((m, t) => m + words(t), 0);
+  const n = words(k.about) + k.ideas.reduce((m, i) => m + words(i.t) + words(i.key ?? '') + words(i.try ?? '') + i.p.reduce((a, p) => a + words(p), 0), 0) + k.takeaways.reduce((m, t) => m + words(t), 0);
   return Math.max(3, Math.round(n / (k.lang === 'ta' ? WPM * 0.6 : WPM)));
 }
 

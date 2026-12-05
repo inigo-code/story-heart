@@ -6,7 +6,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
-import { COUNTRIES, GENRES, chart, homeCountry } from '@/lib/podcasts';
+import { COUNTRIES, GENRES, chart, homeCountry, refreshPodcasts } from '@/lib/podcasts';
 import type { Show } from '@/lib/podcasts';
 import { Button, Page, T } from '@/ui/parts';
 import { ChartRow, Shimmer } from '@/ui/podcast';
@@ -25,8 +25,13 @@ export default function Chart() {
       .then(setShows)
       .catch(() => setShows([]));
   }, [cc, genre.genre, tries]);
+  // Pull down: the chart asked for again, past what's kept on the phone.
+  const refresh = () => {
+    refreshPodcasts();
+    return chart(cc, genre.genre, 100).then(setShows, () => {});
+  };
   return (
-    <Page title={g === 'all' ? `Top in ${where}` : genre.label}>
+    <Page title={g === 'all' ? `Top in ${where}` : genre.label} onRefresh={refresh}>
       <T v="meta" color={C.ink2} style={{ paddingHorizontal: GUTTER, marginTop: -2 }}>
         {g === 'all' ? 'The 100 shows people are listening to most this week' : `On air in ${where} this week`}
       </T>

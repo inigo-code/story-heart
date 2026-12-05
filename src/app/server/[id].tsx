@@ -14,7 +14,7 @@ import { SignIn, feed, keptFeed, kavitaRef, searchTemplate, searchUrl, type Opds
 import { play } from '@/lib/player';
 import { basicAuth, hostOf, isHome, nameOf, nameServer, removeServer, serverById, type Server } from '@/lib/servers';
 import { Tap, tick } from '@/ui/motion';
-import { Button, Chip, Icon, Page, RoundButton, T } from '@/ui/parts';
+import { Button, Chip, Icon, Page, RoundButton, T, useRefresh } from '@/ui/parts';
 import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
@@ -88,6 +88,15 @@ function Catalogue({ server, href }: { server: Server; href?: string }) {
       live = false;
     };
   }, [server, href, tries]);
+  // Pull down: the page asked for again, from its start.
+  useRefresh(() =>
+    feed(server, href ?? server.url)
+      .then((f) => {
+        setFailed('');
+        setPage(f);
+      })
+      .catch(() => toast('The library isn’t answering. Try again in a moment.', undefined, 'cloud-off')),
+  );
 
   const loadMore = async () => {
     if (!page?.next || more) return;
@@ -258,6 +267,12 @@ function Shelf({ server, words }: { server: Server; words?: string }) {
       .then((r) => setList({ ...r, lib, page: 0 }))
       .catch(() => (keptItems(server, lib) ? undefined : setFailed('down')));
   }, [server, lib, tries]);
+  // Pull down: its libraries and the open one's books asked for again.
+  useRefresh(() =>
+    Promise.all([libraries(server).then(setLibs), lib ? absItems(server, lib, 0).then((r) => setList({ ...r, lib, page: 0 })) : null])
+      .then(() => setFailed(''))
+      .catch(() => toast('The library isn’t answering. Try again in a moment.', undefined, 'cloud-off')),
+  );
 
   const more = async () => {
     if (!list) return;
