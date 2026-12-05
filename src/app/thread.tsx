@@ -1,0 +1,163 @@
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Platform, TextInput, View } from 'react-native';
+
+import { useDiary } from '@/lib/diary';
+import { deleteReply, friendById, keptShelf, refreshFriends, reply, repliesOn, useFriends } from '@/lib/friends';
+import type { Reply } from '@/lib/friends';
+import { useProfile } from '@/lib/profile';
+import { userId } from '@/lib/sync';
+import { ago } from '@/ui/articles';
+import { Avatar } from '@/ui/avatar';
+import { RefCover } from '@/ui/refCover';
+import { FriendFace } from '@/ui/friends';
+import { Stars } from '@/ui/log';
+import { openMenu } from '@/ui/menu';
+import { Tap, tick } from '@/ui/motion';
+import { Button, Empty, Icon, Page, T } from '@/ui/parts';
+import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
+import { toast } from '@/ui/toast';
+import { openRef } from '@/ui/together';
+
+// Replies on a book: a short thread between the book's owner and one friend, seen by just the two of them. Opened from a
+// friend's review (to write to its owner), from your own book's page (a friend's replies), or from Friends' For you.
+
+export default function Thread() {
+  const { owner, entry, friend } = useLocalSearchParams<{ owner: string; entry: string; friend: string }>();
+  const router = useRouter();
+  const me = useProfile();
+  const uid = userId();
+  const { get } = useDiary();
+  const { feed } = useFriends();
+  const other = owner === uid ? friend : owner;
+  const f = friendById(other ?? '');
+  const [list, setList] = useState<Reply[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  // The book and its review: yours from the diary, a friend's from what was seen of their shelves.
+  const mine = owner === uid ? get(entry ?? '') : undefined;
+  const theirs = mine ? undefined : (feed.find((x) => x.user === owner && x.entry.id === entry)?.entry ?? keptShelf(owner ?? '')?.find((x) => x.entry.id === entry)?.entry);
+  const book = mine?.book ?? theirs?.book;
+  const review = mine?.review ?? theirs?.review;
+  const rating = mine?.rating ?? theirs?.rating;
+
+  useEffect(() => {
+    let live = true;
+    if (owner && entry)
+      repliesOn(owner, entry).then(
+        (r) => live && setList(r.filter((x) => x.friend === (owner === uid ? friend : uid))),
+        () => live && setFailed(true),
+      );
+    return () => {
+      live = false;
+    };
+  }, [owner, entry, friend, uid]);
+
+  if (!f || !owner || !entry || !friend) {
+    return (
+      <Page>
+        <Empty art={<Icon name="forum" size={44} color={C.ink2} />} title="Not here any more" line="This thread is no longer there, or you’re no longer friends." actions={<Button label="Back" onPress={() => router.back()} />} />
+      </Page>
+    );
+  }
+
+  const send = async () => {
+    const body = text.trim();
+    if (!body || busy) return;
+    tick();
+    setBusy(true);
+    try {
+      const r = await reply(owner, entry, friend, body);
+      setList((l) => [...(l ?? []), r]);
+      setText('');
+      refreshFriends().catch(() => {});
+    } catch {
+      toast('That didn’t go through. Check your connection and try again.', undefined, 'cloud-off');
+    }
+    setBusy(false);
+  };
+  const takeBack = (r: Reply) =>
+    openMenu('Your reply', [
+      {
+        icon: 'delete-outline',
+        label: 'Delete it',
+        onPress: () => {
+          setList((l) => (l ?? []).filter((x) => x.id !== r.id));
+          deleteReply(r.id).catch(() => toast('That didn’t go through. Try again in a moment.', undefined, 'cloud-off'));
+        },
+      },
+    ]);
+
+  return (
+    <Page title={owner === uid ? `${f.name} on your book` : `With ${f.name}`}>
+      {book ? (
+        <Tap onPress={() => openRef(router, book)} accessibilityRole="button" accessibilityLabel={book.title} scale={0.99} style={{ marginHorizontal: GUTTER, flexDirection: 'row', gap: 14, padding: 12, borderRadius: R.card, backgroundColor: C.band }}>
+          <RefCover b={book} width={52} />
+          <View style={{ flex: 1, gap: 4, justifyContent: 'center' }}>
+            <T v="label" numberOfLines={2}>
+              {book.title}
+            </T>
+            {rating ? <Stars value={rating} size={14} color={C.flame} /> : null}
+            {review ? (
+              <T v="meta" color={C.ink2} numberOfLines={4}>
+                {`“${review}”`}
+              </T>
+            ) : null}
+          </View>
+        </Tap>
+      ) : null}
+
+      <View style={{ paddingHorizontal: GUTTER, marginTop: 20, gap: 14 }}>
+        {list === null ? (
+          failed ? (
+            <T v="body" color={C.ink2}>
+              The replies couldn’t be reached just now. Try again in a moment.
+            </T>
+          ) : (
+            <ActivityIndicator color={C.ink2} />
+          )
+        ) : !list.length ? (
+          <T v="body" color={C.ink2}>
+            {owner === uid ? `Nothing from ${f.name} yet.` : `Say something to ${f.name} about this book. Only the two of you see it.`}
+          </T>
+        ) : (
+          list.map((r) => {
+            const you = r.author === uid;
+            return (
+              <Tap key={r.id} onLongPress={you ? () => takeBack(r) : undefined} disabled={!you} scale={0.99} accessibilityLabel={`${you ? 'You' : f.name}: ${r.body}`} style={{ flexDirection: you ? 'row-reverse' : 'row', alignItems: 'flex-end', gap: 8 }}>
+                {you ? <Avatar uri={me.photo} name={me.name || 'You'} size={28} /> : <FriendFace f={f} size={28} />}
+                <View style={{ maxWidth: '78%', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: you ? C.ink : C.band, gap: 2 }}>
+                  <T v="body" color={you ? C.onInk : C.ink}>
+                    {r.body}
+                  </T>
+                  <T v="small" color={you ? C.onInk : C.mute} style={{ opacity: you ? 0.7 : 1 }}>
+                    {ago(Date.parse(r.at))}
+                  </T>
+                </View>
+              </Tap>
+            );
+          })
+        )}
+      </View>
+
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10, paddingHorizontal: GUTTER, marginTop: 22 }}>
+        <TextInput
+          value={text}
+          onChangeText={setText}
+          maxLength={500}
+          multiline
+          placeholder={owner === uid ? `Answer ${f.name.split(' ')[0]}` : 'A reply'}
+          placeholderTextColor={C.mute}
+          selectionColor={C.flame}
+          accessibilityLabel="Your reply"
+          style={[{ flex: 1, minHeight: 48, maxHeight: 140, borderRadius: 24, backgroundColor: C.band, paddingHorizontal: 16, paddingVertical: 12, color: C.ink }, inputFont(F.sans, 16, text), Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null]}
+        />
+        <Tap onPress={send} disabled={!text.trim() || busy} accessibilityRole="button" accessibilityLabel="Send" scale={0.9} style={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: text.trim() ? C.ink : C.band }}>
+          {busy ? <ActivityIndicator size="small" color={C.onInk} /> : <Icon name="send" size={20} color={text.trim() ? C.onInk : C.mute} />}
+        </Tap>
+      </View>
+    </Page>
+  );
+}

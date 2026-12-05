@@ -14,7 +14,8 @@ import { HIGHLIGHTS, type HighlightId } from '@/reader/look';
 import { tintOf } from '@/ui/cover';
 import { RefCover, artOf, progressLine } from '@/ui/diary';
 import { tick } from '@/ui/motion';
-import { Button, Icon, RoundButton, T } from '@/ui/parts';
+import { Button, Icon, RoundButton, T, Toggle } from '@/ui/parts';
+import { friendsNow } from '@/lib/friends';
 import { QuoteStory } from '@/ui/quote';
 import { C, F, GUTTER, R, fontFor, hasTamil, inputFont } from '@/ui/theme';
 import { toast } from '@/ui/toast';
@@ -79,6 +80,8 @@ export default function QuotePage() {
   const [text, setText] = useState(old?.text ?? '');
   const [page, setPage] = useState(old?.page ?? '');
   const [note, setNote] = useState(old?.note ?? '');
+  const [shared, setShared] = useState(!!old?.shared);
+  const withFriends = friendsNow().length > 0;
   const [color, setColor] = useState<HighlightId>((old?.color as HighlightId | undefined) ?? 'yellow');
   const back = () => (router.canGoBack() ? router.back() : router.replace('/quotes'));
   const tint = book ? tintOf(artOf(book)) : C.ink;
@@ -97,7 +100,7 @@ export default function QuotePage() {
   const save = () => {
     if (!book || !text.trim()) return;
     tick();
-    saveQuote({ ...old, id: old?.id, bookKey: book.key, book, text, page, note, color: old?.cfi ? color : old?.color });
+    saveQuote({ ...old, id: old?.id, bookKey: book.key, book, text, page, note, color: old?.cfi ? color : old?.color, shared: shared || undefined });
     toast(old ? 'Quote saved' : 'Kept in Quotes', undefined, 'format-quote');
     back();
   };
@@ -196,6 +199,19 @@ export default function QuotePage() {
               style={[{ flex: 1, minHeight: 90, borderRadius: R.md, backgroundColor: C.band, padding: 14, ...inputFont(F.italic, 16.5, note, 23), color: C.ink, textAlignVertical: 'top' }, web]}
             />
           </View>
+
+          {withFriends || shared ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 18, padding: 14, borderRadius: R.md, backgroundColor: C.band }}>
+              <Icon name="group" size={22} color={C.ink2} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <T v="bodyM">Share with friends</T>
+                <T v="meta" color={C.ink2}>
+                  They see the line, its book and page. Your note stays yours.
+                </T>
+              </View>
+              <Toggle value={shared} onChange={(on) => (tick(), setShared(on))} label="Share with friends" />
+            </View>
+          ) : null}
 
           {old?.cfi ? (
             <View style={{ marginTop: 22, gap: 14 }}>

@@ -55,6 +55,17 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **More with friends (QA.md 155-158), not yet built into an APK or tried with two accounts:** `supabase/friends2.sql`
+  (run it after friends.sql; it isn't on the server yet: this machine's Supabase connection reaches only Mentor Heart's
+  project) adds books sent to a friend (`recommendations`), reading together (`read_together`), goals together
+  (`circles`, `circle_members`), reply threads (`entry_replies`), shared quotes (a quote's own `shared`) and the
+  episode being listened to (`listening`, off unless switched on), all through security-definer functions, and
+  `friends_extra()` brings them in the same round as the rest. The app: `src/ui/together.tsx` (Sent to you, Reading
+  together, Goals together, For you), `app/thread.tsx`, `app/goal-together.tsx`, Send to a friend and Read together on
+  a book's pages, Reply on reviews, Quotes on a friend's page, `percentOfFriend` (progress was shown as 0-100 of a 0-1
+  number). Invites share `invite.html?code=` on the site (`..\Sites\Story Heart\invite.html`, Watch Heart's page;
+  not published), which opens `storyheart://friends?code=`. Friend notes (notifications) are not done: they need a
+  background task (a new library) or push (a Firebase project); waiting on Inigo's choice.
 - **Final pass before release (QA.md 143), test APK `dist/storyheart-1.0.1-test14.apk`:** Net Libraries take the
   reader's own name (`askName`), collections count their books, Your books splits by kind (by file type), first loads
   show a bar (`ui/progress.tsx`), Home's shelves are one card, Downloads leaves out Read later. Podcasts' background

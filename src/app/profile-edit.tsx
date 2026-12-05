@@ -20,6 +20,7 @@ const SHARES: { id: keyof Sharing; title: string; sub: string }[] = [
   { id: 'shelves', title: 'Your shelves', sub: 'The books you’re reading, have read and want to read, and your ratings' },
   { id: 'reviews', title: 'Your reviews', sub: 'What you wrote about a book' },
   { id: 'minutes', title: 'Minutes and streak', sub: 'How long you read and listen each day' },
+  { id: 'listening', title: 'What you’re listening to', sub: 'The podcast episode you played last, for three days' },
 ];
 
 export default function ProfileEdit() {
@@ -105,7 +106,7 @@ export default function ProfileEdit() {
 
       {accountsOn ? (
         <Rise i={2} style={{ marginTop: 26 }}>
-          <SectionHead title="What friends see" sub="Only the friends you add, never anyone else. Your quotes stay yours." />
+          <SectionHead title="What friends see" sub="Only the friends you add, never anyone else. A quote goes only when you share it." />
           <Group style={{ marginTop: 12 }}>
             {SHARES.map((s, i) => (
               <View key={s.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }}>

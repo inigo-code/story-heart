@@ -3,16 +3,16 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, Share, TextInput, View } from 'react-native';
 
 import { useDiary } from '@/lib/diary';
-import { addByCode, cleanCode, friendById, freshen, myCode, refreshFriends, streakFor, useFriends, weekMinutes } from '@/lib/friends';
+import { addByCode, cleanCode, friendById, freshen, inviteLink, keepCode, lastSeen, listeningOf, markSeen, newsOf, takeCode, myCode, refreshFriends, streakFor, useFriends, weekMinutes } from '@/lib/friends';
 import { useProfile } from '@/lib/profile';
 import { useProgress } from '@/lib/progress';
 import { accountsOn, useSync } from '@/lib/sync';
-import { ago } from '@/ui/articles';
 import { Avatar } from '@/ui/avatar';
 import { Flame } from '@/ui/flame';
 import { FriendFace } from '@/ui/friends';
 import { Rise, Tap, tick } from '@/ui/motion';
-import { Button, Empty, Group, Icon, Page, SectionHead, T } from '@/ui/parts';
+import { Button, Empty, Group, Icon, Later, Page, SectionHead, T } from '@/ui/parts';
+import { Circles, NewsRow, RecsRow, TogetherList } from '@/ui/together';
 import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
@@ -25,17 +25,32 @@ export default function Friends() {
   const router = useRouter();
   const params = useLocalSearchParams<{ code?: string }>();
   const sync = useSync();
-  const { friends, toMe, at } = useFriends();
+  const state = useFriends();
+  const { friends, at, extra } = state;
+  // What's new is marked once, as the page opens; until it closes, what was new keeps its dot.
+  const [seenBefore] = useState(lastSeen);
+  useEffect(() => {
+    markSeen();
+  }, []);
   const me = useProfile();
   const { days, streak } = useProgress();
   const diary = useDiary();
   const [code, setCode] = useState<string | null>(null);
-  const [typed, setTyped] = useState(() => cleanCode(params.code ?? ''));
+  const [typed, setTyped] = useState(() => cleanCode(params.code ?? '') || takeCode());
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   const [loading, setLoading] = useState(false);
   const [unreached, setUnreached] = useState(false);
   const signedIn = !!sync.email;
+  // An invite link can arrive while this page is open, or before the reader has signed in (kept until they have).
+  const [lastCode, setLastCode] = useState(params.code);
+  if (params.code !== lastCode) {
+    setLastCode(params.code);
+    if (params.code) setTyped(cleanCode(params.code).slice(0, 8));
+  }
+  useEffect(() => {
+    if (params.code && !signedIn) keepCode(params.code);
+  }, [params.code, signedIn]);
 
   useEffect(() => {
     if (!signedIn) return;
@@ -81,7 +96,7 @@ export default function Friends() {
   const share = () => {
     if (!code) return;
     tick();
-    void Share.share({ message: `Read with me on Story Heart! Add me as a friend with my code: ${spaced(code)}` }).catch(() => {});
+    void Share.share({ message: `Read with me on Story Heart. Add me as a friend: ${inviteLink(code)}\nOr enter my code in Friends: ${spaced(code)}` }).catch(() => {});
   };
   const newCode = async () => {
     tick();
@@ -111,6 +126,8 @@ export default function Friends() {
   ].sort((a, b) => b.minutes - a.minutes);
   const top = Math.max(1, ...board.map((b) => b.minutes));
   const bookTitle = (id: string) => diary.all.find((e) => e.id === id)?.book.title;
+  // Asks to read or aim together are answered where they're shown (the book's page, Goals together), so here only the rest.
+  const news = newsOf(state).filter((n) => n.kind !== 'circle');
 
   return (
     <Page
@@ -167,6 +184,19 @@ export default function Friends() {
         {problem ? <T v="meta">{problem}</T> : null}
       </Rise>
 
+      {news.length ? (
+        <Rise i={2} style={{ marginTop: 28 }}>
+          <SectionHead title="For you" />
+          <View style={{ paddingHorizontal: GUTTER, marginTop: 12, gap: 14 }}>
+            {news.slice(0, 12).map((n, k) => (
+              <NewsRow key={`${n.kind}:${n.user}:${n.at}:${k}`} n={n} fresh={n.at > seenBefore} title={bookTitle} />
+            ))}
+          </View>
+        </Rise>
+      ) : null}
+
+      <RecsRow recs={extra.recs} />
+
       {board.length > 1 ? (
         <Rise i={2} style={{ marginTop: 28 }}>
           <SectionHead title="This week" sub="Minutes read and listened, the last seven days" />
@@ -202,6 +232,11 @@ export default function Friends() {
         </Rise>
       ) : null}
 
+      <Later height={friends.length ? 420 : 200}>
+        <TogetherList list={extra.together} />
+        {friends.length ? <Circles list={extra.circles} /> : null}
+      </Later>
+
       <Rise i={3} style={{ marginTop: 28 }}>
         <SectionHead title={friends.length ? `Your friends · ${friends.length}` : 'Your friends'} />
         {friends.length ? (
@@ -217,7 +252,7 @@ export default function Friends() {
                       {f.name}
                     </T>
                     <T v="meta" color={C.ink2} numberOfLines={1}>
-                      {now ? `Reading ${now.book.title}` : f.readYear ? `${f.readYear} ${f.readYear === 1 ? 'book' : 'books'} this year` : f.bio || 'Friends since ' + new Date(f.since).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}
+                      {now ? `Reading ${now.book.title}` : listeningOf(f.id) ? `Listening to ${listeningOf(f.id)!.show}` : f.readYear ? `${f.readYear} ${f.readYear === 1 ? 'book' : 'books'} this year` : f.bio || 'Friends since ' + new Date(f.since).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}
                     </T>
                   </View>
                   {st ? (
@@ -238,33 +273,6 @@ export default function Friends() {
         )}
       </Rise>
 
-      {toMe.length ? (
-        <Rise i={4} style={{ marginTop: 28 }}>
-          <SectionHead title="Cheers for your books" />
-          <View style={{ paddingHorizontal: GUTTER, marginTop: 12, gap: 12 }}>
-            {toMe.slice(0, 12).map((r) => {
-              const f = friendById(r.user);
-              const title = bookTitle(r.entryId);
-              if (!f || !title) return null;
-              return (
-                <View key={`${r.user}:${r.entryId}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                  <View>
-                    <FriendFace f={f} size={36} />
-                    <T style={{ position: 'absolute', right: -6, bottom: -4, fontSize: 15, lineHeight: 19 }}>{r.emoji}</T>
-                  </View>
-                  <T v="meta" style={{ flex: 1 }} numberOfLines={2}>
-                    <T v="metaM">{f.name}</T>
-                    {` reacted to ${title}`}
-                  </T>
-                  <T v="small" color={C.mute}>
-                    {ago(Date.parse(r.at))}
-                  </T>
-                </View>
-              );
-            })}
-          </View>
-        </Rise>
-      ) : null}
 
     </Page>
   );

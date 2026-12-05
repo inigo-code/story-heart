@@ -62,6 +62,8 @@ export type Quote = {
   /** Kept in the reader: where the line is in the book (foliate's CFI), and the highlight's colour (HighlightId). */
   cfi?: string;
   color?: string;
+  /** Shared with friends (the line, its book and page; never the note). */
+  shared?: boolean;
   createdAt: number;
   updatedAt: number;
 };

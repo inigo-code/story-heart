@@ -19,6 +19,8 @@ export type Sharing = {
   reviews: boolean;
   /** Friends see your minutes and streak. */
   minutes: boolean;
+  /** Friends see the episode you're listening to (off until turned on). */
+  listening: boolean;
 };
 
 export type Profile = {
@@ -32,7 +34,7 @@ export type Profile = {
   updatedAt: number;
 };
 
-const SHARING: Sharing = { shelves: true, reviews: true, minutes: true };
+const SHARING: Sharing = { shelves: true, reviews: true, minutes: true, listening: false };
 const EMPTY: Profile = { name: '', bio: '', photo: null, photoPath: null, sharing: SHARING, updatedAt: 0 };
 const KEY = 'profile';
 const BUCKET = 'avatars';

@@ -72,13 +72,16 @@ export function MenuHost() {
 
 // ---------- A name to give (a library of the reader's own, so it shows as they call it) ----------
 
-let asking: { title: string; value: string; placeholder?: string; done: (name: string) => void; key: number } | null = null;
+/** A longer answer: up to `max` letters over a few lines, with its own button (a line to a friend, a reply). */
+export type AskOptions = { max?: number; lines?: boolean; action?: string; icon?: IconName; sub?: string };
+
+let asking: { title: string; value: string; placeholder?: string; done: (name: string) => void; key: number; opts?: AskOptions } | null = null;
 const askers = new Set<() => void>();
 const tellAsk = () => askers.forEach((l) => l());
 
 /** Ask for a short name in a sheet with the keyboard up. `done` gets the trimmed name (empty: back to the default). */
-export function askName(title: string, value: string, done: (name: string) => void, placeholder?: string) {
-  asking = { title, value, placeholder, done, key: Date.now() };
+export function askName(title: string, value: string, done: (name: string) => void, placeholder?: string, opts?: AskOptions) {
+  asking = { title, value, placeholder, done, key: Date.now(), opts };
   tellAsk();
 }
 
@@ -111,6 +114,7 @@ export function AskHost() {
 function AskSheet({ ask }: { ask: NonNullable<typeof asking> }) {
   const insets = useSafeAreaInsets();
   const [v, setV] = useState(ask.value);
+  const o = ask.opts ?? {};
   const save = () => {
     tick();
     closeAsk();
@@ -120,22 +124,29 @@ function AskSheet({ ask }: { ask: NonNullable<typeof asking> }) {
     <SheetPressable style={{ backgroundColor: C.page, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 10, paddingHorizontal: GUTTER, paddingBottom: insets.bottom + 16, gap: 14 }}>
       <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: C.line }} />
       <T v="section">{ask.title}</T>
+      {o.sub ? (
+        <T v="meta" color={C.ink2} style={{ marginTop: -8 }}>
+          {o.sub}
+        </T>
+      ) : null}
       <TextInput
         value={v}
         onChangeText={setV}
         autoFocus
-        maxLength={40}
+        maxLength={o.max ?? 40}
+        multiline={!!o.lines}
+        textAlignVertical={o.lines ? 'top' : 'center'}
         placeholder={ask.placeholder}
         placeholderTextColor={C.mute}
         selectionColor={C.flame}
-        returnKeyType="done"
-        onSubmitEditing={save}
+        returnKeyType={o.lines ? 'default' : 'done'}
+        onSubmitEditing={o.lines ? undefined : save}
         accessibilityLabel={ask.title}
-        style={[{ minHeight: 52, borderRadius: R.md, backgroundColor: C.band, paddingHorizontal: 16, ...inputFont(F.sans, 17, v), color: C.ink }, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null]}
+        style={[{ minHeight: o.lines ? 104 : 52, maxHeight: 180, borderRadius: R.md, backgroundColor: C.band, paddingHorizontal: 16, paddingVertical: o.lines ? 12 : 0, ...inputFont(F.sans, 17, v), color: C.ink }, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null]}
       />
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Button kind="outline" label="Cancel" style={{ flex: 1 }} onPress={closeAsk} />
-        <Button label="Save" icon="check" style={{ flex: 1 }} onPress={save} />
+        <Button label={o.action ?? 'Save'} icon={o.icon ?? 'check'} style={{ flex: 1 }} onPress={save} />
       </View>
     </SheetPressable>
   );

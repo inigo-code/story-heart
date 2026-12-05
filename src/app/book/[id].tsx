@@ -21,7 +21,7 @@ import { SHELF_ICON, chooseShelf } from '@/ui/diary';
 import { listenTo } from '@/ui/listen';
 import { openMenu, type MenuItem } from '@/ui/menu';
 import { Rise, Tap, tick } from '@/ui/motion';
-import { BookFriends } from '@/ui/friends';
+import { BookFriends, TogetherCard, friendItems } from '@/ui/friends';
 import { SummaryCard } from '@/ui/summary';
 import { Button, Icon, RoundButton, SectionHead, Settled, T, useMiniRoom } from '@/ui/parts';
 import { C, F, GUTTER, R, fontFor, hasTamil } from '@/ui/theme';
@@ -99,6 +99,7 @@ export default function BookPage() {
           ? { icon: 'delete-outline', label: 'Remove from this phone', onPress: () => void removeLater([b.id]) }
           : { icon: 'download', label: 'Download to read offline', onPress: () => void download(b).then((ok) => toast(ok ? 'On this phone. It reads with no connection.' : 'It couldn’t download just now. Try again in a moment.', undefined, ok ? 'download-done' : 'cloud-off')) },
       );
+    items.push(...friendItems(ref));
     openMenu(b.title, items);
   };
   const read = () => {
@@ -226,6 +227,9 @@ export default function BookPage() {
 
         <View style={{ backgroundColor: C.page, marginTop: 26, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 24, paddingBottom: insets.bottom + 40 + mini, minHeight: 600 }}>
           <BookFriends bookKey={`free:${b.id}`} />
+          <View style={{ marginHorizontal: GUTTER }}>
+            <TogetherCard book={ref} mine={e ? Math.round(e.percent * 100) : 0} />
+          </View>
           {b.about ? (
             <View style={{ paddingHorizontal: GUTTER }}>
               <T v="section" accessibilityRole="header">

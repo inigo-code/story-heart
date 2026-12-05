@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { useDiary } from '@/lib/diary';
 import { sizeLabel, useDownloads } from '@/lib/downloads';
+import { unseen, useFriends } from '@/lib/friends';
 import { useProfile } from '@/lib/profile';
 import { useProgress } from '@/lib/progress';
 import { setSettings, useSettings } from '@/lib/settings';
@@ -36,6 +37,8 @@ export default function Profile() {
   const diary = useDiary();
   const downloads = useDownloads();
   const me = useProfile();
+  const friendState = useFriends();
+  const fresh = sync.email ? unseen(friendState) : 0;
   const downloaded = Object.keys(downloads.done).length;
   // A new look restarts the app (its colours are set as it starts), once the menu has gone.
   const chooseLook = () =>
@@ -115,7 +118,7 @@ export default function Profile() {
           <Row icon="favorite-border" title="What you like" value={s.interests.length ? `${s.interests.length} kinds` : 'None yet'} onPress={() => router.push('/likes')} />
           <Row icon="flag" title="Yearly goal" value={s.goal ? `${s.goal} books` : 'Not set'} onPress={() => router.push('/goal')} />
           <Row icon="bar-chart" title="Statistics" sub="Books, pages, minutes and streaks" onPress={() => router.push('/stats')} />
-          {accountsOn ? <Row icon="group" title="Friends" sub="Read along with the people you add" onPress={() => router.push('/friends')} /> : null}
+          {accountsOn ? <Row icon="group" title="Friends" sub={fresh ? `${fresh} new for you` : 'Read along with the people you add'} onPress={() => router.push('/friends')} /> : null}
           <Row icon="auto-awesome" title="Recap" sub="Your month or year, as a picture to share" onPress={() => router.push('/recap')} />
           <Row icon="notifications-none" title="Reading reminder" value={s.reminderOn ? timeLabel(s.reminderMinutes) : 'Off'} onPress={() => router.push('/reminder')} />
         </Group>

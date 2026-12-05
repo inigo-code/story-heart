@@ -16,7 +16,7 @@ import { BookCover } from '@/ui/books';
 import { RefCover, SHELF_ICON, artOf, chooseShelf, shelfName } from '@/ui/diary';
 import { Stars, openLog, ratingWord } from '@/ui/log';
 import { Rise, Tap, tick } from '@/ui/motion';
-import { BookFriends } from '@/ui/friends';
+import { BookFriends, FriendButtons, ReviewReplies, TogetherCard } from '@/ui/friends';
 import { SummaryCard } from '@/ui/summary';
 import { QuoteCard } from '@/ui/quote';
 import { Button, Icon, RoundButton, SectionHead, T, useMiniRoom } from '@/ui/parts';
@@ -408,6 +408,8 @@ export default function EntryPage() {
 
         <View style={{ backgroundColor: C.page, marginTop: 26, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 24, paddingHorizontal: GUTTER, paddingBottom: insets.bottom + 40 + mini, minHeight: 520 }}>
           <BookFriends bookKey={b.key} flush />
+          <TogetherCard book={b} mine={e ? Math.round(e.percent * 100) : 0} />
+          <FriendButtons book={b} />
           {e ? (
             <>
               <T v="section" accessibilityRole="header">
@@ -432,6 +434,7 @@ export default function EntryPage() {
               ) : null}
 
               {e.shelf !== 'want' ? <Thoughts e={e} /> : null}
+              {e.review ? <ReviewReplies entryId={e.id} /> : null}
               <BookQuotes e={e} />
 
               <T v="section" accessibilityRole="header" style={{ marginTop: 30 }}>

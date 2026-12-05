@@ -4,31 +4,48 @@ import { ActivityIndicator, View } from 'react-native';
 
 import { SHELVES } from '@/lib/diary';
 import type { Shelf } from '@/lib/diary';
-import { friendById, friendShelf, keptShelf, removeFriend, streakFor, useFriends, weekMinutes } from '@/lib/friends';
-import type { ShelfItem } from '@/lib/friends';
+import { friendById, friendQuotes, keptQuotes, listeningOf, percentOfFriend, friendShelf, keptShelf, removeFriend, streakFor, useFriends, weekMinutes } from '@/lib/friends';
+import type { FriendQuote, ShelfItem } from '@/lib/friends';
 import { ago } from '@/ui/articles';
 import { RefCover } from '@/ui/diary';
 import { Flame } from '@/ui/flame';
-import { FriendFace, Reactions, openFriendBook } from '@/ui/friends';
+import { FriendFace, Reactions, ReplyButton, openFriendBook } from '@/ui/friends';
+import { quotePlace } from '@/ui/quote';
+import { tintOf } from '@/ui/cover';
+import { artOf } from '@/ui/refCover';
 import { Stars } from '@/ui/log';
 import { openMenu } from '@/ui/menu';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { Button, Chip, Empty, Icon, Page, RoundButton, Settled, T } from '@/ui/parts';
-import { C, GUTTER, R } from '@/ui/theme';
+import { C, F, GUTTER, R, fontFor, hasTamil } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
 // A friend: their face and line, their streak, books this year and minutes this week, then their shelves (as they share
 // them), each book with its rating, review and reactions.
 
 export default function FriendPage() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, show } = useLocalSearchParams<{ id: string; show?: string }>();
   const router = useRouter();
   useFriends();
   const f = friendById(id);
   const [items, setItems] = useState<ShelfItem[] | undefined>(() => keptShelf(id));
   const [failed, setFailed] = useState(false);
-  const [shelf, setShelf] = useState<Shelf>('reading');
-  const [chosen, setChosen] = useState(false);
+  const [shelf, setShelf] = useState<Shelf | 'quotes'>(show === 'quotes' ? 'quotes' : 'reading');
+  const [chosen, setChosen] = useState(show === 'quotes');
+  // Their shared quotes, asked for when that shelf is first opened.
+  const [quotes, setQuotes] = useState<FriendQuote[] | undefined>(() => keptQuotes(id));
+  const wantQuotes = chosen && shelf === 'quotes';
+  useEffect(() => {
+    let live = true;
+    if (wantQuotes)
+      friendQuotes(id).then(
+        (q) => live && setQuotes(q),
+        () => live && setQuotes((q) => q ?? []),
+      );
+    return () => {
+      live = false;
+    };
+  }, [id, wantQuotes]);
 
   useEffect(() => {
     let live = true;
@@ -49,9 +66,10 @@ export default function FriendPage() {
   }
 
   const streak = streakFor(f.days, f.daily);
+  const listening = listeningOf(f.id);
   const counts = Object.fromEntries(SHELVES.map((s) => [s.id, (items ?? []).filter((x) => x.entry.shelf === s.id).length])) as Record<Shelf, number>;
   // The first shelf with books on it, until one is chosen.
-  const open: Shelf = chosen ? shelf : counts.reading ? 'reading' : counts.read ? 'read' : counts.want ? 'want' : 'reading';
+  const open: Shelf | 'quotes' = chosen ? shelf : counts.reading ? 'reading' : counts.read ? 'read' : counts.want ? 'want' : 'reading';
   const shown = (items ?? [])
     .filter((x) => x.entry.shelf === open)
     .sort((a, b) => (open === 'read' ? (b.entry.finishedAt ?? 0) - (a.entry.finishedAt ?? 0) : b.entry.updatedAt - a.entry.updatedAt));
@@ -91,6 +109,14 @@ export default function FriendPage() {
             {f.bio}
           </T>
         ) : null}
+        {listening ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
+            <Icon name="headphones" size={16} color={C.ink2} />
+            <T v="meta" color={C.ink2} numberOfLines={1} style={{ flexShrink: 1 }}>
+              {`Listening to ${listening.title} · ${listening.show}`}
+            </T>
+          </View>
+        ) : null}
       </Rise>
 
       <Rise i={1} style={{ flexDirection: 'row', gap: 10, paddingHorizontal: GUTTER, marginTop: 18 }}>
@@ -111,11 +137,22 @@ export default function FriendPage() {
         {SHELVES.map((s) => (
           <Chip key={s.id} label={items ? `${s.short} · ${counts[s.id]}` : s.short} on={open === s.id} onPress={() => (tick(), setShelf(s.id), setChosen(true))} />
         ))}
+        <Chip label={quotes ? `Quotes · ${quotes.length}` : 'Quotes'} on={open === 'quotes'} onPress={() => (tick(), setShelf('quotes'), setChosen(true))} />
       </Rise>
 
       <Settled height={400}>
       <View style={{ paddingHorizontal: GUTTER, marginTop: 16, gap: 14 }}>
-        {!items ? (
+        {open === 'quotes' ? (
+          !quotes ? (
+            <ActivityIndicator color={C.ink2} style={{ marginTop: 20 }} />
+          ) : !quotes.length ? (
+            <T v="body" color={C.ink2}>
+              {`${f.name} hasn’t shared any quotes yet.`}
+            </T>
+          ) : (
+            quotes.map((q) => <SharedQuote key={q.id} q={q} />)
+          )
+        ) : !items ? (
           failed ? (
             <T v="body" color={C.ink2}>
               {f.name}’s shelves couldn’t be reached just now. Try again in a moment.
@@ -155,10 +192,10 @@ export default function FriendPage() {
                   ) : e.shelf === 'reading' ? (
                     <View style={{ gap: 4, marginTop: 2 }}>
                       <View style={{ height: 4, borderRadius: 2, backgroundColor: C.band, overflow: 'hidden' }}>
-                        <View style={{ width: `${Math.min(100, Math.round(e.percent ?? 0))}%`, height: 4, backgroundColor: C.ink }} />
+                        <View style={{ width: `${percentOfFriend(e)}%`, height: 4, backgroundColor: C.ink }} />
                       </View>
                       <T v="small" color={C.mute}>
-                        {`${Math.round(e.percent ?? 0)}% · ${ago(e.updatedAt)}`}
+                        {`${percentOfFriend(e)}% · ${ago(e.updatedAt)}`}
                       </T>
                     </View>
                   ) : (
@@ -173,12 +210,35 @@ export default function FriendPage() {
                   {e.review}
                 </T>
               ) : null}
-              <Reactions owner={f.id} entryId={e.id} list={reactions} />
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <View style={{ flex: 1 }}>
+                  <Reactions owner={f.id} entryId={e.id} list={reactions} />
+                </View>
+                {e.review ? <ReplyButton owner={f.id} entryId={e.id} /> : null}
+              </View>
             </View>
           ))
         )}
       </View>
       </Settled>
     </Page>
+  );
+}
+
+/** A line a friend kept and shared: the slip of paper of Quotes, without their note (that stays theirs). */
+function SharedQuote({ q }: { q: FriendQuote }) {
+  const tint = tintOf(artOf(q.book));
+  const tamil = hasTamil(q.text);
+  const size = tamil ? 17 : q.text.length > 220 ? 18 : 20;
+  return (
+    <View style={{ borderRadius: R.card, backgroundColor: C.paper, overflow: 'hidden', paddingLeft: 22, paddingRight: 18, paddingVertical: 16, gap: 10 }}>
+      <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, backgroundColor: tint }} />
+      <T style={{ fontFamily: fontFor(F.serif, q.text), fontSize: size, lineHeight: Math.round(size * (tamil ? 1.7 : 1.38)), color: C.ink }} selectable>
+        {`“${q.text}”`}
+      </T>
+      <T v="meta" color={C.ink2} numberOfLines={1}>
+        {[q.book.title, quotePlace(q.page)].filter(Boolean).join(' · ')}
+      </T>
+    </View>
   );
 }

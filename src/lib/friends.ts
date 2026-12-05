@@ -23,6 +23,11 @@ export type FriendEntry = {
   review?: string;
   updatedAt: number;
 };
+/** How far a friend is, 0 to 100 (the diary keeps 0 to 1). */
+export const percentOfFriend = (e: Pick<FriendEntry, 'percent'> | null | undefined) => {
+  const p = e?.percent ?? 0;
+  return Math.max(0, Math.min(100, Math.round(p <= 1 ? p * 100 : p)));
+};
 export type Reaction = { emoji: string; count: number; mine: boolean };
 
 export type Friend = {
@@ -45,17 +50,33 @@ export type ReactionToMe = { user: string; entryId: string; emoji: string; at: s
 /** The reactions offered, in order. The server takes only these. */
 export const REACTIONS = ['❤️', '🔥', '👏', '📚', '😮'] as const;
 
-type State = { friends: Friend[]; feed: FeedItem[]; toMe: ReactionToMe[]; at: number; user: string | null };
+/** A book a friend sent you, with their line. */
+export type Rec = { id: string; from: string; book: BookRef; note?: string; at: string };
+/** Reading a book together: asked (by you or them), or on. When on, `theirs` is the friend's own copy on their shelves. */
+export type Together = { id: string; book: BookRef; status: 'asked' | 'on'; askedByMe: boolean; partner: string; at: string; theirs?: FriendEntry | null };
+export type CircleMember = { id: string; status: 'asked' | 'in'; face: { name: string; photoPath: string | null }; days: Record<string, number> | null };
+/** A goal together: a few friends and minutes a week that all their reading adds up to. */
+export type Circle = { id: string; name: string; weekly: number; mine: boolean; status: 'asked' | 'in'; asker: string | null; members: CircleMember[] };
+/** A reply in the thread on a book: between its owner and one friend. */
+export type Reply = { id: string; owner: string; entry: string; friend: string; author: string; body: string; at: string };
+export type FriendQuote = { id: string; book: BookRef; text: string; page?: string; createdAt: number };
+export type Listening = { user: string; title: string; show: string; image?: string; at: number };
+export type Extra = { recs: Rec[]; together: Together[]; circles: Circle[]; replies: Reply[]; quotes: { user: string; quote: FriendQuote }[]; listening: Listening[] };
+
+type State = { friends: Friend[]; feed: FeedItem[]; toMe: ReactionToMe[]; extra: Extra; at: number; user: string | null };
 
 const KEY = 'friends';
-const EMPTY: State = { friends: [], feed: [], toMe: [], at: 0, user: null };
+const NONE: Extra = { recs: [], together: [], circles: [], replies: [], quotes: [], listening: [] };
+const EMPTY: State = { friends: [], feed: [], toMe: [], extra: NONE, at: 0, user: null };
 let state: State = load();
 const listeners = new Set<() => void>();
 
 function load(): State {
   try {
     const raw = storage.getItemSync(KEY);
-    return raw ? { ...EMPTY, ...(JSON.parse(raw) as Partial<State>) } : EMPTY;
+    if (!raw) return EMPTY;
+    const kept = JSON.parse(raw) as Partial<State>;
+    return { ...EMPTY, ...kept, extra: { ...NONE, ...kept.extra } };
   } catch {
     return EMPTY;
   }
@@ -89,6 +110,9 @@ export function useFriends(): State {
 
 export const friendById = (id: string) => state.friends.find((f) => f.id === id);
 
+/** The friends kept for this account, outside a component. */
+export const friendsNow = () => (state.user && state.user === userId() ? state.friends : []);
+
 type FriendRow = { user_id: string; name: string; bio: string; photo_path: string | null; since: string; reading: FriendEntry[] | null; read_year: number | string; daily: number | null; days: Record<string, number> | null };
 
 let refreshing: Promise<void> | null = null;
@@ -99,10 +123,11 @@ export function refreshFriends(): Promise<void> {
   refreshing = (async () => {
     const user = userId();
     if (!supabase || !user) return;
-    const [f, feed, toMe] = await Promise.all([
+    const [f, feed, toMe, extra] = await Promise.all([
       supabase.rpc('my_friends'),
       supabase.rpc('friends_feed', { max_rows: 60 }),
       supabase.rpc('reactions_to_me', { max_rows: 40 }),
+      supabase.rpc('friends_extra'),
     ]);
     if (f.error) throw f.error;
     const friends = ((f.data ?? []) as FriendRow[]).map(
@@ -122,6 +147,8 @@ export function refreshFriends(): Promise<void> {
       friends,
       feed: feed.error ? state.feed : ((feed.data ?? []) as { user_id: string; entry: FriendEntry; reactions: Reaction[] }[]).map((r) => ({ user: r.user_id, entry: r.entry, reactions: r.reactions ?? [] })),
       toMe: toMe.error ? state.toMe : ((toMe.data ?? []) as { user_id: string; entry_id: string; emoji: string; at: string }[]).map((r) => ({ user: r.user_id, entryId: r.entry_id, emoji: r.emoji, at: r.at })),
+      // Before the server has friends2.sql, nothing more (and what was kept stays).
+      extra: extra.error || !extra.data ? (state.user === user ? state.extra : NONE) : { ...NONE, ...(extra.data as Partial<Extra>) },
       at: Date.now(),
       user,
     });
@@ -162,7 +189,14 @@ export async function removeFriend(id: string) {
   if (!supabase) return;
   const { error } = await supabase.rpc('remove_friend', { friend: id });
   if (error) throw error;
-  save({ ...state, friends: state.friends.filter((f) => f.id !== id), feed: state.feed.filter((x) => x.user !== id), toMe: state.toMe.filter((x) => x.user !== id) });
+  const x = state.extra;
+  save({
+    ...state,
+    friends: state.friends.filter((f) => f.id !== id),
+    feed: state.feed.filter((x) => x.user !== id),
+    toMe: state.toMe.filter((x) => x.user !== id),
+    extra: { ...x, recs: x.recs.filter((r) => r.from !== id), together: x.together.filter((t) => t.partner !== id), replies: x.replies.filter((r) => r.author !== id), quotes: x.quotes.filter((q) => q.user !== id), listening: x.listening.filter((l) => l.user !== id) },
+  });
 }
 
 export type ShelfItem = { entry: FriendEntry; reactions: Reaction[] };
@@ -286,3 +320,175 @@ export function weekMinutes(days: Record<string, number> | null, now = new Date(
   }
   return Math.round(m);
 }
+
+// ---------- More with friends (supabase/friends2.sql) ----------
+
+const extra = () => state.extra;
+const setExtra = (patch: Partial<Extra>) => save({ ...state, extra: { ...state.extra, ...patch } });
+
+/** Ask a server function; its error comes back as a throw. */
+async function call(fn: string, args: Record<string, unknown>) {
+  if (!supabase) throw new Error('off');
+  const { data, error } = await supabase.rpc(fn, args);
+  if (error) throw error;
+  return data as unknown;
+}
+
+/** What a book on the shelves is, for a friend: no file on the phone, no page count. */
+const bookOut = (b: BookRef) => ({ key: b.key, title: b.title, authors: b.authors, cover: b.cover, year: b.year, lang: b.lang, source: b.source, freeId: b.freeId });
+
+/** Send a friend a book, with a line. */
+export const recommend = (friend: string, book: BookRef, note?: string) => call('recommend_book', { friend, book: bookOut(book), note: note?.trim() || null });
+
+/** Done with a book a friend sent (shelved, or not for you): it leaves at once. */
+export function dismissRec(id: string) {
+  setExtra({ recs: extra().recs.filter((r) => r.id !== id) });
+  call('dismiss_recommendation', { rec: id }).catch(() => {});
+}
+
+/** Ask a friend to read a book with you. */
+export async function askTogether(friend: string, book: BookRef) {
+  await call('ask_read_together', { friend, book: bookOut(book) });
+  refreshFriends().catch(() => {});
+}
+
+export async function answerTogether(id: string, accept: boolean) {
+  const t = extra().together;
+  setExtra({ together: accept ? t.map((x) => (x.id === id ? { ...x, status: 'on' as const } : x)) : t.filter((x) => x.id !== id) });
+  await call('answer_read_together', { pair: id, accept });
+  refreshFriends().catch(() => {});
+}
+
+export async function endTogether(id: string) {
+  setExtra({ together: extra().together.filter((x) => x.id !== id) });
+  await call('end_read_together', { pair: id });
+}
+
+/** Reading this book together with a friend (on, or asked), when you are. */
+export const togetherOn = (bookKey: string) => extra().together.filter((t) => t.book.key === bookKey && friendById(t.partner));
+
+export async function createCircle(name: string, weekly: number, members: string[]) {
+  await call('create_circle', { name, weekly, members });
+  await refreshFriends().catch(() => {});
+}
+
+export async function answerCircle(id: string, accept: boolean) {
+  const c = extra().circles;
+  setExtra({ circles: accept ? c.map((x) => (x.id === id ? { ...x, status: 'in' as const } : x)) : c.filter((x) => x.id !== id) });
+  await call('answer_circle', { circle: id, accept });
+  refreshFriends().catch(() => {});
+}
+
+export async function leaveCircle(id: string) {
+  setExtra({ circles: extra().circles.filter((x) => x.id !== id) });
+  await call('leave_circle', { circle: id });
+}
+
+export async function setCircleGoal(id: string, weekly: number) {
+  setExtra({ circles: extra().circles.map((x) => (x.id === id ? { ...x, weekly } : x)) });
+  await call('set_circle', { circle: id, name: null, weekly });
+}
+
+export async function inviteToCircle(id: string, friend: string) {
+  await call('invite_to_circle', { circle: id, friend });
+  refreshFriends().catch(() => {});
+}
+
+/** Minutes since Monday (this week, by the phone's calendar). */
+export function weekSoFar(days: Record<string, number> | null, now = new Date()): number {
+  if (!days) return 0;
+  const d = new Date(now);
+  const back = (d.getDay() + 6) % 7;
+  let m = 0;
+  for (let i = 0; i <= back; i++) {
+    m += days[dayKey(d)] ?? 0;
+    d.setDate(d.getDate() - 1);
+  }
+  return Math.round(m);
+}
+
+/** The thread on a book: all of its threads for its owner, your own for a friend. */
+export async function repliesOn(owner: string, entry: string): Promise<Reply[]> {
+  const rows = (await call('replies_on', { owner, entry })) as { id: string; friend: string; author: string; body: string; at: string }[] | null;
+  return (rows ?? []).map((r) => ({ ...r, owner, entry }));
+}
+
+export async function reply(owner: string, entry: string, friend: string, body: string): Promise<Reply> {
+  const id = (await call('reply_entry', { owner, entry, friend, body })) as string;
+  return { id, owner, entry, friend, author: userId() ?? '', body: body.trim(), at: new Date().toISOString() };
+}
+
+export const deleteReply = (id: string) => call('delete_reply', { reply: id });
+
+/** A friend's shared quotes (kept for this session). */
+const quotesOf = new Map<string, FriendQuote[]>();
+export const keptQuotes = (id: string) => quotesOf.get(id);
+export async function friendQuotes(id: string): Promise<FriendQuote[]> {
+  const rows = (await call('friend_quotes', { friend: id, max_rows: 200 })) as { quote: FriendQuote }[] | null;
+  const list = (rows ?? []).map((r) => r.quote);
+  quotesOf.set(id, list);
+  return list;
+}
+
+/** What a friend is listening to, when they share it. */
+export const listeningOf = (id: string) => extra().listening.find((l) => l.user === id);
+
+// ---------- What's new for you ----------
+
+export type News =
+  | { kind: 'react'; user: string; at: number; entryId: string; emoji: string }
+  | { kind: 'reply'; user: string; at: number; reply: Reply }
+  | { kind: 'rec'; user: string; at: number; rec: Rec }
+  | { kind: 'together'; user: string; at: number; together: Together }
+  | { kind: 'circle'; user: string; at: number; circle: Circle };
+
+/** Everything friends did for you, the latest first: reactions, replies, books sent, and asks to read or aim together. */
+export function newsOf(s: State): News[] {
+  const t = (x: string) => Date.parse(x) || 0;
+  const out: News[] = [
+    ...s.toMe.map((r): News => ({ kind: 'react', user: r.user, at: t(r.at), entryId: r.entryId, emoji: r.emoji })),
+    ...s.extra.replies.map((r): News => ({ kind: 'reply', user: r.author, at: t(r.at), reply: r })),
+    ...s.extra.recs.map((r): News => ({ kind: 'rec', user: r.from, at: t(r.at), rec: r })),
+    ...s.extra.together.filter((x) => x.status === 'asked' && !x.askedByMe).map((x): News => ({ kind: 'together', user: x.partner, at: t(x.at), together: x })),
+    ...s.extra.circles.filter((c) => c.status === 'asked' && c.asker).map((c): News => ({ kind: 'circle', user: c.asker!, at: Date.now(), circle: c })),
+  ];
+  return out.filter((n) => s.friends.some((f) => f.id === n.user)).sort((a, b) => b.at - a.at);
+}
+
+let seenAt = Number(storage.getItemSync('friendsSeen') ?? 0) || 0;
+
+/** How many of the news are new since Friends was last opened (asks waiting count until answered). */
+export function unseen(s: State): number {
+  return newsOf(s).filter((n) => n.kind === 'together' || n.kind === 'circle' || n.at > seenAt).length;
+}
+
+/** When Friends was last opened. */
+export const lastSeen = () => seenAt;
+
+export function markSeen() {
+  seenAt = Date.now();
+  try {
+    storage.setItemSync('friendsSeen', String(seenAt));
+  } catch {
+    // Counted again next time.
+  }
+  // A new snapshot, so the dots that count it draw again (nothing else changed, so nothing is written).
+  state = { ...state };
+  listeners.forEach((l) => l());
+}
+
+// ---------- An invite link ----------
+
+/** The page a shared invite opens: it shows the code and opens the app at Friends with it. */
+export const inviteLink = (code: string) => `https://heartapps.github.io/story-heart/invite.html?code=${code}`;
+
+/** A code from an invite link that arrived before the reader signed in: kept for when they do. */
+let waitingCode = '';
+export const keepCode = (c: string) => {
+  waitingCode = cleanCode(c).slice(0, 8);
+};
+export const takeCode = () => {
+  const c = waitingCode;
+  waitingCode = '';
+  return c;
+};
