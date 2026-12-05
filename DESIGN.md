@@ -114,7 +114,8 @@ apps, build your own version of it and don't fail to be creative"). What is Stor
 - **Shelves are wood.** Covers stand on planks seen from the front: a lit top edge, the plank's face and a shadow under
   it (`PLANK`, `C.plankLip`, `C.plankShade`), in every row and grid of covers, the streak's bookcase and the empty
   diary; covers have a spine down their left edge.
-- **The ink tab bar:** one ink pill; the open tab unfolds into a cream capsule with its name; search lives inside it.
+- **The ink tab bar:** one ink pill; the open tab unfolds into a near-white capsule with its name
+  (the same near-white as a chosen chip at night); search lives inside it.
 - **A bookmark ribbon** drops onto a cover when the book goes on a shelf.
 - **Three books for three shelves.** Putting a book on a shelf opens a sheet where Want to read, Reading now and Read
   it stand as three cloth-bound books of different heights on a plank; they rise in one by one, and the chosen one

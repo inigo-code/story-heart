@@ -12,7 +12,7 @@ import { Icon, T, useMiniRoom } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
 import { C, TAB_BAR, lift } from '@/ui/theme';
 
-// Story Heart's own tab bar: one solid ink pill. The open tab unfolds into a cream capsule with its name beside its
+// Story Heart's own tab bar: one solid ink pill. The open tab unfolds into a near-white capsule with its name beside its
 // icon, the others stay as quiet icons, and search sits at the bar's end after a hairline, so everything is in one
 // object under the thumb. The reader's profile and settings live behind the button at the top of Home.
 const TABS: { name: string; icon: IconName; label: string }[] = [
@@ -22,8 +22,9 @@ const TABS: { name: string; icon: IconName; label: string }[] = [
   { name: 'quotes', icon: 'format-quote', label: 'Quotes' },
 ];
 
-const CREAM = '#FBF3E2';
-// Black on the cream capsule, by day and at night.
+// The open tab's capsule: the near-white of a chosen chip at night (dark mode's `C.ink`), so every chosen thing is one
+// colour; the bar stays dark, so it's the same by day. Black on it, by day and at night.
+const LIGHT = '#F2F2F2';
 const INK = '#111111';
 
 type BarProps = {
@@ -97,7 +98,7 @@ function TabBar({ state, navigateToTab }: BarProps) {
       {/* With the mini player up, the solid foot reaches behind it too: nothing shows in the gap between it and the bar. */}
       <Fade height={insets.bottom + TAB_BAR.gap + TAB_BAR.height / 2 + 40 + mini} />
       <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, bottom: insets.bottom + TAB_BAR.gap }}>
-        <MiniPlayer ink={C.deep} cream={CREAM} />
+        <MiniPlayer ink={C.deep} light={LIGHT} />
         <View style={[styles.bar, lift]}>
           {state.routes.map((r) => {
             const tab = TABS.find((t) => t.name === r.name);
@@ -115,7 +116,7 @@ function TabBar({ state, navigateToTab }: BarProps) {
                   accessibilityRole="tab"
                   accessibilityState={{ selected: on }}
                   accessibilityLabel={tab.label}
-                  style={{ minHeight: 46, minWidth: 44, borderRadius: 23, paddingHorizontal: on ? 14 : 11, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: on ? CREAM : 'transparent' }}>
+                  style={{ minHeight: 46, minWidth: 44, borderRadius: 23, paddingHorizontal: on ? 14 : 11, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: on ? LIGHT : 'transparent' }}>
                   <TabIcon name={tab.icon} on={on} />
                   {/* The name comes with the capsule, in the same frame: a fade waited for the new page to draw, and the
                       capsule showed empty for half a second, like a glitch. */}
@@ -130,7 +131,7 @@ function TabBar({ state, navigateToTab }: BarProps) {
           })}
           <View style={{ width: StyleSheet.hairlineWidth * 2, height: 26, backgroundColor: 'rgba(255,255,255,0.18)', marginHorizontal: 4 }} />
           <Tap onPress={() => router.push('/search')} accessibilityRole="search" accessibilityLabel="Search" scale={0.9} style={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="search" size={23} color={CREAM} />
+            <Icon name="search" size={23} color={LIGHT} />
           </Tap>
         </View>
       </View>

@@ -26,7 +26,7 @@ import { C, R } from '@/ui/theme';
 
 export const MINI_HEIGHT = 60;
 
-export function MiniPlayer({ ink, cream }: { ink: string; cream: string }) {
+export function MiniPlayer({ ink, light }: { ink: string; light: string }) {
   const router = useRouter();
   const s = usePlayer();
   const item = s.item;
@@ -44,9 +44,9 @@ export function MiniPlayer({ ink, cream }: { ink: string; cream: string }) {
         accessibilityLabel={`${item.title}, ${part ?? ''}. Open the player`}
         scale={0.98}
         style={{ minHeight: MINI_HEIGHT, borderRadius: R.card, backgroundColor: ink, flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 10, paddingRight: 6, overflow: 'hidden' }}>
-        {b ? <BookCover b={b} width={30} flat /> : item.art ? <Image source={{ uri: sized(item.art, 40) }} style={{ width: 40, height: 40, borderRadius: 6 }} contentFit="cover" cachePolicy="memory-disk" /> : <View style={{ width: 30, height: 45, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}><Icon name="podcasts" size={18} color={cream} /></View>}
+        {b ? <BookCover b={b} width={30} flat /> : item.art ? <Image source={{ uri: sized(item.art, 40) }} style={{ width: 40, height: 40, borderRadius: 6 }} contentFit="cover" cachePolicy="memory-disk" /> : <View style={{ width: 30, height: 45, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}><Icon name="podcasts" size={18} color={light} /></View>}
         <View style={{ flex: 1, minWidth: 0 }}>
-          <T v="label" color={cream} numberOfLines={1} style={{ fontSize: 14 }}>
+          <T v="label" color={light} numberOfLines={1} style={{ fontSize: 14 }}>
             {item.title}
           </T>
           <T v="small" color="rgba(251,243,226,0.62)" numberOfLines={1}>
@@ -54,7 +54,7 @@ export function MiniPlayer({ ink, cream }: { ink: string; cream: string }) {
           </T>
         </View>
         <Tap onPress={() => seekBy(-10)} accessibilityRole="button" accessibilityLabel="Back 10 seconds" scale={0.88} style={{ width: 40, height: 46, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="replay-10" size={24} color={cream} />
+          <Icon name="replay-10" size={24} color={light} />
         </Tap>
         <Tap
           onPress={() => {
@@ -65,11 +65,11 @@ export function MiniPlayer({ ink, cream }: { ink: string; cream: string }) {
           accessibilityLabel={s.buffering ? 'Loading. Pause' : s.playing ? 'Pause' : s.failed ? 'Try again' : 'Play'}
           scale={0.88}
           style={{ width: 46, height: 46, alignItems: 'center', justifyContent: 'center' }}>
-          {s.buffering ? <ActivityIndicator size={40} color={cream} style={StyleSheet.absoluteFill} /> : null}
-          <Icon name={s.failed ? 'refresh' : s.playing ? 'pause' : 'play-arrow'} size={s.buffering ? 22 : 30} color={cream} filled />
+          {s.buffering ? <ActivityIndicator size={40} color={light} style={StyleSheet.absoluteFill} /> : null}
+          <Icon name={s.failed ? 'refresh' : s.playing ? 'pause' : 'play-arrow'} size={s.buffering ? 22 : 30} color={light} filled />
         </Tap>
         <Tap onPress={() => seekBy(30)} accessibilityRole="button" accessibilityLabel="On 30 seconds" scale={0.88} style={{ width: 40, height: 46, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="forward-30" size={24} color={cream} />
+          <Icon name="forward-30" size={24} color={light} />
         </Tap>
         {s.playing ? null : (
           <Animated.View entering={FadeIn.duration(120).reduceMotion(ReduceMotion.System)} exiting={FadeOut.duration(100).reduceMotion(ReduceMotion.System)}>
@@ -106,7 +106,7 @@ export function PageMini() {
       {/* Solid from the foot to the player's middle, so no sliver of the page shows under or beside it. */}
       {room ? <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: insets.bottom + 4 + MINI_HEIGHT / 2, backgroundColor: C.page }} /> : null}
       <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, bottom: insets.bottom + 4 }}>
-        <MiniPlayer ink={C.deep} cream="#FBF3E2" />
+        <MiniPlayer ink={C.deep} light="#F2F2F2" />
       </View>
     </>
   );
