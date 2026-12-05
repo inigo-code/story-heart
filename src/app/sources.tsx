@@ -104,11 +104,7 @@ export default function Sources() {
 
   return (
     <Page title="Net Library">
-      <T v="body" color={C.ink2} style={{ paddingHorizontal: GUTTER, marginTop: 2 }}>
-        Your own servers and the catalogues you add, beside the free library. Each one lists its books, comics and audiobooks, and nothing from it runs on your phone.
-      </T>
-
-      <SectionHead title="Your servers" sub="Komga, Kavita, Calibre-Web, Calibre and Audiobookshelf." style={{ marginTop: 26 }} />
+      <SectionHead title="Your servers" sub="Komga, Kavita, Calibre-Web, Calibre and Audiobookshelf" style={{ marginTop: 8 }} />
       <View style={{ marginTop: 6 }}>
         {servers.map((s, i) => (
           <Row key={s.id} icon={s.kind === 'abs' ? 'headphones' : 'dns'} title={nameOf(s)} sub={hostOf(s.url)} divider={i > 0} onPress={() => open(s.id)} />

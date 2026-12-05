@@ -34,7 +34,7 @@ import { Outlined, Rounded } from '@/ui/icons';
 import { UpdatePrompt } from '@/ui/updates';
 import { WhatsNew } from '@/ui/whatsNew';
 import { LockGate } from '@/ui/lockGate';
-import { MenuHost } from '@/ui/menu';
+import { AskHost, MenuHost } from '@/ui/menu';
 import { PageMini } from '@/ui/miniPlayer';
 import { ToastHost, toast } from '@/ui/toast';
 import { C, DARK } from '@/ui/theme';
@@ -171,6 +171,7 @@ export default function RootLayout() {
             <ShareHost />
             <ShelfSheetHost />
             <MenuHost />
+            <AskHost />
             <LogSheetHost />
             <WhatsNew />
             <UpdatePrompt />

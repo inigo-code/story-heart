@@ -55,6 +55,12 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **Final pass before release (QA.md 143), test APK `dist/storyheart-1.0.1-test14.apk`:** Net Libraries take the
+  reader's own name (`askName`), collections count their books, Your books splits by kind (by file type), first loads
+  show a bar (`ui/progress.tsx`), Home's shelves are one card, Downloads leaves out Read later. Podcasts' background
+  work cut down: episodes counted as a feed streams, kept feeds held in memory, shows read behind the page every 6 h,
+  and feeds' own 3000 px covers swapped once for Apple's sized copy. Not yet on a real phone. A signature look
+  (beyond black, white and grey) is waiting on Inigo's choice.
 - **Player, sync and calmer pages (QA.md 142), test APK `dist/storyheart-1.0.1-test12.apk`:** the player is a
   `transparentModal` closed by a pull down (a `PanResponder` driving a Reanimated value: there is no gesture library;
   adding react-native-gesture-handler would let it run on the UI thread). Read later, feeds and Summaries progress

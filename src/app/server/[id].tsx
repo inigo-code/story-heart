@@ -12,7 +12,9 @@ import { lengthLabel } from '@/lib/librivox';
 import { addFromServer, mineFrom, useMyBooks } from '@/lib/mybooks';
 import { SignIn, feed, keptFeed, kavitaRef, searchTemplate, searchUrl, type OpdsEntry, type OpdsFeed } from '@/lib/opds';
 import { play } from '@/lib/player';
-import { basicAuth, hostOf, isHome, nameOf, nameServer, removeServer, serverById, type Server } from '@/lib/servers';
+import { basicAuth, hostOf, isHome, nameOf, nameServer, removeServer, renameServer, serverById, useServers, type Server } from '@/lib/servers';
+import { askName, openMenu } from '@/ui/menu';
+import { Progress } from '@/ui/progress';
 import { Tap, tick } from '@/ui/motion';
 import { Button, Chip, Icon, Page, RoundButton, T, useRefresh } from '@/ui/parts';
 import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
@@ -24,6 +26,8 @@ import { toast } from '@/ui/toast';
 
 export default function ServerPage() {
   const { id, href, title, q } = useLocalSearchParams<{ id: string; href?: string; title?: string; q?: string }>();
+  // Read through the store, so a new name shows at once.
+  useServers();
   const server = serverById(id ?? '');
   const router = useRouter();
   if (!server) return <Redirect href="/mine" />;
@@ -33,9 +37,16 @@ export default function ServerPage() {
     toast('Library taken off. Books you downloaded from it stay.', undefined, 'dns');
     router.back();
   };
+  const more = () => {
+    tick();
+    openMenu(nameOf(server), [
+      { icon: 'edit', label: 'Rename', onPress: () => askName('Name this library', server.label ?? nameOf(server), (n) => renameServer(server.id, n), hostOf(server.url)) },
+      { icon: 'delete-outline', label: 'Take this library off', onPress: forget },
+    ]);
+  };
   return (
     // A long web address never makes the title: the library's name does, with its address small under it.
-    <Page title={title || nameOf(server)} sub={title ? nameOf(server) : hostOf(server.url)} actions={!href ? <RoundButton name="delete-outline" label="Take this library off" onPress={forget} /> : undefined}>
+    <Page title={title || nameOf(server)} sub={title ? nameOf(server) : hostOf(server.url)} actions={!href ? <RoundButton name="more-horiz" label="More" onPress={more} /> : undefined}>
       {server.kind === 'opds' ? <Catalogue server={server} href={href} /> : <Shelf server={server} words={q} />}
     </Page>
   );
@@ -117,7 +128,7 @@ function Catalogue({ server, href }: { server: Server; href?: string }) {
   };
 
   if (failed) return <Problem signIn={failed === 'sign'} home={isHome(server.url)} onRetry={() => (setFailed(''), setTries((n) => n + 1))} />;
-  if (!page) return <ActivityIndicator color={C.ink2} style={{ marginTop: 40 }} />;
+  if (!page) return <Progress label={href ? 'Opening this shelf' : `Opening ${nameOf(server)}`} icon="dns" style={{ marginTop: 8 }} />;
   return (
     <View>
       {search ? (
@@ -318,7 +329,7 @@ function Shelf({ server, words }: { server: Server; words?: string }) {
   };
 
   if (failed) return <Problem signIn={failed === 'sign'} home={isHome(server.url)} onRetry={() => (setFailed(''), setTries((n) => n + 1))} />;
-  if (!libs) return <ActivityIndicator color={C.ink2} style={{ marginTop: 40 }} />;
+  if (!libs) return <Progress label={`Opening ${nameOf(server)}`} icon="headphones" style={{ marginTop: 8 }} />;
   const shown = found ?? list?.items;
   return (
     <View>
@@ -332,7 +343,7 @@ function Shelf({ server, words }: { server: Server; words?: string }) {
       <View style={{ paddingHorizontal: GUTTER, marginBottom: 8 }}>
         <TextInput value={q} onChangeText={(t) => (setQ(t), t ? null : setFound(null))} onSubmitEditing={find} placeholder="Search this library" placeholderTextColor={C.mute} returnKeyType="search" selectionColor={C.flame} accessibilityLabel="Search this library" style={[...field, inputFont(F.sans, 16, q)]} />
       </View>
-      {!shown ? <ActivityIndicator color={C.ink2} style={{ marginTop: 30 }} /> : null}
+      {!shown ? <Progress label={found === null && q ? 'Searching' : 'Getting its books'} style={{ marginTop: 12 }} /> : null}
       {shown && !shown.length ? (
         <T v="body" color={C.ink2} style={{ paddingHorizontal: GUTTER, marginTop: 10 }}>
           {found ? 'Nothing found.' : 'No books in this library.'}

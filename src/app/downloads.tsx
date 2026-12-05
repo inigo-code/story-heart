@@ -30,7 +30,7 @@ const dayOf = (at: number) => new Date(at).toLocaleDateString('en-GB', { day: 'n
 
 export default function Downloads() {
   const router = useRouter();
-  const { done, total, busyAll } = useDownloads();
+  const { done, busyAll } = useDownloads();
   const diary = useDiary();
   const [sort, setSort] = useState<Sort>('newest');
   const [kept, setKept] = useState<number | null>(null);
@@ -44,7 +44,10 @@ export default function Downloads() {
   const eps = Object.values(episodes.done).sort((x, y) => (sort === 'largest' ? y.size - x.size : y.at - x.at));
   const heard = eps.filter((d) => heardOf(d.ep).done);
 
-  const all = Object.values(done).map((d) => ({ d, b: findBook(d.id) }));
+  // Saved articles live in Articles (Read later), not here: they're pages, not downloads.
+  const all = Object.values(done)
+    .filter((d) => !d.id.startsWith('ar-'))
+    .map((d) => ({ d, b: findBook(d.id) }));
   // A file whose book is gone (taken off Your books, or left by an older version) opens nothing: it goes, quietly.
   const orphans = all.filter((r) => !r.b).map((r) => r.d.id);
   useEffect(() => {
@@ -67,7 +70,7 @@ export default function Downloads() {
     <Page title="Downloads">
       <Rise i={0} style={{ flexDirection: 'row', gap: 10, paddingHorizontal: GUTTER, marginTop: 6 }}>
         <View style={{ flex: 1, backgroundColor: C.band, borderRadius: R.card, paddingVertical: 16, paddingHorizontal: 16 }}>
-          <T v="numeral">{count || eps.length ? sizeLabel(total + episodes.total) : '0 MB'}</T>
+          <T v="numeral">{count || eps.length ? sizeLabel(all.reduce((a, r) => a + r.d.size, 0) + episodes.total) : '0 MB'}</T>
           <T v="small" color={C.ink2}>
             {[count === 1 ? '1 book' : `${count} books`, eps.length ? (eps.length === 1 ? '1 episode' : `${eps.length} episodes`) : null].filter(Boolean).join(' and ')}
           </T>
@@ -82,12 +85,6 @@ export default function Downloads() {
         ) : null}
       </Rise>
 
-      <Rise i={1}>
-        <T v="meta" color={C.ink2} style={{ paddingHorizontal: GUTTER, marginTop: 14 }}>
-          A free book downloads when you open it, then reads with no connection. Removing it keeps your place, progress and
-          quotes.
-        </T>
-      </Rise>
 
       {coming.length ? (
         <View style={{ marginTop: 18 }}>

@@ -200,23 +200,30 @@ export function Cover({ width, title, author, uri, art, flat }: CoverProps) {
     </>
   );
   const label = author ? `${title}, ${author}` : title;
+  // A shelf's covers cast a short shadow, a big cover the full one: Android draws every shadow afresh each frame a
+  // shelf moves, and forty deep ones were a good part of a long page's scrolling.
+  const shadow = flat ? null : width <= PICTURE_UP_TO ? shelfShadow : bookShadow;
   // Android draws a view's shadow from its outline, outside what the view clips, so one view can clip its face and
   // cast its shadow: a long shelf has a view fewer per cover. iOS clips the shadow too, so it keeps the two.
   if (ONE_VIEW)
     return (
-      <View accessible accessibilityRole="image" accessibilityLabel={label} style={[{ width, height, backgroundColor: art.bg }, styles.face, flat ? null : bookShadow]}>
+      <View accessible accessibilityRole="image" accessibilityLabel={label} style={[{ width, height, backgroundColor: art.bg }, styles.oneView, shadow]}>
         {face}
       </View>
     );
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel={label} style={[{ width, height, backgroundColor: art.bg }, styles.round, flat ? null : bookShadow]}>
+    <View accessible accessibilityRole="image" accessibilityLabel={label} style={[{ width, height, backgroundColor: art.bg }, styles.round, shadow]}>
       <View style={[{ flex: 1 }, styles.face]}>{face}</View>
     </View>
   );
 }
 
 const ONE_VIEW = Platform.OS === 'android';
+const shelfShadow = { ...bookShadow, shadowRadius: 8, shadowOffset: { width: 0, height: 5 }, elevation: 4 } as const;
 const styles = StyleSheet.create({
+  // One radius all round on Android: a rounded rectangle is clipped by the graphics chip for free, where corners of two
+  // sizes (the spine's tighter) made a path that was clipped by hand for every cover, every frame.
+  oneView: { borderRadius: 5, overflow: 'hidden' },
   round: { borderTopLeftRadius: 3, borderBottomLeftRadius: 3, borderTopRightRadius: 7, borderBottomRightRadius: 7 },
   face: { borderTopLeftRadius: 3, borderBottomLeftRadius: 3, borderTopRightRadius: 7, borderBottomRightRadius: 7, overflow: 'hidden' },
 });

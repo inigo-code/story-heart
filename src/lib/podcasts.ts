@@ -110,12 +110,28 @@ export function refreshPodcasts() {
   forcedAt = Date.now();
 }
 
+// What was read from the phone is held in memory too: Your podcasts asks for every followed show's episodes at each
+// visit, and reading forty shows' kept feeds again each time (100 KB apiece) held up the page.
+const memo = new Map<string, Kept<unknown>>();
 function kept<T>(k: string): Kept<T> | null {
+  const m = memo.get(k);
+  if (m) return m as Kept<T>;
   try {
     const raw = storage.getItemSync(k);
-    return raw ? (JSON.parse(raw) as Kept<T>) : null;
+    const v = raw ? (JSON.parse(raw) as Kept<T>) : null;
+    if (v) memo.set(k, v);
+    return v;
   } catch {
     return null;
+  }
+}
+function keep<T>(k: string, data: T) {
+  const v = { at: Date.now(), data };
+  memo.set(k, v);
+  try {
+    storage.setItemSync(k, JSON.stringify(v));
+  } catch {
+    // A full disk only loses the cache.
   }
 }
 
@@ -132,11 +148,7 @@ async function cached<T>(key: string, maxAge: number, get: (old?: T) => Promise<
     if (!p) {
       p = get(old?.data)
         .then((data) => {
-          try {
-            storage.setItemSync(k, JSON.stringify({ at: Date.now(), data }));
-          } catch {
-            // A full disk only loses the cache.
-          }
+          keep(k, data);
           return data;
         })
         .finally(() => inflight.delete(k));
@@ -283,16 +295,6 @@ const xml = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@', t
  * (FT News Briefing's is 12 MB) doesn't hold up the phone. */
 const FEED_ITEMS = 100;
 
-function firstItems(body: string, n = FEED_ITEMS): string {
-  const re = /<item[\s>]/g;
-  let m: RegExpExecArray | null = null;
-  for (let i = 0; i <= n; i++) {
-    m = re.exec(body);
-    if (!m) return body;
-  }
-  return `${body.slice(0, m!.index)}</channel></rss>`;
-}
-
 function text(v: unknown): string {
   if (v == null) return '';
   if (typeof v === 'string' || typeof v === 'number') return String(v);
@@ -342,6 +344,25 @@ function feedStart(feedUrl: string, ms = 20_000): Promise<string> {
     const x = new XMLHttpRequest();
     let over = false;
     let looked = 0;
+    // Episodes counted as the feed comes, each piece looked at once (not the whole text again at every piece).
+    let counted = 0;
+    let from = 0;
+    let cutAt = -1;
+    const count = (body: string) => {
+      const re = /<item[\s>]/g;
+      re.lastIndex = from;
+      let m: RegExpExecArray | null;
+      let end = from;
+      while ((m = re.exec(body))) {
+        end = re.lastIndex;
+        if (++counted > FEED_ITEMS) {
+          cutAt = m.index;
+          return;
+        }
+      }
+      // A tag the piece cuts through ("<ite") is looked at again with the next piece.
+      from = Math.max(end, body.length - 5);
+    };
     const finish = (text: string | null, err?: Error) => {
       if (over) return;
       over = true;
@@ -361,8 +382,8 @@ function feedStart(feedUrl: string, ms = 20_000): Promise<string> {
     }, ms);
     /** What has come so far, cut to its first episodes; null while more is wanted. */
     const enough = (body: string, all: boolean): string | null => {
-      const cut = firstItems(body);
-      if (cut !== body) return cut;
+      if (cutAt < 0) count(body);
+      if (cutAt >= 0) return `${body.slice(0, cutAt)}</channel></rss>`;
       if (all && x.status !== 206) return body;
       if (!all && body.length < FEED_MOST) return null;
       // A part (asked for, or too long to wait for) with fewer episodes: end it before the one it cuts through.
@@ -458,13 +479,18 @@ async function inLane<T>(run: () => Promise<T>, behind: boolean): Promise<T> {
 
 async function showIn(id: string, cc: string, behind: boolean): Promise<{ show: Show; episodes: Episode[] } | null> {
   try {
-    const got = await cached<{ show: Show; episodes: Episode[] }>(`show:${id}`, 2 * HOUR, (old) => inLane(() => readShow(id, cc, old), behind));
+    // Read behind the page (new episodes, downloads), a show is read again after six hours; opened, after two. Pull to
+    // refresh reads it at once.
+    const got = await cached<{ show: Show; episodes: Episode[] }>(`show:${id}`, behind ? 6 * HOUR : 2 * HOUR, (old) => inLane(() => readShow(id, cc, old), behind));
     // The name, cover and genres kept for the followed list, put back when they were lost or never came (a show
     // imported from another app, whose feed was kept before its cover was).
     const k = knownShow(id);
     if (!k || (!k.image && got.show.image) || (!k.categories.length && got.show.categories.length)) remember({ ...got.show, title: k?.title || got.show.title });
+    answered(id);
+    appleArt(id, got.show);
     return got;
   } catch (e) {
+    answered(id);
     if (e instanceof ClosedShow) throw e;
     if (__DEV__) {
       const s = DEMO.find((x) => x.id === id);
@@ -498,6 +524,53 @@ async function readShow(id: string, cc: string, old?: { show: Show; episodes: Ep
   return readFeed(r.feedUrl, id, fromLookup(r));
 }
 
+// A show added by its link or brought from another app has its feed's own cover, often 3000 px: decoding dozens of
+// those at once kept the phone busy for seconds. Apple's copy of the same show comes in the size drawn, so it is looked
+// for once a show (by its name, and kept only when its feed is the same one).
+const ART_TRIED = 'pod:art-tried';
+let artTried: Set<string> | null = null;
+function appleArt(id: string, sh: Show) {
+  if (!sh.image || /mzstatic\.com\//.test(sh.image) || !sh.feedUrl || !sh.title) return;
+  if (!artTried) {
+    try {
+      artTried = new Set(JSON.parse(storage.getItemSync(ART_TRIED) ?? '[]') as string[]);
+    } catch {
+      artTried = new Set();
+    }
+  }
+  if (artTried.has(id)) return;
+  artTried.add(id);
+  const feed = sameFeed(sh.feedUrl);
+  const own = sh.image;
+  inLane(() => json<{ results?: LookupResult[] }>(`https://itunes.apple.com/search?media=podcast&entity=podcast&limit=10&term=${encodeURIComponent(sh.title)}`), true)
+    .then((found) => {
+      const r = found.results?.find((x) => x.feedUrl && sameFeed(x.feedUrl) === feed);
+      const art = r?.artworkUrl600 ?? big(r?.artworkUrl100);
+      try {
+        storage.setItemSync(ART_TRIED, JSON.stringify([...artTried!]));
+      } catch {
+        // Looked for again next time.
+      }
+      if (!art) return;
+      const k = knownShow(id);
+      if (k) remember({ ...k, image: art });
+      // The kept feed too, and its episodes that carried the show's cover.
+      const c = kept<{ show: Show; episodes: Episode[] }>(`pod:show:${id}`);
+      if (c) {
+        const data = { show: { ...c.data.show, image: art }, episodes: c.data.episodes.map((e) => (e.image === own ? { ...e, image: art } : e)) };
+        memo.set(`pod:show:${id}`, { at: c.at, data });
+        try {
+          storage.setItemSync(`pod:show:${id}`, JSON.stringify({ at: c.at, data }));
+        } catch {
+          // Put right when the feed is read again.
+        }
+      }
+    })
+    .catch(() => {
+      artTried?.delete(id);
+    });
+}
+
 /** A short, steady name for a text (an address, an episode's id): two 32-bit hashes, in base 36. */
 export function hashOf(t: string) {
   let a = 5381;
@@ -523,11 +596,7 @@ export async function addFeed(link: string): Promise<string> {
   const id = `rss-${hashOf(url)}`;
   const got = await readFeed(url, id);
   if (!got.episodes.length) throw new Error('no episodes');
-  try {
-    storage.setItemSync(`pod:show:${id}`, JSON.stringify({ at: Date.now(), data: got }));
-  } catch {
-    // Read again when opened.
-  }
+  keep(`pod:show:${id}`, got);
   const ids = following();
   if (!ids.includes(id)) setFollowing([id, ...ids]);
   return id;
@@ -579,6 +648,10 @@ function remember(sh: Show) {
   } catch {
     // Kept for this session.
   }
+  ping();
+}
+
+function ping() {
   knownVersion++;
   if (!knownTimer)
     knownTimer = setTimeout(() => {
@@ -586,6 +659,18 @@ function remember(sh: Show) {
       knownListeners.forEach((f) => f());
     }, 300);
 }
+
+/** The shows whose feed has answered this session (or failed to). */
+const tried = new Set<string>();
+function answered(id: string) {
+  if (tried.has(id)) return;
+  tried.add(id);
+  ping();
+}
+
+/** How many of these shows are ready to show: their feed answered (or gave up), or their cover is known from before.
+ * Shows brought from another app count up as their feeds come in (Your podcasts shows the count). */
+export const showsReady = (ids: string[]) => ids.filter((id) => tried.has(id) || !!knownShows()[id]?.image).length;
 
 // The followed lists redraw as each show's cover and genres come in, not after the slowest feed.
 let knownVersion = 0;

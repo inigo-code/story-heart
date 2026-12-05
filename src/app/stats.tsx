@@ -42,7 +42,8 @@ export default function Stats() {
 
   const tiles = [
     { n: String(n.books.length), label: n.books.length === 1 ? 'book finished' : 'books finished' },
-    { n: n.pages ? n.pages.toLocaleString('en-IN') : '–', label: 'pages' },
+    // Pages when the books finished have them on file; else the minutes of an average day read, never a dash.
+    n.pages ? { n: n.pages.toLocaleString('en-IN'), label: 'pages' } : { n: String(n.daysActive ? Math.round(n.minutes / n.daysActive) : 0), label: 'minutes a day' },
     { n: String(n.daysActive), label: n.daysActive === 1 ? 'day read' : 'days read' },
     { n: String(span === 'week' && offset === 0 ? streak : n.bestRun), label: span === 'week' && offset === 0 ? 'day streak' : 'longest run' },
   ];

@@ -1,6 +1,6 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, ScrollView, View } from 'react-native';
 
 import { sizeLabel } from '@/lib/downloads';
 import { addFolder, addFolderFile, audioPlayable, findCovers, folderTitle, fromOf, myAudio, bookOf, isComic, pickFiles, removeAudio, removeFolder, removeMine, scanAudio, scanFolder, useMyBooks, type FolderFile, type Mine, type MyAudio } from '@/lib/mybooks';
@@ -9,13 +9,24 @@ import { nameOf, useServers } from '@/lib/servers';
 import { BookCover } from '@/ui/books';
 import { Cover, artFor } from '@/ui/cover';
 import { Rise, Tap, tick } from '@/ui/motion';
-import { Button, Icon, Page, Row, SectionHead, T } from '@/ui/parts';
+import { Button, Chip, Icon, Page, Row, SectionHead, T } from '@/ui/parts';
+import type { IconName } from '@/ui/parts';
 import { C, GUTTER, R } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
 // Your books: the reader's own files (picked, or in folders they chose, looked through each time this opens) and their
 // own libraries (OPDS catalogues, Audiobookshelf). Every book reads in the same reader as the free library's. Nothing
 // here leaves the phone, except to the reader's own servers.
+
+/** What the reader's books are, by their files: an ebook, a comic (CBZ, CBT), or an audiobook. */
+type Shelf = 'all' | 'ebooks' | 'audio' | 'comics';
+const SHELF: { id: Shelf; label: string; icon: IconName }[] = [
+  { id: 'all', label: 'All', icon: 'apps' },
+  { id: 'ebooks', label: 'Ebooks', icon: 'menu-book' },
+  { id: 'audio', label: 'Audiobooks', icon: 'headphones' },
+  { id: 'comics', label: 'Comics', icon: 'collections' },
+];
+const comicFile = (name: string) => /\.(cbz|cbt)$/i.test(name);
 
 const KIND: Record<Mine['format'], string> = { epub: 'EPUB', pdf: 'PDF', mobi: 'Kindle', fb2: 'FB2', fbz: 'FB2', cbz: 'Comic', cbt: 'Comic', txt: 'Text', md: 'Markdown', html: 'Web page', docx: 'Word', odt: 'OpenDocument', rtf: 'RTF' };
 
@@ -27,8 +38,14 @@ export default function YourBooks() {
   const [scans, setScans] = useState<Record<string, FolderFile[] | null>>({});
   // How many audiobooks each folder holds (those already copied in are listed once, above).
   const [audioIn, setAudioIn] = useState<Record<string, number>>({});
-  const books = Object.values(st.books).sort((a, b) => b.at - a.at);
-  const audio = Object.values(st.audio).sort((a, b) => b.at - a.at);
+  const all = Object.values(st.books).sort((a, b) => b.at - a.at);
+  const allAudio = Object.values(st.audio).sort((a, b) => b.at - a.at);
+  const [shelf, setShelf] = useState<Shelf>('all');
+  const counts: Record<Shelf, number> = { all: all.length + allAudio.length, ebooks: all.filter((m) => !isComic(m)).length, audio: allAudio.length, comics: all.filter(isComic).length };
+  // The kinds there are: chips only when there's more than one.
+  const kinds = SHELF.filter((k) => k.id !== 'all' && counts[k.id]);
+  const books = shelf === 'audio' ? [] : shelf === 'all' ? all : all.filter((m) => isComic(m) === (shelf === 'comics'));
+  const audio = shelf === 'all' || shelf === 'audio' ? allAudio : [];
   const phone = Platform.OS !== 'web';
 
   // The folders are looked through each time the page comes into view (a file added to one shows up).
@@ -71,7 +88,7 @@ export default function YourBooks() {
     }
   };
   // Books and audiobooks with no cover: the reader can have them looked up (by title and author, only when asked).
-  const bare = books.filter((m) => !m.cover).length + audio.filter((a) => !a.cover).length;
+  const bare = all.filter((m) => !m.cover).length + allAudio.filter((a) => !a.cover).length;
   const [finding, setFinding] = useState(false);
   const covers = async () => {
     tick();
@@ -104,22 +121,11 @@ export default function YourBooks() {
 
   return (
     <Page title="Your books">
-      <Rise i={0}>
-        <T v="meta" color={C.ink2} style={{ paddingHorizontal: GUTTER }}>
-          Your own books and audiobooks from this phone. For an audiobook, pick all its files together, or add its folder.
-        </T>
-      </Rise>
-
       {phone ? (
-        <Rise i={1} style={{ flexDirection: 'row', gap: 10, paddingHorizontal: GUTTER, marginTop: 16 }}>
+        <Rise i={1} style={{ flexDirection: 'row', gap: 10, paddingHorizontal: GUTTER, marginTop: 4 }}>
           <Button label={busy ? 'Adding…' : 'Add files'} icon="note-add" style={{ flex: 1 }} onPress={add} busy={busy} />
           <Button kind="outline" label="Add a folder" icon="create-new-folder" style={{ flex: 1 }} onPress={folder} />
         </Rise>
-      ) : null}
-      {phone ? (
-        <T v="small" color={C.mute} style={{ paddingHorizontal: GUTTER, marginTop: 10 }}>
-          Books: EPUB, PDF, Kindle without DRM, FB2, comics, Word, OpenDocument, RTF, text, Markdown, web pages. Audiobooks: MP3, M4B, M4A, AAC, Ogg, Opus, FLAC.
-        </T>
       ) : null}
 
       <Rise i={2} style={{ marginTop: 22 }}>
@@ -134,15 +140,19 @@ export default function YourBooks() {
       </Rise>
 
       <View style={{ marginTop: 28 }}>
-        <SectionHead title="On this phone" />
+        <SectionHead title="On this phone" sub={counts.all ? kinds.map((k) => `${counts[k.id]} ${counts[k.id] === 1 ? k.label.toLowerCase().replace(/s$/, '') : k.label.toLowerCase()}`).join(' · ') : undefined} />
+        {kinds.length > 1 ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 8, paddingTop: 12 }}>
+            {SHELF.filter((k) => k.id === 'all' || counts[k.id]).map((k) => (
+              <Chip key={k.id} label={`${k.label} ${counts[k.id]}`} icon={k.icon} on={shelf === k.id} onPress={() => (tick(), setShelf(k.id))} />
+            ))}
+          </ScrollView>
+        ) : null}
         {phone && bare ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: GUTTER, marginTop: 12, padding: 14, borderRadius: R.card, backgroundColor: C.band }}>
             <Icon name="image" size={22} color={C.ink2} />
             <View style={{ flex: 1, minWidth: 0 }}>
               <T v="label">{bare === 1 ? 'One has no cover' : `${bare} have no cover`}</T>
-              <T v="small" color={C.ink2}>
-                Looked up by title and author on Open Library and Google Books.
-              </T>
             </View>
             <Button small kind="outline" label={finding ? 'Finding…' : 'Find covers'} onPress={covers} disabled={finding} />
           </View>
@@ -167,14 +177,15 @@ export default function YourBooks() {
           </View>
         ) : (
           <T v="body" color={C.ink2} style={{ paddingHorizontal: GUTTER, marginTop: 8 }}>
-            {phone ? 'No books of your own yet. Add files, a folder, or a library.' : 'On your phone, your own files are added here.'}
+            {phone ? 'No books of your own yet. EPUB, PDF, Kindle without DRM, comics, Word and text files read here; MP3, M4B and other audio play as audiobooks. For an audiobook, pick its files together, or add its folder.' : 'On your phone, your own files are added here.'}
           </T>
         )}
       </View>
 
       {st.folders.map((f) => {
         const files = scans[f.uri];
-        const fresh = files?.filter((x) => !x.id) ?? [];
+        // Its files not opened yet, of the kind chosen above (a folder's audiobooks are listed with the others).
+        const fresh = files?.filter((x) => !x.id && (shelf === 'all' || (shelf === 'comics' ? comicFile(x.name) : shelf === 'ebooks' && !comicFile(x.name)))) ?? [];
         return (
           <View key={f.uri} style={{ marginTop: 28 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: GUTTER, paddingRight: 8 }}>
@@ -206,7 +217,7 @@ export default function YourBooks() {
             ) : (
               fresh.map((x) => (
                 <Tap key={x.uri} onPress={() => fromFolder(x, folderTitle(f.name))} accessibilityRole="button" scale={0.99} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: GUTTER, minHeight: 52, borderBottomWidth: 1, borderBottomColor: C.line }}>
-                  <Icon name={/\.(cbz|cbt)$/i.test(x.name) ? 'collections' : 'description'} size={20} color={C.ink2} />
+                  <Icon name={comicFile(x.name) ? 'collections' : 'menu-book'} size={20} color={C.ink2} />
                   <T v="body" numberOfLines={1} style={{ flex: 1 }}>
                     {x.name}
                   </T>

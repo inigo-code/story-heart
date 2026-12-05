@@ -68,5 +68,13 @@ export const WHATS_NEW = {
     'Each kind reads its own way: books turn pages, articles and feeds scroll, and webtoons scroll down as one strip.',
     'Signed in, Read later, your feeds and your place in each Summary follow you to your other phones too.',
     'Calmer pages: the notes at the foot of pages are gone, and where everything comes from is in About, under Credits.',
+    'Name your Net Libraries as you like: press and hold one in Library, or use More on its page.',
+    'Collections in Library show how many books and audiobooks each one holds.',
+    'Your books sort themselves into ebooks, audiobooks and comics, even from one folder.',
+    'Books in your Google Drive can be added too: in Your books, Add, and pick them from Drive.',
+    'The first time your podcasts or a library loads, a bar shows how far along it is.',
+    'A tidier Home: your shelves at a glance, then what to read and hear next.',
+    'Downloads lists only books and episodes, with their sizes.',
+    'Smoother scrolling, and podcasts keep the phone far less busy while they refresh.',
   ],
 };

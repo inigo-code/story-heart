@@ -13,7 +13,7 @@ import { finishedIn } from '@/lib/stats';
 import { Avatar } from '@/ui/avatar';
 import { BookCover, BookRow, CollectionCard } from '@/ui/books';
 import { tintOf } from '@/ui/cover';
-import { ContinueCard, RefCover, SHELF_ICON } from '@/ui/diary';
+import { ContinueCard, SHELF_ICON } from '@/ui/diary';
 import { DayBadges, Ring, Week } from '@/ui/goal';
 import { listenTo } from '@/ui/listen';
 import { Rise, Tap, tick } from '@/ui/motion';
@@ -85,8 +85,6 @@ export default function Home() {
 
       {diary.all.length ? <Shelves /> : <StartDiary />}
 
-      <FriendsLately i={1} />
-
       <Rise
         i={1}
         style={{
@@ -106,10 +104,6 @@ export default function Home() {
         </Rise>
       </Later>
 
-      <Later height={300}>
-        <SummaryShelf i={3} limit={10} />
-      </Later>
-
       {listen.length ? (
         <Later height={280}>
           <Rise i={3} style={{ marginTop: 26 }}>
@@ -118,6 +112,10 @@ export default function Home() {
           </Rise>
         </Later>
       ) : null}
+
+      <Later height={300}>
+        <SummaryShelf i={3} limit={10} />
+      </Later>
 
       <Later height={330}>
         <Rise
@@ -143,6 +141,8 @@ export default function Home() {
           </ScrollView>
         </Rise>
       </Later>
+
+      <FriendsLately i={5} />
 
       <Later height={320}>
         <Rise i={5} style={{ marginTop: 26, paddingHorizontal: GUTTER }}>
@@ -206,40 +206,32 @@ export default function Home() {
   );
 }
 
-/** The three shelves as three book-ends: a count, the shelf's mark, and the newest covers peeking out. */
+/** The three shelves in one card, as a reading app's library counts them: each shelf's mark, how many, and its name,
+ * side by side. (Covers peeking from the card's foot were cut off on narrow phones and read as clutter.) */
 function Shelves() {
   const router = useRouter();
   const { on } = useDiary();
   return (
-    <Rise i={1} style={{ flexDirection: 'row', gap: 10, paddingHorizontal: GUTTER }}>
-      {SHELVES.map((s) => {
-        const list = on(s.id);
+    <Rise i={1} style={{ flexDirection: 'row', marginHorizontal: GUTTER, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, overflow: 'hidden' }}>
+      {SHELVES.map((s, i) => {
+        const n = on(s.id).length;
         return (
           <Tap
             key={s.id}
             onPress={() => router.push({ pathname: '/shelf', params: { s: s.id } })}
             accessibilityRole="button"
-            accessibilityLabel={`${s.label}, ${list.length}`}
+            accessibilityLabel={`${s.label}, ${n}`}
             scale={0.96}
-            style={{ flex: 1, minHeight: 118, borderRadius: R.card, borderWidth: 1, borderColor: C.line, padding: 12, overflow: 'hidden' }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-              <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} style={{ flexShrink: 1, fontFamily: F.display, fontSize: 32, lineHeight: 36, color: C.ink }}>
-                {list.length.toLocaleString('en-IN')}
-              </T>
-              <Icon name={SHELF_ICON[s.id]} size={18} color={list.length ? C.flame : C.mute} filled />
+            style={{ flex: 1, alignItems: 'center', paddingVertical: 16, paddingHorizontal: 6, gap: 6, borderLeftWidth: i ? 1 : 0, borderLeftColor: C.line }}>
+            <View style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: n ? C.flameSoft : C.band }}>
+              <Icon name={SHELF_ICON[s.id]} size={18} color={n ? C.flame : C.mute} filled />
             </View>
-            {/* One line that shrinks rather than breaking a word in two at large text sizes. */}
-            <T v="metaM" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ marginTop: 2 }}>
+            <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} style={{ fontFamily: F.display, fontSize: 28, lineHeight: 32, color: C.ink }}>
+              {n.toLocaleString('en-IN')}
+            </T>
+            <T v="metaM" color={C.ink2} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
               {s.short}
             </T>
-            {/* The newest covers peek over the card's foot, under the label. */}
-            <View pointerEvents="none" style={{ position: 'absolute', right: -4, bottom: -18, flexDirection: 'row' }} importantForAccessibility="no-hide-descendants">
-              {list.slice(0, 2).map((e, i) => (
-                <View key={e.id} style={{ marginLeft: -14, transform: [{ rotate: `${i ? 8 : -4}deg` }], opacity: 0.95 }}>
-                  <RefCover b={e.book} width={30} flat />
-                </View>
-              ))}
-            </View>
           </Tap>
         );
       })}

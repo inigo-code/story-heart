@@ -1,11 +1,11 @@
-import { useSyncExternalStore } from 'react';
-import { Modal, Pressable, View } from 'react-native';
+import { useState, useSyncExternalStore } from 'react';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SheetBackdrop, SheetPressable, tick } from './motion';
-import { Icon, T } from './parts';
+import { Button, Icon, T } from './parts';
 import type { IconName } from './parts';
-import { C, GUTTER } from './theme';
+import { C, F, GUTTER, R, inputFont } from './theme';
 
 // A page's More: a short sheet of what can be done with the thing on screen (a book, a show), opened from anywhere with
 // `openMenu`. Every line does something; a line that would only say "later" isn't added.
@@ -67,5 +67,76 @@ export function MenuHost() {
         ) : null}
       </SheetBackdrop>
     </Modal>
+  );
+}
+
+// ---------- A name to give (a library of the reader's own, so it shows as they call it) ----------
+
+let asking: { title: string; value: string; placeholder?: string; done: (name: string) => void; key: number } | null = null;
+const askers = new Set<() => void>();
+const tellAsk = () => askers.forEach((l) => l());
+
+/** Ask for a short name in a sheet with the keyboard up. `done` gets the trimmed name (empty: back to the default). */
+export function askName(title: string, value: string, done: (name: string) => void, placeholder?: string) {
+  asking = { title, value, placeholder, done, key: Date.now() };
+  tellAsk();
+}
+
+function closeAsk() {
+  asking = null;
+  tellAsk();
+}
+
+/** Mounted once at the root, beside MenuHost. */
+export function AskHost() {
+  const a = useSyncExternalStore(
+    (l) => {
+      askers.add(l);
+      return () => askers.delete(l);
+    },
+    () => asking,
+    () => asking,
+  );
+  return (
+    <Modal visible={!!a} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={closeAsk}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
+        <SheetBackdrop onPress={closeAsk} accessibilityLabel="Close">
+          {a ? <AskSheet key={a.key} ask={a} /> : null}
+        </SheetBackdrop>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+}
+
+function AskSheet({ ask }: { ask: NonNullable<typeof asking> }) {
+  const insets = useSafeAreaInsets();
+  const [v, setV] = useState(ask.value);
+  const save = () => {
+    tick();
+    closeAsk();
+    ask.done(v.trim());
+  };
+  return (
+    <SheetPressable style={{ backgroundColor: C.page, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 10, paddingHorizontal: GUTTER, paddingBottom: insets.bottom + 16, gap: 14 }}>
+      <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: C.line }} />
+      <T v="section">{ask.title}</T>
+      <TextInput
+        value={v}
+        onChangeText={setV}
+        autoFocus
+        maxLength={40}
+        placeholder={ask.placeholder}
+        placeholderTextColor={C.mute}
+        selectionColor={C.flame}
+        returnKeyType="done"
+        onSubmitEditing={save}
+        accessibilityLabel={ask.title}
+        style={[{ minHeight: 52, borderRadius: R.md, backgroundColor: C.band, paddingHorizontal: 16, ...inputFont(F.sans, 17, v), color: C.ink }, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null]}
+      />
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <Button kind="outline" label="Cancel" style={{ flex: 1 }} onPress={closeAsk} />
+        <Button label="Save" icon="check" style={{ flex: 1 }} onPress={save} />
+      </View>
+    </SheetPressable>
   );
 }

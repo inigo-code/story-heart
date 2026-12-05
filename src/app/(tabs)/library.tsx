@@ -6,14 +6,14 @@ import type { SharedValue } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { COLLECTIONS, allBooks } from '@/lib/catalog';
-import { audioPlayable, bookOf, rescanAudio, useMyBooks, type MyAudio } from '@/lib/mybooks';
+import { audioPlayable, bookOf, isComic, rescanAudio, useMyBooks, type MyAudio } from '@/lib/mybooks';
 import { play } from '@/lib/player';
-import { nameOf, useServers } from '@/lib/servers';
+import { hostOf, nameOf, removeServer, renameServer, useServers } from '@/lib/servers';
 import type { Book } from '@/lib/catalog';
 import { ArticlesShelf } from '@/ui/articles';
 import { BookCover, BookRow, BookTile, CollectionCard } from '@/ui/books';
 import { Cover, artFor } from '@/ui/cover';
-import { openMenu } from '@/ui/menu';
+import { askName, openMenu } from '@/ui/menu';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { SummaryShelf } from '@/ui/summary';
 import { Icon, Later, RoundButton, SectionHead, T, TabPage } from '@/ui/parts';
@@ -76,6 +76,10 @@ function YourShelf() {
     ...Object.values(st.audio).map((a) => ({ at: a.at, audio: a })),
   ].sort((x, y) => y.at - x.at);
   if (!items.length) return null;
+  // What they are, by their files: "4 ebooks · 2 audiobooks · 1 comic".
+  const mine = Object.values(st.books);
+  const n = (k: number, one: string) => (k ? `${k} ${one}${k === 1 ? '' : 's'}` : '');
+  const kinds = [n(mine.filter((m) => !isComic(m)).length, 'ebook'), n(Object.keys(st.audio).length, 'audiobook'), n(mine.filter(isComic).length, 'comic')].filter(Boolean).join(' · ');
   const listen = (a: MyAudio) => {
     tick();
     play(audioPlayable(a));
@@ -83,7 +87,7 @@ function YourShelf() {
   };
   return (
     <Rise i={0} style={{ marginTop: 22 }}>
-      <SectionHead title="Your books" sub={`${items.length} on this phone`} onPress={() => router.push('/mine')} />
+      <SectionHead title="Your books" sub={kinds} onPress={() => router.push('/mine')} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 14, gap: 14 }}>
         {items.slice(0, 20).map((it) =>
           'book' in it && it.book ? (
@@ -121,7 +125,17 @@ function NetLibrary() {
       <SectionHead title="Net Library" sub={servers.length ? 'Your own servers and catalogues' : 'Your Calibre, Kavita, Komga or Audiobookshelf, and free catalogues'} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 14, gap: 12 }}>
         {servers.map((sv) => (
-          <Tap key={sv.id} onPress={() => router.push({ pathname: '/server/[id]', params: { id: sv.id } })} accessibilityRole="button" accessibilityLabel={`${nameOf(sv)}, ${sv.kind === 'abs' ? 'audiobooks and podcasts' : 'books and comics'}`} scale={0.97} style={styles.net}>
+          <Tap
+            key={sv.id}
+            onPress={() => router.push({ pathname: '/server/[id]', params: { id: sv.id } })}
+            onLongPress={() => {
+              tick();
+              openMenu(nameOf(sv), [
+                { icon: 'edit', label: 'Rename', onPress: () => askName('Name this library', sv.label ?? nameOf(sv), (n) => renameServer(sv.id, n), hostOf(sv.url)) },
+                { icon: 'delete-outline', label: 'Take this library off', onPress: () => removeServer(sv.id) },
+              ]);
+            }}
+            accessibilityRole="button" accessibilityLabel={`${nameOf(sv)}, ${sv.kind === 'abs' ? 'audiobooks and podcasts' : 'books and comics'}`} scale={0.97} style={styles.net}>
             <View style={styles.netIcon}>
               <Icon name={sv.kind === 'abs' ? 'headphones' : 'dns'} size={22} filled />
             </View>
@@ -164,7 +178,7 @@ export default function Library() {
   const addMenu = () => {
     tick();
     openMenu('Add books', [
-      { icon: 'smartphone', label: 'From this phone: books and audiobooks', onPress: () => router.push('/mine') },
+      { icon: 'smartphone', label: 'From this phone or Google Drive', onPress: () => router.push('/mine') },
       { icon: 'dns', label: 'To your Net Library: a server or catalogue', onPress: () => router.push('/sources') },
     ]);
   };
@@ -236,7 +250,7 @@ export default function Library() {
       {listen.length ? (
         <Later height={320}>
           <Rise i={3} style={{ marginTop: 26 }}>
-            <SectionHead title="Audiobooks" sub="Free, read by LibriVox volunteers. Your phone can read any other book aloud." onPress={() => seeAll(['audio'], 'Audiobooks')} />
+            <SectionHead title="Audiobooks" sub="Free, read by volunteers" onPress={() => seeAll(['audio'], 'Audiobooks')} />
             <BookRow books={listen.slice(0, ON_SHELF)} width={108} titled />
           </Rise>
         </Later>

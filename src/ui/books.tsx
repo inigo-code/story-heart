@@ -8,7 +8,7 @@ import { book as findBook } from '@/lib/catalog';
 import { Cover } from './cover';
 import { ICON_FONT, glyph } from './icons';
 import { Tap } from './motion';
-import { T } from './parts';
+import { Icon, T } from './parts';
 import { C, GUTTER, R } from './theme';
 
 // Book pieces shared by the home, the library, search and collections.
@@ -108,19 +108,36 @@ export function Stack({ ids, width = 70 }: { ids: string[]; width?: number }) {
 /** A collection as a card with its covers stacked on the right, as Apple Books lays out "More to Explore". */
 export function CollectionCard({ c, width = 312 }: { c: Collection; width?: number }) {
   const router = useRouter();
+  const books = c.books.map(findBook).filter(Boolean) as Book[];
+  const heard = books.filter((b) => b.audiobook).length;
   return (
     <Tap
       onPress={() => router.push(`/collection/${c.id}`)}
       accessibilityRole="button"
-      accessibilityLabel={`${c.title}. ${c.line}`}
+      accessibilityLabel={`${c.title}. ${c.line}. ${books.length} books${heard ? `, ${heard} to listen to` : ''}`}
       style={{ width, minHeight: 170, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, flexDirection: 'row', overflow: 'hidden' }}>
       <View style={{ flex: 1, padding: 18, justifyContent: 'space-between' }}>
         <T v="section" numberOfLines={3} style={{ fontSize: 21, lineHeight: 25 }}>
           {c.title}
         </T>
-        <T v="meta" color={C.ink2} numberOfLines={2}>
-          {c.line}
-        </T>
+        <View style={{ gap: 10 }}>
+          <T v="meta" color={C.ink2} numberOfLines={2}>
+            {c.line}
+          </T>
+          {/* How much is in it, as Apple Books counts a collection. */}
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            <View style={styles.count}>
+              <Icon name="auto-stories" size={13} color={C.ink2} />
+              <T v="small" color={C.ink2}>{`${books.length} books`}</T>
+            </View>
+            {heard ? (
+              <View style={styles.count}>
+                <Icon name="headphones" size={13} color={C.ink2} />
+                <T v="small" color={C.ink2}>{`${heard}`}</T>
+              </View>
+            ) : null}
+          </View>
+        </View>
       </View>
       <View style={{ justifyContent: 'flex-end', paddingRight: 14, paddingTop: 22, marginBottom: -26 }}>
         <Stack ids={c.books} width={56} />
@@ -135,4 +152,5 @@ const styles = StyleSheet.create({
   title: { fontSize: 13.5, marginTop: 6 },
   by: { fontSize: 12.5 },
   glyph: { fontFamily: ICON_FONT, fontSize: 13, color: C.ink2 },
+  count: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 24, paddingHorizontal: 8, borderRadius: R.pill, backgroundColor: C.band },
 });

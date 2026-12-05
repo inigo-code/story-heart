@@ -172,9 +172,6 @@ function Later({ onAdd }: { onAdd: () => void }) {
           {show === 'unread' ? 'You’ve read everything you saved.' : 'Articles you finish come here.'}
         </T>
       )}
-      <T v="small" color={C.mute} style={{ paddingHorizontal: GUTTER, marginTop: 18 }}>
-        Long-press an article to mark it read or delete it.
-      </T>
     </View>
   );
 }

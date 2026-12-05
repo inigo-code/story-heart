@@ -11,7 +11,7 @@ import { storage } from './storage';
 
 export type ServerKind = 'opds' | 'abs';
 
-export type Server = { id: string; kind: ServerKind; name: string; url: string; user?: string; at: number };
+export type Server = { id: string; kind: ServerKind; name: string; url: string; user?: string; at: number; /** The reader's own name for it. */ label?: string };
 
 const KEY = 'servers';
 let list: Server[] = load();
@@ -114,10 +114,20 @@ export const serverById = (id: string) => list.find((x) => x.id === id);
 /** A server's name as shown: its own name, or, for one added by its address alone, the kind of library it is (its
  * address goes underneath, small). */
 export function nameOf(s: Server): string {
+  if (s.label) return s.label;
   const n = s.name.trim();
   const address = !n || n === hostOf(s.url) || /^(https?:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?\/?$/i.test(n);
   if (!address) return n;
   return s.kind === 'abs' ? 'Audiobookshelf' : 'Your catalogue';
+}
+
+/** The reader's own name for a library (empty: the name it came with). Kept as theirs: a catalogue's own title
+ * never replaces it. */
+export function renameServer(id: string, name: string) {
+  const s = list.find((x) => x.id === id);
+  if (!s) return;
+  const label = name.trim().slice(0, 40) || undefined;
+  save(list.map((x) => (x.id === id ? { ...x, label } : x)));
 }
 
 /** Give a server the name its catalogue calls itself, when it was added by its address alone. */

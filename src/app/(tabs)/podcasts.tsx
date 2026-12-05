@@ -8,7 +8,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } f
 
 import { episodePlayable, heardOf, inProgress, useEpisodes } from '@/lib/episodes';
 import { usePlayerWith, warm } from '@/lib/player';
-import { COUNTRIES, GENRES, chart, following, freshEpisodes, fromFollowed, homeCountry, knownShow, knownStore, languageShows, onFollowing, onFresh, refreshPodcasts } from '@/lib/podcasts';
+import { COUNTRIES, GENRES, chart, following, freshEpisodes, fromFollowed, homeCountry, knownShow, knownStore, languageShows, onFollowing, onFresh, refreshPodcasts, showsReady } from '@/lib/podcasts';
 import type { Episode, Show } from '@/lib/podcasts';
 import { exportShows, importShows } from '@/lib/opmlFile';
 import { useSettings } from '@/lib/settings';
@@ -17,6 +17,7 @@ import { autoDownload } from '@/lib/autoDownload';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { Button, Icon, SectionHead, T, TabPage } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
+import { Progress } from '@/ui/progress';
 import { ChartRow, EpisodeRow, FolderCard, OnAirHero, Shimmer, ShowTile, foldersOf } from '@/ui/podcast';
 import { C, GUTTER, R } from '@/ui/theme';
 import { toast, working } from '@/ui/toast';
@@ -218,19 +219,22 @@ function Yours({ onDiscover }: { onDiscover: () => void }) {
           <Icon name="podcasts" size={30} />
           <T v="section">The shows you follow live here</T>
           <T v="body" color={C.ink2}>
-            Follow a show and its new episodes wait here, each with where you left it. Downloaded episodes play with no connection.
+            Follow a show and its new episodes wait here.
           </T>
           <Button label="Find shows" icon="explore" onPress={onDiscover} style={{ alignSelf: 'flex-start', marginTop: 6 }} />
         </Rise>
         <Rise style={{ marginTop: 14, paddingHorizontal: GUTTER }}>
-          <ActionRow icon="download" label="Bring your podcasts from another app" sub="From Pocket Casts, AntennaPod, Overcast and most podcast apps: export your podcasts as an OPML file, then pick it here." onPress={() => void bringShows()} />
+          <ActionRow icon="download" label="Bring your podcasts from another app" sub="An OPML file from Pocket Casts, AntennaPod or any podcast app" onPress={() => void bringShows()} />
         </Rise>
       </>
     );
   }
 
+  // Shows just brought from another app: how many have come in, until they all have.
+  const ready = showsReady(ids);
   return (
     <>
+      {ready < ids.length ? <Progress label="Getting your shows ready" icon="podcasts" done={ready} total={ids.length} style={{ marginTop: 18 }} /> : null}
       {going}
 
       <Rise style={{ marginTop: 24, paddingHorizontal: GUTTER }}>
