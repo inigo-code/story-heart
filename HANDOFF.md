@@ -70,6 +70,11 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   on Reading touched last, its percent and a nudge to finish it ("Listen" when the player's last audiobook is that
   book); none on a day already read; a tap opens `/entry/[id]`. `reminderBook` (on) keeps it plain when off, and so does App lock (PLAN.md). Tried on
   the emulator by moving its clock to the next evening: the note came and its tap opened the book.
+- **Feeds counted, more feeds, lighter Articles, Podcasts and Quotes (QA.md 152-154), test APK
+  `dist/storyheart-1.0.1-test21.apk`:** `FeedBadge` takes `n`; `POPULAR` has Business and Sport apart; `keptSoon` in
+  podcasts.ts spreads the kept-feed reads; Podcasts' grid, Quotes after eight cards and Articles' Popular wait for
+  `Later`. The Hermes sampling profiler isn't in release builds, so pauses were found with a throwaway build logging
+  each JavaScript pause and when each file loads (files load in a few ms; the cost was drawing and reading).
 - **Smoother start, faster shelves, a calmer streak (QA.md 149-151), test APK `dist/storyheart-1.0.1-test20.apk`:**
   measured with a throwaway build logging every JavaScript pause over 50 ms. The tab bar's prefetch now waits for an
   idle screen and goes one tab at a time; `kind/[tag]` draws three rows until settled; `Segmented` is in parts.tsx; the

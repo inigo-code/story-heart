@@ -135,6 +135,29 @@ function keep<T>(k: string, data: T) {
   }
 }
 
+// Kept shows are read a few at a time, about 8 ms of reading a turn, the rest after the phone has drawn a frame. Your
+// podcasts asks for every followed show at once, and forty kept feeds read in one go (100 KB apiece) held the phone up
+// for nearly two seconds the first time Podcasts was opened.
+const reads: (() => void)[] = [];
+let reading = false;
+function keptSoon<T>(k: string): Promise<Kept<T> | null> {
+  const m = memo.get(k);
+  if (m) return Promise.resolve(m as Kept<T>);
+  return new Promise((done) => {
+    reads.push(() => done(kept<T>(k)));
+    if (!reading) {
+      reading = true;
+      setTimeout(readSome, 0);
+    }
+  });
+}
+function readSome() {
+  const until = Date.now() + 8;
+  while (reads.length && Date.now() < until) reads.shift()!();
+  if (reads.length) setTimeout(readSome, 16);
+  else reading = false;
+}
+
 /** What the phone holds for `key`, however old, without asking the network (for drawing a page at once). */
 export function peek<T>(key: string): T | undefined {
   return kept<T>(`pod:${key}`)?.data;
@@ -142,7 +165,7 @@ export function peek<T>(key: string): T | undefined {
 
 async function cached<T>(key: string, maxAge: number, get: (old?: T) => Promise<T>): Promise<T> {
   const k = `pod:${key}`;
-  const old = kept<T>(k);
+  const old = await keptSoon<T>(k);
   const fetchNew = () => {
     let p = inflight.get(k) as Promise<T> | undefined;
     if (!p) {

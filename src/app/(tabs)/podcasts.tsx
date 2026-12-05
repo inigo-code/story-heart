@@ -15,7 +15,7 @@ import { useSettings } from '@/lib/settings';
 import { openMenu } from '@/ui/menu';
 import { autoDownload } from '@/lib/autoDownload';
 import { Rise, Tap, tick } from '@/ui/motion';
-import { Button, Icon, SectionHead, T, TabPage } from '@/ui/parts';
+import { Button, Icon, Later, SectionHead, T, TabPage } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
 import { Progress } from '@/ui/progress';
 import { ChartRow, EpisodeRow, FolderCard, OnAirHero, Shimmer, ShowTile, foldersOf } from '@/ui/podcast';
@@ -271,6 +271,9 @@ function Yours({ onDiscover }: { onDiscover: () => void }) {
         ) : null}
       </Rise>
 
+      {/* The shows and folders come once the tab is still or scrolled near: drawn with the rest, the first open of
+          Podcasts held the phone up for most of a second. */}
+      <Later height={560}>
       <Rise style={{ marginTop: 28 }}>
         <SectionHead title="Your podcasts" sub={folders.length > 1 ? `${ids.length} followed, in ${folders.length} folders by genre` : `${ids.length} followed`} />
         {folders.length > 1 ? (
@@ -304,6 +307,7 @@ function Yours({ onDiscover }: { onDiscover: () => void }) {
         />
         <ActionRow icon="swap-horiz" label="Move your podcasts" sub="Bring them from another podcast app, or send them to one" onPress={moveShows} />
       </Rise>
+      </Later>
     </>
   );
 }

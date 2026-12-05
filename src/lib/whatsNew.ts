@@ -87,6 +87,8 @@ export const WHATS_NEW = {
     'Library’s shelves open faster, and their order and language are proper buttons.',
     'The streak celebration no longer interrupts a book: it waits until you close it, and Ember leads it.',
     'Tapping Ember or a book quickly opens its page once, and Ember’s Find a book goes to the Library tab.',
+    'Each feed shows how many articles it has, and there are more feeds to follow: business news from CNBC, Fortune, Mint, Moneycontrol and BusinessLine, and more news, technology, science, books and sport.',
+    'Podcasts, Quotes and Articles open without the pause they had the first time.',
     'What’s new and Credits each have their own page, in About.',
     'Change your daily reading minutes and the kinds of book you like straight from You, without going through the welcome again.',
     'Tap Ember on Home to go straight back to your book.',

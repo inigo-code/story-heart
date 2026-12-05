@@ -26,7 +26,7 @@ import {
 import { ArticleRow, FeedBadge, ItemRow } from '@/ui/articles';
 import { openMenu } from '@/ui/menu';
 import { Rise, Tap, tick } from '@/ui/motion';
-import { Button, Chip, Empty, Icon, Page, RoundButton, SectionHead, T, useRefresh } from '@/ui/parts';
+import { Button, Chip, Empty, Icon, Page, RoundButton, SectionHead, T, Later as Soon, useRefresh, useSettled } from '@/ui/parts';
 import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
@@ -127,7 +127,9 @@ function Later({ onAdd }: { onAdd: () => void }) {
   const saved = list.filter((a) => a.saved);
   const unread = saved.filter((a) => !a.readAt);
   const read = saved.filter((a) => !!a.readAt).sort((a, b) => (b.readAt ?? 0) - (a.readAt ?? 0));
-  const shown = show === 'unread' ? unread : read;
+  // While the page slides in, a screenful; the rest once it has stopped (and on the way back, nothing new to draw).
+  const settled = useSettled();
+  const shown = (show === 'unread' ? unread : read).slice(0, settled ? undefined : 6);
   // Pull down: pages saved with no connection are fetched again.
   useRefresh(() => retryWaiting());
   const more = (a: Article) => {
@@ -189,8 +191,10 @@ function Feeds() {
   /** The feeds and round last read: while it isn't this one, the newest are being looked for. */
   const [loaded, setLoaded] = useState('');
   const loading = !!key && loaded !== `${key}#${round}`;
+  // The newest are asked for once the page has slid in: reading a feed's answer holds the phone up for a moment.
+  const settled = useSettled();
   useEffect(() => {
-    if (!key) return;
+    if (!key || !settled) return;
     let live = true;
     allItems(round > 0)
       .then((all) => live && setItems(all))
@@ -198,13 +202,17 @@ function Feeds() {
     return () => {
       live = false;
     };
-  }, [key, round]);
+  }, [key, round, settled]);
   // Pull down: every feed asked for its newest, as the refresh button does.
   useRefresh(key ? () => allItems(true).then(setItems) : undefined);
   const byId = new Map(feeds.map((f) => [f.id, f]));
   const [limit, setLimit] = useState(25);
   const all = items.filter((it) => byId.has(it.feed) && (!only || it.feed === only));
-  const shown = all.slice(0, limit);
+  const shown = all.slice(0, settled ? limit : 6);
+  // How many articles each feed has here, for its badge.
+  const count = new Map<string, number>();
+  for (const it of items) if (byId.has(it.feed)) count.set(it.feed, (count.get(it.feed) ?? 0) + 1);
+  const total = [...count.values()].reduce((a, b) => a + b, 0);
   const unfollow = (id: string) => {
     const f = byId.get(id);
     if (!f) return;
@@ -227,7 +235,7 @@ function Feeds() {
       {feeds.length ? (
         <>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER - 4, gap: 6 }}>
-            <Tap onPress={() => setOnly(null)} accessibilityRole="button" accessibilityState={{ selected: !only }} accessibilityLabel="All feeds" scale={0.95} style={{ width: 72, alignItems: 'center', gap: 6 }}>
+            <Tap onPress={() => setOnly(null)} accessibilityRole="button" accessibilityState={{ selected: !only }} accessibilityLabel={`All feeds, ${total} articles`} scale={0.95} style={{ width: 72, alignItems: 'center', gap: 6 }}>
               <View style={{ padding: 2, borderRadius: R.md + 2, borderWidth: 2, borderColor: !only ? C.ink : 'transparent' }}>
                 <View style={{ width: 56, height: 56, borderRadius: R.sm, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' }}>
                   <Icon name="rss-feed" size={26} color={C.onInk} />
@@ -236,9 +244,12 @@ function Feeds() {
               <T v="small" color={!only ? C.ink : C.ink2}>
                 All
               </T>
+              <T v="small" color={C.mute} numberOfLines={1} style={{ marginTop: -4, fontSize: 11.5 }}>
+                {`${total} ${total === 1 ? 'article' : 'articles'}`}
+              </T>
             </Tap>
             {feeds.map((f) => (
-              <FeedBadge key={f.id} f={f} on={only === f.id} onPress={() => setOnly(only === f.id ? null : f.id)} onLongPress={() => unfollow(f.id)} />
+              <FeedBadge key={f.id} f={f} n={count.get(f.id) ?? 0} on={only === f.id} onPress={() => setOnly(only === f.id ? null : f.id)} onLongPress={() => unfollow(f.id)} />
             ))}
           </ScrollView>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: GUTTER, marginTop: 18 }}>
@@ -275,7 +286,10 @@ function Feeds() {
           line="Follow a site and its newest articles come here, to read without the clutter. Start with a few below, or add any site with the + above."
         />
       )}
-      <Popular />
+      {/* Drawn as the reader scrolls near it (some fifty buttons), not as the page arrives. */}
+      <Soon height={900}>
+        <Popular />
+      </Soon>
     </View>
   );
 }

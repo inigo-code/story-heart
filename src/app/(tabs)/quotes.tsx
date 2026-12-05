@@ -8,7 +8,7 @@ import { useDiary } from '@/lib/diary';
 import type { Quote } from '@/lib/diary';
 import { BookCover } from '@/ui/books';
 import { Rise, tick } from '@/ui/motion';
-import { Button, Icon, RoundButton, T, TabPage } from '@/ui/parts';
+import { Button, Icon, Later, RoundButton, T, TabPage } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
 import { QuoteCard } from '@/ui/quote';
 import { tintOf } from '@/ui/cover';
@@ -22,6 +22,9 @@ const matches = (q: Quote, words: string[]) => {
   const hay = `${q.text} ${q.note ?? ''} ${q.book.title} ${q.book.authors}`.toLowerCase();
   return words.every((w) => hay.includes(w));
 };
+
+/** Quote cards drawn with the page; the rest come as it scrolls. */
+const FIRST = 8;
 
 export default function Quotes() {
   const router = useRouter();
@@ -86,11 +89,21 @@ export default function Quotes() {
       ) : null}
 
       <View style={{ paddingHorizontal: GUTTER, paddingTop: 16, gap: 14 }}>
-        {shown.map((q, i) => (
+        {shown.slice(0, FIRST).map((q, i) => (
           <Rise key={q.id} i={Math.min(i, 6)}>
             <QuoteCard q={q} />
           </Rise>
         ))}
+        {/* The rest as the reader scrolls near them: every card at once held the tab up the first time it opened. */}
+        {shown.length > FIRST ? (
+          <Later key={`${only}|${find}`} height={(shown.length - FIRST) * 190}>
+            <View style={{ gap: 14 }}>
+              {shown.slice(FIRST).map((q) => (
+                <QuoteCard key={q.id} q={q} />
+              ))}
+            </View>
+          </Later>
+        ) : null}
         {!shown.length ? (
           <T v="meta" color={C.ink2} style={{ textAlign: 'center', paddingTop: 30 }}>
             No quote has those words

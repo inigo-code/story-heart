@@ -623,6 +623,9 @@ export const POPULAR: { topic: string; feeds: { title: string; url: string; lang
       { title: 'NPR', url: 'https://feeds.npr.org/1001/rss.xml' },
       { title: 'Al Jazeera', url: 'https://www.aljazeera.com/xml/rss/all.xml' },
       { title: 'The Hindu', url: 'https://www.thehindu.com/news/national/feeder/default.rss' },
+      { title: 'The Indian Express', url: 'https://indianexpress.com/feed/' },
+      { title: 'DW', url: 'https://rss.dw.com/rdf/rss-en-all' },
+      { title: 'BBC World', url: 'https://feeds.bbci.co.uk/news/world/rss.xml' },
     ],
   },
   {
@@ -631,6 +634,7 @@ export const POPULAR: { topic: string; feeds: { title: string; url: string; lang
       { title: 'BBC தமிழ்', url: 'https://feeds.bbci.co.uk/tamil/rss.xml', lang: 'ta' },
       { title: 'Oneindia தமிழ்', url: 'https://tamil.oneindia.com/rss/tamil-news-fb.xml', lang: 'ta' },
       { title: 'ஆனந்த விகடன்', url: 'https://www.vikatan.com/api/v1/collections/latest-news.rss', lang: 'ta' },
+      { title: 'விகடன் வணிகம்', url: 'https://www.vikatan.com/api/v1/collections/business.rss', lang: 'ta' },
     ],
   },
   {
@@ -641,6 +645,8 @@ export const POPULAR: { topic: string; feeds: { title: string; url: string; lang
       { title: 'Guardian Books', url: 'https://www.theguardian.com/books/rss' },
       { title: 'The Public Domain Review', url: 'https://publicdomainreview.org/rss.xml' },
       { title: 'Open Culture', url: 'https://www.openculture.com/feed' },
+      { title: 'Electric Literature', url: 'https://electricliterature.com/feed/' },
+      { title: 'The Paris Review', url: 'https://www.theparisreview.org/blog/feed/' },
     ],
   },
   {
@@ -660,15 +666,19 @@ export const POPULAR: { topic: string; feeds: { title: string; url: string; lang
       { title: 'Hacker News', url: 'https://hnrss.org/frontpage' },
       { title: 'TechCrunch', url: 'https://techcrunch.com/feed/' },
       { title: 'BBC Technology', url: 'https://feeds.bbci.co.uk/news/technology/rss.xml' },
+      { title: 'Wired', url: 'https://www.wired.com/feed/rss' },
+      { title: 'MIT Technology Review', url: 'https://www.technologyreview.com/feed/' },
     ],
   },
   {
-    topic: 'Science',
+    topic: 'Science and health',
     feeds: [
       { title: 'Quanta Magazine', url: 'https://www.quantamagazine.org/feed/' },
       { title: 'NASA', url: 'https://www.nasa.gov/news-release/feed/' },
       { title: 'ScienceDaily', url: 'https://www.sciencedaily.com/rss/all.xml' },
       { title: 'Guardian Science', url: 'https://www.theguardian.com/science/rss' },
+      { title: 'New Scientist', url: 'https://www.newscientist.com/feed/home/' },
+      { title: 'NPR Health', url: 'https://feeds.npr.org/1128/rss.xml' },
     ],
   },
   {
@@ -680,11 +690,25 @@ export const POPULAR: { topic: string; feeds: { title: string; url: string; lang
     ],
   },
   {
-    topic: 'Business and sport',
+    // Business sites whose articles open in full (checked 2026-12-05); Forbes, NDTV and others refuse an app or give
+    // only a few lines, so they aren't offered.
+    topic: 'Business',
     feeds: [
       { title: 'BBC Business', url: 'https://feeds.bbci.co.uk/news/business/rss.xml' },
       { title: 'Guardian Business', url: 'https://www.theguardian.com/uk/business/rss' },
+      { title: 'Guardian Economics', url: 'https://www.theguardian.com/business/economics/rss' },
+      { title: 'CNBC', url: 'https://www.cnbc.com/id/100003114/device/rss/rss.html' },
+      { title: 'Fortune', url: 'https://fortune.com/feed/' },
+      { title: 'Mint', url: 'https://www.livemint.com/rss/news' },
+      { title: 'Moneycontrol', url: 'https://www.moneycontrol.com/rss/latestnews.xml' },
+      { title: 'BusinessLine', url: 'https://www.thehindubusinessline.com/feeder/default.rss' },
+    ],
+  },
+  {
+    topic: 'Sport',
+    feeds: [
       { title: 'BBC Sport', url: 'https://feeds.bbci.co.uk/sport/rss.xml' },
+      { title: 'Guardian Sport', url: 'https://www.theguardian.com/uk/sport/rss' },
     ],
   },
 ];

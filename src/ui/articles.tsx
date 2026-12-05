@@ -146,15 +146,21 @@ export function ItemRow({ it, feed }: { it: FeedItem; feed?: Feed }) {
 }
 
 /** A feed's badge: its picture or first letter, for the row of followed feeds. */
-export function FeedBadge({ f, on, onPress, onLongPress }: { f: Feed; on?: boolean; onPress: () => void; onLongPress?: () => void }) {
+/** A followed site: its picture, its name, and how many of its articles are here (`n`). */
+export function FeedBadge({ f, n, on, onPress, onLongPress }: { f: Feed; n?: number; on?: boolean; onPress: () => void; onLongPress?: () => void }) {
   return (
-    <Tap onPress={onPress} onLongPress={onLongPress} accessibilityRole="button" accessibilityState={{ selected: !!on }} accessibilityLabel={f.title} scale={0.95} style={{ width: 72, alignItems: 'center', gap: 6 }}>
+    <Tap onPress={onPress} onLongPress={onLongPress} accessibilityRole="button" accessibilityState={{ selected: !!on }} accessibilityLabel={n != null ? `${f.title}, ${n} ${n === 1 ? 'article' : 'articles'}` : f.title} scale={0.95} style={{ width: 72, alignItems: 'center', gap: 6 }}>
       <View style={{ padding: 2, borderRadius: R.md + 2, borderWidth: 2, borderColor: on ? C.ink : 'transparent' }}>
         <Thumb uri={f.image} name={f.title} size={56} logo />
       </View>
       <T v="small" numberOfLines={1} color={on ? C.ink : C.ink2} style={{ maxWidth: 72 }}>
         {f.title}
       </T>
+      {n != null ? (
+        <T v="small" color={C.mute} numberOfLines={1} style={{ marginTop: -4, fontSize: 11.5 }}>
+          {`${n} ${n === 1 ? 'article' : 'articles'}`}
+        </T>
+      ) : null}
     </Tap>
   );
 }
