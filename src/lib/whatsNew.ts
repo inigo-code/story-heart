@@ -102,5 +102,6 @@ export const WHATS_NEW = {
     'Change your daily reading minutes and the kinds of book you like straight from You, without going through the welcome again.',
     'Tap Ember on Home to go straight back to your book.',
     'Home is lighter: Ember and the streak flame settle after a moment instead of moving all the time.',
+    'New icons all through the app: finer lines with a softer second tone, and bolder ones for the tab you’re on and what you’ve chosen.',
   ],
 };

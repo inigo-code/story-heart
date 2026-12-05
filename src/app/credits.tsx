@@ -12,7 +12,7 @@ const CREDITS: [IconName, string, string][] = [
   ['podcasts', 'Podcasts', 'Charts and search from Apple Podcasts. Episodes come from each show’s own feed.'],
   ['library-add', 'Books you add', 'Details and covers from Open Library and Google Books.'],
   ['translate', 'Look up', 'Open English WordNet, and Wiktionary (CC BY-SA).'],
-  ['auto-stories', 'Reading', 'foliate-js by John Factotum, MIT licence. Fonts under the SIL Open Font Licence.'],
+  ['auto-stories', 'Reading', 'foliate-js by John Factotum, MIT licence. Fonts under the SIL Open Font Licence. Icons: Solar by 480 Design, CC BY 4.0.'],
   ['lock', 'Your privacy', 'Your email is used only to sign in. Friends see only what you share. Stats, recaps and pictures to share are made on the phone. Nothing is sold, and there are no ads or tracking.'],
 ];
 

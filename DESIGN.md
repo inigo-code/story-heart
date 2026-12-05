@@ -84,6 +84,9 @@ Static cuts per weight (`tools/fonts/make_fonts.py`); never set `fontWeight`.
 - Hero cards: today's free book and the library's featured books are wide cards in the book's colour, the cover tipped
   or standing on the right, a white "Read free" pill and a glass listen button.
 - Collections: white cards with the books stacked on the right (Apple Books' "More to Explore").
+- Icons: Solar (480 Design), Line Duotone at rest and Bold Duotone when chosen or filled; the second tone is the same
+  ink at half strength, so icons stay black, white and grey. A new icon name goes into `MAP` in
+  `tools/fonts/make_icon_fonts.py`.
 - Chips: outlined with an icon, black with a check when chosen. Buttons: black pills (52, 40 small), white on colour,
   glass on colour, outlined.
 - Book page (Apple Books): the page in the cover's colour, the cover, serif title, author with a chevron, a "Book" card

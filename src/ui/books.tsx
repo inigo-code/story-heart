@@ -1,12 +1,12 @@
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import type { Book, Collection } from '@/lib/catalog';
 import { book as findBook } from '@/lib/catalog';
 
 import { Cover } from './cover';
-import { ICON_FONT, glyph } from './icons';
+import { InlineIcon } from './icons';
 import { Tap } from './motion';
 import { Icon, T } from './parts';
 import { C, GUTTER, PLANK, R } from './theme';
@@ -40,7 +40,7 @@ export function BookTile({ b, width = 118, titled }: { b: Book; width?: number; 
       ) : null}
       {titled ? (
         <T v="meta" color={C.ink2} numberOfLines={1} style={styles.by}>
-          {b.audiobook ? <Text style={styles.glyph}>{glyph('headphones')}</Text> : null}
+          {b.audiobook ? <InlineIcon name="headphones" size={13} color={C.ink2} /> : null}
           {b.audiobook ? ' ' : null}
           {b.authorRoman ?? b.author}
         </T>
@@ -151,6 +151,5 @@ const styles = StyleSheet.create({
   pressed: { transform: [{ scale: 0.97 }], opacity: 0.85 },
   title: { fontSize: 13.5, marginTop: 6 },
   by: { fontSize: 12.5 },
-  glyph: { fontFamily: ICON_FONT, fontSize: 13, color: C.ink2 },
   count: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 24, paddingHorizontal: 8, borderRadius: R.pill, backgroundColor: C.band },
 });

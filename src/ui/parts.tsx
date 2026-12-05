@@ -10,7 +10,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { usePlayerWith } from '@/lib/player';
 
-import { Outlined, Rounded } from './icons';
+import { half, letters } from './icons';
 import type { IconName } from './icons';
 import { Tap, tick } from './motion';
 import { Ember } from './ember';
@@ -22,11 +22,17 @@ import type { TypeRole } from './theme';
 
 export type { IconName };
 
-/** An icon: outlined at rest, rounded and filled when `filled` (an open tab, a chosen option, a primary action). */
+/** An icon: Solar's line duotone at rest, its bold duotone when `filled` (an open tab, a chosen option, a primary
+ * action). Its second tone is the same colour at half strength. */
 export function Icon({ name, size = 24, color = C.ink, filled }: { name: IconName; size?: number; color?: string; filled?: boolean }) {
-  const Set = filled ? Rounded : Outlined;
+  const l = letters(name, filled);
   // Hidden from screen readers: the glyph would otherwise join a button's spoken name as an empty word, with a comma.
-  return <Set name={name} size={size} color={color} accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden />;
+  return (
+    <Text selectable={false} accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ fontFamily: l.family, fontSize: size, color }}>
+      {l.tone ? <Text style={{ color: half(color) }}>{l.tone}</Text> : null}
+      {l.main}
+    </Text>
+  );
 }
 
 type TProps = TextProps & { v?: TypeRole; color?: string; children?: ReactNode; style?: StyleProp<TextStyle> };

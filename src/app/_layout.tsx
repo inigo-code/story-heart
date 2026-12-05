@@ -31,7 +31,7 @@ import { useSettings } from '@/lib/settings';
 import { CelebrationHost } from '@/ui/celebrate';
 import { ShelfSheetHost } from '@/ui/diary';
 import { LogSheetHost, openLog } from '@/ui/log';
-import { Outlined, Rounded } from '@/ui/icons';
+import { ICON_FONTS } from '@/ui/icons';
 import { UpdatePrompt } from '@/ui/updates';
 import { WhatsNew } from '@/ui/whatsNew';
 import { LockGate } from '@/ui/lockGate';
@@ -114,7 +114,7 @@ function ShareHost() {
 const once = (name: string, params: object) => `${name}:${JSON.stringify(params)}`;
 
 export default function RootLayout() {
-  const [loaded, failed] = useFonts({ ...Rounded.font, ...Outlined.font, ...WEB_FONTS });
+  const [loaded, failed] = useFonts({ ...ICON_FONTS, ...WEB_FONTS });
   const s = useSettings();
   const reduced = useReducedMotion();
   const ready = loaded || !!failed;

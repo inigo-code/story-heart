@@ -106,7 +106,7 @@ The APK is for ARM phones, which is nearly every Android phone. **Google Play** 
 - Audiobooks: [LibriVox](https://librivox.org/) volunteers (public domain). Podcasts belong to their makers.
 - Book search: Open Library and Google Books. Dictionary: [Open English WordNet](https://en-word.net/) (CC BY 4.0) and Wiktionary (CC BY-SA).
 - Reading engine: [foliate-js](https://github.com/johnfactotum/foliate-js) by John Factotum (MIT), with zip.js (BSD-3-Clause) and fflate (MIT).
-- Fonts: Newsreader, Inter, Noto Sans Tamil, Noto Serif Tamil, Bricolage Grotesque and DM Sans (SIL Open Font License); Material Icons (Apache 2.0).
+- Fonts: Newsreader, Inter, Noto Sans Tamil, Noto Serif Tamil, Bricolage Grotesque and DM Sans (SIL Open Font License); icons from Solar by 480 Design (CC BY 4.0), made into fonts by `tools/fonts/make_icon_fonts.py`.
 
 ## 🛠️ Built with
 
