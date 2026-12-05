@@ -5,11 +5,11 @@ import { counts, dayKey, useProgress } from '@/lib/progress';
 import { useSettings } from '@/lib/settings';
 import { longestRun } from '@/lib/stats';
 import { artFor } from '@/ui/cover';
-import { Flame } from '@/ui/flame';
+import { Ember } from '@/ui/ember';
 import { Rise } from '@/ui/motion';
 import { Embers, MILESTONES, Medal, nextMilestone, useCountUp } from '@/ui/streakFx';
 import { Icon, Page, T } from '@/ui/parts';
-import { C, F, GUTTER, R } from '@/ui/theme';
+import { C, F, GUTTER, PLANK, R } from '@/ui/theme';
 
 // The streak page, Story Heart's own: a month as a bookcase. Each week is a shelf; each day read stands on it as a
 // spine, taller for a longer read and coloured like a book; a missed day is only a gap. The streak is how many spines
@@ -59,7 +59,7 @@ export default function Streak() {
         </View>
         <View style={{ width: 110, height: 130, alignItems: 'center', justifyContent: 'flex-end' }}>
           {streak > 0 ? <Embers width={110} height={150} count={counts(today) ? 14 : 7} /> : null}
-          <Flame size={96} lit={streak > 0} flicker={streak > 0} />
+          <Ember size={104} mood={!streak ? 'asleep' : counts(today) ? 'glad' : 'waiting'} lit={streak > 0} />
         </View>
       </Rise>
 
@@ -149,7 +149,7 @@ export default function Streak() {
                   );
                 })}
               </View>
-              <View style={{ height: 5, borderRadius: 3, backgroundColor: C.plank }} />
+              <View style={PLANK} />
               <View style={{ flexDirection: 'row', marginTop: 5 }}>
                 {week.map((d, i) => {
                   const isToday = !!d && dayKey(d) === dayKey(now);

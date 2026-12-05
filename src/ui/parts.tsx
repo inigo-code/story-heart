@@ -13,6 +13,8 @@ import { usePlayerWith } from '@/lib/player';
 import { Outlined, Rounded } from './icons';
 import type { IconName } from './icons';
 import { Tap } from './motion';
+import { Ember } from './ember';
+import { BookGlow } from './glow';
 import { C, DARK, GUTTER, R, TAB_BAR, TAMIL_LEADING, TYPE, fontFor, hasTamil } from './theme';
 import type { TypeRole } from './theme';
 
@@ -328,7 +330,8 @@ export function usePull(onRefresh: (() => Promise<unknown>) | undefined, offset 
   );
 }
 
-export function TabPage({ title, sub, actions, children, gap = 0, onRefresh }: { title: string; sub?: string; actions?: ReactNode; children: ReactNode; gap?: number; onRefresh?: () => Promise<unknown> }) {
+/** A tab's page. `tint`: the colour of the book the reader is in, washing down from the top (DESIGN.md). */
+export function TabPage({ title, sub, actions, children, gap = 0, onRefresh, tint }: { title: string; sub?: string; actions?: ReactNode; children: ReactNode; gap?: number; onRefresh?: () => Promise<unknown>; tint?: string }) {
   const insets = useSafeAreaInsets();
   const room = useTabBarRoom();
   const [inner, setInner] = useState<Refresh | undefined>(undefined);
@@ -344,6 +347,7 @@ export function TabPage({ title, sub, actions, children, gap = 0, onRefresh }: {
     <View style={{ flex: 1, backgroundColor: C.page }}>
       <ScrollY.Provider value={y}>
         <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" refreshControl={pull} contentContainerStyle={{ paddingTop: insets.top + 22, paddingBottom: room, gap }} showsVerticalScrollIndicator={false}>
+          <BookGlow color={tint} height={insets.top + 440} />
           <View style={styles.tabHead}>
             <Animated.View style={[{ transformOrigin: 'left center', flexShrink: 1 }, big]}>
               {sub ? (
@@ -558,7 +562,7 @@ export function Tag({ label, color = C.ink }: { label: string; color?: string })
 export function Empty({ art, title, line, actions, style }: { art?: ReactNode; title: string; line: string; actions?: ReactNode; style?: StyleProp<ViewStyle> }) {
   return (
     <View style={[{ backgroundColor: C.band, borderRadius: R.hero, padding: 22, gap: 14, marginHorizontal: GUTTER }, style]}>
-      {art}
+      {art ?? <Ember size={64} mood="curious" />}
       <View style={{ gap: 6 }}>
         <T v="section" style={{ fontSize: 21, lineHeight: 26 }}>
           {title}

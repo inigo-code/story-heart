@@ -9,7 +9,7 @@ import { Cover } from './cover';
 import { ICON_FONT, glyph } from './icons';
 import { Tap } from './motion';
 import { Icon, T } from './parts';
-import { C, GUTTER, R } from './theme';
+import { C, GUTTER, PLANK, R } from './theme';
 
 // Book pieces shared by the home, the library, search and collections.
 
@@ -147,7 +147,7 @@ export function CollectionCard({ c, width = 312 }: { c: Collection; width?: numb
 }
 
 const styles = StyleSheet.create({
-  plank: { height: 5, marginLeft: -8, marginRight: -8, marginTop: 1, borderRadius: 2, backgroundColor: C.plank },
+  plank: { ...PLANK, marginLeft: -8, marginRight: -8 },
   pressed: { transform: [{ scale: 0.97 }], opacity: 0.85 },
   title: { fontSize: 13.5, marginTop: 6 },
   by: { fontSize: 12.5 },

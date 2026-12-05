@@ -62,8 +62,10 @@ const LIGHT = {
   paper: '#FBF6EC',
   /** Paper's deeper half (the open book's left page). */
   paper2: '#F4ECDD',
-  /** The wooden plank a shelf of covers stands on. */
+  /** The wooden plank a shelf of covers stands on, its lit top edge and the shadow under it. */
   plank: '#DCCFBD',
+  plankLip: '#EEE5D7',
+  plankShade: '#BFAE96',
 };
 
 /** Night: black, white and grey still, lifted surfaces a step lighter than the page, as Apple Books has it. Quiet text
@@ -88,10 +90,16 @@ const NIGHT: typeof LIGHT = {
   paper: '#1E1B16',
   paper2: '#17150F',
   plank: '#3A332A',
+  plankLip: '#51483B',
+  plankShade: '#221E18',
 };
 
 /** Colours, for this run's look. */
 export const C = DARK ? NIGHT : LIGHT;
+
+/** A shelf seen from the front, as covers stand on it: the plank's lit top, its face and the shadow under it, in one
+ * view (one per cover on a long shelf). */
+export const PLANK = { height: 9, borderRadius: 2, backgroundColor: C.plank, borderTopWidth: 2, borderTopColor: C.plankLip, borderBottomWidth: 2, borderBottomColor: C.plankShade } as const;
 
 /**
  * Font families, one static file per weight and optical size (tools/fonts/make_fonts.py). Never set fontWeight on

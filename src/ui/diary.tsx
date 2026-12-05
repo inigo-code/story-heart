@@ -18,7 +18,7 @@ import { RefCover, artOf } from './refCover';
 import { EASE_OUT, SheetBackdrop, SheetPressable, Tap, tick } from './motion';
 import { Icon, T } from './parts';
 import type { IconName } from './parts';
-import { C, GUTTER, R, lift } from './theme';
+import { C, GUTTER, PLANK, R, lift } from './theme';
 import { toast } from './toast';
 
 // The diary's pieces: a book's cover whatever its source, the shelf sheet (Story Heart's own: three books stood side
@@ -129,7 +129,7 @@ function Sheet({ b }: { b: BookRef }) {
           <ShelfBook key={s.id} s={s} i={i} on={e?.shelf === s.id} onPress={() => pick(s.id)} />
         ))}
       </View>
-      <View style={{ height: 6, borderRadius: 3, backgroundColor: C.plank, marginHorizontal: GUTTER - 8, marginTop: 1 }} />
+      <View style={{ ...PLANK, marginHorizontal: GUTTER - 8 }} />
       {e ? (
         <Pressable
           onPress={() => {
@@ -269,7 +269,7 @@ export function EntryTile({ e, width }: { e: Entry; width: number }) {
           </View>
         ) : null}
       </View>
-      <View style={{ height: 5, marginLeft: -8, marginRight: -8, marginTop: 1, borderRadius: 2, backgroundColor: C.plank }} />
+      <View style={{ ...PLANK, marginLeft: -8, marginRight: -8 }} />
       <T v="metaM" numberOfLines={2} style={{ fontSize: 13.5, marginTop: 6 }}>
         {e.book.title}
       </T>

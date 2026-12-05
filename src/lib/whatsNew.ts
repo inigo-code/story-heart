@@ -76,5 +76,8 @@ export const WHATS_NEW = {
     'A tidier Home: your shelves at a glance, then what to read and hear next.',
     'Downloads lists only books and episodes, with their sizes.',
     'Smoother scrolling, and podcasts keep the phone far less busy while they refresh.',
+    'Meet Ember, the flame of your streak. It tells you on Home where today stands, cheers when you keep your streak and dozes when it goes out.',
+    'Home, Library and Quotes glow in the colour of the book you’re reading.',
+    'Your covers stand on wooden shelves.',
   ],
 };

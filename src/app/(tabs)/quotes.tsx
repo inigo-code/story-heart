@@ -11,7 +11,8 @@ import { Rise, tick } from '@/ui/motion';
 import { Button, Icon, RoundButton, T, TabPage } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
 import { QuoteCard } from '@/ui/quote';
-import { RefCover } from '@/ui/refCover';
+import { tintOf } from '@/ui/cover';
+import { RefCover, artOf } from '@/ui/refCover';
 import { C, F, GUTTER, R, inputFont, lift } from '@/ui/theme';
 
 // Quotes: every kept line, newest first, searchable, and narrowed to one book by its cover along the top. Until the
@@ -33,8 +34,10 @@ export default function Quotes() {
   const books = [...new Map(quotes.map((q) => [q.bookKey, q.book])).values()];
   const words = find.toLowerCase().split(/\s+/).filter(Boolean);
   const shown = quotes.filter((q) => (!only || q.bookKey === only) && matches(q, words));
+  // The page in the colour of the book chosen above, else of the newest quote's.
+  const lead = (only && books.find((b) => b.key === only)) || quotes[0]?.book;
   return (
-    <TabPage title="Quotes" actions={add}>
+    <TabPage title="Quotes" actions={add} tint={lead ? tintOf(artOf(lead)) : undefined}>
       <View style={{ marginHorizontal: GUTTER, minHeight: 48, borderRadius: 14, backgroundColor: C.band, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 10 }}>
         <Icon name="search" size={21} color={C.ink2} />
         <TextInput

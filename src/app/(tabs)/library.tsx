@@ -12,7 +12,9 @@ import { hostOf, nameOf, removeServer, renameServer, useServers } from '@/lib/se
 import type { Book } from '@/lib/catalog';
 import { ArticlesShelf } from '@/ui/articles';
 import { BookCover, BookRow, BookTile, CollectionCard } from '@/ui/books';
-import { Cover, artFor } from '@/ui/cover';
+import { useDiary } from '@/lib/diary';
+import { Cover, artFor, tintOf } from '@/ui/cover';
+import { artOf } from '@/ui/refCover';
 import { askName, openMenu } from '@/ui/menu';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { SummaryShelf } from '@/ui/summary';
@@ -182,6 +184,9 @@ export default function Library() {
       { icon: 'dns', label: 'To your Net Library: a server or catalogue', onPress: () => router.push('/sources') },
     ]);
   };
+  // The page washed in the colour of the book being read, as Home is.
+  const now = useDiary().on('reading')[0];
+  const tint = now ? tintOf(artOf(now.book)) : undefined;
   // The shelves by kind are drawn a frame after the top of the page, so the page shows at once.
   const [rest, setRest] = useState(false);
   useEffect(() => {
@@ -190,7 +195,7 @@ export default function Library() {
   }, []);
 
   return (
-    <TabPage title="Library" actions={<RoundButton name="add" label="Add books" onPress={addMenu} />}>
+    <TabPage title="Library" tint={tint} actions={<RoundButton name="add" label="Add books" onPress={addMenu} />}>
       <Pressable
         onPress={() => router.push('/search')}
         accessibilityRole="search"

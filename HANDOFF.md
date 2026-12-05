@@ -61,6 +61,10 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   work cut down: episodes counted as a feed streams, kept feeds held in memory, shows read behind the page every 6 h,
   and feeds' own 3000 px covers swapped once for Apple's sized copy. Not yet on a real phone. A signature look
   (beyond black, white and grey) is waiting on Inigo's choice.
+- **A look of its own (QA.md 144), test APK `dist/storyheart-1.0.1-test15.apk`:** Inigo chose all three: Ember (the
+  flame with a face, on Home, the streak page, the celebration and empty pages), book-colour washes on Home, Library
+  and Quotes, and wooden planks under covers. Home's shelves are back to the three counters with covers peeking (Inigo
+  found the one-card version worse). DESIGN.md records all of it.
 - **Player, sync and calmer pages (QA.md 142), test APK `dist/storyheart-1.0.1-test12.apk`:** the player is a
   `transparentModal` closed by a pull down (a `PanResponder` driving a Reanimated value: there is no gesture library;
   adding react-native-gesture-handler would let it run on the UI thread). Read later, feeds and Summaries progress

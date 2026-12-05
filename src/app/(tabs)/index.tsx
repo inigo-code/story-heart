@@ -13,14 +13,15 @@ import { finishedIn } from '@/lib/stats';
 import { Avatar } from '@/ui/avatar';
 import { BookCover, BookRow, CollectionCard } from '@/ui/books';
 import { tintOf } from '@/ui/cover';
-import { ContinueCard, SHELF_ICON } from '@/ui/diary';
+import { ContinueCard, RefCover, SHELF_ICON, artOf } from '@/ui/diary';
+import { Ember, emberLine } from '@/ui/ember';
 import { DayBadges, Ring, Week } from '@/ui/goal';
 import { listenTo } from '@/ui/listen';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { FriendsLately } from '@/ui/friends';
 import { SummaryShelf } from '@/ui/summary';
 import { Button, Icon, Later, RoundButton, SectionHead, T, TabPage } from '@/ui/parts';
-import { C, DARK, F, GUTTER, R, fontFor, hasTamil, lift } from '@/ui/theme';
+import { C, DARK, F, GUTTER, PLANK, R, fontFor, hasTamil, lift } from '@/ui/theme';
 
 // Home: the reader's own books first, never a feed (Apple Books' Home, with Headway's streak and Blinkist's book of the
 // day). The books being read lead, as Continue cards; then the three shelves; then today's free book, picks from what
@@ -54,6 +55,7 @@ export default function Home() {
   return (
     <TabPage
       title="Home"
+      tint={reading[0] ? tintOf(artOf(reading[0].book)) : undefined}
       sub={greeting(me.name)}
       actions={
         <>
@@ -67,6 +69,7 @@ export default function Home() {
           )}
         </>
       }>
+      <EmberSays streak={streak} minutes={minutes} goal={s.dailyMinutes || 15} name={me.name} />
       {reading.length ? (
         <Rise i={0} style={{ marginTop: 4, marginBottom: 26 }}>
           <SectionHead title="Continue" onPress={() => router.push({ pathname: '/shelf', params: { s: 'reading' } })} />
@@ -206,32 +209,60 @@ export default function Home() {
   );
 }
 
-/** The three shelves in one card, as a reading app's library counts them: each shelf's mark, how many, and its name,
- * side by side. (Covers peeking from the card's foot were cut off on narrow phones and read as clutter.) */
+/** Ember, the streak's flame, says where today stands; a tap opens the streak. */
+function EmberSays({ streak, minutes, goal, name }: { streak: number; minutes: number; goal: number; name: string }) {
+  const router = useRouter();
+  const { mood, line } = emberLine(streak, minutes, goal, name);
+  return (
+    <Tap onPress={() => router.push('/streak')} accessibilityRole="button" accessibilityLabel={`Ember: ${line}`} scale={0.98} style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6, paddingHorizontal: GUTTER, marginTop: -14, marginBottom: 24 }}>
+      <Ember size={62} mood={mood} lit={mood !== 'asleep'} />
+      <View style={{ flex: 1, marginBottom: 10 }}>
+        {/* The bubble's tail, a turned square under its left edge. */}
+        <View style={{ position: 'absolute', left: -5, bottom: 12, width: 14, height: 14, backgroundColor: C.card, borderLeftWidth: 1, borderBottomWidth: 1, borderColor: C.line, transform: [{ rotate: '45deg' }] }} />
+        <View style={{ backgroundColor: C.card, borderWidth: 1, borderColor: C.line, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 12, marginLeft: 2 }}>
+          <T v="body" style={{ fontSize: 15.5, lineHeight: 21 }}>
+            {line}
+          </T>
+        </View>
+      </View>
+    </Tap>
+  );
+}
+
+/** The three shelves as three book-ends: a count, the shelf's mark, and the newest covers peeking out. */
 function Shelves() {
   const router = useRouter();
   const { on } = useDiary();
   return (
-    <Rise i={1} style={{ flexDirection: 'row', marginHorizontal: GUTTER, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, overflow: 'hidden' }}>
-      {SHELVES.map((s, i) => {
-        const n = on(s.id).length;
+    <Rise i={1} style={{ flexDirection: 'row', gap: 10, paddingHorizontal: GUTTER }}>
+      {SHELVES.map((s) => {
+        const list = on(s.id);
         return (
           <Tap
             key={s.id}
             onPress={() => router.push({ pathname: '/shelf', params: { s: s.id } })}
             accessibilityRole="button"
-            accessibilityLabel={`${s.label}, ${n}`}
+            accessibilityLabel={`${s.label}, ${list.length}`}
             scale={0.96}
-            style={{ flex: 1, alignItems: 'center', paddingVertical: 16, paddingHorizontal: 6, gap: 6, borderLeftWidth: i ? 1 : 0, borderLeftColor: C.line }}>
-            <View style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: n ? C.flameSoft : C.band }}>
-              <Icon name={SHELF_ICON[s.id]} size={18} color={n ? C.flame : C.mute} filled />
+            style={{ flex: 1, minHeight: 118, borderRadius: R.card, borderWidth: 1, borderColor: C.line, padding: 12, overflow: 'hidden' }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+              <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} style={{ flexShrink: 1, fontFamily: F.display, fontSize: 32, lineHeight: 36, color: C.ink }}>
+                {list.length.toLocaleString('en-IN')}
+              </T>
+              <Icon name={SHELF_ICON[s.id]} size={18} color={list.length ? C.flame : C.mute} filled />
             </View>
-            <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} style={{ fontFamily: F.display, fontSize: 28, lineHeight: 32, color: C.ink }}>
-              {n.toLocaleString('en-IN')}
-            </T>
-            <T v="metaM" color={C.ink2} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+            {/* One line that shrinks rather than breaking a word in two at large text sizes. */}
+            <T v="metaM" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ marginTop: 2 }}>
               {s.short}
             </T>
+            {/* The newest covers peek over the card's foot, under the label. */}
+            <View pointerEvents="none" style={{ position: 'absolute', right: -4, bottom: -18, flexDirection: 'row' }} importantForAccessibility="no-hide-descendants">
+              {list.slice(0, 2).map((e, i) => (
+                <View key={e.id} style={{ marginLeft: -14, transform: [{ rotate: `${i ? 8 : -4}deg` }], opacity: 0.95 }}>
+                  <RefCover b={e.book} width={30} flat />
+                </View>
+              ))}
+            </View>
           </Tap>
         );
       })}
@@ -254,7 +285,7 @@ function StartDiary() {
             <View key={i} style={{ width: 16, height: h as number, borderRadius: 3, backgroundColor: c as string, transform: [{ rotate: i === 2 ? '14deg' : '0deg' }], marginLeft: i === 2 ? 6 : 0 }} />
           ))}
         </View>
-        <View style={{ width: 74, height: 5, borderRadius: 2, backgroundColor: C.plank }} />
+        <View style={{ ...PLANK, width: 74 }} />
       </View>
       <View style={{ flex: 1, gap: 10 }}>
         <View>

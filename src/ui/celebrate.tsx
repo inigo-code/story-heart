@@ -20,6 +20,7 @@ import { counts, dayKey, onCelebrate, useProgress } from '@/lib/progress';
 import { shareView } from '@/lib/shareImage';
 
 import { artFor } from './cover';
+import { Ember } from './ember';
 import { Flame } from './flame';
 import { Button, T } from './parts';
 import { Burst, Embers, Medal, RollNumber, milestoneOf, nextMilestone } from './streakFx';
@@ -163,7 +164,7 @@ function Celebration({ streak, onDone }: { streak: number; onDone: () => void })
             <Burst size={260} delay={1550} />
           </View>
           <Animated.View style={[{ position: 'absolute', top: 0 }, flameStyle]}>
-            <Flame size={150} flicker />
+            <Ember size={150} mood="cheer" />
           </Animated.View>
           <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: -60, left: 0, width: 240, height: 230 }, wordStyle]}>
             <Embers width={240} height={230} count={badge ? 24 : 16} />

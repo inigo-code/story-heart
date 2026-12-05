@@ -24,7 +24,11 @@ hero. Calm and expensive, never busy.
 
 Rules:
 - **Colour comes from books.** A book's page, its hero card and (later) its player take the cover's colour (`tintOf`).
-- The interface never adds colour of its own beyond the flame. No gradients on text, no glows, no purple.
+  Home, Library and Quotes are washed from the top in the colour of the book being read (Quotes: the book chosen, else
+  the newest quote's), fading into the page before the first section ends (`BookGlow`, `TabPage`'s `tint`; chosen
+  2026-12-05). It scrolls away; the bars stay solid.
+- The interface never adds colour of its own beyond the flame (and Ember, who is the flame). No gradients on text, no
+  glows, no purple.
 - Bars over scrolling content are solid (the book page's top bar is in the book's colour). The floating tab bar
   stands on the page's own colour rising from the foot of the screen, so nothing scrolls visibly under it or under the
   phone's navigation buttons.
@@ -98,6 +102,15 @@ apps, build your own version of it and don't fail to be creative"). What is Stor
 - **The icon** is the book that sounds: an open book in the flame's orange with cream pages, and rising from it a
   sound wave whose rose bars make a heart, on warm near-black (`scripts/make-icons.mjs`, chosen 2026-12-04).
 - **The story flame** was the first icon; it stays the streak's flame everywhere.
+- **Ember** (`src/ui/ember.tsx`, chosen 2026-12-05) is that flame with a face: Story Heart's companion, as Duolingo has
+  its owl. Moods: glad (today's goal met), waiting (not yet), curious (begun), cheer (the celebration), asleep (no
+  streak; grey). The blush on its cheeks is the first flame's heart. It sways and blinks now and then, and speaks in
+  one line on Home under the title, in a bubble that opens the streak. It stands on the streak page, rises in the
+  celebration and greets an empty page (`Empty` without its own picture). Never in a list, never more than once a
+  screen; the small streak flames (Home's badge, friends) stay plain.
+- **Shelves are wood.** Covers stand on planks seen from the front: a lit top edge, the plank's face and a shadow under
+  it (`PLANK`, `C.plankLip`, `C.plankShade`), in every row and grid of covers, the streak's bookcase and the empty
+  diary; covers have a spine down their left edge.
 - **The ink tab bar:** one ink pill; the open tab unfolds into a cream capsule with its name; search lives inside it.
 - **A bookmark ribbon** drops onto a cover when the book goes on a shelf.
 - **Three books for three shelves.** Putting a book on a shelf opens a sheet where Want to read, Reading now and Read
