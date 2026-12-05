@@ -58,8 +58,9 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 - **Inigo's notes of 2026-12-05, second batch (QA.md 99 to 112), in the working tree:** profile (name, photo, bio,
   sharing), Friends (`supabase/friends.sql`, `friends.ts`, `ui/friends.tsx`, `friends`, `friend/[id]`), key ideas of
   30 books (`keyIdeas.ts`, `keyideas/*.json`, `ideas/[id]`), streak effects and badges (`streakFx.tsx`), shelf filters,
-  smoother pages (`Settled`), loading feedback, `tidy.ts`, the email logo, What's new lines. **Inigo to do:** run
-  `supabase/friends.sql` in the SQL editor, and paste `email-templates/code.html` into Confirm signup and Magic Link.
+  smoother pages (`Settled`), loading feedback, `tidy.ts`, the email logo, What's new lines. **Done by Inigo on 2026-12-05:**
+  `supabase/friends.sql` run, and the new `email-templates/code.html` pasted in. Checked from outside: all 14 functions
+  and 4 tables exist, and each refuses signed-out callers (42501).
   **Seen on the emulator** (test5, `dist/storyheart-1.0.1-test5.apk`): the photo picker (no permission asked, the
   square crop, the photo on You and Home), name and Home's greeting, Summaries, the ideas reader (swipe, Listen, which
   stops on close, Continue), key ideas adding minutes, the celebration (Day 17 after the daily goal went from 20 to 15,
