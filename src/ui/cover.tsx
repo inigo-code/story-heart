@@ -5,7 +5,7 @@ import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 
 import { bundledCover } from '../lib/covers';
 
-import { F, bookShadow, fontFor, hasTamil, shade } from './theme';
+import { DARK, F, bookShadow, fontFor, hasTamil, shade } from './theme';
 
 // Covers. A book with cover art shows it; a book without (most free Tamil books, any book offline) gets a cover Story
 // Heart designs for it, like a new paperback: one strong colour, one big shape, a big title. Both get a spine shade
@@ -48,6 +48,13 @@ function luminance(hex: string) {
  * The colour a book lends the page around it (its Continue card, its book page, its player), as Apple Books takes
  * colour from a cover: deep enough for white text on it.
  */
+/** A book's colour for a small mark on the page (a bar, a dot): its tint in the light look; on the dark page, where
+ * the tint all but vanishes, the brighter of its cover's two colours. */
+export function markOf(art: CoverArt): string {
+  if (!DARK) return tintOf(art);
+  return luminance(art.bg) >= luminance(art.fg) ? art.bg : art.fg;
+}
+
 export function tintOf(art: CoverArt): string {
   if (luminance(art.bg) > 0.6) return luminance(art.fg) < 0.4 ? shade(art.fg, 0.08) : shade(art.bg, -0.55);
   return shade(art.bg, -0.32);

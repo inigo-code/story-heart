@@ -70,6 +70,7 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
 - `plugins/withHomeServers.js`: plain HTTP and the reader's own certificates, for home servers (the app's code keeps
   plain HTTP to home-network addresses).
 - `plugins/withBackToBackground.js`: Back on the first screen puts the app in the background instead of closing it.
+- `plugins/withAppearanceAtStart.js`: the splash in the look the reader chose (Android's per-app night mode, set at each start).
 - `plugins/withOptionalHardware.js`: shared by all Heart Apps (master in `..\Tools\expo\`); keep it last in app.json.
 - `store/`: `listing.md` and `play-console.md` (drafts for Play), `graphics/` (Play graphics). The site's draft is in
   `..\Sites\Story Heart` (not published).

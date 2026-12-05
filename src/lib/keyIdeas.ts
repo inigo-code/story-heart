@@ -12,7 +12,8 @@ import { storage } from './storage';
 // licensed collection of such summaries exists, and Headway's and Blinkist's are their own work. Public-domain classics
 // lead to their free copies in the library. Wikipedia's summaries (summary.ts) still serve the books not here, novels most.
 
-export type Idea = { t: string; p: string[] };
+/** An idea: its title, its paragraphs, and the idea in one line, set apart at the foot of its page. */
+export type Idea = { t: string; p: string[]; key?: string };
 export type KeyIdeas = {
   id: string;
   title: string;
@@ -50,7 +51,7 @@ const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 
 /** Minutes to read it all (Tamil reads slower). */
 export function minutesOf(k: KeyIdeas): number {
-  const n = words(k.about) + k.ideas.reduce((m, i) => m + words(i.t) + i.p.reduce((a, p) => a + words(p), 0), 0) + k.takeaways.reduce((m, t) => m + words(t), 0);
+  const n = words(k.about) + k.ideas.reduce((m, i) => m + words(i.t) + words(i.key ?? '') + i.p.reduce((a, p) => a + words(p), 0), 0) + k.takeaways.reduce((m, t) => m + words(t), 0);
   return Math.max(3, Math.round(n / (k.lang === 'ta' ? WPM * 0.6 : WPM)));
 }
 

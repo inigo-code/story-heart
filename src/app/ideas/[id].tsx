@@ -12,7 +12,7 @@ import type { BookRef } from '@/lib/diary';
 import { CATS, finishKeyIdeas, keyIdeas, minutesOf, reachPage, toggleSaved, useKeyProgress } from '@/lib/keyIdeas';
 import type { KeyIdeas } from '@/lib/keyIdeas';
 import { addMinutes } from '@/lib/progress';
-import { Cover, artFor, tintOf } from '@/ui/cover';
+import { Cover, artFor, markOf, tintOf } from '@/ui/cover';
 import { chooseShelf } from '@/ui/diary';
 import { openMenu } from '@/ui/menu';
 import { Rise, Tap, tick } from '@/ui/motion';
@@ -206,6 +206,7 @@ function Reader({ k, onClose }: { k: KeyIdeas; onClose: () => void }) {
   const touched = useRef(0);
   const turn = useRef(0);
   const tint = tintOf(artFor(k.title));
+  const mark = markOf(artFor(k.title));
   const ta = k.lang === 'ta';
   const book = refOf(k);
 
@@ -247,7 +248,7 @@ function Reader({ k, onClose }: { k: KeyIdeas; onClose: () => void }) {
   const onEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => land(Math.round(e.nativeEvent.contentOffset.x / width));
 
   const textOf = (p: PageItem): string[] =>
-    p.kind === 'intro' ? [k.title, k.about] : p.kind === 'idea' ? [k.ideas[p.n]!.t, ...k.ideas[p.n]!.p] : [ta ? 'முக்கியமானவை' : 'What to take away', ...k.takeaways];
+    p.kind === 'intro' ? [k.title, k.about] : p.kind === 'idea' ? [k.ideas[p.n]!.t, ...k.ideas[p.n]!.p, ...(k.ideas[p.n]!.key ? [k.ideas[p.n]!.key!] : [])] : [ta ? 'முக்கியமானவை' : 'What to take away', ...k.takeaways];
 
   const speakFrom = (n: number, r = rate) => {
     const mine = ++turn.current;
@@ -347,7 +348,18 @@ function Reader({ k, onClose }: { k: KeyIdeas; onClose: () => void }) {
                   </View>
                 </View>
                 <Para text={k.about} ta={ta} onHold={keep} />
-                <T v="meta" color={C.mute}>
+                <View style={{ gap: 12, marginTop: 4 }}>
+                  <T v="section">{ta ? 'யாருக்கு' : 'Who it’s for'}</T>
+                  {k.forWho.map((w) => (
+                    <View key={w} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
+                      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: mark, marginTop: ta ? 12 : 9 }} />
+                      <T v="body" style={{ flex: 1, fontSize: 17, lineHeight: ta ? 32 : 26 }}>
+                        {w}
+                      </T>
+                    </View>
+                  ))}
+                </View>
+                <T v="meta" color={C.mute} style={{ marginTop: 6 }}>
                   {ta ? 'அடுத்ததுக்கு வலப்புறம் தள்ளுங்கள், அல்லது கீழே "அடுத்து".' : 'Swipe for the next idea, or tap Next. Hold a line to keep it as a quote.'}
                 </T>
               </Animated.View>
@@ -362,6 +374,7 @@ function Reader({ k, onClose }: { k: KeyIdeas; onClose: () => void }) {
                 {k.ideas[item.n]!.p.map((p) => (
                   <Para key={p} text={p} ta={ta} onHold={keep} />
                 ))}
+                {k.ideas[item.n]!.key ? <InOneLine text={k.ideas[item.n]!.key!} tint={mark} ta={ta} onHold={keep} /> : null}
               </View>
             ) : (
               <End k={k} tint={tint} at={at} pages={pages.length} onFree={(free) => router.push(`/book/${free}`)} onShelf={() => chooseShelf(book)} onDone={onClose} />
@@ -391,6 +404,23 @@ function Para({ text, ta, onHold }: { text: string; ta: boolean; onHold: (text: 
     <T v="read" onLongPress={() => (tick(), onHold(text))} suppressHighlighting style={{ fontSize: ta ? 17 : 19, lineHeight: ta ? 34 : 31 }}>
       {text}
     </T>
+  );
+}
+
+/** The idea in one line, set apart at the foot of its page in the book's colour, as Headway marks a key line. */
+function InOneLine({ text, tint, ta, onHold }: { text: string; tint: string; ta: boolean; onHold: (text: string) => void }) {
+  return (
+    <View style={{ flexDirection: 'row', gap: 14, marginTop: 8, paddingVertical: 4 }}>
+      <View style={{ width: 4, borderRadius: 2, backgroundColor: tint }} />
+      <View style={{ flex: 1, gap: 6 }}>
+        <T v="metaM" color={C.ink2}>
+          {ta ? 'ஒரு வரியில்' : 'In one line'}
+        </T>
+        <T onLongPress={() => (tick(), onHold(text))} suppressHighlighting style={{ fontFamily: fontFor(F.italic, text), fontSize: ta ? 18 : 22, lineHeight: ta ? 34 : 30, color: C.ink }}>
+          {text}
+        </T>
+      </View>
+    </View>
   );
 }
 

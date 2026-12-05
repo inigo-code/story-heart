@@ -159,6 +159,7 @@
       ],
       "./plugins/withHomeServers",
       "./plugins/withBackToBackground",
+      "./plugins/withAppearanceAtStart",
       "./plugins/withOptionalHardware"
     ],
     "experiments": {

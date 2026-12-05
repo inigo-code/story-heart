@@ -42,6 +42,8 @@ import { Welcome } from '@/ui/welcome';
 startProblemLog();
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+// A quick fade from the splash into Home: the default lingers.
+SplashScreen.setOptions({ duration: 200, fade: true });
 
 // On Android the fonts are built into the app (expo-font in app.json). The web preview loads them here instead.
 const WEB_FONTS: Record<string, number> =

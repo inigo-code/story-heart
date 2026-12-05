@@ -451,34 +451,34 @@ const sameBook = (title: string, author: string) =>
 
 let gutenbergCache: { list: Book[]; byId: Map<string, Book> } | null = null;
 
+function pgBook(data: GutenbergData, [n, title, author, translator, kind, tags, about, size, plain]: GutenbergRow): Book {
+  const id = `pg-${n}`;
+  return {
+    id,
+    title,
+    author,
+    translator: translator || undefined,
+    lang: 'en',
+    about,
+    machineAbout: !!about,
+    kind,
+    source: 'Project Gutenberg',
+    licence: PG_LICENCE,
+    tags: tags.map((t) => data.tags[t]!),
+    art: artFor(id),
+    epub: pgEpub(n, !!plain || size > PG_PICTURES_MAX_KB),
+    // The text-only file's size isn't in the list, so a book switched to it shows none.
+    size: plain || size <= PG_PICTURES_MAX_KB ? size : undefined,
+    librivox: LIBRIVOX[`pg:${n}`],
+    audiobook: !!LIBRIVOX[`pg:${n}`],
+  };
+}
+
 function gutenberg() {
   if (gutenbergCache) return gutenbergCache;
   const data = require('./gutenberg.json') as GutenbergData;
   const picked = new Set(BOOKS.map((b) => sameBook(b.title, b.author)));
-  const list: Book[] = [];
-  for (const [n, title, author, translator, kind, tags, about, size, plain] of data.books) {
-    if (picked.has(sameBook(title, author))) continue;
-    const id = `pg-${n}`;
-    list.push({
-      id,
-      title,
-      author,
-      translator: translator || undefined,
-      lang: 'en',
-      about,
-      machineAbout: !!about,
-      kind,
-      source: 'Project Gutenberg',
-      licence: PG_LICENCE,
-      tags: tags.map((t) => data.tags[t]!),
-      art: artFor(id),
-      epub: pgEpub(n, !!plain || size > PG_PICTURES_MAX_KB),
-      // The text-only file's size isn't in the list, so a book switched to it shows none.
-      size: plain || size <= PG_PICTURES_MAX_KB ? size : undefined,
-      librivox: LIBRIVOX[`pg:${n}`],
-      audiobook: !!LIBRIVOX[`pg:${n}`],
-    });
-  }
+  const list = data.books.filter((r) => !picked.has(sameBook(r[1], r[2]))).map((r) => pgBook(data, r));
   gutenbergCache = { list, byId: new Map(list.map((b) => [b.id, b])) };
   return gutenbergCache;
 }
@@ -505,30 +505,30 @@ const KIND_PHRASE: Record<string, string> = {
 
 let tamilCache: { list: Book[]; byId: Map<string, Book> } | null = null;
 
+function taBook(data: TamilData, [n, page, author, kind, tags, year, pages, , title]: TamilRow): Book {
+  const id = `ta-${n}`;
+  return {
+    id,
+    title,
+    author,
+    lang: 'ta',
+    year: year || undefined,
+    parts: pages ? `${pages} pages in print` : undefined,
+    about: `${KIND_PHRASE[kind] ?? 'A book'} by ${author}${year ? `, from ${year}` : ''}, nationalised by the Government of Tamil Nadu and proofread by volunteers on Tamil Wikisource.`,
+    kind: kind === 'Book' ? 'Non-fiction' : kind,
+    source: 'Tamil Wikisource',
+    licence: WS_LICENCE,
+    tags: tags.map((t) => data.tags[t]!),
+    art: artFor(id),
+    epub: wsEpub(page),
+  };
+}
+
 function tamil() {
   if (tamilCache) return tamilCache;
   const data = require('./tamil.json') as TamilData;
   const picked = new Set(BOOKS.filter((b) => b.lang === 'ta').map((b) => b.title));
-  const list: Book[] = [];
-  for (const [n, page, author, kind, tags, year, pages, , title] of data.books) {
-    if (picked.has(title)) continue;
-    const id = `ta-${n}`;
-    list.push({
-      id,
-      title,
-      author,
-      lang: 'ta',
-      year: year || undefined,
-      parts: pages ? `${pages} pages in print` : undefined,
-      about: `${KIND_PHRASE[kind] ?? 'A book'} by ${author}${year ? `, from ${year}` : ''}, nationalised by the Government of Tamil Nadu and proofread by volunteers on Tamil Wikisource.`,
-      kind: kind === 'Book' ? 'Non-fiction' : kind,
-      source: 'Tamil Wikisource',
-      licence: WS_LICENCE,
-      tags: tags.map((t) => data.tags[t]!),
-      art: artFor(id),
-      epub: wsEpub(page),
-    });
-  }
+  const list = data.books.filter((r) => !picked.has(r[8])).map((r) => taBook(data, r));
   tamilCache = { list, byId: new Map(list.map((b) => [b.id, b])) };
   return tamilCache;
 }
@@ -549,6 +549,27 @@ type FtData = { made: string; tags: string[]; licences: Record<string, string>; 
 const IA_FILES = 'https://archive.org/download';
 let ftCache: { list: Book[]; byId: Map<string, Book> } | null = null;
 
+function ftBook(data: FtData, [n, title, author, kind, tags, year, item, epub, code, ver, size, cover, about]: FtRow): Book {
+  const id = `ft-${n}`;
+  const name = data.licences[code] ?? code;
+  return {
+    id,
+    title,
+    author,
+    lang: 'ta',
+    year: year || undefined,
+    about: about || `${KIND_PHRASE[kind] ?? 'A book'} by ${author}, published free under ${code === 'pd' ? 'no copyright' : 'a Creative Commons licence'} by FreeTamilEbooks.com.`,
+    kind: kind === 'Book' ? 'Non-fiction' : kind,
+    source: 'FreeTamilEbooks.com',
+    licence: `${name}${ver && code !== 'pd' ? ` ${ver}` : ''}, ${author}, FreeTamilEbooks.com`,
+    tags: tags.map((t) => data.tags[t]!),
+    art: artFor(id),
+    cover: cover ? `${IA_FILES}/${item}/${cover}` : undefined,
+    epub: `${IA_FILES}/${item}/${encodeURIComponent(epub)}`,
+    size: size || undefined,
+  };
+}
+
 function freeTamil() {
   if (ftCache) return ftCache;
   const data = require('./freetamil.json') as FtData;
@@ -556,28 +577,7 @@ function freeTamil() {
   // marks aside: the two sources write an author differently ("அறிஞர் அண்ணா", "அண்ணாதுரை"; "ரா.சீனிவாசன்", "ரா. சீனிவாசன்").
   const key = (t: string) => t.replace(/[\s.\-–—:,!?()‘’'"]+/g, '');
   const offered = new Set([...BOOKS.filter((b) => b.lang === 'ta'), ...tamil().list].map((b) => key(b.title)));
-  const list: Book[] = [];
-  for (const [n, title, author, kind, tags, year, item, epub, code, ver, size, cover, about] of data.books) {
-    if (offered.has(key(title))) continue;
-    const id = `ft-${n}`;
-    const name = data.licences[code] ?? code;
-    list.push({
-      id,
-      title,
-      author,
-      lang: 'ta',
-      year: year || undefined,
-      about: about || `${KIND_PHRASE[kind] ?? 'A book'} by ${author}, published free under ${code === 'pd' ? 'no copyright' : 'a Creative Commons licence'} by FreeTamilEbooks.com.`,
-      kind: kind === 'Book' ? 'Non-fiction' : kind,
-      source: 'FreeTamilEbooks.com',
-      licence: `${name}${ver && code !== 'pd' ? ` ${ver}` : ''}, ${author}, FreeTamilEbooks.com`,
-      tags: tags.map((t) => data.tags[t]!),
-      art: artFor(id),
-      cover: cover ? `${IA_FILES}/${item}/${cover}` : undefined,
-      epub: `${IA_FILES}/${item}/${encodeURIComponent(epub)}`,
-      size: size || undefined,
-    });
-  }
+  const list = data.books.filter((r) => !offered.has(key(r[1]))).map((r) => ftBook(data, r));
   ftCache = { list, byId: new Map(list.map((b) => [b.id, b])) };
   return ftCache;
 }
@@ -635,15 +635,46 @@ export const comicBooks = (): Book[] => pepperCarrot().list;
 /** A book can be read in the app: it has an EPUB, a comic's pages, or it's the reader's own. */
 export const canRead = (b: Book) => !!(b.epub || b.pages?.length || b.mine);
 
-/** Load the English library while nothing else is happening (a few seconds after start), so the first visit to the
- * Library or search doesn't wait for it (about 0.1 s on an emulator, more on a slow phone). */
+/** Load the libraries while nothing else is happening, well after the app has opened and one at a time, so the first
+ * visit to the Library or search doesn't wait for them (about 0.15 s each on an emulator, more on a slow phone) and
+ * the start never does. */
 export function warmLibrary(): () => void {
-  const t = setTimeout(() => {
-    gutenberg();
-    tamil();
-    freeTamil();
-  }, 3000);
-  return () => clearTimeout(t);
+  const ts = [setTimeout(gutenberg, 8000), setTimeout(tamil, 10000), setTimeout(freeTamil, 12000)];
+  return () => ts.forEach(clearTimeout);
+}
+
+// One library book found by its id without building its whole library, for the covers, the Continue card and the
+// player at start (a diary of a few books shouldn't wait for five thousand).
+const oneBook = new Map<string, Book | undefined>();
+
+function libraryBook(id: string): Book | undefined {
+  const lib = id.startsWith('pg-') ? gutenbergCache : id.startsWith('ta-') ? tamilCache : id.startsWith('ft-') ? ftCache : id.startsWith('pc-') ? pcCache : undefined;
+  if (lib) return lib.byId.get(id);
+  if (id.startsWith('pc-')) return pepperCarrot().byId.get(id);
+  if (oneBook.has(id)) return oneBook.get(id);
+  const n = Number(id.slice(3));
+  let found: Book | undefined;
+  if (id.startsWith('pg-')) {
+    const data = require('./gutenberg.json') as GutenbergData;
+    const row = data.books.find((r) => r[0] === n);
+    found = row && pgBook(data, row);
+  } else if (id.startsWith('ta-')) {
+    const data = require('./tamil.json') as TamilData;
+    const row = data.books.find((r) => r[0] === n);
+    found = row && taBook(data, row);
+  } else if (id.startsWith('ft-')) {
+    const data = require('./freetamil.json') as FtData;
+    const row = data.books.find((r) => r[0] === n);
+    found = row && ftBook(data, row);
+  }
+  oneBook.set(id, found);
+  return found;
+}
+
+/** A free book's designed cover, without loading its library: a library book's is drawn from its id. */
+export function freeArt(id: string): CoverArt | undefined {
+  if (/^(pg|ta|ft|pc)-/.test(id)) return artFor(id);
+  return book(id)?.art;
 }
 
 /** The English library from Project Gutenberg, most read first. */
@@ -653,7 +684,7 @@ export const gutenbergBooks = (): Book[] => gutenberg().list;
 export const allBooks = (): Book[] => [...BOOKS, ...pepperCarrot().list, ...gutenberg().list, ...tamil().list, ...freeTamil().list];
 
 export const book = (id: string): Book | undefined =>
-  id.startsWith('my-') ? mineBook(id) : id.startsWith('ar-') ? articleBook(id) : (BOOKS.find((b) => b.id === id) ?? (id.startsWith('pg-') ? gutenberg().byId.get(id) : id.startsWith('ta-') ? tamil().byId.get(id) : id.startsWith('pc-') ? pepperCarrot().byId.get(id) : id.startsWith('ft-') ? freeTamil().byId.get(id) : undefined));
+  id.startsWith('my-') ? mineBook(id) : id.startsWith('ar-') ? articleBook(id) : (BOOKS.find((b) => b.id === id) ?? libraryBook(id));
 
 export type Collection = { id: string; title: string; line: string; books: string[] };
 

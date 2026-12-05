@@ -55,6 +55,13 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **Start, splash and key ideas (QA.md 118 to 120):** the libraries load one at a time well
+  after start, and a single library book or cover no longer builds its whole library; the splash fades in 0.2 s and,
+  through `plugins/withAppearanceAtStart.js`, is drawn in the look the reader chose (native: it needs a prebuild);
+  key ideas show "Who it's for" and end each idea "In one line" (all 178 written), their marks in the cover's
+  brighter colour in the dark look (`markOf` in `ui/cover.tsx`). Test APK `dist/storyheart-1.0.1-test6.apk`; on the
+  emulator (phone light, app Dark) the splash is dark and a cold start's first frame comes in about 1.05 s. Its
+  What's new lacks the two lines added after it was built.
 - **Inigo's notes of 2026-12-05, second batch (QA.md 99 to 112), in the working tree:** profile (name, photo, bio,
   sharing), Friends (`supabase/friends.sql`, `friends.ts`, `ui/friends.tsx`, `friends`, `friend/[id]`), key ideas of
   30 books (`keyIdeas.ts`, `keyideas/*.json`, `ideas/[id]`), streak effects and badges (`streakFx.tsx`), shelf filters,
