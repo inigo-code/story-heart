@@ -13,7 +13,7 @@
       "bundleIdentifier": "com.inigocode.storyheart"
     },
     "android": {
-      "versionCode": 6,
+      "versionCode": 7,
       "package": "com.inigocode.storyheart",
       "intentFilters": [
         {
