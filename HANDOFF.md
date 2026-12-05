@@ -27,7 +27,7 @@ old icons), store settings, privacy policy, ads, advertising ID, government, fin
 Since done: the reviewer account (Supabase and Sign-in details, by Inigo), Target audience 13+, Data safety saved, content
 ratings (Teen, 12+, parental guidance: the library and podcasts can hold violence, sex, language and drugs in words),
 the foreground service declaration (media playback, with `store/video/player-background.mp4`, served from the site at
-`assets/play/`). App content is clear; the 15 changes wait in Publishing overview to be sent for review.
+`assets/play/`). App content is clear; the 15 changes were sent for review on 2026-12-06 (managed publishing off, so testers get it once approved; reviews take up to about seven days).
 
 - **GitHub:** inigo-code/story-heart is public. Release `v1.0.0` (at `0a09856`) is back to a draft, so
   `releases/latest/download/storyheart.apk` answers 404 (and the README's download links with it) until 1.0.1.
