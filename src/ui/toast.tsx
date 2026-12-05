@@ -69,8 +69,8 @@ export function ToastHost({ lift = TAB_BAR.height + TAB_BAR.gap }: { lift?: numb
           shadowOffset: { width: 0, height: 10 },
           elevation: 8,
         }}>
-        {t.busy ? <ActivityIndicator size="small" color={C.flame} /> : t.icon ? <Icon name={t.icon} size={20} color={C.flame} /> : null}
-        <T v="bodyM" color="#FFFFFF" style={{ flex: 1, fontSize: 14 }}>
+        {t.busy ? <ActivityIndicator size="small" color={C.white} /> : t.icon ? <Icon name={t.icon} size={20} color={C.white} /> : null}
+        <T v="bodyM" color={C.white} style={{ flex: 1, fontSize: 14 }}>
           {t.text}
         </T>
         {t.action ? (
@@ -81,7 +81,7 @@ export function ToastHost({ lift = TAB_BAR.height + TAB_BAR.gap }: { lift?: numb
               t.action?.run();
               clear(t.id);
             }}>
-            <T v="label" color="#FFB27A" style={{ fontSize: 14 }}>
+            <T v="label" color={C.white} style={{ fontSize: 14, textDecorationLine: 'underline' }}>
               {t.action.label}
             </T>
           </Pressable>

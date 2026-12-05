@@ -55,6 +55,13 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **Polish, smoothness and listening (QA.md 124 to 131), test APK `dist/storyheart-1.0.1-test8.apk`:** smart rewind on
+  resume (`rewindFor` in `player.ts`: 5, 15 or 30 s back after 1 min, 15 min or 1 h away); the sleep timer fades out
+  over its last 8 s (`fadeOut`, `endFade`) and has 5 and 10 minutes; the mini player's line runs smoothly (`Hairline`)
+  and its stop cross fades; the solid foot reaches behind the mini player (the tab bar's `Fade`, `PageMini`); `fitTitle` is cached and long
+  shelves (`kind/[tag]`) draw five rows to start; Search's kinds all have icons; the About badge, the toast and the
+  Quotes example keep to black, white and grey; a book with nothing to read offers no Read. Still to check on a phone:
+  the fade and rewind by ear.
 - **Pending items done (QA.md 121 to 123), test APK `dist/storyheart-1.0.1-test7.apk`:** a heard episode always plays
   from the start, and Mark heard now marks what's paused in the mini player too (`markHeard`, `putPlaces`, `play`,
   `toggle` in `player.ts`); streamed audio starts after 1 s of sound (`scripts/patch-expo-audio.mjs`, run by npm's

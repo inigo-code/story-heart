@@ -351,14 +351,40 @@ export function fractionOf(s: PlayerState = state) {
 // Every five seconds of playing: minutes for the day, the place kept, the sleep timer, and the diary.
 let carry = 0;
 let sinceDiary = 0;
+
+/** The sleep timer's end: paused, its place kept, the timer off. */
+function sleepNow() {
+  endFade();
+  player?.pause();
+  want(false);
+  set({ sleep: null, sleepLeft: null, playing: false, buffering: false });
+  keep(true);
+}
+
+// The sleep timer lets the voice fall away over its last seconds rather than cutting it off mid-word, as the
+// audiobook apps do; the volume comes back once it has paused, or if the timer is turned off.
+const FADE = 8000;
+let fading: ReturnType<typeof setInterval> | null = null;
+function fadeOut(until: number) {
+  if (fading || !player) return;
+  const span = Math.max(1000, until - Date.now());
+  fading = setInterval(() => {
+    if (!player || state.sleep !== until || !state.playing) return endFade();
+    const left = until - Date.now();
+    if (left <= 0) return sleepNow();
+    player.volume = Math.min(1, left / span);
+  }, 100);
+}
+function endFade() {
+  if (!fading) return;
+  clearInterval(fading);
+  fading = null;
+  if (player) player.volume = 1;
+}
+
 setInterval(() => {
-  if (state.sleep && typeof state.sleep === 'number' && Date.now() >= state.sleep) {
-    player?.pause();
-    want(false);
-    set({ sleep: null, sleepLeft: null, playing: false, buffering: false });
-    keep(true);
-    return;
-  }
+  if (state.sleep && typeof state.sleep === 'number' && Date.now() >= state.sleep) return sleepNow();
+  if (typeof state.sleep === 'number' && state.playing && state.sleep - Date.now() <= FADE + 5000) fadeOut(state.sleep);
   if (typeof state.sleep === 'number') {
     const left = Math.max(1, Math.round((state.sleep - Date.now()) / 60_000));
     if (left !== state.sleepLeft) set({ sleepLeft: left });
@@ -382,13 +408,24 @@ setInterval(() => {
   }
 }, 5000);
 
+/** Seconds to go back on picking up after a pause, as BookPlayer and Smart AudioBook Player do, so the thread of what was
+ * being said comes back: none after a short pause, 5 after a minute, 15 after a quarter of an hour, 30 after an hour. */
+function rewindFor(key: string): number {
+  const k = saved.places[key];
+  if (!k || k.done) return 0;
+  const away = Date.now() - k.at;
+  return away >= 3_600_000 ? 30 : away >= 900_000 ? 15 : away >= 60_000 ? 5 : 0;
+}
+
 /** Play something: from where it was left, or a given part. */
 export function play(item: Playable, from?: { index: number; time?: number }) {
   if (state.queue.some((q) => q.key === item.key)) setQueue(state.queue.filter((q) => q.key !== item.key));
   const kept = saved.places[item.key];
-  const at = from ?? (kept && !kept.done ? { index: kept.index, time: kept.time } : { index: 0, time: 0 });
-  // Heard to the end, it starts again from the top, wherever the loaded file stands (at its end, or where it was paused).
-  const same = state.item?.key === item.key && loadedKey === `${item.key}#${at.index}` && !kept?.done;
+  const back = from || (state.item?.key === item.key && state.playing) ? 0 : rewindFor(item.key);
+  const at = from ?? (kept && !kept.done ? { index: kept.index, time: Math.max(0, kept.time - back) } : { index: 0, time: 0 });
+  // Heard to the end, it starts again from the top, wherever the loaded file stands (at its end, or where it was paused);
+  // after a long pause it goes back a little first.
+  const same = state.item?.key === item.key && loadedKey === `${item.key}#${at.index}` && !kept?.done && !back;
   state = { ...state, item };
   saved.last = item;
   if (item.book) {
@@ -422,6 +459,13 @@ export function toggle() {
     set({ playing: false, buffering: false });
     keep(true);
   } else {
+    // After a long pause, a few seconds back first.
+    const back = rewindFor(item.key);
+    if (back && state.time > 1) {
+      const at = Math.max(0, state.time - back);
+      player.seekTo(startOf() + at).catch(() => {});
+      set({ time: at });
+    }
     // Shown as playing at once; the player's own update follows within half a second.
     showOnLockScreen();
     player.play();
@@ -456,6 +500,7 @@ export function setRate(rate: number) {
 
 /** Stop after so many minutes, at the end of this part, or never (null). */
 export function setSleep(min: number | 'part' | null) {
+  endFade();
   set({ sleep: min === null || min === 'part' ? min : Date.now() + min * 60_000, sleepLeft: typeof min === 'number' ? min : null });
 }
 

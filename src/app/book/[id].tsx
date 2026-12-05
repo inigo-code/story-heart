@@ -82,7 +82,6 @@ export default function BookPage() {
   const every = allBooks();
   const more = every.filter((x) => x.id !== b.id && (x.authorRoman ?? x.author) === by).slice(0, 12);
   const alike = more.length ? more : every.filter((x) => x.id !== b.id && x.tags.some((t) => b.tags.includes(t) && t !== 'Classics')).slice(0, 8);
-  const soon = (what: string) => toast(`${what} comes in a later update`, undefined, 'auto-stories');
   const here = downloads.done[b.id];
   const getting = downloads.busy(b.id);
   const at = positionOf(b.id)?.fraction ?? 0;
@@ -104,7 +103,7 @@ export default function BookPage() {
   };
   const read = () => {
     tick();
-    if (!canRead(b)) return soon(b.lang === 'ta' ? 'Reading Tamil books' : 'Reading this book');
+    if (!canRead(b)) return;
     router.push(`/read/${b.id}`);
   };
   const listen = () => {
@@ -187,7 +186,8 @@ export default function BookPage() {
           </View>
           <View style={{ flexDirection: big ? 'column-reverse' : 'row', gap: 10 }}>
             <Button kind="glass" label={e ? (e.shelf === 'read' ? 'Read it' : SHELVES.find((x) => x.id === e.shelf)!.short) : 'Save'} icon={e ? SHELF_ICON[e.shelf] : 'bookmark-add'} style={big ? undefined : { flex: 1 }} onPress={save} />
-            <Button kind="light" label={readLabel} style={big ? undefined : { flex: 1.4 }} onPress={read} />
+            {/* A book with nothing to read inside the app offers no Read (PLAN.md section 2). */}
+            {canRead(b) ? <Button kind="light" label={readLabel} style={big ? undefined : { flex: 1.4 }} onPress={read} /> : null}
           </View>
         </Rise>
 

@@ -48,6 +48,8 @@ const speedLabel = (r: number) => `${String(Math.round(r * 10) / 10).replace(/^0
 
 const SLEEPS: { label: string; v: number | 'part' | null }[] = [
   { label: 'Off', v: null },
+  { label: '5 minutes', v: 5 },
+  { label: '10 minutes', v: 10 },
   { label: '15 minutes', v: 15 },
   { label: '30 minutes', v: 30 },
   { label: '45 minutes', v: 45 },

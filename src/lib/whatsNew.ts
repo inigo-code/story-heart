@@ -54,5 +54,9 @@ export const WHATS_NEW = {
     'Story Heart opens sooner, and in the look you chose from the very first moment: no white flash if you read in the dark.',
     'Audiobooks and episodes start sooner after you press Play, and an episode marked heard plays again from the start.',
     'Articles you save keep all their pictures, not just the first, to see even offline.',
+    'Come back to an audiobook or episode after a while and it starts a few seconds earlier so you pick up the thread: 5 seconds after a minute away, up to 30 after an hour.',
+    'The sleep timer offers 5 and 10 minutes, and fades the sound out gently at the end instead of stopping mid-word.',
+    'The Audiobooks shelf and the other long shelves scroll smoother, and the mini player’s line runs evenly as it plays.',
+    'Search shows an icon for every kind of book, and nothing shows through between the mini player and the tab bar.',
   ],
 };

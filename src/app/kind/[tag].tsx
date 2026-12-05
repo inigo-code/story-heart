@@ -65,8 +65,14 @@ export default function KindPage() {
         data={books}
         keyExtractor={(b) => b.id}
         numColumns={COLUMNS}
-        initialNumToRender={18}
-        windowSize={7}
+        // Counted in rows of three. A screenful and a row to open with (it was 18 rows, 54 covers, before the first
+        // frame), then two rows at a time, quickly, as the shelf nears them; rows far off screen are let go by Android,
+        // so a fling over a thousand covers stays light.
+        initialNumToRender={5}
+        maxToRenderPerBatch={2}
+        updateCellsBatchingPeriod={30}
+        windowSize={9}
+        removeClippedSubviews
         columnWrapperStyle={{ gap: GAP, paddingHorizontal: GUTTER }}
         contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 40 + mini, rowGap: 22 }}
         ListHeaderComponent={

@@ -7,7 +7,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { MiniPlayer } from '@/ui/miniPlayer';
 import { Tap, tick } from '@/ui/motion';
-import { Icon, T } from '@/ui/parts';
+import { Icon, T, useMiniRoom } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
 import { C, TAB_BAR, lift } from '@/ui/theme';
 
@@ -58,6 +58,7 @@ function Fade({ height }: { height: number }) {
 
 function TabBar({ state, navigateToTab }: BarProps) {
   const insets = useSafeAreaInsets();
+  const mini = useMiniRoom();
   const router = useRouter();
   // The tab tapped lights at once, and the page follows a frame later: a tab opened for the first time takes a moment
   // to draw, and the bar shouldn't wait for it and then jump. The capsule changes in place, with no sliding: tabs are
@@ -82,7 +83,8 @@ function TabBar({ state, navigateToTab }: BarProps) {
   }, [router]);
   return (
     <>
-      <Fade height={insets.bottom + TAB_BAR.gap + TAB_BAR.height / 2 + 40} />
+      {/* With the mini player up, the solid foot reaches behind it too: nothing shows in the gap between it and the bar. */}
+      <Fade height={insets.bottom + TAB_BAR.gap + TAB_BAR.height / 2 + 40 + mini} />
       <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, bottom: insets.bottom + TAB_BAR.gap }}>
         <MiniPlayer ink={C.deep} cream={CREAM} />
         <View style={[styles.bar, lift]}>

@@ -190,6 +190,20 @@ function lines(text: string, size: number, width: number, perChar: number) {
  * and author together stay in the cover's top text zone, clear of the shape below.
  */
 export function fitTitle(title: string, author: string | undefined, width: number, height: number) {
+  // Worked out once per cover and size: a shelf of a thousand designed covers redraws them as it scrolls, and each try
+  // walks the title word by word, up to sixty sizes.
+  const key = `${width}|${height}|${title}|${author ?? ''}`;
+  const kept = fits.get(key);
+  if (kept) return kept;
+  const fit = fitTitleNow(title, author, width, height);
+  if (fits.size > 3000) fits.clear();
+  fits.set(key, fit);
+  return fit;
+}
+
+const fits = new Map<string, { size: number; by: number; lead: number }>();
+
+function fitTitleNow(title: string, author: string | undefined, width: number, height: number) {
   const tamil = hasTamil(title);
   const per = tamil ? EM.tamil : EM.latin;
   const lead = tamil ? 1.32 : 1;

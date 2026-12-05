@@ -119,7 +119,7 @@ function FirstQuote({ action }: { action: ReactNode }) {
           <T style={{ fontFamily: F.serif, fontSize: 24, lineHeight: 34, color: C.ink, letterSpacing: -0.2 }}>
             Where the mind is without fear and the head is held high; where knowledge is free.
           </T>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, borderTopColor: 'rgba(0,0,0,0.08)', paddingTop: 16 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, borderTopColor: C.line, paddingTop: 16 }}>
             <BookCover b={g} width={34} flat />
             <View style={{ flex: 1 }}>
               <T v="label" style={{ fontSize: 14 }}>

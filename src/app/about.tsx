@@ -21,16 +21,11 @@ export default function About() {
     <Page>
       <Rise i={0} style={{ alignItems: 'center', paddingHorizontal: GUTTER, marginTop: 8 }}>
         <Image source={ICON} style={{ width: 104, height: 104, borderRadius: 26 }} accessibilityIgnoresInvertColors />
-        <View style={{ marginTop: 16, backgroundColor: C.flameSoft, borderRadius: R.pill, paddingHorizontal: 11, paddingVertical: 4 }}>
-          <T v="small" color="#B4561A" style={{ letterSpacing: 1 }}>
-            A HEART APP
-          </T>
-        </View>
-        <T v="display" style={{ marginTop: 10 }}>
+        <T v="display" style={{ marginTop: 16 }}>
           Story Heart
         </T>
         <T v="meta" color={C.ink2} style={{ marginTop: 4 }}>
-          {`Version ${Constants.expoConfig?.version ?? ''} · made by Inigo`}
+          {`A Heart App · version ${Constants.expoConfig?.version ?? ''} · made by Inigo`}
         </T>
         <T v="body" color={C.ink2} style={{ textAlign: 'center', marginTop: 12 }}>
           Everything you read and listen to, in one place, with a free library inside it. Free, with an optional Premium.
@@ -43,7 +38,7 @@ export default function About() {
         <View style={{ paddingHorizontal: GUTTER, marginTop: 10, gap: 8 }}>
           {WHATS_NEW.lines.map((l) => (
             <View key={l} style={{ flexDirection: 'row', gap: 10 }}>
-              <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: C.flame, marginTop: 8 }} />
+              <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: C.mute, marginTop: 8 }} />
               <T v="body" color={C.ink2} style={{ flex: 1 }}>
                 {l}
               </T>

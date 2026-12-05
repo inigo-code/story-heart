@@ -4,16 +4,17 @@
 
 import { Image } from 'expo-image';
 import { useRouter, useSegments } from 'expo-router';
+import { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, { FadeInDown, FadeOutDown, ReduceMotion } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, FadeInDown, FadeOut, FadeOutDown, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { book as findBook } from '@/lib/catalog';
 import { fractionOf, seekBy, stop, toggle, usePlayer } from '@/lib/player';
 import { sized } from '@/lib/podcasts';
 import { BookCover } from '@/ui/books';
 import { Tap, tick } from '@/ui/motion';
-import { Icon, T } from '@/ui/parts';
+import { Icon, T, useMiniRoom } from '@/ui/parts';
 import { C, R } from '@/ui/theme';
 
 // What's playing, over the tab bar: its cover, title and part, a hairline of how far it has got, back 10 seconds, play
@@ -71,19 +72,21 @@ export function MiniPlayer({ ink, cream }: { ink: string; cream: string }) {
           <Icon name="forward-30" size={24} color={cream} />
         </Tap>
         {s.playing ? null : (
-          <Tap
-            onPress={() => {
-              tick();
-              stop();
-            }}
-            accessibilityRole="button"
-            accessibilityLabel="Stop and put it away"
-            scale={0.88}
-            style={{ width: 40, height: 46, marginLeft: -6, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="close" size={22} color="rgba(251,243,226,0.72)" />
-          </Tap>
+          <Animated.View entering={FadeIn.duration(120).reduceMotion(ReduceMotion.System)} exiting={FadeOut.duration(100).reduceMotion(ReduceMotion.System)}>
+            <Tap
+              onPress={() => {
+                tick();
+                stop();
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Stop and put it away"
+              scale={0.88}
+              style={{ width: 40, height: 46, marginLeft: -6, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="close" size={22} color="rgba(251,243,226,0.72)" />
+            </Tap>
+          </Animated.View>
         )}
-        <View pointerEvents="none" style={{ position: 'absolute', left: 0, bottom: 0, height: 2, width: `${Math.round(fractionOf(s) * 1000) / 10}%`, backgroundColor: 'rgba(251,243,226,0.7)' }} />
+        <Hairline fraction={fractionOf(s)} />
       </Tap>
     </Animated.View>
   );
@@ -96,10 +99,27 @@ const WITH_MINI = new Set(['book', 'show', 'collection', 'kind', 'entry', 'shelf
 export function PageMini() {
   const insets = useSafeAreaInsets();
   const segments = useSegments() as string[];
+  const room = useMiniRoom();
   if (!WITH_MINI.has(segments[0] ?? '')) return null;
   return (
-    <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, bottom: insets.bottom + 4 }}>
-      <MiniPlayer ink={C.deep} cream="#FBF3E2" />
-    </View>
+    <>
+      {/* Solid from the foot to the player's middle, so no sliver of the page shows under or beside it. */}
+      {room ? <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: insets.bottom + 4 + MINI_HEIGHT / 2, backgroundColor: C.page }} /> : null}
+      <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, bottom: insets.bottom + 4 }}>
+        <MiniPlayer ink={C.deep} cream="#FBF3E2" />
+      </View>
+    </>
   );
+}
+
+/** How far it has got: a hairline along the foot that runs at an even speed between the player's half-second reports,
+ * as the player's own bar does, and moves quickly to a new place after a skip. Out of the layout, so only it is drawn. */
+function Hairline({ fraction }: { fraction: number }) {
+  const at = useSharedValue(fraction);
+  useEffect(() => {
+    const jump = Math.abs(fraction - at.get()) > 0.01;
+    at.set(withTiming(fraction, { duration: jump ? 180 : 500, easing: jump ? Easing.bezier(0.23, 1, 0.32, 1) : Easing.linear, reduceMotion: ReduceMotion.System }));
+  }, [fraction, at]);
+  const style = useAnimatedStyle(() => ({ width: `${at.get() * 100}%` }));
+  return <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, bottom: 0, height: 2, backgroundColor: 'rgba(251,243,226,0.7)' }, style]} />;
 }
