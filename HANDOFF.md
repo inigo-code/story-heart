@@ -24,8 +24,10 @@ holds a draft of `dist/storyheart-1.0.1-vc7.aab` (versionCode 7, build `d43b12a5
 login, `REVIEW_EMAIL` in `sync.ts`, a password field on Account for that address only), 178 countries, the "Heart Apps
 - Testers" list. Done: store listing (text from `store/listing.md`, the 7 screenshots from 2026-12-03, still with the
 old icons), store settings, privacy policy, ads, advertising ID, government, financial, health, Data safety (a draft).
-Left for Inigo: the Supabase user `storyheart-review@inigo.co.in` with a password, the same in Sign-in details, IARC's
-terms in Content ratings. Then: Target audience (13+), save Data safety, the rating questions, send for review.
+Since done: the reviewer account (Supabase and Sign-in details, by Inigo), Target audience 13+, Data safety saved, content
+ratings (Teen, 12+, parental guidance: the library and podcasts can hold violence, sex, language and drugs in words),
+the foreground service declaration (media playback, with `store/video/player-background.mp4`, served from the site at
+`assets/play/`). App content is clear; the 15 changes wait in Publishing overview to be sent for review.
 
 - **GitHub:** inigo-code/story-heart is public. Release `v1.0.0` (at `0a09856`) is back to a draft, so
   `releases/latest/download/storyheart.apk` answers 404 (and the README's download links with it) until 1.0.1.
