@@ -65,6 +65,11 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   flame with a face, on Home, the streak page, the celebration and empty pages), book-colour washes on Home, Library
   and Quotes, and wooden planks under covers. Home's shelves are back to the three counters with covers peeking (Inigo
   found the one-card version worse). DESIGN.md records all of it.
+- **Reminder about the book being read (QA.md 145), test APK `dist/storyheart-1.0.1-test16.apk`:** the next 14 days'
+  notes are set ahead (DATE triggers; Android may deliver within an hour of the time, as before), each naming the book
+  on Reading touched last, its percent and a nudge to finish it ("Listen" when the player's last audiobook is that
+  book); none on a day already read; a tap opens `/entry/[id]`. `reminderBook` (on) keeps it plain when off, and so does App lock (PLAN.md). Tried on
+  the emulator by moving its clock to the next evening: the note came and its tap opened the book.
 - **Player, sync and calmer pages (QA.md 142), test APK `dist/storyheart-1.0.1-test12.apk`:** the player is a
   `transparentModal` closed by a pull down (a `PanResponder` driving a Reanimated value: there is no gesture library;
   adding react-native-gesture-handler would let it run on the UI thread). Read later, feeds and Summaries progress

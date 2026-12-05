@@ -13,7 +13,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { startAbsSync } from '@/lib/abs';
-import { syncReminder } from '@/lib/reminder';
+import { startReminder } from '@/lib/reminder';
 import { startSync } from '@/lib/sync';
 import { warmLibrary } from '@/lib/catalog';
 import { entry, setProgress } from '@/lib/diary';
@@ -128,7 +128,7 @@ export default function RootLayout() {
   useEffect(
     () =>
       whenShown(() => {
-        syncReminder();
+        startReminder();
         startSync();
       }, 600),
     [],

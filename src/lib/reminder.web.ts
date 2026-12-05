@@ -7,3 +7,7 @@ export async function allowReminders(): Promise<'yes' | 'no' | 'blocked'> {
 export const openPhoneSettings = () => {};
 
 export async function syncReminder() {}
+
+export function startReminder() {
+  return () => {};
+}

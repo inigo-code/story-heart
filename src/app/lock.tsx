@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Platform, View } from 'react-native';
 
 import { lockSupport } from '@/lib/lock';
+import { syncReminder } from '@/lib/reminder';
 import { setSettings, useSettings } from '@/lib/settings';
 import { confirmLock } from '@/ui/lockGate';
 import { Rise, tick } from '@/ui/motion';
@@ -36,8 +37,11 @@ export default function Lock() {
       return;
     }
     const r = await confirmLock(on ? 'Turn on App lock' : 'Turn off App lock');
-    if (r === 'ok') setSettings({ lockOn: on });
-    else if (r === 'locked-out') setProblem('Too many tries. Wait a moment, then try again.');
+    if (r === 'ok') {
+      setSettings({ lockOn: on });
+      // The reminder stops naming the book while the app is locked.
+      syncReminder();
+    } else if (r === 'locked-out') setProblem('Too many tries. Wait a moment, then try again.');
   };
 
   return (

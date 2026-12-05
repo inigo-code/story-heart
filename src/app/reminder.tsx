@@ -1,20 +1,27 @@
 import { useState } from 'react';
 import { Platform, ScrollView, View } from 'react-native';
 
+import { useDiary } from '@/lib/diary';
 import { allowReminders, openPhoneSettings, syncReminder } from '@/lib/reminder';
+import { nextNote } from '@/lib/reminderNotes';
 import { setSettings, useSettings } from '@/lib/settings';
 import { timeLabel } from '@/lib/stats';
 import { Rise, tick } from '@/ui/motion';
 import { Button, Chip, Group, Page, RoundButton, T, Toggle } from '@/ui/parts';
-import { C, F, GUTTER } from '@/ui/theme';
+import { Ember } from '@/ui/ember';
+import { C, F, GUTTER, R } from '@/ui/theme';
 
-// The reading reminder: off until the reader turns it on, once a day at their time. Turning it on asks Android's
-// notification permission then, never before. It never names a book.
+// The reading reminder: off until the reader turns it on, once a day at their time, about the book being read (or
+// plain, if the reader would rather the lock screen didn't name it). Turning it on asks Android's notification
+// permission then, never before. Tonight's note shows as it will look.
 
 const TIMES = [7 * 60, 13 * 60, 20 * 60, 21 * 60, 22 * 60];
 
 export default function Reminder() {
   const s = useSettings();
+  // Redrawn as the diary moves, so the preview names the book being read now.
+  useDiary();
+  const note = nextNote(s.reminderMinutes);
   const [blocked, setBlocked] = useState(false);
   const phone = Platform.OS !== 'web';
 
@@ -28,6 +35,11 @@ export default function Reminder() {
     setSettings({ reminderOn: on });
     syncReminder();
   };
+  const naming = (on: boolean) => {
+    tick();
+    setSettings({ reminderBook: on });
+    syncReminder();
+  };
   const at = (m: number) => {
     tick();
     setSettings({ reminderMinutes: ((m % 1440) + 1440) % 1440 });
@@ -38,7 +50,7 @@ export default function Reminder() {
     <Page title="Reading reminder">
       <Rise i={0}>
         <T v="body" color={C.ink2} style={{ paddingHorizontal: GUTTER }}>
-          One gentle note a day, at the time you choose. It never names a book, so the lock screen stays yours.
+          One note a day at your time, about the book you’re reading, to help you finish it. None on a day you’ve already read.
         </T>
       </Rise>
 
@@ -64,7 +76,41 @@ export default function Reminder() {
         ) : null}
       </Rise>
 
-      <Rise i={2} style={{ marginTop: 28 }}>
+      <Rise i={2} style={{ marginTop: 24, paddingHorizontal: GUTTER, opacity: s.reminderOn ? 1 : 0.45 }}>
+        {/* The next note, drawn as the phone shows one. */}
+        <View accessible accessibilityLabel={`${note.tomorrow ? 'Tomorrow' : 'Tonight'}’s note: ${note.title}. ${note.body}`} style={{ flexDirection: 'row', gap: 12, padding: 14, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line }}>
+          <View style={{ width: 36, alignItems: 'center' }}>
+            <Ember size={36} mood="curious" still />
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <T v="small" color={C.ink2}>{`Story Heart · ${note.tomorrow ? 'Tomorrow' : 'Today'}, ${timeLabel(s.reminderMinutes)}`}</T>
+            <T v="label" numberOfLines={2}>
+              {note.title}
+            </T>
+            <T v="meta" color={C.ink2}>
+              {note.body}
+            </T>
+          </View>
+        </View>
+      </Rise>
+
+      <Rise i={2} style={{ marginTop: 16 }}>
+        <View style={{ opacity: s.reminderOn ? 1 : 0.45 }} pointerEvents={s.reminderOn ? 'auto' : 'none'}>
+          <Group>
+            <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 60, paddingHorizontal: 16, paddingVertical: 10, gap: 12 }}>
+              <View style={{ flex: 1 }}>
+                <T v="bodyM">Name the book</T>
+                <T v="meta" color={C.ink2}>
+                  {s.lockOn ? 'Not while App lock is on.' : 'Off, the note just says it’s time to read.'}
+                </T>
+              </View>
+              <Toggle value={s.reminderBook && !s.lockOn} onChange={naming} disabled={s.lockOn} label="Name the book" />
+            </View>
+          </Group>
+        </View>
+      </Rise>
+
+      <Rise i={3} style={{ marginTop: 28 }}>
         <View style={{ opacity: s.reminderOn ? 1 : 0.45 }} pointerEvents={s.reminderOn ? 'auto' : 'none'}>
           <T v="section" style={{ paddingHorizontal: GUTTER }}>
             When

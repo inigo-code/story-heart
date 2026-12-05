@@ -79,5 +79,6 @@ export const WHATS_NEW = {
     'Meet Ember, the flame of your streak. It tells you on Home where today stands, cheers when you keep your streak and dozes when it goes out.',
     'Home, Library and Quotes glow in the colour of the book you’re reading.',
     'Your covers stand on wooden shelves.',
+    'The reading reminder now names the book you’re reading and how far along you are, to help you finish it, and skips a day you’ve already read. Tap it to go straight to the book. You can keep the book’s name off your lock screen.',
   ],
 };

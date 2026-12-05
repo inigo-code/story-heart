@@ -127,6 +127,18 @@ export const percentOf = (part: number) => (part >= 1 ? 100 : part > 0 ? Math.mi
 
 export const entry = (key: string): Entry | undefined => state.entries[key];
 
+/** The books on Reading now, the one touched last first (outside React: the reminder). */
+export const readingNow = (): Entry[] =>
+  Object.values(state.entries)
+    .filter((e) => e.shelf === 'reading')
+    .sort((a, b) => b.updatedAt - a.updatedAt);
+
+/** Called when the diary changes. */
+export function onDiary(f: () => void) {
+  listeners.add(f);
+  return () => void listeners.delete(f);
+}
+
 /** One of the reader’s own books learned its real title, author or cover (on first opening it): the diary follows. */
 export function renameBook(key: string, to: { title?: string; authors?: string; cover?: string }) {
   const e = state.entries[key];

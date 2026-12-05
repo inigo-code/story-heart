@@ -24,6 +24,8 @@ export type Settings = {
   reminderOn: boolean;
   /** Minutes after midnight. */
   reminderMinutes: number;
+  /** The reminder names the book being read and how far along it is (else it says only "a few pages?"). */
+  reminderBook: boolean;
   lockOn: boolean;
   /** Seconds in the background before App lock asks again (0: every time). */
   lockAfter: number;
@@ -55,6 +57,7 @@ const DEFAULTS: Settings = {
   goal: 0,
   reminderOn: false,
   reminderMinutes: 21 * 60,
+  reminderBook: true,
   lockOn: false,
   lockAfter: 60,
   seenWhatsNew: 0,

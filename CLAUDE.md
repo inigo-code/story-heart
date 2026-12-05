@@ -35,7 +35,7 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
   fall back to a few public-domain books when the network is closed). `bookinfo.ts`: a found book's details (about, subjects, author, more by them), kept a month. `librivox.ts` (and `librivox.json`, by
   `tools/library/make_librivox.py`): the library's free audiobooks. `player.ts`: the one player (expo-audio) for
   audiobooks and episodes (it finds a file's real address ahead, `warm`), with the lock screen, speed, sleep timer, kept places, bookmarks of moments (`clips`) and Up next (`queue`). `progress.ts`: minutes a day (by kind) and the streak. `stats.ts`: a week, month or year's
-  numbers. `reminder.ts` (expo-notifications; `.web.ts` none). `shareImage.ts` (a view as a story picture; `.web.ts` none).
+  numbers. `reminder.ts` (expo-notifications: two weeks of notes set ahead, again as the diary or the day's minutes change; a tap opens the book's diary page; `.web.ts` none) and `reminderNotes.ts` (what each note says: the book being read, how far, a nudge to finish it). `shareImage.ts` (a view as a story picture; `.web.ts` none).
   `lock.ts` (App lock: expo-local-authentication; `.web.ts` none). `backup.ts` (the diary as one file; `.web.ts` none).
   `supabase.ts` (null until its two EXPO_PUBLIC_ values are set) and `sync.ts` (the account and sync: `syncable`, podcasts in `podSync.ts`,
   `touch`, one `records` table; `supabase/schema.sql`, `supabase/SETUP.md`).

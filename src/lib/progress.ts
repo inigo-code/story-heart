@@ -141,6 +141,19 @@ export function previewCelebration() {
   celebrations.forEach((c) => c(Math.max(1, streakOf(all().days)) + 0));
 }
 
+/** Today's minutes and the streak, outside React (the reminder). */
+export function progressNow() {
+  const m = all();
+  const today = m.days[dayKey()] ?? 0;
+  return { today, streak: streakOf(m.days), done: counts(today) };
+}
+
+/** Called when the day's minutes change. */
+export function onProgress(f: () => void) {
+  listeners.add(f);
+  return () => void listeners.delete(f);
+}
+
 export function useProgress() {
   const p = useSyncExternalStore(
     (l) => {
