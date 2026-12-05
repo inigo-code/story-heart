@@ -5,7 +5,7 @@ import Animated, { interpolate, useAnimatedScrollHandler, useAnimatedStyle, useS
 import type { SharedValue } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { COLLECTIONS, allBooks, libraryCounts } from '@/lib/catalog';
+import { COLLECTIONS, allBooks, book as findBook, libraryCounts } from '@/lib/catalog';
 import { refreshCounts } from '@/lib/serverCount';
 import { audioPlayable, bookOf, isComic, rescanAudio, useMyBooks, type MyAudio } from '@/lib/mybooks';
 import { play } from '@/lib/player';
@@ -184,6 +184,7 @@ export default function Library() {
   const mostRead = filter === 'all' || filter === 'en' || filter === 'audio' ? shown.filter((b) => b.id.startsWith('pg-')).slice(0, ON_SHELF) : [];
   const seeAll = (tags: string[], title: string) => router.push({ pathname: '/kind/[tag]', params: { tag: tags.join(','), title } });
   const counts = libraryCounts();
+  const half = (useWindowDimensions().width - GUTTER * 2 - 10) / 2;
   const featured = FEATURED.map((id) => shown.find((b) => b.id === id)).filter(Boolean) as Book[];
   // With Audiobooks chosen every shelf is audiobooks, so their own row steps aside.
   const listen = filter === 'audio' ? [] : shown.filter((b) => b.audiobook);
@@ -223,24 +224,13 @@ export default function Library() {
       <ArticlesShelf i={2} />
 
       <SectionHead title="Free library" sub={`${counts.total.toLocaleString('en-IN')} books, free to read, listen to and keep`} style={{ marginTop: 26 }} />
-      {/* What's in it, by where it comes from: each opens in full. */}
-      <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: GUTTER, marginTop: 14 }}>
-        {[
-          { icon: 'menu-book' as const, n: counts.gutenberg, label: 'Gutenberg', go: () => seeAll(['*'], 'Project Gutenberg') },
-          { icon: 'headphones' as const, n: counts.audio, label: 'Audiobooks', go: () => seeAll(['audio'], 'Audiobooks') },
-          { icon: 'translate' as const, n: counts.tamil, label: 'தமிழ்', go: () => seeAll(['ta'], 'Tamil books') },
-          { icon: 'collections' as const, n: counts.comics, label: 'Comics', go: () => seeAll(['Comics & graphic novels'], 'Comics') },
-        ].map((k) => (
-          <Tap key={k.label} onPress={k.go} accessibilityRole="button" accessibilityLabel={`${k.label}, ${k.n} books`} scale={0.96} style={styles.count}>
-            <Icon name={k.icon} size={18} color={C.ink2} />
-            <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ fontFamily: F.display, fontSize: 21, lineHeight: 25, color: C.ink }}>
-              {k.n.toLocaleString('en-IN')}
-            </T>
-            <T v="small" color={C.ink2} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
-              {k.label}
-            </T>
-          </Tap>
-        ))}
+      {/* What's in it, by where it comes from: four cards, each with three of its covers standing at its foot, and each
+          opens in full. */}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: GUTTER, marginTop: 14 }}>
+        <PartCard n={counts.gutenberg.n} label="Gutenberg classics" ids={counts.gutenberg.ids} width={half} onPress={() => seeAll(['*'], 'Project Gutenberg')} />
+        <PartCard n={counts.audio.n} label="Audiobooks" ids={counts.audio.ids} width={half} onPress={() => seeAll(['audio'], 'Audiobooks')} />
+        <PartCard n={counts.tamil.n} label="Tamil books" ids={counts.tamil.ids} width={half} onPress={() => seeAll(['ta'], 'Tamil books')} />
+        <PartCard n={counts.comics.n} label="Comics" ids={counts.comics.ids} width={half} onPress={() => seeAll(['Comics & graphic novels'], 'Comics')} />
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 8, paddingTop: 14 }}>
         {FILTERS.map((f) => {
@@ -319,6 +309,29 @@ export default function Library() {
       })}
 
     </TabPage>
+  );
+}
+
+/** A part of the free library: how many, what it is, and three of its covers standing at the card's foot, tipped
+ * like books leant on one another. */
+function PartCard({ n, label, ids, width, onPress }: { n: number; label: string; ids: string[]; width: number; onPress: () => void }) {
+  const books = ids.map(findBook).filter(Boolean) as Book[];
+  return (
+    <Tap onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}, ${n} books`} scale={0.97} style={[styles.part, { width }]}>
+      <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ fontFamily: F.display, fontSize: 28, lineHeight: 32, color: C.ink }}>
+        {n.toLocaleString('en-IN')}
+      </T>
+      <T v="label" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ fontSize: 14 }}>
+        {label}
+      </T>
+      <View pointerEvents="none" style={styles.partCovers} importantForAccessibility="no-hide-descendants">
+        {books.map((b, i) => (
+          <View key={b.id} style={{ marginLeft: i ? -16 : 0, zIndex: i === 1 ? 2 : 1, transform: [{ translateY: i === 1 ? -8 : 0 }, { rotate: `${[-7, 0, 7][i]}deg` }] }}>
+            <BookCover b={b} width={40} flat />
+          </View>
+        ))}
+      </View>
+    </Tap>
   );
 }
 
@@ -407,7 +420,8 @@ function FeaturedCard({ b, i, x, step, card }: { b: Book; i: number; x: SharedVa
 }
 
 const styles = StyleSheet.create({
-  count: { flex: 1, alignItems: 'center', gap: 2, paddingVertical: 12, paddingHorizontal: 4, borderRadius: R.md, backgroundColor: C.band },
+  part: { height: 128, borderRadius: R.card, backgroundColor: C.band, paddingHorizontal: 14, paddingTop: 12, overflow: 'hidden' },
+  partCovers: { position: 'absolute', right: 10, bottom: -18, flexDirection: 'row', alignItems: 'flex-end' },
   net: { width: 150, minHeight: 112, borderRadius: R.card, backgroundColor: C.band, padding: 14, gap: 12, justifyContent: 'space-between' },
   netIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' },
   search: {

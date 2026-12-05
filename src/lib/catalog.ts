@@ -686,20 +686,27 @@ export const gutenbergBooks = (): Book[] => gutenberg().list;
 let everyBook: Book[] | null = null;
 export const allBooks = (): Book[] => (everyBook ??= [...BOOKS, ...pepperCarrot().list, ...gutenberg().list, ...tamil().list, ...freeTamil().list]);
 
-let counted: { total: number; gutenberg: number; audio: number; tamil: number; comics: number } | null = null;
-/** How many free books, in all and by where they come from or what they are (Library's counts). */
+type Part = { n: number; ids: string[] };
+let counted: { total: number; gutenberg: Part; audio: Part; tamil: Part; comics: Part } | null = null;
+/** How many free books, in all and by where they come from or what they are, each with its first three books (the
+ * hand-picked ones first) for the covers on Library's cards. */
 export function libraryCounts() {
   if (counted) return counted;
   const all = allBooks();
-  let gutenberg = 0;
-  let audio = 0;
-  let tamil = 0;
-  let comics = 0;
+  const part = (): Part => ({ n: 0, ids: [] });
+  const gutenberg = part();
+  const audio = part();
+  const tamil = part();
+  const comics = part();
+  const add = (p: Part, b: Book) => {
+    p.n++;
+    if (p.ids.length < 3) p.ids.push(b.id);
+  };
   for (const b of all) {
-    if (b.id.startsWith('pg-')) gutenberg++;
-    if (b.audiobook) audio++;
-    if (b.lang === 'ta') tamil++;
-    if (b.tags.includes('Comics & graphic novels')) comics++;
+    if (b.id.startsWith('pg-')) add(gutenberg, b);
+    if (b.audiobook) add(audio, b);
+    if (b.lang === 'ta') add(tamil, b);
+    if (b.tags.includes('Comics & graphic novels')) add(comics, b);
   }
   counted = { total: all.length, gutenberg, audio, tamil, comics };
   return counted;

@@ -81,6 +81,7 @@ export const WHATS_NEW = {
     'Your covers stand on wooden shelves.',
     'The reading reminder now names the book you’re reading and how far along you are, to help you finish it, and skips a day you’ve already read. Tap it to go straight to the book. You can keep the book’s name off your lock screen.',
     'Library counts its books: how many from Project Gutenberg, audiobooks, Tamil books and comics, how many on each shelf, and how many in each of your Net Libraries.',
+    'Library’s four parts, Gutenberg classics, Audiobooks, Tamil books and Comics, each show a few of their own covers.',
     'What’s new and Credits each have their own page, in About.',
     'Change your daily reading minutes and the kinds of book you like straight from You, without going through the welcome again.',
     'Tap Ember on Home to go straight back to your book.',

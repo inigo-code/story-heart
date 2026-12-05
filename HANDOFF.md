@@ -70,6 +70,9 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   on Reading touched last, its percent and a nudge to finish it ("Listen" when the player's last audiobook is that
   book); none on a day already read; a tap opens `/entry/[id]`. `reminderBook` (on) keeps it plain when off, and so does App lock (PLAN.md). Tried on
   the emulator by moving its clock to the next evening: the note came and its tap opened the book.
+- **Covers on Library's counts (QA.md 147), test APK `dist/storyheart-1.0.1-test18.apk`:** the four Free library
+  cards are a 2×2 grid of `PartCard`s in `library.tsx`, each with three covers of its part tipped at its foot (the ids
+  come from `libraryCounts`, hand-picked books first) instead of icons.
 - **Counts, pages and a lighter Home (QA.md 146), test APK `dist/storyheart-1.0.1-test17.apk`:** Library counts its
   free books by source (`libraryCounts`) and on each shelf; Net Library cards show a count (`serverCount.ts`, once a
   day; OPDS only when the catalogue says, via totalResults or a single page). What's new, Credits and What you like are
