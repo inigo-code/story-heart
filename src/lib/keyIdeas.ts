@@ -10,11 +10,12 @@ import people from './keyideas/people.json';
 import work from './keyideas/work.json';
 import { dayKey } from './progress';
 import { storage } from './storage';
+import { syncable, touch } from './sync';
 
 // Key ideas: popular books in a few minutes, as Headway and Blinkist give them, each a short introduction, a handful
 // of key ideas and what to take away. Written for Story Heart, in its own words, from the books themselves: no openly
 // licensed collection of such summaries exists, and Headway's and Blinkist's are their own work. Public-domain classics
-// lead to their free copies in the library. Wikipedia's summaries (summary.ts) still serve the books not here, novels most.
+// lead to their free copies in the library.
 
 /** An idea: its title, its paragraphs, the idea in one line, set apart at the foot of its page, and something to try. */
 export type Idea = { t: string; p: string[]; key?: string; try?: string };
@@ -110,8 +111,10 @@ function load(): State {
   }
 }
 
-function save(next: State) {
+function save(next: State, changed?: string) {
   state = next;
+  // Where each summary was left goes to the reader's other phones (nothing happens while signed out).
+  if (changed) touch('ideas', changed);
   try {
     storage.setItemSync(KEY, JSON.stringify(state));
   } catch {
@@ -133,11 +136,27 @@ export function useKeyProgress(): State {
 
 export const keyProgress = (id: string): KeyProgress | undefined => state[id];
 
+syncable('ideas', {
+  read: (id) => state[id],
+  apply: (id, data) => {
+    const r = data as KeyProgress | null;
+    const p = state[id];
+    if (!r) {
+      const { [id]: _gone, ...rest } = state;
+      return save(rest);
+    }
+    // The newer copy, never losing how far either phone got or when it was first finished.
+    const finishedAt = p?.finishedAt && r.finishedAt ? Math.min(p.finishedAt, r.finishedAt) : (p?.finishedAt ?? r.finishedAt);
+    save({ ...state, [id]: { ...r, most: Math.max(p?.most ?? 0, r.most ?? 0), startedAt: Math.min(p?.startedAt ?? r.startedAt, r.startedAt), finishedAt } });
+  },
+  all: () => Object.fromEntries(Object.entries(state).map(([id, p]) => [id, p.updatedAt])),
+});
+
 /** The reader is on page `at` of a summary. */
 export function reachPage(id: string, at: number) {
   const now = Date.now();
   const p = state[id];
-  save({ ...state, [id]: { ...p, at, most: Math.max(p?.most ?? 0, at), startedAt: p?.startedAt ?? now, updatedAt: now } });
+  save({ ...state, [id]: { ...p, at, most: Math.max(p?.most ?? 0, at), startedAt: p?.startedAt ?? now, updatedAt: now } }, id);
 }
 
 /** The whole summary read. True the first time. */
@@ -145,7 +164,7 @@ export function finishKeyIdeas(id: string): boolean {
   const now = Date.now();
   const p = state[id];
   const first = !p?.finishedAt;
-  save({ ...state, [id]: { at: p?.at ?? 0, most: p?.most ?? 0, startedAt: p?.startedAt ?? now, saved: p?.saved, finishedAt: p?.finishedAt ?? now, updatedAt: now } });
+  save({ ...state, [id]: { at: p?.at ?? 0, most: p?.most ?? 0, startedAt: p?.startedAt ?? now, saved: p?.saved, finishedAt: p?.finishedAt ?? now, updatedAt: now } }, id);
   return first;
 }
 
@@ -153,7 +172,7 @@ export function toggleSaved(id: string): boolean {
   const now = Date.now();
   const p = state[id];
   const saved = !p?.saved;
-  save({ ...state, [id]: { at: p?.at ?? 0, most: p?.most ?? 0, startedAt: p?.startedAt ?? now, finishedAt: p?.finishedAt, saved, updatedAt: now } });
+  save({ ...state, [id]: { at: p?.at ?? 0, most: p?.most ?? 0, startedAt: p?.startedAt ?? now, finishedAt: p?.finishedAt, saved, updatedAt: now } }, id);
   return saved;
 }
 

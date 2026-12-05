@@ -60,6 +60,9 @@ export type ReaderLook = {
   leading: number;
   justify: boolean;
   flow: 'paginated' | 'scrolled';
+  /** The same for articles and web pages, which read scrolled unless the reader turns them to pages (as a book reads
+   * in pages unless they scroll it). */
+  articleFlow?: 'paginated' | 'scrolled';
   /** Volume down turns forward and volume up back, on Android. */
   volumeKeys: boolean;
   /** The colour the last highlight was made in; the next one takes it. */

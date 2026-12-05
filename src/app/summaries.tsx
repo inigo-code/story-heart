@@ -5,15 +5,14 @@ import { ScrollView, View, useWindowDimensions } from 'react-native';
 import { CATS, KEY_IDEAS, finishedToday, inProgress, minutesOf, ofTheDay, useKeyProgress } from '@/lib/keyIdeas';
 import type { CatId } from '@/lib/keyIdeas';
 import { useSettings } from '@/lib/settings';
-import { SUMMARIES } from '@/lib/summaries';
 import { Cover, artFor, tintOf } from '@/ui/cover';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { Button, Chip, Icon, Later, Page, SectionHead, T } from '@/ui/parts';
-import { KeyTile, SummaryTile, summaryFreeCopy } from '@/ui/summary';
+import { KeyTile } from '@/ui/summary';
 import { C, F, GUTTER, R, fontFor } from '@/ui/theme';
 
 // Summaries, as Headway lays out its library: the summary of the day, those you've begun, your saved ones, then every
-// summary by topic. Each is a book's key ideas in about ten minutes (keyIdeas.ts). Below, novels' stories from Wikipedia.
+// summary by topic. Each is a book's key ideas in about ten minutes (keyIdeas.ts).
 
 export default function Summaries() {
   const router = useRouter();
@@ -28,7 +27,6 @@ export default function Summaries() {
   const saved = KEY_IDEAS.filter((k) => progress[k.id]?.saved);
   const done = KEY_IDEAS.filter((k) => progress[k.id]?.finishedAt);
   const list = cat === 'all' ? KEY_IDEAS : cat === 'saved' ? saved : cat === 'done' ? done : KEY_IDEAS.filter((k) => k.cat === cat);
-  const stories = SUMMARIES.filter((x) => x.kind === 'plot');
   const tint = tintOf(artFor(day.title));
   const dayTa = day.lang === 'ta';
   const cats = CATS.filter((c) => KEY_IDEAS.some((k) => k.cat === c.id));
@@ -100,26 +98,6 @@ export default function Summaries() {
         </View>
       </Rise>
 
-      </Later>
-
-      <Later height={600}>
-      <Rise i={3} style={{ marginTop: 32 }}>
-        <SectionHead title="Stories, from Wikipedia" sub="Novels told in a few minutes. Their endings included." />
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, rowGap: 20, paddingHorizontal: GUTTER, marginTop: 14 }}>
-          {stories.map((x) => (
-            <SummaryTile
-              key={x.title}
-              s={x}
-              width={tile}
-              onPress={() => {
-                tick();
-                const free = summaryFreeCopy(x);
-                router.push({ pathname: '/summary', params: { title: x.title, author: x.author, lang: 'en', ...(free ? { free } : {}) } });
-              }}
-            />
-          ))}
-        </View>
-      </Rise>
       </Later>
     </Page>
   );

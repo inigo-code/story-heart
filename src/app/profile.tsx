@@ -141,15 +141,9 @@ export default function Profile() {
 
       <Rise i={6} style={{ marginTop: 26 }}>
         <Group>
-          <Row icon="info" title="About Story Heart" sub="What’s new, sources, Heart Apps, Report a problem" onPress={() => router.push('/about')} divider={false} />
+          <Row icon="info" title="About Story Heart" sub="What’s new, credits, Report a problem" onPress={() => router.push('/about')} divider={false} />
         </Group>
       </Rise>
-
-      <View style={{ alignItems: 'center', marginTop: 26 }}>
-        <T v="meta" color={C.mute}>
-          Free, with an optional Premium. No ads, no tracking.
-        </T>
-      </View>
     </Page>
   );
 }

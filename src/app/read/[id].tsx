@@ -5,7 +5,7 @@
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { AppState, Modal, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, ReduceMotion, SlideInDown, SlideInUp, SlideOutDown, SlideOutUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -72,7 +72,11 @@ export default function ReadPage() {
 function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: boolean }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const look = useSettings().reader;
+  const saved = useSettings().reader;
+  // Each kind reads its own way by default: a book in pages turned sideways, an article or a web page scrolled down (as
+  // Pocket and the browsers' reading views have them), a webtoon as one long strip (reader/comic.js).
+  const flowing = b.kind === 'Article' || /\.(x?html?|mhtml|md|markdown)$/i.test(b.file ?? '');
+  const look = useMemo(() => (flowing ? { ...saved, flow: saved.articleFlow ?? ('scrolled' as const) } : saved), [saved, flowing]);
   const theme = themeOf(themeIdOf(look));
   const view = useRef<ReaderHandle>(null);
   const [phase, setPhase] = useState<Phase>(() => (isDownloaded(b.id) ? 'opening' : canRead(b) ? 'getting' : 'unavailable'));
@@ -466,7 +470,9 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
 
   const setLook = (patch: Partial<ReaderLook>) => {
     tick();
-    setSettings({ reader: { ...look, ...patch } });
+    // An article's pages-or-scroll is kept apart from books'.
+    const { flow, ...rest } = patch;
+    setSettings({ reader: { ...saved, ...rest, ...(flow ? (flowing ? { articleFlow: flow } : { flow }) : {}) } });
   };
 
   // A comic goes by pages: its "chapters" are image files, whose names mean nothing to the reader.

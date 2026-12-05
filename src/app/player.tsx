@@ -6,8 +6,11 @@ import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { ActivityIndicator, Modal, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Modal, PanResponder, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import { book as findBook } from '@/lib/catalog';
 import { SPEEDS, addClip, clipsOf, fractionOf, markHeard, play, playClip, queueClear, queueMove, queueRemove, removeClip, seekBy, seekTo, setRate, setSleep, skipTo, stop, toggle, usePlayer } from '@/lib/player';
@@ -16,7 +19,7 @@ import { sized } from '@/lib/podcasts';
 import { Backdrop } from '@/ui/podcast';
 import { BookCover } from '@/ui/books';
 import { Cover, artFor, tintOf } from '@/ui/cover';
-import { SheetBackdrop, SheetPressable, Tap, tick } from '@/ui/motion';
+import { EASE_OUT, SheetBackdrop, SheetPressable, Tap, tick } from '@/ui/motion';
 import { Icon, RoundButton, T } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
 import { toast } from '@/ui/toast';
@@ -60,12 +63,43 @@ const SLEEPS: { label: string; v: number | 'part' | null }[] = [
 export default function PlayerPage() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const s = usePlayer();
   const [scrub, setScrub] = useState<number | null>(null);
   const [sheet, setSheet] = useState<null | 'parts' | 'sleep' | 'speed' | 'clips' | 'notes' | 'more' | 'queue'>(null);
+  // The height the artwork has, once the page is laid out.
+  const [room, setRoom] = useState(0);
+  // The page scrolls only when it's taller than the screen (very large type): a ScrollView with nothing to scroll still
+  // takes a downward drag on Android, and the pull that closes the player never comes.
+  const [box, setBox] = useState({ view: 0, content: 0 });
   const item = s.item;
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
+  // Pulled down from anywhere (not the slider, not while the page is scrolled), the player follows the finger and goes
+  // when let go far enough or with a flick, as the mini players of Spotify and Apple Podcasts do; short of that it
+  // settles back. The page under it shows as it goes (the player is a see-through layer: app/_layout.tsx).
+  const drag = useSharedValue(0);
+  const scrollTop = useSharedValue(0);
+  const dragStyle = useAnimatedStyle(() => ({ transform: [{ translateY: drag.get() }] }));
+  const [pull] = useState(() => {
+    const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
+    const back = () => drag.set(withSpring(0, { duration: 300, dampingRatio: 0.85, reduceMotion: ReduceMotion.System }));
+    return PanResponder.create({
+      onMoveShouldSetPanResponderCapture: (_e, g) => scrollTop.get() <= 0 && g.dy > 10 && g.dy > Math.abs(g.dx) * 1.6,
+      onPanResponderMove: (_e, g) => drag.set(Math.max(0, g.dy)),
+      onPanResponderRelease: (_e, g) => {
+        if (g.dy > 140 || (g.vy > 0.8 && g.dy > 24)) {
+          drag.set(
+            withTiming(height, { duration: Math.max(140, Math.min(260, (height - g.dy) / Math.max(1.2, g.vy))), easing: EASE_OUT, reduceMotion: ReduceMotion.Never }, (done) => {
+              if (done) scheduleOnRN(leave);
+            }),
+          );
+        } else back();
+      },
+      onPanResponderTerminate: back,
+      onPanResponderTerminationRequest: () => false,
+    });
+  });
   if (!item) {
     return (
       <View style={{ flex: 1, backgroundColor: C.deep, alignItems: 'center', justifyContent: 'center', gap: 16 }}>
@@ -87,8 +121,10 @@ export default function PlayerPage() {
   const many = item.tracks.length > 1;
   // Time left in the whole book, at the chosen speed, as the audiobook apps show it.
   const bookLeft = (item.tracks.slice(s.index + 1).reduce((a, t) => a + t.secs, 0) + Math.max(0, dur - time)) / (s.rate || 1);
-  const cover = Math.min(width * 0.62, 260);
-  const dim = 'rgba(255,255,255,0.66)';
+  // A square picture as wide as the page allows, a book's cover (2 by 3) as tall: both inside the room left.
+  const square = Math.max(160, Math.min(width - GUTTER * 2, room));
+  const tall = Math.max(110, Math.min(width - GUTTER * 2, Math.round(room / 1.5)));
+  const dim = 'rgba(255,255,255,0.74)';
   const sleepOn = s.sleep !== null;
   const sleepLeft = s.sleepLeft;
   const button = { width: 56, height: 56, alignItems: 'center' as const, justifyContent: 'center' as const };
@@ -108,10 +144,29 @@ export default function PlayerPage() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: bg }}>
+    <Animated.View style={[{ flex: 1, backgroundColor: bg, overflow: 'hidden' }, dragStyle]} {...pull.panHandlers}>
       {blur ? <Backdrop uri={blur} bg={bg} /> : null}
+      {/* A shade deepening towards the controls, so white type reads on any picture, a white cover's too. */}
+      <Svg pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <Defs>
+          <LinearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor="#000" stopOpacity={blur ? 0.18 : 0} />
+            <Stop offset="0.45" stopColor="#000" stopOpacity={blur ? 0.3 : 0.06} />
+            <Stop offset="1" stopColor="#000" stopOpacity={blur ? 0.58 : 0.3} />
+          </LinearGradient>
+        </Defs>
+        <Rect width="100%" height="100%" fill="url(#shade)" />
+      </Svg>
       <StatusBar style="light" />
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 28 }} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={{ marginTop: insets.top, marginBottom: insets.bottom }}
+        contentContainerStyle={{ flexGrow: 1, paddingTop: 8, paddingBottom: 16 }}
+        showsVerticalScrollIndicator={false}
+        scrollEnabled={box.content > box.view + 1}
+        onLayout={(e) => setBox((b) => ({ ...b, view: e.nativeEvent.layout.height }))}
+        onContentSizeChange={(_w, h) => setBox((b) => ({ ...b, content: h }))}
+        onScroll={(e) => scrollTop.set(e.nativeEvent.contentOffset.y)}
+        scrollEventThrottle={32}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 16 }}>
           <RoundButton name="keyboard-arrow-down" label="Close the player" glass onPress={close} />
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 }}>
@@ -122,39 +177,40 @@ export default function PlayerPage() {
           <RoundButton name="more-horiz" label="More" glass onPress={() => setSheet('more')} />
         </View>
 
-        <View style={{ alignItems: 'center', marginTop: 18 }}>
-          {b ? (
-            <BookCover b={b} width={cover} />
+        {/* The artwork takes the room the controls leave, as Apple Podcasts and Spotify frame it. */}
+        <View style={{ flex: 1, minHeight: 200, alignItems: 'center', justifyContent: 'center', paddingVertical: 20 }} onLayout={(e) => setRoom(Math.round(e.nativeEvent.layout.height - 40))}>
+          {!room ? null : b ? (
+            <BookCover b={b} width={tall} />
           ) : item.art ? (
-            <Image source={{ uri: item.art }} style={{ width: cover, height: cover, borderRadius: R.card }} contentFit="cover" cachePolicy="memory-disk" />
+            <Image source={{ uri: item.art }} style={{ width: square, height: square, borderRadius: R.card }} contentFit="cover" cachePolicy="memory-disk" transition={150} />
           ) : item.key.startsWith('my:') ? (
             // The reader's own audiobook without a picture: a designed cover, as the library's books have.
-            <Cover width={Math.round(cover / 1.5)} title={item.title} author={item.by} art={artFor(item.title)} />
+            <Cover width={tall} title={item.title} author={item.by} art={artFor(item.title)} />
           ) : (
-            <View style={{ width: cover, height: cover, borderRadius: R.card, backgroundColor: 'rgba(255,255,255,0.1)' }} />
+            <View style={{ width: square, height: square, borderRadius: R.card, backgroundColor: 'rgba(255,255,255,0.1)' }} />
           )}
         </View>
 
-        <View style={{ paddingHorizontal: GUTTER, marginTop: 26, gap: 4 }}>
+        <View style={{ paddingHorizontal: GUTTER, gap: 4 }}>
           <T v="title" color={C.white} numberOfLines={2} accessibilityRole="header">
             {item.title}
           </T>
           <T v="bodyM" color={dim} numberOfLines={1}>
-            {item.by}
+            {item.credit && item.credit !== item.by ? `${item.by} · ${item.credit}` : item.by}
           </T>
           {many && part ? (
-            <T v="meta" color={dim} numberOfLines={2} style={{ marginTop: 6 }}>
-              {`${part.title} · ${s.index + 1} of ${item.tracks.length}`}
+            <T v="meta" color={dim} numberOfLines={1} style={{ marginTop: 4 }}>
+              {[`${s.index + 1} of ${item.tracks.length}: ${part.title}`].join('')}
             </T>
           ) : null}
           {many && bookLeft > 60 ? (
             <T v="meta" color={dim} numberOfLines={1}>
-              {`${leftLabel(bookLeft)} left in the book${s.rate !== 1 ? ` at ${s.rate}×` : ''}`}
+              {`${leftLabel(bookLeft)} left${s.rate !== 1 ? ` at ${speedLabel(s.rate)}` : ''} · ${Math.round(fractionOf(s) * 100)}% heard`}
             </T>
           ) : null}
         </View>
 
-        <View style={{ paddingHorizontal: GUTTER, marginTop: 18 }}>
+        <View style={{ paddingHorizontal: GUTTER, marginTop: 16 }}>
           <Track
             value={dur ? time / dur : 0}
             label="Place in this part"
@@ -238,22 +294,7 @@ export default function PlayerPage() {
           </Tap>
         ) : null}
 
-        <View style={{ paddingHorizontal: GUTTER, marginTop: 28, gap: 4 }}>
-          {item.credit ? (
-            <T v="meta" color={dim} style={{ textAlign: 'center' }}>
-              {item.credit}
-            </T>
-          ) : null}
-          {item.kind === 'audiobook' ? (
-            <T v="small" color="rgba(255,255,255,0.5)" style={{ textAlign: 'center' }}>
-              {`${item.key.startsWith('abs:') ? 'From your library' : item.key.startsWith('my:') ? 'From this phone' : 'Public domain'} · ${Math.round(fractionOf(s) * 100)}% heard`}
-            </T>
-          ) : null}
-        </View>
       </ScrollView>
-      {blur ? <Backdrop uri={blur} bg={bg} height={insets.top} /> : <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: bg }} />}
-      {/* And under the phone's own buttons, so the credits never run beneath them. */}
-      {blur ? <Backdrop uri={blur} bg={bg} edge="bottom" height={insets.bottom} /> : <View pointerEvents="none" style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: insets.bottom, backgroundColor: bg }} />}
 
       <Modal visible={!!sheet} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setSheet(null)}>
         <SheetBackdrop onPress={() => setSheet(null)} accessibilityLabel="Close">
@@ -396,7 +437,7 @@ export default function PlayerPage() {
           </SheetPressable>
         </SheetBackdrop>
       </Modal>
-    </View>
+    </Animated.View>
   );
 }
 

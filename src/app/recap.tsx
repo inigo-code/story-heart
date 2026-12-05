@@ -152,9 +152,6 @@ export default function Recap() {
 
       <Rise reveal i={2} style={{ paddingHorizontal: GUTTER, marginTop: 20, gap: 10 }}>
         <Button label={sharing ? 'Making the picture…' : 'Share'} icon="ios-share" onPress={share} disabled={sharing} />
-        <T v="small" color={C.mute} style={{ textAlign: 'center' }}>
-          The picture is made on this phone, and goes only where you send it.
-        </T>
       </Rise>
     </Page>
   );

@@ -48,7 +48,7 @@ export default function KeyIdeasPage() {
 
 /** The book behind a summary, for its quotes and shelf. */
 function refOf(k: KeyIdeas): BookRef {
-  const free = k.free ? summaryFreeCopy({ title: k.title, author: k.author, kind: 'ideas' }) : undefined;
+  const free = k.free ? summaryFreeCopy(k) : undefined;
   return free ? { key: `free:${free}`, title: k.title, authors: k.author, lang: k.lang ?? 'en', source: 'free', freeId: free } : { key: `ki:${k.id}`, title: k.title, authors: k.author, lang: k.lang ?? 'en', source: 'hand' };
 }
 
@@ -60,7 +60,7 @@ function Overview({ k, onRead }: { k: KeyIdeas; onRead: () => void }) {
   const bg = tintOf(art);
   const minutes = minutesOf(k);
   const cat = CATS.find((c) => c.id === k.cat);
-  const free = k.free ? summaryFreeCopy({ title: k.title, author: k.author, kind: 'ideas' }) : undefined;
+  const free = k.free ? summaryFreeCopy(k) : undefined;
   const ta = k.lang === 'ta';
   const started = (progress?.most ?? 0) > 0 && !progress?.finishedAt;
   const done = (n: number) => (progress?.finishedAt ? true : (progress?.most ?? 0) > n);
@@ -458,7 +458,7 @@ function Segment({ on, current }: { on: boolean; current: boolean }) {
 
 function End({ k, tint, at, pages, onFree, onShelf, onDone }: { k: KeyIdeas; tint: string; at: number; pages: number; onFree: (id: string) => void; onShelf: () => void; onDone: () => void }) {
   const ta = k.lang === 'ta';
-  const free = k.free ? summaryFreeCopy({ title: k.title, author: k.author, kind: 'ideas' }) : undefined;
+  const free = k.free ? summaryFreeCopy(k) : undefined;
   const shown = at === pages - 1;
   return (
     <View style={{ gap: 18 }}>

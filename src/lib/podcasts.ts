@@ -548,8 +548,26 @@ function knownShows() {
   return known;
 }
 
-/** Keep a show's name and artwork (a show followed on another phone, so it lists here at once). */
-export const rememberShow = (sh: Show) => remember(sh);
+/** Keep a show's name and artwork (a show followed on another phone, so it lists here at once). What this phone
+ * already knows is never lost to a poorer copy: a record sent before the show's feed was read (just after an import)
+ * comes back from the account without its cover or genres, and once wiped them until each feed was read again.
+ * Returns whether this phone knows more than the copy (then the account is sent the fuller one). */
+export function rememberShow(sh: Show): boolean {
+  const k = knownShows()[sh.id];
+  if (!k) {
+    remember(sh);
+    return false;
+  }
+  remember({
+    ...k,
+    title: sh.title || k.title,
+    author: sh.author || k.author,
+    image: sh.image || k.image,
+    categories: sh.categories?.length ? sh.categories : k.categories,
+    feedUrl: sh.feedUrl || k.feedUrl,
+  });
+  return (!sh.image && !!k.image) || (!sh.categories?.length && !!k.categories.length) || (!sh.feedUrl && !!k.feedUrl);
+}
 
 function remember(sh: Show) {
   const k = knownShows();

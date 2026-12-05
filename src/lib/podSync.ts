@@ -1,7 +1,7 @@
 import { episodePlayable, keepStarted, startedEpisode, startedKeys } from './episodes';
 import { places, replaceQueue, upNext, type Playable } from './player';
 import { followFromSync, followedAt, following, knownShow, metShow, rememberShow, type Episode, type Show } from './podcasts';
-import { syncable } from './sync';
+import { syncable, touch } from './sync';
 
 // Podcasts on the reader's other phones, once they sign in (sync.ts does the sending). Where an episode was stopped,
 // and which are heard, go with every place (player.ts). Here:
@@ -23,11 +23,14 @@ syncable('show', {
   },
   apply: (id, data) => {
     const r = data as ShowRecord | null;
+    let richer = false;
     if (r?.title) {
       const { at: _at, ...sh } = r;
-      rememberShow({ ...sh, id });
+      richer = rememberShow({ ...sh, id, categories: sh.categories ?? [] });
     }
     followFromSync(id, r ? r.at || Date.now() : null);
+    // The account's copy lacks the cover or genres this phone has: it gets the fuller one (after this pull).
+    if (richer) setTimeout(() => touch('show', id), 0);
   },
   all: () => {
     const at = followedAt();

@@ -57,9 +57,6 @@ export default function Chart() {
               </View>
             ))}
       </View>
-      <T v="meta" color={C.mute} style={{ textAlign: 'center', marginTop: 24 }}>
-        Charts from Apple Podcasts
-      </T>
     </Page>
   );
 }

@@ -156,7 +156,7 @@ export default function Stats() {
       <Rise i={5} style={{ paddingHorizontal: GUTTER, marginTop: 28, gap: 10 }}>
         <Button label="Your Recap" icon="auto-awesome" onPress={() => router.push({ pathname: '/recap', params: { span: span === 'year' ? 'year' : 'month' } })} />
         <T v="small" color={C.mute} style={{ textAlign: 'center' }}>
-          {`Longest run ever: ${longestRun(days)} ${longestRun(days) === 1 ? 'day' : 'days'}. Worked out on this phone only.`}
+          {`Longest run ever: ${longestRun(days)} ${longestRun(days) === 1 ? 'day' : 'days'}.`}
         </T>
       </Rise>
     </Page>

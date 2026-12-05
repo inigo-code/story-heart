@@ -343,11 +343,11 @@ export function TabPage({ title, sub, actions, children, gap = 0, onRefresh }: {
   return (
     <View style={{ flex: 1, backgroundColor: C.page }}>
       <ScrollY.Provider value={y}>
-        <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" refreshControl={pull} contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: room, gap }} showsVerticalScrollIndicator={false}>
+        <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" refreshControl={pull} contentContainerStyle={{ paddingTop: insets.top + 22, paddingBottom: room, gap }} showsVerticalScrollIndicator={false}>
           <View style={styles.tabHead}>
             <Animated.View style={[{ transformOrigin: 'left center', flexShrink: 1 }, big]}>
               {sub ? (
-                <T v="metaM" color={C.ink2} numberOfLines={1}>
+                <T v="metaM" color={C.ink2} numberOfLines={1} style={{ marginBottom: 2 }}>
                   {sub}
                 </T>
               ) : null}
@@ -589,7 +589,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'flex-end',
     paddingHorizontal: GUTTER,
-    marginBottom: 18,
+    // Room under the page's title before its first section's own serif heading, so the two never read as one block.
+    marginBottom: 32,
   },
 });
 

@@ -222,7 +222,7 @@ export default function BookPage() {
           </Rise>
         )}
         {/* Not for the reader's own files, whose titles may be anything. */}
-        {b.mine || comic ? null : <SummaryCard title={b.authorRoman && b.roman ? b.roman : b.title} author={by} lang={b.lang === 'ta' && !b.roman ? 'ta' : 'en'} />}
+        {b.mine || comic ? null : <SummaryCard title={b.authorRoman && b.roman ? b.roman : b.title} author={by} />}
 
         <View style={{ backgroundColor: C.page, marginTop: 26, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 24, paddingBottom: insets.bottom + 40 + mini, minHeight: 600 }}>
           <BookFriends bookKey={`free:${b.id}`} />

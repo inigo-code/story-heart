@@ -269,10 +269,6 @@ export default function Library() {
         );
       })}
 
-      <T v="meta" color={C.mute} style={{ textAlign: 'center', marginTop: 30, paddingHorizontal: GUTTER + 10 }}>
-        Every book here is free to read and keep: public domain, nationalised, or shared by its writer under Creative
-        Commons. From Project Gutenberg, Tamil Wikisource, FreeTamilEbooks.com and Pepper&amp;Carrot.
-      </T>
     </TabPage>
   );
 }

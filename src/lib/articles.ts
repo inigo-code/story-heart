@@ -9,6 +9,7 @@ import { addDownloaded, isDownloaded, removeDownload } from './downloads';
 import { fetchIn, UA } from './net';
 import { hashOf } from './podcasts';
 import { storage } from './storage';
+import { syncable, touch } from './sync';
 import { ENTITIES } from './xml';
 
 // Articles: Read later and feeds, as Instapaper, Raindrop and Feedly do them. A web page shared to Story Heart from
@@ -16,7 +17,9 @@ import { ENTITIES } from './xml';
 // time it was saved; the reader shows only the article (Mozilla's Readability, in reader/documents.js), with its title,
 // site, writer and lead picture, and reads it like a book: themes, sizes, highlights, Look up, read aloud. Feeds are
 // any site's RSS or Atom feed, read on the phone; an item opens the same way and can be saved for later. Nothing about
-// the reader is sent anywhere: the page and the feed are asked for directly, as a browser would.
+// the reader is sent anywhere: the page and the feed are asked for directly, as a browser would. Signed in, Read later
+// and the feeds followed go to the reader's other phones (the link and what was kept of it; each phone fetches the page
+// itself), with what was read and how far.
 
 export type Article = {
   id: string;
@@ -278,6 +281,7 @@ export function saveArticle(url: string, hint: { title?: string; site?: string; 
     if (saved) void busy.then((a) => a && !a.saved && update(id, { saved: true }));
     return busy;
   }
+  if (saved && !old?.saved) touch('article', id);
   if (!old) {
     const a: Article = {
       id,
@@ -379,17 +383,25 @@ export const retryArticle = (a: Article) => saveArticle(a.url, { saved: a.saved 
 /** Keep an article in Read later, or take it out (it stays read in the list of a feed). */
 export function setSaved(id: string, saved: boolean) {
   update(id, saved ? { saved, savedAt: Date.now() } : { saved });
+  touch('article', id);
 }
 
 export function markRead(id: string, read = true) {
   update(id, { readAt: read ? Date.now() : undefined, ...(read ? { progress: 1 } : { progress: 0 }) });
+  touch('article', id);
 }
 
 export function noteProgress(id: string, fraction: number) {
   const a = articleById(id);
   if (!a) return;
-  if (fraction >= 0.97 && !a.readAt) return update(id, { progress: 1, readAt: Date.now() });
-  if (Math.abs((a.progress ?? 0) - fraction) >= 0.02) update(id, { progress: Math.min(1, fraction) });
+  if (fraction >= 0.97 && !a.readAt) {
+    update(id, { progress: 1, readAt: Date.now() });
+    return touch('article', id);
+  }
+  if (Math.abs((a.progress ?? 0) - fraction) >= 0.02) {
+    update(id, { progress: Math.min(1, fraction) });
+    touch('article', id);
+  }
 }
 
 /** Delete an article and its page from the phone. Returns the undo (the page stays a few seconds for it). */
@@ -398,12 +410,14 @@ export function removeArticle(id: string): () => void {
   const at = state.list.findIndex((x) => x.id === id);
   if (!a) return () => {};
   set({ ...state, list: state.list.filter((x) => x.id !== id) });
+  touch('article', id);
   const t = setTimeout(() => removeDownload(id), 6500);
   return () => {
     clearTimeout(t);
     const list = [...state.list];
     list.splice(Math.min(at, list.length), 0, a);
     set({ ...state, list });
+    touch('article', id);
   };
 }
 
@@ -529,12 +543,14 @@ export async function addFeed(input: string, hint: { title?: string; lang?: 'en'
   if (!state.feeds.some((f) => f.id === id)) {
     const f: Feed = { id, url: feedUrl, title: hint.title || got.title, site: got.site, image: got.image, lang: hint.lang, at: Date.now(), asked: url };
     set({ ...state, feeds: [...state.feeds, f] });
+    touch('feed', id);
   }
   return id;
 }
 
 export function removeFeed(id: string) {
   set({ ...state, feeds: state.feeds.filter((f) => f.id !== id) });
+  touch('feed', id);
   try {
     storage.removeItemSync(`feeditems:${id}`);
   } catch {
@@ -672,3 +688,46 @@ export const POPULAR: { topic: string; feeds: { title: string; url: string; lang
     ],
   },
 ];
+
+// ---------- On the reader's other phones (sync.ts sends them once they sign in) ----------
+
+type ArticleRecord = Omit<Article, 'id' | 'saved' | 'state'>;
+
+syncable('article', {
+  // Only Read later goes: an article opened from a feed and not kept stays on this phone.
+  read: (id) => {
+    const a = articleById(id);
+    if (!a?.saved) return undefined;
+    const { id: _id, saved: _saved, state: _state, ...r } = a;
+    return r satisfies ArticleRecord;
+  },
+  apply: (id, data) => {
+    const r = data as ArticleRecord | null;
+    const here = articleById(id);
+    if (!r) {
+      if (!here?.saved) return;
+      set({ ...state, list: state.list.filter((x) => x.id !== id) });
+      return removeDownload(id);
+    }
+    if (here) return update(id, { ...r, saved: true });
+    // Saved on another phone: listed at once, its page fetched here (as a link saved with no connection is).
+    set({ ...state, list: [{ ...r, id, saved: true, state: 'waiting' as const }, ...state.list].sort((a, b) => b.savedAt - a.savedAt) });
+    setTimeout(() => void saveArticle(r.url, { saved: true }), 0);
+  },
+  all: () => Object.fromEntries(state.list.filter((a) => a.saved).map((a) => [a.id, Math.max(a.savedAt, a.readAt ?? 0)])),
+});
+
+syncable('feed', {
+  read: (id) => {
+    const f = state.feeds.find((x) => x.id === id);
+    if (!f) return undefined;
+    const { id: _id, ...r } = f;
+    return r;
+  },
+  apply: (id, data) => {
+    const r = data as Omit<Feed, 'id'> | null;
+    if (!r) return removeFeed(id);
+    if (!state.feeds.some((f) => f.id === id)) set({ ...state, feeds: [...state.feeds, { ...r, id }] });
+  },
+  all: () => Object.fromEntries(state.feeds.map((f) => [f.id, f.at])),
+});

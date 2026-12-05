@@ -266,9 +266,6 @@ export default function Friends() {
         </Rise>
       ) : null}
 
-      <T v="small" color={C.mute} style={{ paddingHorizontal: GUTTER, marginTop: 28, textAlign: 'center' }}>
-        Friends see only what you share. Change it in Your profile.
-      </T>
     </Page>
   );
 }

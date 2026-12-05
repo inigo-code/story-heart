@@ -404,7 +404,7 @@ export default function EntryPage() {
           <Button kind="light" small icon={e ? SHELF_ICON[e.shelf] : 'add'} label={e ? shelfName(e.shelf) : 'Put it on a shelf'} onPress={() => chooseShelf(b)} />
           {freeId ? <Button kind="glass" small icon="menu-book" label="Free to read here" onPress={() => router.push(`/book/${freeId}`)} /> : null}
         </Rise>
-        {b.source === 'hand' ? null : <SummaryCard title={b.title} author={b.authors} lang={hasTamil(b.title) ? 'ta' : 'en'} cover={b.cover} free={freeId} />}
+        {b.source === 'hand' ? null : <SummaryCard title={b.title} author={b.authors} />}
 
         <View style={{ backgroundColor: C.page, marginTop: 26, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 24, paddingHorizontal: GUTTER, paddingBottom: insets.bottom + 40 + mini, minHeight: 520 }}>
           <BookFriends bookKey={b.key} flush />

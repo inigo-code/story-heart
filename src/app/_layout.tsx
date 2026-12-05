@@ -165,7 +165,7 @@ export default function RootLayout() {
               <Stack.Screen name="search" options={{ animation: 'fade' }} />
               <Stack.Screen name="podcast-search" options={{ animation: 'fade' }} />
               <Stack.Screen name="read/[id]" options={{ animation: 'fade', gestureEnabled: false }} />
-              <Stack.Screen name="player" options={{ animation: reduced ? 'fade' : 'slide_from_bottom' }} />
+              <Stack.Screen name="player" options={{ animation: reduced ? 'fade' : 'slide_from_bottom', presentation: 'transparentModal', contentStyle: { backgroundColor: 'transparent' } }} />
             </Stack>
             <PageMini />
             <ShareHost />

@@ -55,6 +55,10 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **Player, sync and calmer pages (QA.md 142), test APK `dist/storyheart-1.0.1-test12.apk`:** the player is a
+  `transparentModal` closed by a pull down (a `PanResponder` driving a Reanimated value: there is no gesture library;
+  adding react-native-gesture-handler would let it run on the UI thread). Read later, feeds and Summaries progress
+  sync. Wikipedia summaries removed. Not yet on a real phone.
 - **Podcasts imported in bulk (QA.md 141), test APK `dist/storyheart-1.0.1-test11.apk`:** feeds go through a lane of
   six in `podcasts.ts` (`inLane`; `show` jumps the queue, `showLater` for lists and auto-download), are streamed with an
   XHR and cut at 100 episodes (`feedStart`; Megaphone ignores Range and sends whole files), and `knownStore` redraws

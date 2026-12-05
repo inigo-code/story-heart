@@ -57,9 +57,10 @@ const zipLoader = async (file) => {
     }
 }
 
-/** How tall a page is for its width, from a few pages in the middle (a cover is often a different shape). */
-const tallness = async (loader, files) => {
-    const pick = [...new Set([0.3, 0.5, 0.7].map((f) => files[Math.floor(f * (files.length - 1))]))]
+/** Whether the pages are a webtoon's slices, from a few pages in the middle (a cover is often a different shape): tall
+ * for their width, or of uneven heights (a strip cut wherever the artist chose), where a comic's pages are all one shape. */
+const sliced = async (loader, files) => {
+    const pick = [...new Set([0.25, 0.4, 0.5, 0.6, 0.75].map((f) => files[Math.floor(f * (files.length - 1))]))]
     const ratios = []
     for (const name of pick) {
         try {
@@ -70,8 +71,10 @@ const tallness = async (loader, files) => {
             // A page that can't be measured says nothing.
         }
     }
+    if (!ratios.length) return false
     ratios.sort((a, b) => a - b)
-    return ratios.length ? ratios[Math.floor(ratios.length / 2)] : 1.4
+    const middle = ratios[Math.floor(ratios.length / 2)]
+    return middle >= 1.75 || (ratios.length >= 3 && ratios[ratios.length - 1] - ratios[0] >= 0.7 && middle >= 1.3)
 }
 
 /**
@@ -86,8 +89,10 @@ export async function openComic(file, name, chosen) {
     const info = infoName ? String((await loader.loadText(infoName)) ?? '') : ''
     // ComicInfo.xml says a manga reads right to left, and sometimes that it's a webtoon.
     const manga = /<Manga>\s*YesAndRightToLeft\s*<\/Manga>/i.test(info)
-    const webtoon = /<Format>[^<]*web\s*-?toon/i.test(info) || /<Format>[^<]*manhwa/i.test(info)
-    const guess = { dir: manga ? 'rtl' : 'ltr', strip: webtoon || (await tallness(loader, files)) >= 1.9 }
+    // So do a webtoon's genre and file name; else its pages show it. Read the way its kind reads: a webtoon scrolled down.
+    const named = /web\s*-?toon|manhwa|manhua/i
+    const webtoon = /<Format>[^<]*(web\s*-?toon|manhwa|manhua)/i.test(info) || /<Genre>[^<]*(web\s*-?toon|manhwa)/i.test(info) || named.test(name)
+    const guess = { dir: manga ? 'rtl' : 'ltr', strip: webtoon || (await sliced(loader, files)) }
     const dir = chosen?.dir === 'rtl' || chosen?.dir === 'ltr' ? chosen.dir : guess.dir
     const strip = typeof chosen?.strip === 'boolean' ? chosen.strip : guess.strip
     const title = infoName ? (info.match(/<Series>([^<]+)<\/Series>/i)?.[1] ?? info.match(/<Title>([^<]+)<\/Title>/i)?.[1] ?? '').trim() : ''

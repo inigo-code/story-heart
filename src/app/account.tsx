@@ -143,8 +143,7 @@ export default function Account() {
     <Page title="Sign in">
       <Rise i={0}>
         <T v="body" color={C.ink2} style={{ paddingHorizontal: GUTTER }}>
-          Have your diary on all your phones. We email you a six-digit code; there’s no password to remember. Without an
-          account, everything stays on this phone, and that’s fine too.
+          Have your diary on all your phones. We email you a code to sign in.
         </T>
       </Rise>
       <Rise i={1} style={{ gap: 10, paddingHorizontal: GUTTER, marginTop: 20 }}>
@@ -197,9 +196,6 @@ export default function Account() {
         ) : (
           <Button label={busy ? 'Sending…' : 'Email me a code'} icon="mail-outline" disabled={!valid} busy={busy} onPress={send} />
         )}
-        <T v="small" color={C.mute} style={{ textAlign: 'center', marginTop: 6 }}>
-          Your email is used only to sign in. No ads, no tracking, never sold.
-        </T>
       </Rise>
     </Page>
   );

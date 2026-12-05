@@ -495,9 +495,6 @@ function Discover({ place, onPlace }: { place: Place; onPlace: (p: Place) => voi
         </>
       ) : null}
 
-      <T v="meta" color={C.mute} style={{ textAlign: 'center', marginTop: 28, paddingHorizontal: GUTTER + 10 }}>
-        Charts from Apple Podcasts. Episodes come from each show’s own feed.
-      </T>
 
       <Modal visible={picking} transparent animationType="fade" onRequestClose={() => setPicking(false)}>
         <Pressable onPress={() => setPicking(false)} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }}>

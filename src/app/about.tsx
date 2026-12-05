@@ -12,9 +12,20 @@ import { C, GUTTER, R } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
 const ICON = require('../../assets/icon.png');
+
+// The one place for where things come from and how they're kept: the other pages stay free of notes.
+const CREDITS: [string, string][] = [
+  ['Free books', 'Every book in the library is free to read and keep: public domain, nationalised, or shared by its writer under Creative Commons. From Project Gutenberg, Standard Ebooks, Tamil Wikisource, FreeTamilEbooks.com and Pepper&Carrot. Each book’s page shows its source and licence.'],
+  ['Free audiobooks', 'Read by LibriVox volunteers, public domain.'],
+  ['Podcasts', 'Charts and search from Apple Podcasts. Episodes come from each show’s own feed.'],
+  ['Books you add', 'Details and covers from Open Library and Google Books.'],
+  ['Look up', 'Open English WordNet, and Wiktionary (CC BY-SA).'],
+  ['Reading', 'foliate-js by John Factotum, MIT licence. Fonts under the SIL Open Font Licence.'],
+  ['Your privacy', 'Your email is used only to sign in. Friends see only what you share. Stats, recaps and pictures to share are made on the phone. Nothing is sold, and there are no ads or tracking.'],
+];
 const LOGO = require('../../assets/heart-apps.png');
 
-// About: the app, What's new, the Heart Apps card, the sources' credits, and Report a problem.
+// About: the app, What's new, the credits (sources, licences, privacy), the Heart Apps card, and Report a problem.
 
 export default function About() {
   return (
@@ -41,6 +52,20 @@ export default function About() {
               <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: C.mute, marginTop: 8 }} />
               <T v="body" color={C.ink2} style={{ flex: 1 }}>
                 {l}
+              </T>
+            </View>
+          ))}
+        </View>
+      </Rise>
+
+      <Rise i={2} style={{ marginTop: 28 }}>
+        <SectionHead title="Credits" />
+        <View style={{ paddingHorizontal: GUTTER, marginTop: 10, gap: 14 }}>
+          {CREDITS.map(([head, line]) => (
+            <View key={head} style={{ gap: 2 }}>
+              <T v="label">{head}</T>
+              <T v="meta" color={C.ink2}>
+                {line}
               </T>
             </View>
           ))}
