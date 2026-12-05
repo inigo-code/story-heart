@@ -203,6 +203,14 @@ export function ShelfButton({ b, onLight = true }: { b: BookRef; onLight?: boole
 // ---- Home's Continue card and a shelf's tile. ----
 
 /** A book being read: its cover over a card in its colour, with how far along and a bar that fills on arrival. */
+/** Open a book being read where the reader left it: a free book with a copy to read goes straight into the reader;
+ * any other opens its diary page to update. */
+export function openContinue(router: { push: (to: never) => void }, e: Entry) {
+  const free = e.book.freeId ? findBook(e.book.freeId) : undefined;
+  if (free && canRead(free)) router.push({ pathname: '/read/[id]', params: { id: e.book.freeId! } } as never);
+  else router.push({ pathname: '/entry/[id]', params: { id: e.id } } as never);
+}
+
 export function ContinueCard({ e, width }: { e: Entry; width: number }) {
   const router = useRouter();
   const bg = tintOf(artOf(e.book));

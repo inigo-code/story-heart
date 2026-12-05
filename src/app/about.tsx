@@ -1,6 +1,7 @@
 import Constants from 'expo-constants';
 import { Image } from 'expo-image';
 import * as Linking from 'expo-linking';
+import { useRouter } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
 import { HEART_APPS_HOME, OTHER_HEART_APPS } from '@/lib/heartAppsList';
@@ -13,21 +14,12 @@ import { toast } from '@/ui/toast';
 
 const ICON = require('../../assets/icon.png');
 
-// The one place for where things come from and how they're kept: the other pages stay free of notes.
-const CREDITS: [string, string][] = [
-  ['Free books', 'Every book in the library is free to read and keep: public domain, nationalised, or shared by its writer under Creative Commons. From Project Gutenberg, Standard Ebooks, Tamil Wikisource, FreeTamilEbooks.com and Pepper&Carrot. Each book’s page shows its source and licence.'],
-  ['Free audiobooks', 'Read by LibriVox volunteers, public domain.'],
-  ['Podcasts', 'Charts and search from Apple Podcasts. Episodes come from each show’s own feed.'],
-  ['Books you add', 'Details and covers from Open Library and Google Books.'],
-  ['Look up', 'Open English WordNet, and Wiktionary (CC BY-SA).'],
-  ['Reading', 'foliate-js by John Factotum, MIT licence. Fonts under the SIL Open Font Licence.'],
-  ['Your privacy', 'Your email is used only to sign in. Friends see only what you share. Stats, recaps and pictures to share are made on the phone. Nothing is sold, and there are no ads or tracking.'],
-];
 const LOGO = require('../../assets/heart-apps.png');
 
-// About: the app, What's new, the credits (sources, licences, privacy), the Heart Apps card, and Report a problem.
+// About: the app, What's new and Credits (each its own page), the Heart Apps card, and Report a problem.
 
 export default function About() {
+  const router = useRouter();
   return (
     <Page>
       <Rise i={0} style={{ alignItems: 'center', paddingHorizontal: GUTTER, marginTop: 8 }}>
@@ -44,32 +36,11 @@ export default function About() {
         </T>
       </Rise>
 
-      <Rise i={1} style={{ marginTop: 28 }}>
-        <SectionHead title="What’s new" />
-        <View style={{ paddingHorizontal: GUTTER, marginTop: 10, gap: 8 }}>
-          {WHATS_NEW.lines.map((l) => (
-            <View key={l} style={{ flexDirection: 'row', gap: 10 }}>
-              <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: C.mute, marginTop: 8 }} />
-              <T v="body" color={C.ink2} style={{ flex: 1 }}>
-                {l}
-              </T>
-            </View>
-          ))}
-        </View>
-      </Rise>
-
-      <Rise i={2} style={{ marginTop: 28 }}>
-        <SectionHead title="Credits" />
-        <View style={{ paddingHorizontal: GUTTER, marginTop: 10, gap: 14 }}>
-          {CREDITS.map(([head, line]) => (
-            <View key={head} style={{ gap: 2 }}>
-              <T v="label">{head}</T>
-              <T v="meta" color={C.ink2}>
-                {line}
-              </T>
-            </View>
-          ))}
-        </View>
+      <Rise i={1} style={{ marginTop: 24 }}>
+        <Group>
+          <Row icon="auto-awesome" title="What’s new" sub={`${WHATS_NEW.lines.length} changes in this version`} onPress={() => router.push('/whats-new')} />
+          <Row icon="volunteer-activism" title="Credits" sub="Where the books, audiobooks and podcasts come from" onPress={() => router.push('/credits')} divider={false} />
+        </Group>
       </Rise>
 
       <Rise i={2} style={{ marginTop: 28 }}>

@@ -18,7 +18,7 @@ import { C, GUTTER, R } from './theme';
 // shapes the home's first picks and the daily ring; all of it can be changed later from You. It never asks for a
 // language: Story Heart is for readers anywhere, and the library has a language filter.
 
-const ICONS: Record<string, IconName> = {
+export const ICONS: Record<string, IconName> = {
   'Literary fiction': 'auto-stories',
   'Mystery & thriller': 'search',
   Romance: 'favorite-border',

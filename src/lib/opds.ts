@@ -137,6 +137,35 @@ export async function feed(server: Server, url = server.url): Promise<OpdsFeed> 
   return got;
 }
 
+/** How many books a catalogue holds, when it says so: its first page's count (OpenSearch's totalResults), else that of
+ * its list of all books (or of everything new, which most servers count in full). A first page of books with no next
+ * page counts its own. Undefined when the catalogue doesn't tell; nothing is walked page by page. */
+export async function bookCount(server: Server): Promise<number | undefined> {
+  const total = (body: string) => {
+    const m = /<(?:[\w-]+:)?totalResults>\s*(\d+)\s*</i.exec(body);
+    return m ? Number(m[1]) : undefined;
+  };
+  const pageOf = async (url: string) => {
+    const p = await fetchPage(server, url);
+    const f = (xml.parse(p.body) as { feed?: Record<string, unknown> }).feed;
+    const entries = ((f?.entry as Record<string, unknown>[] | undefined) ?? []).map((e) => entryOf(e, p.at));
+    return { n: total(p.body), entries, next: f ? linksOf(f, p.at).some((l) => l.rel === 'next') : false };
+  };
+  const root = await pageOf(server.url);
+  if (root.n) return root.n;
+  const books = root.entries.filter((e) => !e.feed);
+  if (books.length && !root.next) return books.length;
+  const all = root.entries.find((e) => e.feed && /^(all|all books|books|every|by title|titles?|alphabetical)/i.test(e.title.trim()));
+  const newest = root.entries.find((e) => e.feed && /(new|newest|recent|latest|recently added)/i.test(e.title));
+  for (const e of [all, newest]) {
+    if (!e?.feed) continue;
+    const p = await pageOf(e.feed);
+    if (p.n) return p.n;
+    if (!p.next && p.entries.length && p.entries.every((x) => !x.feed)) return p.entries.length;
+  }
+  return undefined;
+}
+
 /** A page of a catalogue as last seen, to show at once while it is asked for again. */
 export const keptFeed = (server: Server, url = server.url) => keptList<OpdsFeed>(`${server.id}:${hashOf(url)}`);
 

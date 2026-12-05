@@ -26,6 +26,12 @@ const APPEARANCES = [
 export default function Profile() {
   const router = useRouter();
   const s = useSettings();
+  // The day's reading goal, chosen here (it once sent the reader back through the welcome to change it).
+  const chooseDaily = () =>
+    openMenu('Daily reading', [
+      ...[5, 10, 15, 20, 30, 45, 60].map((m) => ({ icon: (m === s.dailyMinutes ? 'check' : 'schedule') as 'check' | 'schedule', label: `${m} minutes a day`, onPress: () => setSettings({ dailyMinutes: m }) })),
+      { icon: s.dailyMinutes ? 'all-inclusive' : 'check', label: 'Any reading counts', onPress: () => setSettings({ dailyMinutes: 0 }) },
+    ]);
   const sync = useSync();
   const diary = useDiary();
   const downloads = useDownloads();
@@ -105,7 +111,8 @@ export default function Profile() {
       <Rise i={2} style={{ marginTop: 26 }}>
         <SectionHead title="Reading" />
         <Group style={{ marginTop: 12 }}>
-          <Row icon="local-fire-department" title="Daily reading" value={s.dailyMinutes ? `${s.dailyMinutes} min` : 'Off'} onPress={() => setSettings({ onboarded: false })} divider={false} />
+          <Row icon="local-fire-department" title="Daily reading" value={s.dailyMinutes ? `${s.dailyMinutes} min` : 'Off'} onPress={chooseDaily} divider={false} />
+          <Row icon="favorite-border" title="What you like" value={s.interests.length ? `${s.interests.length} kinds` : 'None yet'} onPress={() => router.push('/likes')} />
           <Row icon="flag" title="Yearly goal" value={s.goal ? `${s.goal} books` : 'Not set'} onPress={() => router.push('/goal')} />
           <Row icon="bar-chart" title="Statistics" sub="Books, pages, minutes and streaks" onPress={() => router.push('/stats')} />
           {accountsOn ? <Row icon="group" title="Friends" sub="Read along with the people you add" onPress={() => router.push('/friends')} /> : null}

@@ -14,7 +14,7 @@ const HEART = 'M512 652 C452 606 402 566 402 512 C402 472 430 444 466 444 C486 4
 
 let ids = 0;
 
-/** The flame at `size` (its height). `lit` false draws it grey. `flicker` sways it softly, forever. */
+/** The flame at `size` (its height). `lit` false draws it grey. `flicker` sways it softly for a while, then it rests. */
 export function Flame({ size = 24, lit = true, flicker = false }: { size?: number; lit?: boolean; flicker?: boolean }) {
   const id = `fl${++ids}`;
   const s = useSharedValue(0);
@@ -23,9 +23,13 @@ export function Flame({ size = 24, lit = true, flicker = false }: { size?: numbe
     s.set(
       withRepeat(
         withSequence(withTiming(1, { duration: 900, easing: Easing.inOut(Easing.sin) }), withTiming(-1, { duration: 1100, easing: Easing.inOut(Easing.sin) })),
-        -1,
+        // A few sways, then still: a flame flickering forever kept Home drawing every frame.
+        6,
         true,
-        undefined,
+        () => {
+          'worklet';
+          s.set(withTiming(0, { duration: 600 }));
+        },
         ReduceMotion.System,
       ),
     );

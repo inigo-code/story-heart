@@ -71,6 +71,13 @@ export async function libraries(s: Server): Promise<AbsLibrary[]> {
   return l;
 }
 
+/** How many books a server holds, across its book libraries (one small question each). */
+export async function bookCount(s: Server): Promise<number> {
+  let n = 0;
+  for (const l of await libraries(s)) n += (await api<{ total?: number }>(s, `/api/libraries/${l.id}/items?limit=1&page=0&minified=1`)).total ?? 0;
+  return n;
+}
+
 /** The libraries and a library's first books as last seen, to show at once while the server is asked again. */
 export const keptLibraries = (s: Server) => keptList<AbsLibrary[]>(`${s.id}:libs`);
 export const keptItems = (s: Server, library: string) => keptList<{ items: AbsItem[]; total: number }>(`${s.id}:${library}:0`);

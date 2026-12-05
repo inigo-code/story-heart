@@ -5,7 +5,8 @@ import Animated, { interpolate, useAnimatedScrollHandler, useAnimatedStyle, useS
 import type { SharedValue } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { COLLECTIONS, allBooks } from '@/lib/catalog';
+import { COLLECTIONS, allBooks, libraryCounts } from '@/lib/catalog';
+import { refreshCounts } from '@/lib/serverCount';
 import { audioPlayable, bookOf, isComic, rescanAudio, useMyBooks, type MyAudio } from '@/lib/mybooks';
 import { play } from '@/lib/player';
 import { hostOf, nameOf, removeServer, renameServer, useServers } from '@/lib/servers';
@@ -122,6 +123,12 @@ function NetLibrary() {
   const router = useRouter();
   const servers = useServers();
   const add = () => router.push('/sources');
+  // Each library's book count, asked behind the page once a day.
+  useEffect(() => {
+    if (!servers.length) return;
+    const t = setTimeout(refreshCounts, 1500);
+    return () => clearTimeout(t);
+  }, [servers.length]);
   return (
     <Rise i={1} style={{ marginTop: 26 }}>
       <SectionHead title="Net Library" sub={servers.length ? 'Your own servers and catalogues' : 'Your Calibre, Kavita, Komga or Audiobookshelf, and free catalogues'} />
@@ -137,7 +144,10 @@ function NetLibrary() {
                 { icon: 'delete-outline', label: 'Take this library off', onPress: () => removeServer(sv.id) },
               ]);
             }}
-            accessibilityRole="button" accessibilityLabel={`${nameOf(sv)}, ${sv.kind === 'abs' ? 'audiobooks and podcasts' : 'books and comics'}`} scale={0.97} style={styles.net}>
+            accessibilityRole="button"
+            accessibilityLabel={`${nameOf(sv)}, ${sv.count ? `${sv.count} ${sv.kind === 'abs' ? 'titles' : 'books'}` : sv.kind === 'abs' ? 'audiobooks and podcasts' : 'books and comics'}`}
+            scale={0.97}
+            style={styles.net}>
             <View style={styles.netIcon}>
               <Icon name={sv.kind === 'abs' ? 'headphones' : 'dns'} size={22} filled />
             </View>
@@ -146,7 +156,7 @@ function NetLibrary() {
                 {nameOf(sv)}
               </T>
               <T v="meta" color={C.ink2} numberOfLines={1}>
-                {sv.kind === 'abs' ? 'Audiobooks, podcasts' : 'Books, comics'}
+                {sv.count ? `${sv.count.toLocaleString('en-IN')} ${sv.kind === 'abs' ? (sv.count === 1 ? 'title' : 'titles') : sv.count === 1 ? 'book' : 'books'}` : sv.kind === 'abs' ? 'Audiobooks, podcasts' : 'Books, comics'}
               </T>
             </View>
           </Tap>
@@ -173,6 +183,7 @@ export default function Library() {
   const shown = allBooks().filter((b) => filter === 'all' || (filter === 'audio' ? !!b.audiobook : b.lang === filter || b.tags.includes(filter)));
   const mostRead = filter === 'all' || filter === 'en' || filter === 'audio' ? shown.filter((b) => b.id.startsWith('pg-')).slice(0, ON_SHELF) : [];
   const seeAll = (tags: string[], title: string) => router.push({ pathname: '/kind/[tag]', params: { tag: tags.join(','), title } });
+  const counts = libraryCounts();
   const featured = FEATURED.map((id) => shown.find((b) => b.id === id)).filter(Boolean) as Book[];
   // With Audiobooks chosen every shelf is audiobooks, so their own row steps aside.
   const listen = filter === 'audio' ? [] : shown.filter((b) => b.audiobook);
@@ -211,7 +222,26 @@ export default function Library() {
       <NetLibrary />
       <ArticlesShelf i={2} />
 
-      <SectionHead title="Free library" sub="Free to read, listen to and keep: classics, Tamil books and comics" style={{ marginTop: 26 }} />
+      <SectionHead title="Free library" sub={`${counts.total.toLocaleString('en-IN')} books, free to read, listen to and keep`} style={{ marginTop: 26 }} />
+      {/* What's in it, by where it comes from: each opens in full. */}
+      <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: GUTTER, marginTop: 14 }}>
+        {[
+          { icon: 'menu-book' as const, n: counts.gutenberg, label: 'Gutenberg', go: () => seeAll(['*'], 'Project Gutenberg') },
+          { icon: 'headphones' as const, n: counts.audio, label: 'Audiobooks', go: () => seeAll(['audio'], 'Audiobooks') },
+          { icon: 'translate' as const, n: counts.tamil, label: 'தமிழ்', go: () => seeAll(['ta'], 'Tamil books') },
+          { icon: 'collections' as const, n: counts.comics, label: 'Comics', go: () => seeAll(['Comics & graphic novels'], 'Comics') },
+        ].map((k) => (
+          <Tap key={k.label} onPress={k.go} accessibilityRole="button" accessibilityLabel={`${k.label}, ${k.n} books`} scale={0.96} style={styles.count}>
+            <Icon name={k.icon} size={18} color={C.ink2} />
+            <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ fontFamily: F.display, fontSize: 21, lineHeight: 25, color: C.ink }}>
+              {k.n.toLocaleString('en-IN')}
+            </T>
+            <T v="small" color={C.ink2} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+              {k.label}
+            </T>
+          </Tap>
+        ))}
+      </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 8, paddingTop: 14 }}>
         {FILTERS.map((f) => {
           const on = f.id === filter;
@@ -255,7 +285,7 @@ export default function Library() {
       {listen.length ? (
         <Later height={320}>
           <Rise i={3} style={{ marginTop: 26 }}>
-            <SectionHead title="Audiobooks" sub="Free, read by volunteers" onPress={() => seeAll(['audio'], 'Audiobooks')} />
+            <SectionHead title="Audiobooks" sub={`${listen.length.toLocaleString('en-IN')}, free, read by volunteers`} onPress={() => seeAll(['audio'], 'Audiobooks')} />
             <BookRow books={listen.slice(0, ON_SHELF)} width={108} titled />
           </Rise>
         </Later>
@@ -281,7 +311,7 @@ export default function Library() {
         return (
           <Later key={sh.title} height={290}>
             <Rise i={5 + i} style={{ marginTop: 26 }}>
-              <SectionHead title={sh.title} onPress={more ? () => seeAll(sh.tags, sh.title) : undefined} />
+              <SectionHead title={sh.title} sub={`${books.length.toLocaleString('en-IN')} ${books.length === 1 ? 'book' : 'books'}`} onPress={more ? () => seeAll(sh.tags, sh.title) : undefined} />
               <BookRow books={books.slice(0, ON_SHELF)} width={108} titled />
             </Rise>
           </Later>
@@ -377,6 +407,7 @@ function FeaturedCard({ b, i, x, step, card }: { b: Book; i: number; x: SharedVa
 }
 
 const styles = StyleSheet.create({
+  count: { flex: 1, alignItems: 'center', gap: 2, paddingVertical: 12, paddingHorizontal: 4, borderRadius: R.md, backgroundColor: C.band },
   net: { width: 150, minHeight: 112, borderRadius: R.card, backgroundColor: C.band, padding: 14, gap: 12, justifyContent: 'space-between' },
   netIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' },
   search: {

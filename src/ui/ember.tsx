@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import { DARK } from './theme';
@@ -7,7 +7,7 @@ import { DARK } from './theme';
 // Ember: the story flame with a face, Story Heart's companion (Inigo, 2026-12-05: "unique elements like Duolingo or
 // Libby"). It is the streak's own flame, so it keeps the flame's colours (the only colour the interface has of its own):
 // glad when today's reading is done, waiting while it isn't, cheering at a milestone, asleep when the streak is out.
-// It sways and blinks now and then (on the UI thread, still under reduce motion), and is drawn only where it speaks:
+// It sways a little when it appears and blinks now and then (still under reduce motion), and is drawn only where it speaks:
 // Home's line, the streak page, the celebration and empty pages; never in a list.
 
 export type Mood = 'glad' | 'waiting' | 'cheer' | 'asleep' | 'curious';
@@ -33,19 +33,25 @@ export function Ember({ size = 64, mood = 'glad', lit = true, still = false }: {
   const sleeping = !lit || mood === 'asleep';
   const sway = useSharedValue(0);
   const blink = useSharedValue(1);
+  // It sways for a few breaths when it appears, then rests; a blink now and then is one short animation from a timer.
+  // Nothing runs between them, so a still Home draws no frames (a loop forever kept the phone drawing all the time).
   useEffect(() => {
     if (still) return;
     sway.set(
       withRepeat(
         withSequence(withTiming(1, { duration: sleeping ? 1800 : 1000, easing: Easing.inOut(Easing.sin) }), withTiming(-1, { duration: sleeping ? 2000 : 1200, easing: Easing.inOut(Easing.sin) })),
-        -1,
+        3,
         true,
-        undefined,
+        () => {
+          'worklet';
+          sway.set(withTiming(0, { duration: 600 }));
+        },
         ReduceMotion.System,
       ),
     );
     if (sleeping) return;
-    blink.set(withRepeat(withSequence(withDelay(3400, withTiming(0.1, { duration: 80 })), withTiming(1, { duration: 120 })), -1, false, undefined, ReduceMotion.System));
+    const t = setInterval(() => blink.set(withSequence(withTiming(0.1, { duration: 80, reduceMotion: ReduceMotion.System }), withTiming(1, { duration: 120, reduceMotion: ReduceMotion.System }))), 4200);
+    return () => clearInterval(t);
   }, [still, sleeping, sway, blink]);
   const body = useAnimatedStyle(() => ({
     transform: [{ translateY: size * 0.5 }, { rotate: `${sway.get() * (mood === 'cheer' ? 5 : 2.5)}deg` }, { scaleY: 1 + sway.get() * 0.03 }, { translateY: -size * 0.5 }],
@@ -112,7 +118,10 @@ export function emberLine(streak: number, minutes: number, goal: number, name?: 
   const first = name?.trim().split(/\s+/)[0];
   const you = first ? `, ${first}` : '';
   if (minutes >= goal) return { mood: 'glad', line: streak > 1 ? `Day ${streak}, done. See you tomorrow${you}.` : `Lit for today. See you tomorrow${you}.` };
-  if (minutes > 0) return { mood: 'curious', line: `${Math.max(1, Math.ceil(goal - minutes))} more minutes and today counts.` };
+  if (minutes > 0) {
+    const left = Math.max(1, Math.ceil(goal - minutes));
+    return { mood: 'curious', line: `${left} more ${left === 1 ? 'minute' : 'minutes'} and today counts.` };
+  }
   if (streak <= 0) return { mood: 'asleep', line: 'Read or listen for a while, and I’ll light up.' };
   const h = new Date().getHours();
   if (h >= 20) return { mood: 'waiting', line: `${streak} ${streak === 1 ? 'day' : 'days'} lit so far. A few pages before bed?` };

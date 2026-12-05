@@ -94,7 +94,7 @@ export function MiniPlayer({ ink, cream }: { ink: string; cream: string }) {
 
 /** Pages off the tabs where the mini player shows at the foot: everywhere one might look while listening, not the
  * reader or the player, and not a page for typing (its field and keyboard need the room). */
-const WITH_MINI = new Set(['book', 'show', 'collection', 'kind', 'entry', 'shelf', 'downloads', 'mine', 'server', 'chart', 'stats', 'streak', 'goal', 'recap', 'profile', 'about', 'backup', 'sources', 'podcast-folder', 'summaries', 'articles']);
+const WITH_MINI = new Set(['book', 'likes', 'whats-new', 'credits', 'show', 'collection', 'kind', 'entry', 'shelf', 'downloads', 'mine', 'server', 'chart', 'stats', 'streak', 'goal', 'recap', 'profile', 'about', 'backup', 'sources', 'podcast-folder', 'summaries', 'articles']);
 
 export function PageMini() {
   const insets = useSafeAreaInsets();

@@ -70,6 +70,11 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   on Reading touched last, its percent and a nudge to finish it ("Listen" when the player's last audiobook is that
   book); none on a day already read; a tap opens `/entry/[id]`. `reminderBook` (on) keeps it plain when off, and so does App lock (PLAN.md). Tried on
   the emulator by moving its clock to the next evening: the note came and its tap opened the book.
+- **Counts, pages and a lighter Home (QA.md 146), test APK `dist/storyheart-1.0.1-test17.apk`:** Library counts its
+  free books by source (`libraryCounts`) and on each shelf; Net Library cards show a count (`serverCount.ts`, once a
+  day; OPDS only when the catalogue says, via totalResults or a single page). What's new, Credits and What you like are
+  pages. You's Daily reading is a menu (it used to reset `onboarded`). Ember opens the book being read. Ember and the
+  flame stop animating after a few sways.
 - **Player, sync and calmer pages (QA.md 142), test APK `dist/storyheart-1.0.1-test12.apk`:** the player is a
   `transparentModal` closed by a pull down (a `PanResponder` driving a Reanimated value: there is no gesture library;
   adding react-native-gesture-handler would let it run on the UI thread). Read later, feeds and Summaries progress

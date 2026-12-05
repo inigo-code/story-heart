@@ -681,7 +681,29 @@ export function freeArt(id: string): CoverArt | undefined {
 export const gutenbergBooks = (): Book[] => gutenberg().list;
 
 /** Every free book: the hand-picked ones, then the comics, the English library and the two Tamil ones. */
-export const allBooks = (): Book[] => [...BOOKS, ...pepperCarrot().list, ...gutenberg().list, ...tamil().list, ...freeTamil().list];
+// Every free book, made once: the lists are fixed for the app's life, and Library, Search and the shelves ask for it at
+// each draw (a new array of thousands each time).
+let everyBook: Book[] | null = null;
+export const allBooks = (): Book[] => (everyBook ??= [...BOOKS, ...pepperCarrot().list, ...gutenberg().list, ...tamil().list, ...freeTamil().list]);
+
+let counted: { total: number; gutenberg: number; audio: number; tamil: number; comics: number } | null = null;
+/** How many free books, in all and by where they come from or what they are (Library's counts). */
+export function libraryCounts() {
+  if (counted) return counted;
+  const all = allBooks();
+  let gutenberg = 0;
+  let audio = 0;
+  let tamil = 0;
+  let comics = 0;
+  for (const b of all) {
+    if (b.id.startsWith('pg-')) gutenberg++;
+    if (b.audiobook) audio++;
+    if (b.lang === 'ta') tamil++;
+    if (b.tags.includes('Comics & graphic novels')) comics++;
+  }
+  counted = { total: all.length, gutenberg, audio, tamil, comics };
+  return counted;
+}
 
 export const book = (id: string): Book | undefined =>
   id.startsWith('my-') ? mineBook(id) : id.startsWith('ar-') ? articleBook(id) : (BOOKS.find((b) => b.id === id) ?? libraryBook(id));

@@ -11,7 +11,7 @@ import { storage } from './storage';
 
 export type ServerKind = 'opds' | 'abs';
 
-export type Server = { id: string; kind: ServerKind; name: string; url: string; user?: string; at: number; /** The reader's own name for it. */ label?: string };
+export type Server = { id: string; kind: ServerKind; name: string; url: string; user?: string; at: number; /** The reader's own name for it. */ label?: string; /** How many books it holds, and when that was counted. */ count?: number; countedAt?: number };
 
 const KEY = 'servers';
 let list: Server[] = load();
@@ -110,6 +110,8 @@ export function removeServer(id: string) {
 }
 
 export const serverById = (id: string) => list.find((x) => x.id === id);
+/** Every server, outside React. */
+export const servers = () => list;
 
 /** A server's name as shown: its own name, or, for one added by its address alone, the kind of library it is (its
  * address goes underneath, small). */
@@ -128,6 +130,12 @@ export function renameServer(id: string, name: string) {
   if (!s) return;
   const label = name.trim().slice(0, 40) || undefined;
   save(list.map((x) => (x.id === id ? { ...x, label } : x)));
+}
+
+/** Keep how many books a server holds (counted behind Library, once a day). */
+export function setCount(id: string, count: number | undefined) {
+  if (!list.some((x) => x.id === id)) return;
+  save(list.map((x) => (x.id === id ? { ...x, count, countedAt: Date.now() } : x)));
 }
 
 /** Give a server the name its catalogue calls itself, when it was added by its address alone. */

@@ -6,6 +6,7 @@ import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring } 
 import { BOOKS, COLLECTIONS, picksFor, todaysPick } from '@/lib/catalog';
 import type { Book } from '@/lib/catalog';
 import { SHELVES, useDiary } from '@/lib/diary';
+import type { Entry as DiaryEntry } from '@/lib/diary';
 import { useProfile } from '@/lib/profile';
 import { previewCelebration, useProgress } from '@/lib/progress';
 import { useSettings } from '@/lib/settings';
@@ -13,7 +14,7 @@ import { finishedIn } from '@/lib/stats';
 import { Avatar } from '@/ui/avatar';
 import { BookCover, BookRow, CollectionCard } from '@/ui/books';
 import { tintOf } from '@/ui/cover';
-import { ContinueCard, RefCover, SHELF_ICON, artOf } from '@/ui/diary';
+import { ContinueCard, RefCover, SHELF_ICON, artOf, openContinue } from '@/ui/diary';
 import { Ember, emberLine } from '@/ui/ember';
 import { DayBadges, Ring, Week } from '@/ui/goal';
 import { listenTo } from '@/ui/listen';
@@ -69,7 +70,7 @@ export default function Home() {
           )}
         </>
       }>
-      <EmberSays streak={streak} minutes={minutes} goal={s.dailyMinutes || 15} name={me.name} />
+      <EmberSays streak={streak} minutes={minutes} goal={s.dailyMinutes || 15} name={me.name} book={reading[0]} />
       {reading.length ? (
         <Rise i={0} style={{ marginTop: 4, marginBottom: 26 }}>
           <SectionHead title="Continue" onPress={() => router.push({ pathname: '/shelf', params: { s: 'reading' } })} />
@@ -209,12 +210,15 @@ export default function Home() {
   );
 }
 
-/** Ember, the streak's flame, says where today stands; a tap opens the streak. */
-function EmberSays({ streak, minutes, goal, name }: { streak: number; minutes: number; goal: number; name: string }) {
+/** Ember, the streak's flame, says where today stands, and a tap does what it asks: back into the book being read
+ * (the streak badge beside the title is the way to the streak), or to the library for a first book. */
+function EmberSays({ streak, minutes, goal, name, book }: { streak: number; minutes: number; goal: number; name: string; book?: DiaryEntry }) {
   const router = useRouter();
   const { mood, line } = emberLine(streak, minutes, goal, name);
+  const act = book ? 'Read' : 'Find a book';
+  const go = () => (book ? openContinue(router as never, book) : router.push('/library'));
   return (
-    <Tap onPress={() => router.push('/streak')} accessibilityRole="button" accessibilityLabel={`Ember: ${line}`} scale={0.98} style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6, paddingHorizontal: GUTTER, marginTop: -14, marginBottom: 24 }}>
+    <Tap onPress={go} accessibilityRole="button" accessibilityLabel={`Ember: ${line} ${book ? `Read ${book.book.title}` : 'Find a book'}`} scale={0.98} style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6, paddingHorizontal: GUTTER, marginTop: -14, marginBottom: 24 }}>
       <Ember size={62} mood={mood} lit={mood !== 'asleep'} />
       <View style={{ flex: 1, marginBottom: 10 }}>
         {/* The bubble's tail, a turned square under its left edge. */}
@@ -223,6 +227,12 @@ function EmberSays({ streak, minutes, goal, name }: { streak: number; minutes: n
           <T v="body" style={{ fontSize: 15.5, lineHeight: 21 }}>
             {line}
           </T>
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4, gap: 2 }}>
+            <T v="label" numberOfLines={1} style={{ fontSize: 14, flexShrink: 1 }}>
+              {book ? `${act} ${book.book.title}` : act}
+            </T>
+            <Icon name="chevron-right" size={18} color={C.ink} />
+          </View>
         </View>
       </View>
     </Tap>

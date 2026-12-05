@@ -80,5 +80,10 @@ export const WHATS_NEW = {
     'Home, Library and Quotes glow in the colour of the book you’re reading.',
     'Your covers stand on wooden shelves.',
     'The reading reminder now names the book you’re reading and how far along you are, to help you finish it, and skips a day you’ve already read. Tap it to go straight to the book. You can keep the book’s name off your lock screen.',
+    'Library counts its books: how many from Project Gutenberg, audiobooks, Tamil books and comics, how many on each shelf, and how many in each of your Net Libraries.',
+    'What’s new and Credits each have their own page, in About.',
+    'Change your daily reading minutes and the kinds of book you like straight from You, without going through the welcome again.',
+    'Tap Ember on Home to go straight back to your book.',
+    'Home is lighter: Ember and the streak flame settle after a moment instead of moving all the time.',
   ],
 };
