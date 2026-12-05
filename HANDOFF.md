@@ -13,6 +13,13 @@ it and release **1.0.1** after a full test pass. `QA.md` holds that pass: every 
 app beside the best app of its kind. 1.0.1 (versionCode 4, What's new id 2) is in the working tree; it ships when every
 QA.md item marked 1.0.1 is done and tested.
 
+**1.0.1 is built (2026-12-06)**, every QA.md item done: EAS production bundle `dist/storyheart-1.0.1.aab`
+(versionCode 5, build `1c1a02e3`) and preview APK `dist/storyheart-1.0.1.apk` (versionCode 6, ARM, build `c7c289e6`),
+both from `978c017`'s tree, signed with the upload key below, permissions as test23, Solar's icons, the Supabase
+project in the bundle. Play notes: `Tools\expo\play-notes\story-heart-1.0.1.txt`. Not yet done: pushing, the GitHub
+release, F-Droid, the sites (Story Heart's with invite.html and privacy.html, Heart Apps Home) and Play (Inigo uploads
+by hand to a closed test).
+
 - **GitHub:** inigo-code/story-heart is public. Release `v1.0.0` (at `0a09856`) is back to a draft, so
   `releases/latest/download/storyheart.apk` answers 404 (and the README's download links with it) until 1.0.1.
 - **F-Droid:** the 1.0.0 APK moved to `Heart Apps\Story Heart F-Droid\held\`; the repo's index is empty.
