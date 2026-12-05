@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Platform, TextInput, View } from 'react-native';
 
 import { removeMyPhotos } from '@/lib/profile';
-import { accountsOn, deleteAccount, sendCode, signOut, syncNow, useSync, verifyCode } from '@/lib/sync';
+import { REVIEW_EMAIL, accountsOn, deleteAccount, sendCode, signInReview, signOut, syncNow, useSync, verifyCode } from '@/lib/sync';
 import { Rise, tick } from '@/ui/motion';
 import { Button, Group, Icon, Page, T } from '@/ui/parts';
 import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
@@ -32,9 +32,12 @@ export default function Account() {
   const [leaving, setLeaving] = useState(false);
   const field = [{ minHeight: 52, borderRadius: R.md, backgroundColor: C.band, paddingHorizontal: 16, color: C.ink }, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null];
   const valid = /^\S+@\S+\.\S+$/.test(email.trim());
+  // Play's reviewers sign in with a password (see REVIEW_EMAIL); everyone else gets a code.
+  const review = email.trim().toLowerCase() === REVIEW_EMAIL;
 
   const send = async () => {
     if (!valid || busy) return;
+    if (review) return setSent(true);
     tick();
     setBusy(true);
     setProblem('');
@@ -44,11 +47,11 @@ export default function Account() {
     else setSent(true);
   };
   const verify = async () => {
-    if (code.trim().length < 6 || busy) return;
+    if ((review ? !code : code.trim().length < 6) || busy) return;
     tick();
     setBusy(true);
     setProblem('');
-    const p = await verifyCode(email, code);
+    const p = review ? await signInReview(code) : await verifyCode(email, code);
     setBusy(false);
     if (p) setProblem(p);
     else {
@@ -184,7 +187,21 @@ export default function Account() {
           style={[...field, inputFont(F.sans, 16, email)]}
           onSubmitEditing={send}
         />
-        {sent ? (
+        {sent && review ? (
+          <TextInput
+            value={code}
+            onChangeText={setCode}
+            placeholder="Password"
+            placeholderTextColor={C.mute}
+            selectionColor={C.flame}
+            secureTextEntry
+            autoCapitalize="none"
+            autoCorrect={false}
+            accessibilityLabel="Password"
+            style={[...field, inputFont(F.sans, 16, code)]}
+            onSubmitEditing={verify}
+          />
+        ) : sent ? (
           <TextInput
             value={code}
             onChangeText={(v) => setCode(v.replace(/\D/g, '').slice(0, 8))}
@@ -200,7 +217,7 @@ export default function Account() {
           />
         ) : null}
       </Rise>
-      {sent ? (
+      {sent && !review ? (
         <T v="meta" color={C.ink2} style={{ paddingHorizontal: GUTTER, marginTop: 10 }}>
           {`We sent a code to ${email.trim()}. It can take a minute; check the spam folder too.`}
         </T>
@@ -213,11 +230,11 @@ export default function Account() {
       <Rise i={2} style={{ paddingHorizontal: GUTTER, marginTop: 18, gap: 8 }}>
         {sent ? (
           <>
-            <Button label={busy ? 'Signing in…' : 'Sign in'} icon="login" disabled={code.trim().length < 6} busy={busy} onPress={verify} />
-            <Button small kind="quiet" label="Send a new code" onPress={send} disabled={busy} />
+            <Button label={busy ? 'Signing in…' : 'Sign in'} icon="login" disabled={review ? !code : code.trim().length < 6} busy={busy} onPress={verify} />
+            {review ? null : <Button small kind="quiet" label="Send a new code" onPress={send} disabled={busy} />}
           </>
         ) : (
-          <Button label={busy ? 'Sending…' : 'Email me a code'} icon="mail-outline" disabled={!valid} busy={busy} onPress={send} />
+          <Button label={busy ? 'Sending…' : review ? 'Next' : 'Email me a code'} icon="mail-outline" disabled={!valid} busy={busy} onPress={send} />
         )}
       </Rise>
     </Page>

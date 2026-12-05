@@ -281,6 +281,17 @@ export async function sendCode(email: string): Promise<string | null> {
   return error ? plainly(error, 'send') : null;
 }
 
+/** Google Play's reviewers can't read a code sent by email, so this one address signs in with a password instead. Its
+ * account is made by hand in Supabase (Authentication, Add user, with a password); the password is given to Play only. */
+export const REVIEW_EMAIL = 'storyheart-review@inigo.co.in';
+
+/** Sign in the review account with its password. */
+export async function signInReview(password: string): Promise<string | null> {
+  if (!supabase) return 'Accounts aren’t open yet.';
+  const { error } = await supabase.auth.signInWithPassword({ email: REVIEW_EMAIL, password });
+  return error ? (/network|fetch|timed? ?out|connection/i.test(error.message) ? 'No connection. Check your internet and try again.' : 'That password isn’t right.') : null;
+}
+
 /** Sign in with the emailed code. */
 export async function verifyCode(email: string, code: string): Promise<string | null> {
   if (!supabase) return 'Accounts aren’t open yet.';
