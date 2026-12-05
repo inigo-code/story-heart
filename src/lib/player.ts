@@ -387,7 +387,8 @@ export function play(item: Playable, from?: { index: number; time?: number }) {
   if (state.queue.some((q) => q.key === item.key)) setQueue(state.queue.filter((q) => q.key !== item.key));
   const kept = saved.places[item.key];
   const at = from ?? (kept && !kept.done ? { index: kept.index, time: kept.time } : { index: 0, time: 0 });
-  const same = state.item?.key === item.key && loadedKey === `${item.key}#${at.index}`;
+  // Heard to the end, it starts again from the top, wherever the loaded file stands (at its end, or where it was paused).
+  const same = state.item?.key === item.key && loadedKey === `${item.key}#${at.index}` && !kept?.done;
   state = { ...state, item };
   saved.last = item;
   if (item.book) {
@@ -410,6 +411,7 @@ export function toggle() {
   const item = state.item;
   if (!item) return;
   if (!player || !loadedKey.startsWith(`${item.key}#`)) return play(item);
+  if (!state.playing && saved.places[item.key]?.done) return play(item);
   if (state.failed) {
     loadedUrl = '';
     return load_(state.index, state.time, true);
@@ -489,12 +491,22 @@ export const placeOf = (key: string): Kept | undefined => saved.places[key];
 /** Every kept place: what was begun and when, for Continue listening. */
 export const places = (): Record<string, Kept> => saved.places;
 
-/** Mark things heard to the end (or not heard, from the start). What's playing now is left as it is. */
+/** The one in the mini player, paused, takes a new place: it starts from there next time, not from where the loaded
+ * file stands. */
+function movePaused(p: Kept | undefined) {
+  loadedKey = '';
+  set({ index: p && !p.done ? p.index : 0, time: p && !p.done ? p.time : 0 });
+}
+
+/** Mark things heard to the end (or not heard, from the start). What's playing now is left as it is; what's paused in
+ * the mini player is marked too. */
 export function markHeard(keys: string[], heard: boolean) {
   for (const k of keys) {
-    if (k === state.item?.key) continue;
+    const current = k === state.item?.key;
+    if (current && state.playing) continue;
     if (heard) saved.places[k] = withClips(k, { index: 0, time: 0, at: Date.now(), done: true });
     else delete saved.places[k];
+    if (current) movePaused(saved.places[k]);
     shared(k);
   }
   persist();
@@ -504,9 +516,11 @@ export function markHeard(keys: string[], heard: boolean) {
 /** Put places back as they were (an Undo). What's playing now is left as it is. */
 export function putPlaces(before: Record<string, Kept | undefined>) {
   for (const [k, p] of Object.entries(before)) {
-    if (k === state.item?.key) continue;
+    const current = k === state.item?.key;
+    if (current && state.playing) continue;
     if (p) saved.places[k] = p;
     else delete saved.places[k];
+    if (current) movePaused(p);
     shared(k);
   }
   persist();

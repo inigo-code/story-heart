@@ -160,6 +160,11 @@ const fromArticle = (doc) => {
     const lang = doc.documentElement.getAttribute('lang') ?? a?.lang ?? ''
     if (!a?.content) return null
     const body = new DOMParser().parseFromString(`<body>${a.content}</body>`, 'text/html')
+    // Icons drawn in the page (a heading's link, a share button) aren't the article.
+    for (const s of body.querySelectorAll('svg')) {
+        const box = (s.getAttribute('viewBox') ?? '').trim().split(/[\s,]+/).map(Number)
+        if (s.closest('a, button') || (box.length === 4 && box[2] <= 64 && box[3] <= 64)) s.remove()
+    }
     // Its own first heading is the title again.
     const h1 = body.querySelector('h1')
     if (h1 && [a.title, untail(a.title ?? '', a.siteName ?? '')].some((t) => (t ?? '').trim() === h1.textContent.trim())) h1.remove()
@@ -168,7 +173,11 @@ const fromArticle = (doc) => {
     const line = [site, a.byline !== site ? a.byline : '', saved].filter(Boolean).map((s) => esc(String(s).trim())).join(' · ')
     // Its lead picture, fetched by the app when it was saved (the page itself fetches nothing).
     const lead = doc.querySelector('meta[name="story-heart-image"]')?.getAttribute('content') ?? ''
-    const picture = /^data:image\/[a-z+.-]+;base64,[A-Za-z0-9+/=]+$/i.test(lead) ? `<p class="lead"><img src="${lead}" alt=""/></p>` : ''
+    // Not when the article's own pictures came with it and it opens with one (most often the same picture).
+    const kept = (n) => n.localName === 'img' && /^data:image\//i.test(n.getAttribute('src') ?? '')
+    const opener = [...body.querySelectorAll('p, img')].find((n) => kept(n) || n.textContent.trim().length > 40)
+    const shown = (opener && kept(opener)) || [...body.querySelectorAll('img')].some((i) => i.getAttribute('src') === lead)
+    const picture = !shown && /^data:image\/[a-z+.-]+;base64,[A-Za-z0-9+/=]+$/i.test(lead) ? `<p class="lead"><img src="${lead}" alt=""/></p>` : ''
     const head = `<h1 class="title">${esc(title)}</h1>${line ? `<p class="byline"><small>${line}</small></p>` : ''}${picture}`
     return { html: head + clean(body), title, author: a.byline ?? a.siteName ?? '', lang }
 }
@@ -527,7 +536,8 @@ const sectionsOf = (html) => {
     let cur = []
     let size = 0
     for (const n of nodes) {
-        const len = n.outerHTML?.length ?? n.textContent.length
+        // A picture carried inside doesn't count: cut at it, a part would end before every picture.
+        const len = n.outerHTML?.replace(/src="data:[^"]*"/g, 'src=""').length ?? n.textContent.length
         if (cur.length && ((top && n.nodeName === top) || size + len > 200_000)) {
             parts.push(cur)
             cur = []

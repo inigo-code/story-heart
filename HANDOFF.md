@@ -55,6 +55,12 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **Pending items done (QA.md 121 to 123), test APK `dist/storyheart-1.0.1-test7.apk`:** a heard episode always plays
+  from the start, and Mark heard now marks what's paused in the mini player too (`markHeard`, `putPlaces`, `play`,
+  `toggle` in `player.ts`); streamed audio starts after 1 s of sound (`scripts/patch-expo-audio.mjs`, run by npm's
+  postinstall; on EAS too, as it runs `npm install`); saved articles keep their own pictures (`withPictures` in
+  `articles.ts`), and pictures no longer cut the reader's parts (`sectionsOf` in `reader/documents.js`). Still to check
+  on a phone: how much sooner streaming starts on mobile data (the emulator's fast connection shows no difference).
 - **Start, splash and key ideas (QA.md 118 to 120):** the libraries load one at a time well
   after start, and a single library book or cover no longer builds its whole library; the splash fades in 0.2 s and,
   through `plugins/withAppearanceAtStart.js`, is drawn in the look the reader chose (native: it needs a prebuild);
@@ -98,9 +104,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
     others refuse apps or give teasers, so aren't offered). Library has an Articles shelf.
   - Not reproduced: the freeze after pull to refresh, now also with six shows followed (refresh, then switching tabs
     at once). If it comes back on the phone, note how many shows and what was on screen.
-  - Still open: streaming's first seconds (ExoPlayer's 2.5 s start buffer needs a patch of expo-audio); a heard
-    episode (one marked Heard) started at 0:26 on the emulator rather than the start, to look into; articles keep only
-    their lead picture (the others would each need fetching into the file).
+  - Done since (QA.md 121 to 123): streaming's first seconds, a heard episode starting at 0:26, articles' pictures.
   Inigo's aim for 1.0.1: one app for everything read and heard, easy to find your way in, polished and smooth.
 
 - **Inigo's notes of 2026-12-04 (QA.md 56 to 63), in the working tree for 1.0.1:** the foot under the tab bar is fully

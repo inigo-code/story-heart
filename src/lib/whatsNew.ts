@@ -52,5 +52,7 @@ export const WHATS_NEW = {
     'Smoother moving between pages and scrolling, a spinner while podcasts or your own books come in, and old saved pages from the web tidied away by themselves.',
     'Text no longer runs over itself at the top and foot of the reader, and buttons work on the first tap.',
     'Story Heart opens sooner, and in the look you chose from the very first moment: no white flash if you read in the dark.',
+    'Audiobooks and episodes start sooner after you press Play, and an episode marked heard plays again from the start.',
+    'Articles you save keep all their pictures, not just the first, to see even offline.',
   ],
 };

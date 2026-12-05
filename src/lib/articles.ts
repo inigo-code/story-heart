@@ -184,6 +184,82 @@ async function dataUrl(url: string, max = 700_000): Promise<string | undefined> 
   }
 }
 
+/** An attribute's value in one tag, `&amp;` read as `&`. */
+function attrOf(tag: string, name: string): string | undefined {
+  const m = new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, 'i').exec(tag);
+  const v = (m?.[1] ?? m?.[2])?.trim();
+  return v ? v.replace(/&amp;/g, '&') : undefined;
+}
+
+/** The picture a tag means: a lazily loaded one's real address, else the one of a sensible size in its set, else its
+ * own. Logos, faces, icons, trackers and spacers are none. */
+function pictureOf(tag: string, base: string): string | undefined {
+  const w = Number(attrOf(tag, 'width')) || 0;
+  const h = Number(attrOf(tag, 'height')) || 0;
+  if ((w && w < 80) || (h && h < 60)) return undefined;
+  const set = attrOf(tag, 'data-srcset') ?? attrOf(tag, 'srcset');
+  let fromSet: string | undefined;
+  if (set) {
+    const sizes = set
+      .split(/\s*,\s+/)
+      .map((c) => {
+        const [url, d] = c.trim().split(/\s+/);
+        return { url, w: d && /w$/i.test(d) ? parseInt(d, 10) : 0 };
+      })
+      .filter((c): c is { url: string; w: number } => !!c.url);
+    const fit = sizes.filter((c) => c.w && c.w <= 1200).sort((a, b) => b.w - a.w)[0];
+    fromSet = (fit ?? sizes.sort((a, b) => a.w - b.w)[0])?.url;
+  }
+  const own = attrOf(tag, 'src');
+  const url = [attrOf(tag, 'data-src'), attrOf(tag, 'data-lazy-src'), attrOf(tag, 'data-original'), attrOf(tag, 'data-hi-res-src'), fromSet, own].find((u) => u && !/^data:/i.test(u));
+  if (!url || /\.svg(\?|$)/i.test(url)) return undefined;
+  if (/logo|avatar|icon|sprite|pixel|badge|spacer|blank\.|gravatar|emoji|tracking|beacon|1x1/i.test(`${url} ${attrOf(tag, 'class') ?? ''}`)) return undefined;
+  try {
+    return new URL(url, base).toString();
+  } catch {
+    return undefined;
+  }
+}
+
+const PICTURES = 16;
+const PICTURES_BYTES = 3_500_000;
+
+/** One picture at another size (the same address but for its query). */
+const samePicture = (a: string, b: string) => a.split(/[?#]/)[0] === b.split(/[?#]/)[0];
+
+/** The pictures of the article (in its <article> or <main>, else from its title on), fetched into data: addresses in
+ * the page itself, so they show in the reader and with no connection. A few at a time, at most 16 and about 3.5 MB;
+ * what doesn't come is left out by the reader. `have` holds pictures already fetched (the lead), by address; `lead`
+ * says whether the lead picture is among the article's own. */
+async function withPictures(html: string, base: string, have: Map<string, string | undefined>, lead?: string): Promise<{ html: string; lead: boolean }> {
+  const region = /<article[\s>][\s\S]*<\/article>/i.exec(html) ?? /<main[\s>][\s\S]*<\/main>/i.exec(html);
+  // With neither, what comes before the title is the site's own (its logo, its menus).
+  const from = region?.index ?? Math.max(0, html.search(/<h1[\s>]/i));
+  const to = region ? from + region[0].length : html.length;
+  const tags = [...html.slice(from, to).matchAll(/<img\b[^>]*>/gi)].map((m) => ({ tag: m[0], url: pictureOf(m[0], base) }));
+  const urls = [...new Set(tags.map((t) => t.url).filter((u): u is string => !!u))].slice(0, PICTURES);
+  let bytes = 0;
+  const queue = urls.filter((u) => !have.has(u));
+  await Promise.all(
+    Array.from({ length: 4 }, async () => {
+      for (let u = queue.shift(); u; u = queue.shift()) {
+        if (bytes >= PICTURES_BYTES) return;
+        const data = await dataUrl(u, 600_000);
+        if (data) bytes += data.length;
+        have.set(u, bytes <= PICTURES_BYTES ? data : undefined);
+      }
+    }),
+  );
+  const part = html.slice(from, to).replace(/<img\b[^>]*>/gi, (tag) => {
+    const u = pictureOf(tag, base);
+    const data = u ? have.get(u) : undefined;
+    if (!data) return tag;
+    const alt = attrOf(tag, 'alt');
+    return `<img src="${data}"${alt ? ` alt="${esc(alt)}"` : ''}>`;
+  });
+  return { html: html.slice(0, from) + part + html.slice(to), lead: !!lead && urls.some((u) => samePicture(u, lead) && have.get(u)) };
+}
+
 const inFlight = new Map<string, Promise<Article | undefined>>();
 
 /** Save a page for later (or open one from a feed, `saved: false`). Resolves to its article, which holds `state` when
@@ -256,13 +332,16 @@ async function fetchPage(id: string, link: string): Promise<Article | undefined>
   // A rough count from its paragraphs, for the minutes it takes.
   const words = [...html.matchAll(/<p[\s>][\s\S]*?<\/p>/gi)].reduce((n, m) => n + m[0].replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length, 0);
   // What runs is dropped before it is kept (the reader drops it too); the page's own marks of an article stay for
-  // Readability. The saved date and the lead picture go in as two marks of Story Heart's own.
+  // Readability. The saved date and the lead picture go in as two marks of Story Heart's own; the article's own
+  // pictures are fetched into it, and when the lead is one of them it isn't shown twice.
   const lead = image ? await dataUrl(image) : undefined;
+  const have = new Map<string, string | undefined>(image ? [[image, lead]] : []);
+  const page = await withPictures(html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<link[^>]*>/gi, ''), where, have, image);
   const marks =
     `<meta name="story-heart-article" content="${esc(`Saved ${whenSaved(a.savedAt)}`)}">` +
-    (lead ? `<meta name="story-heart-image" content="${lead}">` : '') +
+    (lead && !page.lead ? `<meta name="story-heart-image" content="${lead}">` : '') +
     `<meta name="story-heart-site" content="${esc(site)}">`;
-  const body = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<link[^>]*>/gi, '');
+  const body = page.html;
   const kept = /<head[^>]*>/i.test(body) ? body.replace(/<head[^>]*>/i, (h) => h + marks) : `<head>${marks}</head>${body}`;
   try {
     const size = keepText(id, kept);
