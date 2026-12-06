@@ -12,7 +12,7 @@ import { lengthLabel } from '@/lib/librivox';
 import { addFromServer, mineFrom, useMyBooks } from '@/lib/mybooks';
 import { SignIn, feed, keptFeed, kavitaRef, searchTemplate, searchUrl, type OpdsEntry, type OpdsFeed } from '@/lib/opds';
 import { play } from '@/lib/player';
-import { basicAuth, hostOf, isHome, nameOf, nameServer, removeServer, renameServer, serverById, useServers, type Server } from '@/lib/servers';
+import { basicAuth, hostOf, isHome, nameOf, nameServer, needsKey, removeServer, renameServer, serverById, setPassword, useServers, type Server } from '@/lib/servers';
 import { askName, openMenu } from '@/ui/menu';
 import { Progress } from '@/ui/progress';
 import { Tap, tick } from '@/ui/motion';
@@ -41,31 +41,62 @@ export default function ServerPage() {
     tick();
     openMenu(nameOf(server), [
       { icon: 'edit', label: 'Rename', onPress: () => askName('Name this library', server.label ?? nameOf(server), (n) => renameServer(server.id, n), hostOf(server.url)) },
+      ...(server.user ? [{ icon: 'key' as const, label: 'Change password', onPress: () => askPassword(server, () => toast('Password kept on this phone.', undefined, 'key')) }] : []),
       { icon: 'delete-outline', label: 'Take this library off', onPress: forget },
     ]);
   };
   return (
     // A long web address never makes the title: the library's name does, with its address small under it.
     <Page title={title || nameOf(server)} sub={title ? nameOf(server) : hostOf(server.url)} actions={!href ? <RoundButton name="more-horiz" label="More" onPress={more} /> : undefined}>
-      {server.kind === 'opds' ? <Catalogue server={server} href={href} /> : <Shelf server={server} words={q} />}
+      {/* A Kavita library from the account asks for its key first; once it's typed, the catalogue opens. */}
+      {needsKey(server) ? (
+        <Problem server={server} signIn home={isHome(server.url)} onRetry={() => toast('Key kept on this phone.', undefined, 'key')} />
+      ) : server.kind === 'opds' ? (
+        <Catalogue server={server} href={href} />
+      ) : (
+        <Shelf server={server} words={q} />
+      )}
     </Page>
   );
 }
 
 const field = [{ minHeight: 48, borderRadius: R.pill, backgroundColor: C.band, paddingHorizontal: 18, color: C.ink }, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null];
 
-function Problem({ signIn, home, onRetry }: { signIn?: boolean; home: boolean; onRetry: () => void }) {
+/** Ask for a library's password (a new phone has its name and address from the account, never its password), keep
+ * it, and try again. */
+function askPassword(server: Server, onRetry: () => void) {
+  const key = needsKey(server);
+  askName(
+    key ? 'Kavita’s key' : 'Password',
+    '',
+    (pw) => {
+      if (!pw) return;
+      void setPassword(server.id, pw).then(onRetry);
+    },
+    key ? 'Key' : 'Password',
+    { secure: true, max: 200, action: 'Sign in', icon: 'login', sub: server.user ? `For ${server.user} at ${nameOf(server)}. It stays on this phone.` : `For ${nameOf(server)}. It stays on this phone.` },
+  );
+}
+
+function Problem({ server, signIn, home, onRetry }: { server: Server; signIn?: boolean; home: boolean; onRetry: () => void }) {
+  const key = needsKey(server);
   return (
     <View style={{ marginHorizontal: GUTTER, marginTop: 12, backgroundColor: C.band, borderRadius: R.card, padding: 18, gap: 6 }}>
-      <T v="label">{signIn ? 'It wants signing in again' : 'The library isn’t answering'}</T>
+      <T v="label">{key ? 'It wants its key' : signIn ? 'It wants its password' : 'The library isn’t answering'}</T>
       <T v="meta" color={C.ink2}>
-        {signIn
-          ? 'Take it off and add it again with the right name and password.'
+        {key
+          ? 'Kavita’s key stays on the phone it was added on. Copy it from Kavita (your settings, OPDS) and paste it here once.'
+          : signIn
+          ? 'Passwords stay on the phone they were typed on. Type it here once, and it stays on this phone too.'
           : home
             ? 'Check that the phone can reach the server (at home, on its Wi-Fi), and try again.'
             : 'Check the connection and try again. If it still doesn’t answer, the catalogue may be down for a while.'}
       </T>
-      {signIn ? null : <Button kind="outline" label="Try again" icon="refresh" style={{ alignSelf: 'flex-start', marginTop: 8 }} onPress={() => (tick(), onRetry())} />}
+      {signIn ? (
+        <Button label={key ? 'Enter the key' : 'Enter the password'} icon="key" style={{ alignSelf: 'flex-start', marginTop: 8 }} onPress={() => (tick(), askPassword(server, onRetry))} />
+      ) : (
+        <Button kind="outline" label="Try again" icon="refresh" style={{ alignSelf: 'flex-start', marginTop: 8 }} onPress={() => (tick(), onRetry())} />
+      )}
     </View>
   );
 }
@@ -127,7 +158,7 @@ function Catalogue({ server, href }: { server: Server; href?: string }) {
     router.push({ pathname: '/server/[id]', params: { id: server.id, href: searchUrl(search, q.trim()), title: `“${q.trim()}”` } });
   };
 
-  if (failed) return <Problem signIn={failed === 'sign'} home={isHome(server.url)} onRetry={() => (setFailed(''), setTries((n) => n + 1))} />;
+  if (failed) return <Problem server={server} signIn={failed === 'sign'} home={isHome(server.url)} onRetry={() => (setFailed(''), setTries((n) => n + 1))} />;
   if (!page) return <Progress label={href ? 'Opening this shelf' : `Opening ${nameOf(server)}`} icon="dns" style={{ marginTop: 8 }} />;
   return (
     <View>
@@ -328,7 +359,7 @@ function Shelf({ server, words }: { server: Server; words?: string }) {
     }
   };
 
-  if (failed) return <Problem signIn={failed === 'sign'} home={isHome(server.url)} onRetry={() => (setFailed(''), setTries((n) => n + 1))} />;
+  if (failed) return <Problem server={server} signIn={failed === 'sign'} home={isHome(server.url)} onRetry={() => (setFailed(''), setTries((n) => n + 1))} />;
   if (!libs) return <Progress label={`Opening ${nameOf(server)}`} icon="headphones" style={{ marginTop: 8 }} />;
   const shown = found ?? list?.items;
   return (

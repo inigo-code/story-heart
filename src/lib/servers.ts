@@ -3,11 +3,13 @@ import { useSyncExternalStore } from 'react';
 
 import { hashOf } from './podcasts';
 import { storage } from './storage';
+import { syncable, touch } from './sync';
 
 // The reader's own libraries: OPDS catalogues (Kavita, Calibre-Web, Calibre's content server, Komga, COPS,
-// Ubooquity) and Audiobookshelf servers. Their names and addresses are kept with the app's data; a password is kept
-// only in the phone's secure store (Android's keystore), never in the app's data or a backup. Nothing is sent anywhere
-// but the reader's own server.
+// Ubooquity) and Audiobookshelf servers. Their names and addresses are kept with the app's data and, signed in, with
+// the reader's account, so they come back on another phone or after a reinstall. A password is kept only in the
+// phone's secure store (Android's keystore), never in the app's data, a backup or the account: on a new phone each
+// library asks for it once. A password is sent nowhere but the reader's own server.
 
 export type ServerKind = 'opds' | 'abs';
 
@@ -100,6 +102,7 @@ export async function addServer(s: { kind: ServerKind; name: string; url: string
   const server: Server = { id, kind: s.kind, name: s.name.trim() || hostOf(url), url, user: s.user?.trim() || undefined, at: Date.now() };
   await keepSecret(id, s.secret ?? '');
   save([...list.filter((x) => x.id !== id), server]);
+  touch('server', id);
   return server;
 }
 
@@ -107,6 +110,29 @@ export function removeServer(id: string) {
   void keepSecret(id, '');
   void keepSecret(`${id}.token`, '');
   save(list.filter((x) => x.id !== id));
+  touch('server', id);
+}
+
+/** Kavita's OPDS address holds its key (…/api/opds/<key>), and an address can hold a password (name:password@host):
+ * what syncs is the address without them, so neither leaves the phone. */
+const KEYED = /^(https?:\/\/.+?\/api\/opds\/)[^/]+/i;
+export const shareable = (url: string) => url.replace(KEYED, '$1').replace(/^(https?:\/\/[^/@:]+):[^/@]*@/i, '$1@');
+
+/** A Kavita library that came from the account: its key stayed on the phone it was added on. */
+export const needsKey = (s: Server) => s.kind === 'opds' && /\/api\/opds\/?$/i.test(s.url);
+
+/** A library's password, typed again (on a new phone, or when the server asks): kept like the first one, and its old
+ * sign-in token dropped so the next request signs in with it. For a Kavita library that came without its key, the key
+ * goes back into its address, which stays on this phone. */
+export async function setPassword(id: string, password: string) {
+  const s = list.find((x) => x.id === id);
+  if (s && needsKey(s)) {
+    const url = `${s.url.replace(/\/?$/, '/')}${password.trim()}`;
+    save(list.map((x) => (x.id === id ? { ...x, url } : x)));
+    return;
+  }
+  await keepSecret(id, password);
+  await keepSecret(`${id}.token`, '');
 }
 
 export const serverById = (id: string) => list.find((x) => x.id === id);
@@ -130,6 +156,7 @@ export function renameServer(id: string, name: string) {
   if (!s) return;
   const label = name.trim().slice(0, 40) || undefined;
   save(list.map((x) => (x.id === id ? { ...x, label } : x)));
+  touch('server', id);
 }
 
 /** Keep how many books a server holds (counted behind Library, once a day). */
@@ -144,7 +171,36 @@ export function nameServer(id: string, title: string) {
   const t = title.trim();
   if (!s || !t || t.length > 40 || nameOf(s) === s.name) return;
   save(list.map((x) => (x.id === id ? { ...x, name: t } : x)));
+  touch('server', id);
 }
+
+// What goes to the account: what the library is and where, and the reader's name for it. Not its count (each phone
+// counts for itself), and never a password or token.
+type Synced = Pick<Server, 'kind' | 'name' | 'url' | 'user' | 'at' | 'label'>;
+
+syncable('server', {
+  read: (id) => {
+    const s = list.find((x) => x.id === id);
+    if (!s) return undefined;
+    const r: Synced = { kind: s.kind, name: s.name, url: shareable(s.url), user: s.user, at: s.at, label: s.label };
+    return r;
+  },
+  apply: (id, data) => {
+    const r = data as Synced | null;
+    if (!r) {
+      if (list.some((x) => x.id === id)) removeServer(id);
+      return;
+    }
+    if (r.kind !== 'opds' && r.kind !== 'abs') return;
+    if (typeof r.url !== 'string' || !/^https?:\/\//i.test(r.url) || unsafe(r.url)) return;
+    const had = list.find((x) => x.id === id);
+    // This phone's own address (with Kavita's key) stays while it's the same library.
+    const url = had && shareable(had.url) === r.url ? had.url : r.url;
+    const next: Server = { ...had, id, kind: r.kind, name: String(r.name ?? ''), url, user: r.user || undefined, at: Number(r.at) || Date.now(), label: r.label || undefined };
+    save(had ? list.map((x) => (x.id === id ? next : x)) : [...list, next]);
+  },
+  all: () => Object.fromEntries(list.map((s) => [s.id, s.at])),
+});
 
 /** A list from a server as it was last seen, kept with the app's data, so its page shows at once. */
 export function keptList<T>(key: string): T | undefined {

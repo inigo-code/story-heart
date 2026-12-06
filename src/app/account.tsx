@@ -112,8 +112,8 @@ export default function Account() {
         <Rise i={1}>
           <T v="meta" color={C.ink2} style={{ paddingHorizontal: GUTTER, marginTop: 16 }}>
             Your shelves, quotes, places in books and recordings, bookmarks, minutes and goals sync with your other phones,
-            and your podcasts: the shows you follow, what you’ve heard and where you stopped, and Up next. Books and audio
-            files, your own servers and their passwords stay on each phone.
+            and your podcasts: the shows you follow, what you’ve heard and where you stopped, and Up next, and your Net
+            Libraries, without their passwords. Books and audio files stay on each phone.
           </T>
         </Rise>
 

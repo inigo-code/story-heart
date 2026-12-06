@@ -227,7 +227,7 @@ export default function Library() {
       {/* What's in it, by where it comes from: four cards, each with three of its covers standing at its foot, and each
           opens in full. */}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: GUTTER, marginTop: 14 }}>
-        <PartCard n={counts.gutenberg.n} label="Gutenberg classics" ids={counts.gutenberg.ids} width={half} onPress={() => seeAll(['*'], 'Project Gutenberg')} />
+        <PartCard n={counts.gutenberg.n} label="English classics" ids={counts.gutenberg.ids} width={half} onPress={() => seeAll(['*'], 'English classics')} />
         <PartCard n={counts.audio.n} label="Audiobooks" ids={counts.audio.ids} width={half} onPress={() => seeAll(['audio'], 'Audiobooks')} />
         <PartCard n={counts.tamil.n} label="Tamil books" ids={counts.tamil.ids} width={half} onPress={() => seeAll(['ta'], 'Tamil books')} />
         <PartCard n={counts.comics.n} label="Comics" ids={counts.comics.ids} width={half} onPress={() => seeAll(['Comics & graphic novels'], 'Comics')} />

@@ -73,7 +73,7 @@ export function MenuHost() {
 // ---------- A name to give (a library of the reader's own, so it shows as they call it) ----------
 
 /** A longer answer: up to `max` letters over a few lines, with its own button (a line to a friend, a reply). */
-export type AskOptions = { max?: number; lines?: boolean; action?: string; icon?: IconName; sub?: string };
+export type AskOptions = { max?: number; lines?: boolean; action?: string; icon?: IconName; sub?: string; /** A password: hidden as typed, kept as typed (not trimmed). */ secure?: boolean };
 
 let asking: { title: string; value: string; placeholder?: string; done: (name: string) => void; key: number; opts?: AskOptions } | null = null;
 const askers = new Set<() => void>();
@@ -118,7 +118,7 @@ function AskSheet({ ask }: { ask: NonNullable<typeof asking> }) {
   const save = () => {
     tick();
     closeAsk();
-    ask.done(v.trim());
+    ask.done(o.secure ? v : v.trim());
   };
   return (
     <SheetPressable style={{ backgroundColor: C.page, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 10, paddingHorizontal: GUTTER, paddingBottom: insets.bottom + 16, gap: 14 }}>
@@ -135,6 +135,9 @@ function AskSheet({ ask }: { ask: NonNullable<typeof asking> }) {
         autoFocus
         maxLength={o.max ?? 40}
         multiline={!!o.lines}
+        secureTextEntry={!!o.secure}
+        autoCapitalize={o.secure ? 'none' : undefined}
+        autoCorrect={o.secure ? false : undefined}
         textAlignVertical={o.lines ? 'top' : 'center'}
         placeholder={ask.placeholder}
         placeholderTextColor={C.mute}

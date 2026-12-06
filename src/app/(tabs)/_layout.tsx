@@ -12,10 +12,11 @@ import { Icon, T, useMiniRoom } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
 import { C, TAB_BAR, lift } from '@/ui/theme';
 
-// Story Heart's own tab bar: one solid ink pill. The open tab unfolds into a near-white capsule with its name beside its
-// icon, and the others stay as quiet icons, with room around them so none sits against the bar's edge. Search lives in
-// the tabs that have something to search (Library, Podcasts, Quotes), not here too. The reader's profile and settings
-// live behind the button at the top of Home.
+// Story Heart's own tab bar: one solid ink pill with four equal places, each an icon with its name under it. The open
+// tab's icon sits in a near-white capsule. Every tab keeps its place, so nothing moves as you go from one to the next
+// (a capsule that unfolded with the name beside the icon pushed the others along). Search lives in the tabs that have
+// something to search (Library, Podcasts, Quotes), not here too. The reader's profile and settings live behind the
+// button at the top of Home.
 const TABS: { name: string; icon: IconName; label: string }[] = [
   { name: 'index', icon: 'home', label: 'Home' },
   { name: 'library', icon: 'local-library', label: 'Library' },
@@ -27,6 +28,8 @@ const TABS: { name: string; icon: IconName; label: string }[] = [
 // colour; the bar stays dark, so it's the same by day. Black on it, by day and at night.
 const LIGHT = '#F2F2F2';
 const INK = '#111111';
+/** A tab at rest, its icon and name: quiet on the ink bar. */
+const REST = '#B9B4AC';
 
 type BarProps = {
   state: { index: number; routes: { name: string; key: string }[] };
@@ -35,7 +38,7 @@ type BarProps = {
 
 /** A tab's icon: filled and dark when it's the tab you're on. Tabs are switched many times a day, so it doesn't bounce. */
 function TabIcon({ name, on }: { name: IconName; on: boolean }) {
-  return <Icon name={name} size={22} color={on ? INK : '#B9B4AC'} filled={on} />;
+  return <Icon name={name} size={22} color={on ? INK : REST} filled={on} />;
 }
 
 /** The page's own colour rising from the foot of the screen to the middle of the bar, so what scrolls under the bar
@@ -106,7 +109,7 @@ function TabBar({ state, navigateToTab }: BarProps) {
             if (!tab) return null;
             const on = lit === r.name;
             return (
-              <View key={r.key}>
+              <View key={r.key} style={{ flex: 1 }}>
                 <Pressable
                   onPress={() => {
                     if (on) return;
@@ -117,15 +120,14 @@ function TabBar({ state, navigateToTab }: BarProps) {
                   accessibilityRole="tab"
                   accessibilityState={{ selected: on }}
                   accessibilityLabel={tab.label}
-                  style={{ minHeight: 46, minWidth: 44, borderRadius: 23, paddingHorizontal: on ? 14 : 11, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: on ? LIGHT : 'transparent' }}>
-                  <TabIcon name={tab.icon} on={on} />
-                  {/* The name comes with the capsule, in the same frame: a fade waited for the new page to draw, and the
-                      capsule showed empty for half a second, like a glitch. */}
-                  {on ? (
-                    <T v="label" color={INK} allowFontScaling={false} numberOfLines={1} style={{ fontSize: 13.5 }}>
-                      {tab.label}
-                    </T>
-                  ) : null}
+                  style={{ height: TAB_BAR.height, alignItems: 'center', justifyContent: 'center', gap: 3 }}>
+                  {/* The capsule is the same size on every tab, so lighting one changes a colour and nothing else. */}
+                  <View style={{ width: 58, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? LIGHT : 'transparent' }}>
+                    <TabIcon name={tab.icon} on={on} />
+                  </View>
+                  <T v="label" color={on ? LIGHT : REST} allowFontScaling={false} numberOfLines={1} style={{ fontSize: 11.5, lineHeight: 15 }}>
+                    {tab.label}
+                  </T>
                 </Pressable>
               </View>
             );
@@ -156,9 +158,7 @@ const styles = StyleSheet.create({
     backgroundColor: C.deep,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    // The capsule sits 10 from the top and foot (its radius plus 10 is the bar's, so the curves run together) and 16 from
-    // the ends: 8 put the first and last tab against the edge.
-    paddingHorizontal: 16,
+    // Four equal places; the first and last icons sit well in from the bar's rounded ends.
+    paddingHorizontal: 10,
   },
 });

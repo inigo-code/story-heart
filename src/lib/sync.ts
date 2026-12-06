@@ -11,10 +11,10 @@ import { supabase } from './supabase';
 // marked records go up, then whatever changed elsewhere comes down. The newer write wins (by the phone's own clock), and
 // a deletion goes up as a tombstone so the other phones learn of it. Podcasts too: the shows followed, the episodes
 // begun (for Continue listening) and Up next. Read later (each page fetched again on the other phone), the feeds
-// followed, and where each Summary was left. Book and audio files, the reader's own servers and their passwords, and
-// the app's settings never leave the phone.
+// followed, and where each Summary was left. The reader's Net Libraries too: each one's name, address and user name,
+// never its password. Book and audio files, the servers' passwords and the app's settings never leave the phone.
 
-export type Kind = 'entry' | 'quote' | 'position' | 'bookmarks' | 'place' | 'day' | 'prefs' | 'show' | 'episode' | 'queue' | 'profile' | 'article' | 'feed' | 'ideas';
+export type Kind = 'entry' | 'quote' | 'position' | 'bookmarks' | 'place' | 'day' | 'prefs' | 'show' | 'episode' | 'queue' | 'profile' | 'article' | 'feed' | 'ideas' | 'server';
 
 /** The kinds the server's table names (supabase/schema.sql checks them). Later kinds ride in 'prefs' as
  * `kind:id`, so a new kind needs no change on the server. */
