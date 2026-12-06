@@ -121,8 +121,11 @@ function TabBar({ state, navigateToTab }: BarProps) {
                   accessibilityState={{ selected: on }}
                   accessibilityLabel={tab.label}
                   style={{ height: TAB_BAR.height, alignItems: 'center', justifyContent: 'center', gap: 3 }}>
-                  {/* The capsule is the same size on every tab, so lighting one changes a colour and nothing else. */}
-                  <View style={{ width: 58, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? LIGHT : 'transparent' }}>
+                  {/* The capsule is the same size on every tab, so lighting one changes nothing else. It's always there,
+                      in its colour with its rounded ends, and only shows or hides: a see-through capsule that took its
+                      colour when lit came back on Android as a square, without its rounded ends. */}
+                  <View style={{ width: 58, height: 32, alignItems: 'center', justifyContent: 'center' }}>
+                    <View collapsable={false} style={[styles.capsule, { opacity: on ? 1 : 0 }]} />
                     <TabIcon name={tab.icon} on={on} />
                   </View>
                   <T v="label" color={on ? LIGHT : REST} allowFontScaling={false} numberOfLines={1} style={{ fontSize: 11.5, lineHeight: 15 }}>
@@ -152,6 +155,7 @@ export default function TabsLayout() {
 }
 
 const styles = StyleSheet.create({
+  capsule: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 16, backgroundColor: LIGHT },
   bar: {
     height: TAB_BAR.height,
     borderRadius: TAB_BAR.height / 2,

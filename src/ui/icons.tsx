@@ -3,10 +3,10 @@ import { Text } from 'react-native';
 import { GLYPHS } from './iconGlyphs';
 
 // Solar's icons (480 Design, CC BY 4.0; credited in About, Credits), made into two fonts by
-// tools/fonts/make_icon_fonts.py: Line Duotone for everything at rest, Bold Duotone for a chosen tab, a filled state or
-// a primary action. Code keeps Material Icons' names; the builder's MAP says which Solar icon draws each.
-// Each icon is two letters at one place: its second tone (no width), drawn in the same colour at half strength, then
-// its main lines. So an icon stays a single text view, as fast to draw as a letter.
+// tools/fonts/make_icon_fonts.py: Linear for everything at rest, Bold for a chosen tab, a filled state or a primary
+// action, each in one tone. Code keeps Material Icons' names; the builder's MAP says which Solar icon draws each.
+// An icon is one letter, a single text view, as fast to draw as a letter. (The fonts can still give an icon a second
+// tone, drawn just before it at half strength; the one-tone sets have none.)
 
 export type IconName = keyof typeof GLYPHS;
 

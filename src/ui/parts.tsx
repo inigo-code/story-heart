@@ -22,8 +22,8 @@ import type { TypeRole } from './theme';
 
 export type { IconName };
 
-/** An icon: Solar's line duotone at rest, its bold duotone when `filled` (an open tab, a chosen option, a primary
- * action). Its second tone is the same colour at half strength. */
+/** An icon: Solar's linear at rest, its bold when `filled` (an open tab, a chosen option, a primary action), in one
+ * tone. */
 export function Icon({ name, size = 24, color = C.ink, filled }: { name: IconName; size?: number; color?: string; filled?: boolean }) {
   const l = letters(name, filled);
   // Hidden from screen readers: the glyph would otherwise join a button's spoken name as an empty word, with a comma.

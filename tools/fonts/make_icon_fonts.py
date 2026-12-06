@@ -3,12 +3,12 @@
 Run from the project root:  python -I tools/fonts/make_icon_fonts.py [--fetch]   (needs fonttools and skia-pathops)
 --fetch first refreshes tools/fonts/solar/*.json from Iconify's public API (only the icons named in MAP).
 
-Writes assets/fonts/SolarLine.otf (Line Duotone: icons at rest) and assets/fonts/SolarBold.otf (Bold Duotone: a chosen
+Writes assets/fonts/SolarLine.otf (Linear: icons at rest) and assets/fonts/SolarBold.otf (Bold: a chosen
 tab, a filled state) and src/ui/iconGlyphs.ts (generated: each name's place in the fonts). The app keeps Material
 Icons' names (MAP's keys), so code reads as before; each name is drawn by the Solar icon on its right.
 
-Each icon is two glyphs at the same place: its main lines, and its second tone (Solar's half-opacity parts) with no
-width, set just before it. `Icon` draws the tone in the same colour at half strength, so an icon stays one text view.
+Each icon is two glyphs at the same place: its main lines, and its second tone (half-opacity parts, which the one-tone
+Linear and Bold sets don't have; the Duotone sets did, and read as half-lit buttons) with no width, set just before it. `Icon` draws the tone in the same colour at half strength, so an icon stays one text view.
 Solar's line icons are strokes; they are outlined here (skia-pathops), so the fonts draw exactly as the SVGs do.
 """
 import json
@@ -97,7 +97,7 @@ MAP = {
     "directions-bus": "bus", "coffee": "cup-hot", "weekend": "sofa", "backpack": "backpack", "bolt": "bolt",
 }
 
-VARIANTS = {"SolarLine": "line-duotone", "SolarBold": "bold-duotone"}
+VARIANTS = {"SolarLine": "linear", "SolarBold": "bold"}
 
 
 def fetch():
