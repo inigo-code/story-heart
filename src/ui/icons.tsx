@@ -11,8 +11,10 @@ import { GLYPHS } from './iconGlyphs';
 export type IconName = keyof typeof GLYPHS;
 
 export const ICON_FONTS = {
-  SolarLine: require('../../assets/fonts/SolarLine.otf'),
-  SolarBold: require('../../assets/fonts/SolarBold.otf'),
+  // New names for new drawings: Android draws a name with the copy built into the app (app.json), so the one-tone
+  // icons came by update under names the built app doesn't have. The two-tone ones were SolarLine and SolarBold.
+  SolarLinear: require('../../assets/fonts/SolarLinear.otf'),
+  SolarSolid: require('../../assets/fonts/SolarSolid.otf'),
 };
 
 const halves = new Map<string, string>();
@@ -40,10 +42,10 @@ export function half(color: string): string {
 }
 
 /** An icon's letters: its tone (or null when it has none) and its main lines, in the line or the bold font. */
-export function letters(name: IconName, filled?: boolean): { family: 'SolarLine' | 'SolarBold'; tone: string | null; main: string } {
+export function letters(name: IconName, filled?: boolean): { family: 'SolarLinear' | 'SolarSolid'; tone: string | null; main: string } {
   const [code, tones] = GLYPHS[name] ?? GLYPHS.circle;
   const toned = tones & (filled ? 2 : 1);
-  return { family: filled ? 'SolarBold' : 'SolarLine', tone: toned ? String.fromCharCode(code + 1) : null, main: String.fromCharCode(code) };
+  return { family: filled ? 'SolarSolid' : 'SolarLinear', tone: toned ? String.fromCharCode(code + 1) : null, main: String.fromCharCode(code) };
 }
 
 /** An icon set inside a line of text (one text view instead of a row of views). */
