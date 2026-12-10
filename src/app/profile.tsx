@@ -14,7 +14,7 @@ import { Rise, Tap } from '@/ui/motion';
 import { openMenu } from '@/ui/menu';
 import { restartApp, updatesOn } from '@/ui/updates';
 import { Button, Group, Icon, Page, Row, SectionHead, T } from '@/ui/parts';
-import { C, DARK, GUTTER, R } from '@/ui/theme';
+import { C, DARK, followPhone, GUTTER, R } from '@/ui/theme';
 
 // You: the reader's numbers, the account (optional), reading goals, downloads and settings, then About.
 
@@ -50,6 +50,7 @@ export default function Profile() {
         onPress: () => {
           if (a.id === s.appearance) return;
           setSettings({ appearance: a.id });
+          if (a.id === 'system') followPhone();
           setTimeout(restartApp, 350);
         },
       })),

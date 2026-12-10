@@ -32,6 +32,16 @@ try {
   // Older React Native: they follow the phone.
 }
 
+/** Before a restart into "Same as phone": drop this run's own look first. The look set above outlives a restart (the
+ * app restarts its code, not Android's window), so without this the next run would read this run's look as the phone's. */
+export function followPhone() {
+  try {
+    Appearance.setColorScheme?.('unspecified');
+  } catch {
+    // Older React Native: the phone's look returns at the next start.
+  }
+}
+
 const LIGHT = {
   /** Warm near-black: text, chosen chips, the tab bar. */
   ink: '#1C1712',
