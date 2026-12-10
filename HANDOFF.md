@@ -71,7 +71,18 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
-- **Warm and bold (QA.md 162), What's new 8, in a local APK only:** the new look from `design/fresh/F.html`, built into
+- **The icon's heart in the flame's orange (2026-12-10), with the next build:** `scripts/make-icons.mjs` (heart
+  `#FF6B2C`, cover `#9E3A12`); the splash's mark now fits inside the circle Android shows, and the splash's backgrounds
+  are the page's colours (app.json). Native, so it reaches phones only with a new build, not over the air (the JS of
+  the bug pass can still go over the air). Copies updated: `Tools\heart-apps\icons\story-heart.png` and the site
+  draft's `assets/icon.png` and `favicon.png` (uncommitted there). Still to remake: `store/graphics/feature-graphic.png`
+  (older look and icon). `design/icon-launcher.png` shows the new icon in the emulator's app drawer.
+- **Bug and polish pass (QA.md 164), What's new 9, not yet published:** tabs switch first and the capsule slides after
+  (`TabFace` lights each tab as the capsule passes); `usePull` always gives a refresh control (switched on or off), so a
+  late section's pull to refresh no longer rebuilds the page at the top; `fromFollowed` shows what has come after
+  2.5 s and redraws as late feeds answer; `QuoteStory` redrawn in the quote's colour block; narrow collection cards and
+  summary tiles fit at larger text. Checked on the emulator at text size 1.3.
+- **Warm and bold (QA.md 162), What's new 8, published over the air (aad657c):** the new look from `design/fresh/F.html`, built into
   the theme (`C.onFlame`, `C.stage`, `C.cream`, `BLOCKS`), the tab bar, `TabPage`'s `headline`, Home (Continue card,
   streak card, Up next), Library's collection blocks, Podcasts' genre blocks, `QuoteCard` and the player (`Wave` in
   `track.tsx`). Then a book's page (a soft panel in the cover's colour, the title's last word in orange italic, a row of

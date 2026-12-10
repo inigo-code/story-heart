@@ -1,6 +1,7 @@
 // Renders Story Heart's icons from its mark (chosen 2026-12-04, design/icon-ideas/round12-fresh.png, idea 2): an open
-// book, and rising out of it a sound wave whose bars make a heart. Book, audiobook and podcast in one shape, in the
-// flame's orange, cream pages and the rose heart, on a warm dark ground.
+// book, and rising out of it a sound wave whose bars make a heart. Book, audiobook and podcast in one shape: the heart
+// in the flame's orange (C.flame, the one orange of the app's warm and bold look, 2026-12-10; it was rose before), the
+// book's cover a deeper burnt brown so the two stay apart, cream pages, on a warm dark ground.
 // Usage: node scripts/make-icons.mjs [--preview <png>]
 // Writes assets/icon.png, the adaptive foreground, background and monochrome, splash-icon.png, favicon.png,
 // store/graphics/icon-512.png and design/story-heart-icon.svg (the full icon as one SVG).
@@ -16,7 +17,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const from = existsSync(join(root, 'node_modules', '@resvg', 'resvg-js')) ? root : join(root, '..', 'Kural Heart');
 const { Resvg } = createRequire(join(from, 'package.json'))('@resvg/resvg-js');
 
-const ROSE = '#FF4D6D', COVER = '#c75d1f', PAGE = '#FBF3E2', PAGE2 = '#eadcc3', LINES = '#cdb998';
+const ROSE = '#FF6B2C', COVER = '#9E3A12', PAGE = '#FBF3E2', PAGE2 = '#eadcc3', LINES = '#cdb998';
 
 // The mark is drawn in a 512 box, bounds x 88-424, y 67-442, centre (256, 255), and set into the 1024 box at twice
 // that size, centred.
@@ -103,7 +104,10 @@ out('assets/icon.png', 1024, full);
 out('assets/android-icon-background.png', 1024, GROUND);
 out('assets/android-icon-foreground.png', 1024, at(ADAPTIVE, MARK));
 out('assets/android-icon-monochrome.png', 1024, at(ADAPTIVE, SILHOUETTE('#000')));
-out('assets/splash-icon.png', 1024, `<clipPath id="c"><circle cx="512" cy="512" r="512"/></clipPath><g clip-path="url(#c)">${GROUND + at(0.86, MARK)}</g>`);
+// The splash: Android 12 and later show only the middle two thirds of the picture, in a circle (radius 341 of 1024).
+// Drawn to the edge, the book's ends were cut off; the dark round now is that circle, the mark inside it as on the
+// adaptive icon.
+out('assets/splash-icon.png', 1024, `<clipPath id="c"><circle cx="512" cy="512" r="341"/></clipPath><g clip-path="url(#c)">${GROUND + at(ADAPTIVE, MARK)}</g>`);
 out('assets/favicon.png', 48, full);
 out('store/graphics/icon-512.png', 512, full);
 writeFileSync(join(root, 'design', 'story-heart-icon.svg'), svg(full) + '\n');

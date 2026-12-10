@@ -100,8 +100,10 @@ apps, build your own version of it and don't fail to be creative"). What is Stor
 - **A shelf of days.** The streak is books, not fire: the celebration is reading by lamplight (a book opens and turns
   its pages, the story flame rises from its gutter, "Day 4" in the serif, and the day drops onto this week's shelf as a
   spine). The streak page is a bookcase calendar: each week a shelf, each day read a spine, taller for longer.
-- **The icon** is the book that sounds: an open book in the flame's orange with cream pages, and rising from it a
-  sound wave whose rose bars make a heart, on warm near-black (`scripts/make-icons.mjs`, chosen 2026-12-04).
+- **The icon** is the book that sounds: an open book with cream pages and a deep burnt cover, and rising from it a
+  sound wave whose bars make a heart in the flame's orange (the app's one orange; rose until 2026-12-10), on warm
+  near-black (`scripts/make-icons.mjs`, chosen 2026-12-04). The splash shows it in a dark round on the page's own
+  colour (`#FBF6EE` by day, `#15110D` at night).
 - **The story flame** was the first icon; it stays the streak's flame everywhere.
 - **Ember** (`src/ui/ember.tsx`, chosen 2026-12-05) is that flame with a face: Story Heart's companion, as Duolingo has
   its owl. Moods: glad (today's goal met), waiting (not yet), curious (begun), cheer (the celebration), asleep (no
