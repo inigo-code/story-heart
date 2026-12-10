@@ -88,12 +88,15 @@ export function KeyTile({ k, width, part }: { k: KeyIdeas; width: number; part?:
       <Cover width={width} title={k.title} author={k.author} art={artFor(k.title)} />
       {part ? (
         <View style={{ height: 3, borderRadius: 2, backgroundColor: C.band, marginTop: 8, overflow: 'hidden' }}>
-          <View style={{ width: `${Math.max(6, Math.round(part * 100))}%`, height: 3, backgroundColor: C.ink }} />
+          <View style={{ width: `${Math.max(6, Math.round(part * 100))}%`, height: 3, backgroundColor: C.flame }} />
         </View>
       ) : null}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: part ? 6 : 8 }}>
-        <Icon name="schedule" size={13} color={C.ink2} />
-        <T v="meta" color={C.ink2} style={{ fontSize: 12 }}>
+      {/* Wraps within the tile at larger text sizes; on one line it ran into the next tile. */}
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 4, marginTop: part ? 6 : 8 }}>
+        <View style={{ marginTop: 2 }}>
+          <Icon name="schedule" size={13} color={C.ink2} />
+        </View>
+        <T v="meta" color={C.ink2} style={{ fontSize: 12, flex: 1 }}>
           {`${minutesOf(k)} min · ${k.ideas.length} ideas`}
         </T>
       </View>

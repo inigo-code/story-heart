@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring, type SharedValue } from 'react-native-reanimated';
 
 import type { Book, Collection } from '@/lib/catalog';
@@ -114,6 +114,12 @@ export function CollectionCard({ c, i = 0, width }: { c: Collection; i?: number;
   const books = c.books.map(findBook).filter(Boolean) as Book[];
   const heard = books.filter((b) => b.audiobook).length;
   const k = BLOCKS[i % BLOCKS.length]!;
+  // The big count stands at the card's right only when the card is wide and the text plain-sized; on Home's narrower
+  // cards, or with the phone's text made larger, it joins the line under the title, so the title never breaks
+  // mid-word ("Myster / ies").
+  const { width: screen, fontScale } = useWindowDimensions();
+  const wide = (width ?? screen - GUTTER * 2) >= 360 && fontScale < 1.15;
+  const count = heard ? `${books.length} books, ${heard} heard` : `${books.length} books`;
   // Under the finger the covers fan out, as a hand spreads a few books to show them; let go and they gather again.
   const fan = useSharedValue(0);
   return (
@@ -137,15 +143,22 @@ export function CollectionCard({ c, i = 0, width }: { c: Collection; i?: number;
         <T v="meta" color={k.fg} numberOfLines={2} style={{ opacity: 0.75, fontSize: 12.5, lineHeight: 17 }}>
           {c.line}
         </T>
+        {wide ? null : (
+          <T v="small" color={k.fg} numberOfLines={1} style={{ fontFamily: F.sansBold, marginTop: 4 }}>
+            {count}
+          </T>
+        )}
       </View>
-      <View style={{ alignItems: 'flex-end' }}>
-        <T allowFontScaling={false} style={{ fontFamily: F.display, fontSize: 42, lineHeight: 44, letterSpacing: -1, color: k.fg }}>
-          {books.length}
-        </T>
-        <T v="small" color={k.fg} style={{ opacity: 0.75 }}>
-          {heard ? `books, ${heard} heard` : 'books'}
-        </T>
-      </View>
+      {wide ? (
+        <View style={{ alignItems: 'flex-end' }}>
+          <T allowFontScaling={false} style={{ fontFamily: F.display, fontSize: 42, lineHeight: 44, letterSpacing: -1, color: k.fg }}>
+            {books.length}
+          </T>
+          <T v="small" color={k.fg} style={{ opacity: 0.75 }}>
+            {heard ? `books, ${heard} heard` : 'books'}
+          </T>
+        </View>
+      ) : null}
     </Tap>
   );
 }

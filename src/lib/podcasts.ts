@@ -712,9 +712,26 @@ export const knownShow = (id: string): Show | undefined => knownShows()[id];
 
 /** New episodes from the shows the reader follows (or only `only` of them), newest first (from each show's feed, cached
  * for two hours). */
+// New episodes don't wait for the slowest feed: what has answered by then is shown, and each show that answers later
+// redraws the lists (told), so one host that's slow or down never keeps the reader looking at a skeleton.
+const FOLLOWED_WAIT = 2500;
+
 export async function fromFollowed(days = 30, max = 40, only?: string[]): Promise<Episode[]> {
   const ids = only ?? following();
-  const got = await Promise.all(ids.map((id) => showLater(id).catch(() => null)));
+  // Each show's answer is put in its place the moment it comes.
+  const got: ({ show: Show; episodes: Episode[] } | null)[] = ids.map(() => null);
+  let shown = false;
+  const asked = ids.map((id, i) =>
+    showLater(id)
+      .catch(() => null)
+      .then((g) => {
+        got[i] = g;
+        // One that comes after the list was drawn redraws it.
+        if (shown && g) told();
+      }),
+  );
+  await Promise.race([Promise.all(asked), new Promise((done) => setTimeout(done, FOLLOWED_WAIT))]);
+  shown = true;
   const since = Date.now() - days * 24 * HOUR;
   return got
     .flatMap((g) => (g ? g.episodes.filter((e) => e.date >= since).slice(0, 10) : []))

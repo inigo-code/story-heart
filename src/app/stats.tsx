@@ -8,7 +8,7 @@ import { hoursLabel, longestRun, numbersFor, periodOf, type Span } from '@/lib/s
 import { Rise, Tap } from '@/ui/motion';
 import { Button, Chip, Icon, Page, SectionHead, T } from '@/ui/parts';
 import { RefCover } from '@/ui/refCover';
-import { C, F, GUTTER, R } from '@/ui/theme';
+import { BLOCKS, C, F, GUTTER, R } from '@/ui/theme';
 
 // Statistics: time read and listened, books and pages finished, and the days read, by week, month or year. Worked out
 // on the phone from the diary and the day's minutes; nothing is sent anywhere.
@@ -19,11 +19,12 @@ const SPANS: { id: Span; label: string }[] = [
   { id: 'year', label: 'Year' },
 ];
 
-/** The three kinds of time, in the interface's greys (colour is for books and the flame). */
+/** The three kinds of time: reading in the flame's orange, as on Home's week, and listening in two of the colour
+ * blocks (DESIGN.md), so the bars read warm and bold like the rest. */
 const KINDS = [
-  { id: 'read', label: 'Reading', color: C.ink },
-  { id: 'book', label: 'Audiobooks', color: C.mute },
-  { id: 'podcast', label: 'Podcasts', color: C.outline },
+  { id: 'read', label: 'Reading', color: C.flame },
+  { id: 'book', label: 'Audiobooks', color: BLOCKS[0].bg },
+  { id: 'podcast', label: 'Podcasts', color: BLOCKS[3].bg },
 ] as const;
 
 export default function Stats() {

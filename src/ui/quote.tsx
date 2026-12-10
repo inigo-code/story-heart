@@ -1,13 +1,12 @@
 import { useRouter } from 'expo-router';
 import type { ComponentRef, RefObject } from 'react';
-import { View } from 'react-native';
+import { Image, View } from 'react-native';
 
 import type { Quote } from '@/lib/diary';
 
-import { tintOf } from './cover';
 import { TapCard } from './motion';
 import { T } from './parts';
-import { RefCover, artOf } from './refCover';
+import { RefCover } from './refCover';
 import { BLOCKS, C, F, R, fontFor, hasTamil } from './theme';
 
 // A kept quote, as a colour block (DESIGN.md): the line in the serif on one of the blocks' bright grounds, the same one
@@ -24,8 +23,7 @@ export function quotePlace(page: string | undefined, start = false): string | nu
 
 export function QuoteCard({ q, showBook = true }: { q: Quote; showBook?: boolean }) {
   const router = useRouter();
-  const n = [...q.id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
-  const k = BLOCKS[n % BLOCKS.length]!;
+  const { k, n } = blockOf(q);
   const tamil = hasTamil(q.text);
   const long = q.text.length > 220;
   const size = tamil ? 17 : long ? 18 : 21;
@@ -63,36 +61,64 @@ export function QuoteCard({ q, showBook = true }: { q: Quote; showBook?: boolean
   );
 }
 
-/** A kept quote as a story picture (9 by 16) in its book's colour, to share: drawn off screen at a fixed size, so the
- * picture is the same whatever the phone's text size. */
+/** A quote's colour block, the same one each time for the same quote (its card in Quotes and its story picture). */
+function blockOf(q: Quote) {
+  const n = [...q.id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
+  return { k: BLOCKS[n % BLOCKS.length]!, n };
+}
+
+/** `hex` at `a` opacity (a block's ink, quieter). */
+function faded(hex: string, a: number) {
+  const v = parseInt(hex.slice(1), 16);
+  return `rgba(${(v >> 16) & 255},${(v >> 8) & 255},${v & 255},${a})`;
+}
+
+const MARK = require('../../assets/icon.png');
+
+/** A kept quote as a story picture (9 by 16), to share: the quote's own colour block, as in Quotes, with a big quote
+ * mark, the line in the display serif (as big as it can be for its length), the book's cover and name, and Story
+ * Heart's mark at the foot. Drawn off screen at a fixed size, so the picture is the same whatever the phone's text
+ * size. */
 export function QuoteStory({ q, view }: { q: Quote; view: RefObject<ComponentRef<typeof View> | null> }) {
-  const ground = tintOf(artOf(q.book));
+  const { k } = blockOf(q);
   const tamil = hasTamil(q.text);
   const n = q.text.length;
-  const size = tamil ? (n > 260 ? 15 : 18) : n > 420 ? 15 : n > 240 ? 18 : n > 120 ? 22 : 26;
+  const size = tamil ? (n > 260 ? 15 : n > 120 ? 18 : 22) : n > 420 ? 16 : n > 260 ? 19 : n > 160 ? 23 : n > 90 ? 28 : 33;
+  const heavy = !tamil && n <= 160;
   const place = quotePlace(q.page, true);
+  const quiet = faded(k.fg, 0.7);
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: -10000, top: 0 }}>
-      <View ref={view} collapsable={false} style={{ width: 360, height: 640, backgroundColor: ground, padding: 30, justifyContent: 'space-between' }}>
-        <T allowFontScaling={false} style={{ fontFamily: F.display, fontSize: 84, lineHeight: 70, color: 'rgba(255,255,255,0.5)', marginBottom: -24 }}>
+      <View ref={view} collapsable={false} style={{ width: 360, height: 640, backgroundColor: k.bg, paddingHorizontal: 32, paddingTop: 30, paddingBottom: 28 }}>
+        <T allowFontScaling={false} style={{ fontFamily: F.display, fontSize: 150, lineHeight: 150, height: 96, color: k.fg, marginLeft: -6 }}>
           “
         </T>
-        <T allowFontScaling={false} style={{ fontFamily: fontFor(F.serif, q.text), fontSize: size, lineHeight: Math.round(size * (tamil ? 1.7 : 1.36)), color: C.white, letterSpacing: tamil ? 0 : -0.15 }} numberOfLines={18}>
-          {q.text}
-        </T>
-        <View style={{ gap: 14 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <RefCover b={q.book} width={40} flat />
-            <View style={{ flex: 1 }}>
-              <T v="label" allowFontScaling={false} color={C.white} numberOfLines={2}>
-                {q.book.title}
-              </T>
-              <T v="meta" allowFontScaling={false} color="rgba(255,255,255,0.78)" numberOfLines={1}>
-                {[q.book.authors.split(',')[0], place].filter(Boolean).join(' · ')}
-              </T>
-            </View>
+        <View style={{ flex: 1, justifyContent: 'center' }}>
+          <T
+            allowFontScaling={false}
+            style={{ fontFamily: fontFor(heavy ? F.display : F.serif, q.text), fontSize: size, lineHeight: Math.round(size * (tamil ? 1.7 : heavy ? 1.18 : 1.34)), color: k.fg, letterSpacing: tamil ? 0 : heavy ? -0.6 : -0.15 }}
+            numberOfLines={18}>
+            {q.text}
+          </T>
+          <View style={{ width: 44, height: 4, borderRadius: 2, backgroundColor: k.fg, marginTop: 22 }} />
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 22 }}>
+          <View style={{ transform: [{ rotate: '-4deg' }], shadowColor: C.deep, shadowOpacity: 0.25, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 6 }}>
+            <RefCover b={q.book} width={58} flat />
           </View>
-          <T v="small" allowFontScaling={false} color="rgba(255,255,255,0.7)">
+          <View style={{ flex: 1, gap: 2 }}>
+            <T allowFontScaling={false} numberOfLines={2} style={{ fontFamily: fontFor(F.title, q.book.title), fontSize: 17, lineHeight: hasTamil(q.book.title) ? 28 : 21, color: k.fg }}>
+              {q.book.title}
+            </T>
+            <T v="meta" allowFontScaling={false} color={quiet} numberOfLines={2}>
+              {[q.book.authors.split(',')[0], place].filter(Boolean).join(' · ')}
+            </T>
+          </View>
+        </View>
+        <View style={{ height: 1.5, backgroundColor: faded(k.fg, 0.22), marginTop: 22, marginBottom: 14 }} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Image source={MARK} style={{ width: 22, height: 22, borderRadius: 6 }} />
+          <T v="small" allowFontScaling={false} color={quiet} style={{ fontFamily: F.sansBold }}>
             Kept in Story Heart
           </T>
         </View>

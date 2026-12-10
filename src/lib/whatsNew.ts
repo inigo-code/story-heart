@@ -1,14 +1,12 @@
 // "What's new" after every update (Heart Apps rule): bump `id` and write its lines with each release or eas update.
 
 export const WHATS_NEW = {
-  id: 8,
+  id: 9,
   lines: [
-    'A new look, warm and bold: warm paper by day, a warm dark stage for listening, and one orange for everything you can press.',
-    'Home leads with the book you’re reading, big, then your streak with Ember and this week’s minutes, then what’s up next.',
-    'Collections, podcast genres and your kept quotes are bright colour cards.',
-    'The player is a dark stage lit in the book’s colour, with a sound wave to drag through and a playhead that moves with the sound.',
-    'A book’s page has its cover big on a soft panel in the book’s colour, and the cover grows into place as the page opens.',
-    'The tab bar’s orange capsule slides to the tab you tap, collection cards fan their books out under your finger, and your streak counts up.',
-    'The Thirukkural’s key ideas, in Tamil, are fuller: each idea quotes its kural and ends with something to try.',
+    'Switching tabs is smoother: the page changes at once, and the orange capsule follows without a stutter.',
+    'Home no longer jumps back to the top when you start scrolling right after opening the app.',
+    'New episodes show sooner: one slow podcast no longer holds up the list, it joins when it comes.',
+    'Sharing a quote makes a bolder card, in the quote’s own colour, with its book and a big quote mark.',
+    'Fixes for larger text sizes: collection cards and summaries fit without breaking words or running into each other.',
   ],
 };

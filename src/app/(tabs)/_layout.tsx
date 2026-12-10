@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { useEffect, useState } from 'react';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import type { SharedValue } from 'react-native-reanimated';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
@@ -37,9 +38,25 @@ type BarProps = {
   navigateToTab: (routeKey: string) => void;
 };
 
-/** A tab's icon: filled and dark when it's the tab you're on. Tabs are switched many times a day, so it doesn't bounce. */
-function TabIcon({ name, on }: { name: IconName; on: boolean }) {
-  return <Icon name={name} size={22} color={on ? INK : REST} filled={on} />;
+/** A tab's icon and name, twice over: quiet on the bar, and dark and filled on the capsule. Each shows as the capsule
+ * passes under it, so the tab lights as the capsule arrives and never shows dark on the dark bar. */
+function TabFace({ tab, i, slot, x }: { tab: (typeof TABS)[number]; i: number; slot: number; x: SharedValue<number> }) {
+  const lit = useAnimatedStyle(() => ({ opacity: x.get() < 0 || !slot ? 0 : Math.max(0, 1 - Math.abs(x.get() - (6 + i * slot)) / (slot * 0.6)) }));
+  const rest = useAnimatedStyle(() => ({ opacity: x.get() < 0 || !slot ? 1 : Math.min(1, Math.abs(x.get() - (6 + i * slot)) / (slot * 0.6)) }));
+  const face = (color: string, filled: boolean) => (
+    <>
+      <Icon name={tab.icon} size={22} color={color} filled={filled} />
+      <T v="label" color={color} allowFontScaling={false} numberOfLines={1} style={{ fontSize: 11.5, lineHeight: 15 }}>
+        {tab.label}
+      </T>
+    </>
+  );
+  return (
+    <>
+      <Animated.View style={[styles.face, rest]}>{face(REST, false)}</Animated.View>
+      <Animated.View style={[styles.face, lit]}>{face(INK, true)}</Animated.View>
+    </>
+  );
 }
 
 /** The page's own colour rising from the foot of the screen to the middle of the bar, so what scrolls under the bar
@@ -67,15 +84,12 @@ function TabBar({ state, navigateToTab }: BarProps) {
   const insets = useSafeAreaInsets();
   const mini = useMiniRoom();
   const router = useRouter();
-  // The tab tapped lights at once, and the page follows a frame later: a tab opened for the first time takes a moment
-  // to draw, and the bar shouldn't wait for it and then jump. The capsule slides there at once, quick and with a little
-  // give, so the eye follows it (and it is still within a fifth of a second: tabs are switched many times a day).
+  // A tab tapped opens at once, and the capsule slides there once the page is in: started together, the new page's
+  // first drawing held the UI thread in the middle of the slide, and the capsule stopped and jumped. Started after it,
+  // the slide runs whole, quick and with a little give, within a fifth of a second (tabs are switched many times a day).
   const current = state.routes[state.index]?.name;
-  const [want, setWant] = useState<{ name: string; from?: string } | null>(null);
-  // Only while the page it was tapped from is still open; once the new page is in, the bar follows the page.
-  const lit = want && want.from === current ? want.name : current;
   const shown = state.routes.filter((r) => TABS.some((t) => t.name === r.name));
-  const at = Math.max(0, shown.findIndex((r) => r.name === lit));
+  const at = Math.max(0, shown.findIndex((r) => r.name === current));
   const [w, setW] = useState(0);
   const slot = (w - 12) / Math.max(1, shown.length);
   const x = useSharedValue(-1);
@@ -121,28 +135,24 @@ function TabBar({ state, navigateToTab }: BarProps) {
               when lit came back on Android as a square. */}
           <Animated.View pointerEvents="none" collapsable={false} style={[styles.capsule, { width: Math.max(0, slot - 6) }, capsule]} />
           {state.routes.map((r) => {
+            const i = shown.findIndex((t) => t.key === r.key);
             const tab = TABS.find((t) => t.name === r.name);
-            if (!tab) return null;
-            const on = lit === r.name;
+            if (!tab || i < 0) return null;
+            const on = current === r.name;
             return (
-              <View key={r.key} style={{ flex: 1 }}>
-                <Pressable
-                  onPress={() => {
-                    if (on) return;
-                    tick();
-                    setWant({ name: r.name, from: current });
-                    requestAnimationFrame(() => setTimeout(() => navigateToTab(r.key), 0));
-                  }}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: on }}
-                  accessibilityLabel={tab.label}
-                  style={{ height: TAB_BAR.height, alignItems: 'center', justifyContent: 'center', gap: 3 }}>
-                  <TabIcon name={tab.icon} on={on} />
-                  <T v="label" color={on ? INK : REST} allowFontScaling={false} numberOfLines={1} style={{ fontSize: 11.5, lineHeight: 15 }}>
-                    {tab.label}
-                  </T>
-                </Pressable>
-              </View>
+              <Pressable
+                key={r.key}
+                onPress={() => {
+                  if (on) return;
+                  tick();
+                  navigateToTab(r.key);
+                }}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: on }}
+                accessibilityLabel={tab.label}
+                style={{ flex: 1, height: TAB_BAR.height }}>
+                <TabFace tab={tab} i={i} slot={slot} x={x} />
+              </Pressable>
             );
           })}
         </View>
@@ -165,6 +175,7 @@ export default function TabsLayout() {
 }
 
 const styles = StyleSheet.create({
+  face: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', gap: 3 },
   capsule: { position: 'absolute', top: 7, left: 3, bottom: 7, borderRadius: 26, backgroundColor: C.flame },
   bar: {
     height: TAB_BAR.height,
