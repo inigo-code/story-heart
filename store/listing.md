@@ -77,7 +77,7 @@ Story Heart is free, with an optional Premium later; no book is ever behind it. 
 | Play Console field | File | Size | State |
 |---|---|---|---|
 | App icon | `icon-512.png` | 512 × 512 | Made (`scripts/make-icons.mjs`) |
-| Feature graphic | `feature-graphic.png` | 1024 × 500 | Made 2026-12-03: the welcome's line beside five Standard Ebooks covers (public domain) on a shelf; its icon swapped for the new one 2026-12-04. Out of date since 2026-12-10: an older look, and the icon's heart was rose; to be remade in the warm and bold look |
+| Feature graphic | `feature-graphic.png` | 1024 × 500 | Remade 2026-12-10 in the warm and bold look: warm paper, the line with “in one place.” in the flame's orange italic, the orange-heart icon, five Standard Ebooks covers (public domain) fanned on an orange block. Source `feature-graphic.html`; render with Chrome: `chrome --headless=new --hide-scrollbars --allow-file-access-from-files --window-size=1024,500 --screenshot=<png> <file URL of the html>`, then save as 24-bit PNG |
 | Phone screenshots | `screenshots/01.png` to `06.png` | 1080 × 2160 | Made 2026-12-03 on the emulator from the demo diary (public-domain books only): Home, a book, a book in the diary, the player, Your books, Recap. Play allows at most 2:1, so the status and gesture bars were cut and the edges widened by their own colour. A reader shot is still to add |
 
 ## Release notes for the first production release (500 max)
