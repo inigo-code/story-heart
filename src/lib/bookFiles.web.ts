@@ -35,6 +35,9 @@ export async function fetchPages(_id: string, _urls: string[], _onProgress?: (pa
 /** The cache can't be asked synchronously; the downloads list is trusted, and a missing book reads as null. */
 export const hasBook = (_id: string) => true;
 
+/** On the web the reader looks at the book's bytes instead (read/[id].tsx). */
+export const isZipBook = (_id: string) => true;
+
 /** The preview doesn't take the reader's own files. */
 export async function keepBook(_id: string, _source: unknown): Promise<number> {
   throw new Error('not on the web');

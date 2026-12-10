@@ -11,7 +11,7 @@ import Animated, { FadeIn, FadeOut, ReduceMotion, SlideInDown, SlideInUp, SlideO
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { noteProgress } from '@/lib/articles';
-import { readBookBytes, readBookParts } from '@/lib/bookFiles';
+import { isZipBook, readBookBytes, readBookParts } from '@/lib/bookFiles';
 import { addBookmark, removeBookmark, useBookmarks, type Bookmark } from '@/lib/bookmarks';
 import { book as findBook, canRead, type Book } from '@/lib/catalog';
 import { entry, fromCatalog, removeQuote, saveQuote, setProgress, shelve, useDiary, type Quote } from '@/lib/diary';
@@ -177,13 +177,17 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
       const again = e?.shelf === 'reading' && e.percent === 0 && (pos?.fraction ?? 0) > 0.9;
       if (again) savePosition(b.id, { cfi: '', fraction: 0, askedEnd: false });
       const cfi = at || (again ? '' : pos?.cfi || '');
-      const name = b.file ?? `${b.id}.epub`;
+      // A Tamil Wikisource book put together on the phone is a page of HTML, kept under the same name as an EPUB.
+      const kind = (zip: boolean) => b.file ?? `${b.id}.${zip ? 'epub' : 'html'}`;
       const meta = !!b.mine && !article && !mine(b.id)?.known;
       if (Platform.OS === 'web') {
         const bytes = await readBookBytes(b.id);
         if (!bytes) return setPhase('failed');
+        const head = new Uint8Array(bytes, 0, Math.min(2, bytes.byteLength));
+        const name = kind(head[0] === 0x50 && head[1] === 0x4b);
         h.send({ cmd: 'open', name, bytes, cfi, meta, comic: pos?.comic });
       } else {
+        const name = kind(isZipBook(b.id));
         await readBookParts(b.id, (p) => h.part(p));
         h.send({ cmd: 'open', name, cfi, meta, comic: pos?.comic });
       }

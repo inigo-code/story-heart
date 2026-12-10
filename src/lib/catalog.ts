@@ -75,6 +75,12 @@ const PG_LICENCE = 'Public domain, with the Project Gutenberg License';
 // (ws-export.wmcloud.org, run by Wikimedia volunteers on Wikimedia Cloud).
 /** A Tamil Wikisource page as an EPUB. */
 export const wsEpub = (page: string) => `https://ws-export.wmcloud.org/?lang=ta&page=${encodeURIComponent(page.replace(/ /g, '_'))}&format=epub-3`;
+/** The Wikisource page an export address names: the app now puts these books together itself (wikisource.ts), since the
+ * export was slow and often down. The address stays the catalogue's record of where the book is. */
+export function wsPageOf(url: string): string | null {
+  const m = /^https:\/\/ws-export\.wmcloud\.org\/\?lang=ta&page=([^&]+)/.exec(url);
+  return m ? decodeURIComponent(m[1]!).replace(/_/g, ' ') : null;
+}
 /** Nationalised works are free for anyone; the transcription is Wikisource's, CC BY-SA 4.0, credited in the EPUB. */
 const WS_LICENCE = 'Nationalised, with Wikisource’s CC BY-SA 4.0 text';
 

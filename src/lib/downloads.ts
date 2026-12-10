@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from 'react';
 
-import { dropBook, fetchBook, fetchPages, freeSpace, hasBook } from './bookFiles';
+import { dropBook, fetchBook, fetchPages, freeSpace, hasBook, keepText } from './bookFiles';
+import { wsPageOf } from './catalog';
+import { wikisourceBook } from './wikisource';
 import type { Book } from './catalog';
 import { storage } from './storage';
 
@@ -74,8 +76,14 @@ export function download(b: Book): Promise<boolean> {
         const pct = Math.floor(part * 100) / 100;
         if (pct !== state.busy[b.id]) set({ ...state, busy: { ...state.busy, [b.id]: pct } });
       };
-      // A comic's pages come one by one into one comic file; a book is one EPUB.
-      const size = b.epub ? await fetchBook(b.id, b.epub, progress) : await fetchPages(b.id, b.pages!, progress);
+      // A comic's pages come one by one into one comic file; a Tamil Wikisource book is put together from its pages
+      // into one HTML file (wikisource.ts); any other book is one EPUB.
+      const ws = b.epub ? wsPageOf(b.epub) : null;
+      const size = ws
+        ? keepText(b.id, await wikisourceBook(ws, { title: b.title, author: b.author }, progress))
+        : b.epub
+          ? await fetchBook(b.id, b.epub, progress)
+          : await fetchPages(b.id, b.pages!, progress);
       const busy = { ...state.busy };
       delete busy[b.id];
       set({ done: { ...state.done, [b.id]: { id: b.id, size, at: Date.now() } }, busy }, true);

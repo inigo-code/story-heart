@@ -77,7 +77,11 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   the bug pass can still go over the air). Copies updated: `Tools\heart-apps\icons\story-heart.png` and the site
   draft's `assets/icon.png` and `favicon.png` (uncommitted there). Still to remake: `store/graphics/feature-graphic.png`
   (older look and icon). `design/icon-launcher.png` shows the new icon in the emulator's app drawer.
-- **Bug and polish pass (QA.md 164), What's new 9, not yet published:** tabs switch first and the capsule slides after
+- **Tamil books built on the phone (QA.md 165), What's new 10:** Tamil Wikisource books no longer download from
+  ws-export (slow, and down with 503s on 2026-12-10). `wikisource.ts` builds them from ta.wikisource.org's API into
+  one HTML file (books/<id>.epub still, told apart by its first bytes: `isZipBook`); `wsEpub` stays as the
+  catalogue's record and `wsPageOf` reads the page back from it. Books downloaded before keep their EPUB.
+- **Bug and polish pass (QA.md 164), What's new 9, published:** tabs switch first and the capsule slides after
   (`TabFace` lights each tab as the capsule passes); `usePull` always gives a refresh control (switched on or off), so a
   late section's pull to refresh no longer rebuilds the page at the top; `fromFollowed` shows what has come after
   2.5 s and redraws as late feeds answer; `QuoteStory` redrawn in the quote's colour block; narrow collection cards and

@@ -104,6 +104,20 @@ export async function fetchPages(id: string, urls: string[], onProgress?: (part:
 
 export const hasBook = (id: string) => fileOf(id).exists;
 
+/** Whether a book's file is an EPUB (a ZIP) rather than a page of HTML (a Tamil Wikisource book put together on the
+ * phone, wikisource.ts): books kept under the same name either way, so the reader is told which by its first bytes. */
+export function isZipBook(id: string): boolean {
+  const f = fileOf(id);
+  if (!f.exists) return true;
+  const h = f.open();
+  try {
+    const b = h.readBytesSync(2);
+    return b[0] === 0x50 && b[1] === 0x4b;
+  } finally {
+    h.close();
+  }
+}
+
 /** The book's file on the phone, for a native viewer (PDFs). */
 export const bookUri = (id: string) => fileOf(id).uri;
 

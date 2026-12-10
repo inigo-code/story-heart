@@ -182,8 +182,34 @@ const fromArticle = (doc) => {
     return { html: head + clean(body), title, author: a.byline ?? a.siteName ?? '', lang }
 }
 
+// A Tamil Wikisource book the app put together from Wikisource's pages (src/lib/wikisource.ts): Wikisource's own
+// navigation bars, page numbers and hidden data go; the pages' wrappers are opened, so each chapter's heading stands at
+// the top and the book is cut there; and a chapter's printed heading goes when it only repeats the chapter's name.
+const WIKISOURCE = 'meta[name="story-heart-wikisource"]'
+const WS_NOISE = '#toc, .toc, .ws-noexport, .noprint, .mw-editsection, .ws-pagenum, .pagenum, .searchaux, .headertemplate, #headerContainer, .wst-dhr, .mw-empty-elt, [style*="display:none"], [style*="display: none"]'
+const fromWikisource = (doc) => {
+    for (const el of doc.querySelectorAll(WS_NOISE)) el.remove()
+    for (const el of [...doc.querySelectorAll('.mw-parser-output, .prp-pages-output')].reverse()) el.replaceWith(...el.childNodes)
+    const norm = (s) => s.replace(/[\u200b\ufeff\u00a0\s]+/g, ' ').trim()
+    for (const h of doc.body.querySelectorAll(':scope > h2')) {
+        const name = norm(h.textContent)
+        let n = h.nextElementSibling
+        while (n && n.localName !== 'h2' && !norm(n.textContent) && !n.querySelector('img')) {
+            const empty = n
+            n = n.nextElementSibling
+            empty.remove()
+        }
+        const first = n && n.localName !== 'h2' ? norm(n.textContent) : ''
+        if (first && first.length < 160 && (first === name || first.endsWith(name) || name.endsWith(first))) n.remove()
+    }
+    const title = doc.querySelector('title')?.textContent?.trim() ?? ''
+    const author = doc.querySelector('meta[name="author" i]')?.getAttribute('content')?.trim() ?? ''
+    return { html: clean(doc), title, author, lang: 'ta' }
+}
+
 const fromHTML = (text) => {
     const doc = new DOMParser().parseFromString(text, 'text/html')
+    if (doc.querySelector(WIKISOURCE)) return fromWikisource(doc)
     if (doc.querySelector(ARTICLE)) {
         try {
             const got = fromArticle(doc)
