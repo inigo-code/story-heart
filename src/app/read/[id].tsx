@@ -545,7 +545,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
               <T v="metaM" color={theme.fg} numberOfLines={1} style={{ flex: 1 }}>
                 {(page ? `Page ${page.current + 1} of ${page.total}` : chapterShown) || ' '}
               </T>
-              <T v="numeral" color={theme.fg} style={{ fontSize: 20, marginLeft: 12 }}>
+              <T color={theme.fg} style={{ fontFamily: F.display, fontSize: 26, lineHeight: 30, letterSpacing: -0.5, marginLeft: 12 }}>
                 {`${pct}%`}
               </T>
             </View>
@@ -553,7 +553,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
               value={scrub ?? place?.fraction ?? 0}
               label="Place in the book"
               step={0.02}
-              look={{ rail: theme.line, fill: theme.fg, ring: theme.bar, thick: 4, knob: 20 }}
+              look={{ rail: theme.line, fill: C.flame, ring: theme.bar, thick: 4, knob: 20 }}
               onMove={setScrub}
               onDone={(v) => {
                 // The jump is shown at once; the page's own report of where it landed clears it.
@@ -576,9 +576,9 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
                   accessibilityRole="button"
                   accessibilityLabel="Read aloud from this page"
                   scale={0.95}
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 14, borderRadius: 20, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: theme.line }}>
-                  <Icon name="record-voice-over" size={18} color={theme.fg} />
-                  <T v="label" color={theme.fg} style={{ fontSize: 14 }}>
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 16, borderRadius: 20, backgroundColor: C.flame }}>
+                  <Icon name="record-voice-over" size={18} color={C.onFlame} />
+                  <T v="label" color={C.onFlame} style={{ fontSize: 14 }}>
                     Read aloud
                   </T>
                 </Tap>
@@ -630,7 +630,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
           ) : null}
           <Tap onPress={keep} accessibilityRole="button" accessibilityLabel="Highlight this line and keep it in Quotes" scale={0.96} style={styles.keepButton}>
             <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: highlightColor(look.highlight) }} />
-            <T v="label" color={C.onInk}>
+            <T v="label" color={C.onFlame}>
               Highlight
             </T>
           </Tap>
@@ -1151,5 +1151,5 @@ const styles = StyleSheet.create({
   top: { position: 'absolute', top: 0, left: 0, right: 0, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 10, borderBottomWidth: StyleSheet.hairlineWidth },
   bottom: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: GUTTER, paddingTop: 14, borderTopWidth: StyleSheet.hairlineWidth },
   keep: { position: 'absolute', alignSelf: 'center', flexDirection: 'row', gap: 10 },
-  keepButton: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 46, paddingHorizontal: 20, borderRadius: 23, backgroundColor: C.ink },
+  keepButton: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 46, paddingHorizontal: 20, borderRadius: 23, backgroundColor: C.flame },
 });

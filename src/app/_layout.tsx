@@ -170,7 +170,8 @@ export default function RootLayout() {
               <Stack.Screen name="search" options={{ animation: 'fade' }} />
               <Stack.Screen name="podcast-search" options={{ animation: 'fade' }} />
               <Stack.Screen name="read/[id]" dangerouslySingular={once} options={{ animation: 'fade', gestureEnabled: false }} />
-              <Stack.Screen name="book/[id]" dangerouslySingular={once} />
+              {/* A book's page fades in, so its cover is seen growing into place (Grow) rather than sliding with the page. */}
+              <Stack.Screen name="book/[id]" dangerouslySingular={once} options={{ animation: 'fade', animationDuration: 220 }} />
               <Stack.Screen name="entry/[id]" dangerouslySingular={once} />
               <Stack.Screen name="kind/[tag]" dangerouslySingular={once} />
               <Stack.Screen name="player" dangerouslySingular options={{ animation: reduced ? 'fade' : 'slide_from_bottom', presentation: 'transparentModal', contentStyle: { backgroundColor: 'transparent' } }} />

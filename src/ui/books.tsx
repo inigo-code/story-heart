@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring, type SharedValue } from 'react-native-reanimated';
 
 import type { Book, Collection } from '@/lib/catalog';
 import { book as findBook } from '@/lib/catalog';
@@ -8,8 +9,8 @@ import { book as findBook } from '@/lib/catalog';
 import { Cover } from './cover';
 import { InlineIcon } from './icons';
 import { Tap } from './motion';
-import { Icon, T } from './parts';
-import { C, GUTTER, PLANK, R } from './theme';
+import { T } from './parts';
+import { BLOCKS, C, F, GUTTER, PLANK, R } from './theme';
 
 // Book pieces shared by the home, the library, search and collections.
 
@@ -106,43 +107,60 @@ export function Stack({ ids, width = 70 }: { ids: string[]; width?: number }) {
 }
 
 /** A collection as a card with its covers stacked on the right, as Apple Books lays out "More to Explore". */
-export function CollectionCard({ c, width = 312 }: { c: Collection; width?: number }) {
+/** A collection as a colour block (DESIGN.md): a fan of its covers, its name in the serif and how many books, big. `i`
+ * picks its colour, so neighbours differ; `width` sets it in a row, and without one it fills the page's width. */
+export function CollectionCard({ c, i = 0, width }: { c: Collection; i?: number; width?: number }) {
   const router = useRouter();
   const books = c.books.map(findBook).filter(Boolean) as Book[];
   const heard = books.filter((b) => b.audiobook).length;
+  const k = BLOCKS[i % BLOCKS.length]!;
+  // Under the finger the covers fan out, as a hand spreads a few books to show them; let go and they gather again.
+  const fan = useSharedValue(0);
   return (
     <Tap
       onPress={() => router.push(`/collection/${c.id}`)}
+      onPressIn={() => fan.set(withSpring(1, { duration: 380, dampingRatio: 0.6, reduceMotion: ReduceMotion.System }))}
+      onPressOut={() => fan.set(withSpring(0, { duration: 420, dampingRatio: 0.7, reduceMotion: ReduceMotion.System }))}
       accessibilityRole="button"
       accessibilityLabel={`${c.title}. ${c.line}. ${books.length} books${heard ? `, ${heard} to listen to` : ''}`}
-      style={{ width, minHeight: 170, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, flexDirection: 'row', overflow: 'hidden' }}>
-      <View style={{ flex: 1, padding: 18, justifyContent: 'space-between' }}>
-        <T v="section" numberOfLines={3} style={{ fontSize: 21, lineHeight: 25 }}>
+      scale={0.98}
+      style={[{ minHeight: 116, borderRadius: R.hero, backgroundColor: k.bg, flexDirection: 'row', alignItems: 'center', paddingLeft: 14, paddingRight: 18, paddingVertical: 12, gap: 14, overflow: 'hidden' }, width ? { width } : { marginHorizontal: GUTTER }]}>
+      <View style={{ width: 54 + 26 * (Math.min(3, books.length) - 1), height: 92 }} importantForAccessibility="no-hide-descendants">
+        {books.slice(0, 3).map((b, n) => (
+          <FanCover key={b.id} b={b} n={n} fan={fan} />
+        ))}
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <T v="section" color={k.fg} numberOfLines={3} style={{ fontSize: 20, lineHeight: 24 }}>
           {c.title}
         </T>
-        <View style={{ gap: 10 }}>
-          <T v="meta" color={C.ink2} numberOfLines={2}>
-            {c.line}
-          </T>
-          {/* How much is in it, as Apple Books counts a collection. */}
-          <View style={{ flexDirection: 'row', gap: 6 }}>
-            <View style={styles.count}>
-              <Icon name="auto-stories" size={13} color={C.ink2} />
-              <T v="small" color={C.ink2}>{`${books.length} books`}</T>
-            </View>
-            {heard ? (
-              <View style={styles.count}>
-                <Icon name="headphones" size={13} color={C.ink2} />
-                <T v="small" color={C.ink2}>{`${heard}`}</T>
-              </View>
-            ) : null}
-          </View>
-        </View>
+        <T v="meta" color={k.fg} numberOfLines={2} style={{ opacity: 0.75, fontSize: 12.5, lineHeight: 17 }}>
+          {c.line}
+        </T>
       </View>
-      <View style={{ justifyContent: 'flex-end', paddingRight: 14, paddingTop: 22, marginBottom: -26 }}>
-        <Stack ids={c.books} width={56} />
+      <View style={{ alignItems: 'flex-end' }}>
+        <T allowFontScaling={false} style={{ fontFamily: F.display, fontSize: 42, lineHeight: 44, letterSpacing: -1, color: k.fg }}>
+          {books.length}
+        </T>
+        <T v="small" color={k.fg} style={{ opacity: 0.75 }}>
+          {heard ? `books, ${heard} heard` : 'books'}
+        </T>
       </View>
     </Tap>
+  );
+}
+
+/** One of a colour card's covers, at its place in the fan: `fan` 0 gathered, 1 spread. */
+function FanCover({ b, n, fan }: { b: Book; n: number; fan: SharedValue<number> }) {
+  const side = n - 1;
+  const a = useAnimatedStyle(() => {
+    const f = fan.get();
+    return { transform: [{ translateX: f * side * 12 }, { translateY: -f * (side === 0 ? 8 : 3) }, { rotate: `${side * (5 + f * 9)}deg` }] };
+  });
+  return (
+    <Animated.View style={[{ position: 'absolute', left: n * 26, top: 4 + n * 3, zIndex: 3 - n }, a]}>
+      <BookCover b={b} width={54} />
+    </Animated.View>
   );
 }
 
@@ -151,5 +169,4 @@ const styles = StyleSheet.create({
   pressed: { transform: [{ scale: 0.97 }], opacity: 0.85 },
   title: { fontSize: 13.5, marginTop: 6 },
   by: { fontSize: 12.5 },
-  count: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 24, paddingHorizontal: 8, borderRadius: R.pill, backgroundColor: C.band },
 });

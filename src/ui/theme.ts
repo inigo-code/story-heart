@@ -1,6 +1,6 @@
-// Story Heart's look (DESIGN.md), drawn from Apple Books, Blinkist, Headway and Audible (design/fresh/D.png).
-// Covers lead and lend their colour; the interface itself is black, white and grey; titles are big; each screen has
-// one hero. The only brand colour is the story flame's orange, kept for the streak and the day's ring.
+// Story Heart's look (DESIGN.md): warm and bold (design/fresh/F.png). Covers are the heroes; warm paper by day and a
+// warm near-black stage for listening; the flame's orange for everything you can press; bright colour blocks for
+// collections, podcast genres and quotes; big serif titles with an orange italic word.
 
 import { Appearance } from 'react-native';
 
@@ -33,30 +33,41 @@ try {
 }
 
 const LIGHT = {
-  ink: '#111111',
-  ink2: '#6B6B70',
-  /** Quiet text, placeholders and chevrons: the lightest grey that keeps AA contrast (4.5:1) on the page and the band. */
-  mute: '#6F6F74',
-  line: '#EAE8E4',
-  /** A slightly warmer line for outlined controls. */
-  outline: '#E2E0DC',
-  page: '#FFFFFF',
+  /** Warm near-black: text, chosen chips, the tab bar. */
+  ink: '#1C1712',
+  ink2: '#6F665C',
+  /** Quiet text, placeholders and chevrons: the lightest warm grey that keeps AA contrast (4.5:1) on the page. */
+  mute: '#716659',
+  line: '#ECE3D5',
+  /** A slightly deeper line for outlined controls. */
+  outline: '#E0D3C0',
+  /** Warm paper: every page by day. */
+  page: '#FBF6EE',
   /** The soft band behind a page section, and quiet fills. */
-  band: '#F5F3F0',
-  /** A pressed or selected quiet surface (the open tab's capsule). */
-  press: '#EFEEEC',
+  band: '#F4ECE0',
+  /** A pressed or selected quiet surface. */
+  press: '#EFE5D6',
   /** A card or a light button on the page (white by day). */
   card: '#FFFFFF',
-  /** Type and icons on an ink surface (a selected chip, a filled button): white by day, near black at night. */
-  onInk: '#FFFFFF',
+  /** Type and icons on an ink surface (a selected chip): paper by day, near black at night. */
+  onInk: '#FBF6EE',
   /** The deep surfaces that stay dark at night too: the tab bar, the mini player, a toast, the account card. */
-  deep: '#111111',
-  flame: '#F2843A',
-  flameSoft: '#FFF1E6',
+  deep: '#1C1712',
+  /** The flame's orange: everything you can press (buttons, play, the open tab), progress, and the streak. */
+  flame: '#FF6B2C',
+  flameSoft: '#FFE6D8',
+  /** Type and icons on the flame: warm near-black, by day and at night (white on orange is too faint to read). */
+  onFlame: '#1C1712',
+  /** The stage: the warm near-black of listening (the player, a hero card), the same at night. */
+  stage: '#15110D',
+  stage2: '#241D17',
+  /** Type on the stage: cream, and its quiet second. */
+  cream: '#F6EFE6',
+  cream2: '#B3A595',
   /** Free, public domain: the one place green appears. */
   free: '#1F7A4D',
   freeSoft: '#E6F3EC',
-  /** White itself: type on a book's colour, a picture or the flame. The same at night. */
+  /** White itself: type on a book's colour or a picture. The same at night. */
   white: '#FFFFFF',
   /** Paper: the ground of a kept quote, and the library's open-book spreads. */
   paper: '#FBF6EC',
@@ -68,22 +79,27 @@ const LIGHT = {
   plankShade: '#BFAE96',
 };
 
-/** Night: black, white and grey still, lifted surfaces a step lighter than the page, as Apple Books has it. Quiet text
- * keeps AA contrast on the page and the band. */
+/** Night: the same warmth, the page a warm near black and lifted surfaces a step lighter. Quiet text keeps AA contrast
+ * on the page and the band. */
 const NIGHT: typeof LIGHT = {
-  ink: '#F2F2F2',
-  ink2: '#A6A6AB',
-  mute: '#94949A',
-  line: '#2A2A2D',
-  outline: '#38383B',
-  page: '#0B0B0C',
-  band: '#18181A',
-  press: '#26262A',
-  card: '#1D1D20',
-  onInk: '#111111',
-  deep: '#222225',
-  flame: '#F2843A',
-  flameSoft: '#3A2416',
+  ink: '#F6EFE6',
+  ink2: '#B3A595',
+  mute: '#9C8F80',
+  line: '#2E261F',
+  outline: '#3D332A',
+  page: '#15110D',
+  band: '#1E1813',
+  press: '#2E261F',
+  card: '#241D17',
+  onInk: '#15110D',
+  deep: '#2A221B',
+  flame: '#FF6B2C',
+  flameSoft: '#3A2214',
+  onFlame: '#1C1712',
+  stage: '#0F0C09',
+  stage2: '#241D17',
+  cream: '#F6EFE6',
+  cream2: '#B3A595',
   free: '#5CC48D',
   freeSoft: '#12301F',
   white: '#FFFFFF',
@@ -93,6 +109,17 @@ const NIGHT: typeof LIGHT = {
   plankLip: '#51483B',
   plankShade: '#221E18',
 };
+
+/** The colour blocks: bright grounds for collections, podcast genres and kept quotes, each with the type that reads on
+ * it. The same by day and at night. */
+export const BLOCKS = [
+  { bg: '#FFC93C', fg: '#1C1712' },
+  { bg: '#FF5A3C', fg: '#1C1712' },
+  { bg: '#2F5BEA', fg: '#F6EFE6' },
+  { bg: '#CDB9FF', fg: '#1C1712' },
+  { bg: '#8FE3B5', fg: '#1C1712' },
+  { bg: '#FFB8CB', fg: '#1C1712' },
+] as const;
 
 /** Colours, for this run's look. */
 export const C = DARK ? NIGHT : LIGHT;
@@ -164,7 +191,7 @@ export function inputFont(family: string, size: number, value: string, line?: nu
 
 /** The type scale, in dp at 100% text size. */
 export const TYPE = {
-  display: { family: F.display, size: 36, line: 40, tracking: -0.5 },
+  display: { family: F.display, size: 40, line: 43, tracking: -0.8 },
   title: { family: F.title, size: 27, line: 32, tracking: -0.2 },
   section: { family: F.title, size: 23, line: 28, tracking: -0.15 },
   cardTitle: { family: F.sansBold, size: 16, line: 21, tracking: -0.1 },

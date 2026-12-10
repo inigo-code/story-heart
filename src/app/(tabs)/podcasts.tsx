@@ -19,7 +19,7 @@ import { Button, Icon, Later, SectionHead, T, TabPage } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
 import { Progress } from '@/ui/progress';
 import { ChartRow, EpisodeRow, FolderCard, OnAirHero, Shimmer, ShowTile, foldersOf } from '@/ui/podcast';
-import { C, GUTTER, R } from '@/ui/theme';
+import { BLOCKS, C, GUTTER, R } from '@/ui/theme';
 import { toast, working } from '@/ui/toast';
 
 // Podcasts, in two places, as the podcast apps have them (Pocket Casts, Apple Podcasts, Overcast):
@@ -359,7 +359,7 @@ export default function Podcasts() {
     setPlaceNow(p);
   };
   return place === 'yours' ? (
-    <TabPage title="Podcasts" onRefresh={() => pullFresh(() => [fromFollowed(30, 40)])}>
+    <TabPage title="Podcasts" headline={['Find your next', 'listen.']} onRefresh={() => pullFresh(() => [fromFollowed(30, 40)])}>
       <Places place={place} onPlace={setPlace} />
       <Yours onDiscover={() => setPlace('discover')} />
     </TabPage>
@@ -367,6 +367,31 @@ export default function Podcasts() {
     <Discover place={place} onPlace={setPlace} />
   );
 }
+
+/** A genre's name on its block, where the list's would break inside a word. */
+const TILE_LABEL: Record<string, string> = { self: 'Self-\nimprovement' };
+
+/** Each genre's drawing on its block. */
+const GENRE_ICON: Record<string, IconName> = {
+  all: 'podcasts',
+  books: 'auto-stories',
+  self: 'self-improvement',
+  history: 'history-edu',
+  science: 'science',
+  crime: 'gavel',
+  fiction: 'menu-book',
+  business: 'business',
+  education: 'school',
+  comedy: 'coffee',
+  society: 'groups',
+  health: 'monitor-heart',
+  religion: 'spa',
+  tech: 'smartphone',
+  news: 'feed',
+  kids: 'child-care',
+  sports: 'flag',
+  arts: 'style',
+};
 
 function Places({ place, onPlace }: { place: Place; onPlace: (p: Place) => void }) {
   const router = useRouter();
@@ -414,6 +439,7 @@ function Discover({ place, onPlace }: { place: Place; onPlace: (p: Place) => voi
   return (
     <TabPage
       title="Podcasts"
+      headline={['Find your next', 'listen.']}
       onRefresh={() => pullFresh(() => [chart(cc, genre.genre, 50)])}
       actions={
         <Pressable
@@ -430,11 +456,13 @@ function Discover({ place, onPlace }: { place: Place; onPlace: (p: Place) => voi
       }>
       <Places place={place} onPlace={onPlace} />
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 8, paddingTop: 20 }}>
-        {GENRES.map((x) => {
+      {/* Genres as colour blocks (DESIGN.md), each with its drawing; the chosen one ringed in ink. */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER - 5.5, gap: 4, paddingTop: 16 }}>
+        {GENRES.map((x, n) => {
           const on = x.id === g;
+          const k = x.id === 'all' ? { bg: C.ink, fg: C.onInk } : BLOCKS[(n - 1) % BLOCKS.length]!;
           return (
-            <Pressable
+            <Tap
               key={x.id}
               onPress={() => {
                 tick();
@@ -442,11 +470,19 @@ function Discover({ place, onPlace }: { place: Place; onPlace: (p: Place) => voi
               }}
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
-              style={{ minHeight: 34, paddingHorizontal: 14, borderRadius: R.pill, justifyContent: 'center', backgroundColor: on ? C.ink : C.band }}>
-              <T v="label" color={on ? C.onInk : C.ink} style={{ fontSize: 13.5 }}>
-                {x.label}
-              </T>
-            </Pressable>
+              accessibilityLabel={x.label}
+              scale={0.95}
+              // The chosen block is ringed in ink with a gap of page between, so the ring shows on any block, day or night.
+              style={{ borderRadius: 23, padding: 3, borderWidth: 2.5, borderColor: on ? C.ink : 'transparent' }}>
+              <View style={{ width: 128, minHeight: 96, borderRadius: 18, padding: 12, backgroundColor: k.bg, overflow: 'hidden' }}>
+                <T v="section" color={k.fg} numberOfLines={2} style={{ fontSize: 16, lineHeight: 19, paddingRight: 4 }}>
+                  {TILE_LABEL[x.id] ?? x.label}
+                </T>
+                <View style={{ position: 'absolute', right: 8, bottom: 6, transform: [{ rotate: '-6deg' }] }} importantForAccessibility="no-hide-descendants">
+                  <Icon name={GENRE_ICON[x.id] ?? 'podcasts'} size={40} color={k.fg} />
+                </View>
+              </View>
+            </Tap>
           );
         })}
       </ScrollView>

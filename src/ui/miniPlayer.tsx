@@ -64,9 +64,9 @@ export function MiniPlayer({ ink, light }: { ink: string; light: string }) {
           accessibilityRole="button"
           accessibilityLabel={s.buffering ? 'Loading. Pause' : s.playing ? 'Pause' : s.failed ? 'Try again' : 'Play'}
           scale={0.88}
-          style={{ width: 46, height: 46, alignItems: 'center', justifyContent: 'center' }}>
-          {s.buffering ? <ActivityIndicator size={40} color={light} style={StyleSheet.absoluteFill} /> : null}
-          <Icon name={s.failed ? 'refresh' : s.playing ? 'pause' : 'play-arrow'} size={s.buffering ? 22 : 30} color={light} filled />
+          style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: C.flame, alignItems: 'center', justifyContent: 'center' }}>
+          {s.buffering ? <ActivityIndicator size={46} color={C.onFlame} style={StyleSheet.absoluteFill} /> : null}
+          <Icon name={s.failed ? 'refresh' : s.playing ? 'pause' : 'play-arrow'} size={s.buffering ? 20 : 26} color={C.onFlame} filled />
         </Tap>
         <Tap onPress={() => seekBy(30)} accessibilityRole="button" accessibilityLabel="On 30 seconds" scale={0.88} style={{ width: 40, height: 46, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="forward-30" size={24} color={light} />
@@ -106,7 +106,7 @@ export function PageMini() {
       {/* Solid from the foot to the player's middle, so no sliver of the page shows under or beside it. */}
       {room ? <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: insets.bottom + 4 + MINI_HEIGHT / 2, backgroundColor: C.page }} /> : null}
       <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, bottom: insets.bottom + 4 }}>
-        <MiniPlayer ink={C.deep} light="#F2F2F2" />
+        <MiniPlayer ink={C.deep} light={C.cream} />
       </View>
     </>
   );

@@ -9,7 +9,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Modal, PanResponder, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { book as findBook } from '@/lib/catalog';
@@ -144,8 +144,22 @@ export default function PlayerPage() {
   };
 
   return (
-    <Animated.View style={[{ flex: 1, backgroundColor: bg, overflow: 'hidden' }, dragStyle]} {...pull.panHandlers}>
-      {blur ? <Backdrop uri={blur} bg={bg} /> : null}
+    <Animated.View style={[{ flex: 1, backgroundColor: C.stage, overflow: 'hidden' }, dragStyle]} {...pull.panHandlers}>
+      {blur ? (
+        <Backdrop uri={blur} bg={bg} />
+      ) : (
+        // The stage, lit from above in the book's colour (DESIGN.md: listening is on the stage).
+        <Svg pointerEvents="none" style={StyleSheet.absoluteFill}>
+          <Defs>
+            <RadialGradient id="lamp" cx="50%" cy="24%" rx="85%" ry="48%">
+              <Stop offset="0" stopColor={bg} stopOpacity={0.85} />
+              <Stop offset="0.55" stopColor={bg} stopOpacity={0.28} />
+              <Stop offset="1" stopColor={bg} stopOpacity={0} />
+            </RadialGradient>
+          </Defs>
+          <Rect width="100%" height="100%" fill="url(#lamp)" />
+        </Svg>
+      )}
       {/* A shade deepening towards the controls, so white type reads on any picture, a white cover's too. */}
       <Svg pointerEvents="none" style={StyleSheet.absoluteFill}>
         <Defs>
@@ -215,7 +229,8 @@ export default function PlayerPage() {
             value={dur ? time / dur : 0}
             label="Place in this part"
             step={0.01}
-            look={{ rail: 'rgba(255,255,255,0.22)', fill: C.white, ring: bg, thick: 4, knob: 18 }}
+            look={{ rail: 'rgba(246,239,230,0.26)', fill: C.flame, ring: C.cream, thick: 4, knob: 18, wave: true }}
+            playing={s.playing && !s.buffering}
             onMove={setScrub}
             onDone={(v) => {
               setScrub(null);
@@ -249,9 +264,9 @@ export default function PlayerPage() {
             accessibilityRole="button"
             accessibilityLabel={s.buffering ? 'Loading. Pause' : s.playing ? 'Pause' : s.failed ? 'Try again' : 'Play'}
             scale={0.92}
-            style={{ width: 78, height: 78, borderRadius: 39, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center', marginHorizontal: 8 }}>
-            {s.buffering ? <ActivityIndicator size={74} color={bg} style={StyleSheet.absoluteFill} /> : null}
-            <Icon name={s.failed ? 'refresh' : s.playing ? 'pause' : 'play-arrow'} size={s.buffering ? 34 : 44} color={bg} filled />
+            style={{ width: 78, height: 78, borderRadius: 39, backgroundColor: C.flame, alignItems: 'center', justifyContent: 'center', marginHorizontal: 8 }}>
+            {s.buffering ? <ActivityIndicator size={74} color={C.onFlame} style={StyleSheet.absoluteFill} /> : null}
+            <Icon name={s.failed ? 'refresh' : s.playing ? 'pause' : 'play-arrow'} size={s.buffering ? 34 : 44} color={C.onFlame} filled />
           </Tap>
           <Tap onPress={() => seekBy(30)} accessibilityRole="button" accessibilityLabel="On 30 seconds" scale={0.88} style={button}>
             <Icon name="forward-30" size={34} color={C.white} />
@@ -447,8 +462,8 @@ const SHEET_TITLES = { parts: 'Chapters', sleep: 'Sleep timer', speed: 'Speed', 
 function Tool({ icon, label, a11y, on, onPress, onLongPress }: { icon: IconName; label: string; a11y: string; on?: boolean; onPress: () => void; onLongPress?: () => void }) {
   return (
     <Tap onPress={onPress} onLongPress={onLongPress} accessibilityRole="button" accessibilityLabel={a11y} scale={0.92} style={{ minWidth: 56, minHeight: 60, alignItems: 'center', justifyContent: 'center', gap: 5 }}>
-      <View style={{ width: 44, height: 36, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.white : 'rgba(255,255,255,0.14)' }}>
-        <Icon name={icon} size={21} color={on ? '#111111' : C.white} />
+      <View style={{ width: 44, height: 36, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.flame : 'rgba(255,255,255,0.14)' }}>
+        <Icon name={icon} size={21} color={on ? C.onFlame : C.white} />
       </View>
       <T v="small" color={on ? C.white : 'rgba(255,255,255,0.78)'} numberOfLines={1}>
         {label}

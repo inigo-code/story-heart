@@ -12,7 +12,6 @@ import { book as findBook, canRead } from '@/lib/catalog';
 import { SHELVES, entry, percentOf, remove, shelve, useDiary } from '@/lib/diary';
 import type { BookRef, Entry, Shelf } from '@/lib/diary';
 
-import { tintOf } from './cover';
 import { openLog } from './log';
 import { RefCover, artOf } from './refCover';
 import { EASE_OUT, SheetBackdrop, SheetPressable, Tap, tick } from './motion';
@@ -213,7 +212,6 @@ export function openContinue(router: { push: (to: never) => void }, e: Entry) {
 
 export function ContinueCard({ e, width }: { e: Entry; width: number }) {
   const router = useRouter();
-  const bg = tintOf(artOf(e.book));
   const fill = useSharedValue(0);
   useEffect(() => {
     fill.set(withDelay(120, withTiming(e.percent, { duration: 600, easing: EASE_OUT, reduceMotion: RM })));
@@ -222,37 +220,32 @@ export function ContinueCard({ e, width }: { e: Entry; width: number }) {
   // A free book with a copy to read opens straight into the reader; any other book opens its diary page to update.
   const free = e.book.freeId ? findBook(e.book.freeId) : undefined;
   const readable = !!free && canRead(free);
+  const open = () => (readable ? router.push({ pathname: '/read/[id]', params: { id: e.book.freeId! } }) : router.push({ pathname: '/entry/[id]', params: { id: e.id } }));
+  // The hero of Home (DESIGN.md): the cover big on the stage, the way through in orange.
   return (
-    <Tap
-      onPress={() => (readable ? router.push({ pathname: '/read/[id]', params: { id: e.book.freeId! } }) : router.push({ pathname: '/entry/[id]', params: { id: e.id } }))}
-      accessibilityRole="button"
-      accessibilityLabel={`${e.book.title}. ${progressLine(e)}`}
-      scale={0.98}
-      style={[{ width, borderRadius: R.hero, backgroundColor: bg, padding: 16, flexDirection: 'row', gap: 16, overflow: 'hidden' }, lift]}>
-      <RefCover b={e.book} width={78} />
-      <View style={{ flex: 1, justifyContent: 'space-between', paddingVertical: 2 }}>
+    <Tap onPress={open} accessibilityRole="button" accessibilityLabel={`${e.book.title}. ${progressLine(e)}`} scale={0.98} style={[{ width, borderRadius: R.hero, backgroundColor: C.stage, padding: 16, flexDirection: 'row', gap: 16, overflow: 'hidden' }, lift]}>
+      <RefCover b={e.book} width={100} />
+      <View style={{ flex: 1, justifyContent: 'space-between', gap: 12 }}>
         <View>
-          <T v="label" color={C.white} numberOfLines={2} style={{ fontSize: 16.5, lineHeight: 21 }}>
+          <T v="section" color={C.cream} numberOfLines={3} style={{ fontSize: 21, lineHeight: 25 }}>
             {e.book.title}
           </T>
-          <T v="meta" color="rgba(255,255,255,0.75)" numberOfLines={1}>
+          <T v="meta" color={C.cream2} numberOfLines={1} style={{ marginTop: 3 }}>
             {e.book.authors}
           </T>
         </View>
-        <View style={{ gap: 8 }}>
-          <View style={{ height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.22)', overflow: 'hidden' }}>
-            <Animated.View style={[{ height: 6, borderRadius: 3, backgroundColor: C.white }, bar]} />
+        <View style={{ gap: 7 }}>
+          <T v="meta" color={C.cream2} numberOfLines={1} style={{ fontSize: 12.5 }}>
+            {progressLine(e)}
+          </T>
+          <View style={{ height: 5, borderRadius: 3, backgroundColor: 'rgba(246,239,230,0.16)', overflow: 'hidden' }}>
+            <Animated.View style={[{ height: 5, borderRadius: 3, backgroundColor: C.flame }, bar]} />
           </View>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', columnGap: 12 }}>
-            <T v="metaM" color={C.white} style={{ flexShrink: 1 }}>
-              {progressLine(e)}
+          <View style={{ height: 40, borderRadius: R.pill, backgroundColor: C.flame, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, marginTop: 5 }}>
+            <Icon name={readable ? 'menu-book' : 'edit-note'} size={18} color={C.onFlame} filled />
+            <T v="label" color={C.onFlame} numberOfLines={1} style={{ fontSize: 14.5 }}>
+              {readable ? 'Continue' : 'Update'}
             </T>
-            <View style={{ flexDirection: 'row', alignItems: 'center', marginLeft: 'auto' }}>
-              <T v="metaM" color="rgba(255,255,255,0.85)">
-                {readable ? 'Read' : 'Update'}
-              </T>
-              <Icon name="chevron-right" size={18} color="rgba(255,255,255,0.85)" />
-            </View>
           </View>
         </View>
       </View>

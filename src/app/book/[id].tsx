@@ -5,7 +5,7 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { ScrollView, Share, useWindowDimensions, View } from 'react-native';
+import { ScrollView, Share, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -20,17 +20,36 @@ import { tintOf } from '@/ui/cover';
 import { SHELF_ICON, chooseShelf } from '@/ui/diary';
 import { listenTo } from '@/ui/listen';
 import { openMenu, type MenuItem } from '@/ui/menu';
-import { Rise, Tap, tick } from '@/ui/motion';
+import { Grow, Rise, Tap, tick } from '@/ui/motion';
 import { BookFriends, TogetherCard, friendItems } from '@/ui/friends';
 import { SummaryCard } from '@/ui/summary';
 import { Button, Icon, RoundButton, SectionHead, Settled, T, useMiniRoom } from '@/ui/parts';
-import { C, F, GUTTER, R, fontFor, hasTamil } from '@/ui/theme';
+import { C, DARK, F, GUTTER, fontFor, hasTamil } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
-// A book's page, as Apple Books lays one out: the page takes the cover's colour, the cover leads, then a card to read
-// and one to listen, then the white sheet with what the book is about and more like it.
+// A book's page in the warm-and-bold look (DESIGN.md): a soft panel in the cover's colour, the cover big in it, the title
+// with its last word in orange italic, a row of numbers, an orange Read and an outlined Listen, then what the book is
+// about and more like it on the page itself.
 
-const GLASS = 'rgba(0,0,0,0.18)';
+/** Two #rrggbb colours mixed: `t` of the way from a to b. */
+function mix(a: string, b: string, t: number) {
+  const x = parseInt(a.slice(1, 7), 16);
+  const y = parseInt(b.slice(1, 7), 16);
+  const ch = (s: number) => Math.round(((x >> s) & 255) * (1 - t) + ((y >> s) & 255) * t);
+  return `#${((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1)}`;
+}
+
+/** "61 chapters" as ["61", "chapters"]; anything else whole, under "parts". */
+function splitCount(parts: string): [string, string] {
+  const m = /^(\S+)\s+(.+)$/.exec(parts.trim());
+  return m && /\d/.test(m[1]!) ? [m[1]!, m[2]!] : [parts, 'parts'];
+}
+
+/** A recording's length, short for the numbers row: "11 h", "45 min". */
+function shortLength(secs: number) {
+  const m = Math.round(secs / 60);
+  return m < 60 ? `${Math.max(1, m)} min` : `${Math.round(m / 60)} h`;
+}
 
 /** A bookmark ribbon that drops from the cover's top edge when the book goes on a shelf, and lifts away when it leaves. */
 function Ribbon({ on }: { on: boolean }) {
@@ -77,7 +96,8 @@ export default function BookPage() {
     shelve(ref, 'want');
     toast('On Want to read', { label: 'Change', run: () => chooseShelf(ref) }, 'bookmark');
   };
-  const bg = tintOf(b.art);
+  // The panel: the cover's colour, softened toward the page (pastel by day, deep at night).
+  const panel = mix(DARK ? tintOf(b.art) : b.art.bg, C.page, DARK ? 0.45 : 0.72);
   const by = b.authorRoman ?? b.author;
   const every = allBooks();
   const more = every.filter((x) => x.id !== b.id && (x.authorRoman ?? x.author) === by).slice(0, 12);
@@ -125,23 +145,41 @@ export default function BookPage() {
     here ? ['On this phone', sizeLabel(here.size)] : ['Download', b.size ? sizeLabel(b.size * 1024) : undefined],
   ].filter((f): f is [string, string] => !!f[1]);
 
+  // The numbers under the title (as the mockup's 61 chapters · 11 h to listen): how it's divided, how long it plays,
+  // when it was written, at most three.
+  const stats = [
+    b.parts ? splitCount(b.parts) : null,
+    b.librivox ? [shortLength(b.librivox[1]), 'to listen'] : null,
+    b.year ? [b.year, 'published'] : null,
+    [b.lang === 'ta' ? 'Tamil' : 'English', 'language'],
+  ]
+    .filter((x): x is [string, string] => !!x)
+    .slice(0, 3);
+  const words = b.title.trim().split(/\s+/);
+  const lead = words.length > 1 ? words.slice(0, -1).join(' ') + ' ' : '';
+  const last = words[words.length - 1]!;
+  const tamilTitle = hasTamil(b.title);
+
   return (
-    <View style={{ flex: 1, backgroundColor: bg }}>
-      <StatusBar style="light" />
-      <ScrollView style={{ marginTop: insets.top + 56 }} contentContainerStyle={{ paddingTop: 4 }} showsVerticalScrollIndicator={false}>
-        <Rise i={0} style={{ alignItems: 'center' }}>
+    <View style={{ flex: 1, backgroundColor: C.page }}>
+      <StatusBar style={DARK ? 'light' : 'dark'} />
+      <ScrollView style={{ marginTop: insets.top + 56 }} contentContainerStyle={{ paddingBottom: insets.bottom + 40 + mini }} showsVerticalScrollIndicator={false}>
+        {/* A soft panel in the book's colour behind the cover (DESIGN.md: warm and bold's book page). */}
+        <View style={{ position: 'absolute', top: -80, left: 0, right: 0, height: 80 + 196, backgroundColor: panel, borderBottomLeftRadius: 36, borderBottomRightRadius: 36 }} />
+        <Grow style={{ alignItems: 'center', paddingTop: 4 }}>
           <View>
-            <BookCover b={b} width={172} />
+            <BookCover b={b} width={164} />
             <Ribbon on={saved} />
           </View>
-        </Rise>
+        </Grow>
 
-        <Rise i={1} style={{ alignItems: 'center', paddingHorizontal: GUTTER + 6, paddingTop: 24 }}>
-          <T v="title" color={C.white} accessibilityRole="header" style={{ textAlign: 'center' }}>
-            {b.title}
+        <Rise reveal i={3} style={{ alignItems: 'center', paddingHorizontal: GUTTER, paddingTop: 22 }}>
+          <T v="display" accessibilityRole="header" accessibilityLabel={b.title} style={{ textAlign: 'center', fontSize: 32, lineHeight: tamilTitle ? 52 : 36, letterSpacing: -0.6 }}>
+            {lead}
+            <Text style={{ fontFamily: fontFor(F.italic, last), color: C.flame, letterSpacing: -0.3 }}>{last}</Text>
           </T>
           {b.roman ? (
-            <T v="body" color="rgba(255,255,255,0.8)" style={{ fontFamily: F.italic, fontSize: 17, marginTop: 2 }}>
+            <T v="body" color={C.ink2} style={{ fontFamily: F.italic, fontSize: 17, marginTop: 4 }}>
               {b.roman}
             </T>
           ) : null}
@@ -152,80 +190,52 @@ export default function BookPage() {
             accessibilityRole="button"
             accessibilityLabel={`${by}. More by them`}
             scale={0.97}
-            style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6, minHeight: 36 }}>
-            <T v="bodyM" color="rgba(255,255,255,0.92)" style={{ fontSize: 16 }}>
-              {by}
+            style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4, minHeight: 36 }}>
+            <T v="bodyM" color={C.ink2} style={{ fontSize: 16 }}>
+              {[by, stats.some((x) => x[0] === b.year) ? undefined : b.year].filter(Boolean).join(' · ')}
             </T>
-            {by && !b.mine ? <Icon name="chevron-right" size={20} color="rgba(255,255,255,0.7)" /> : null}
+            {by && !b.mine ? <Icon name="chevron-right" size={20} color={C.mute} /> : null}
           </Tap>
-          <T v="meta" color="rgba(255,255,255,0.7)" style={{ marginTop: 6, textAlign: 'center' }}>
-            {[b.tags.find((t) => t !== 'Classics' && t !== 'Tamil literature') ?? b.kind, b.year, b.licence.split(',')[0]].filter(Boolean).join(' · ')}
+        </Rise>
+
+        {stats.length > 1 ? (
+          <Rise reveal i={4} style={{ flexDirection: 'row', marginHorizontal: GUTTER, marginTop: 14 }}>
+            {stats.map(([n, what], i) => (
+              <View key={what} style={{ flex: 1, alignItems: 'center', paddingHorizontal: 4, borderLeftWidth: i ? 1 : 0, borderLeftColor: C.line }}>
+                <T v="display" numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 26, lineHeight: hasTamil(n) ? 40 : 30, letterSpacing: -0.4 }}>
+                  {n}
+                </T>
+                <T v="meta" color={C.ink2} numberOfLines={1} style={{ marginTop: 2 }}>
+                  {what}
+                </T>
+              </View>
+            ))}
+          </Rise>
+        ) : null}
+
+        <Rise reveal i={4} style={{ marginHorizontal: GUTTER, marginTop: 20, flexDirection: big ? 'column' : 'row', gap: 10 }}>
+          {/* A book with nothing to read inside the app offers no Read (PLAN.md section 2). */}
+          {canRead(b) ? <Button label={readLabel} icon={comic ? 'auto-stories' : 'menu-book'} style={big ? undefined : { flex: 1.25 }} onPress={read} /> : null}
+          {/* Pictures aren't read aloud. */}
+          {comic ? null : <Button kind="outline" label={fetching ? 'Getting it…' : 'Listen'} icon={b.audiobook ? 'headphones' : 'record-voice-over'} style={big ? undefined : { flex: 1 }} onPress={listen} />}
+        </Rise>
+        <Rise reveal i={5} style={{ marginHorizontal: GUTTER, marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Icon name={b.audiobook ? 'headphones' : 'record-voice-over'} size={15} color={C.mute} />
+          <T v="meta" color={C.mute} style={{ flexShrink: 1 }}>
+            {comic ? [b.parts, b.source].filter(Boolean).join(' · ') : b.librivox ? `Listen: read by LibriVox volunteers, ${lengthLabel(b.librivox[1])}` : 'Listen: your phone’s own voice reads it to you'}
           </T>
         </Rise>
 
         {b.firstLine ? (
-          <Rise i={2} style={{ marginHorizontal: GUTTER, marginTop: 22 }}>
-            <T
-              color={C.white}
-              style={{ fontFamily: fontFor(F.italic, b.firstLine), fontSize: hasTamil(b.firstLine) ? 17 : 20, lineHeight: hasTamil(b.firstLine) ? 30 : 28 }}>
-              {`“${b.firstLine}”`}
-            </T>
+          <Rise reveal i={5} style={{ marginHorizontal: GUTTER, marginTop: 24, paddingLeft: 16, borderLeftWidth: 3, borderLeftColor: C.flame }}>
+            <T style={{ fontFamily: fontFor(F.italic, b.firstLine), fontSize: hasTamil(b.firstLine) ? 17 : 20, lineHeight: hasTamil(b.firstLine) ? 30 : 28, color: C.ink }}>{`“${b.firstLine}”`}</T>
           </Rise>
         ) : null}
 
-        <Rise i={2} style={{ marginHorizontal: 18, marginTop: 22, backgroundColor: GLASS, borderRadius: R.card, padding: 16, gap: 14 }}>
-          <View style={big ? { gap: 4 } : { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <T v="label" color={C.white}>
-                {comic ? 'Comic' : 'Book'}
-              </T>
-              <Icon name="info" size={16} color="rgba(255,255,255,0.7)" />
-            </View>
-            <T v="meta" color="rgba(255,255,255,0.8)" numberOfLines={big ? undefined : 1} style={{ flexShrink: 1 }}>
-              {[b.parts, b.source].filter(Boolean).join(' · ')}
-            </T>
-          </View>
-          <View style={{ flexDirection: big ? 'column-reverse' : 'row', gap: 10 }}>
-            <Button kind="glass" label={e ? (e.shelf === 'read' ? 'Read it' : SHELVES.find((x) => x.id === e.shelf)!.short) : 'Save'} icon={e ? SHELF_ICON[e.shelf] : 'bookmark-add'} style={big ? undefined : { flex: 1 }} onPress={save} />
-            {/* A book with nothing to read inside the app offers no Read (PLAN.md section 2). */}
-            {canRead(b) ? <Button kind="light" label={readLabel} style={big ? undefined : { flex: 1.4 }} onPress={read} /> : null}
-          </View>
-        </Rise>
-
-        {/* Pictures aren't read aloud. */}
-        {comic ? null : (
-          <Rise i={3}>
-            <Tap
-              onPress={listen}
-              accessibilityRole="button"
-              scale={0.985}
-              style={{ marginHorizontal: 18, marginTop: 10, backgroundColor: GLASS, borderRadius: R.card, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <View style={{ width: 46, height: 46, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name={b.audiobook ? 'headphones' : 'record-voice-over'} color={C.white} filled />
-              </View>
-              <View style={{ flex: 1 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                  <T v="label" color={C.white}>
-                    {b.audiobook ? 'Audiobook' : 'Read aloud'}
-                  </T>
-                  <Icon name="chevron-right" size={18} color="rgba(255,255,255,0.7)" />
-                </View>
-                <T v="meta" color="rgba(255,255,255,0.75)">
-                  {b.librivox ? `Read by LibriVox volunteers · ${lengthLabel(b.librivox[1])}` : 'Your phone’s own voice reads it to you'}
-                </T>
-              </View>
-              <View style={{ minHeight: 34, paddingHorizontal: 14, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.2)', justifyContent: 'center' }}>
-                <T v="label" color={C.white} style={{ fontSize: 13.5 }}>
-                  {fetching ? 'Getting it…' : 'Listen'}
-                </T>
-              </View>
-            </Tap>
-          </Rise>
-        )}
         {/* Not for the reader's own files, whose titles may be anything. */}
         {b.mine || comic ? null : <SummaryCard title={b.authorRoman && b.roman ? b.roman : b.title} author={by} />}
 
-        <View style={{ backgroundColor: C.page, marginTop: 26, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 24, paddingBottom: insets.bottom + 40 + mini, minHeight: 600 }}>
+        <View style={{ marginTop: 22 }}>
           <BookFriends bookKey={`free:${b.id}`} />
           <View style={{ marginHorizontal: GUTTER }}>
             <TogetherCard book={ref} mine={e ? Math.round(e.percent * 100) : 0} />
@@ -287,14 +297,17 @@ export default function BookPage() {
         </View>
       </ScrollView>
 
-      {/* A solid bar in the book's colour, so nothing scrolls through the buttons. */}
-      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top + 56, backgroundColor: bg }} />
+      {/* A solid bar in the panel's colour, so nothing scrolls through the buttons. */}
+      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top + 56, backgroundColor: panel }} />
       {/* Solid under the phone's own buttons, so nothing scrolls beneath them (DESIGN.md: solid bars). */}
       <View pointerEvents="none" style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: insets.bottom, backgroundColor: C.page }} />
       <View pointerEvents="box-none" style={{ position: 'absolute', top: insets.top + 8, left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between' }}>
-        <RoundButton name="close" label="Close" glass onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
-        {/* Saving is the Save button under the title (and in More): one place for it. */}
-        <RoundButton name="more-horiz" label="More" glass onPress={moreMenu} />
+        <RoundButton name="arrow-back" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          {/* Save: the first tap puts it on Want to read (the ribbon drops), later ones choose its shelf. */}
+          <RoundButton name={e ? SHELF_ICON[e.shelf] : 'bookmark-add'} label={e ? `On ${SHELVES.find((x) => x.id === e.shelf)!.short}. Change its shelf` : 'Save to Want to read'} filled={!!e} color={e ? C.flame : undefined} onPress={save} />
+          <RoundButton name="more-horiz" label="More" onPress={moreMenu} />
+        </View>
       </View>
     </View>
   );

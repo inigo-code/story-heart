@@ -117,6 +117,32 @@ export function RollNumber({ from, to, delay = 0, style, height }: { from: numbe
   );
 }
 
+/** A bar of the week growing up from its foot, `delay` ms in: an entering animation for an Animated.View whose
+ * transformOrigin is 'bottom'. */
+export function growUp(delay: number) {
+  return () => {
+    'worklet';
+    return {
+      initialValues: { transform: [{ scaleY: 0 }] },
+      animations: { transform: [{ scaleY: withDelay(delay, withSpring(1, { duration: 520, dampingRatio: 0.62, reduceMotion: ReduceMotion.System })) }] },
+    };
+  };
+}
+
+/** A round of the week filling, `delay` ms in: it pops from nothing to a little past full, and settles. */
+export function popIn(delay: number) {
+  return () => {
+    'worklet';
+    return {
+      initialValues: { opacity: 0, transform: [{ scale: 0.2 }] },
+      animations: {
+        opacity: withDelay(delay, withTiming(1, { duration: 120, reduceMotion: ReduceMotion.System })),
+        transform: [{ scale: withDelay(delay, withSpring(1, { duration: 420, dampingRatio: 0.5, reduceMotion: ReduceMotion.System })) }],
+      },
+    };
+  };
+}
+
 /** A number counting up from zero to `to` over a moment, for a page's big figure. */
 export function useCountUp(to: number, ms = 900): number {
   const [n, setN] = useState(0);

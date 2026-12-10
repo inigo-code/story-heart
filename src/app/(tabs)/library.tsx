@@ -13,9 +13,7 @@ import { hostOf, nameOf, removeServer, renameServer, useServers } from '@/lib/se
 import type { Book } from '@/lib/catalog';
 import { ArticlesShelf } from '@/ui/articles';
 import { BookCover, BookRow, BookTile, CollectionCard } from '@/ui/books';
-import { useDiary } from '@/lib/diary';
-import { Cover, artFor, tintOf } from '@/ui/cover';
-import { artOf } from '@/ui/refCover';
+import { Cover, artFor } from '@/ui/cover';
 import { askName, openMenu } from '@/ui/menu';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { SummaryShelf } from '@/ui/summary';
@@ -197,8 +195,6 @@ export default function Library() {
     ]);
   };
   // The page washed in the colour of the book being read, as Home is.
-  const now = useDiary().on('reading')[0];
-  const tint = now ? tintOf(artOf(now.book)) : undefined;
   // The shelves by kind are drawn a frame after the top of the page, so the page shows at once.
   const [rest, setRest] = useState(false);
   useEffect(() => {
@@ -207,7 +203,7 @@ export default function Library() {
   }, []);
 
   return (
-    <TabPage title="Library" tint={tint} actions={<RoundButton name="add" label="Add books" onPress={addMenu} />}>
+    <TabPage title="Library" headline={['Free to', 'read.']} actions={<RoundButton name="add" label="Add books" onPress={addMenu} />}>
       <Pressable
         onPress={() => router.push('/search')}
         accessibilityRole="search"
@@ -253,24 +249,20 @@ export default function Library() {
         })}
       </ScrollView>
 
+      {collections.length ? (
+        <Rise i={1} style={{ marginTop: 18, gap: 10 }} key={`c-${filter}`}>
+          {collections.map((c, n) => (
+            <CollectionCard key={c.id} c={c} i={n} />
+          ))}
+        </Rise>
+      ) : null}
+
       {featured.length ? (
-        <Rise i={1} style={{ marginTop: 22 }} key={`f-${filter}`}>
+        <Rise i={1} style={{ marginTop: 26 }} key={`f-${filter}`}>
           <Featured books={featured} />
         </Rise>
       ) : null}
 
-      {collections.length ? (
-        <Later height={330}>
-          <Rise i={2} style={{ backgroundColor: C.band, marginTop: 26, paddingTop: 20, paddingBottom: 22 }}>
-            <SectionHead title="Collections" />
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 14, gap: 12 }}>
-              {collections.map((c) => (
-                <CollectionCard key={c.id} c={c} />
-              ))}
-            </ScrollView>
-          </Rise>
-        </Later>
-      ) : null}
 
       {listen.length ? (
         <Later height={320}>

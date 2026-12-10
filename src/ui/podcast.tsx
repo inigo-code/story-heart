@@ -260,8 +260,8 @@ export function EpisodeRow({ ep, rank, image, onShow }: { ep: Episode; rank?: nu
             )}
           </Tap>
         ) : null}
-        <Tap onPress={playIt} onPressIn={ready} accessibilityRole="button" accessibilityLabel={mine === 2 ? 'Pause' : 'Play'} scale={0.9} style={[button, { backgroundColor: current ? C.ink : C.band }]}>
-          <Icon name={mine === 2 ? 'pause' : 'play-arrow'} size={22} color={current ? C.onInk : C.ink} filled />
+        <Tap onPress={playIt} onPressIn={ready} accessibilityRole="button" accessibilityLabel={mine === 2 ? 'Pause' : 'Play'} scale={0.9} style={[button, { backgroundColor: current ? C.flame : C.band }]}>
+          <Icon name={mine === 2 ? 'pause' : 'play-arrow'} size={22} color={current ? C.onFlame : C.ink} filled />
         </Tap>
       </TapCard>
       {open ? (
@@ -311,9 +311,9 @@ export function FollowToggle({ id, light }: { id: string; light?: boolean }) {
       accessibilityState={{ selected: on }}
       accessibilityLabel={on ? 'Following' : 'Follow'}
       scale={0.9}
-      style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? (light ? C.white : C.ink) : light ? 'rgba(255,255,255,0.16)' : C.band }}>
+      style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? (light ? C.white : C.ink) : C.flame }}>
       <Animated.View style={a}>
-        <Icon name={on ? 'check' : 'add'} size={22} color={on ? (light ? '#111111' : C.onInk) : light ? C.white : C.ink} />
+        <Icon name={on ? 'check' : 'add'} size={22} color={on ? (light ? '#111111' : C.onInk) : C.onFlame} />
       </Animated.View>
     </Tap>
   );

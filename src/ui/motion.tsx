@@ -1,8 +1,9 @@
 import * as Haptics from 'expo-haptics';
+import { useNavigation } from 'expo-router';
 import { useEffect, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import type { PressableProps, StyleProp, ViewStyle } from 'react-native';
-import Animated, { Easing, FadeInDown, ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, FadeInDown, ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 
 // The app's motion, kept small and quick. Things you touch give way under the finger at once and come back without a
 // wobble; sheets slide up over a dimming page; pages open whole. A page's sections rise into place only where it's an
@@ -154,3 +155,37 @@ export function Rise({ i = 0, reveal = false, children, style }: { i?: number; r
     </Animated.View>
   );
 }
+
+/**
+ * A book's cover growing into its page as the page opens: up from a little below and smaller, settling with a small
+ * spring, as the cover in Apple Books grows from its tile. Still when the phone asks for less motion.
+ */
+export function Grow({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const p = useSharedValue(0);
+  const still = useReducedMotion();
+  const navigation = useNavigation();
+  // It starts as the page begins to come in (the page is built a moment before it shows, and a spring begun then is
+  // over before anyone sees it); a page with no transition starts it a little after it's built.
+  useEffect(() => {
+    let done = false;
+    const start = () => {
+      if (done) return;
+      done = true;
+      p.set(still ? 1 : withSpring(1, { duration: 620, dampingRatio: 0.72 }));
+    };
+    const off = navigation.addListener('transitionStart' as never, (e: { data?: { closing?: boolean } }) => {
+      if (!e.data?.closing) start();
+    });
+    const t = setTimeout(start, 450);
+    return () => {
+      off();
+      clearTimeout(t);
+    };
+  }, [p, still, navigation]);
+  const a = useAnimatedStyle(() => {
+    const t = p.get();
+    return { opacity: Math.min(1, t * 4), transform: [{ translateY: (1 - t) * 70 }, { scale: 0.72 + 0.28 * t }] };
+  });
+  return <Animated.View style={[style, a]}>{children}</Animated.View>;
+}
+

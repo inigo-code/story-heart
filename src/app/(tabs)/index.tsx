@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ScrollView, View, useWindowDimensions } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
@@ -8,19 +8,21 @@ import type { Book } from '@/lib/catalog';
 import { SHELVES, useDiary } from '@/lib/diary';
 import type { Entry as DiaryEntry } from '@/lib/diary';
 import { useProfile } from '@/lib/profile';
-import { previewCelebration, useProgress } from '@/lib/progress';
+import { dayKey, previewCelebration, useProgress } from '@/lib/progress';
 import { useSettings } from '@/lib/settings';
+import { whenShown } from '@/lib/start';
 import { finishedIn } from '@/lib/stats';
 import { Avatar } from '@/ui/avatar';
 import { BookCover, BookRow, CollectionCard } from '@/ui/books';
 import { tintOf } from '@/ui/cover';
-import { ContinueCard, RefCover, SHELF_ICON, artOf, openContinue } from '@/ui/diary';
+import { ContinueCard, RefCover, SHELF_ICON } from '@/ui/diary';
 import { Ember, emberLine } from '@/ui/ember';
-import { DayBadges, Ring, Week } from '@/ui/goal';
+import { DayBadges, Ring } from '@/ui/goal';
 import { listenTo } from '@/ui/listen';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { FriendsLately } from '@/ui/friends';
 import { SummaryShelf } from '@/ui/summary';
+import { growUp, useCountUp } from '@/ui/streakFx';
 import { Button, Icon, Later, RoundButton, SectionHead, T, TabPage } from '@/ui/parts';
 import { C, DARK, F, GUTTER, PLANK, R, fontFor, hasTamil, lift } from '@/ui/theme';
 
@@ -49,6 +51,7 @@ export default function Home() {
   const collections = COLLECTIONS.filter((c) => c.books.some((id) => mine.some((b) => b.id === id)));
   const diary = useDiary();
   const reading = diary.on('reading');
+  const upNext = diary.on('want').slice(0, 12);
   const finished = finishedIn(diary.all, new Date(YEAR, 0, 1), new Date(YEAR + 1, 0, 1)).length;
   const { width } = useWindowDimensions();
   const me = useProfile();
@@ -56,7 +59,7 @@ export default function Home() {
   return (
     <TabPage
       title="Home"
-      tint={reading[0] ? tintOf(artOf(reading[0].book)) : undefined}
+      headline={reading.length ? ['Pick up where you', 'left off.'] : diary.all.length ? ['What will you', 'read next?'] : ['Find your next', 'story.']}
       sub={greeting(me.name)}
       actions={
         <>
@@ -70,18 +73,31 @@ export default function Home() {
           )}
         </>
       }>
-      <EmberSays streak={streak} minutes={minutes} goal={s.dailyMinutes || 15} name={me.name} book={reading[0]} />
       {reading.length ? (
-        <Rise i={0} style={{ marginTop: 4, marginBottom: 26 }}>
-          <SectionHead title="Continue" onPress={() => router.push({ pathname: '/shelf', params: { s: 'reading' } })} />
+        <Rise i={0} style={{ marginTop: -14 }}>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
             snapToInterval={reading.length > 1 ? width - GUTTER * 2 - 28 + 12 : undefined}
             decelerationRate="fast"
-            contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 14, paddingBottom: 8, gap: 12 }}>
+            contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 0, paddingBottom: 8, gap: 12 }}>
             {reading.map((e) => (
               <ContinueCard key={e.id} e={e} width={reading.length > 1 ? width - GUTTER * 2 - 28 : width - GUTTER * 2} />
+            ))}
+          </ScrollView>
+        </Rise>
+      ) : null}
+
+      <StreakCard streak={streak} minutes={minutes} goal={s.dailyMinutes || 15} name={me.name} days={days} book={reading[0]} />
+
+      {upNext.length ? (
+        <Rise i={1} style={{ marginBottom: 26 }}>
+          <SectionHead title="Up next" onPress={() => router.push({ pathname: '/shelf', params: { s: 'want' } })} />
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 14, gap: 12 }}>
+            {upNext.map((e) => (
+              <Tap key={e.id} onPress={() => router.push({ pathname: '/entry/[id]', params: { id: e.id } })} accessibilityRole="button" accessibilityLabel={`${e.book.title}, ${e.book.authors}`} scale={0.95}>
+                <RefCover b={e.book} width={88} />
+              </Tap>
             ))}
           </ScrollView>
         </Rise>
@@ -139,8 +155,8 @@ export default function Home() {
               paddingTop: 14,
               gap: 12,
             }}>
-            {collections.map((c) => (
-              <CollectionCard key={c.id} c={c} />
+            {collections.map((c, n) => (
+              <CollectionCard key={c.id} c={c} i={n} width={Math.min(330, width - GUTTER * 2 - 24)} />
             ))}
           </ScrollView>
         </Rise>
@@ -157,42 +173,12 @@ export default function Home() {
             style={{
               marginTop: 14,
               borderRadius: R.card,
+              backgroundColor: C.card,
               borderWidth: 1,
               borderColor: C.line,
               padding: 18,
-              gap: 18,
             }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <View
-                style={{
-                  width: 44,
-                  height: 44,
-                  borderRadius: 22,
-                  backgroundColor: C.flameSoft,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}>
-                <Icon name="local-fire-department" size={24} color={C.flame} filled />
-              </View>
-              <View style={{ flex: 1 }}>
-                <T v="label">{s.dailyMinutes ? `${s.dailyMinutes} minutes a day` : 'Read a little every day'}</T>
-                <T v="meta" color={C.ink2}>
-                  {`Reading and listening both count. ${streak > 1 ? `${streak.toLocaleString('en-IN')} days in a row.` : minutes > 0 ? 'Come back tomorrow to start a streak.' : 'Start a streak today.'}`}
-                </T>
-              </View>
-            </View>
-            <Week days={days} />
-            <Tap
-              onPress={() => router.push('/goal')}
-              accessibilityRole="button"
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 10,
-                borderTopWidth: 1,
-                borderTopColor: C.line,
-                paddingTop: 16,
-              }}>
+            <Tap onPress={() => router.push('/goal')} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               {s.goal ? (
                 <Ring done={finished} goal={s.goal} size={30} stroke={3}>
                   <Icon name="flag" size={14} />
@@ -210,33 +196,69 @@ export default function Home() {
   );
 }
 
-/** Ember, the streak's flame, says where today stands, and a tap does what it asks: back into the book being read
- * (the streak badge beside the title is the way to the streak), or to the library for a first book. */
-function EmberSays({ streak, minutes, goal, name, book }: { streak: number; minutes: number; goal: number; name: string; book?: DiaryEntry }) {
+/** The streak, the day's second hero: Ember with how today stands, the days in a row in big numerals, and this week's
+ * minutes as orange bars (today's in ink while it's still going). A tap opens the streak. */
+/** Whether Home's streak card has had its moment since the app opened. */
+const streakShown = { done: false };
+
+function StreakCard({ streak, minutes, goal, name, days, book }: { streak: number; minutes: number; goal: number; name: string; days: Record<string, number>; book?: DiaryEntry }) {
   const router = useRouter();
   const { mood, line } = emberLine(streak, minutes, goal, name);
-  const act = book ? 'Read' : 'Find a book';
-  // Library is a tab: `navigate` switches to it (a push laid a second set of tabs over Home at each tap).
-  const go = () => (book ? openContinue(router as never, book) : router.navigate('/library'));
+  const week = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - 6 + i);
+    return { day: d.toLocaleDateString('en-GB', { weekday: 'narrow' }), m: days[dayKey(d)] ?? 0, today: i === 6 };
+  });
+  const most = Math.max(goal, ...week.map((w) => w.m));
+  // The first time Home shows after the app opens, the number counts up and the week's bars grow; after that they're
+  // simply there (Home is opened many times a day).
+  const [first] = useState(() => !streakShown.done);
+  // It waits for the splash to go (the card is drawn behind it), then plays.
+  const [go, setGo] = useState(!first);
+  useEffect(() => {
+    streakShown.done = true;
+    if (first) return whenShown(() => setGo(true), 150);
+  }, [first]);
+  const counted = useCountUp(first && go ? streak : 0, 800);
   return (
-    <Tap onPress={go} accessibilityRole="button" accessibilityLabel={`Ember: ${line} ${book ? `Read ${book.book.title}` : 'Find a book'}`} scale={0.98} style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6, paddingHorizontal: GUTTER, marginTop: -14, marginBottom: 24 }}>
-      <Ember size={62} mood={mood} lit={mood !== 'asleep'} />
-      <View style={{ flex: 1, marginBottom: 10 }}>
-        {/* The bubble's tail, a turned square under its left edge. */}
-        <View style={{ position: 'absolute', left: -5, bottom: 12, width: 14, height: 14, backgroundColor: C.card, borderLeftWidth: 1, borderBottomWidth: 1, borderColor: C.line, transform: [{ rotate: '45deg' }] }} />
-        <View style={{ backgroundColor: C.card, borderWidth: 1, borderColor: C.line, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 12, marginLeft: 2 }}>
-          <T v="body" style={{ fontSize: 15.5, lineHeight: 21 }}>
-            {line}
-          </T>
-          <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4, gap: 2 }}>
-            <T v="label" numberOfLines={1} style={{ fontSize: 14, flexShrink: 1 }}>
-              {book ? `${act} ${book.book.title}` : act}
+    <Rise i={1} style={{ marginHorizontal: GUTTER, marginTop: 14, marginBottom: 26 }}>
+      <Tap
+        onPress={() => router.push('/streak')}
+        accessibilityRole="button"
+        accessibilityLabel={`${streak} ${streak === 1 ? 'day' : 'days'} in a row. ${line}`}
+        scale={0.98}
+        style={{ borderRadius: R.hero, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, padding: 16, gap: 12 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
+          <Ember size={50} mood={mood} lit={mood !== 'asleep'} />
+          <View style={{ flex: 1 }}>
+            <T allowFontScaling={false} style={{ fontFamily: F.display, fontSize: 40, lineHeight: 42, letterSpacing: -1, color: C.ink }}>
+              {(first ? counted : streak).toLocaleString('en-IN')}
+              <T style={{ fontFamily: F.italic, fontSize: 20, letterSpacing: 0, color: C.ink }}>{streak === 1 ? ' day' : ' days'}</T>
             </T>
-            <Icon name="chevron-right" size={18} color={C.ink} />
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6, height: 58 }} importantForAccessibility="no-hide-descendants">
+            {week.map((w, i) => (
+              <View key={i} style={{ alignItems: 'center', gap: 4 }}>
+                <Animated.View
+                  key={go ? 'go' : 'wait'}
+                  entering={first && go ? growUp(i * 60) : undefined}
+                  style={{ width: 11, height: Math.max(6, Math.round((w.m / most) * 40)), borderRadius: 6, transformOrigin: 'bottom', opacity: go ? 1 : 0, backgroundColor: w.m ? (w.today && w.m < goal ? C.ink : C.flame) : C.line }}
+                />
+                <T v="small" color={C.mute} allowFontScaling={false} style={{ fontSize: 10 }}>
+                  {w.day}
+                </T>
+              </View>
+            ))}
           </View>
         </View>
-      </View>
-    </Tap>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          <T v="body" color={C.ink2} style={{ flex: 1, fontSize: 14, lineHeight: 20 }}>
+            {line}
+          </T>
+          {book ? null : <Icon name="chevron-right" size={18} color={C.mute} />}
+        </View>
+      </Tap>
+    </Rise>
   );
 }
 

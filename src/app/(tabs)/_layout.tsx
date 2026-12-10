@@ -2,6 +2,7 @@ import { idleFor, whenShown } from '@/lib/start';
 import { useRouter } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { useEffect, useState } from 'react';
+import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
@@ -13,8 +14,8 @@ import type { IconName } from '@/ui/parts';
 import { C, TAB_BAR, lift } from '@/ui/theme';
 
 // Story Heart's own tab bar: one solid ink pill with four equal places, each an icon with its name under it. The open
-// tab's icon sits in a near-white capsule. Every tab keeps its place, so nothing moves as you go from one to the next
-// (a capsule that unfolded with the name beside the icon pushed the others along). Search lives in the tabs that have
+// tab sits in an orange capsule, icon and name together, and the capsule slides to the tab you tap (the one thing that
+// moves: every tab keeps its place, since a capsule that unfolded with the name beside the icon pushed the others along). Search lives in the tabs that have
 // something to search (Library, Podcasts, Quotes), not here too. The reader's profile and settings live behind the
 // button at the top of Home.
 const TABS: { name: string; icon: IconName; label: string }[] = [
@@ -24,12 +25,12 @@ const TABS: { name: string; icon: IconName; label: string }[] = [
   { name: 'quotes', icon: 'format-quote', label: 'Quotes' },
 ];
 
-// The open tab's capsule: the near-white of a chosen chip at night (dark mode's `C.ink`), so every chosen thing is one
-// colour; the bar stays dark, so it's the same by day. Black on it, by day and at night.
-const LIGHT = '#F2F2F2';
-const INK = '#111111';
+// The open tab's capsule is the flame's orange, holding its icon and name in near-black (DESIGN.md: orange for what
+// you can press); the bar stays warm near-black, so it's the same by day and at night.
+const LIGHT = C.cream;
+const INK = C.onFlame;
 /** A tab at rest, its icon and name: quiet on the ink bar. */
-const REST = '#B9B4AC';
+const REST = 'rgba(246,239,230,0.62)';
 
 type BarProps = {
   state: { index: number; routes: { name: string; key: string }[] };
@@ -67,12 +68,24 @@ function TabBar({ state, navigateToTab }: BarProps) {
   const mini = useMiniRoom();
   const router = useRouter();
   // The tab tapped lights at once, and the page follows a frame later: a tab opened for the first time takes a moment
-  // to draw, and the bar shouldn't wait for it and then jump. The capsule changes in place, with no sliding: tabs are
-  // switched many times a day.
+  // to draw, and the bar shouldn't wait for it and then jump. The capsule slides there at once, quick and with a little
+  // give, so the eye follows it (and it is still within a fifth of a second: tabs are switched many times a day).
   const current = state.routes[state.index]?.name;
   const [want, setWant] = useState<{ name: string; from?: string } | null>(null);
   // Only while the page it was tapped from is still open; once the new page is in, the bar follows the page.
   const lit = want && want.from === current ? want.name : current;
+  const shown = state.routes.filter((r) => TABS.some((t) => t.name === r.name));
+  const at = Math.max(0, shown.findIndex((r) => r.name === lit));
+  const [w, setW] = useState(0);
+  const slot = (w - 12) / Math.max(1, shown.length);
+  const x = useSharedValue(-1);
+  useEffect(() => {
+    if (!slot) return;
+    const to = 6 + at * slot;
+    // The first place is set, not slid to.
+    x.set(x.get() < 0 ? to : withSpring(to, { duration: 260, dampingRatio: 0.78, reduceMotion: ReduceMotion.System }));
+  }, [at, slot, x]);
+  const capsule = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }], opacity: x.get() < 0 ? 0 : 1 }));
   // Once Home has settled, the other tabs are drawn behind it, so opening one is instant (and Podcasts has its lists
   // from the phone ready): one at a time, and only while the reader leaves the screen alone. All three at once, a
   // second and a half in, held Home up for about a second just as the reader began to scroll it.
@@ -103,7 +116,10 @@ function TabBar({ state, navigateToTab }: BarProps) {
       <Fade height={insets.bottom + TAB_BAR.gap + TAB_BAR.height / 2 + 40 + mini} />
       <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, bottom: insets.bottom + TAB_BAR.gap }}>
         <MiniPlayer ink={C.deep} light={LIGHT} />
-        <View style={[styles.bar, lift]}>
+        <View style={[styles.bar, lift]} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+          {/* The capsule is solid orange with its rounded ends, always drawn: a see-through one that took its colour
+              when lit came back on Android as a square. */}
+          <Animated.View pointerEvents="none" collapsable={false} style={[styles.capsule, { width: Math.max(0, slot - 6) }, capsule]} />
           {state.routes.map((r) => {
             const tab = TABS.find((t) => t.name === r.name);
             if (!tab) return null;
@@ -121,14 +137,8 @@ function TabBar({ state, navigateToTab }: BarProps) {
                   accessibilityState={{ selected: on }}
                   accessibilityLabel={tab.label}
                   style={{ height: TAB_BAR.height, alignItems: 'center', justifyContent: 'center', gap: 3 }}>
-                  {/* The capsule is the same size on every tab, so lighting one changes nothing else. It's always there,
-                      in its colour with its rounded ends, and only shows or hides: a see-through capsule that took its
-                      colour when lit came back on Android as a square, without its rounded ends. */}
-                  <View style={{ width: 58, height: 32, alignItems: 'center', justifyContent: 'center' }}>
-                    <View collapsable={false} style={[styles.capsule, { opacity: on ? 1 : 0 }]} />
-                    <TabIcon name={tab.icon} on={on} />
-                  </View>
-                  <T v="label" color={on ? LIGHT : REST} allowFontScaling={false} numberOfLines={1} style={{ fontSize: 11.5, lineHeight: 15 }}>
+                  <TabIcon name={tab.icon} on={on} />
+                  <T v="label" color={on ? INK : REST} allowFontScaling={false} numberOfLines={1} style={{ fontSize: 11.5, lineHeight: 15 }}>
                     {tab.label}
                   </T>
                 </Pressable>
@@ -155,7 +165,7 @@ export default function TabsLayout() {
 }
 
 const styles = StyleSheet.create({
-  capsule: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 16, backgroundColor: LIGHT },
+  capsule: { position: 'absolute', top: 7, left: 3, bottom: 7, borderRadius: 26, backgroundColor: C.flame },
   bar: {
     height: TAB_BAR.height,
     borderRadius: TAB_BAR.height / 2,
@@ -163,6 +173,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     // Four equal places; the first and last icons sit well in from the bar's rounded ends.
-    paddingHorizontal: 10,
+    paddingHorizontal: 6,
   },
 });

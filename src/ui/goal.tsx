@@ -108,7 +108,7 @@ export function Week({ days }: { days: Record<string, number> }) {
                 borderWidth: on ? 0 : 1.5,
                 borderColor: isToday ? C.ink : C.line,
               }}>
-              {on ? <Icon name="check" size={18} color={C.white} /> : null}
+              {on ? <Icon name="check" size={18} color={C.onFlame} /> : null}
             </View>
             <T v="small" color={isToday ? C.ink : C.mute} allowFontScaling={false}>
               {d}

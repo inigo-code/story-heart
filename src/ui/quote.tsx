@@ -8,10 +8,11 @@ import { tintOf } from './cover';
 import { TapCard } from './motion';
 import { T } from './parts';
 import { RefCover, artOf } from './refCover';
-import { C, F, R, fontFor, hasTamil } from './theme';
+import { BLOCKS, C, F, R, fontFor, hasTamil } from './theme';
 
-// A kept quote, as a slip of paper: the book's colour in its big opening mark and the thread down its edge, the line in
-// the serif, the reader's note under it in italic, and the book at its foot.
+// A kept quote, as a colour block (DESIGN.md): the line in the serif on one of the blocks' bright grounds, the same one
+// every time for the same quote, tipped a degree either way like a card laid down; the reader's note under it in
+// italic, and the book at its foot.
 
 /** Where a quote is: a typed number reads "page 12", a chapter kept from the reader reads as itself. */
 export function quotePlace(page: string | undefined, start = false): string | null {
@@ -23,7 +24,8 @@ export function quotePlace(page: string | undefined, start = false): string | nu
 
 export function QuoteCard({ q, showBook = true }: { q: Quote; showBook?: boolean }) {
   const router = useRouter();
-  const tint = tintOf(artOf(q.book));
+  const n = [...q.id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
+  const k = BLOCKS[n % BLOCKS.length]!;
   const tamil = hasTamil(q.text);
   const long = q.text.length > 220;
   const size = tamil ? 17 : long ? 18 : 21;
@@ -31,34 +33,30 @@ export function QuoteCard({ q, showBook = true }: { q: Quote; showBook?: boolean
     <TapCard
       onPress={() => router.push({ pathname: '/quote', params: { id: q.id } })}
       accessibilityLabel={`“${q.text}” ${q.book.title}${quotePlace(q.page) ? `, ${quotePlace(q.page)}` : ''}. Edit`}
-      style={{ borderRadius: R.card, backgroundColor: C.paper, overflow: 'hidden' }}>
-      <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, backgroundColor: tint }} />
-      <View pointerEvents="none" style={{ paddingLeft: 22, paddingRight: 20, paddingTop: 14, paddingBottom: 18 }}>
-        <T style={{ fontFamily: F.display, fontSize: 52, lineHeight: 44, color: tint, marginBottom: -12 }} accessibilityElementsHidden importantForAccessibility="no">
-          “
-        </T>
-        <T style={{ fontFamily: fontFor(F.serif, q.text), fontSize: size, lineHeight: Math.round(size * (tamil ? 1.7 : 1.38)), color: C.ink, letterSpacing: tamil ? 0 : -0.15 }} numberOfLines={12}>
-          {q.text}
+      style={{ borderRadius: R.hero, backgroundColor: k.bg, overflow: 'hidden', transform: [{ rotate: `${n % 2 ? 0.8 : -0.8}deg` }] }}>
+      <View pointerEvents="none" style={{ paddingHorizontal: 20, paddingTop: 18, paddingBottom: 16 }}>
+        <T style={{ fontFamily: fontFor(F.title, q.text), fontSize: size, lineHeight: Math.round(size * (tamil ? 1.7 : 1.28)), color: k.fg, letterSpacing: tamil ? 0 : -0.2 }} numberOfLines={12}>
+          {`“${q.text}”`}
         </T>
         {q.note ? (
-          <T style={{ fontFamily: fontFor(F.italic, q.note), fontSize: 15.5, lineHeight: 22, color: C.ink2, marginTop: 10 }} numberOfLines={4}>
+          <T style={{ fontFamily: fontFor(F.italic, q.note), fontSize: 15.5, lineHeight: 22, color: k.fg, opacity: 0.78, marginTop: 10 }} numberOfLines={4}>
             {q.note}
           </T>
         ) : null}
         {showBook ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: 'rgba(0,0,0,0.07)' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 }}>
             <RefCover b={q.book} width={26} flat />
             <View style={{ flex: 1 }}>
-              <T v="metaM" numberOfLines={1}>
+              <T v="metaM" color={k.fg} numberOfLines={1} style={{ fontFamily: F.sansBold }}>
                 {q.book.title}
               </T>
-              <T v="meta" color={C.ink2} numberOfLines={1} style={{ fontSize: 12.5 }}>
+              <T v="meta" color={k.fg} numberOfLines={1} style={{ fontSize: 12.5, opacity: 0.75 }}>
                 {[q.book.authors.split(',')[0], quotePlace(q.page)].filter(Boolean).join(' · ')}
               </T>
             </View>
           </View>
         ) : q.page ? (
-          <T v="meta" color={C.ink2} style={{ marginTop: 10 }}>{quotePlace(q.page, true)}</T>
+          <T v="meta" color={k.fg} style={{ marginTop: 10, opacity: 0.75 }}>{quotePlace(q.page, true)}</T>
         ) : null}
       </View>
     </TapCard>

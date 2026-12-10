@@ -1,58 +1,56 @@
 # Story Heart design
 
-Built 2026-12-02 from the direction drawn from Mobbin references (`design/fresh/D.png`, `E.png`): what Apple Books,
-Blinkist, Headway and Audible share. It replaced Endpapers, which Inigo found short of the premium bar. Code tokens live
-in `src/ui/theme.ts`; change both together.
+**Warm and bold**, built 2026-12-10 (`design/fresh/F.html`, `F.png`). Inigo found the black, white and grey look
+(direction D, from Apple Books, Blinkist, Headway and Audible; built 2026-12-02) too common, turned down three more
+sketches, and picked 18 reading, audiobook and podcast designs on Dribbble (5, 7, 12, 13, 14, 15, 18, 19, 24, 26, 27,
+28, 30, 31, 33, 34, 35, 36 on the board of 36). This is what they share, in Story Heart's own words. Code tokens live in
+`src/ui/theme.ts`; change both together.
 
 ## The idea
 
-Covers lead and lend their colour; the interface itself is black, white and grey; titles are big; each screen has one
-hero. Calm and expensive, never busy.
+Covers are the heroes, shown big. Warm paper by day and a warm near-black stage for listening. One orange, the streak
+flame's, for everything you can press. Bright colour blocks for collections, podcast genres and kept quotes. Big serif
+titles with one orange italic word. A sound wave to scrub. Bold and warm, never grey.
 
 ## Colour
 
-| Name | Hex | Use |
-| --- | --- | --- |
-| Ink | `#111111` | Text, primary buttons (black pills), chosen chips |
-| Ink 2 / Mute | `#6B6B70` / `#9C9CA2` | Secondary text / placeholders, chevrons |
-| Line / Outline | `#EAE8E4` / `#E2E0DC` | Hairlines / outlined controls |
-| Page | `#FFFFFF` | Every page |
-| Band | `#F5F3F0` | Soft section bands, grouped rows, search fields |
-| Press | `#EFEEEC` | Pressed rows, the open tab's capsule |
-| Flame | `#F2843A` | The brand's only colour: the streak, the day's ring, the active source, What's new dots |
-| Free | `#1F7A4D` | Reserved for "free" marks |
+| Name | Light | Dark | Use |
+| --- | --- | --- | --- |
+| Ink / Ink 2 / Mute | `#1C1712` / `#6F665C` / `#716659` | `#F6EFE6` / `#B3A595` / `#9C8F80` | Text, chosen chips |
+| Page / Band / Card | `#FBF6EE` / `#F4ECE0` / `#FFFFFF` | `#15110D` / `#1E1813` / `#241D17` | Warm paper, soft bands, cards |
+| Line / Outline / Press | `#ECE3D5` / `#E0D3C0` / `#EFE5D6` | `#2E261F` / `#3D332A` / `#2E261F` | Hairlines, outlined controls, pressed |
+| On ink | `#FBF6EE` | `#15110D` | Type on an ink chip |
+| Deep | `#1C1712` | `#2A221B` | What stays dark at night too: the tab bar, mini player, toast |
+| Flame | `#FF6B2C` | `#FF6B2C` | Everything you can press (buttons, play, the open tab), progress, the streak |
+| On flame | `#1C1712` | `#1C1712` | Type and icons on the flame (white on orange is too faint) |
+| Stage / Stage 2 | `#15110D` / `#241D17` | `#0F0C09` / `#241D17` | Listening and the hero card: the player, Continue |
+| Cream / Cream 2 | `#F6EFE6` / `#B3A595` | the same | Type on the stage |
+| White | `#FFFFFF` | `#FFFFFF` | Type on a book's colour or a picture |
+
+The colour blocks (`BLOCKS`): sunflower `#FFC93C`, tomato `#FF5A3C`, cobalt `#2F5BEA` (cream type), lilac `#CDB9FF`,
+mint `#8FE3B5`, pink `#FFB8CB`, each with near-black type unless noted. They ground collections, podcast genres and
+kept quotes, never text panels or buttons.
 
 Rules:
-- **Colour comes from books.** A book's page, its hero card and (later) its player take the cover's colour (`tintOf`).
-  Home, Library and Quotes are washed from the top in the colour of the book being read (Quotes: the book chosen, else
-  the newest quote's), fading into the page before the first section ends (`BookGlow`, `TabPage`'s `tint`; chosen
-  2026-12-05). It scrolls away; the bars stay solid.
-- The interface never adds colour of its own beyond the flame (and Ember, who is the flame). No gradients on text, no
-  glows, no purple.
-- Bars over scrolling content are solid (the book page's top bar is in the book's colour). The floating tab bar
-  stands on the page's own colour rising from the foot of the screen, so nothing scrolls visibly under it or under the
-  phone's navigation buttons.
+- **Orange means press.** A filled button, the play button, the open tab, the way on in a card: orange with
+  near-black type. Chosen chips are ink. Progress and the streak are orange too.
+- **Covers carry their own colour.** A book's page still takes the cover's colour (`tintOf`); tab pages don't (the
+  wash of the book being read, `BookGlow`, went with this look).
+- No gradients on text, no purple, no emoji. Bars over scrolling content are solid; the floating tab bar stands on the
+  page's own colour rising from the foot of the screen.
 
 ### Dark
 
 Same as the phone by default, or always light or dark (You > Look > Appearance; a change restarts the app, as the
-colours are set when it starts: `SCHEME`, `DARK` and `C` in `src/ui/theme.ts`). Still black, white and grey, as
-Apple Books has it at night: the page near black, lifted surfaces a step lighter.
-
-| Name | Light | Dark | Use |
-| --- | --- | --- | --- |
-| Ink / Ink 2 / Mute | `#111111` / `#6B6B70` / `#6F6F74` | `#F2F2F2` / `#A6A6AB` / `#94949A` | Text, chosen chips |
-| Page / Band / Card | `#FFFFFF` / `#F5F3F0` / `#FFFFFF` | `#0B0B0C` / `#18181A` / `#1D1D20` | Page, soft bands, cards and light buttons |
-| On ink | `#FFFFFF` | `#111111` | Type on an ink chip or button (it turns light at night) |
-| Deep | `#111111` | `#222225` | What stays dark at night too: the tab bar, mini player, toast, account card |
-| White | `#FFFFFF` | `#FFFFFF` | Type on a book's colour, a picture or the flame |
-
-The reader's page follows the app (Paper by day, Night when the app is dark) until the reader picks a theme.
+colours are set when it starts: `SCHEME`, `DARK` and `C` in `src/ui/theme.ts`). The same warmth at night: the page a
+warm near black, lifted surfaces a step lighter. The reader's page follows the app (Paper by day, Night when the app
+is dark) until the reader picks a theme.
 
 ## Type
 
 Static cuts per weight (`tools/fonts/make_fonts.py`); never set `fontWeight`.
-- **Newsreader** (serif): page titles at 36 (Display), section heads at 23 and book titles at 27 (Title), quotes and
+- **Newsreader** (serif): page titles at 40 (Display), a tab's title in two parts with the second in the flame's
+  italic (`TabPage`'s `headline`: "Free to *read.*", "Lines you *kept.*"), section heads at 23 and book titles at 27 (Title), quotes and
   reading text (Regular, Italic).
 - **Inter**: the interface (Regular, Medium, SemiBold, Bold; Display for numbers).
 - **Bricolage Grotesque** and **DM Sans**: the designed covers' titles and authors, and the hero cards' titles.
@@ -72,8 +70,8 @@ Static cuts per weight (`tools/fonts/make_fonts.py`); never set `fontWeight`.
 - Page: a big serif title at the top left (`TabPage`), round 40dp header buttons (`RoundButton`, white with a hairline,
   or soft glass on a coloured page; the reader passes its page's own colours as `tone`), side gutter 22.
 - Tab bar: a floating ink pill with four equal places (Home, Library, Podcasts, Quotes), each an icon with its name
-  under it. The open tab's filled icon sits in a near-white capsule (58 by 32) and its name turns near-white; every tab
-  keeps its place, so nothing moves between tabs. No search in the bar: Library, Podcasts and Quotes each have their own. Profile and settings sit behind the round button at the top of Home.
+  under it. The open tab sits in an orange capsule, its filled icon and name in near-black; every tab keeps its place,
+  so nothing moves between tabs. No search in the bar: Library, Podcasts and Quotes each have their own. Profile and settings sit behind the round button at the top of Home.
 - Sections: serif head with a chevron when it opens more, an optional grey line under it; some sit on the soft band.
 - Covers in rows run off the right edge, each standing on a shelf plank. Nothing is drawn over a cover (real covers
   print their title anywhere): an audiobook shows headphones before the author's name under it.
@@ -87,8 +85,8 @@ Static cuts per weight (`tools/fonts/make_fonts.py`); never set `fontWeight`.
 - Icons: Solar (480 Design), Linear at rest and Bold when chosen or filled, each in one tone. (The Duotone sets were
   tried: their half-strength parts read as a play button half lit, so they went.) A new icon name goes into `MAP` in
   `tools/fonts/make_icon_fonts.py`.
-- Chips: outlined with an icon, black with a check when chosen. Buttons: black pills (52, 40 small), white on colour,
-  glass on colour, outlined.
+- Chips: outlined with an icon, ink with a check when chosen. Buttons: orange pills with near-black type (52, 40
+  small), white on colour, glass on colour, outlined in ink.
 - Book page (Apple Books): the page in the cover's colour, the cover, serif title, author with a chevron, a "Book" card
   with Save and Read free, an "Audiobook" or "Read aloud" card, then a white sheet with About, the facts and more books.
 - Onboarding (Headway): a fan of covers on the band, one sentence, then one question a screen with big answers.
@@ -108,19 +106,21 @@ apps, build your own version of it and don't fail to be creative"). What is Stor
 - **Ember** (`src/ui/ember.tsx`, chosen 2026-12-05) is that flame with a face: Story Heart's companion, as Duolingo has
   its owl. Moods: glad (today's goal met), waiting (not yet), curious (begun), cheer (the celebration), asleep (no
   streak; grey). The blush on its cheeks is the first flame's heart. It sways and blinks now and then, and speaks in
-  one line on Home under the title, in a bubble that opens the streak. It stands on the streak page, rises in the
+  one line in Home's streak card, which opens the streak. It stands on the streak page, rises in the
   celebration and greets an empty page (`Empty` without its own picture). Never in a list, never more than once a
   screen; the small streak flames (Home's badge, friends) stay plain.
 - **Shelves are wood.** Covers stand on planks seen from the front: a lit top edge, the plank's face and a shadow under
   it (`PLANK`, `C.plankLip`, `C.plankShade`), in every row and grid of covers, the streak's bookcase and the empty
   diary; covers have a spine down their left edge.
-- **The ink tab bar:** one ink pill, a name under every icon; the open tab's icon sits in a near-white capsule
-  (the same near-white as a chosen chip at night), and no tab moves. Search is in the tabs, not the bar.
+- **The ink tab bar:** one ink pill, a name under every icon; the open tab sits in an orange capsule, and no tab
+  moves. Search is in the tabs, not the bar.
 - **A bookmark ribbon** drops onto a cover when the book goes on a shelf.
 - **Three books for three shelves.** Putting a book on a shelf opens a sheet where Want to read, Reading now and Read
   it stand as three cloth-bound books of different heights on a plank; they rise in one by one, and the chosen one
   lifts and turns ink with its mark in the flame's orange. Search's add button springs into that shelf's mark.
-- **Continue** cards take the book's colour, with a white bar that fills as the card arrives; the three shelves on
+- **Continue** is Home's hero: the cover big on the stage, the title in the serif, an orange bar that fills as the
+  card arrives and an orange Continue. Under it the streak card: Ember, the days in a row in big numerals and this
+  week's minutes as orange bars, then Up next (the Want to read covers); the three shelves on
   Home are counters in the serif with the newest covers peeking over their foot; an empty diary is three blank spines
   leaning on a plank and "What are you reading?".
 - **Progress** is a big serif percent and a bar the reader drags (or a page number typed); reaching the end moves the
@@ -150,15 +150,31 @@ apps, build your own version of it and don't fail to be creative"). What is Stor
 
 ## Motion
 
-Quick and quiet, as the best single-purpose apps are. Covers and cards sink under the finger in 100 ms and come back
-without a wobble; choices give a light haptic tick. Pages open with the phone's own transition, all alike (the reader
-fades in, searches fade over, the player rises); tabs switch at once. Sheets slide up over a page that dims. Pages
-opened many times a day are simply there; sections rise into place (50 ms apart) only on occasions: the welcome, a
-recap, a streak. Springs settle without bouncing, except a little on the reader's own acts (a rating's stars, a book
-landing on a shelf, Follow). Progress bars flow. A turned page in the reader slides over in 300 ms. All of it follows reduce motion. The web preview skips the rise (it
-leaves stale layers there).
+Quick and quiet in the everyday, with a few signature moves where warm and bold wants life (the apps Inigo picked
+all have them). Covers and cards sink under the finger in 100 ms and come back without a wobble; choices give a light
+haptic tick. Pages open with the phone's own transition (the reader fades in, searches fade over, the player rises).
+Sheets slide up over a page that dims. Pages opened many times a day are simply there; sections rise into place (50 ms
+apart) only on occasions: the welcome, a recap, a streak, a book's page. Springs settle without bouncing, except a
+little on the reader's own acts (a rating's stars, a book landing on a shelf, Follow) and the signatures below.
+Progress bars flow. A turned page in the reader slides over in 300 ms. All of it follows reduce motion. The web
+preview skips the rise (it leaves stale layers there).
+
+The signatures:
+
+- **The tab capsule slides** to the tab tapped, a 260 ms spring with a little give (one solid orange capsule under the
+  bar's four places; it never changes size).
+- **A book's cover grows into its page:** the page fades in (220 ms) while the cover rises from smaller and below and
+  settles with a small bounce (`Grow`, started as the page's transition begins); the title, numbers and buttons rise
+  after it.
+- **The player's playhead is alive:** three cream bars on it bounce out of step while sound plays (`LiveBar` in
+  `track.tsx`); the wave itself stays still, so nothing else works every frame.
+- **The streak counts:** Home's streak card counts up and its week's bars grow from their feet once per launch,
+  after the splash has gone (`growUp`); the streak page counts its number up and pops each day read this week in turn
+  (`popIn`).
+- **Colour cards fan out** under the finger: their covers spread and the middle one lifts, and gather when let go
+  (`FanCover` in `books.tsx`).
 
 ## Don't
 
-Emoji, gradient text, glows, eyebrow labels above headings, colour that doesn't come from a book or the flame,
-see-through bars over text, browser-default controls.
+Emoji, gradient text, eyebrow labels above headings, cool greys, colour beyond the books, the flame and the blocks,
+see-through bars over text, browser-default controls, white type on orange.

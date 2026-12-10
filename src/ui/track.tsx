@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
-import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, ReduceMotion, cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming, type SharedValue } from 'react-native-reanimated';
 
 import { EASE_OUT } from './motion';
 import { C } from './theme';
@@ -9,7 +9,8 @@ import { C } from './theme';
 // glides to a new value that comes from elsewhere. The diary's progress uses the thick ink one; the reader a thin one
 // in its page's colours.
 
-export type TrackLook = { rail: string; fill: string; ring: string; thick: number; knob: number };
+/** `wave`: drawn as a sound wave (the player), the part heard in `fill` and a thin playhead in `ring`. */
+export type TrackLook = { rail: string; fill: string; ring: string; thick: number; knob: number; wave?: boolean };
 
 export const INK_TRACK: TrackLook = { rail: C.band, fill: C.ink, ring: C.ink, thick: 10, knob: 24 };
 
@@ -20,6 +21,7 @@ export function Track({
   label,
   step = 0.05,
   look = INK_TRACK,
+  playing = false,
 }: {
   value: number;
   onMove: (p: number) => void;
@@ -27,9 +29,26 @@ export function Track({
   label: string;
   step?: number;
   look?: TrackLook;
+  /** Sound is playing: a wave's playhead bounces, three bars like an equaliser's. */
+  playing?: boolean;
 }) {
   const width = useRef(1);
+  const [w, setW] = useState(0);
   const fill = useSharedValue(value);
+  // One clock for the playhead's bars, going round once a second while it plays; still when motion is reduced.
+  const clock = useSharedValue(0);
+  const still = useReducedMotion();
+  const live = !!look.wave && playing && !still;
+  useEffect(() => {
+    if (!live) {
+      cancelAnimation(clock);
+      clock.set(withTiming(0, { duration: 200 }));
+      return;
+    }
+    clock.set(0);
+    clock.set(withRepeat(withTiming(1, { duration: 1000, easing: Easing.linear }), -1, false));
+    return () => cancelAnimation(clock);
+  }, [live, clock]);
   const [active, setActive] = useState(false);
   useEffect(() => {
     if (active) return;
@@ -63,21 +82,68 @@ export function Track({
         onDone(last.current);
       }}
       onResponderTerminate={() => setActive(false)}
-      onLayout={(e) => (width.current = e.nativeEvent.layout.width || 1)}
+      onLayout={(e) => {
+        width.current = e.nativeEvent.layout.width || 1;
+        if (look.wave) setW(e.nativeEvent.layout.width);
+      }}
       accessible
       accessibilityRole="adjustable"
       accessibilityLabel={label}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(value * 100), text: `${Math.round(value * 100)} percent` }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => onDone(Math.max(0, Math.min(1, value + (e.nativeEvent.actionName === 'increment' ? step : -step))))}
-      style={{ height: 44, justifyContent: 'center' }}>
-      <View pointerEvents="none" style={{ height: thick, borderRadius: thick / 2, backgroundColor: rail, overflow: 'hidden' }}>
-        <Animated.View style={[{ height: thick, borderRadius: thick / 2, backgroundColor: look.fill }, bar]} />
-      </View>
-      <Animated.View
-        pointerEvents="none"
-        style={[{ position: 'absolute', marginLeft: -k / 2, width: k, height: k, borderRadius: k / 2, backgroundColor: look.ring === look.fill ? C.white : look.fill, borderWidth: 3, borderColor: look.ring }, knob]}
-      />
+      style={{ height: look.wave ? 56 : 44, justifyContent: 'center' }}>
+      {look.wave ? (
+        <View pointerEvents="none" style={{ height: 44 }}>
+          <Wave w={w} color={rail} />
+          <Animated.View style={[{ position: 'absolute', left: 0, top: 0, bottom: 0, overflow: 'hidden' }, bar]}>
+            <Wave w={w} color={look.fill} />
+          </Animated.View>
+        </View>
+      ) : (
+        <View pointerEvents="none" style={{ height: thick, borderRadius: thick / 2, backgroundColor: rail, overflow: 'hidden' }}>
+          <Animated.View style={[{ height: thick, borderRadius: thick / 2, backgroundColor: look.fill }, bar]} />
+        </View>
+      )}
+      {look.wave ? (
+        <Animated.View pointerEvents="none" style={[{ position: 'absolute', marginLeft: -6.5, width: 13, top: 2, bottom: 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2 }, knob]}>
+          {[0, 1, 2].map((i) => (
+            <LiveBar key={i} i={i} clock={clock} color={look.ring} />
+          ))}
+        </Animated.View>
+      ) : (
+        <Animated.View
+          pointerEvents="none"
+          style={[{ position: 'absolute', marginLeft: -k / 2, width: k, height: k, borderRadius: k / 2, backgroundColor: look.ring === look.fill ? C.white : look.fill, borderWidth: 3, borderColor: look.ring }, knob]}
+        />
+      )}
     </View>
   );
 }
+
+/** A sound wave's bars across `w`: the same shape every time (it shows where you are, not the sound itself). */
+function Wave({ w, color }: { w: number; color: string }) {
+  const n = Math.max(0, Math.floor((w + 2) / 5));
+  return (
+    <View style={{ width: w, height: 44, flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+      {Array.from({ length: n }, (_, i) => {
+        const r = (Math.sin(i * 12.9898) * 43758.5453) % 1;
+        const h = 8 + Math.round((0.35 + 0.65 * Math.abs(Math.sin(i * 0.55))) * Math.abs(r) * 34);
+        return <View key={i} style={{ width: 3, height: h, borderRadius: 2, backgroundColor: color }} />;
+      })}
+    </View>
+  );
+}
+
+/** One of the playhead's three bars: still at rest (three heights, a little wave), and while playing rising and falling out of step with the
+ * others (each its own speed and start), as a sound meter does. */
+function LiveBar({ i, clock, color }: { i: number; clock: SharedValue<number>; color: string }) {
+  const a = useAnimatedStyle(() => {
+    const t = clock.get();
+    const speed = [2, 3, 2.5][i]!;
+    const wave = Math.sin((t * speed + i * 0.33) * Math.PI * 2);
+    return { transform: [{ scaleY: 0.55 + 0.45 * Math.abs(wave) }] };
+  });
+  return <Animated.View style={[{ width: 3, height: 40, borderRadius: 2, backgroundColor: color }, a]} />;
+}
+

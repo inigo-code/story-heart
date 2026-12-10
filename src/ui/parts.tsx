@@ -14,8 +14,7 @@ import { half, letters } from './icons';
 import type { IconName } from './icons';
 import { Tap, tick } from './motion';
 import { Ember } from './ember';
-import { BookGlow } from './glow';
-import { C, DARK, GUTTER, R, TAB_BAR, TAMIL_LEADING, TYPE, fontFor, hasTamil } from './theme';
+import { C, DARK, F, GUTTER, R, TAB_BAR, TAMIL_LEADING, TYPE, fontFor, hasTamil } from './theme';
 import type { TypeRole } from './theme';
 
 // The small pieces every screen is built from: text, icons, buttons, rows and the page frames.
@@ -69,9 +68,10 @@ export function T({ v = 'body', color = C.ink, style, children, ...rest }: TProp
 export type ButtonKind = 'fill' | 'light' | 'outline' | 'glass' | 'quiet';
 
 const BUTTON: Record<ButtonKind, { bg: string; fg: string; pressed: string; border?: string }> = {
-  fill: { bg: C.ink, fg: C.onInk, pressed: DARK ? '#D6D6D6' : '#333333' },
+  // The flame's orange, with near-black type: everything you can press (DESIGN.md).
+  fill: { bg: C.flame, fg: C.onFlame, pressed: '#E85A1E' },
   // On a book's colour: white with black type, at night too.
-  light: { bg: C.white, fg: '#111111', pressed: '#ECEAE6' },
+  light: { bg: C.white, fg: '#1C1712', pressed: '#F1E8DC' },
   outline: { bg: C.card, fg: C.ink, pressed: C.press, border: C.ink },
   glass: { bg: 'rgba(255,255,255,0.18)', fg: C.white, pressed: 'rgba(255,255,255,0.28)' },
   quiet: { bg: 'transparent', fg: C.ink, pressed: C.press },
@@ -337,7 +337,9 @@ export function usePull(onRefresh: (() => Promise<unknown>) | undefined, offset 
 }
 
 /** A tab's page. `tint`: the colour of the book the reader is in, washing down from the top (DESIGN.md). */
-export function TabPage({ title, sub, actions, children, gap = 0, onRefresh, tint }: { title: string; sub?: string; actions?: ReactNode; children: ReactNode; gap?: number; onRefresh?: () => Promise<unknown>; tint?: string }) {
+/** A tab's page. `headline` is the big title in two parts, the second in the flame's italic ("Free to" "read."); `title`
+ * names the page in the bar that comes in as it scrolls, and is the big title when there's no headline. */
+export function TabPage({ title, headline, sub, actions, children, gap = 0, onRefresh }: { title: string; headline?: [string, string]; sub?: string; actions?: ReactNode; children: ReactNode; gap?: number; onRefresh?: () => Promise<unknown> }) {
   const insets = useSafeAreaInsets();
   const room = useTabBarRoom();
   const [inner, setInner] = useState<Refresh | undefined>(undefined);
@@ -352,21 +354,38 @@ export function TabPage({ title, sub, actions, children, gap = 0, onRefresh, tin
   return (
     <View style={{ flex: 1, backgroundColor: C.page }}>
       <ScrollY.Provider value={y}>
-        <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" refreshControl={pull} contentContainerStyle={{ paddingTop: insets.top + 22, paddingBottom: room, gap }} showsVerticalScrollIndicator={false}>
-          <BookGlow color={tint} height={insets.top + 440} />
-          <View style={styles.tabHead}>
-            <Animated.View style={[{ transformOrigin: 'left center', flexShrink: 1 }, big]}>
-              {sub ? (
-                <T v="metaM" color={C.ink2} numberOfLines={1} style={{ marginBottom: 2 }}>
-                  {sub}
+        <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" refreshControl={pull} contentContainerStyle={{ paddingTop: insets.top + (headline ? 10 : 22), paddingBottom: room, gap }} showsVerticalScrollIndicator={false}>
+          {headline ? (
+            // A two-part headline takes the page's whole width: the greeting and the buttons sit on the line above it.
+            <View style={[styles.tabHead, { flexDirection: 'column', alignItems: 'stretch', gap: 10 }]}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 40 }}>
+                <T v="metaM" color={C.ink2} numberOfLines={1} style={{ flexShrink: 1 }}>
+                  {sub ?? ''}
                 </T>
-              ) : null}
-              <T v="display" accessibilityRole="header">
-                {title}
-              </T>
-            </Animated.View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>{actions}</View>
-          </View>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>{actions}</View>
+              </View>
+              <Animated.View style={[{ transformOrigin: 'left center' }, big]}>
+                <T v="display" accessibilityRole="header" accessibilityLabel={headline.join(' ')}>
+                  {headline[0] + ' '}
+                  <Text style={{ fontFamily: fontFor(F.italic, headline[1]), color: C.flame, letterSpacing: -0.4 }}>{headline[1]}</Text>
+                </T>
+              </Animated.View>
+            </View>
+          ) : (
+            <View style={styles.tabHead}>
+              <Animated.View style={[{ transformOrigin: 'left center', flexShrink: 1 }, big]}>
+                {sub ? (
+                  <T v="metaM" color={C.ink2} numberOfLines={1} style={{ marginBottom: 2 }}>
+                    {sub}
+                  </T>
+                ) : null}
+                <T v="display" accessibilityRole="header">
+                  {title}
+                </T>
+              </Animated.View>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>{actions}</View>
+            </View>
+          )}
           <PullSlot.Provider value={register}>{children}</PullSlot.Provider>
         </Animated.ScrollView>
       </ScrollY.Provider>

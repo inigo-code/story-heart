@@ -71,6 +71,16 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **Warm and bold (QA.md 162), What's new 8, in a local APK only:** the new look from `design/fresh/F.html`, built into
+  the theme (`C.onFlame`, `C.stage`, `C.cream`, `BLOCKS`), the tab bar, `TabPage`'s `headline`, Home (Continue card,
+  streak card, Up next), Library's collection blocks, Podcasts' genre blocks, `QuoteCard` and the player (`Wave` in
+  `track.tsx`). Then a book's page (a soft panel in the cover's colour, the title's last word in orange italic, a row of
+  numbers, orange Read and outlined Listen), the streak page (Ember and the run on a dark hero card, this week as
+  rounds, the week's minutes in tiles) and the reader's bars (orange place slider, Read aloud and Highlight). Checked
+  day and night on the emulator (`design/fresh/F-built.png`, `F-built-2.png`). A book's own chapter headings keep the
+  book's style (the mockup's orange italic heading would mean changing the page script). Then the motion
+  signatures (QA.md 163, DESIGN.md Motion): the sliding tab capsule, `Grow` on a book's cover (its page fades in now),
+  `LiveBar` on the player's playhead, `growUp` and `popIn` for the streak, `FanCover` on colour cards.
 - **The Thirukkural's key ideas (QA.md 161), not yet in an APK:** `keyideas/meaning.json`'s `thirukkural-ta` has a third
   paragraph quoting each idea's kural and a `try`, like the English books.
 - **More with friends (QA.md 155-158), not yet built into an APK or tried with two accounts:** `supabase/friends2.sql`
