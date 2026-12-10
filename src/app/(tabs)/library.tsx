@@ -11,7 +11,6 @@ import { audioPlayable, bookOf, isComic, rescanAudio, useMyBooks, type MyAudio }
 import { play } from '@/lib/player';
 import { hostOf, nameOf, removeServer, renameServer, useServers } from '@/lib/servers';
 import type { Book } from '@/lib/catalog';
-import { ArticlesShelf } from '@/ui/articles';
 import { BookCover, BookRow, BookTile, CollectionCard } from '@/ui/books';
 import { Cover, artFor } from '@/ui/cover';
 import { askName, openMenu } from '@/ui/menu';
@@ -216,8 +215,6 @@ export default function Library() {
       </Pressable>
 
       <YourShelf />
-      {/* Articles before Net Library: pages and feeds are read every day, a server is set up once. */}
-      <ArticlesShelf i={2} />
       <NetLibrary />
 
       <SectionHead title="Free library" sub={`${counts.total.toLocaleString('en-IN')} books, free to read, listen to and keep`} style={{ marginTop: 26 }} />

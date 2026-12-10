@@ -14,7 +14,7 @@ import { Icon, T, useMiniRoom } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
 import { C, TAB_BAR, lift } from '@/ui/theme';
 
-// Story Heart's own tab bar: one solid ink pill with four equal places, each an icon with its name under it. The open
+// Story Heart's own tab bar: one solid ink pill with five equal places, each an icon with its name under it. The open
 // tab sits in an orange capsule, icon and name together, and the capsule slides to the tab you tap (the one thing that
 // moves: every tab keeps its place, since a capsule that unfolded with the name beside the icon pushed the others along). Search lives in the tabs that have
 // something to search (Library, Podcasts, Quotes), not here too. The reader's profile and settings live behind the
@@ -22,6 +22,7 @@ import { C, TAB_BAR, lift } from '@/ui/theme';
 const TABS: { name: string; icon: IconName; label: string }[] = [
   { name: 'index', icon: 'home', label: 'Home' },
   { name: 'library', icon: 'local-library', label: 'Library' },
+  { name: 'articles', icon: 'rss-feed', label: 'Articles' },
   { name: 'podcasts', icon: 'podcasts', label: 'Podcasts' },
   { name: 'quotes', icon: 'format-quote', label: 'Quotes' },
 ];
@@ -183,7 +184,7 @@ const styles = StyleSheet.create({
     backgroundColor: C.deep,
     flexDirection: 'row',
     alignItems: 'center',
-    // Four equal places; the first and last icons sit well in from the bar's rounded ends.
+    // Five equal places; the first and last icons sit well in from the bar's rounded ends.
     paddingHorizontal: 6,
   },
 });

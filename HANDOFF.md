@@ -77,6 +77,12 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   the bug pass can still go over the air). Copies updated: `Tools\heart-apps\icons\story-heart.png` and the site
   draft's `assets/icon.png` and `favicon.png` (uncommitted there). Still to remake: `store/graphics/feature-graphic.png`
   (older look and icon). `design/icon-launcher.png` shows the new icon in the emulator's app drawer.
+- **Articles tab (QA.md 168), What's new 13:** `(tabs)/articles.tsx` (moved from `app/articles.tsx`, same `/articles`
+  route), five tabs; Library's Articles shelf removed. **Logo everywhere (2026-12-10):** the new icon on the published
+  sites (home page, the four other sites' footers, Story Heart's site and favicon), the F-Droid listing (metadata icon
+  and feature graphic, index re-signed), the README's hero; `store/graphics/feature-graphic.png` remade from
+  `feature-graphic.html`. **Play's listing still has the old icon and graphic:** the API key may upload but not commit
+  listing changes (403), so they go in by hand (Store presence, Main store listing).
 - **Feeds on Home (QA.md 166), What's new 11:** `FromYourFeeds` in src/ui/articles.tsx, under Up next: unread Read
   later pages, then followed feeds' newest unread items; drawn only when there's something. Library's Articles now
   above Net Library. A tab of its own for Articles was left as Inigo's call.

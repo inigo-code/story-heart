@@ -26,7 +26,7 @@ import {
 import { ArticleRow, FeedBadge, ItemRow } from '@/ui/articles';
 import { openMenu } from '@/ui/menu';
 import { Rise, Tap, tick } from '@/ui/motion';
-import { Button, Chip, Empty, Icon, Page, RoundButton, SectionHead, T, Later as Soon, useRefresh, useSettled } from '@/ui/parts';
+import { Button, Chip, Empty, Icon, RoundButton, TabPage, SectionHead, T, Later as Soon, useRefresh, useSettled } from '@/ui/parts';
 import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
@@ -37,16 +37,22 @@ import { toast } from '@/ui/toast';
 type Tab = 'later' | 'feeds';
 
 export default function Articles() {
+  // A tab now: a link to it (Home's From your feeds, a page shared to the app) may ask for Read later or Feeds while it
+  // is already open, so the choice asked for wins until the reader picks again.
   const { tab: t } = useLocalSearchParams<{ tab?: string }>();
-  const [tab, setTab] = useState<Tab>(t === 'feeds' ? 'feeds' : 'later');
+  const asked: Tab = t === 'feeds' ? 'feeds' : 'later';
+  const [own, setOwn] = useState<{ t?: string; tab: Tab }>({ t, tab: asked });
+  const tab = own.t === t ? own.tab : asked;
+  const setTab = (x: Tab) => setOwn({ t, tab: x });
   const [adding, setAdding] = useState(false);
   useEffect(() => {
     tidyArticles();
     retryWaiting();
   }, []);
   return (
-    <Page
+    <TabPage
       title="Articles"
+      headline={['Pages worth', 'reading.']}
       actions={
         <RoundButton
           name={adding ? 'close' : 'add'}
@@ -63,7 +69,7 @@ export default function Articles() {
       </View>
       {adding ? <AddLink feeds={tab === 'feeds'} done={() => setAdding(false)} /> : null}
       {tab === 'later' ? <Later onAdd={() => setAdding(true)} /> : <Feeds />}
-    </Page>
+    </TabPage>
   );
 }
 

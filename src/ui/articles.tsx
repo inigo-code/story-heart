@@ -7,15 +7,15 @@ import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
 
-import { allItems, articleOfItem, minutesOf, openItem, retryArticle, retryWaiting, saveArticle, useArticles, whenSaved, type Article, type Feed, type FeedItem } from '@/lib/articles';
+import { allItems, articleOfItem, minutesOf, openItem, retryArticle, saveArticle, useArticles, whenSaved, type Article, type Feed, type FeedItem } from '@/lib/articles';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { Icon, SectionHead, T, useRefresh } from '@/ui/parts';
 import { C, GUTTER, R, hasTamil } from '@/ui/theme';
 import { whenShown } from '@/lib/start';
 import { toast } from '@/ui/toast';
 
-// The parts Articles is drawn with: an article's row (Read later), a feed's item, a feed's badge, and the shelf that
-// leads to Articles from Library.
+// The parts Articles is drawn with: an article's row (Read later), a feed's item, a feed's badge, and Home's From your
+// feeds.
 
 export function ago(at: number) {
   if (!at) return '';
@@ -167,71 +167,10 @@ export function FeedBadge({ f, n, on, onPress, onLongPress }: { f: Feed; n?: num
 }
 
 /** Library's way into Articles: what's waiting in Read later (newest first), or how to save a page. */
-export function ArticlesShelf({ i = 2 }: { i?: number }) {
-  const router = useRouter();
-  const { list, feeds } = useArticles();
-  const unread = list.filter((a) => a.saved && !a.readAt);
-  // Pull Library down: pages saved with no connection are fetched again.
-  useRefresh(() => retryWaiting());
-  const go = (tab?: string) => {
-    tick();
-    router.push({ pathname: '/articles', params: tab ? { tab } : {} });
-  };
-  return (
-    <Rise i={i} style={{ marginTop: 26 }}>
-      <SectionHead
-        title="Articles"
-        sub={unread.length ? `${unread.length} to read later${feeds.length ? ` · ${feeds.length} ${feeds.length === 1 ? 'feed' : 'feeds'}` : ''}` : 'Pages saved from the web, and the sites you follow'}
-        onPress={() => go()}
-      />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 14, gap: 12 }}>
-        {unread.slice(0, 10).map((a) => (
-          <Tap key={a.id} onPress={() => void openArticle(router, a)} accessibilityRole="button" accessibilityLabel={`${a.title}, ${a.site}`} scale={0.97} style={{ width: 220, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, overflow: 'hidden' }}>
-            {a.image ? <Image source={{ uri: a.image }} contentFit="cover" style={{ width: 220, height: 110, backgroundColor: C.band }} /> : <View style={{ height: 8 }} />}
-            <View style={{ padding: 12, gap: 3 }}>
-              <T v="small" color={C.ink2} numberOfLines={1}>
-                {a.site}
-              </T>
-              <T v="section" numberOfLines={3} style={{ fontSize: 17, lineHeight: hasTamil(a.title) ? 30 : 22, letterSpacing: 0 }}>
-                {a.title}
-              </T>
-              <T v="small" color={C.mute} numberOfLines={1}>
-                {a.state === 'failed' ? 'The site didn’t give its page' : a.state ? 'Waiting for its page' : minutesOf(a) ? `${minutesOf(a)} min read` : whenSaved(a.savedAt)}
-              </T>
-            </View>
-          </Tap>
-        ))}
-        <Tap onPress={() => go()} accessibilityRole="button" accessibilityLabel="Read later" scale={0.97} style={card}>
-          <View style={badge}>
-            <Icon name="bookmark" size={22} filled />
-          </View>
-          <View style={{ gap: 2 }}>
-            <T v="label">Read later</T>
-            <T v="meta" color={C.ink2} numberOfLines={3}>
-              {list.some((a) => a.saved) ? 'Everything you saved' : 'Share a page from your browser to Story Heart'}
-            </T>
-          </View>
-        </Tap>
-        <Tap onPress={() => go('feeds')} accessibilityRole="button" accessibilityLabel="Feeds" scale={0.97} style={card}>
-          <View style={badge}>
-            <Icon name="rss-feed" size={22} />
-          </View>
-          <View style={{ gap: 2 }}>
-            <T v="label">Feeds</T>
-            <T v="meta" color={C.ink2} numberOfLines={3}>
-              {feeds.length ? 'New from the sites you follow' : 'Follow BBC, The Guardian, Aeon and more'}
-            </T>
-          </View>
-        </Tap>
-      </ScrollView>
-    </Rise>
-  );
-}
-
 /**
  * Home's "From your feeds": what's new from the sites the reader follows, after what waits in Read later, as cards to
  * open at once. Drawn only when there's something: nothing for a reader who has never saved a page or followed a site
- * (Library's Articles shelf invites them).
+ * (the Articles tab invites them).
  */
 export function FromYourFeeds({ i = 1 }: { i?: number }) {
   const router = useRouter();
@@ -320,6 +259,3 @@ export function FromYourFeeds({ i = 1 }: { i?: number }) {
     </Rise>
   );
 }
-
-const card = { width: 168, minHeight: 150, borderRadius: R.card, backgroundColor: C.band, padding: 14, gap: 12, justifyContent: 'space-between' } as const;
-const badge = { width: 44, height: 44, borderRadius: 22, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' } as const;
