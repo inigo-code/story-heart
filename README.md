@@ -71,7 +71,7 @@ English and Tamil books, audiobooks and podcasts, all read and heard in the app.
 <br/>
 
 <p align="center">
-  <img src="docs/gallery.png" alt="Screens: Home with Continue and today's first line, Alice's Adventures in Wonderland in the library, the reader, the audiobook player, a book's progress in the diary, and a month's Recap" width="100%" />
+  <img src="docs/gallery.png" alt="Screens: Home with Pride and Prejudice to continue and the day's streak, Alice's Adventures in Wonderland in the library, the reader on sepia, the audiobook player, a book's progress in the diary, and November's Recap" width="100%" />
 </p>
 
 ## ⬇️ Install

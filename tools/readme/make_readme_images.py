@@ -4,7 +4,8 @@
 
 Run from the project folder. The screens dir holds full-height emulator screenshots (1080 wide) of the demo diary,
 public-domain books only, named as in GALLERY and HERO below. Kural Heart's tools/make_readme_images.py is the model;
-this one keeps Story Heart's look: black, white and grey, Newsreader and Inter, colour only from the books.
+this one keeps Story Heart's look (DESIGN.md, warm and bold): warm paper, near-black ink, the flame's orange for the
+italic word and the block the phones stand on, Newsreader and Inter.
 """
 import sys
 from pathlib import Path
@@ -16,16 +17,16 @@ REPO = Path.cwd()
 FONTS = REPO / "assets" / "fonts"
 OUT = REPO / "docs"
 
-WHITE = (255, 255, 255)
-BAND = (245, 243, 240)
-INK = (17, 17, 17)
-INK2 = (95, 95, 100)
-OUTLINE = (226, 224, 220)
-FLAME = (242, 132, 58)
-# Spine colours, from the covers in the screenshots (Alice's blue, Pride and Prejudice's wine, the Recap's plum, and
-# the warm tones of the Tamil and LibriVox covers).
-SPINES = [(62, 86, 173), (103, 34, 59), (83, 31, 97), (196, 120, 62), (46, 94, 78), (160, 58, 48), (214, 170, 92),
-          (38, 52, 92)]
+WHITE = (251, 246, 236)  # the app's paper (C.paper)
+CHIP = (255, 255, 255)
+BAND = (244, 236, 221)  # C.paper2
+INK = (28, 23, 18)  # C.ink
+INK2 = (90, 80, 71)
+OUTLINE = (228, 217, 199)
+FLAME = (255, 107, 44)  # C.flame
+# Spine colours: the app's colour blocks (BLOCKS in src/ui/theme.ts) and the flame.
+SPINES = [(255, 201, 60), (255, 90, 60), (47, 91, 234), (205, 185, 255), (143, 227, 181), (255, 184, 203), (255, 107, 44),
+          (28, 23, 18)]
 
 
 def font(name, size):
@@ -102,7 +103,7 @@ def wrap(draw, text, f, width):
 
 
 GALLERY = [
-    ("home.png", "Your diary", "Shelves and a first line"),
+    ("home.png", "Your diary", "Continue and your streak"),
     ("book.png", "A free library", "English and Tamil classics"),
     ("reader.png", "A real reader", "Pages, themes, dictionary"),
     ("listen.png", "Listen", "Audiobooks and podcasts"),
@@ -142,18 +143,20 @@ def gallery():
 def hero():
     W, H = 2400, 1290
     im = Image.new("RGBA", (W, H), WHITE + (255,))
-    # The phones stand on the band's warm grey, as the feature graphic's books do.
+    # The phones stand on an orange block, as the feature graphic's books do.
     panel = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(panel).rounded_rectangle((1290, 0, W + 80, H), 0, fill=BAND + (255,))
+    ImageDraw.Draw(panel).rounded_rectangle((1300, 90, W + 120, H - 90), 80, fill=FLAME + (255,))
     im.alpha_composite(panel)
     d = ImageDraw.Draw(im)
     shelf(d, 130, 1150, 150)
     icon = Image.open(REPO / "assets" / "icon.png").convert("RGBA").resize((170, 170), Image.LANCZOS)
     im.alpha_composite(rounded(icon, 40), (130, 215))
     d.text((330, 200), "Story", font=font("Newsreader-Display.ttf", 124), fill=INK)
-    d.text((330, 312), "Heart", font=font("Newsreader-Italic.ttf", 124), fill=INK)
-    d.text((130, 500), "Every story you read", font=font("Newsreader-Title.ttf", 72), fill=INK)
-    d.text((130, 586), "and hear, in one place.", font=font("Newsreader-Title.ttf", 72), fill=INK)
+    d.text((330, 312), "Heart", font=font("Newsreader-Italic.ttf", 124), fill=FLAME)
+    d.text((130, 500), "Every story you read", font=font("Newsreader-Display.ttf", 76), fill=INK)
+    lead = font("Newsreader-Display.ttf", 76)
+    d.text((130, 588), "and hear, ", font=lead, fill=INK)
+    d.text((130 + d.textlength("and hear, ", font=lead), 584), "in one place.", font=font("Newsreader-Italic.ttf", 80), fill=FLAME)
     body = font("Inter-Regular.ttf", 38)
     y = 712
     for line in wrap(d, "A diary for your books, with a free library of English and Tamil books, audiobooks and podcasts, read and heard inside the app.", body, 1040):
@@ -166,7 +169,7 @@ def hero():
         w = d.textlength(c, font=cf) + 60
         if x + w > 1200:
             x, y = 130, y + 88
-        d.rounded_rectangle((x, y, x + w, y + 68), 34, fill=WHITE, outline=OUTLINE, width=2)
+        d.rounded_rectangle((x, y, x + w, y + 68), 34, fill=CHIP, outline=OUTLINE, width=2)
         d.text((x + 30, y + 15), c, font=cf, fill=INK)
         x += w + 18
     # Three phones: a book behind, the Recap at the side, Home in front.
