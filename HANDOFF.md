@@ -80,12 +80,18 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 - **1.0.2 builds started (2026-12-10), for the new icon and splash:** EAS preview APK versionCode 8 (build
   `8150d6f0`) and production bundle versionCode 9 (build `8172899b`), from `8915da3` plus the version bump. Not yet
   released anywhere: to go out, the GitHub release, F-Droid's repo (README's release-day steps) and Play (by hand).
+  **1.0.2 (10) on Play's closed testing (2026-12-10):** EAS build `a1065344` from `44a8f90` (with What's new 14, Same
+  as phone after Light), sent to `alpha` with `play_upload.py` (notes `play-notes/story-heart-1.0.2.txt`; its upload
+  now waits up to 15 minutes for Play's answer, as a 91 MB bundle timed out). In Google's review. The GitHub release
+  and F-Droid's APK are still 1.0.1.
 - **Articles tab (QA.md 168), What's new 13:** `(tabs)/articles.tsx` (moved from `app/articles.tsx`, same `/articles`
   route), five tabs; Library's Articles shelf removed. **Logo everywhere (2026-12-10):** the new icon on the published
   sites (home page, the four other sites' footers, Story Heart's site and favicon), the F-Droid listing (metadata icon
   and feature graphic, index re-signed), the README's hero; `store/graphics/feature-graphic.png` remade from
-  `feature-graphic.html`. **Play's listing still has the old icon and graphic:** the API key may upload but not commit
-  listing changes (403), so they go in by hand (Store presence, Main store listing).
+  `feature-graphic.html`. **Play's listing updated (2026-12-10)** in Play Console (Claude in Chrome): the new icon,
+  feature graphic and the seven new screenshots, in order; the icon and feature graphic labelled as made with AI
+  (Inigo's choice), the screenshots not. Checked by the API: all nine match `store/graphics`. The API key may upload
+  but not commit listing changes (403), so listing changes go through Play Console.
 - **Feeds on Home (QA.md 166), What's new 11:** `FromYourFeeds` in src/ui/articles.tsx, under Up next: unread Read
   later pages, then followed feeds' newest unread items; drawn only when there's something. Library's Articles now
   above Net Library. A tab of its own for Articles was left as Inigo's call.
