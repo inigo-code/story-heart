@@ -43,10 +43,20 @@ function plain(children: ReactNode): string {
 }
 
 /** Text in a role from the type scale. Tamil switches to the role's Noto Tamil partner and gets taller lines. */
+/** The least line height Tamil text gets, as a multiple of its size (its letters' full height, with a little air). */
+const TAMIL_MIN = 1.5;
+
 export function T({ v = 'body', color = C.ink, style, children, ...rest }: TProps) {
   const role = TYPE[v];
   const text = plain(children);
   const tamil = hasTamil(text);
+  // Tamil's letters reach further above and below than English's: a line height set for English (a card's title at
+  // 21 on 25) cuts their tops and bottoms off. So a Tamil line is never shorter than TAMIL_MIN times its size,
+  // whatever the style asks.
+  const own = tamil ? StyleSheet.flatten(style) : undefined;
+  const size = own?.fontSize ?? role.size;
+  const line = Math.round(role.line * (tamil ? TAMIL_LEADING : 1));
+  const tall = own ? Math.max(own.lineHeight ?? line, Math.ceil(size * TAMIL_MIN)) : undefined;
   return (
     <Text
       {...rest}
@@ -54,11 +64,12 @@ export function T({ v = 'body', color = C.ink, style, children, ...rest }: TProp
         {
           fontFamily: fontFor(role.family, text),
           fontSize: role.size,
-          lineHeight: Math.round(role.line * (tamil ? TAMIL_LEADING : 1)),
+          lineHeight: line,
           letterSpacing: tamil ? 0 : role.tracking,
           color,
         },
         style,
+        tall ? { lineHeight: tall } : null,
       ]}>
       {children}
     </Text>
