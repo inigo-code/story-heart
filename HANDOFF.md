@@ -77,6 +77,9 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   the bug pass can still go over the air). Copies updated: `Tools\heart-apps\icons\story-heart.png` and the site
   draft's `assets/icon.png` and `favicon.png` (uncommitted there). Still to remake: `store/graphics/feature-graphic.png`
   (older look and icon). `design/icon-launcher.png` shows the new icon in the emulator's app drawer.
+- **Feeds on Home (QA.md 166), What's new 11:** `FromYourFeeds` in src/ui/articles.tsx, under Up next: unread Read
+  later pages, then followed feeds' newest unread items; drawn only when there's something. Library's Articles now
+  above Net Library. A tab of its own for Articles was left as Inigo's call.
 - **Tamil books built on the phone (QA.md 165), What's new 10:** Tamil Wikisource books no longer download from
   ws-export (slow, and down with 503s on 2026-12-10). `wikisource.ts` builds them from ta.wikisource.org's API into
   one HTML file (books/<id>.epub still, told apart by its first bytes: `isZipBook`); `wsEpub` stays as the

@@ -216,8 +216,9 @@ export default function Library() {
       </Pressable>
 
       <YourShelf />
-      <NetLibrary />
+      {/* Articles before Net Library: pages and feeds are read every day, a server is set up once. */}
       <ArticlesShelf i={2} />
+      <NetLibrary />
 
       <SectionHead title="Free library" sub={`${counts.total.toLocaleString('en-IN')} books, free to read, listen to and keep`} style={{ marginTop: 26 }} />
       {/* What's in it, by where it comes from: four cards, each with three of its covers standing at its foot, and each

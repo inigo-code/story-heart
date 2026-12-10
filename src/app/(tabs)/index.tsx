@@ -20,6 +20,7 @@ import { Ember, emberLine } from '@/ui/ember';
 import { DayBadges, Ring } from '@/ui/goal';
 import { listenTo } from '@/ui/listen';
 import { Rise, Tap, tick } from '@/ui/motion';
+import { FromYourFeeds } from '@/ui/articles';
 import { FriendsLately } from '@/ui/friends';
 import { SummaryShelf } from '@/ui/summary';
 import { growUp, useCountUp } from '@/ui/streakFx';
@@ -102,6 +103,8 @@ export default function Home() {
           </ScrollView>
         </Rise>
       ) : null}
+
+      <FromYourFeeds i={1} />
 
       {diary.all.length ? <Shelves /> : <StartDiary />}
 

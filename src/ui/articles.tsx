@@ -4,13 +4,14 @@
 
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
 
-import { articleOfItem, minutesOf, openItem, retryArticle, retryWaiting, saveArticle, useArticles, whenSaved, type Article, type Feed, type FeedItem } from '@/lib/articles';
+import { allItems, articleOfItem, minutesOf, openItem, retryArticle, retryWaiting, saveArticle, useArticles, whenSaved, type Article, type Feed, type FeedItem } from '@/lib/articles';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { Icon, SectionHead, T, useRefresh } from '@/ui/parts';
 import { C, GUTTER, R, hasTamil } from '@/ui/theme';
+import { whenShown } from '@/lib/start';
 import { toast } from '@/ui/toast';
 
 // The parts Articles is drawn with: an article's row (Read later), a feed's item, a feed's badge, and the shelf that
@@ -222,6 +223,99 @@ export function ArticlesShelf({ i = 2 }: { i?: number }) {
             </T>
           </View>
         </Tap>
+      </ScrollView>
+    </Rise>
+  );
+}
+
+/**
+ * Home's "From your feeds": what's new from the sites the reader follows, after what waits in Read later, as cards to
+ * open at once. Drawn only when there's something: nothing for a reader who has never saved a page or followed a site
+ * (Library's Articles shelf invites them).
+ */
+export function FromYourFeeds({ i = 1 }: { i?: number }) {
+  const router = useRouter();
+  const { list, feeds } = useArticles();
+  const [items, setItems] = useState<FeedItem[]>([]);
+  const [busy, setBusy] = useState('');
+  const following = feeds.map((f) => f.id).join(',');
+  // Feeds kept on the phone show at once; a stale one is asked again only once the splash has gone.
+  useEffect(() => {
+    if (!following) return;
+    let live = true;
+    const stop = whenShown(() => void allItems().then((got) => live && setItems(got)));
+    return () => {
+      live = false;
+      stop();
+    };
+  }, [following]);
+  useRefresh(following ? () => allItems(true).then(setItems) : undefined);
+  const feedOf = new Map(feeds.map((f) => [f.id, f]));
+  const later = list.filter((a) => a.saved && !a.readAt).slice(0, 3);
+  // Only feeds still followed (one unfollowed a moment ago drops out at once).
+  const fresh = items.filter((it) => feedOf.has(it.feed) && !articleOfItem(it)?.readAt && !later.some((a) => a.url === it.link)).slice(0, 10);
+  if (!later.length && !fresh.length) return null;
+  const open = async (it: FeedItem, f?: Feed) => {
+    tick();
+    if (busy) return;
+    setBusy(it.id);
+    const got = await openItem(it, f);
+    setBusy('');
+    if (got && !got.state) return router.push({ pathname: '/read/[id]', params: { id: got.id } });
+    toast(got?.state === 'failed' ? 'This site doesn’t let apps keep its pages.' : 'The article didn’t come. Check your connection and try again.', undefined, 'cloud-off');
+  };
+  const tile = (key: string, o: { image?: string; top: string; title: string; foot: string; label: string; onPress: () => void; waiting?: boolean }) => (
+    <Tap key={key} onPress={o.onPress} accessibilityRole="button" accessibilityLabel={o.label} scale={0.97} style={{ width: 232, borderRadius: R.card, backgroundColor: C.card, overflow: 'hidden' }}>
+      {o.image ? <Image source={{ uri: o.image }} contentFit="cover" recyclingKey={o.image} transition={150} style={{ width: 232, height: 116, backgroundColor: C.band }} /> : null}
+      <View style={{ padding: 12, gap: 3, flex: 1 }}>
+        <T v="small" color={C.ink2} numberOfLines={1}>
+          {o.top}
+        </T>
+        <T v="section" numberOfLines={3} style={{ fontSize: 17, lineHeight: hasTamil(o.title) ? 30 : 22, letterSpacing: 0 }}>
+          {o.title}
+        </T>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 'auto', paddingTop: 4 }}>
+          {o.waiting ? <ActivityIndicator size="small" color={C.flame} /> : null}
+          <T v="small" color={C.mute} numberOfLines={1} style={{ flexShrink: 1 }}>
+            {o.foot}
+          </T>
+        </View>
+      </View>
+    </Tap>
+  );
+  return (
+    <Rise i={i} style={{ marginBottom: 26 }}>
+      <SectionHead
+        title={fresh.length ? 'From your feeds' : 'Read later'}
+        sub={[later.length ? `${list.filter((a) => a.saved && !a.readAt).length} saved to read` : '', fresh.length ? `New from ${feeds.length === 1 ? feeds[0]!.title : `${feeds.length} sites`}` : ''].filter(Boolean).join(' · ')}
+        onPress={() => {
+          tick();
+          router.push({ pathname: '/articles', params: fresh.length && !later.length ? { tab: 'feeds' } : {} });
+        }}
+      />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 14, gap: 12 }}>
+        {later.map((a) =>
+          tile(a.id, {
+            image: a.image,
+            top: a.site,
+            title: a.title,
+            foot: `Read later${minutesOf(a) ? ` · ${minutesOf(a)} min` : ''}`,
+            label: `${a.title}, ${a.site}, in Read later`,
+            onPress: () => void openArticle(router, a),
+          }),
+        )}
+        {fresh.map((it) => {
+          const f = feedOf.get(it.feed);
+          return tile(it.id, {
+            image: it.image,
+            top: f?.title ?? '',
+            title: it.title,
+            foot: busy === it.id ? 'Getting the article' : ago(it.date),
+            waiting: busy === it.id,
+            label: `${it.title}, ${f?.title ?? ''}`,
+            onPress: () => void open(it, f),
+          });
+        })}
       </ScrollView>
     </Rise>
   );
