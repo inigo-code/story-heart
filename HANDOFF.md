@@ -77,6 +77,9 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   the bug pass can still go over the air). Copies updated: `Tools\heart-apps\icons\story-heart.png` and the site
   draft's `assets/icon.png` and `favicon.png` (uncommitted there). Still to remake: `store/graphics/feature-graphic.png`
   (older look and icon). `design/icon-launcher.png` shows the new icon in the emulator's app drawer.
+- **1.0.2 builds started (2026-12-10), for the new icon and splash:** EAS preview APK versionCode 8 (build
+  `8150d6f0`) and production bundle versionCode 9 (build `8172899b`), from `8915da3` plus the version bump. Not yet
+  released anywhere: to go out, the GitHub release, F-Droid's repo (README's release-day steps) and Play (by hand).
 - **Articles tab (QA.md 168), What's new 13:** `(tabs)/articles.tsx` (moved from `app/articles.tsx`, same `/articles`
   route), five tabs; Library's Articles shelf removed. **Logo everywhere (2026-12-10):** the new icon on the published
   sites (home page, the four other sites' footers, Story Heart's site and favicon), the F-Droid listing (metadata icon
