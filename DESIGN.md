@@ -69,7 +69,7 @@ Static cuts per weight (`tools/fonts/make_fonts.py`); never set `fontWeight`.
 
 - Page: a big serif title at the top left (`TabPage`), round 40dp header buttons (`RoundButton`, white with a hairline,
   or soft glass on a coloured page; the reader passes its page's own colours as `tone`), side gutter 22.
-- Tab bar: a floating ink pill with four equal places (Home, Library, Podcasts, Quotes), each an icon with its name
+- Tab bar: a floating ink pill with five equal places (Home, Library, Articles, Podcasts, Quotes), each an icon with its name
   under it. The open tab sits in an orange capsule, its filled icon and name in near-black; every tab keeps its place,
   so nothing moves between tabs. No search in the bar: Library, Podcasts and Quotes each have their own. Profile and settings sit behind the round button at the top of Home.
 - Sections: serif head with a chevron when it opens more, an optional grey line under it; some sit on the soft band.
@@ -164,7 +164,7 @@ preview skips the rise (it leaves stale layers there).
 The signatures:
 
 - **The tab capsule slides** to the tab tapped, a 260 ms spring with a little give (one solid orange capsule under the
-  bar's four places; it never changes size).
+  bar's five places; it never changes size).
 - **A book's cover grows into its page:** the page fades in (220 ms) while the cover rises from smaller and below and
   settles with a small bounce (`Grow`, started as the page's transition begins); the title, numbers and buttons rise
   after it.

@@ -82,8 +82,9 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   released anywhere: to go out, the GitHub release, F-Droid's repo (README's release-day steps) and Play (by hand).
   **1.0.2 (10) on Play's closed testing (2026-12-10):** EAS build `a1065344` from `44a8f90` (with What's new 14, Same
   as phone after Light), sent to `alpha` with `play_upload.py` (notes `play-notes/story-heart-1.0.2.txt`; its upload
-  now waits up to 15 minutes for Play's answer, as a 91 MB bundle timed out). In Google's review. The GitHub release
-  and F-Droid's APK are still 1.0.1.
+  now waits up to 15 minutes for Play's answer, as a 91 MB bundle timed out). In Google's review. **1.0.2 (11) released
+  (2026-12-11)** on GitHub (`v1.0.2`, `storyheart.apk` and `storyheart-1.0.2.apk`) and F-Droid's repo (index
+  re-signed, 1.0.1 archived), from EAS preview build `6b8e8685` at `f82d5f7`; same signing key and permissions as 1.0.1.
 - **Articles tab (QA.md 168), What's new 13:** `(tabs)/articles.tsx` (moved from `app/articles.tsx`, same `/articles`
   route), five tabs; Library's Articles shelf removed. **Logo everywhere (2026-12-10):** the new icon on the published
   sites (home page, the four other sites' footers, Story Heart's site and favicon), the F-Droid listing (metadata icon
