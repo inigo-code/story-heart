@@ -71,11 +71,14 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
-- **New episodes come much sooner (2026-12-18), QA 170, What's new id 15:** JS only, so it can go over the air
-  (`python ..\Tools\expo\ota.py story-heart "..."`). Not committed, pushed or sent yet: waiting for Inigo's yes.
-- **Design review (2026-12-18, `mobile-design-review`):** `design-baseline.json` holds the 20 findings, all fixed the same
-  day (QA 171 and 172) and waiting to go out in one over-the-air update with the faster New episodes. The next review
-  compares itself with this file. Not seen yet: a real phone, TalkBack, and a friend's page and a thread signed in.
+- **Sent over the air on 2026-12-18 (What's new 15, `3609564`):** New episodes come much sooner (QA 170) and the design
+  review's 20 findings (QA 171 and 172; `design-baseline.json`, which the next review compares itself with). Groups:
+  preview `133f36a4` (1.0.1) and `a704aeb4` (1.0.2), production `b0b81beb` (1.0.1) and `c9a3a52e` (1.0.2). Checked: a
+  local x86 build on the preview channel found it, downloaded it, restarted into it and opened four pages. Not seen yet:
+  a real phone, TalkBack, and a friend's page and a thread signed in.
+- **Runtimes:** 1.0.1 is `be5afcf2`, 1.0.2 (versionCodes 8 to 11) is `b01c84d8`. `Tools\expo\ota-apps.json` lists both
+  since 2026-12-18; before that it had only 1.0.1's, so an update would have missed every 1.0.2. After each new build,
+  add its runtime there. The released APK has ARM code only and can't open on the x86 emulator.
 - **The icon's heart in the flame's orange (2026-12-10), with the next build:** `scripts/make-icons.mjs` (heart
   `#FF6B2C`, cover `#9E3A12`); the splash's mark now fits inside the circle Android shows, and the splash's backgrounds
   are the page's colours (app.json). Native, so it reaches phones only with a new build, not over the air (the JS of
