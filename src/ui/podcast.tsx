@@ -94,8 +94,8 @@ export function Artwork({ show, size }: { show: Pick<Show, 'title' | 'image'>; s
   );
 }
 
-/** A soft block that shimmers while a list loads. */
-export function Shimmer({ width, height, radius = 12 }: { width: number | `${number}%`; height: number; radius?: number }) {
+/** A soft block that shimmers while a list loads; a step stronger `onCard`, whose ground is nearer its colour. */
+export function Shimmer({ width, height, radius = 12, onCard }: { width: number | `${number}%`; height: number; radius?: number; onCard?: boolean }) {
   const t = useSharedValue(0);
   useEffect(() => {
     t.set(
@@ -111,7 +111,43 @@ export function Shimmer({ width, height, radius = 12 }: { width: number | `${num
     );
   }, [t]);
   const a = useAnimatedStyle(() => ({ opacity: 0.55 + t.get() * 0.45 }));
-  return <Animated.View style={[{ width, height, borderRadius: radius, backgroundColor: C.band }, a]} />;
+  return <Animated.View style={[{ width, height, borderRadius: radius, backgroundColor: onCard ? C.outline : C.line }, a]} />;
+}
+
+/** Episodes on their way, the shape of the rows that take their place (EpisodeRow). */
+export function EpisodesSkeleton({ n }: { n: number }) {
+  return (
+    <>
+      {Array.from({ length: n }, (_, i) => (
+        <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 10 }}>
+          <Shimmer width={58} height={58} radius={6} />
+          <View style={{ flex: 1, gap: 9 }}>
+            <Shimmer width={i % 2 ? '70%' : '92%'} height={13} radius={6} />
+            <Shimmer width="56%" height={11} radius={6} />
+          </View>
+          <Shimmer width={38} height={38} radius={19} />
+        </View>
+      ))}
+    </>
+  );
+}
+
+/** A chart on its way, the shape of its rows (ChartRow), each with its place already there. */
+export function ChartSkeleton({ n, from = 1 }: { n: number; from?: number }) {
+  return (
+    <>
+      {Array.from({ length: n }, (_, i) => (
+        <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 }}>
+          <T style={{ fontFamily: F.title, fontSize: 20, lineHeight: 24, width: 30, textAlign: 'right', color: from + i <= 3 ? C.flame : C.ink2 }}>{from + i}</T>
+          <Shimmer width={56} height={56} radius={6} />
+          <View style={{ flex: 1, gap: 9 }}>
+            <Shimmer width={i % 2 ? '60%' : '78%'} height={13} radius={6} />
+            <Shimmer width="42%" height={11} radius={6} />
+          </View>
+        </View>
+      ))}
+    </>
+  );
 }
 
 /** A top show: its artwork with the rank under it, as Apple Podcasts numbers its charts. */
@@ -125,7 +161,7 @@ export function ShowTile({ show, rank, size = 150, fresh }: { show: Show; rank?:
       style={{ width: size }}>
       <Artwork show={show} size={size} />
       {fresh ? (
-        <View style={{ position: 'absolute', top: 6, right: 6, minWidth: 24, height: 24, borderRadius: 12, paddingHorizontal: 7, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ position: 'absolute', top: 6, right: 6, minWidth: 24, height: 24, borderRadius: R.pill, paddingHorizontal: 7, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' }}>
           <T v="small" color={C.onInk} allowFontScaling={false}>
             {fresh > 9 ? '9+' : String(fresh)}
           </T>
@@ -165,6 +201,8 @@ function ago(at: number) {
 export function EpisodeRow({ ep, rank, image, onShow }: { ep: Episode; rank?: number; image?: string; onShow?: boolean }) {
   const router = useRouter();
   // 0: not this one; 1: this one, paused; 2: this one, playing. A number, so the row re-renders only when it changes.
+  // With the phone's text large, how new and how long take a second line rather than being cut.
+  const roomy = useWindowDimensions().fontScale >= 1.5;
   const mine = usePlayerWith((s) => (s.item?.key === episodeKey(ep) ? (s.playing ? 2 : 1) : 0));
   // Marked heard or not from a menu: redrawn with its new state.
   usePlayerWith((s) => s.marks);
@@ -180,7 +218,8 @@ export function EpisodeRow({ ep, rank, image, onShow }: { ep: Episode; rank?: nu
   const [open, setOpen] = useState(false);
   // Its place in Up next (0 when it isn't there), as the podcast apps mark it.
   const queued = usePlayerWith((s) => s.queue.findIndex((q) => q.key === key) + 1);
-  const when = [queued ? (queued === 1 ? 'Up next' : `Up next, ${queued}`) : null, onShow ? null : ep.show, ago(ep.date), current ? null : heard.done ? 'Heard' : heard.left ? `${heard.left} min left` : `${ep.minutes} min`].filter(Boolean).join(' · ');
+  // The show's name comes last: a long one is what may be cut short, never how new the episode is or how long.
+  const when = [queued ? (queued === 1 ? 'Up next' : `Up next, ${queued}`) : null, ago(ep.date), current ? null : heard.done ? 'Heard' : heard.left ? `${heard.left} min left` : `${ep.minutes} min`, onShow ? null : ep.show].filter(Boolean).join(' · ');
   // Found ahead the moment a finger lands on Play or the notes open, so the first sound comes sooner.
   const ready = () => {
     if (ep.audio && !current) warm(episodePlayable(ep));
@@ -216,7 +255,9 @@ export function EpisodeRow({ ep, rank, image, onShow }: { ep: Episode; rank?: nu
       ...(onShow ? [] : [{ icon: 'podcasts' as const, label: 'Go to the show', onPress: () => router.push(`/show/${ep.showId}`) }]),
     ]);
   };
-  const button = { width: 38, height: 38, borderRadius: 19, alignItems: 'center' as const, justifyContent: 'center' as const };
+  // 48 to touch, the disc 38 to see; the row reaches 5 past the gutter so the disc still ends on it.
+  const button = { width: 48, height: 48, alignItems: 'center' as const, justifyContent: 'center' as const };
+  const disc = { width: 38, height: 38, borderRadius: R.pill, alignItems: 'center' as const, justifyContent: 'center' as const };
   return (
     <View>
       <TapCard
@@ -229,8 +270,8 @@ export function EpisodeRow({ ep, rank, image, onShow }: { ep: Episode; rank?: nu
         accessibilityHint="Press and hold for Play next and Play last"
         accessibilityLabel={`${ep.title}, from ${ep.show}, ${ep.minutes} minutes${heard.done ? ', heard' : ''}`}
         scale={0.99}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 }}>
-        <View pointerEvents="none" style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 2, paddingVertical: 10, marginRight: -5 }}>
+        <View pointerEvents="none" style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14, marginRight: 5 }}>
           <Artwork show={{ title: ep.show, image: ep.image ?? image }} size={58} />
           {rank ? (
             <T v="label" color={C.ink2} style={{ width: 16, textAlign: 'center' }}>
@@ -238,14 +279,14 @@ export function EpisodeRow({ ep, rank, image, onShow }: { ep: Episode; rank?: nu
             </T>
           ) : null}
           <View style={{ flex: 1 }}>
-            <T v="label" numberOfLines={2} color={heard.done ? C.ink2 : C.ink} style={{ fontSize: 15 }}>
+            <T v="label" numberOfLines={2} color={heard.done ? C.ink2 : C.ink}>
               {ep.title}
             </T>
-            <T v="meta" color={C.ink2} numberOfLines={1}>
+            <T v="meta" color={C.ink2} numberOfLines={roomy ? 2 : 1}>
               {current ? [mine === 2 ? 'Playing' : 'Paused', heard.left ? `${heard.left} min left` : null].filter(Boolean).join(' · ') : when}
             </T>
             {part > 0 ? (
-              <View style={{ height: 3, borderRadius: 2, backgroundColor: C.line, marginTop: 6, width: '70%', overflow: 'hidden' }}>
+              <View style={{ height: 3, borderRadius: R.pill, backgroundColor: C.line, marginTop: 6, width: '70%', overflow: 'hidden' }}>
                 <View style={{ height: 3, width: `${Math.round(part * 100)}%`, backgroundColor: C.ink }} />
               </View>
             ) : null}
@@ -260,8 +301,10 @@ export function EpisodeRow({ ep, rank, image, onShow }: { ep: Episode; rank?: nu
             )}
           </Tap>
         ) : null}
-        <Tap onPress={playIt} onPressIn={ready} accessibilityRole="button" accessibilityLabel={mine === 2 ? 'Pause' : 'Play'} scale={0.9} style={[button, { backgroundColor: current ? C.flame : C.band }]}>
-          <Icon name={mine === 2 ? 'pause' : 'play-arrow'} size={22} color={current ? C.onFlame : C.ink} filled />
+        <Tap onPress={playIt} onPressIn={ready} accessibilityRole="button" accessibilityLabel={mine === 2 ? 'Pause' : 'Play'} scale={0.9} style={button}>
+          <View style={[disc, { backgroundColor: current ? C.flame : C.band }]}>
+            <Icon name={mine === 2 ? 'pause' : 'play-arrow'} size={22} color={current ? C.onFlame : C.ink} filled />
+          </View>
         </Tap>
       </TapCard>
       {open ? (
@@ -275,13 +318,13 @@ export function EpisodeRow({ ep, rank, image, onShow }: { ep: Episode; rank?: nu
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Tap onPress={() => queue('next')} accessibilityRole="button" scale={0.95} style={styles.chip}>
                 <Icon name="playlist-play" size={18} color={C.ink} />
-                <T v="label" style={{ fontSize: 13.5 }}>
+                <T v="control">
                   Play next
                 </T>
               </Tap>
               <Tap onPress={() => queue('last')} accessibilityRole="button" scale={0.95} style={styles.chip}>
                 <Icon name="playlist-add" size={18} color={C.ink} />
-                <T v="label" style={{ fontSize: 13.5 }}>
+                <T v="control">
                   Play last
                 </T>
               </Tap>
@@ -311,7 +354,7 @@ export function FollowToggle({ id, light }: { id: string; light?: boolean }) {
       accessibilityState={{ selected: on }}
       accessibilityLabel={on ? 'Following' : 'Follow'}
       scale={0.9}
-      style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? (light ? C.white : C.ink) : C.flame }}>
+      style={{ width: 40, height: 40, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? (light ? C.white : C.ink) : C.flame }}>
       <Animated.View style={a}>
         <Icon name={on ? 'check' : 'add'} size={22} color={on ? (light ? '#111111' : C.onInk) : C.onFlame} />
       </Animated.View>
@@ -328,7 +371,7 @@ export function ChartRow({ show, rank }: { show: Show; rank: number }) {
         <T style={{ fontFamily: F.title, fontSize: 20, lineHeight: 24, width: 30, textAlign: 'right', color: rank <= 3 ? C.flame : C.ink2 }}>{rank}</T>
         <Artwork show={show} size={56} />
         <View style={{ flex: 1 }}>
-          <T v="label" numberOfLines={1} style={{ fontSize: 15 }}>
+          <T v="label" numberOfLines={1}>
             {show.title}
           </T>
           <T v="meta" color={C.ink2} numberOfLines={1}>
@@ -359,7 +402,7 @@ export function OnAirHero({ show, where }: { show: Show; where: string }) {
             <Flame size={18} />
             <T v="small" color="rgba(255,255,255,0.85)">{`No. 1 in ${where}`}</T>
           </View>
-          <T v="title" color={C.white} numberOfLines={3} style={{ fontSize: 22, lineHeight: 26 }}>
+          <T v="title" color={C.white} numberOfLines={3} style={{ fontSize: 23, lineHeight: 27 }}>
             {show.title}
           </T>
           <T v="meta" color="rgba(255,255,255,0.75)" numberOfLines={1}>
@@ -491,7 +534,7 @@ export function FolderCard({ folder, width, fresh, onPress }: { folder: Folder; 
           </T>
         </View>
         {fresh ? (
-          <View style={{ minWidth: 26, height: 26, borderRadius: 13, paddingHorizontal: 8, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ minWidth: 26, height: 26, borderRadius: R.pill, paddingHorizontal: 8, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' }}>
             <T v="small" color={C.onInk} allowFontScaling={false}>
               {fresh > 99 ? '99+' : String(fresh)}
             </T>

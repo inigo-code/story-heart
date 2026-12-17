@@ -6,6 +6,7 @@ import { setSettings, useSettings } from '@/lib/settings';
 import { Tap, tick } from '@/ui/motion';
 import { Icon, T } from '@/ui/parts';
 import { toast } from '@/ui/toast';
+import { R } from '@/ui/theme';
 
 import type { ReaderHandle } from './bridge';
 import type { ReaderTheme } from './look';
@@ -150,7 +151,7 @@ export function AloudBar({ aloud, theme }: { aloud: AloudControl; theme: ReaderT
   const button = { width: 44, height: 44, alignItems: 'center' as const, justifyContent: 'center' as const };
   const speed = `${String(aloud.rate).replace(/^0\./, '.')}×`;
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 52, paddingHorizontal: 6, borderRadius: 26, backgroundColor: theme.bar, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: theme.line }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 52, paddingHorizontal: 6, borderRadius: R.pill, backgroundColor: theme.bar, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: theme.line }}>
       <Tap onPress={aloud.back} accessibilityRole="button" accessibilityLabel="Back a paragraph" scale={0.9} style={button}>
         <Icon name="fast-rewind" size={24} color={theme.fg} filled />
       </Tap>

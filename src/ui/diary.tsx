@@ -67,9 +67,9 @@ function ShelfBook({ s, on, onPress, i }: { s: (typeof SHELVES)[number]; on: boo
         accessibilityLabel={s.label}
         style={({ pressed }) => ({
           height: heights[i],
-          borderRadius: 10,
-          borderTopRightRadius: 14,
-          borderBottomRightRadius: 14,
+          borderRadius: R.sm,
+          borderTopRightRadius: R.md,
+          borderBottomRightRadius: R.md,
           backgroundColor: on ? C.ink : pressed ? C.press : C.band,
           paddingHorizontal: 14,
           paddingTop: 28,
@@ -107,8 +107,8 @@ function Sheet({ b }: { b: BookRef }) {
     toast(was ? `Moved to ${shelfName(s)}` : `On ${shelfName(s)}`, { label: 'Open', run: () => router.push({ pathname: '/entry/[id]', params: { id: b.key } }) }, SHELF_ICON[s]);
   };
   return (
-    <SheetPressable style={{ backgroundColor: C.page, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 10, paddingBottom: insets.bottom + 22 }}>
-      <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: C.line, marginBottom: 16 }} />
+    <SheetPressable style={{ backgroundColor: C.page, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, paddingTop: 10, paddingBottom: insets.bottom + 22 }}>
+      <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: R.pill, backgroundColor: C.line, marginBottom: 16 }} />
       <View style={{ flexDirection: 'row', gap: 14, paddingHorizontal: GUTTER, alignItems: 'center' }}>
         <RefCover b={b} width={46} />
         <View style={{ flex: 1 }}>
@@ -190,7 +190,7 @@ export function ShelfButton({ b, onLight = true }: { b: BookRef; onLight?: boole
       hitSlop={6}>
       <Animated.View
         style={[
-          { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: e ? C.ink : onLight ? C.band : 'rgba(255,255,255,0.18)' },
+          { width: 40, height: 40, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: e ? C.ink : onLight ? C.band : 'rgba(255,255,255,0.18)' },
           a,
         ]}>
         <Icon name={e ? SHELF_ICON[e.shelf] : 'add'} size={21} color={e ? C.flame : onLight ? C.ink : C.white} filled={!!e} />
@@ -227,7 +227,7 @@ export function ContinueCard({ e, width }: { e: Entry; width: number }) {
       <RefCover b={e.book} width={100} />
       <View style={{ flex: 1, justifyContent: 'space-between', gap: 12 }}>
         <View>
-          <T v="section" color={C.cream} numberOfLines={3} style={{ fontSize: 21, lineHeight: 25 }}>
+          <T v="section" color={C.cream} numberOfLines={3} style={{ fontSize: 20, lineHeight: 25 }}>
             {e.book.title}
           </T>
           <T v="meta" color={C.cream2} numberOfLines={1} style={{ marginTop: 3 }}>
@@ -235,15 +235,15 @@ export function ContinueCard({ e, width }: { e: Entry; width: number }) {
           </T>
         </View>
         <View style={{ gap: 7 }}>
-          <T v="meta" color={C.cream2} numberOfLines={1} style={{ fontSize: 12.5 }}>
+          <T v="meta" color={C.cream2} numberOfLines={1}>
             {progressLine(e)}
           </T>
-          <View style={{ height: 5, borderRadius: 3, backgroundColor: 'rgba(246,239,230,0.16)', overflow: 'hidden' }}>
-            <Animated.View style={[{ height: 5, borderRadius: 3, backgroundColor: C.flame }, bar]} />
+          <View style={{ height: 5, borderRadius: R.pill, backgroundColor: 'rgba(246,239,230,0.16)', overflow: 'hidden' }}>
+            <Animated.View style={[{ height: 5, borderRadius: R.pill, backgroundColor: C.flame }, bar]} />
           </View>
           <View style={{ height: 40, borderRadius: R.pill, backgroundColor: C.flame, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, marginTop: 5 }}>
             <Icon name={readable ? 'menu-book' : 'edit-note'} size={18} color={C.onFlame} filled />
-            <T v="label" color={C.onFlame} numberOfLines={1} style={{ fontSize: 14.5 }}>
+            <T v="control" color={C.onFlame} numberOfLines={1}>
               {readable ? 'Continue' : 'Update'}
             </T>
           </View>
@@ -266,15 +266,15 @@ export function EntryTile({ e, width }: { e: Entry; width: number }) {
         <RefCover b={e.book} width={width} />
         {e.shelf === 'reading' && e.percent > 0 ? (
           <View style={styles.tilePct}>
-            <T v="small" color={C.white} allowFontScaling={false} style={{ fontSize: 11 }}>{`${percentOf(e.percent)}%`}</T>
+            <T v="small" color={C.white} allowFontScaling={false}>{`${percentOf(e.percent)}%`}</T>
           </View>
         ) : null}
       </View>
       <View style={{ ...PLANK, marginLeft: -8, marginRight: -8 }} />
-      <T v="metaM" numberOfLines={2} style={{ fontSize: 13.5, marginTop: 6 }}>
+      <T v="metaM" numberOfLines={2} style={{ marginTop: 6 }}>
         {e.book.title}
       </T>
-      <T v="meta" color={C.ink2} numberOfLines={1} style={{ fontSize: 12.5 }}>
+      <T v="meta" color={C.ink2} numberOfLines={1}>
         {e.book.authors}
       </T>
     </Tap>
@@ -286,5 +286,5 @@ export const onShelf = (key: string) => entry(key)?.shelf;
 
 const styles = StyleSheet.create({
   band: { position: 'absolute', left: 0, right: 0, height: 2 },
-  tilePct: { position: 'absolute', left: 6, bottom: 6, paddingHorizontal: 6, minHeight: 20, borderRadius: 10, backgroundColor: 'rgba(17,17,17,0.78)', justifyContent: 'center' },
+  tilePct: { position: 'absolute', left: 6, bottom: 6, paddingHorizontal: 6, minHeight: 20, borderRadius: R.pill, backgroundColor: 'rgba(17,17,17,0.78)', justifyContent: 'center' },
 });

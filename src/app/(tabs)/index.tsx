@@ -245,9 +245,9 @@ function StreakCard({ streak, minutes, goal, name, days, book }: { streak: numbe
                 <Animated.View
                   key={go ? 'go' : 'wait'}
                   entering={first && go ? growUp(i * 60) : undefined}
-                  style={{ width: 11, height: Math.max(6, Math.round((w.m / most) * 40)), borderRadius: 6, transformOrigin: 'bottom', opacity: go ? 1 : 0, backgroundColor: w.m ? (w.today && w.m < goal ? C.ink : C.flame) : C.line }}
+                  style={{ width: 11, height: Math.max(6, Math.round((w.m / most) * 40)), borderRadius: R.pill, transformOrigin: 'bottom', opacity: go ? 1 : 0, backgroundColor: w.m ? (w.today && w.m < goal ? C.ink : C.flame) : C.line }}
                 />
-                <T v="small" color={C.mute} allowFontScaling={false} style={{ fontSize: 10 }}>
+                <T v="small" color={C.mute} allowFontScaling={false}>
                   {w.day}
                 </T>
               </View>
@@ -349,7 +349,7 @@ function TodayCard({ b }: { b: Book }) {
   const bg = tintOf(b.art);
   const line = b.firstLine ?? b.title;
   const tamil = hasTamil(line);
-  const size = tamil ? 18 : line.length > 110 ? 19 : line.length > 60 ? 22 : 26;
+  const size = tamil ? 18 : line.length > 110 ? 20 : line.length > 60 ? 23 : 27;
   const t = useSharedValue(shown ? 1 : 0);
   const reveal = () => {
     tick();
@@ -361,7 +361,7 @@ function TodayCard({ b }: { b: Book }) {
   const cw = Math.min(84, width * 0.21);
   return (
     <View style={[{ marginHorizontal: GUTTER, marginTop: 16, borderRadius: R.hero, backgroundColor: bg, overflow: 'hidden', padding: 22 }, lift]}>
-      <T style={{ fontFamily: F.display, fontSize: 64, lineHeight: 52, color: 'rgba(255,255,255,0.32)', marginBottom: -6 }} accessibilityElementsHidden importantForAccessibility="no">
+      <T style={{ fontFamily: F.display, fontSize: 56, lineHeight: 46, color: 'rgba(255,255,255,0.32)', marginBottom: -6 }} accessibilityElementsHidden importantForAccessibility="no">
         “
       </T>
       <T

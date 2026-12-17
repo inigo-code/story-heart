@@ -54,7 +54,7 @@ export default function Summaries() {
             </T>
           </View>
         </Tap>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, rowGap: 8 }}>
           <Button small kind="light" icon="auto-stories" label={progress[day.id]?.most ? 'Continue' : 'Read now'} onPress={() => (tick(), router.push({ pathname: '/ideas/[id]', params: { id: day.id } }))} />
           <T v="small" color="rgba(255,255,255,0.8)">{`${minutesOf(day)} min · ${day.ideas.length} ideas`}</T>
         </View>

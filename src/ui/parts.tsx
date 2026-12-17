@@ -1,8 +1,8 @@
 import { useNavigation, useRouter } from 'expo-router';
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
-import { ActivityIndicator, Platform, Pressable, RefreshControl, StyleSheet, Switch, Text, View, useWindowDimensions } from 'react-native';
-import type { StyleProp, TextProps, TextStyle, ViewStyle } from 'react-native';
+import type { ComponentRef, ReactNode, Ref } from 'react';
+import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, Pressable, RefreshControl, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import type { FlatList, StyleProp, TextInputProps, TextProps, TextStyle, ViewStyle } from 'react-native';
 import Animated, { interpolate, useAnimatedReaction, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,7 +14,7 @@ import { half, letters } from './icons';
 import type { IconName } from './icons';
 import { Tap, tick } from './motion';
 import { Ember } from './ember';
-import { C, DARK, F, GUTTER, R, TAB_BAR, TAMIL_LEADING, TYPE, fontFor, hasTamil } from './theme';
+import { C, DARK, F, GUTTER, R, TAB_BAR, TAMIL_LEADING, TYPE, fontFor, hasTamil, inputFont } from './theme';
 import type { TypeRole } from './theme';
 
 // The small pieces every screen is built from: text, icons, buttons, rows and the page frames.
@@ -22,12 +22,12 @@ import type { TypeRole } from './theme';
 export type { IconName };
 
 /** An icon: Solar's linear at rest, its bold when `filled` (an open tab, a chosen option, a primary action), in one
- * tone. */
-export function Icon({ name, size = 24, color = C.ink, filled }: { name: IconName; size?: number; color?: string; filled?: boolean }) {
+ * tone. `fixed`: holds its size whatever the phone's text size, where its place can't grow (the tab bar). */
+export function Icon({ name, size = 24, color = C.ink, filled, fixed }: { name: IconName; size?: number; color?: string; filled?: boolean; fixed?: boolean }) {
   const l = letters(name, filled);
   // Hidden from screen readers: the glyph would otherwise join a button's spoken name as an empty word, with a comma.
   return (
-    <Text selectable={false} accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ fontFamily: l.family, fontSize: size, color }}>
+    <Text selectable={false} allowFontScaling={!fixed} accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ fontFamily: l.family, fontSize: size, color }}>
       {l.tone ? <Text style={{ color: half(color) }}>{l.tone}</Text> : null}
       {l.main}
     </Text>
@@ -109,7 +109,10 @@ export function Button({
   /** Working on it: a spinner in place of the icon, and no second press. */
   busy?: boolean;
 }) {
-  const k = BUTTON[kind];
+  // Not ready to press: an orange button loses its orange (orange means press) and keeps a name that can be read; the
+  // half-faded orange was dark brown on brown at night.
+  const off = !!disabled && !busy;
+  const k = off && kind === 'fill' ? { bg: C.press, fg: C.ink2, pressed: C.press, border: undefined } : BUTTON[kind];
   return (
     <Pressable
       onPress={onPress}
@@ -119,7 +122,9 @@ export function Button({
       accessibilityState={{ disabled: !!disabled, busy: !!busy }}
       style={({ pressed }) => [
         {
-          height: small ? 40 : 52,
+          // Grows with the phone's text size, and takes a second line before it cuts its name short.
+          minHeight: small ? 40 : 52,
+          paddingVertical: 4,
           minWidth: 48,
           paddingHorizontal: small ? 16 : 24,
           borderRadius: R.pill,
@@ -127,7 +132,7 @@ export function Button({
           alignItems: 'center',
           justifyContent: 'center',
           gap: 8,
-          opacity: disabled && !busy ? 0.4 : busy ? 0.85 : 1,
+          opacity: busy ? 0.85 : off && kind !== 'fill' ? 0.55 : 1,
           backgroundColor: pressed ? k.pressed : k.bg,
           borderWidth: k.border ? 1.5 : 0,
           borderColor: k.border,
@@ -136,7 +141,7 @@ export function Button({
         style,
       ]}>
       {busy ? <ActivityIndicator size="small" color={k.fg} /> : icon ? <Icon name={icon} size={small ? 19 : 21} color={k.fg} filled /> : null}
-      <T v="label" color={k.fg} numberOfLines={1} style={small ? { fontSize: 14 } : { fontSize: 16 }}>
+      <T v="label" color={k.fg} numberOfLines={label.includes(' ') ? 2 : 1} style={[{ flexShrink: 1, textAlign: 'center' }, small ? { fontSize: 14 } : { fontSize: 16 }]}>
         {label}
       </T>
     </Pressable>
@@ -179,7 +184,7 @@ export function RoundButton({
       style={{
         minWidth: 40,
         height: 40,
-        borderRadius: 20,
+        borderRadius: R.pill,
         paddingHorizontal: children ? 10 : 0,
         flexDirection: 'row',
         gap: 4,
@@ -404,7 +409,7 @@ export function TabPage({ title, headline, sub, actions, children, gap = 0, onRe
         </Animated.ScrollView>
       </ScrollY.Provider>
       <Animated.View pointerEvents="none" style={[styles.bar, { height: insets.top + 46, paddingTop: insets.top }, bar]}>
-        <T v="label" style={{ fontSize: 16 }}>
+        <T v="cardTitle">
           {title}
         </T>
       </Animated.View>
@@ -412,9 +417,61 @@ export function TabPage({ title, headline, sub, actions, children, gap = 0, onRe
   );
 }
 
+/** What the keyboard covers, on a page that scrolls: with the app drawn edge to edge, the window keeps its size under
+ * the keyboard, so `KeyboardRoom` shortens the list by it, and the field being typed in comes up with what follows it
+ * (usually the button) in view. `offset` is how far the list is scrolled. */
+export function useKeyboardReveal(scrollTo: (y: number) => void, offset: () => number, top: number) {
+  const now = useRef({ scrollTo, offset, top });
+  useEffect(() => {
+    now.current = { scrollTo, offset, top };
+  });
+  const navigation = useNavigation();
+  // Only a field on this page: a question or a sheet over it has its own room.
+  const mine = useRef(false);
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const on = Keyboard.addListener('keyboardDidShow', (e) => {
+      clearTimeout(t);
+      // After the list has been shortened.
+      t = setTimeout(() => {
+        const field = TextInput.State.currentlyFocusedInput();
+        if (!mine.current || !field || !navigation.isFocused()) return;
+        field.measureInWindow((_x, y, _w, h) => {
+          const { scrollTo: go, offset: at, top: head } = now.current;
+          const under = y + h + FIELD_BELOW - e.endCoordinates.screenY;
+          // Past the page's title, never resting halfway through its change into the bar's.
+          if (under > 0) go(Math.max(TITLE_GONE, at() + Math.max(0, Math.min(under, y - head))));
+        });
+      }, 120);
+    });
+    return () => {
+      clearTimeout(t);
+      on.remove();
+    };
+  }, [navigation]);
+  return { onFocus: () => void (mine.current = true), onBlur: () => void (mine.current = false) };
+}
+/** Room kept under the field being typed in: the gap to the next thing and a whole button. */
+const FIELD_BELOW = 84;
+/** How far a page scrolls before its big title has given way to the bar's. */
+const TITLE_GONE = 60;
+
+/** Around a page's scrolling list: ends it at the keyboard's top. */
+export function KeyboardRoom({ children, ...focus }: { children: ReactNode; onFocus?: () => void; onBlur?: () => void }) {
+  return (
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }} {...focus}>
+      {children}
+    </KeyboardAvoidingView>
+  );
+}
+
+/** A long list in a Page: its items, a key for each, and how to draw one. */
+export type PageList<Item> = { data: readonly Item[]; keyOf: (item: Item, i: number) => string; row: (item: Item, i: number) => ReactNode };
+
 /** A pushed page: a round back button, then a big title, then the content. Scrolled, a solid bar with the back button
  * and the title comes over the content (DESIGN.md: solid bars over scrolling content). */
-export function Page({ title, sub, children, actions, onRefresh }: { title?: string; sub?: string; children: ReactNode; actions?: ReactNode; onRefresh?: Refresh }) {
+/** `list`: a long list under the page's content, only the rows near the screen drawn (a chart of 100, a shelf of 500). */
+export function Page<Item = never>({ title, sub, children, actions, onRefresh, list: rows }: { title?: string; sub?: string; children?: ReactNode; actions?: ReactNode; onRefresh?: Refresh; list?: PageList<Item> }) {
   const insets = useSafeAreaInsets();
   // A part of the page can offer its own refresh (useRefresh); the page's own comes first.
   const [inner, setInner] = useState<Refresh | undefined>(undefined);
@@ -428,6 +485,29 @@ export function Page({ title, sub, children, actions, onRefresh }: { title?: str
     y.set(e.contentOffset.y);
   });
   const bar = useAnimatedStyle(() => ({ opacity: interpolate(y.get(), [24, 56], [0, 1], 'clamp') }));
+  const list = useRef<ComponentRef<typeof Animated.ScrollView>>(null);
+  const long = useRef<FlatList<Item>>(null);
+  const keyboard = useKeyboardReveal((to) => (long.current ? long.current.scrollToOffset({ offset: to, animated: true }) : list.current?.scrollTo({ y: to, animated: true })), () => y.get(), insets.top + 64);
+  const room = { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 40 + mini };
+  const head = (
+    <>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 16 }}>
+        <RoundButton name="arrow-back" label="Back" onPress={back} />
+        <View style={{ flexDirection: 'row', gap: 8 }}>{actions}</View>
+      </View>
+      {title ? (
+        <T v="display" accessibilityRole="header" numberOfLines={3} style={{ paddingHorizontal: GUTTER, marginTop: 14, marginBottom: sub ? 2 : 8 }}>
+          {title}
+        </T>
+      ) : null}
+      {sub ? (
+        <T v="meta" color={C.ink2} numberOfLines={3} style={{ paddingHorizontal: GUTTER, marginBottom: 12 }}>
+          {sub}
+        </T>
+      ) : null}
+      <PullSlot.Provider value={register}>{children}</PullSlot.Provider>
+    </>
+  );
   return (
     <View style={{ flex: 1, backgroundColor: C.page }}>
       {/* The status bar's strip stays solid; the bar under it comes in as the page scrolls. Until then only its back
@@ -443,23 +523,30 @@ export function Page({ title, sub, children, actions, onRefresh }: { title?: str
           {title ?? ''}
         </T>
       </Animated.View>
-      <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" refreshControl={pull} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 40 + mini }} showsVerticalScrollIndicator={false}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 16 }}>
-          <RoundButton name="arrow-back" label="Back" onPress={back} />
-          <View style={{ flexDirection: 'row', gap: 8 }}>{actions}</View>
-        </View>
-        {title ? (
-          <T v="display" accessibilityRole="header" numberOfLines={3} style={{ paddingHorizontal: GUTTER, marginTop: 14, marginBottom: sub ? 2 : 8 }}>
-            {title}
-          </T>
-        ) : null}
-        {sub ? (
-          <T v="meta" color={C.ink2} numberOfLines={3} style={{ paddingHorizontal: GUTTER, marginBottom: 12 }}>
-            {sub}
-          </T>
-        ) : null}
-        <PullSlot.Provider value={register}>{children}</PullSlot.Provider>
-      </Animated.ScrollView>
+      <KeyboardRoom {...keyboard}>
+        {rows ? (
+          <Animated.FlatList
+            ref={long}
+            data={rows.data}
+            keyExtractor={rows.keyOf}
+            renderItem={({ item, index }) => <>{rows.row(item, index)}</>}
+            ListHeaderComponent={head}
+            // A screenful at once, the rest as the page settles or scrolls.
+            initialNumToRender={10}
+            windowSize={9}
+            onScroll={onScroll}
+            scrollEventThrottle={16}
+            keyboardShouldPersistTaps="handled"
+            refreshControl={pull}
+            contentContainerStyle={room}
+            showsVerticalScrollIndicator={false}
+          />
+        ) : (
+          <Animated.ScrollView ref={list} onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" refreshControl={pull} contentContainerStyle={room} showsVerticalScrollIndicator={false}>
+            {head}
+          </Animated.ScrollView>
+        )}
+      </KeyboardRoom>
     </View>
   );
 }
@@ -473,7 +560,7 @@ export function SectionHead({ title, sub, onPress, action, style }: { title: str
           {/* A known width to measure against: shrink-wrapped, Android cut a two-word title to its first word. Android
               also measures a negatively tracked title a hair short and drops its last word ("Most read this"), so the
               head is set at its natural spacing. */}
-          <T v="section" textBreakStrategy="simple" style={{ flexShrink: 1, minWidth: 0, letterSpacing: 0 }}>
+          <T v="section" textBreakStrategy="simple" style={{ flexShrink: 1, flexGrow: onPress && !action ? 0 : 1, minWidth: 0, letterSpacing: 0 }}>
             {title}
           </T>
           {onPress && !action ? <Icon name="chevron-right" size={24} color={C.mute} /> : null}
@@ -495,9 +582,45 @@ export function SectionHead({ title, sub, onPress, action, style }: { title: str
   );
 }
 
+/** A field, to move on to the next one from the keyboard. */
+export type FieldRef = ComponentRef<typeof TextInput>;
+
+/** A form's field: its name above it, so it can still be read once something is typed. `hint` says the rest in a few
+ * words, inside the empty field. */
+export function Field({ label, hint, style, value, box, ...rest }: Omit<TextInputProps, 'placeholder' | 'value'> & { label: string; hint?: string; value: string; box?: StyleProp<ViewStyle>; ref?: Ref<FieldRef> }) {
+  return (
+    <View style={[{ gap: 8 }, box]}>
+      <T v="metaM" color={C.ink2} importantForAccessibility="no" accessibilityElementsHidden>
+        {label}
+      </T>
+      <TextInput
+        value={value}
+        placeholder={hint}
+        placeholderTextColor={C.mute}
+        selectionColor={C.flame}
+        accessibilityLabel={hint ? `${label}, ${hint}` : label}
+        {...rest}
+        style={[
+          { minHeight: 52, borderRadius: R.md, backgroundColor: C.band, paddingHorizontal: 16, color: C.ink },
+          Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null,
+          inputFont(F.sans, 16, value),
+          style,
+        ]}
+      />
+    </View>
+  );
+}
+
+/** Whether a row is in a Group: there it sits in from the group's edge, on a bare page on the page's own text edge. */
+const InGroup = createContext(false);
+
 /** A grouped list of rows, on the soft band. */
 export function Group({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  return <View style={[{ backgroundColor: C.band, borderRadius: R.card, overflow: 'hidden', marginHorizontal: GUTTER }, style]}>{children}</View>;
+  return (
+    <InGroup.Provider value>
+      <View style={[{ backgroundColor: C.band, borderRadius: R.card, overflow: 'hidden', marginHorizontal: GUTTER }, style]}>{children}</View>
+    </InGroup.Provider>
+  );
 }
 
 /** One row of a group: an icon, a title, an optional line under it, and a value or a chevron. */
@@ -518,12 +641,13 @@ export function Row({
   divider?: boolean;
   external?: boolean;
 }) {
+  const grouped = useContext(InGroup);
   return (
     <Pressable
       onPress={onPress}
       disabled={!onPress}
       accessibilityRole={external ? 'link' : onPress ? 'button' : undefined}
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', minHeight: 56, paddingLeft: 16, backgroundColor: pressed ? C.press : 'transparent' })}>
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', minHeight: 56, paddingLeft: grouped ? 16 : GUTTER, backgroundColor: pressed ? C.press : 'transparent' })}>
       {icon ? <Icon name={icon} size={22} color={C.ink} /> : null}
       <View
         style={{
@@ -532,7 +656,7 @@ export function Row({
           alignItems: 'center',
           gap: 10,
           marginLeft: icon ? 14 : 0,
-          paddingRight: 14,
+          paddingRight: grouped ? 14 : GUTTER - 6,
           paddingVertical: 12,
           borderTopWidth: divider ? StyleSheet.hairlineWidth * 2 : 0,
           borderTopColor: C.line,
@@ -567,7 +691,7 @@ export function Chip({ label, icon, on, onPress }: { label: string; icon?: IconN
       hitSlop={4}
       scale={0.95}
       style={{
-        height: 40,
+        minHeight: 40,
         borderRadius: R.pill,
         paddingLeft: icon || on ? 11 : 15,
         paddingRight: 15,
@@ -579,7 +703,7 @@ export function Chip({ label, icon, on, onPress }: { label: string; icon?: IconN
         borderColor: C.outline,
       }}>
       {on ? <Icon name="check" size={18} color={C.onInk} /> : icon ? <Icon name={icon} size={18} color={C.ink} /> : null}
-      <T v="label" color={on ? C.onInk : C.ink} style={{ fontSize: 13.5 }}>
+      <T v="control" color={on ? C.onInk : C.ink}>
         {label}
       </T>
     </Tap>
@@ -604,8 +728,8 @@ export function Segmented<V extends string>({ options, value, onChange, label }:
             accessibilityRole="radio"
             accessibilityState={{ checked: on }}
             hitSlop={{ top: 4, bottom: 4 }}
-            style={{ height: 36, minWidth: 44, paddingHorizontal: 14, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.ink : 'transparent' }}>
-            <T v="label" color={on ? C.onInk : C.ink2} style={{ fontSize: 13.5 }}>
+            style={{ minHeight: 36, minWidth: 44, paddingHorizontal: 14, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.ink : 'transparent' }}>
+            <T v="control" color={on ? C.onInk : C.ink2}>
               {o.label}
             </T>
           </Pressable>
@@ -618,8 +742,8 @@ export function Segmented<V extends string>({ options, value, onChange, label }:
 /** A small outlined tag under a cover, as Apple Books marks GET and SAMPLE. */
 export function Tag({ label, color = C.ink }: { label: string; color?: string }) {
   return (
-    <View style={{ borderWidth: 1.2, borderColor: color, borderRadius: 9, paddingHorizontal: 7, minHeight: 19, paddingVertical: 1, justifyContent: 'center' }}>
-      <T v="small" color={color} style={{ fontSize: 10.5, lineHeight: 13, letterSpacing: 0.4 }}>
+    <View style={{ borderWidth: 1.2, borderColor: color, borderRadius: R.pill, paddingHorizontal: 7, minHeight: 19, paddingVertical: 1, justifyContent: 'center' }}>
+      <T v="small" color={color} style={{ lineHeight: 13, letterSpacing: 0.4 }}>
         {label}
       </T>
     </View>
@@ -632,7 +756,7 @@ export function Empty({ art, title, line, actions, style }: { art?: ReactNode; t
     <View style={[{ backgroundColor: C.band, borderRadius: R.hero, padding: 22, gap: 14, marginHorizontal: GUTTER }, style]}>
       {art ?? <Ember size={64} mood="curious" />}
       <View style={{ gap: 6 }}>
-        <T v="section" style={{ fontSize: 21, lineHeight: 26 }}>
+        <T v="section" style={{ fontSize: 20, lineHeight: 26 }}>
           {title}
         </T>
         <T v="body" color={C.ink2}>

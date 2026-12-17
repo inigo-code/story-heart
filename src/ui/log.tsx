@@ -121,7 +121,7 @@ function DateField({ label, value, onChange, open, onOpen }: { label: string; va
         accessibilityRole="button"
         accessibilityState={{ selected: on }}
         style={{ minHeight: 36, paddingHorizontal: 14, borderRadius: R.pill, justifyContent: 'center', backgroundColor: on ? C.ink : C.band }}>
-        <T v="label" color={on ? C.onInk : C.ink} style={{ fontSize: 13.5 }}>
+        <T v="control" color={on ? C.onInk : C.ink}>
           {text}
         </T>
       </Pressable>
@@ -140,7 +140,7 @@ function DateField({ label, value, onChange, open, onOpen }: { label: string; va
       </Pressable>
       {open ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingBottom: 14, flexWrap: 'wrap' }}>
-          <Pressable onPress={() => step(-1)} accessibilityRole="button" accessibilityLabel="A day earlier" style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: C.band, alignItems: 'center', justifyContent: 'center' }}>
+          <Pressable onPress={() => step(-1)} accessibilityRole="button" accessibilityLabel="A day earlier" style={{ width: 36, height: 36, borderRadius: R.pill, backgroundColor: C.band, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="chevron-left" size={22} />
           </Pressable>
           <Pressable
@@ -148,7 +148,7 @@ function DateField({ label, value, onChange, open, onOpen }: { label: string; va
             disabled={!value || startOfDay(value) >= today}
             accessibilityRole="button"
             accessibilityLabel="A day later"
-            style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: C.band, alignItems: 'center', justifyContent: 'center', opacity: !value || startOfDay(value) >= today ? 0.35 : 1 }}>
+            style={{ width: 36, height: 36, borderRadius: R.pill, backgroundColor: C.band, alignItems: 'center', justifyContent: 'center', opacity: !value || startOfDay(value) >= today ? 0.35 : 1 }}>
             <Icon name="chevron-right" size={22} />
           </Pressable>
           {chip('Today', today)}
@@ -156,7 +156,7 @@ function DateField({ label, value, onChange, open, onOpen }: { label: string; va
           {chip('A week ago', today - 7 * DAY)}
           {value ? (
             <Pressable onPress={() => onChange(undefined)} accessibilityRole="button" style={{ minHeight: 36, paddingHorizontal: 10, justifyContent: 'center' }}>
-              <T v="label" color={C.ink2} style={{ fontSize: 13.5 }}>
+              <T v="control" color={C.ink2}>
                 Clear
               </T>
             </Pressable>
@@ -198,9 +198,9 @@ function Sheet({ ask }: { ask: NonNullable<Ask> }) {
     toast(rating ? `Saved. ${ratingWord(rating)}` : 'Saved', undefined, 'edit-note');
   };
   return (
-    <SheetPressable style={{ backgroundColor: C.page, borderTopLeftRadius: 26, borderTopRightRadius: 26, maxHeight: '92%' }}>
+    <SheetPressable style={{ backgroundColor: C.page, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, maxHeight: '92%' }}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 10, paddingBottom: insets.bottom + 22, paddingHorizontal: GUTTER }}>
-        <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: C.line, marginBottom: 18 }} />
+        <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: R.pill, backgroundColor: C.line, marginBottom: 18 }} />
         <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center' }}>
           <RefCover b={e.book} width={56} />
           <View style={{ flex: 1 }}>
@@ -229,7 +229,7 @@ function Sheet({ ask }: { ask: NonNullable<Ask> }) {
           selectionColor={C.flame}
           accessibilityLabel="Your review"
           style={[
-            { marginTop: 20, minHeight: 110, borderRadius: R.md, backgroundColor: C.band, padding: 16, paddingTop: 14, ...inputFont(F.serif, 17, review, 25), color: C.ink, textAlignVertical: 'top' },
+            { marginTop: 20, minHeight: 110, borderRadius: R.md, backgroundColor: C.band, padding: 16, paddingTop: 14, ...inputFont(F.serif, 18, review, 27), color: C.ink, textAlignVertical: 'top' },
             Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null,
           ]}
         />

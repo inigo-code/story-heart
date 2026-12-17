@@ -40,7 +40,7 @@ export function BookTile({ b, width = 118, titled }: { b: Book; width?: number; 
         </T>
       ) : null}
       {titled ? (
-        <T v="meta" color={C.ink2} numberOfLines={1} style={styles.by}>
+        <T v="meta" color={C.ink2} numberOfLines={1}>
           {b.audiobook ? <InlineIcon name="headphones" size={13} color={C.ink2} /> : null}
           {b.audiobook ? ' ' : null}
           {b.authorRoman ?? b.author}
@@ -140,7 +140,7 @@ export function CollectionCard({ c, i = 0, width }: { c: Collection; i?: number;
         <T v="section" color={k.fg} numberOfLines={3} style={{ fontSize: 20, lineHeight: 24 }}>
           {c.title}
         </T>
-        <T v="meta" color={k.fg} numberOfLines={2} style={{ opacity: 0.75, fontSize: 12.5, lineHeight: 17 }}>
+        <T v="meta" color={k.fg} numberOfLines={2} style={{ opacity: 0.75 }}>
           {c.line}
         </T>
         {wide ? null : (
@@ -151,7 +151,7 @@ export function CollectionCard({ c, i = 0, width }: { c: Collection; i?: number;
       </View>
       {wide ? (
         <View style={{ alignItems: 'flex-end' }}>
-          <T allowFontScaling={false} style={{ fontFamily: F.display, fontSize: 42, lineHeight: 44, letterSpacing: -1, color: k.fg }}>
+          <T allowFontScaling={false} style={{ fontFamily: F.display, fontSize: 40, lineHeight: 44, letterSpacing: -1, color: k.fg }}>
             {books.length}
           </T>
           <T v="small" color={k.fg} style={{ opacity: 0.75 }}>
@@ -180,6 +180,5 @@ function FanCover({ b, n, fan }: { b: Book; n: number; fan: SharedValue<number> 
 const styles = StyleSheet.create({
   plank: { ...PLANK, marginLeft: -8, marginRight: -8 },
   pressed: { transform: [{ scale: 0.97 }], opacity: 0.85 },
-  title: { fontSize: 13.5, marginTop: 6 },
-  by: { fontSize: 12.5 },
+  title: { marginTop: 6 },
 });

@@ -92,7 +92,7 @@ export default function Streak() {
         <T accessibilityRole="header" style={{ fontFamily: F.display, fontSize: 104, lineHeight: 110, letterSpacing: -3, color: C.cream, marginTop: 10 }}>
           {String(streak ? shown || 1 : 0)}
         </T>
-        <T v="label" color={C.cream} style={{ fontSize: 16 }}>
+        <T v="cardTitle" color={C.cream}>
           {streak === 1 ? 'day in a row' : 'days in a row'}
         </T>
         <T style={{ fontFamily: F.italic, fontSize: 20, lineHeight: 26, color: C.flame, marginTop: 2 }}>
@@ -112,7 +112,7 @@ export default function Streak() {
                 style={{
                   width: 36,
                   height: 36,
-                  borderRadius: 18,
+                  borderRadius: R.pill,
                   alignItems: 'center',
                   justifyContent: 'center',
                   backgroundColor: d.past ? C.stage2 : 'transparent',
@@ -121,7 +121,7 @@ export default function Streak() {
                 }}>
                 {/* Each day read fills in turn as the page opens. */}
                 {d.on ? (
-                  <Animated.View entering={popIn(350 + i * 90)} style={{ position: 'absolute', top: -2, left: -2, right: -2, bottom: -2, borderRadius: 18, backgroundColor: C.flame, alignItems: 'center', justifyContent: 'center' }}>
+                  <Animated.View entering={popIn(350 + i * 90)} style={{ position: 'absolute', top: -2, left: -2, right: -2, bottom: -2, borderRadius: R.pill, backgroundColor: C.flame, alignItems: 'center', justifyContent: 'center' }}>
                     <Icon name="check" size={18} color={C.onFlame} />
                   </Animated.View>
                 ) : null}
@@ -138,7 +138,7 @@ export default function Streak() {
         {stats.map((x) => (
           <View key={x.label} style={{ flexBasis: '47%', flexGrow: 1, borderRadius: R.card, backgroundColor: C.band, padding: 16 }}>
             <Icon name={x.icon} size={20} color={C.flame} filled />
-            <T style={{ fontFamily: F.display, fontSize: 28, lineHeight: 32, letterSpacing: -0.6, color: C.ink, marginTop: 10 }}>{x.n}</T>
+            <T style={{ fontFamily: F.display, fontSize: 27, lineHeight: 32, letterSpacing: -0.6, color: C.ink, marginTop: 10 }}>{x.n}</T>
             <T v="small" color={C.ink2} style={{ marginTop: 2 }}>
               {x.label}
             </T>
@@ -164,7 +164,7 @@ export default function Streak() {
                   {m.name}
                 </T>
                 {isNext ? (
-                  <View style={{ alignSelf: 'stretch', height: 4, borderRadius: 2, backgroundColor: C.band, overflow: 'hidden' }}>
+                  <View style={{ alignSelf: 'stretch', height: 4, borderRadius: R.pill, backgroundColor: C.band, overflow: 'hidden' }}>
                     <View style={{ width: `${Math.round((streak / m.n) * 100)}%`, height: 4, backgroundColor: C.flame }} />
                   </View>
                 ) : null}
@@ -215,7 +215,7 @@ export default function Streak() {
                           <View style={{ height: 2, backgroundColor: art.fg, opacity: 0.6, marginTop: 4 }} />
                         </View>
                       ) : d && d <= now ? (
-                        <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: C.line, marginBottom: 4 }} />
+                        <View style={{ width: 6, height: 6, borderRadius: R.pill, backgroundColor: C.line, marginBottom: 4 }} />
                       ) : null}
                     </View>
                   );

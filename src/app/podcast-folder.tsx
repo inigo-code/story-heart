@@ -23,9 +23,10 @@ export default function PodcastFolder() {
   const { width } = useWindowDimensions();
   // Drawn again when a show is followed or let go, or a feed comes in with a show's genre.
   const [, redraw] = useState(0);
+  const [round, setRound] = useState(0);
   useEffect(() => {
     const a = onFollowing(() => redraw((n) => n + 1));
-    const b = onFresh(() => redraw((n) => n + 1));
+    const b = onFresh(() => setRound((n) => n + 1));
     const c = knownStore.sub(() => redraw((n) => n + 1));
     return () => {
       a();
@@ -40,24 +41,24 @@ export default function PodcastFolder() {
   const ids = new Set(folder?.shows.map((s) => s.id) ?? []);
   const idList = [...ids].join(',');
   const [eps, setEps] = useState<Episode[] | null>(null);
-  // Only this folder's shows' feeds, after the page has slid in.
+  // Only this folder's shows' feeds, after the page has slid in; again as one brings something new.
   useEffect(() => {
     let live = true;
     const t = setTimeout(() => {
       fromFollowed(30, 200, idList ? idList.split(',') : [])
         .then((all) => live && setEps(all))
-        .catch(() => live && setEps([]));
-    }, 350);
+        .catch(() => live && setEps((e) => e ?? []));
+    }, round ? 0 : 350);
     return () => {
       live = false;
       clearTimeout(t);
     };
-  }, [idList]);
+  }, [idList, round]);
   const [now] = useState(() => Date.now());
   // Pull down: the shows' newest episodes asked for again.
   const refresh = () => {
     refreshPodcasts();
-    return fromFollowed(30, 200, [...ids]).then(setEps, () => {});
+    return fromFollowed(30, 200, [...ids], true).then(setEps, () => {});
   };
   const mine = (eps ?? []).filter((e) => ids.has(e.showId) && !heardOf(e).done);
   const fresh = new Map<string, number>();

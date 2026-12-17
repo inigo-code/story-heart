@@ -9,7 +9,7 @@ import { Flame } from './flame';
 import { Tap } from './motion';
 import { Burst } from './streakFx';
 import { Icon, T } from './parts';
-import { C, alpha } from './theme';
+import { C, R, alpha } from './theme';
 
 // The day's reading: a ring that fills with minutes read and listened, and the streak beside it, as Headway shows its
 // streak and Apple Books its reading goal at the top of Home. A missed day is never a mark against the reader.
@@ -58,19 +58,19 @@ export function DayBadges({ streak, minutes, goal, onPress, onLongPress }: { str
       accessibilityRole="button"
       accessibilityLabel={`${streak} day streak. ${Math.round(minutes)} of ${goal} minutes today`}
       scale={0.94}
-      style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40, borderRadius: 20, backgroundColor: C.card, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: C.line, paddingLeft: 9, paddingRight: 4, gap: 6 }}>
+      style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40, borderRadius: R.pill, backgroundColor: C.card, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: C.line, paddingLeft: 9, paddingRight: 4, gap: 6 }}>
       <View style={{ alignItems: 'center', justifyContent: 'center' }}>
         {won ? <Burst key={won} size={46} /> : null}
         <Animated.View style={popStyle}>
           <Flame size={20} lit={streak > 0} flicker={streak > 0 && minutes >= goal} />
         </Animated.View>
       </View>
-      <T v="label" style={{ fontSize: 14 }}>
+      <T v="control">
         {streak}
       </T>
       <View style={{ width: StyleSheet.hairlineWidth * 2, height: 20, backgroundColor: C.line, marginHorizontal: 2 }} />
       <Ring done={minutes} goal={goal} size={32} stroke={3.2}>
-        <T v="small" style={{ fontSize: 10.5, lineHeight: 12 }} allowFontScaling={false}>
+        <T v="small" style={{ lineHeight: 12 }} allowFontScaling={false}>
           {Math.round(minutes)}
         </T>
       </Ring>
@@ -101,7 +101,7 @@ export function Week({ days }: { days: Record<string, number> }) {
               style={{
                 width: 34,
                 height: 34,
-                borderRadius: 17,
+                borderRadius: R.pill,
                 alignItems: 'center',
                 justifyContent: 'center',
                 backgroundColor: on ? C.flame : isToday ? C.card : 'transparent',

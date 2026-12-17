@@ -57,7 +57,7 @@ export default function GoalTogether() {
           placeholderTextColor={C.mute}
           selectionColor={C.flame}
           accessibilityLabel="The goal's name"
-          style={[{ minHeight: 52, borderRadius: R.md, backgroundColor: C.band, paddingHorizontal: 16, color: C.ink }, inputFont(F.sans, 17, name), Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null]}
+          style={[{ minHeight: 52, borderRadius: R.md, backgroundColor: C.band, paddingHorizontal: 16, color: C.ink }, inputFont(F.sans, 16, name), Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null]}
         />
       </View>
 

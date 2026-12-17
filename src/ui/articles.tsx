@@ -80,7 +80,7 @@ export function ArticleRow({ a, onMore }: { a: Article; onMore?: (a: Article) =>
           </T>
         </View>
         {!a.readAt && a.progress && a.progress > 0.02 ? (
-          <View style={{ height: 3, borderRadius: 2, backgroundColor: C.band, marginTop: 6, overflow: 'hidden' }}>
+          <View style={{ height: 3, borderRadius: R.pill, backgroundColor: C.band, marginTop: 6, overflow: 'hidden' }}>
             <View style={{ width: `${Math.round(a.progress * 100)}%`, height: 3, backgroundColor: C.ink }} />
           </View>
         ) : null}
@@ -158,7 +158,7 @@ export function FeedBadge({ f, n, on, onPress, onLongPress }: { f: Feed; n?: num
         {f.title}
       </T>
       {n != null ? (
-        <T v="small" color={C.mute} numberOfLines={1} style={{ marginTop: -4, fontSize: 11.5 }}>
+        <T v="small" color={C.mute} numberOfLines={1} style={{ marginTop: -4,  }}>
           {`${n} ${n === 1 ? 'article' : 'articles'}`}
         </T>
       ) : null}
@@ -210,7 +210,7 @@ export function FromYourFeeds({ i = 1 }: { i?: number }) {
         <T v="small" color={C.ink2} numberOfLines={1}>
           {o.top}
         </T>
-        <T v="section" numberOfLines={3} style={{ fontSize: 17, lineHeight: hasTamil(o.title) ? 30 : 22, letterSpacing: 0 }}>
+        <T v="section" numberOfLines={3} style={{ fontSize: 18, lineHeight: hasTamil(o.title) ? 32 : 23, letterSpacing: 0 }}>
           {o.title}
         </T>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 'auto', paddingTop: 4 }}>

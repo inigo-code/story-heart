@@ -3,7 +3,6 @@
 'use no memo';
 
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { ScrollView, Share, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
@@ -24,7 +23,7 @@ import { Grow, Rise, Tap, tick } from '@/ui/motion';
 import { BookFriends, TogetherCard, friendItems } from '@/ui/friends';
 import { SummaryCard } from '@/ui/summary';
 import { Button, Icon, RoundButton, SectionHead, Settled, T, useMiniRoom } from '@/ui/parts';
-import { C, DARK, F, GUTTER, fontFor, hasTamil } from '@/ui/theme';
+import { C, DARK, F, GUTTER, R, fontFor, hasTamil } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
 // A book's page in the warm-and-bold look (DESIGN.md): a soft panel in the cover's colour, the cover big in it, the title
@@ -51,22 +50,24 @@ function shortLength(secs: number) {
   return m < 60 ? `${Math.max(1, m)} min` : `${Math.round(m / 60)} h`;
 }
 
-/** A bookmark ribbon that drops from the cover's top edge when the book goes on a shelf, and lifts away when it leaves. */
+/** How far the bookmark hangs below the cover. */
+const RIBBON = 26;
+
+/** A bookmark ribbon, as a hardback has: it slips out from between the pages at the book's foot when the book goes on a
+ * shelf, and back in when it leaves. Drawn behind the cover, so it never covers a title (DESIGN.md). */
 function Ribbon({ on }: { on: boolean }) {
   const t = useSharedValue(on ? 1 : 0);
   useEffect(() => {
     t.set(withSpring(on ? 1 : 0, { duration: 420, dampingRatio: 0.72, reduceMotion: ReduceMotion.System }));
   }, [on, t]);
-  const a = useAnimatedStyle(() => ({ transform: [{ translateY: -66 + t.get() * 66 }], opacity: t.get() > 0.02 ? 1 : 0 }));
+  const a = useAnimatedStyle(() => ({ transform: [{ translateY: (t.get() - 1) * (RIBBON + 8) }], opacity: t.get() > 0.02 ? 1 : 0 }));
   return (
-    <View pointerEvents="none" style={{ position: 'absolute', top: 0, right: 22, width: 26, height: 74, overflow: 'hidden' }}>
-      <Animated.View style={a}>
-        <Svg width={26} height={74} viewBox="0 0 26 74">
-          <Path d="M0 0 H26 V74 L13 62 L0 74 Z" fill={C.flame} />
-          <Path d="M4 0 V66" stroke="rgba(255,255,255,0.35)" strokeWidth={1.5} />
-        </Svg>
-      </Animated.View>
-    </View>
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute', bottom: -RIBBON, right: 24 }, a]}>
+      <Svg width={16} height={RIBBON + 24} viewBox={`0 0 16 ${RIBBON + 24}`}>
+        <Path d={`M0 0 H16 V${RIBBON + 24} L8 ${RIBBON + 17} L0 ${RIBBON + 24} Z`} fill={C.flame} />
+        <Path d={`M3 0 V${RIBBON + 19}`} stroke="rgba(255,255,255,0.35)" strokeWidth={1.2} />
+      </Svg>
+    </Animated.View>
   );
 }
 
@@ -162,24 +163,24 @@ export default function BookPage() {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.page }}>
-      <StatusBar style={DARK ? 'light' : 'dark'} />
       <ScrollView style={{ marginTop: insets.top + 56 }} contentContainerStyle={{ paddingBottom: insets.bottom + 40 + mini }} showsVerticalScrollIndicator={false}>
         {/* A soft panel in the book's colour behind the cover (DESIGN.md: warm and bold's book page). */}
-        <View style={{ position: 'absolute', top: -80, left: 0, right: 0, height: 80 + 196, backgroundColor: panel, borderBottomLeftRadius: 36, borderBottomRightRadius: 36 }} />
+        <View style={{ position: 'absolute', top: -80, left: 0, right: 0, height: 80 + 196, backgroundColor: panel, borderBottomLeftRadius: R.panel, borderBottomRightRadius: R.panel }} />
         <Grow style={{ alignItems: 'center', paddingTop: 4 }}>
           <View>
-            <BookCover b={b} width={164} />
             <Ribbon on={saved} />
+            <BookCover b={b} width={164} />
           </View>
         </Grow>
 
-        <Rise reveal i={3} style={{ alignItems: 'center', paddingHorizontal: GUTTER, paddingTop: 22 }}>
+        <Rise reveal i={3} style={{ alignItems: 'center', paddingHorizontal: GUTTER, paddingTop: 30 }}>
           <T v="display" accessibilityRole="header" accessibilityLabel={b.title} style={{ textAlign: 'center', fontSize: 32, lineHeight: tamilTitle ? 52 : 36, letterSpacing: -0.6 }}>
             {lead}
             <Text style={{ fontFamily: fontFor(F.italic, last), color: C.flame, letterSpacing: -0.3 }}>{last}</Text>
           </T>
           {b.roman ? (
-            <T v="body" color={C.ink2} style={{ fontFamily: F.italic, fontSize: 17, marginTop: 4 }}>
+            // Across the page: shrunk to fit, Android measured the italic short and dropped its last word.
+            <T v="body" color={C.ink2} style={{ alignSelf: 'stretch', textAlign: 'center', fontFamily: F.italic, fontSize: 18, marginTop: 4 }}>
               {b.roman}
             </T>
           ) : null}
@@ -202,10 +203,10 @@ export default function BookPage() {
           <Rise reveal i={4} style={{ flexDirection: 'row', marginHorizontal: GUTTER, marginTop: 14 }}>
             {stats.map(([n, what], i) => (
               <View key={what} style={{ flex: 1, alignItems: 'center', paddingHorizontal: 4, borderLeftWidth: i ? 1 : 0, borderLeftColor: C.line }}>
-                <T v="display" numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 26, lineHeight: hasTamil(n) ? 40 : 30, letterSpacing: -0.4 }}>
+                <T v="display" numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 27, lineHeight: hasTamil(n) ? 42 : 32, letterSpacing: -0.4 }}>
                   {n}
                 </T>
-                <T v="meta" color={C.ink2} numberOfLines={1} style={{ marginTop: 2 }}>
+                <T v="meta" color={C.ink2} numberOfLines={1} adjustsFontSizeToFit style={{ marginTop: 2 }}>
                   {what}
                 </T>
               </View>
@@ -228,7 +229,7 @@ export default function BookPage() {
 
         {b.firstLine ? (
           <Rise reveal i={5} style={{ marginHorizontal: GUTTER, marginTop: 24, paddingLeft: 16, borderLeftWidth: 3, borderLeftColor: C.flame }}>
-            <T style={{ fontFamily: fontFor(F.italic, b.firstLine), fontSize: hasTamil(b.firstLine) ? 17 : 20, lineHeight: hasTamil(b.firstLine) ? 30 : 28, color: C.ink }}>{`“${b.firstLine}”`}</T>
+            <T style={{ fontFamily: fontFor(F.italic, b.firstLine), fontSize: hasTamil(b.firstLine) ? 18 : 20, lineHeight: hasTamil(b.firstLine) ? 30 : 28, color: C.ink }}>{`“${b.firstLine}”`}</T>
           </Rise>
         ) : null}
 
@@ -245,7 +246,7 @@ export default function BookPage() {
               <T v="section" accessibilityRole="header">
                 {comic ? 'About this comic' : 'About this book'}
               </T>
-              <T v="read" color={C.ink2} style={{ marginTop: 8, fontSize: 17, lineHeight: hasTamil(b.about) ? 35 : 27 }}>
+              <T v="read" color={C.ink2} style={{ marginTop: 8 }}>
                 {b.about}
               </T>
               {b.machineAbout ? (

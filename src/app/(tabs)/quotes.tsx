@@ -38,7 +38,7 @@ export default function Quotes() {
   const shown = quotes.filter((q) => (!only || q.bookKey === only) && matches(q, words));
   return (
     <TabPage title="Quotes" headline={['Lines you', 'kept.']} actions={add}>
-      <View style={{ marginHorizontal: GUTTER, minHeight: 48, borderRadius: 14, backgroundColor: C.band, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 10 }}>
+      <View style={{ marginHorizontal: GUTTER, minHeight: 48, borderRadius: R.md, backgroundColor: C.band, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 10 }}>
         <Icon name="search" size={21} color={C.ink2} />
         <TextInput
           value={find}
@@ -61,7 +61,7 @@ export default function Quotes() {
             accessibilityRole="tab"
             accessibilityState={{ selected: !only }}
             style={{ minHeight: 36, paddingHorizontal: 14, borderRadius: R.pill, justifyContent: 'center', backgroundColor: !only ? C.ink : C.band }}>
-            <T v="label" color={!only ? C.onInk : C.ink} style={{ fontSize: 13.5 }}>
+            <T v="control" color={!only ? C.onInk : C.ink}>
               All
             </T>
           </Pressable>
@@ -129,20 +129,20 @@ function FirstQuote({ action }: { action: ReactNode }) {
       <Rise i={1}>
         <View style={[{ marginHorizontal: GUTTER, marginTop: 18, borderRadius: R.hero, backgroundColor: C.paper, padding: 24, gap: 18 }, lift]}>
           <Icon name="format-quote" size={40} color="#B23A1E" filled />
-          <T style={{ fontFamily: F.serif, fontSize: 24, lineHeight: 34, color: C.ink, letterSpacing: -0.2 }}>
+          <T style={{ fontFamily: F.serif, fontSize: 23, lineHeight: 34, color: C.ink, letterSpacing: -0.2 }}>
             Where the mind is without fear and the head is held high; where knowledge is free.
           </T>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, borderTopColor: C.line, paddingTop: 16 }}>
             <BookCover b={g} width={34} flat />
             <View style={{ flex: 1 }}>
-              <T v="label" style={{ fontSize: 14 }}>
+              <T v="control">
                 Gitanjali
               </T>
               <T v="meta" color={C.ink2}>
                 Rabindranath Tagore · poem 35
               </T>
             </View>
-            <View style={{ minHeight: 24, paddingHorizontal: 10, borderRadius: 12, backgroundColor: 'rgba(0,0,0,0.06)', justifyContent: 'center' }}>
+            <View style={{ minHeight: 24, paddingHorizontal: 10, borderRadius: R.pill, backgroundColor: 'rgba(0,0,0,0.06)', justifyContent: 'center' }}>
               <T v="small" color={C.ink2}>
                 Example
               </T>
@@ -153,7 +153,7 @@ function FirstQuote({ action }: { action: ReactNode }) {
       <Rise i={2} style={{ marginHorizontal: GUTTER, marginTop: 22, borderRadius: R.card, borderWidth: 1, borderColor: C.line }}>
         {steps.map((s, i) => (
           <View key={s.icon} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }}>
-            <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: C.band, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 38, height: 38, borderRadius: R.pill, backgroundColor: C.band, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name={s.icon} size={20} />
             </View>
             <T v="bodyM" style={{ flex: 1 }}>

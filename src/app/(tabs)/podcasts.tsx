@@ -3,12 +3,13 @@
 'use no memo';
 
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { memo, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import Animated, { FadeIn, LayoutAnimationConfig, LinearTransition, ReduceMotion } from 'react-native-reanimated';
 
 import { episodePlayable, heardOf, inProgress, useEpisodes } from '@/lib/episodes';
 import { usePlayerWith, warm } from '@/lib/player';
-import { COUNTRIES, GENRES, chart, following, freshEpisodes, fromFollowed, homeCountry, knownShow, knownStore, languageShows, onFollowing, onFresh, refreshPodcasts, showsReady } from '@/lib/podcasts';
+import { COUNTRIES, GENRES, chart, checkFollowed, following, freshEpisodes, fromFollowed, homeCountry, knownShow, knownStore, languageShows, lookStore, onFollowing, onFresh, refreshPodcasts, showsReady } from '@/lib/podcasts';
 import type { Episode, Show } from '@/lib/podcasts';
 import { exportShows, importShows } from '@/lib/opmlFile';
 import { useSettings } from '@/lib/settings';
@@ -18,7 +19,8 @@ import { Rise, Tap, tick } from '@/ui/motion';
 import { Button, Icon, Later, SectionHead, T, TabPage } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
 import { Progress } from '@/ui/progress';
-import { ChartRow, EpisodeRow, FolderCard, OnAirHero, Shimmer, ShowTile, foldersOf } from '@/ui/podcast';
+import { ChartRow, ChartSkeleton, EpisodeRow, EpisodesSkeleton, FolderCard, OnAirHero, Shimmer, ShowTile, foldersOf } from '@/ui/podcast';
+import type { Folder } from '@/ui/podcast';
 import { BLOCKS, C, GUTTER, R } from '@/ui/theme';
 import { toast, working } from '@/ui/toast';
 
@@ -49,6 +51,8 @@ const roundStore = {
   get: () => round,
 };
 
+const sameList = (a: unknown, b: unknown) => a === b || (Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((x, i) => x === b[i]));
+
 /** Loads `load()` for `key`: what it last answered at once, then the answer again whenever fresh lists come in. While a
  * new key loads for the first time, null, so placeholders show. */
 function useLoad<T>(load: () => Promise<T>, key: string): { data: T | null; failed: boolean } {
@@ -59,7 +63,8 @@ function useLoad<T>(load: () => Promise<T>, key: string): { data: T | null; fail
     load()
       .then((data) => {
         answers.set(key, data);
-        if (live) setState({ key, data, failed: false });
+        // The same list again changes nothing on screen.
+        if (live) setState((st) => (st.key === key && !st.failed && sameList(st.data, data) ? st : { key, data, failed: false }));
       })
       .catch(() => live && setState((st) => (st.key === key && st.data ? st : { key, data: null, failed: true })));
     return () => {
@@ -93,23 +98,6 @@ function Shelf({ title, load, k }: { title: string; load: () => Promise<Show[]>;
           : Array.from({ length: 3 }, (_, i) => <Shimmer key={i} width={128} height={128} />)}
       </ScrollView>
     </Rise>
-  );
-}
-
-function RowsSkeleton({ n = 4 }: { n?: number }) {
-  return (
-    <>
-      {Array.from({ length: n }, (_, i) => (
-        <View key={i} style={{ flexDirection: 'row', gap: 12, paddingVertical: 8, alignItems: 'center' }}>
-          <Shimmer width={30} height={18} radius={6} />
-          <Shimmer width={56} height={56} />
-          <View style={{ flex: 1, gap: 8 }}>
-            <Shimmer width="75%" height={13} radius={6} />
-            <Shimmer width="45%" height={11} radius={6} />
-          </View>
-        </View>
-      ))}
-    </>
   );
 }
 
@@ -156,7 +144,6 @@ const DAY = 24 * 3600 * 1000;
 /** Your podcasts: what's begun, what's new, the shows, and what's on the phone. */
 function Yours({ onDiscover }: { onDiscover: () => void }) {
   const { width } = useWindowDimensions();
-  const router = useRouter();
   const ids = useSyncExternalStore(followStore.sub, followStore.get, followStore.get);
   // Covers and genres as each feed answers (the folders form as they come).
   useSyncExternalStore(knownStore.sub, knownStore.get, knownStore.get);
@@ -165,8 +152,14 @@ function Yours({ onDiscover }: { onDiscover: () => void }) {
   // Redrawn when what's playing changes, plays or pauses, or episodes are marked heard, and each time the tab comes
   // back, so Continue listening stays true.
   usePlayerWith((s) => `${s.item?.key ?? ''}|${s.playing}|${s.marks}`);
-  const [, redraw] = useState(0);
-  useFocusEffect(useCallback(() => redraw((n) => n + 1), []));
+  const [seen, redraw] = useState(0);
+  useFocusEffect(
+    useCallback(() => {
+      redraw((n) => n + 1);
+      // The app may have been open for hours: new episodes are looked for each time the reader comes here.
+      void checkFollowed();
+    }, []),
+  );
   const downloads = Object.keys(useEpisodes().done).length;
   const [more, setMore] = useState(false);
   // "New" is the past week, from when the page opened.
@@ -186,7 +179,8 @@ function Yours({ onDiscover }: { onDiscover: () => void }) {
   // Folders by genre once the shows span more than one (Pocket Casts' folders, made for the reader).
   const folders = foldersOf(shows);
   // Unheard only, as the podcast apps keep it; the ones begun are under Continue listening.
-  const newest = (eps.data ?? []).filter((e) => !heardOf(e).done && !begun.some((b) => b.id === e.id && b.showId === e.showId));
+  const { list: listed, touched } = useStill(eps.data);
+  const newest = (listed ?? []).filter((e) => !heardOf(e).done && !begun.some((b) => b.id === e.id && b.showId === e.showId));
   // The episodes most likely played next (the ones begun, the three newest) have their files found ahead, past their
   // redirects (a podcast's address often goes through two or three hosts), so Play starts sooner.
   const likely = [...begun, ...newest.slice(0, 3)].filter((e) => e.audio).map((e) => `${e.showId}#${e.id}`).join(',');
@@ -238,13 +232,23 @@ function Yours({ onDiscover }: { onDiscover: () => void }) {
       {going}
 
       <Rise style={{ marginTop: 24, paddingHorizontal: GUTTER }}>
-        <T v="section" accessibilityRole="header">
-          New episodes
-        </T>
-        <View style={{ marginTop: 4 }}>
-          {eps.data ? (
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 12 }}>
+          <T v="section" accessibilityRole="header" style={{ flex: 1 }}>
+            New episodes
+          </T>
+          <Looking />
+        </View>
+        <View style={{ marginTop: 4 }} onTouchStart={touched}>
+          {listed ? (
             newest.length ? (
-              newest.slice(0, more ? 40 : 8).map((e) => <EpisodeRow key={`${e.showId}#${e.id}`} ep={e} />)
+              <LayoutAnimationConfig skipEntering>
+                {/* A new row fades in once the others have made room for it, never over them. */}
+                {newest.slice(0, more ? 40 : 8).map((e) => (
+                  <Animated.View key={`${e.showId}#${e.id}`} entering={FadeIn.delay(170).duration(180).reduceMotion(ReduceMotion.System)} layout={LinearTransition.duration(220).reduceMotion(ReduceMotion.System)}>
+                    <NewRow ep={e} seen={seen} />
+                  </Animated.View>
+                ))}
+              </LayoutAnimationConfig>
             ) : (
               <T v="meta" color={C.ink2} style={{ marginTop: 6 }}>
                 You’re up to date: nothing unheard from the last month.
@@ -255,7 +259,7 @@ function Yours({ onDiscover }: { onDiscover: () => void }) {
               New episodes show when you’re online. Downloaded ones still play.
             </T>
           ) : (
-            <RowsSkeleton n={3} />
+            <EpisodesSkeleton n={3} />
           )}
         </View>
         {!more && newest.length > 8 ? (
@@ -266,7 +270,7 @@ function Yours({ onDiscover }: { onDiscover: () => void }) {
             }}
             accessibilityRole="button"
             style={({ pressed }) => [styles.outline, { backgroundColor: pressed ? C.press : C.card }]}>
-            <T v="label" style={{ fontSize: 14 }}>{`${newest.length - 8} more`}</T>
+            <T v="control">{`${newest.length - 8} more`}</T>
           </Pressable>
         ) : null}
       </Rise>
@@ -279,13 +283,7 @@ function Yours({ onDiscover }: { onDiscover: () => void }) {
         {folders.length > 1 ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: GUTTER, paddingTop: 14 }}>
             {folders.map((f) => (
-              <FolderCard
-                key={f.name}
-                folder={f}
-                width={half}
-                fresh={f.shows.reduce((n, sh) => n + (fresh.get(sh.id) ?? 0), 0)}
-                onPress={() => router.push({ pathname: '/podcast-folder', params: { g: f.name } })}
-              />
+              <FolderTile key={f.name} folder={f} width={half} fresh={f.shows.reduce((n, sh) => n + (fresh.get(sh.id) ?? 0), 0)} />
             ))}
           </View>
         ) : (
@@ -310,6 +308,57 @@ function Yours({ onDiscover }: { onDiscover: () => void }) {
       </Later>
     </>
   );
+}
+
+/** The list as it stands under the reader's finger: while feeds come in, rows don't move within a moment of a touch on
+ * them (Play would land on another episode); what came meanwhile glides in right after. */
+const STILL = 1200;
+function useStill<X>(data: X): { list: X; touched: () => void } {
+  const [list, setList] = useState(data);
+  const at = useRef(0);
+  useEffect(() => {
+    if (list === data) return;
+    let t: ReturnType<typeof setTimeout>;
+    const go = () => {
+      const left = at.current + STILL - Date.now();
+      if (list && left > 0) t = setTimeout(go, left);
+      else setList(() => data);
+    };
+    t = setTimeout(go, 0);
+    return () => clearTimeout(t);
+  }, [data, list]);
+  return { list, touched: () => void (at.current = Date.now()) };
+}
+
+/** A new episode's row. While feeds come in, the list changes by a row or two: only those are drawn, not all of them
+ * (a row watches the player and its own download itself). `seen`: the tab opened again, when its place may have moved. */
+const NewRow = memo(function NewRow({ ep }: { ep: Episode; seen: number }) {
+  return <EpisodeRow ep={ep} />;
+});
+
+/** A folder, drawn again only when its shows, their covers or its count change. */
+const FolderTile = memo(
+  function FolderTile({ folder, width, fresh }: { folder: Folder; width: number; fresh: number }) {
+    const router = useRouter();
+    return <FolderCard folder={folder} width={width} fresh={fresh} onPress={() => router.push({ pathname: '/podcast-folder', params: { g: folder.name } })} />;
+  },
+  (a, b) => a.width === b.width && a.fresh === b.fresh && a.folder.name === b.folder.name && a.folder.shows.length === b.folder.shows.length && a.folder.shows.every((s, i) => s === b.folder.shows[i]),
+);
+
+/** "Checking…" beside New episodes while the shows' feeds are looked at, once it has taken longer than a moment. Its own
+ * component, so it redraws nothing else. */
+function Looking() {
+  const looking = useSyncExternalStore(lookStore.sub, lookStore.get, lookStore.get);
+  const [long, setLong] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setLong(looking), looking ? 700 : 0);
+    return () => clearTimeout(t);
+  }, [looking]);
+  return looking && long ? (
+    <T v="meta" color={C.mute}>
+      Checking…
+    </T>
+  ) : null;
 }
 
 function PlaceRow({ icon, label, sub, href }: { icon: IconName; label: string; sub: string; href: '/downloads' }) {
@@ -359,7 +408,7 @@ export default function Podcasts() {
     setPlaceNow(p);
   };
   return place === 'yours' ? (
-    <TabPage title="Podcasts" headline={['Find your next', 'listen.']} onRefresh={() => pullFresh(() => [fromFollowed(30, 40)])}>
+    <TabPage title="Podcasts" headline={['Find your next', 'listen.']} onRefresh={() => pullFresh(() => [fromFollowed(30, 40, undefined, true)])}>
       <Places place={place} onPlace={setPlace} />
       <Yours onDiscover={() => setPlace('discover')} />
     </TabPage>
@@ -397,24 +446,24 @@ function Places({ place, onPlace }: { place: Place; onPlace: (p: Place) => void 
   const router = useRouter();
   return (
     <>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 8 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: GUTTER, gap: 8 }}>
         {PLACES.map((p) => {
           const on = p.id === place;
           return (
             <Tap key={p.id} onPress={() => !on && onPlace(p.id)} accessibilityRole="tab" accessibilityState={{ selected: on }} scale={0.95} style={[styles.place, on ? styles.placeOn : null]}>
               <Icon name={p.icon} size={18} color={on ? C.onInk : C.ink} filled={on} />
-              <T v="label" color={on ? C.onInk : C.ink} style={{ fontSize: 13.5 }}>
+              <T v="control" color={on ? C.onInk : C.ink}>
                 {p.label}
               </T>
             </Tap>
           );
         })}
-      </ScrollView>
+      </View>
       <Pressable
         onPress={() => router.push('/podcast-search')}
         accessibilityRole="search"
         accessibilityLabel="Search podcasts"
-        style={({ pressed }) => ({ marginHorizontal: GUTTER, marginTop: 14, minHeight: 50, borderRadius: 14, backgroundColor: pressed ? C.press : C.band, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 10 })}>
+        style={({ pressed }) => ({ marginHorizontal: GUTTER, marginTop: 14, minHeight: 50, borderRadius: R.md, backgroundColor: pressed ? C.press : C.band, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 10 })}>
         <Icon name="search" size={21} color={C.ink2} />
         <T v="body" color={C.mute}>
           Any show, topic or RSS link
@@ -446,9 +495,9 @@ function Discover({ place, onPlace }: { place: Place; onPlace: (p: Place) => voi
           onPress={() => setPicking(true)}
           accessibilityRole="button"
           accessibilityLabel={`Charts for ${where}. Change country`}
-          style={({ pressed }) => ({ minHeight: 40, borderRadius: 20, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: pressed ? C.press : C.band })}>
+          style={({ pressed }) => ({ minHeight: 40, borderRadius: R.pill, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: pressed ? C.press : C.band })}>
           <Icon name="public" size={18} />
-          <T v="label" style={{ fontSize: 14 }}>
+          <T v="control">
             {where}
           </T>
           <Icon name="expand-more" size={18} color={C.ink2} />
@@ -473,8 +522,8 @@ function Discover({ place, onPlace }: { place: Place; onPlace: (p: Place) => voi
               accessibilityLabel={x.label}
               scale={0.95}
               // The chosen block is ringed in ink with a gap of page between, so the ring shows on any block, day or night.
-              style={{ borderRadius: 23, padding: 3, borderWidth: 2.5, borderColor: on ? C.ink : 'transparent' }}>
-              <View style={{ width: 128, minHeight: 96, borderRadius: 18, padding: 12, backgroundColor: k.bg, overflow: 'hidden' }}>
+              style={{ borderRadius: R.card + 5, padding: 3, borderWidth: 2.5, borderColor: on ? C.ink : 'transparent' }}>
+              <View style={{ width: 128, minHeight: 96, borderRadius: R.card, padding: 12, backgroundColor: k.bg, overflow: 'hidden' }}>
                 <T v="section" color={k.fg} numberOfLines={2} style={{ fontSize: 16, lineHeight: 19, paddingRight: 4 }}>
                   {TILE_LABEL[x.id] ?? x.label}
                 </T>
@@ -495,13 +544,13 @@ function Discover({ place, onPlace }: { place: Place; onPlace: (p: Place) => voi
           What people are listening to this week
         </T>
         <View style={{ marginTop: 14 }}>{top.data?.[0] ? <OnAirHero show={top.data[0]} where={where} /> : top.failed ? null : <Shimmer width="100%" height={160} radius={22} />}</View>
-        <View style={{ marginTop: 10 }}>{top.data ? top.data.slice(1, 10).map((s, i) => <ChartRow key={s.id} show={s} rank={i + 2} />) : top.failed ? null : <RowsSkeleton />}</View>
+        <View style={{ marginTop: 10 }}>{top.data ? top.data.slice(1, 10).map((s, i) => <ChartRow key={s.id} show={s} rank={i + 2} />) : top.failed ? null : <ChartSkeleton n={4} from={2} />}</View>
         {top.data && top.data.length > 10 ? (
           <Pressable
             onPress={() => router.push({ pathname: '/chart', params: { cc, g } })}
             accessibilityRole="button"
             style={({ pressed }) => ({ marginTop: 8, minHeight: 46, borderRadius: R.pill, borderWidth: 1, borderColor: C.outline, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? C.press : C.card })}>
-            <T v="label" style={{ fontSize: 14 }}>{`See the top ${top.data.length}`}</T>
+            <T v="control">{`See the top ${top.data.length}`}</T>
           </Pressable>
         ) : null}
         {top.failed ? (
@@ -542,8 +591,8 @@ function Discover({ place, onPlace }: { place: Place; onPlace: (p: Place) => voi
 
       <Modal visible={picking} transparent animationType="fade" onRequestClose={() => setPicking(false)}>
         <Pressable onPress={() => setPicking(false)} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }}>
-          <Pressable style={{ backgroundColor: C.page, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 10, paddingBottom: 30 }}>
-            <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: C.line, marginBottom: 10 }} />
+          <Pressable style={{ backgroundColor: C.page, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, paddingTop: 10, paddingBottom: 30 }}>
+            <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: R.pill, backgroundColor: C.line, marginBottom: 10 }} />
             <T v="section" style={{ paddingHorizontal: GUTTER, marginBottom: 6 }}>
               Charts for
             </T>

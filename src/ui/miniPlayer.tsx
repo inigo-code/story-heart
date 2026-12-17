@@ -44,9 +44,9 @@ export function MiniPlayer({ ink, light }: { ink: string; light: string }) {
         accessibilityLabel={`${item.title}, ${part ?? ''}. Open the player`}
         scale={0.98}
         style={{ minHeight: MINI_HEIGHT, borderRadius: R.card, backgroundColor: ink, flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 10, paddingRight: 6, overflow: 'hidden' }}>
-        {b ? <BookCover b={b} width={30} flat /> : item.art ? <Image source={{ uri: sized(item.art, 40) }} style={{ width: 40, height: 40, borderRadius: 6 }} contentFit="cover" cachePolicy="memory-disk" /> : <View style={{ width: 30, height: 45, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}><Icon name="podcasts" size={18} color={light} /></View>}
+        {b ? <BookCover b={b} width={30} flat /> : item.art ? <Image source={{ uri: sized(item.art, 40) }} style={{ width: 40, height: 40, borderRadius: R.xs }} contentFit="cover" cachePolicy="memory-disk" /> : <View style={{ width: 30, height: 45, borderRadius: R.xs, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}><Icon name="podcasts" size={18} color={light} /></View>}
         <View style={{ flex: 1, minWidth: 0 }}>
-          <T v="label" color={light} numberOfLines={1} style={{ fontSize: 14 }}>
+          <T v="control" color={light} numberOfLines={1}>
             {item.title}
           </T>
           <T v="small" color="rgba(251,243,226,0.62)" numberOfLines={1}>
@@ -64,7 +64,7 @@ export function MiniPlayer({ ink, light }: { ink: string; light: string }) {
           accessibilityRole="button"
           accessibilityLabel={s.buffering ? 'Loading. Pause' : s.playing ? 'Pause' : s.failed ? 'Try again' : 'Play'}
           scale={0.88}
-          style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: C.flame, alignItems: 'center', justifyContent: 'center' }}>
+          style={{ width: 46, height: 46, borderRadius: R.pill, backgroundColor: C.flame, alignItems: 'center', justifyContent: 'center' }}>
           {s.buffering ? <ActivityIndicator size={46} color={C.onFlame} style={StyleSheet.absoluteFill} /> : null}
           <Icon name={s.failed ? 'refresh' : s.playing ? 'pause' : 'play-arrow'} size={s.buffering ? 20 : 26} color={C.onFlame} filled />
         </Tap>

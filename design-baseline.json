@@ -1,0 +1,177 @@
+{
+  "tool": "mobile-design-review",
+  "version": 1,
+  "date": "2026-12-18",
+  "designScore": "A",
+  "slopScore": "A",
+  "categories": {
+    "navigation": "A",
+    "anatomy": "A",
+    "typography": "A",
+    "color": "A",
+    "surfaces": "A",
+    "states": "A",
+    "interaction": "A",
+    "forms": "A",
+    "performance": "A",
+    "content": "A"
+  },
+  "findings": [
+    {
+      "id": "FINDING-001",
+      "impact": "high",
+      "category": "color",
+      "summary": "Clock and battery are white on cream when a cream page opens over a dark-topped one (contrast 1.08:1), light look",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-002",
+      "impact": "high",
+      "category": "forms",
+      "summary": "Add a library: the keyboard covers Add and the page doesn't scroll",
+      "status": "fixed",
+      "tell": 20
+    },
+    {
+      "id": "FINDING-003",
+      "impact": "medium",
+      "category": "anatomy",
+      "summary": "New episodes rows cut off the date and length after a long show name",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-004",
+      "impact": "medium",
+      "category": "interaction",
+      "summary": "New episodes rows move under the finger while feeds answer",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-005",
+      "impact": "medium",
+      "category": "states",
+      "summary": "Loading rows don't match the real rows (rank column, sizes) and barely show on dark (1.07:1)",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-006",
+      "impact": "medium",
+      "category": "interaction",
+      "summary": "Episode Download and Play are 38 dp with no hitSlop",
+      "status": "fixed",
+      "tell": 19
+    },
+    {
+      "id": "FINDING-007",
+      "impact": "medium",
+      "category": "typography",
+      "summary": "Large text breaks: diary chips off the edge from 130%, player tools run together and tab names clipped at 200%",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-008",
+      "impact": "medium",
+      "category": "typography",
+      "summary": "Tamil book pages cut the romanised title: Ponniyin for Ponniyin Selvan",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-009",
+      "impact": "medium",
+      "category": "surfaces",
+      "summary": "The bookmark ribbon covers the title on designed covers",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-010",
+      "impact": "medium",
+      "category": "color",
+      "summary": "Disabled main button can't be read: 1.35:1 dark, 2.33:1 light",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-011",
+      "impact": "medium",
+      "category": "forms",
+      "summary": "Placeholder-only labels in Add a book and Add a library; no autoComplete on passwords",
+      "status": "fixed",
+      "tell": 34
+    },
+    {
+      "id": "FINDING-012",
+      "impact": "medium",
+      "category": "performance",
+      "summary": "Long lists drawn whole in a ScrollView: chart, show page, Your books",
+      "status": "fixed",
+      "tell": 13
+    },
+    {
+      "id": "FINDING-013",
+      "impact": "medium",
+      "category": "states",
+      "summary": "Friend page and thread load with a bare spinner",
+      "status": "fixed",
+      "tell": 37
+    },
+    {
+      "id": "FINDING-014",
+      "impact": "medium",
+      "category": "typography",
+      "summary": "34 font sizes in use, many off the scale (13.5, 12.5, 15.5, 10.5)",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-015",
+      "impact": "polish",
+      "category": "surfaces",
+      "summary": "About 40 corner radii against the R scale",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-016",
+      "impact": "polish",
+      "category": "content",
+      "summary": "What's new says '1 changes'",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-017",
+      "impact": "polish",
+      "category": "anatomy",
+      "summary": "Row icons in Net Library and Your books sit left of the page's text edge",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-018",
+      "impact": "polish",
+      "category": "content",
+      "summary": "Goal says '19 to go, with 14 days left. One book at a time.'",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-019",
+      "impact": "polish",
+      "category": "surfaces",
+      "summary": "'Free · Read or listen' pill wraps to two lines on small covers",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-020",
+      "impact": "polish",
+      "category": "content",
+      "summary": "DESIGN.md's Book page describes an older look; package.json says 1.0.1, the app 1.0.2",
+      "status": "fixed"
+    }
+  ],
+  "unverified": [
+    "a real phone",
+    "iOS",
+    "scroll smoothness",
+    "TalkBack",
+    "signed-in friends, threads and friend pages",
+    "welcome screens",
+    "keyboard on quote, sign-in, profile and Net Library forms",
+    "comic and PDF readers"
+  ],
+  "note": "At the review: Design B, AI Slop A. All 20 findings were fixed the same day, so the sums have nothing left to take off; not a second review, which may find new ones."
+}

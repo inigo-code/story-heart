@@ -129,8 +129,8 @@ function Bar({ who, p, color }: { who: string; p: number; color: string }) {
       <T v="small" color={C.ink2} numberOfLines={1} style={{ width: 52 }}>
         {who}
       </T>
-      <View style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: C.line, overflow: 'hidden' }}>
-        <View style={{ width: `${Math.max(2, p)}%`, height: 5, borderRadius: 3, backgroundColor: color }} />
+      <View style={{ flex: 1, height: 5, borderRadius: R.pill, backgroundColor: C.line, overflow: 'hidden' }}>
+        <View style={{ width: `${Math.max(2, p)}%`, height: 5, borderRadius: R.pill, backgroundColor: color }} />
       </View>
       <T v="small" style={{ width: 36, textAlign: 'right' }}>{`${p}%`}</T>
     </View>
@@ -206,8 +206,8 @@ export function CircleCard({ c }: { c: Circle }) {
         <Icon name="more-horiz" size={20} color={C.mute} />
       </View>
       <View style={{ gap: 6 }}>
-        <View style={{ height: 10, borderRadius: 5, backgroundColor: C.line, overflow: 'hidden' }}>
-          <View style={{ width: `${Math.max(2, p * 100)}%`, height: 10, borderRadius: 5, backgroundColor: C.flame }} />
+        <View style={{ height: 10, borderRadius: R.pill, backgroundColor: C.line, overflow: 'hidden' }}>
+          <View style={{ width: `${Math.max(2, p * 100)}%`, height: 10, borderRadius: R.pill, backgroundColor: C.flame }} />
         </View>
         <T v="meta" color={C.ink2}>
           {p >= 1 ? `Done for the week: ${total} minutes together.` : `${total} of ${c.weekly} minutes this week, together`}
@@ -299,7 +299,7 @@ export function NewsRow({ n, fresh, title }: { n: News; fresh: boolean; title: (
         <T v="metaM">{f.name}</T>
         {line}
       </T>
-      {fresh ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: C.flame }} accessibilityLabel="New" /> : null}
+      {fresh ? <View style={{ width: 8, height: 8, borderRadius: R.pill, backgroundColor: C.flame }} accessibilityLabel="New" /> : null}
       <T v="small" color={C.mute}>
         {ago(n.at)}
       </T>

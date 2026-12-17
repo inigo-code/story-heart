@@ -14,6 +14,7 @@ import { FriendFace } from '@/ui/friends';
 import { Stars } from '@/ui/log';
 import { openMenu } from '@/ui/menu';
 import { Tap, tick } from '@/ui/motion';
+import { Shimmer } from '@/ui/podcast';
 import { Button, Empty, Icon, Page, T } from '@/ui/parts';
 import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
 import { toast } from '@/ui/toast';
@@ -116,7 +117,7 @@ export default function Thread() {
               The replies couldn’t be reached just now. Try again in a moment.
             </T>
           ) : (
-            <ActivityIndicator color={C.ink2} />
+            <RepliesSkeleton />
           )
         ) : !list.length ? (
           <T v="body" color={C.ink2}>
@@ -128,7 +129,7 @@ export default function Thread() {
             return (
               <Tap key={r.id} onLongPress={you ? () => takeBack(r) : undefined} disabled={!you} scale={0.99} accessibilityLabel={`${you ? 'You' : f.name}: ${r.body}`} style={{ flexDirection: you ? 'row-reverse' : 'row', alignItems: 'flex-end', gap: 8 }}>
                 {you ? <Avatar uri={me.photo} name={me.name || 'You'} size={28} /> : <FriendFace f={f} size={28} />}
-                <View style={{ maxWidth: '78%', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: you ? C.ink : C.band, gap: 2 }}>
+                <View style={{ maxWidth: '78%', borderRadius: R.card, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: you ? C.ink : C.band, gap: 2 }}>
                   <T v="body" color={you ? C.onInk : C.ink}>
                     {r.body}
                   </T>
@@ -152,12 +153,26 @@ export default function Thread() {
           placeholderTextColor={C.mute}
           selectionColor={C.flame}
           accessibilityLabel="Your reply"
-          style={[{ flex: 1, minHeight: 48, maxHeight: 140, borderRadius: 24, backgroundColor: C.band, paddingHorizontal: 16, paddingVertical: 12, color: C.ink }, inputFont(F.sans, 16, text), Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null]}
+          style={[{ flex: 1, minHeight: 48, maxHeight: 140, borderRadius: R.sheet, backgroundColor: C.band, paddingHorizontal: 16, paddingVertical: 12, color: C.ink }, inputFont(F.sans, 16, text), Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null]}
         />
-        <Tap onPress={send} disabled={!text.trim() || busy} accessibilityRole="button" accessibilityLabel="Send" scale={0.9} style={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: text.trim() ? C.ink : C.band }}>
+        <Tap onPress={send} disabled={!text.trim() || busy} accessibilityRole="button" accessibilityLabel="Send" scale={0.9} style={{ width: 48, height: 48, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: text.trim() ? C.ink : C.band }}>
           {busy ? <ActivityIndicator size="small" color={C.onInk} /> : <Icon name="send" size={20} color={text.trim() ? C.onInk : C.mute} />}
         </Tap>
       </View>
     </Page>
+  );
+}
+
+/** The replies on the way: one from each side, the shape of the bubbles that take their place. */
+function RepliesSkeleton() {
+  return (
+    <>
+      {(['64%', '46%'] as const).map((w, i) => (
+        <View key={w} style={{ flexDirection: i ? 'row-reverse' : 'row', alignItems: 'flex-end', gap: 8 }}>
+          <Shimmer width={28} height={28} radius={14} />
+          <Shimmer width={w} height={i ? 59 : 81} radius={R.card} />
+        </View>
+      ))}
+    </>
   );
 }

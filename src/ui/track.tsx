@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import Animated, { Easing, ReduceMotion, cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming, type SharedValue } from 'react-native-reanimated';
 
 import { EASE_OUT } from './motion';
-import { C } from './theme';
+import { C, R } from './theme';
 
 // A bar to drag or tap anywhere along: how far through a book. It reports while moving, and once when let go, and
 // glides to a new value that comes from elsewhere. The diary's progress uses the thick ink one; the reader a thin one
@@ -129,7 +129,7 @@ function Wave({ w, color }: { w: number; color: string }) {
       {Array.from({ length: n }, (_, i) => {
         const r = (Math.sin(i * 12.9898) * 43758.5453) % 1;
         const h = 8 + Math.round((0.35 + 0.65 * Math.abs(Math.sin(i * 0.55))) * Math.abs(r) * 34);
-        return <View key={i} style={{ width: 3, height: h, borderRadius: 2, backgroundColor: color }} />;
+        return <View key={i} style={{ width: 3, height: h, borderRadius: R.pill, backgroundColor: color }} />;
       })}
     </View>
   );
@@ -144,6 +144,6 @@ function LiveBar({ i, clock, color }: { i: number; clock: SharedValue<number>; c
     const wave = Math.sin((t * speed + i * 0.33) * Math.PI * 2);
     return { transform: [{ scaleY: 0.55 + 0.45 * Math.abs(wave) }] };
   });
-  return <Animated.View style={[{ width: 3, height: 40, borderRadius: 2, backgroundColor: color }, a]} />;
+  return <Animated.View style={[{ width: 3, height: 40, borderRadius: R.pill, backgroundColor: color }, a]} />;
 }
 

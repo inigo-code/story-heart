@@ -96,13 +96,13 @@ function YourShelf() {
             <Tap key={it.audio.id} onPress={() => listen(it.audio!)} accessibilityRole="button" accessibilityLabel={`${it.audio.title}, your audiobook. Play`} style={{ width: 108 }}>
               <Cover width={108} title={it.audio.title} author={it.audio.author} uri={it.audio.cover} art={artFor(it.audio.title)} />
               <View style={{ marginTop: 6 }}>
-                <T v="metaM" numberOfLines={2} style={{ fontSize: 13.5 }}>
+                <T v="metaM" numberOfLines={2}>
                   {it.audio.title}
                 </T>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
                   <Icon name="headphones" size={13} color={C.ink2} />
-                  <T v="meta" color={C.ink2} numberOfLines={1} style={{ fontSize: 12.5, flexShrink: 1 }}>
-                    {it.audio.tracks.length > 1 ? `Audiobook · ${it.audio.tracks.length} parts` : 'Audiobook'}
+                  <T v="meta" color={C.ink2} numberOfLines={1} style={{ flexShrink: 1 }}>
+                    {it.audio.tracks.length > 1 ? `${it.audio.tracks.length} parts` : 'Audiobook'}
                   </T>
                 </View>
               </View>
@@ -239,7 +239,7 @@ export default function Library() {
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
               style={{ minHeight: 34, paddingHorizontal: 14, borderRadius: R.pill, justifyContent: 'center', backgroundColor: on ? C.ink : C.band }}>
-              <T v="label" color={on ? C.onInk : C.ink} style={{ fontSize: 13.5 }}>
+              <T v="control" color={on ? C.onInk : C.ink}>
                 {f.label}
               </T>
             </Pressable>
@@ -308,10 +308,10 @@ function PartCard({ n, label, ids, width, onPress }: { n: number; label: string;
   const books = ids.map(findBook).filter(Boolean) as Book[];
   return (
     <Tap onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}, ${n} books`} scale={0.97} style={[styles.part, { width }]}>
-      <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ fontFamily: F.display, fontSize: 28, lineHeight: 32, color: C.ink }}>
+      <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ fontFamily: F.display, fontSize: 27, lineHeight: 32, color: C.ink }}>
         {n.toLocaleString('en-IN')}
       </T>
-      <T v="label" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ fontSize: 14 }}>
+      <T v="control" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
         {label}
       </T>
       <View pointerEvents="none" style={styles.partCovers} importantForAccessibility="no-hide-descendants">
@@ -352,7 +352,7 @@ function Featured({ books }: { books: Book[] }) {
       </Animated.ScrollView>
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }} importantForAccessibility="no-hide-descendants">
         {books.map((b, i) => (
-          <View key={b.id} style={{ width: i === page ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: i === page ? C.ink : C.line }} />
+          <View key={b.id} style={{ width: i === page ? 18 : 6, height: 6, borderRadius: R.pill, backgroundColor: i === page ? C.ink : C.line }} />
         ))}
       </View>
     </View>
@@ -373,7 +373,7 @@ function FeaturedCard({ b, i, x, step, card }: { b: Book; i: number; x: SharedVa
         onPress={() => router.push(`/book/${b.id}`)}
         accessibilityRole="button"
         accessibilityLabel={`${b.roman ?? b.title}, ${b.authorRoman ?? b.author}. ${b.about}`}
-        style={[{ width: card, minHeight: 250, borderRadius: 14, backgroundColor: PAPER, flexDirection: 'row', overflow: 'hidden', borderTopWidth: 6, borderTopColor: b.art.bg }, lift]}>
+        style={[{ width: card, minHeight: 250, borderRadius: R.md, backgroundColor: PAPER, flexDirection: 'row', overflow: 'hidden', borderTopWidth: 6, borderTopColor: b.art.bg }, lift]}>
         {/* An open book: the cover on the left page, the first line set on the right, a soft gutter between. */}
         <View style={{ width: card * 0.44, alignItems: 'center', justifyContent: 'center', backgroundColor: PAPER2 }}>
           <BookCover b={b} width={Math.min(108, card * 0.32)} />
@@ -393,7 +393,7 @@ function FeaturedCard({ b, i, x, step, card }: { b: Book; i: number; x: SharedVa
         <View style={{ flex: 1, paddingVertical: 18, paddingLeft: 20, paddingRight: 18 }}>
           <T
             numberOfLines={5}
-            style={{ fontFamily: fontFor(F.italic, b.firstLine ?? b.about), fontSize: tamil || (b.firstLine ?? b.about).length > 90 ? 15 : 17, lineHeight: tamil ? 26 : 23, color: C.ink }}>
+            style={{ fontFamily: fontFor(F.italic, b.firstLine ?? b.about), fontSize: tamil || (b.firstLine ?? b.about).length > 90 ? 15 : 18, lineHeight: tamil ? 26 : 24, color: C.ink }}>
             {b.firstLine ? `“${b.firstLine}”` : b.about}
           </T>
           <View style={{ flex: 1 }} />
@@ -413,12 +413,12 @@ const styles = StyleSheet.create({
   part: { height: 128, borderRadius: R.card, backgroundColor: C.band, paddingHorizontal: 14, paddingTop: 12, overflow: 'hidden' },
   partCovers: { position: 'absolute', right: 10, bottom: -18, flexDirection: 'row', alignItems: 'flex-end' },
   net: { width: 150, minHeight: 112, borderRadius: R.card, backgroundColor: C.band, padding: 14, gap: 12, justifyContent: 'space-between' },
-  netIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' },
+  netIcon: { width: 40, height: 40, borderRadius: R.sm, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' },
   search: {
     marginHorizontal: GUTTER,
     marginTop: 16,
     minHeight: 50,
-    borderRadius: 14,
+    borderRadius: R.md,
     backgroundColor: C.band,
     flexDirection: 'row',
     alignItems: 'center',

@@ -88,7 +88,7 @@ export default function Stats() {
                     {KINDS.map((k) => (b[k.id] > 0 ? <View key={k.id} style={{ flex: b[k.id], backgroundColor: k.color }} /> : null))}
                   </View>
                 ) : (
-                  <View style={{ height: 3, borderRadius: 2, backgroundColor: C.line }} />
+                  <View style={{ height: 3, borderRadius: R.pill, backgroundColor: C.line }} />
                 )}
               </View>
             );
@@ -100,7 +100,7 @@ export default function Stats() {
           <View style={{ height: 15, marginTop: 6 }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
             {n.bars.map((b, i) =>
               i % 5 === 0 || i === n.bars.length - 1 ? (
-                <T key={i} v="small" color={C.mute} allowFontScaling={false} style={{ position: 'absolute', left: `${((i + 0.5) / n.bars.length) * 100}%`, width: 28, marginLeft: -14, textAlign: 'center', fontSize: 11 }}>
+                <T key={i} v="small" color={C.mute} allowFontScaling={false} style={{ position: 'absolute', left: `${((i + 0.5) / n.bars.length) * 100}%`, width: 28, marginLeft: -14, textAlign: 'center', fontSize: 11.5 }}>
                   {b.label}
                 </T>
               ) : null,
@@ -109,7 +109,7 @@ export default function Stats() {
         ) : (
           <View style={{ flexDirection: 'row', marginTop: 6, gap: span === 'year' ? 6 : 10 }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
             {n.bars.map((b, i) => (
-              <T key={i} v="small" color={C.mute} allowFontScaling={false} style={{ flex: 1, textAlign: 'center', fontSize: 11 }}>
+              <T key={i} v="small" color={C.mute} allowFontScaling={false} style={{ flex: 1, textAlign: 'center',  }}>
                 {b.label}
               </T>
             ))}

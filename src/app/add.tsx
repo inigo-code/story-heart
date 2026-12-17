@@ -1,14 +1,14 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
-import { Platform, TextInput, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { View } from 'react-native';
 
 import { SHELVES, shelve } from '@/lib/diary';
 import type { Shelf } from '@/lib/diary';
 import { RefCover, SHELF_ICON } from '@/ui/diary';
 import { openLog } from '@/ui/log';
 import { tick } from '@/ui/motion';
-import { Button, Chip, Page, T } from '@/ui/parts';
-import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
+import { Button, Chip, Field, Page, T, type FieldRef } from '@/ui/parts';
+import { GUTTER } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
 // Add a book by hand, for one no catalogue knows: a title, who wrote it, and pages if the reader wants to count them.
@@ -21,31 +21,19 @@ export default function AddByHand() {
   const [authors, setAuthors] = useState('');
   const [pages, setPages] = useState('');
   const [shelf, setShelf] = useState<Shelf>('reading');
+  const author = useRef<FieldRef>(null);
+  const count = useRef<FieldRef>(null);
   const [key] = useState(() => `me:${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`);
-  const field = [
-    { minHeight: 52, borderRadius: R.md, backgroundColor: C.band, paddingHorizontal: 16, color: C.ink },
-    Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null,
-  ];
-  const typed = (v: string) => [...field, inputFont(F.sans, 16, v)];
   const book = { key, title: title.trim() || 'Your book', authors: authors.trim(), pages: Number(pages) || undefined, source: 'hand' as const };
 
   return (
     <Page title="Add a book">
       <View style={{ flexDirection: 'row', gap: 18, paddingHorizontal: GUTTER, marginTop: 8 }}>
         <RefCover b={book} width={96} />
-        <View style={{ flex: 1, gap: 10 }}>
-          <TextInput value={title} onChangeText={setTitle} placeholder="Title" placeholderTextColor={C.mute} selectionColor={C.flame} autoFocus={!q} accessibilityLabel="Title" style={typed(title)} />
-          <TextInput value={authors} onChangeText={setAuthors} placeholder="Author" placeholderTextColor={C.mute} selectionColor={C.flame} accessibilityLabel="Author" style={typed(authors)} />
-          <TextInput
-            value={pages}
-            onChangeText={(t) => setPages(t.replace(/[^0-9]/g, ''))}
-            placeholder="Pages (if you like)"
-            placeholderTextColor={C.mute}
-            keyboardType="number-pad"
-            selectionColor={C.flame}
-            accessibilityLabel="Pages"
-            style={typed(pages)}
-          />
+        <View style={{ flex: 1, gap: 14 }}>
+          <Field label="Title" value={title} onChangeText={setTitle} autoFocus={!q} autoCapitalize="words" returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => author.current?.focus()} />
+          <Field label="Author" ref={author} value={authors} onChangeText={setAuthors} autoCapitalize="words" returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => count.current?.focus()} />
+          <Field label="Pages" hint="If you like" ref={count} value={pages} onChangeText={(t) => setPages(t.replace(/[^0-9]/g, ''))} keyboardType="number-pad" />
         </View>
       </View>
       <T v="label" style={{ paddingHorizontal: GUTTER, marginTop: 26 }}>

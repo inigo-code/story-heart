@@ -26,7 +26,7 @@ export function QuoteCard({ q, showBook = true }: { q: Quote; showBook?: boolean
   const { k, n } = blockOf(q);
   const tamil = hasTamil(q.text);
   const long = q.text.length > 220;
-  const size = tamil ? 17 : long ? 18 : 21;
+  const size = tamil || long ? 18 : 20;
   return (
     <TapCard
       onPress={() => router.push({ pathname: '/quote', params: { id: q.id } })}
@@ -37,7 +37,7 @@ export function QuoteCard({ q, showBook = true }: { q: Quote; showBook?: boolean
           {`“${q.text}”`}
         </T>
         {q.note ? (
-          <T style={{ fontFamily: fontFor(F.italic, q.note), fontSize: 15.5, lineHeight: 22, color: k.fg, opacity: 0.78, marginTop: 10 }} numberOfLines={4}>
+          <T style={{ fontFamily: fontFor(F.italic, q.note), fontSize: 16, lineHeight: 23, color: k.fg, opacity: 0.78, marginTop: 10 }} numberOfLines={4}>
             {q.note}
           </T>
         ) : null}
@@ -48,7 +48,7 @@ export function QuoteCard({ q, showBook = true }: { q: Quote; showBook?: boolean
               <T v="metaM" color={k.fg} numberOfLines={1} style={{ fontFamily: F.sansBold }}>
                 {q.book.title}
               </T>
-              <T v="meta" color={k.fg} numberOfLines={1} style={{ fontSize: 12.5, opacity: 0.75 }}>
+              <T v="meta" color={k.fg} numberOfLines={1} style={{ opacity: 0.75 }}>
                 {[q.book.authors.split(',')[0], quotePlace(q.page)].filter(Boolean).join(' · ')}
               </T>
             </View>
@@ -100,14 +100,14 @@ export function QuoteStory({ q, view }: { q: Quote; view: RefObject<ComponentRef
             numberOfLines={18}>
             {q.text}
           </T>
-          <View style={{ width: 44, height: 4, borderRadius: 2, backgroundColor: k.fg, marginTop: 22 }} />
+          <View style={{ width: 44, height: 4, borderRadius: R.pill, backgroundColor: k.fg, marginTop: 22 }} />
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 22 }}>
           <View style={{ transform: [{ rotate: '-4deg' }], shadowColor: C.deep, shadowOpacity: 0.25, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 6 }}>
             <RefCover b={q.book} width={58} flat />
           </View>
           <View style={{ flex: 1, gap: 2 }}>
-            <T allowFontScaling={false} numberOfLines={2} style={{ fontFamily: fontFor(F.title, q.book.title), fontSize: 17, lineHeight: hasTamil(q.book.title) ? 28 : 21, color: k.fg }}>
+            <T allowFontScaling={false} numberOfLines={2} style={{ fontFamily: fontFor(F.title, q.book.title), fontSize: 18, lineHeight: hasTamil(q.book.title) ? 28 : 22, color: k.fg }}>
               {q.book.title}
             </T>
             <T v="meta" allowFontScaling={false} color={quiet} numberOfLines={2}>
@@ -117,7 +117,7 @@ export function QuoteStory({ q, view }: { q: Quote; view: RefObject<ComponentRef
         </View>
         <View style={{ height: 1.5, backgroundColor: faded(k.fg, 0.22), marginTop: 22, marginBottom: 14 }} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <Image source={MARK} style={{ width: 22, height: 22, borderRadius: 6 }} />
+          <Image source={MARK} style={{ width: 22, height: 22, borderRadius: R.xs }} />
           <T v="small" allowFontScaling={false} color={quiet} style={{ fontFamily: F.sansBold }}>
             Kept in Story Heart
           </T>

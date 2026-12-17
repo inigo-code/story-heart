@@ -39,11 +39,11 @@ export function Progress({ label, icon = 'downloading', done, total, style }: { 
           </T>
         ) : null}
       </View>
-      <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ height: 4, borderRadius: 2, backgroundColor: C.line, overflow: 'hidden' }}>
+      <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ height: 4, borderRadius: R.pill, backgroundColor: C.line, overflow: 'hidden' }}>
         {counted ? (
-          <View style={{ width: `${Math.round(part * 100)}%`, height: 4, borderRadius: 2, backgroundColor: C.ink }} />
+          <View style={{ width: `${Math.round(part * 100)}%`, height: 4, borderRadius: R.pill, backgroundColor: C.ink }} />
         ) : w ? (
-          <Animated.View style={[{ width: w * 0.35, height: 4, borderRadius: 2, backgroundColor: C.ink }, run]} />
+          <Animated.View style={[{ width: w * 0.35, height: 4, borderRadius: R.pill, backgroundColor: C.ink }, run]} />
         ) : null}
       </View>
     </View>

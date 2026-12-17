@@ -29,22 +29,27 @@ export default function Goal() {
     setSettings({ goal: Math.max(0, Math.min(365, n)) });
   };
 
+  const days = pace.daysLeft === 1 ? 'one day' : `${pace.daysLeft} days`;
+  // More than a book every four days from here: counting down would only be a verdict.
+  const far = pace.left > 2 && pace.left * 4 > pace.daysLeft;
   const line = !goal
     ? 'Pick a number of books for the year. Every book you finish counts, read or heard.'
     : done.length >= goal
-      ? `Goal reached, with ${pace.daysLeft} days of ${year} to spare.`
+      ? `Goal reached, with ${days} of ${year} to spare.`
       : pace.ahead >= 0.5
         ? `Ahead of pace. ${pace.left} to go.`
         : pace.ahead > -0.5
           ? `Right on pace. ${pace.left} to go.`
-          : `${pace.left} to go, with ${pace.daysLeft} days left. One book at a time.`;
+          : far
+            ? `${done.length ? `${done.length === 1 ? 'One book' : `${done.length} books`} finished this year, and every one counts.` : `There’s still time for a good book in ${year}.`} You can change the goal below.`
+            : `${pace.left} to go, with ${days} left.`;
 
   return (
     <Page title={`Your ${year} goal`}>
       <Rise i={0} style={{ alignItems: 'center', marginTop: 12 }}>
         <Ring done={done.length} goal={goal} size={196} stroke={12}>
           <View style={{ alignItems: 'center' }} accessible accessibilityLabel={goal ? `${done.length} of ${goal} books` : `${done.length} books this year`}>
-            <T style={{ fontFamily: F.display, fontSize: 60, lineHeight: 66, color: C.ink }}>{done.length}</T>
+            <T style={{ fontFamily: F.display, fontSize: 56, lineHeight: 62, color: C.ink }}>{done.length}</T>
             <T v="meta" color={C.ink2}>
               {goal ? `of ${goal} books` : done.length === 1 ? 'book this year' : 'books this year'}
             </T>
@@ -60,7 +65,7 @@ export default function Goal() {
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 24, marginTop: 16 }}>
           <RoundButton name="remove" label="One book fewer" onPress={() => set((goal || 12) - 1)} />
           <View style={{ minWidth: 110, alignItems: 'center' }}>
-            <T style={{ fontFamily: F.display, fontSize: 44, lineHeight: 50, color: C.ink }}>{goal || '–'}</T>
+            <T style={{ fontFamily: F.display, fontSize: 48, lineHeight: 54, color: C.ink }}>{goal || '–'}</T>
             <T v="small" color={C.ink2}>
               {goal === 1 ? 'book' : 'books'}
             </T>

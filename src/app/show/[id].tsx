@@ -3,29 +3,26 @@
 'use no memo';
 
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { ScrollView, Share, View } from 'react-native';
+import { FlatList, Share, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { episodeKey, playEpisode, useEpisodes } from '@/lib/episodes';
 import { markHeard, placeOf, putPlaces } from '@/lib/player';
-import { ClosedShow, following, knownShow, metShow, peek, refreshPodcasts, setFollowing, show as loadShow, sized } from '@/lib/podcasts';
+import { ClosedShow, following, knownShow, metShow, onFresh, peek, refreshPodcasts, setFollowing, show as loadShow, sized } from '@/lib/podcasts';
 import type { Episode, Show } from '@/lib/podcasts';
 import { artFor, tintOf } from '@/ui/cover';
 import { openMenu, type MenuItem } from '@/ui/menu';
 import { Rise, tick } from '@/ui/motion';
 import { Button, RoundButton, T, useMiniRoom, usePull } from '@/ui/parts';
-import { Artwork, Backdrop, EpisodeRow, Shimmer } from '@/ui/podcast';
-import { C, GUTTER } from '@/ui/theme';
+import { Artwork, Backdrop, EpisodeRow, EpisodesSkeleton, Shimmer } from '@/ui/podcast';
+import { PageStatus } from '@/ui/statusBar';
+import { C, GUTTER, R } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
 // A show's page, as Apple Podcasts lays one out: the page in the show's colour, its artwork, Follow and Play latest,
 // what it is about, then its episodes on the white sheet, each to play or download. With no connection, the episodes
 // downloaded from it.
-
-/** Episodes drawn as the page slides in. */
-const FIRST = 8;
 
 const sameShow = (a: { show: Show; episodes: Episode[] }, b: { show: Show; episodes: Episode[] }) =>
   a.episodes.length === b.episodes.length &&
@@ -38,17 +35,11 @@ export default function ShowPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const big = useWindowDimensions().fontScale >= 1.25;
   const mini = useMiniRoom();
   // What the phone holds for the show comes at once; the feed is read again behind it when it is old.
   const [data, setData] = useState<{ show: Show; episodes: Episode[] } | null | undefined>(() => peek(`show:${id}`));
   const [closed, setClosed] = useState(false);
-  // The page slides in with its first few episodes; the rest of the first 30 are drawn once it's there, and a long
-  // feed 40 more at a time. Drawing 30 rows while the page slid in held the slide up.
-  const [many, setMany] = useState(FIRST);
-  useEffect(() => {
-    const t = setTimeout(() => setMany((n) => Math.max(n, 30)), 450);
-    return () => clearTimeout(t);
-  }, []);
   const [followed, setFollowed] = useState(() => following().includes(id ?? ''));
   const load = () =>
     loadShow(id ?? '')
@@ -67,6 +58,15 @@ export default function ShowPage() {
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+  // New episodes found while the page is open (its feed is read again behind it) come in as they do, not next time.
+  useEffect(
+    () =>
+      onFresh(() => {
+        const now = peek<{ show: Show; episodes: Episode[] }>(`show:${id}`);
+        if (now) setData((d) => (d && sameShow(d, now) ? d : now));
+      }),
+    [id],
+  );
   const pull = usePull(() => {
     refreshPodcasts();
     return load();
@@ -129,76 +129,89 @@ export default function ShowPage() {
   return (
     <View style={{ flex: 1, backgroundColor: bg }}>
       <Backdrop uri={art} bg={bg} />
-      <StatusBar style="light" />
-      <ScrollView style={{ marginTop: insets.top + 56 }} showsVerticalScrollIndicator={false} refreshControl={pull}>
-        <Rise i={0} style={{ alignItems: 'center', paddingTop: 6 }}>
-          {s ? <Artwork show={s} size={200} /> : <Shimmer width={200} height={200} />}
-        </Rise>
-        <Rise i={1} style={{ alignItems: 'center', paddingHorizontal: GUTTER + 6, paddingTop: 20 }}>
-          <T v="title" color={C.white} style={{ textAlign: 'center' }}>
-            {closed ? 'Not open to everyone' : (s?.title ?? (data === null ? 'No connection' : ' '))}
-          </T>
-          {closed ? (
-            <T v="body" color="rgba(255,255,255,0.8)" style={{ marginTop: 6, textAlign: 'center' }}>
-              This show plays only on its own app, so Story Heart can’t bring it here.
-            </T>
-          ) : null}
-          <T v="bodyM" color="rgba(255,255,255,0.8)" style={{ marginTop: 4 }}>
-            {s?.author ?? ''}
-          </T>
-          {s?.categories.length ? (
-            <T v="meta" color="rgba(255,255,255,0.65)" style={{ marginTop: 4 }}>
-              {s.categories.slice(0, 2).join(' · ')}
-            </T>
-          ) : null}
-        </Rise>
-        <Rise i={2} style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 18, marginTop: 20 }}>
-          <Button kind="glass" label={followed ? 'Following' : 'Follow'} icon={followed ? 'check' : 'add'} style={{ flex: 1 }} onPress={follow} disabled={!s} />
-          <Button kind="light" label={offline ? 'Play' : 'Play latest'} icon="play-arrow" style={{ flex: 1.3 }} onPress={playLatest} disabled={!latest} />
-        </Rise>
-        {s?.description ? (
-          <T v="body" color="rgba(255,255,255,0.82)" numberOfLines={4} style={{ paddingHorizontal: GUTTER, marginTop: 18 }}>
-            {s.description}
-          </T>
-        ) : null}
-        <View style={{ backgroundColor: C.page, marginTop: 24, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 22, paddingHorizontal: GUTTER, paddingBottom: insets.bottom + 40 + mini, minHeight: 520 }}>
-          <T v="section" accessibilityRole="header">
-            {offline ? 'Downloaded episodes' : 'Episodes'}
-          </T>
-          {offline ? (
-            <T v="meta" color={C.ink2} style={{ marginTop: 2 }}>
-              No connection. These are on your phone.
-            </T>
-          ) : null}
-          {failed ? (
-            <View style={{ marginTop: 10, gap: 12, alignItems: 'flex-start' }}>
-              <T v="body" color={C.ink2}>
-                Its episodes didn’t come. Check your connection, or try again.
-              </T>
-              <Button kind="outline" small label="Try again" icon="refresh" onPress={() => {
-                refreshPodcasts();
-                setData(undefined);
-                void load();
-              }} />
-            </View>
-          ) : null}
-          <View style={{ marginTop: 8 }}>
-            {failed ? null : episodes?.slice(0, many).map((e) => <EpisodeRow key={e.id} ep={e} image={s?.image} onShow />) ??
-              Array.from({ length: 4 }, (_, i) => (
-                <View key={i} style={{ flexDirection: 'row', gap: 14, paddingVertical: 10 }}>
-                  <Shimmer width={58} height={58} />
-                  <View style={{ flex: 1, gap: 8, justifyContent: 'center' }}>
-                    <Shimmer width="80%" height={13} radius={6} />
-                    <Shimmer width="50%" height={11} radius={6} />
-                  </View>
-                </View>
-              ))}
-            {episodes && episodes.length > many ? (
-              <Button kind="outline" small label={`Show more · ${episodes.length - many}`} onPress={() => setMany((n) => n + 40)} style={{ alignSelf: 'center', marginTop: 14 }} />
-            ) : null}
+      <PageStatus look="light" />
+      {/* The page slides in with its first few episodes; the rest are drawn as they near the screen, however long the
+          feed (some run to thousands). */}
+      <FlatList
+        style={{ marginTop: insets.top + 56 }}
+        contentContainerStyle={{ flexGrow: 1 }}
+        showsVerticalScrollIndicator={false}
+        refreshControl={pull}
+        data={failed ? [] : (episodes ?? [])}
+        keyExtractor={(e) => e.id}
+        initialNumToRender={6}
+        windowSize={9}
+        renderItem={({ item }) => (
+          <View style={{ backgroundColor: C.page, paddingHorizontal: GUTTER }}>
+            <EpisodeRow ep={item} image={s?.image} onShow />
           </View>
-        </View>
-      </ScrollView>
+        )}
+        // The sheet goes on to the foot of the screen under a short list.
+        ListFooterComponent={<View style={{ flex: 1, backgroundColor: C.page, minHeight: insets.bottom + 40 + mini }} />}
+        ListFooterComponentStyle={{ flexGrow: 1 }}
+        ListHeaderComponent={
+          <>
+            <Rise i={0} style={{ alignItems: 'center', paddingTop: 6 }}>
+              {s ? <Artwork show={s} size={200} /> : <Shimmer width={200} height={200} />}
+            </Rise>
+            <Rise i={1} style={{ alignItems: 'center', paddingHorizontal: GUTTER + 6, paddingTop: 20 }}>
+              <T v="title" color={C.white} style={{ textAlign: 'center' }}>
+                {closed ? 'Not open to everyone' : (s?.title ?? (data === null ? 'No connection' : ' '))}
+              </T>
+              {closed ? (
+                <T v="body" color="rgba(255,255,255,0.8)" style={{ marginTop: 6, textAlign: 'center' }}>
+                  This show plays only on its own app, so Story Heart can’t bring it here.
+                </T>
+              ) : null}
+              <T v="bodyM" color="rgba(255,255,255,0.8)" style={{ marginTop: 4 }}>
+                {s?.author ?? ''}
+              </T>
+              {s?.categories.length ? (
+                <T v="meta" color="rgba(255,255,255,0.65)" style={{ marginTop: 4 }}>
+                  {s.categories.slice(0, 2).join(' · ')}
+                </T>
+              ) : null}
+            </Rise>
+            {/* Side by side, and one under the other when the phone's text is too big for two names in a row. */}
+            <Rise i={2} style={{ flexDirection: big ? 'column' : 'row', gap: 10, paddingHorizontal: 18, marginTop: 20 }}>
+              <Button kind="glass" label={followed ? 'Following' : 'Follow'} icon={followed ? 'check' : 'add'} style={big ? null : { flex: 1 }} onPress={follow} disabled={!s} />
+              <Button kind="light" label={offline ? 'Play' : 'Play latest'} icon="play-arrow" style={big ? null : { flex: 1.3 }} onPress={playLatest} disabled={!latest} />
+            </Rise>
+            {s?.description ? (
+              <T v="body" color="rgba(255,255,255,0.82)" numberOfLines={4} style={{ paddingHorizontal: GUTTER, marginTop: 18 }}>
+                {s.description}
+              </T>
+            ) : null}
+            <View style={{ backgroundColor: C.page, marginTop: 24, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, paddingTop: 22, paddingHorizontal: GUTTER, paddingBottom: 8 }}>
+              <T v="section" accessibilityRole="header">
+                {offline ? 'Downloaded episodes' : 'Episodes'}
+              </T>
+              {offline ? (
+                <T v="meta" color={C.ink2} style={{ marginTop: 2 }}>
+                  No connection. These are on your phone.
+                </T>
+              ) : null}
+              {failed ? (
+                <View style={{ marginTop: 10, gap: 12, alignItems: 'flex-start' }}>
+                  <T v="body" color={C.ink2}>
+                    Its episodes didn’t come. Check your connection, or try again.
+                  </T>
+                  <Button kind="outline" small label="Try again" icon="refresh" onPress={() => {
+                    refreshPodcasts();
+                    setData(undefined);
+                    void load();
+                  }} />
+                </View>
+              ) : null}
+              {failed || episodes ? null : (
+                <View style={{ marginTop: 8 }}>
+                  <EpisodesSkeleton n={4} />
+                </View>
+              )}
+            </View>
+          </>
+        }
+      />
       <Backdrop uri={art} bg={bg} height={insets.top + 56} />
       {/* Solid under the phone's own buttons, so nothing scrolls beneath them (DESIGN.md: solid bars). */}
       <View pointerEvents="none" style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: insets.bottom, backgroundColor: C.page }} />

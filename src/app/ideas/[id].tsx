@@ -1,6 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Speech from 'expo-speech';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import { AppState, FlatList, ScrollView, View, useWindowDimensions } from 'react-native';
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
@@ -18,7 +17,8 @@ import { openMenu } from '@/ui/menu';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { Button, Empty, Icon, RoundButton, T } from '@/ui/parts';
 import { summaryFreeCopy } from '@/ui/summary';
-import { C, F, GUTTER, R, fontFor } from '@/ui/theme';
+import { PageStatus } from '@/ui/statusBar';
+import { C, DARK, F, GUTTER, R, fontFor } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
 // A book's key ideas, as Headway sets them out: first the book (its cover, how long, what's inside, who it's for and the
@@ -77,7 +77,7 @@ function Overview({ k, onRead }: { k: KeyIdeas; onRead: () => void }) {
 
   return (
     <View style={{ flex: 1, backgroundColor: bg }}>
-      <StatusBar style="light" />
+      <PageStatus look="light" />
       <ScrollView style={{ marginTop: insets.top + 56 }} contentContainerStyle={{ paddingTop: 4 }} showsVerticalScrollIndicator={false}>
         <Rise i={0} style={{ alignItems: 'center' }}>
           <Cover width={150} title={k.title} author={k.author} art={art} />
@@ -106,7 +106,7 @@ function Overview({ k, onRead }: { k: KeyIdeas; onRead: () => void }) {
         </Rise>
 
         <Rise i={2} style={{ marginHorizontal: 18, marginTop: 22, backgroundColor: GLASS, borderRadius: R.card, padding: 16, gap: 12 }}>
-          <T color={C.white} style={{ fontFamily: fontFor(F.italic, k.hook), fontSize: ta ? 16 : 19, lineHeight: ta ? 30 : 26 }}>
+          <T color={C.white} style={{ fontFamily: fontFor(F.italic, k.hook), fontSize: ta ? 16 : 20, lineHeight: ta ? 30 : 28 }}>
             {k.hook}
           </T>
           <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -114,16 +114,16 @@ function Overview({ k, onRead }: { k: KeyIdeas; onRead: () => void }) {
             <Button kind="glass" label={progress?.saved ? 'Saved' : 'Save'} icon={progress?.saved ? 'bookmark' : 'bookmark-border'} style={{ flex: 1 }} onPress={save} />
           </View>
           {started ? (
-            <View style={{ height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.2)', overflow: 'hidden' }}>
+            <View style={{ height: 4, borderRadius: R.pill, backgroundColor: 'rgba(255,255,255,0.2)', overflow: 'hidden' }}>
               <View style={{ width: `${Math.round(((progress?.most ?? 0) / (k.ideas.length + 1)) * 100)}%`, height: 4, backgroundColor: C.white }} />
             </View>
           ) : null}
         </Rise>
 
-        <View style={{ backgroundColor: C.page, marginTop: 26, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 26, paddingHorizontal: GUTTER, paddingBottom: insets.bottom + 48, gap: 28 }}>
+        <View style={{ backgroundColor: C.page, marginTop: 26, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, paddingTop: 26, paddingHorizontal: GUTTER, paddingBottom: insets.bottom + 48, gap: 28 }}>
           <View style={{ gap: 10 }}>
             <T v="section">{ta ? 'இதில் என்ன' : 'What’s inside'}</T>
-            <T v="read" style={{ fontSize: 17, lineHeight: ta ? 32 : 27 }}>
+            <T v="read">
               {k.about}
             </T>
           </View>
@@ -131,7 +131,7 @@ function Overview({ k, onRead }: { k: KeyIdeas; onRead: () => void }) {
             <T v="section">{ta ? 'யாருக்கு' : 'Who it’s for'}</T>
             {k.forWho.map((w) => (
               <View key={w} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
-                <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: C.band, alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
+                <View style={{ width: 26, height: 26, borderRadius: R.pill, backgroundColor: C.band, alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
                   <Icon name="person" size={15} color={C.ink2} />
                 </View>
                 <T v="body" style={{ flex: 1 }}>
@@ -156,7 +156,7 @@ function Overview({ k, onRead }: { k: KeyIdeas; onRead: () => void }) {
                 accessibilityLabel={`${i + 1}. ${x.t}${done(i + 1) ? ', read' : ''}`}
                 scale={0.99}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.line }}>
-                <View style={{ width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: done(i + 1) ? C.ink : C.band }}>
+                <View style={{ width: 30, height: 30, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: done(i + 1) ? C.ink : C.band }}>
                   {done(i + 1) ? (
                     <Icon name="check" size={17} color={C.onInk} />
                   ) : (
@@ -308,7 +308,7 @@ function Reader({ k, onClose }: { k: KeyIdeas; onClose: () => void }) {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.page, paddingTop: insets.top }}>
-      <StatusBar style="auto" />
+      <PageStatus look={DARK ? 'light' : 'dark'} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, height: 56 }}>
         <RoundButton name="close" label="Close" onPress={() => (turn.current++, Speech.stop().catch(() => {}), onClose())} />
         <View style={{ flex: 1, flexDirection: 'row', gap: 4 }} accessibilityLabel={`Page ${at + 1} of ${pages.length}`}>
@@ -352,8 +352,8 @@ function Reader({ k, onClose }: { k: KeyIdeas; onClose: () => void }) {
                   <T v="section">{ta ? 'யாருக்கு' : 'Who it’s for'}</T>
                   {k.forWho.map((w) => (
                     <View key={w} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
-                      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: mark, marginTop: ta ? 12 : 9 }} />
-                      <T v="body" style={{ flex: 1, fontSize: 17, lineHeight: ta ? 32 : 26 }}>
+                      <View style={{ width: 8, height: 8, borderRadius: R.pill, backgroundColor: mark, marginTop: ta ? 12 : 9 }} />
+                      <T v="body" style={{ flex: 1, fontSize: 18, lineHeight: ta ? 32 : 27 }}>
                         {w}
                       </T>
                     </View>
@@ -368,7 +368,7 @@ function Reader({ k, onClose }: { k: KeyIdeas; onClose: () => void }) {
                 <T v="metaM" color={C.ink2}>
                   {ta ? `கருத்து ${item.n + 1} / ${k.ideas.length}` : `Key idea ${item.n + 1} of ${k.ideas.length}`}
                 </T>
-                <T v="display" style={{ fontFamily: fontFor(F.display, k.ideas[item.n]!.t), fontSize: ta ? 26 : 32, lineHeight: ta ? 40 : 37 }}>
+                <T v="display" style={{ fontFamily: fontFor(F.display, k.ideas[item.n]!.t), fontSize: ta ? 27 : 32, lineHeight: ta ? 40 : 37 }}>
                   {k.ideas[item.n]!.t}
                 </T>
                 {k.ideas[item.n]!.p.map((p) => (
@@ -386,7 +386,7 @@ function Reader({ k, onClose }: { k: KeyIdeas; onClose: () => void }) {
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingTop: 10, paddingBottom: insets.bottom + 12, borderTopWidth: 1, borderTopColor: C.line, backgroundColor: C.page }}>
         <RoundButton name="chevron-left" label="Back" onPress={() => (tick(), go(at - 1))} />
-        <Tap onPress={nextRate} accessibilityRole="button" accessibilityLabel={`Voice speed ${rate} times`} scale={0.94} style={{ minWidth: 52, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: C.band }}>
+        <Tap onPress={nextRate} accessibilityRole="button" accessibilityLabel={`Voice speed ${rate} times`} scale={0.94} style={{ minWidth: 52, height: 40, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: C.band }}>
           <T v="metaM">{`${rate}×`}</T>
         </Tap>
         <View style={{ flex: 1 }} />
@@ -402,7 +402,7 @@ function Reader({ k, onClose }: { k: KeyIdeas; onClose: () => void }) {
 
 function Para({ text, ta, onHold }: { text: string; ta: boolean; onHold: (text: string) => void }) {
   return (
-    <T v="read" onLongPress={() => (tick(), onHold(text))} suppressHighlighting style={{ fontSize: ta ? 17 : 19, lineHeight: ta ? 34 : 31 }}>
+    <T v="read" onLongPress={() => (tick(), onHold(text))} suppressHighlighting style={{ fontSize: ta ? 18 : 20, lineHeight: ta ? 34 : 31 }}>
       {text}
     </T>
   );
@@ -412,12 +412,12 @@ function Para({ text, ta, onHold }: { text: string; ta: boolean; onHold: (text: 
 function InOneLine({ text, tint, ta, onHold }: { text: string; tint: string; ta: boolean; onHold: (text: string) => void }) {
   return (
     <View style={{ flexDirection: 'row', gap: 14, marginTop: 8, paddingVertical: 4 }}>
-      <View style={{ width: 4, borderRadius: 2, backgroundColor: tint }} />
+      <View style={{ width: 4, borderRadius: R.pill, backgroundColor: tint }} />
       <View style={{ flex: 1, gap: 6 }}>
         <T v="metaM" color={C.ink2}>
           {ta ? 'ஒரு வரியில்' : 'In one line'}
         </T>
-        <T onLongPress={() => (tick(), onHold(text))} suppressHighlighting style={{ fontFamily: fontFor(F.italic, text), fontSize: ta ? 18 : 22, lineHeight: ta ? 34 : 30, color: C.ink }}>
+        <T onLongPress={() => (tick(), onHold(text))} suppressHighlighting style={{ fontFamily: fontFor(F.italic, text), fontSize: ta ? 18 : 23, lineHeight: ta ? 34 : 32, color: C.ink }}>
           {text}
         </T>
       </View>
@@ -450,8 +450,8 @@ function Segment({ on, current }: { on: boolean; current: boolean }) {
   }, [on, fill]);
   const a = useAnimatedStyle(() => ({ width: `${fill.get() * 100}%` }));
   return (
-    <View style={{ flex: 1, height: current ? 5 : 4, borderRadius: 3, backgroundColor: C.band, overflow: 'hidden' }}>
-      <Animated.View style={[{ height: '100%', backgroundColor: C.ink, borderRadius: 3 }, a]} />
+    <View style={{ flex: 1, height: current ? 5 : 4, borderRadius: R.pill, backgroundColor: C.band, overflow: 'hidden' }}>
+      <Animated.View style={[{ height: '100%', backgroundColor: C.ink, borderRadius: R.pill }, a]} />
     </View>
   );
 }
@@ -463,7 +463,7 @@ function End({ k, tint, at, pages, onFree, onShelf, onDone }: { k: KeyIdeas; tin
   return (
     <View style={{ gap: 18 }}>
       {shown ? (
-        <Animated.View entering={ZoomIn.springify().damping(12).reduceMotion(ReduceMotion.System)} style={{ alignSelf: 'center', width: 84, height: 84, borderRadius: 42, backgroundColor: tint, alignItems: 'center', justifyContent: 'center', marginTop: 6 }}>
+        <Animated.View entering={ZoomIn.springify().damping(12).reduceMotion(ReduceMotion.System)} style={{ alignSelf: 'center', width: 84, height: 84, borderRadius: R.pill, backgroundColor: tint, alignItems: 'center', justifyContent: 'center', marginTop: 6 }}>
           <Icon name="done-all" size={42} color={C.white} />
         </Animated.View>
       ) : (
@@ -478,7 +478,7 @@ function End({ k, tint, at, pages, onFree, onShelf, onDone }: { k: KeyIdeas; tin
       <View style={{ backgroundColor: C.band, borderRadius: R.card, padding: 18, gap: 14 }}>
         {k.takeaways.map((t, i) => (
           <View key={t} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
-            <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center', marginTop: 2 }}>
+            <View style={{ width: 24, height: 24, borderRadius: R.pill, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center', marginTop: 2 }}>
               <T v="small" color={C.onInk} allowFontScaling={false}>
                 {String(i + 1)}
               </T>

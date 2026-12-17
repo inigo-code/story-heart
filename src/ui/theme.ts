@@ -199,27 +199,31 @@ export function inputFont(family: string, size: number, value: string, line?: nu
   return { fontFamily: fontFor(family, value), fontSize: size, ...(line ? { lineHeight: Math.round(line * (tamil ? TAMIL_LEADING : 1)) } : null) };
 }
 
-/** The type scale, in dp at 100% text size. */
+/** The type scale, in dp at 100% text size. Every size set in the app is one of these steps: 11.5, 13, 14, 15, 16, 18, 20,
+ * 23, 27, 32, 40, 48, 56 (`npm run lint` says when one isn't). */
 export const TYPE = {
   display: { family: F.display, size: 40, line: 43, tracking: -0.8 },
   title: { family: F.title, size: 27, line: 32, tracking: -0.2 },
   section: { family: F.title, size: 23, line: 28, tracking: -0.15 },
   cardTitle: { family: F.sansBold, size: 16, line: 21, tracking: -0.1 },
-  hero: { family: F.cover, size: 26, line: 27, tracking: -0.5 },
   read: { family: F.serif, size: 18, line: 29, tracking: 0 },
   body: { family: F.sans, size: 15, line: 22, tracking: -0.1 },
   bodyM: { family: F.sansMedium, size: 15, line: 22, tracking: -0.1 },
+  /** What's on a chip, a small button or a tab of a row. */
+  control: { family: F.sansBold, size: 14, line: 19, tracking: -0.1 },
   label: { family: F.sansBold, size: 15, line: 20, tracking: -0.1 },
   meta: { family: F.sans, size: 13, line: 18, tracking: 0 },
   metaM: { family: F.sansSemi, size: 13, line: 18, tracking: 0 },
   small: { family: F.sansSemi, size: 11.5, line: 15, tracking: 0.1 },
-  numeral: { family: F.sansDisplay, size: 24, line: 28, tracking: -0.4 },
+  numeral: { family: F.sansDisplay, size: 23, line: 28, tracking: -0.4 },
 } as const;
 
 export type TypeRole = keyof typeof TYPE;
 
-/** Radii. Cards 16-20, buttons and the tab bar are pills, covers are books (3 at the spine, 7 at the fore-edge). */
-export const R = { sm: 10, md: 14, card: 18, hero: 22, pill: 999 } as const;
+/** Radii: thumbnails and small marks `xs`, small tiles `sm`, fields and chips `md`, cards `card`, wide cards `hero`, what
+ * rises from the foot of the screen `sheet`, a page's coloured panel `panel`. Buttons, bars and rounds are pills. Covers are
+ * books (3 at the spine, 7 at the fore-edge). */
+export const R = { xs: 6, sm: 10, md: 14, card: 18, hero: 22, sheet: 26, panel: 36, pill: 999 } as const;
 
 /** Side gutter of every page. */
 export const GUTTER = 22;

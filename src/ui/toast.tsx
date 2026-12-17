@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, T } from './parts';
 import type { IconName } from './parts';
-import { C, TAB_BAR } from './theme';
+import { C, R, TAB_BAR } from './theme';
 
 // A quiet message at the foot of the screen, with an optional action (Undo), as on the reader's "Saved to Quotes".
 
@@ -56,7 +56,7 @@ export function ToastHost({ lift = TAB_BAR.height + TAB_BAR.gap }: { lift?: numb
         accessibilityLiveRegion="polite"
         style={{
           backgroundColor: C.deep,
-          borderRadius: 16,
+          borderRadius: R.card,
           paddingLeft: 16,
           paddingRight: 14,
           paddingVertical: 12,

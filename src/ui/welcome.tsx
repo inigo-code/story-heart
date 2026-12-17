@@ -75,11 +75,11 @@ export function Welcome() {
         <RoundButton name="arrow-back" label="Back" onPress={() => setStep(step - 1)} />
         <View style={{ flex: 1, flexDirection: 'row', gap: 6 }} accessible accessibilityLabel={`Step ${step} of 2`}>
           {[1, 2].map((n) => (
-            <View key={n} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: n <= step ? C.ink : C.line }} />
+            <View key={n} style={{ flex: 1, height: 4, borderRadius: R.pill, backgroundColor: n <= step ? C.ink : C.line }} />
           ))}
         </View>
         <Pressable onPress={() => finish(true)} accessibilityRole="button" hitSlop={10} style={{ paddingHorizontal: 6 }}>
-          <T v="label" color={C.ink2} style={{ fontSize: 14 }}>
+          <T v="control" color={C.ink2}>
             Skip
           </T>
         </Pressable>
@@ -89,7 +89,7 @@ export function Welcome() {
           {step === 1 ? (
             <>
               <Rise reveal i={0}>
-                <T v="display" accessibilityRole="header" style={{ fontSize: 33, lineHeight: 37 }}>
+                <T v="display" accessibilityRole="header" style={{ fontSize: 32, lineHeight: 37 }}>
                   What do you like to read and hear?
                 </T>
                 <T v="body" color={C.ink2} style={{ marginTop: 10, fontSize: 16 }}>
@@ -124,7 +124,7 @@ export function Welcome() {
           ) : (
             <>
               <Rise reveal i={0}>
-                <T v="display" accessibilityRole="header" style={{ fontSize: 33, lineHeight: 37 }}>
+                <T v="display" accessibilityRole="header" style={{ fontSize: 32, lineHeight: 37 }}>
                   How long a day?
                 </T>
                 <T v="body" color={C.ink2} style={{ marginTop: 10, fontSize: 16 }}>
@@ -155,11 +155,11 @@ export function Welcome() {
                           borderWidth: on ? 2 : 1,
                           borderColor: on ? C.ink : C.outline,
                         }}>
-                        <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: on ? C.ink : C.band, alignItems: 'center', justifyContent: 'center' }}>
+                        <View style={{ width: 44, height: 44, borderRadius: R.pill, backgroundColor: on ? C.ink : C.band, alignItems: 'center', justifyContent: 'center' }}>
                           <Icon name={g.icon} size={22} color={on ? C.onInk : C.ink} />
                         </View>
                         <View style={{ flex: 1 }}>
-                          <T v="label" style={{ fontSize: 16 }}>{`${g.min} minutes`}</T>
+                          <T v="cardTitle">{`${g.min} minutes`}</T>
                           <T v="meta" color={C.ink2}>
                             {g.line}
                           </T>
@@ -197,7 +197,7 @@ function Hello({ onStart, onSkip }: { onStart: () => void; onSkip: () => void })
   const stage = Math.min(430, height * 0.48);
   return (
     <View style={{ flex: 1, backgroundColor: C.page }}>
-      <View style={{ height: insets.top + stage, backgroundColor: C.band, borderBottomLeftRadius: 34, borderBottomRightRadius: 34, overflow: 'hidden' }}>
+      <View style={{ height: insets.top + stage, backgroundColor: C.band, borderBottomLeftRadius: R.panel, borderBottomRightRadius: R.panel, overflow: 'hidden' }}>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 34 }} importantForAccessibility="no-hide-descendants">
           {books.map((b, i) => (
             // The fan's place and tilt sit on a plain view: Rise's entering animation ends on its own transform.
@@ -218,7 +218,7 @@ function Hello({ onStart, onSkip }: { onStart: () => void; onSkip: () => void })
       </View>
       <ScrollView bounces={false} style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingHorizontal: GUTTER + 2, paddingTop: 26, justifyContent: 'space-between', gap: 24, paddingBottom: insets.bottom + 14 }}>
         <Rise reveal i={4} style={{ gap: 12 }}>
-          <T v="display" accessibilityRole="header" style={{ fontSize: 35, lineHeight: 39 }}>
+          <T v="display" accessibilityRole="header" style={{ fontSize: 32, lineHeight: 37 }}>
             Every story you read and hear, in one place
           </T>
           <T v="body" color={C.ink2} style={{ fontSize: 16, lineHeight: 24 }}>
@@ -276,11 +276,11 @@ function Building({ likes, onDone }: { likes: string[]; onDone: () => void }) {
   const fill = useAnimatedStyle(() => ({ width: `${bar.get() * 100}%` }));
   return (
     <View style={{ flex: 1, backgroundColor: C.page, paddingTop: insets.top + 40, paddingBottom: insets.bottom + 14, paddingHorizontal: GUTTER }}>
-      <T v="display" accessibilityRole="header" style={{ fontSize: 33, lineHeight: 37 }}>
+      <T v="display" accessibilityRole="header" style={{ fontSize: 32, lineHeight: 37 }}>
         {ready ? 'Your shelf is ready' : 'Building your shelf'}
       </T>
-      <View style={{ height: 4, borderRadius: 2, backgroundColor: C.line, marginTop: 18, overflow: 'hidden' }}>
-        <Animated.View style={[{ height: 4, borderRadius: 2, backgroundColor: C.ink }, fill]} />
+      <View style={{ height: 4, borderRadius: R.pill, backgroundColor: C.line, marginTop: 18, overflow: 'hidden' }}>
+        <Animated.View style={[{ height: 4, borderRadius: R.pill, backgroundColor: C.ink }, fill]} />
       </View>
       <View style={{ flex: 1, justifyContent: 'center' }}>
         <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-end' }} importantForAccessibility="no-hide-descendants">
@@ -288,7 +288,7 @@ function Building({ likes, onDone }: { likes: string[]; onDone: () => void }) {
             <Dropping key={b.id} b={b} i={i} width={cw} />
           ))}
         </View>
-        <View style={{ height: 10, borderRadius: 5, backgroundColor: C.band, marginTop: -2, marginHorizontal: 6 }} />
+        <View style={{ height: 10, borderRadius: R.pill, backgroundColor: C.band, marginTop: -2, marginHorizontal: 6 }} />
       </View>
       <View style={{ gap: 14, marginBottom: 26 }}>
         {STEPS.map((s, i) => (

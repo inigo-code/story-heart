@@ -54,6 +54,10 @@ Static cuts per weight (`tools/fonts/make_fonts.py`); never set `fontWeight`.
   reading text (Regular, Italic).
 - **Inter**: the interface (Regular, Medium, SemiBold, Bold; Display for numbers).
 - **Bricolage Grotesque** and **DM Sans**: the designed covers' titles and authors, and the hero cards' titles.
+- **Thirteen steps:** 11.5, 13, 14, 15, 16, 18, 20, 23, 27, 32, 40, 48, 56. Most text takes a role (`T v="…"`): small 11.5,
+  meta 13, control 14 (chips, small buttons), body and label 15, card titles and fields 16, reading 18, sections and
+  numbers 23, titles 27, display 40. Lint warns at any other size. Only drawings go past it (the streak's number,
+  covers, shared pictures).
 - **Noto Sans Tamil** and **Noto Serif Tamil** are the Tamil partners, chosen by script (`fontFor`), with lines 1.3 times
   taller. Tamil never clips at 200%.
 
@@ -72,13 +76,16 @@ Static cuts per weight (`tools/fonts/make_fonts.py`); never set `fontWeight`.
 - Tab bar: a floating ink pill with five equal places (Home, Library, Articles, Podcasts, Quotes), each an icon with its name
   under it. The open tab sits in an orange capsule, its filled icon and name in near-black; every tab keeps its place,
   so nothing moves between tabs. No search in the bar: Library, Podcasts and Quotes each have their own. Profile and settings sit behind the round button at the top of Home.
+- Corners (`R`): 6 thumbnails, 10 small tiles, 14 fields, 18 cards, 22 wide cards, 26 sheets, 36 a page's coloured panel;
+  buttons, bars and rounds are pills.
 - Sections: serif head with a chevron when it opens more, an optional grey line under it; some sit on the soft band.
 - Covers in rows run off the right edge, each standing on a shelf plank. Nothing is drawn over a cover (real covers
   print their title anywhere): an audiobook shows headphones before the author's name under it.
 - Sliders: one `Track` (`src/ui/track.tsx`), an ink rail with a knob that glides to where it is let go; the progress
   page and the reader's place slider (in the page's colours) both use it.
 - Text never sits in a fixed height: chips, pills, fields, rows and cards take `minHeight`, so they grow with the
-  phone's text size up to 200% (Tamil included). Only the tab bar's labels hold their size.
+  phone's text size up to 200% (Tamil included). Only the tab bar (icons
+  and names) and the player's tool names hold their size, as their places can't grow.
 - Hero cards: today's free book and the library's featured books are wide cards in the book's colour, the cover tipped
   or standing on the right, a white "Read free" pill and a glass listen button.
 - Collections: white cards with the books stacked on the right (Apple Books' "More to Explore").
@@ -86,9 +93,16 @@ Static cuts per weight (`tools/fonts/make_fonts.py`); never set `fontWeight`.
   tried: their half-strength parts read as a play button half lit, so they went.) A new icon name goes into `MAP` in
   `tools/fonts/make_icon_fonts.py`.
 - Chips: outlined with an icon, ink with a check when chosen. Buttons: orange pills with near-black type (52, 40
-  small), white on colour, glass on colour, outlined in ink.
-- Book page (Apple Books): the page in the cover's colour, the cover, serif title, author with a chevron, a "Book" card
-  with Save and Read free, an "Audiobook" or "Read aloud" card, then a white sheet with About, the facts and more books.
+  small), white on colour, glass on colour, outlined in ink. An orange button that can't be pressed yet loses its orange:
+  the pressed tone with Ink 2 type, so its name can still be read.
+- Book page: a soft panel in the cover's colour at the top with the cover standing half out of it, the serif title with
+  its last word in the flame's italic, the author with a chevron, up to three facts in serif numbers (parts, hours, year),
+  then Read free and Listen side by side, the first line, About, the facts and more books, all on the page's own ground.
+- Fields (`Field`): the name above in Ink 2, always in sight; the empty field may hold a short hint ("If you like").
+- Rows (`Row`): in a `Group` they sit in from its edge; on a bare page their icons start on the page's text edge.
+- Loading: the shape of what is coming (`Shimmer`), never a bare spinner on an empty page. A spinner is for a button or
+  a row already there.
+- Long lists (`Page`'s `list`) draw only the rows near the screen.
 - Onboarding (Headway): a fan of covers on the band, one sentence, then one question a screen with big answers.
 
 ## Story Heart's own signatures
@@ -116,7 +130,8 @@ apps, build your own version of it and don't fail to be creative"). What is Stor
   diary; covers have a spine down their left edge.
 - **The ink tab bar:** one ink pill, a name under every icon; the open tab sits in an orange capsule, and no tab
   moves. Search is in the tabs, not the bar.
-- **A bookmark ribbon** drops onto a cover when the book goes on a shelf.
+- **A bookmark ribbon** slips out from between the pages at the book's foot when it goes on a shelf, hanging below the
+  cover and never over it.
 - **Three books for three shelves.** Putting a book on a shelf opens a sheet where Want to read, Reading now and Read
   it stand as three cloth-bound books of different heights on a plank; they rise in one by one, and the chosen one
   lifts and turns ink with its mark in the flame's orange. Search's add button springs into that shelf's mark.

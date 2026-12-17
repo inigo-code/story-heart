@@ -49,7 +49,7 @@ export function UpdatePrompt() {
     <Modal visible={u.isUpdatePending && !dismissed} transparent animationType="fade" onRequestClose={later} statusBarTranslucent navigationBarTranslucent>
       <Pressable onPress={later} accessibilityLabel="Later" style={{ flex: 1, backgroundColor: 'rgba(23,25,43,0.45)', justifyContent: 'flex-end' }}>
         <Pressable style={{ backgroundColor: C.page, borderTopLeftRadius: R.hero, borderTopRightRadius: R.hero, padding: 24, paddingBottom: 40, gap: 14 }}>
-          <View style={{ alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: C.line, marginBottom: 6 }} />
+          <View style={{ alignSelf: 'center', width: 36, height: 4, borderRadius: R.pill, backgroundColor: C.line, marginBottom: 6 }} />
           <T v="title" accessibilityRole="header">
             A new version is ready
           </T>

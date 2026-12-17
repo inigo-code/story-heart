@@ -111,7 +111,7 @@ export function SearchPanel({
         {status(q.trim() ? search : null)}
       </T>
       {search && !search.done ? (
-        <View style={{ height: 2, marginHorizontal: GUTTER, borderRadius: 1, backgroundColor: theme.line, overflow: 'hidden' }}>
+        <View style={{ height: 2, marginHorizontal: GUTTER, borderRadius: R.pill, backgroundColor: theme.line, overflow: 'hidden' }}>
           <View style={{ height: 2, width: `${Math.round(search.progress * 100)}%`, backgroundColor: theme.fg }} />
         </View>
       ) : null}
@@ -142,7 +142,7 @@ function HitRow({ hit, theme, onPress }: { hit: Hit; theme: ReaderTheme; onPress
   const tamil = hasTamil(text);
   return (
     <Tap onPress={onPress} accessibilityRole="button" accessibilityLabel={`Go to “${text.slice(0, 100)}”`} scale={0.99} style={{ paddingHorizontal: GUTTER, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.line }}>
-      <Text numberOfLines={3} style={{ fontFamily: fontFor(F.serif, text), fontSize: 15.5, lineHeight: Math.round(22 * (tamil ? TAMIL_LEADING : 1)), color: theme.mute }}>
+      <Text numberOfLines={3} style={{ fontFamily: fontFor(F.serif, text), fontSize: 16, lineHeight: Math.round(23 * (tamil ? TAMIL_LEADING : 1)), color: theme.mute }}>
         {hit.pre}
         <Text style={{ fontFamily: fontFor(F.title, hit.match), color: theme.fg }}>{hit.match}</Text>
         {hit.post}
@@ -155,7 +155,7 @@ function HitRow({ hit, theme, onPress }: { hit: Hit; theme: ReaderTheme; onPress
 export function SearchBar({ theme, at, count, onStep, onList, onDone }: { theme: ReaderTheme; at: number; count: number; onStep: (by: 1 | -1) => void; onList: () => void; onDone: () => void }) {
   const button = { width: 44, height: 44, alignItems: 'center' as const, justifyContent: 'center' as const };
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 52, paddingHorizontal: 6, borderRadius: 26, backgroundColor: theme.bar, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: theme.line }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 52, paddingHorizontal: 6, borderRadius: R.pill, backgroundColor: theme.bar, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: theme.line }}>
       <Tap onPress={() => onStep(-1)} disabled={at <= 0} accessibilityRole="button" accessibilityLabel="The place before" scale={0.9} style={[button, { opacity: at <= 0 ? 0.35 : 1 }]}>
         <Icon name="chevron-left" size={26} color={theme.fg} />
       </Tap>

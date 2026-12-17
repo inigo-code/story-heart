@@ -93,7 +93,7 @@ export default function Sources() {
           {busy ? (
             <ActivityIndicator size="small" color={C.onInk} />
           ) : (
-            <T v="label" color={there ? C.ink : C.onInk} style={{ fontSize: 14 }}>
+            <T v="control" color={there ? C.ink : C.onInk}>
               {there ? 'Open' : 'Add'}
             </T>
           )}

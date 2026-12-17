@@ -32,14 +32,14 @@ export function WhatsNew() {
             paddingTop: 24,
             paddingBottom: insets.bottom + 24,
           }}>
-          <View style={{ alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: C.line, marginBottom: 20 }} />
+          <View style={{ alignSelf: 'center', width: 36, height: 4, borderRadius: R.pill, backgroundColor: C.line, marginBottom: 20 }} />
           <T v="title" accessibilityRole="header" style={{ paddingHorizontal: 24, marginBottom: 14 }}>
             What&apos;s new
           </T>
           <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 24, gap: 14 }}>
             {WHATS_NEW.lines.map((l) => (
               <View key={l} style={{ flexDirection: 'row', gap: 10 }}>
-                <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: C.flame, marginTop: 8 }} />
+                <View style={{ width: 6, height: 6, borderRadius: R.pill, backgroundColor: C.flame, marginTop: 8 }} />
                 <T v="body" color={C.ink2} style={{ flex: 1 }}>
                   {l}
                 </T>

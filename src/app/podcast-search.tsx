@@ -81,8 +81,8 @@ export default function PodcastSearch() {
         ) : !q.trim() ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {GENRES.slice(1).map((x) => (
-              <Pressable key={x.id} onPress={() => setQ(x.label)} accessibilityRole="button" style={{ minHeight: 40, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: C.outline, justifyContent: 'center' }}>
-                <T v="label" style={{ fontSize: 14 }}>
+              <Pressable key={x.id} onPress={() => setQ(x.label)} accessibilityRole="button" style={{ minHeight: 40, paddingHorizontal: 14, borderRadius: R.md, borderWidth: 1, borderColor: C.outline, justifyContent: 'center' }}>
+                <T v="control">
                   {x.label}
                 </T>
               </Pressable>

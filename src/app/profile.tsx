@@ -97,7 +97,7 @@ export default function Profile() {
 
       <Rise i={2} style={{ marginHorizontal: GUTTER, marginTop: 12, borderRadius: R.hero, backgroundColor: C.deep, padding: 20, gap: 14 }}>
         <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
-          <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 48, height: 48, borderRadius: R.pill, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}>
             <Icon name={sync.email ? 'cloud-done' : 'lock'} size={22} color={C.white} filled />
           </View>
           <View style={{ flex: 1 }}>

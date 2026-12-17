@@ -4,7 +4,6 @@
 
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, FlatList, Modal, PixelRatio, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,6 +21,7 @@ import { useVolumeKeys } from '@/lib/volumeKeys';
 import { themeIdOf, themeOf } from '@/reader/look';
 import { openLog } from '@/ui/log';
 import { RoundButton, T } from '@/ui/parts';
+import { PageStatus } from '@/ui/statusBar';
 import { GUTTER } from '@/ui/theme';
 
 // A PDF in the reader: its pages one under another, each drawn by the phone (src/lib/pdf.ts) as it comes into view.
@@ -189,7 +189,7 @@ export function PdfReader({ b }: { b: Book }) {
   if (problem || !doc) {
     return (
       <View style={{ flex: 1, backgroundColor: theme.bg, alignItems: 'center', justifyContent: 'center', paddingHorizontal: GUTTER * 2 }}>
-        <StatusBar style={theme.dark ? 'light' : 'dark'} />
+        <PageStatus look={theme.dark ? 'light' : 'dark'} />
         <View style={{ position: 'absolute', top: insets.top + 8, left: 16 }}>
           <RoundButton name="close" label="Close" tone={tone} onPress={close} />
         </View>
@@ -206,7 +206,7 @@ export function PdfReader({ b }: { b: Book }) {
   const zoomHeight = zoomed ? Math.round(width * 2 * (doc.heights[zoomed.page] ?? 1.414)) : 0;
   return (
     <View style={{ flex: 1, backgroundColor: theme.dark ? theme.bg : '#E9E7E3' }}>
-      <StatusBar style={theme.dark ? 'light' : 'dark'} />
+      <PageStatus look={theme.dark ? 'light' : 'dark'} />
       <FlatList
         ref={list}
         data={Array.from({ length: doc.pages }, (_, i) => i)}

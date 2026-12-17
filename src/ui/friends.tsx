@@ -101,7 +101,7 @@ export function Reactions({ owner, entryId, list, onLight = true }: { owner: str
         accessibilityRole="button"
         accessibilityLabel={picking ? 'Close reactions' : 'React'}
         scale={0.9}
-        style={{ width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: ground }}>
+        style={{ width: 30, height: 30, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: ground }}>
         <Icon name={picking ? 'close' : 'add-reaction'} size={17} color={C.ink2} />
       </Tap>
     </View>
@@ -125,8 +125,8 @@ function PickEmoji({ emoji, on, onPress }: { emoji: string; on: boolean; onPress
         accessibilityRole="button"
         accessibilityLabel={`React ${emoji}`}
         scale={0.85}
-        style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.flameSoft : C.band }}>
-        <T style={{ fontSize: 19, lineHeight: 24 }}>{emoji}</T>
+        style={{ width: 36, height: 36, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.flameSoft : C.band }}>
+        <T style={{ fontSize: 20, lineHeight: 24 }}>{emoji}</T>
       </Tap>
     </Animated.View>
   );
@@ -161,7 +161,7 @@ function FeedCard({ user, e, reactions, width }: { user: string; e: FriendEntry;
           </T>
           {e.shelf === 'read' && e.rating ? <Stars value={e.rating} size={14} color={C.flame} /> : null}
           {e.shelf === 'reading' && percentOfFriend(e) ? (
-            <View style={{ height: 4, borderRadius: 2, backgroundColor: C.band, overflow: 'hidden', marginTop: 4 }}>
+            <View style={{ height: 4, borderRadius: R.pill, backgroundColor: C.band, overflow: 'hidden', marginTop: 4 }}>
               <View style={{ width: `${percentOfFriend(e)}%`, height: 4, backgroundColor: C.ink }} />
             </View>
           ) : null}
@@ -217,7 +217,7 @@ function FriendQuoteCard({ user, q, width }: { user: string; q: FriendQuote; wid
           {`${f.name.split(' ')[0]} kept a line · ${ago(q.createdAt)}`}
         </T>
       </View>
-      <T style={{ fontFamily: fontFor(F.serif, q.text), fontSize: 17, lineHeight: hasTamil(q.text) ? 29 : 24, color: C.ink }} numberOfLines={7}>
+      <T style={{ fontFamily: fontFor(F.serif, q.text), fontSize: 18, lineHeight: hasTamil(q.text) ? 31 : 26, color: C.ink }} numberOfLines={7}>
         {`“${q.text}”`}
       </T>
       <T v="meta" color={C.ink2} numberOfLines={1}>
@@ -262,7 +262,7 @@ export function FriendsLately({ i = 0 }: { i?: number }) {
                 {streak ? (
                   <View style={{ position: 'absolute', bottom: -6, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 1, backgroundColor: C.card, borderRadius: R.pill, paddingHorizontal: 5, paddingVertical: 1, borderWidth: 1, borderColor: C.line }}>
                     <Flame size={11} />
-                    <T v="small" style={{ fontSize: 10.5, lineHeight: 13 }} allowFontScaling={false}>
+                    <T v="small" style={{ lineHeight: 13 }} allowFontScaling={false}>
                       {streak}
                     </T>
                   </View>
@@ -324,7 +324,7 @@ export function BookFriends({ bookKey, flush }: { bookKey: string; flush?: boole
         {shown.slice(0, 3).map((g, i) => {
           const f = friendById(g.user)!;
           return (
-            <View key={g.user} style={{ marginLeft: i ? -10 : 0, borderRadius: 18, borderWidth: 2, borderColor: C.band }}>
+            <View key={g.user} style={{ marginLeft: i ? -10 : 0, borderRadius: R.pill, borderWidth: 2, borderColor: C.band }}>
               <FriendFace f={f} size={30} />
             </View>
           );
@@ -441,8 +441,8 @@ function TogetherRow({ t, book, mine }: { t: Together; book: BookRef; mine: numb
               <T v="small" color={C.ink2} numberOfLines={1} style={{ width: 64 }}>
                 {who as string}
               </T>
-              <View style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: C.line, overflow: 'hidden' }}>
-                <View style={{ width: `${Math.max(2, p as number)}%`, height: 6, borderRadius: 3, backgroundColor: color as string }} />
+              <View style={{ flex: 1, height: 6, borderRadius: R.pill, backgroundColor: C.line, overflow: 'hidden' }}>
+                <View style={{ width: `${Math.max(2, p as number)}%`, height: 6, borderRadius: R.pill, backgroundColor: color as string }} />
               </View>
               <T v="small" style={{ width: 38, textAlign: 'right' }}>{`${p as number}%`}</T>
             </View>

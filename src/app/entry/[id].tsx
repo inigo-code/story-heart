@@ -1,5 +1,4 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { Image } from 'expo-image';
 import { Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
@@ -20,7 +19,8 @@ import { BookFriends, FriendButtons, ReviewReplies, TogetherCard } from '@/ui/fr
 import { SummaryCard } from '@/ui/summary';
 import { QuoteCard } from '@/ui/quote';
 import { Button, Icon, RoundButton, SectionHead, T, useMiniRoom } from '@/ui/parts';
-import { C, F, GUTTER, R, fontFor, hasTamil } from '@/ui/theme';
+import { PageStatus } from '@/ui/statusBar';
+import { C, F, GUTTER, R, fontFor } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 import { Track } from '@/ui/track';
 
@@ -48,17 +48,17 @@ function Progress({ e }: { e: Entry }) {
     if (done && before !== 'read') setTimeout(() => openLog(e.id, true), 350);
   };
   const input = [
-    { fontFamily: F.sansSemi, fontSize: 17, color: C.ink, width: 96, height: 44, borderRadius: 12, backgroundColor: C.band, textAlign: 'center' as const, paddingHorizontal: 10 },
+    { fontFamily: F.sansSemi, fontSize: 16, color: C.ink, width: 96, height: 44, borderRadius: R.md, backgroundColor: C.band, textAlign: 'center' as const, paddingHorizontal: 10 },
     Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null,
   ];
   return (
     <View>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 14 }}>
         <Animated.View style={[{ flexDirection: 'row', alignItems: 'baseline' }, a]}>
           <T style={{ fontFamily: F.display, fontSize: 56, lineHeight: 62, letterSpacing: -1.5, color: C.ink }}>{percentOf(pct)}</T>
-          <T style={{ fontFamily: F.display, fontSize: 26, lineHeight: 30, color: C.ink2 }}>%</T>
+          <T style={{ fontFamily: F.display, fontSize: 27, lineHeight: 30, color: C.ink2 }}>%</T>
         </Animated.View>
-        <T v="metaM" color={C.ink2}>
+        <T v="metaM" color={C.ink2} style={{ flexShrink: 1, textAlign: 'right' }}>
           {shown !== null ? `Page ${shown.toLocaleString('en-IN')} of ${(pages ?? 0).toLocaleString('en-IN')}` : e.shelf === 'read' ? 'Finished' : 'Drag to where you are'}
         </T>
       </View>
@@ -246,7 +246,7 @@ function Details({ b }: { b: BookRef }) {
             About this book
           </T>
           <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button" accessibilityHint={open ? 'Shows less' : 'Shows all of it'}>
-            <T v="read" color={C.ink2} numberOfLines={open ? undefined : 6} style={{ marginTop: 8, fontSize: 16.5, lineHeight: hasTamil(info.about) ? 34 : 26 }}>
+            <T v="read" color={C.ink2} numberOfLines={open ? undefined : 6} style={{ marginTop: 8 }}>
               {info.about}
             </T>
             {info.about.length > 320 ? (
@@ -258,10 +258,10 @@ function Details({ b }: { b: BookRef }) {
         </View>
       ) : loading ? (
         <View style={{ paddingHorizontal: GUTTER, gap: 8 }}>
-          <View style={{ width: '50%', height: 18, borderRadius: 6, backgroundColor: C.band }} />
-          <View style={{ width: '100%', height: 12, borderRadius: 6, backgroundColor: C.band }} />
-          <View style={{ width: '90%', height: 12, borderRadius: 6, backgroundColor: C.band }} />
-          <View style={{ width: '70%', height: 12, borderRadius: 6, backgroundColor: C.band }} />
+          <View style={{ width: '50%', height: 18, borderRadius: R.pill, backgroundColor: C.band }} />
+          <View style={{ width: '100%', height: 12, borderRadius: R.pill, backgroundColor: C.band }} />
+          <View style={{ width: '90%', height: 12, borderRadius: R.pill, backgroundColor: C.band }} />
+          <View style={{ width: '70%', height: 12, borderRadius: R.pill, backgroundColor: C.band }} />
         </View>
       ) : null}
 
@@ -282,9 +282,9 @@ function Details({ b }: { b: BookRef }) {
           </T>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 12 }}>
             {info.author.photo ? (
-              <Image source={{ uri: info.author.photo }} style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: C.band }} contentFit="cover" cachePolicy="memory-disk" accessibilityIgnoresInvertColors />
+              <Image source={{ uri: info.author.photo }} style={{ width: 56, height: 56, borderRadius: R.pill, backgroundColor: C.band }} contentFit="cover" cachePolicy="memory-disk" accessibilityIgnoresInvertColors />
             ) : (
-              <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: C.band, alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ width: 56, height: 56, borderRadius: R.pill, backgroundColor: C.band, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name="person" size={26} color={C.ink2} />
               </View>
             )}
@@ -314,11 +314,13 @@ function Details({ b }: { b: BookRef }) {
           <SectionHead title={`More by ${by}`} />
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 14, paddingTop: 14 }}>
             {free.map((x) => (
-              <Tap key={x.id} onPress={() => router.push(`/book/${x.id}`)} accessibilityRole="button" accessibilityLabel={`${x.title}. Free to read here`} scale={0.97} style={{ width: 100 }}>
+              <Tap key={x.id} onPress={() => router.push(`/book/${x.id}`)} accessibilityRole="button" accessibilityLabel={`${x.title}. Free to ${x.audiobook ? 'read or listen to' : 'read'} here`} scale={0.97} style={{ width: 100 }}>
                 <BookCover b={x} width={100} flat />
-                <View style={{ alignSelf: 'flex-start', marginTop: 8, paddingHorizontal: 8, minHeight: 22, borderRadius: R.pill, backgroundColor: C.ink, justifyContent: 'center' }}>
-                  <T v="meta" color={C.onInk} style={{ fontSize: 12 }}>
-                    {x.audiobook ? 'Free · Read or listen' : 'Free to read'}
+                <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 8, paddingHorizontal: 9, minHeight: 24, borderRadius: R.pill, backgroundColor: C.ink }}>
+                  {/* Headphones when it can be heard too, as under every cover. */}
+                  {x.audiobook ? <Icon name="headphones" size={14} color={C.onInk} /> : null}
+                  <T v="metaM" color={C.onInk}>
+                    Free
                   </T>
                 </View>
                 <T v="meta" numberOfLines={2} style={{ marginTop: 4 }}>
@@ -342,7 +344,7 @@ function Details({ b }: { b: BookRef }) {
                   {r.title}
                 </T>
                 {r.year ? (
-                  <T v="meta" color={C.mute} style={{ fontSize: 12 }}>
+                  <T v="meta" color={C.mute}>
                     {r.year}
                   </T>
                 ) : null}
@@ -383,7 +385,7 @@ export default function EntryPage() {
 
   return (
     <View style={{ flex: 1, backgroundColor: bg }}>
-      <StatusBar style="light" />
+      <PageStatus look="light" />
       <ScrollView style={{ marginTop: insets.top + 56 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <Rise i={0} style={{ alignItems: 'center' }}>
           <RefCover b={b} width={150} />
@@ -400,13 +402,13 @@ export default function EntryPage() {
           </T>
         </Rise>
 
-        <Rise i={2} style={{ flexDirection: 'row', justifyContent: 'center', gap: 10, marginTop: 20, paddingHorizontal: GUTTER }}>
+        <Rise i={2} style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, marginTop: 20, paddingHorizontal: GUTTER }}>
           <Button kind="light" small icon={e ? SHELF_ICON[e.shelf] : 'add'} label={e ? shelfName(e.shelf) : 'Put it on a shelf'} onPress={() => chooseShelf(b)} />
           {freeId ? <Button kind="glass" small icon="menu-book" label="Free to read here" onPress={() => router.push(`/book/${freeId}`)} /> : null}
         </Rise>
         {b.source === 'hand' ? null : <SummaryCard title={b.title} author={b.authors} />}
 
-        <View style={{ backgroundColor: C.page, marginTop: 26, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 24, paddingHorizontal: GUTTER, paddingBottom: insets.bottom + 40 + mini, minHeight: 520 }}>
+        <View style={{ backgroundColor: C.page, marginTop: 26, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, paddingTop: 24, paddingHorizontal: GUTTER, paddingBottom: insets.bottom + 40 + mini, minHeight: 520 }}>
           <BookFriends bookKey={b.key} flush />
           <TogetherCard book={b} mine={e ? Math.round(e.percent * 100) : 0} />
           <FriendButtons book={b} />

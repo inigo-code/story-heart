@@ -41,8 +41,8 @@ export function MenuHost() {
     <Modal visible={!!m} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={close}>
       <SheetBackdrop onPress={close} accessibilityLabel="Close">
         {m ? (
-          <SheetPressable style={{ backgroundColor: C.page, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 10, paddingBottom: insets.bottom + 14 }}>
-            <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: C.line, marginBottom: 12 }} />
+          <SheetPressable style={{ backgroundColor: C.page, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, paddingTop: 10, paddingBottom: insets.bottom + 14 }}>
+            <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: R.pill, backgroundColor: C.line, marginBottom: 12 }} />
             <T v="label" color={C.ink2} numberOfLines={1} style={{ paddingHorizontal: GUTTER, marginBottom: 6 }}>
               {m.title}
             </T>
@@ -121,8 +121,8 @@ function AskSheet({ ask }: { ask: NonNullable<typeof asking> }) {
     ask.done(o.secure ? v : v.trim());
   };
   return (
-    <SheetPressable style={{ backgroundColor: C.page, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 10, paddingHorizontal: GUTTER, paddingBottom: insets.bottom + 16, gap: 14 }}>
-      <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: C.line }} />
+    <SheetPressable style={{ backgroundColor: C.page, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, paddingTop: 10, paddingHorizontal: GUTTER, paddingBottom: insets.bottom + 16, gap: 14 }}>
+      <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: R.pill, backgroundColor: C.line }} />
       <T v="section">{ask.title}</T>
       {o.sub ? (
         <T v="meta" color={C.ink2} style={{ marginTop: -8 }}>
@@ -145,7 +145,7 @@ function AskSheet({ ask }: { ask: NonNullable<typeof asking> }) {
         returnKeyType={o.lines ? 'default' : 'done'}
         onSubmitEditing={o.lines ? undefined : save}
         accessibilityLabel={ask.title}
-        style={[{ minHeight: o.lines ? 104 : 52, maxHeight: 180, borderRadius: R.md, backgroundColor: C.band, paddingHorizontal: 16, paddingVertical: o.lines ? 12 : 0, ...inputFont(F.sans, 17, v), color: C.ink }, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null]}
+        style={[{ minHeight: o.lines ? 104 : 52, maxHeight: 180, borderRadius: R.md, backgroundColor: C.band, paddingHorizontal: 16, paddingVertical: o.lines ? 12 : 0, ...inputFont(F.sans, 16, v), color: C.ink }, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null]}
       />
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Button kind="outline" label="Cancel" style={{ flex: 1 }} onPress={closeAsk} />

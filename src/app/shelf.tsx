@@ -45,7 +45,7 @@ export default function ShelfPage() {
               accessibilityState={{ selected: sel }}
               accessibilityLabel={`${x.label}, ${n}`}
               style={{ flex: 1, minHeight: 40, borderRadius: R.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: sel ? C.card : 'transparent' }}>
-              <T v="label" color={sel ? C.ink : C.ink2} style={{ fontSize: 13.5 }} numberOfLines={1}>
+              <T v="control" color={sel ? C.ink : C.ink2} numberOfLines={1}>
                 {x.short}
               </T>
               {n ? (
@@ -71,7 +71,7 @@ export default function ShelfPage() {
           key={s}
           style={{ marginTop: 40 }}
           art={
-            <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: C.band, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 72, height: 72, borderRadius: R.pill, backgroundColor: C.band, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name={SHELF_ICON[s]} size={32} color={C.ink2} />
             </View>
           }

@@ -29,7 +29,7 @@ function KeyIdeasCard({ k, i = 3 }: { k: KeyIdeas; i?: number }) {
         accessibilityLabel={`Summary. ${k.ideas.length} key ideas in ${minutesOf(k)} minutes`}
         scale={0.985}
         style={{ marginHorizontal: 18, marginTop: 10, backgroundColor: 'rgba(0,0,0,0.18)', borderRadius: R.card, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <View style={{ width: 46, height: 46, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: 46, height: 46, borderRadius: R.sm, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="lightbulb" color={C.white} filled />
         </View>
         <View style={{ flex: 1 }}>
@@ -87,16 +87,16 @@ export function KeyTile({ k, width, part }: { k: KeyIdeas; width: number; part?:
     <Tap onPress={() => (tick(), router.push({ pathname: '/ideas/[id]', params: { id: k.id } }))} accessibilityRole="button" accessibilityLabel={`${k.title}, ${k.author}. Key ideas in ${minutesOf(k)} minutes`} scale={0.97} style={{ width }}>
       <Cover width={width} title={k.title} author={k.author} art={artFor(k.title)} />
       {part ? (
-        <View style={{ height: 3, borderRadius: 2, backgroundColor: C.band, marginTop: 8, overflow: 'hidden' }}>
+        <View style={{ height: 3, borderRadius: R.pill, backgroundColor: C.band, marginTop: 8, overflow: 'hidden' }}>
           <View style={{ width: `${Math.max(6, Math.round(part * 100))}%`, height: 3, backgroundColor: C.flame }} />
         </View>
       ) : null}
       {/* Wraps within the tile at larger text sizes; on one line it ran into the next tile. */}
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 4, marginTop: part ? 6 : 8 }}>
-        <View style={{ marginTop: 2 }}>
+        <View style={{ marginTop: 1 }}>
           <Icon name="schedule" size={13} color={C.ink2} />
         </View>
-        <T v="meta" color={C.ink2} style={{ fontSize: 12, flex: 1 }}>
+        <T v="small" color={C.ink2} style={{ flex: 1 }}>
           {`${minutesOf(k)} min · ${k.ideas.length} ideas`}
         </T>
       </View>

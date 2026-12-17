@@ -12,7 +12,7 @@ import { MiniPlayer } from '@/ui/miniPlayer';
 import { tick } from '@/ui/motion';
 import { Icon, T, useMiniRoom } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
-import { C, TAB_BAR, lift } from '@/ui/theme';
+import { C, R, TAB_BAR, lift } from '@/ui/theme';
 
 // Story Heart's own tab bar: one solid ink pill with five equal places, each an icon with its name under it. The open
 // tab sits in an orange capsule, icon and name together, and the capsule slides to the tab you tap (the one thing that
@@ -46,7 +46,7 @@ function TabFace({ tab, i, slot, x }: { tab: (typeof TABS)[number]; i: number; s
   const rest = useAnimatedStyle(() => ({ opacity: x.get() < 0 || !slot ? 1 : Math.min(1, Math.abs(x.get() - (6 + i * slot)) / (slot * 0.6)) }));
   const face = (color: string, filled: boolean) => (
     <>
-      <Icon name={tab.icon} size={22} color={color} filled={filled} />
+      <Icon name={tab.icon} size={22} color={color} filled={filled} fixed />
       <T v="label" color={color} allowFontScaling={false} numberOfLines={1} style={{ fontSize: 11.5, lineHeight: 15 }}>
         {tab.label}
       </T>
@@ -177,7 +177,7 @@ export default function TabsLayout() {
 
 const styles = StyleSheet.create({
   face: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', gap: 3 },
-  capsule: { position: 'absolute', top: 7, left: 3, bottom: 7, borderRadius: 26, backgroundColor: C.flame },
+  capsule: { position: 'absolute', top: 7, left: 3, bottom: 7, borderRadius: R.pill, backgroundColor: C.flame },
   bar: {
     height: TAB_BAR.height,
     borderRadius: TAB_BAR.height / 2,

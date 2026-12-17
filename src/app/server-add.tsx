@@ -1,13 +1,13 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { Platform, TextInput, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { View } from 'react-native';
 
 import { libraries, signIn } from '@/lib/abs';
 import { SignIn, feed } from '@/lib/opds';
 import { addServer, hostOf, isHome, removeServer, tidyUrl, unsafe, type ServerKind } from '@/lib/servers';
 import { tick } from '@/ui/motion';
-import { Button, Chip, Page, T } from '@/ui/parts';
-import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
+import { Button, Chip, Field, Page, T, type FieldRef } from '@/ui/parts';
+import { C, GUTTER } from '@/ui/theme';
 
 // Add one of the reader's own libraries: a catalogue (OPDS: Kavita, Calibre-Web, Calibre, Komga, COPS, Ubooquity) or
 // an Audiobookshelf server. It's tried before it's kept, and a plain line says what went wrong. The password goes to
@@ -22,8 +22,9 @@ export default function AddLibrary() {
   const [pass, setPass] = useState('');
   const [trying, setTrying] = useState(false);
   const [problem, setProblem] = useState('');
-  const field = [{ minHeight: 52, borderRadius: R.md, backgroundColor: C.band, paddingHorizontal: 16, color: C.ink }, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null];
-  const typed = (v: string) => [...field, inputFont(F.sans, 16, v)];
+  const nameField = useRef<FieldRef>(null);
+  const userField = useRef<FieldRef>(null);
+  const passField = useRef<FieldRef>(null);
 
   const save = async () => {
     if (!url.trim() || trying) return;
@@ -60,7 +61,7 @@ export default function AddLibrary() {
 
   return (
     <Page title="Add a library">
-      <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: GUTTER, marginTop: 4 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: GUTTER, marginTop: 4 }}>
         <Chip label="Catalogue (OPDS)" on={kind === 'opds'} onPress={() => setKind('opds')} />
         <Chip label="Audiobookshelf" on={kind === 'abs'} onPress={() => setKind('abs')} />
       </View>
@@ -69,22 +70,46 @@ export default function AddLibrary() {
           ? 'For Kavita, Calibre-Web, Calibre’s content server, Komga, COPS and Ubooquity. Kavita’s address holds its key, so it needs no password.'
           : 'Your Audiobookshelf server’s address, and the name and password you sign in with.'}
       </T>
-      <View style={{ gap: 10, paddingHorizontal: GUTTER, marginTop: 18 }}>
-        <TextInput
+      <View style={{ gap: 16, paddingHorizontal: GUTTER, marginTop: 20 }}>
+        <Field
+          label="Address"
+          hint={kind === 'opds' ? 'https://books.example.com/opds' : 'https://abs.example.com'}
           value={url}
           onChangeText={setUrl}
-          placeholder={kind === 'opds' ? 'Address, like https://books.example.com/opds' : 'Address, like https://abs.example.com'}
-          placeholderTextColor={C.mute}
-          selectionColor={C.flame}
           autoCapitalize="none"
           autoCorrect={false}
           keyboardType="url"
           accessibilityLabel="Address"
-          style={typed(url)}
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => nameField.current?.focus()}
         />
-        <TextInput value={name} onChangeText={setName} placeholder="A name for it (if you like)" placeholderTextColor={C.mute} selectionColor={C.flame} accessibilityLabel="Name" style={typed(name)} />
-        <TextInput value={user} onChangeText={setUser} placeholder={kind === 'opds' ? 'Name to sign in (if it asks)' : 'Name to sign in'} placeholderTextColor={C.mute} selectionColor={C.flame} autoCapitalize="none" autoCorrect={false} accessibilityLabel="Name to sign in" style={typed(user)} />
-        <TextInput value={pass} onChangeText={setPass} placeholder="Password" placeholderTextColor={C.mute} selectionColor={C.flame} secureTextEntry autoCapitalize="none" accessibilityLabel="Password" style={typed(pass)} />
+        <Field label="What to call it" hint="If you like" ref={nameField} value={name} onChangeText={setName} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => userField.current?.focus()} />
+        <Field
+          label="Name to sign in"
+          hint={kind === 'opds' ? 'If it asks' : undefined}
+          ref={userField}
+          value={user}
+          onChangeText={setUser}
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="username"
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => passField.current?.focus()}
+        />
+        <Field
+          label="Password"
+          hint={kind === 'opds' ? 'If it asks' : undefined}
+          ref={passField}
+          value={pass}
+          onChangeText={setPass}
+          secureTextEntry
+          autoCapitalize="none"
+          autoComplete="current-password"
+          returnKeyType="go"
+          onSubmitEditing={() => void save()}
+        />
       </View>
       {/^http:\/\//i.test(tidyUrl(url || 'x')) && url.trim() && isHome(tidyUrl(url)) ? (
         <T v="meta" color={C.ink2} style={{ paddingHorizontal: GUTTER, marginTop: 12 }}>

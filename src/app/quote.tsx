@@ -14,7 +14,7 @@ import { HIGHLIGHTS, type HighlightId } from '@/reader/look';
 import { tintOf } from '@/ui/cover';
 import { RefCover, artOf, progressLine } from '@/ui/diary';
 import { tick } from '@/ui/motion';
-import { Button, Icon, RoundButton, T, Toggle } from '@/ui/parts';
+import { Button, Icon, KeyboardRoom, RoundButton, T, Toggle, useKeyboardReveal } from '@/ui/parts';
 import { friendsNow } from '@/lib/friends';
 import { QuoteStory } from '@/ui/quote';
 import { C, F, GUTTER, R, fontFor, hasTamil, inputFont } from '@/ui/theme';
@@ -88,6 +88,9 @@ export default function QuotePage() {
   const tamil = hasTamil(text);
   const web = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null;
   const story = useRef<ComponentRef<typeof View>>(null);
+  const list = useRef<ComponentRef<typeof ScrollView>>(null);
+  const at = useRef(0);
+  const keyboard = useKeyboardReveal((y) => list.current?.scrollTo({ y, animated: true }), () => at.current, insets.top + 64);
   const share = async () => {
     tick();
     try {
@@ -133,7 +136,8 @@ export default function QuotePage() {
           <ChooseBook onPick={setBook} />
         </ScrollView>
       ) : (
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 8, paddingBottom: insets.bottom + 40 }}>
+        <KeyboardRoom {...keyboard}>
+        <ScrollView ref={list} onScroll={(e) => void (at.current = e.nativeEvent.contentOffset.y)} scrollEventThrottle={32} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 8, paddingBottom: insets.bottom + 40 }}>
           {/* The slip of paper the quote is written on. */}
           <View style={{ borderRadius: R.card, backgroundColor: C.paper, overflow: 'hidden', minHeight: 230 }}>
             <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, backgroundColor: tint }} />
@@ -150,7 +154,7 @@ export default function QuotePage() {
                 placeholderTextColor={C.mute}
                 selectionColor={C.flame}
                 accessibilityLabel="The quote"
-                style={[{ minHeight: 120, fontFamily: fontFor(F.serif, text), fontSize: tamil ? 18 : 21, lineHeight: tamil ? 31 : 29, color: C.ink, padding: 0, textAlignVertical: 'top' }, web]}
+                style={[{ minHeight: 120, fontFamily: fontFor(F.serif, text), fontSize: tamil ? 18 : 20, lineHeight: tamil ? 31 : 29, color: C.ink, padding: 0, textAlignVertical: 'top' }, web]}
               />
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: 'rgba(0,0,0,0.07)' }}>
                 <RefCover b={book} width={26} flat />
@@ -158,7 +162,7 @@ export default function QuotePage() {
                   <T v="metaM" numberOfLines={1}>
                     {book.title}
                   </T>
-                  <T v="meta" color={C.ink2} numberOfLines={1} style={{ fontSize: 12.5 }}>
+                  <T v="meta" color={C.ink2} numberOfLines={1}>
                     {book.authors.split(',')[0]}
                   </T>
                 </View>
@@ -196,7 +200,7 @@ export default function QuotePage() {
               placeholderTextColor={C.mute}
               selectionColor={C.flame}
               accessibilityLabel="Your note"
-              style={[{ flex: 1, minHeight: 90, borderRadius: R.md, backgroundColor: C.band, padding: 14, ...inputFont(F.italic, 16.5, note, 23), color: C.ink, textAlignVertical: 'top' }, web]}
+              style={[{ flex: 1, minHeight: 90, borderRadius: R.md, backgroundColor: C.band, padding: 14, ...inputFont(F.italic, 16, note, 23), color: C.ink, textAlignVertical: 'top' }, web]}
             />
           </View>
 
@@ -229,8 +233,8 @@ export default function QuotePage() {
                       accessibilityState={{ checked: color === h.id }}
                       accessibilityLabel={h.name}
                       style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-                      <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: color === h.id ? C.ink : 'transparent' }}>
-                        <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: h.color }} />
+                      <View style={{ width: 32, height: 32, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: color === h.id ? C.ink : 'transparent' }}>
+                        <View style={{ width: 24, height: 24, borderRadius: R.pill, backgroundColor: h.color }} />
                       </View>
                     </Pressable>
                   ))}
@@ -251,6 +255,7 @@ export default function QuotePage() {
             </View>
           ) : null}
         </ScrollView>
+        </KeyboardRoom>
       )}
     </View>
   );

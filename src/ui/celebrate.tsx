@@ -26,7 +26,7 @@ import { Flame } from './flame';
 import { Button, T } from './parts';
 import { Burst, Embers, Medal, RollNumber, milestoneOf, nextMilestone } from './streakFx';
 import { toast } from './toast';
-import { C, F } from './theme';
+import { C, F, R } from './theme';
 
 // The streak celebration, Story Heart's own: reading by lamplight. When the day's goal is met the screen dims to a
 // lamp-lit page, Ember rises cheering, and the day takes its place on this week's shelf as a new spine, coloured like a
@@ -144,8 +144,8 @@ function Celebration({ streak, onDone }: { streak: number; onDone: () => void })
 
         <Animated.View style={[{ alignItems: 'center', marginTop: 22 }, wordStyle]}>
           <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
-            <T style={{ fontFamily: F.display, fontSize: 64, lineHeight: 70, color: PAGE, letterSpacing: -1.5 }}>Day </T>
-            <RollNumber from={Math.max(0, streak - 1)} to={streak} delay={1100} height={70} style={{ fontFamily: F.display, fontSize: 64, lineHeight: 70, color: PAGE, letterSpacing: -1.5 }} />
+            <T style={{ fontFamily: F.display, fontSize: 56, lineHeight: 62, color: PAGE, letterSpacing: -1.5 }}>Day </T>
+            <RollNumber from={Math.max(0, streak - 1)} to={streak} delay={1100} height={62} style={{ fontFamily: F.display, fontSize: 56, lineHeight: 62, color: PAGE, letterSpacing: -1.5 }} />
           </View>
           <T v="bodyM" color="rgba(251,243,226,0.75)" style={{ fontSize: 16 }}>
             {streak === 1 ? 'Your reading streak begins tonight' : 'of your reading streak'}
@@ -160,7 +160,7 @@ function Celebration({ streak, onDone }: { streak: number; onDone: () => void })
               <T v="meta" color="rgba(251,243,226,0.7)">
                 {`${next.n - streak} ${next.n - streak === 1 ? 'day' : 'days'} to your ${next.name.toLowerCase()} badge`}
               </T>
-              <View style={{ alignSelf: 'stretch', height: 6, borderRadius: 3, backgroundColor: 'rgba(251,243,226,0.15)', overflow: 'hidden' }}>
+              <View style={{ alignSelf: 'stretch', height: 6, borderRadius: R.pill, backgroundColor: 'rgba(251,243,226,0.15)', overflow: 'hidden' }}>
                 <Progress part={streak / next.n} />
               </View>
             </View>
@@ -173,7 +173,7 @@ function Celebration({ streak, onDone }: { streak: number; onDone: () => void })
               <Spine key={i} i={i} read={d.read} today={i === weekday} height={46 + Math.min(40, d.minutes) * 0.9 + (i % 3) * 6} delay={1200 + i * 140} />
             ))}
           </View>
-          <View style={{ width: 7 * 36 + 20, height: 6, borderRadius: 3, backgroundColor: '#6B4A2E', marginTop: 2 }} />
+          <View style={{ width: 7 * 36 + 20, height: 6, borderRadius: R.pill, backgroundColor: '#6B4A2E', marginTop: 2 }} />
           <View style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}>
             {DAYS.map((d, i) => (
               <T key={i} v="small" color={i === weekday ? PAGE : 'rgba(251,243,226,0.45)'} allowFontScaling={false} style={{ width: 30, textAlign: 'center' }}>
@@ -203,7 +203,7 @@ function Progress({ part }: { part: number }) {
     p.set(withDelay(1700, withTiming(Math.min(1, part), { duration: 900, easing: Easing.out(Easing.cubic), reduceMotion: RM })));
   }, [p, part]);
   const a = useAnimatedStyle(() => ({ width: `${p.get() * 100}%` }));
-  return <Animated.View style={[{ height: 6, borderRadius: 3, backgroundColor: C.flame }, a]} />;
+  return <Animated.View style={[{ height: 6, borderRadius: R.pill, backgroundColor: C.flame }, a]} />;
 }
 
 /** Mounted once at the root: shows the celebration whenever progress reports today's goal met, but never over a book

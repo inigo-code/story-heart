@@ -56,7 +56,7 @@ export default function ProfileEdit() {
       <Rise i={0} style={{ alignItems: 'center', marginTop: 4, gap: 10 }}>
         <Tap onPress={photoMenu} accessibilityRole="button" accessibilityLabel={p.photo ? 'Change your photo' : 'Add a photo'} scale={0.96} disabled={busy}>
           <Avatar uri={p.photo} name={name} size={112} />
-          <View style={{ position: 'absolute', right: 0, bottom: 0, width: 36, height: 36, borderRadius: 18, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: C.page }}>
+          <View style={{ position: 'absolute', right: 0, bottom: 0, width: 36, height: 36, borderRadius: R.pill, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: C.page }}>
             <Icon name={busy ? 'hourglass-empty' : 'photo-camera'} size={17} color={C.onInk} filled />
           </View>
         </Tap>

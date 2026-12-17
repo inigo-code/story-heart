@@ -37,6 +37,7 @@ import { openLog } from '@/ui/log';
 import { SheetBackdrop, SheetPressable, Tap, tick } from '@/ui/motion';
 import { Button, Icon, RoundButton, T, type IconName } from '@/ui/parts';
 import { Track } from '@/ui/track';
+import { PageStatus } from '@/ui/statusBar';
 import { C, F, GUTTER, R, TAMIL_LEADING, fontFor, hasTamil } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
@@ -490,7 +491,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.bg }}>
-      <StatusBar style={theme.dark ? 'light' : 'dark'} />
+      <PageStatus look={theme.dark ? 'light' : 'dark'} />
       <View style={{ flex: 1, marginTop: insets.top, marginBottom: insets.bottom }}>
         <ReaderView ref={view} onMessage={onMessage} background={theme.bg} />
         {/* A strip fills the screen, as webtoon apps have it: its page and place show with the controls. */}
@@ -549,7 +550,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
               <T v="metaM" color={theme.fg} numberOfLines={1} style={{ flex: 1 }}>
                 {(page ? `Page ${page.current + 1} of ${page.total}` : chapterShown) || ' '}
               </T>
-              <T color={theme.fg} style={{ fontFamily: F.display, fontSize: 26, lineHeight: 30, letterSpacing: -0.5, marginLeft: 12 }}>
+              <T color={theme.fg} style={{ fontFamily: F.display, fontSize: 27, lineHeight: 30, letterSpacing: -0.5, marginLeft: 12 }}>
                 {`${pct}%`}
               </T>
             </View>
@@ -580,9 +581,9 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
                   accessibilityRole="button"
                   accessibilityLabel="Read aloud from this page"
                   scale={0.95}
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 16, borderRadius: 20, backgroundColor: C.flame }}>
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 16, borderRadius: R.pill, backgroundColor: C.flame }}>
                   <Icon name="record-voice-over" size={18} color={C.onFlame} />
-                  <T v="label" color={C.onFlame} style={{ fontSize: 14 }}>
+                  <T v="control" color={C.onFlame}>
                     Read aloud
                   </T>
                 </Tap>
@@ -633,7 +634,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
             </Tap>
           ) : null}
           <Tap onPress={keep} accessibilityRole="button" accessibilityLabel="Highlight this line and keep it in Quotes" scale={0.96} style={styles.keepButton}>
-            <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: highlightColor(look.highlight) }} />
+            <View style={{ width: 14, height: 14, borderRadius: R.pill, backgroundColor: highlightColor(look.highlight) }} />
             <T v="label" color={C.onFlame}>
               Highlight
             </T>
@@ -648,8 +649,8 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
 
       <Modal visible={!!sheet} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setSheet(null)}>
         <SheetBackdrop onPress={() => setSheet(null)} accessibilityLabel="Close">
-          <SheetPressable style={{ backgroundColor: theme.bar, borderTopLeftRadius: 26, borderTopRightRadius: 26, maxHeight: '82%', paddingBottom: insets.bottom + 16 }}>
-            <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: theme.line, marginTop: 10, marginBottom: 14 }} />
+          <SheetPressable style={{ backgroundColor: theme.bar, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, maxHeight: '82%', paddingBottom: insets.bottom + 16 }}>
+            <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: R.pill, backgroundColor: theme.line, marginTop: 10, marginBottom: 14 }} />
             {sheet === 'contents' ? (
               <Contents toc={toc} marks={marks} highlights={highlights} theme={theme} current={place?.chapter} name={chapterName} onPick={go} onRemove={(cfi) => removeBookmark(b.id, cfi)} />
             ) : sheet === 'look' ? (
@@ -702,7 +703,7 @@ function Waiting({ b, theme, phase, part, onRetry, onClose }: { b: Book; theme: 
         {line}
       </T>
       {phase === 'getting' ? (
-        <View style={{ marginTop: 18, width: 160, height: 4, borderRadius: 2, backgroundColor: theme.line, overflow: 'hidden' }}>
+        <View style={{ marginTop: 18, width: 160, height: 4, borderRadius: R.pill, backgroundColor: theme.line, overflow: 'hidden' }}>
           <View style={{ width: `${Math.round((part ?? 0.04) * 100)}%`, height: 4, backgroundColor: theme.fg }} />
         </View>
       ) : null}
@@ -715,12 +716,12 @@ function Waiting({ b, theme, phase, part, onRetry, onClose }: { b: Book; theme: 
 function HighlightBar({ q, theme, onColour, onNote, onRemove }: { q: Quote; theme: ReaderTheme; onColour: (c: HighlightId) => void; onNote: () => void; onRemove: () => void }) {
   const on = (q.color ?? 'yellow') as HighlightId;
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 52, paddingHorizontal: 6, borderRadius: 26, backgroundColor: theme.bar, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: theme.line }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 52, paddingHorizontal: 6, borderRadius: R.pill, backgroundColor: theme.bar, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: theme.line }}>
       <View style={{ flexDirection: 'row' }} accessibilityRole="radiogroup" accessibilityLabel="Highlight colour">
         {HIGHLIGHTS.map((h) => (
           <Tap key={h.id} onPress={() => onColour(h.id)} accessibilityRole="radio" accessibilityState={{ checked: on === h.id }} accessibilityLabel={h.name} scale={0.9} style={{ width: 40, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-            <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: on === h.id ? theme.fg : 'transparent' }}>
-              <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: h.color }} />
+            <View style={{ width: 28, height: 28, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: on === h.id ? theme.fg : 'transparent' }}>
+              <View style={{ width: 20, height: 20, borderRadius: R.pill, backgroundColor: h.color }} />
             </View>
           </Tap>
         ))}
@@ -768,7 +769,7 @@ function Contents({
           ] as const
         ).map(([id, label]) => (
           <Tap key={id} onPress={() => setTab(id)} accessibilityRole="tab" accessibilityState={{ selected: tab === id }} scale={0.97} style={{ paddingVertical: 4 }}>
-            <T v="section" color={tab === id ? theme.fg : theme.mute} style={{ fontSize: 19, lineHeight: 24 }}>
+            <T v="section" color={tab === id ? theme.fg : theme.mute} style={{ fontSize: 20, lineHeight: 24 }}>
               {label}
             </T>
           </Tap>
@@ -781,13 +782,13 @@ function Contents({
               .sort((a, c) => compareCfi(a.cfi!, c.cfi!))
               .map((q) => (
                 <Tap key={q.id} onPress={() => onPick(q.cfi!)} accessibilityRole="button" accessibilityLabel={`Go to “${q.text.slice(0, 80)}”`} scale={0.99} style={[row, { paddingLeft: GUTTER, alignItems: 'stretch', gap: 12 }]}>
-                  <View style={{ width: 4, borderRadius: 2, backgroundColor: highlightColor(q.color) }} />
+                  <View style={{ width: 4, borderRadius: R.pill, backgroundColor: highlightColor(q.color) }} />
                   <View style={{ flex: 1, gap: 4 }}>
-                    <T color={theme.fg} numberOfLines={3} style={{ fontFamily: fontFor(F.serif, q.text), fontSize: 15.5, lineHeight: Math.round(22 * (hasTamil(q.text) ? TAMIL_LEADING : 1)) }}>
+                    <T color={theme.fg} numberOfLines={3} style={{ fontFamily: fontFor(F.serif, q.text), fontSize: 16, lineHeight: Math.round(23 * (hasTamil(q.text) ? TAMIL_LEADING : 1)) }}>
                       {q.text}
                     </T>
                     {q.note ? (
-                      <T color={theme.mute} numberOfLines={2} style={{ fontFamily: fontFor(F.italic, q.note), fontSize: 14.5, lineHeight: Math.round(20 * (hasTamil(q.note) ? TAMIL_LEADING : 1)) }}>
+                      <T color={theme.mute} numberOfLines={2} style={{ fontFamily: fontFor(F.italic, q.note), fontSize: 15, lineHeight: Math.round(21 * (hasTamil(q.note) ? TAMIL_LEADING : 1)) }}>
                         {q.note}
                       </T>
                     ) : null}
@@ -814,7 +815,7 @@ function Contents({
                   <T v={on ? 'label' : 'body'} color={theme.fg} style={{ flex: 1, fontSize: t.depth ? 15 : 16 }} numberOfLines={2}>
                     {label}
                   </T>
-                  {on ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: theme.fg }} /> : null}
+                  {on ? <View style={{ width: 8, height: 8, borderRadius: R.pill, backgroundColor: theme.fg }} /> : null}
                 </Tap>
               );
             })
@@ -854,7 +855,7 @@ function Contents({
 /** A word's meanings, in the page's colours, with where they come from. */
 function DefineSheet({ word, found, theme }: { word: string; found: Answer | null; theme: ReaderTheme }) {
   const head = (w: string) => (
-    <T color={theme.fg} accessibilityRole="header" style={{ fontFamily: fontFor(F.serif, w), fontSize: 28, lineHeight: Math.round(34 * (hasTamil(w) ? TAMIL_LEADING : 1)) }}>
+    <T color={theme.fg} accessibilityRole="header" style={{ fontFamily: fontFor(F.serif, w), fontSize: 27, lineHeight: Math.round(34 * (hasTamil(w) ? TAMIL_LEADING : 1)) }}>
       {w}
     </T>
   );
@@ -897,7 +898,7 @@ function DefineSheet({ word, found, theme }: { word: string; found: Answer | nul
                       {s.def}
                     </T>
                     {s.ex ? (
-                      <T color={theme.mute} style={{ fontFamily: fontFor(F.italic, s.ex), fontSize: 15.5, lineHeight: 22 }}>
+                      <T color={theme.mute} style={{ fontFamily: fontFor(F.italic, s.ex), fontSize: 16, lineHeight: 23 }}>
                         {s.ex}
                       </T>
                     ) : null}
@@ -963,7 +964,7 @@ function ComicSheet({ how, look, theme, setLook, onPick }: { how: ComicHow; look
           const on = t.id === themeIdOf(look);
           return (
             <Tap key={t.id} onPress={() => setLook({ theme: t.id, themeSet: true })} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${t.name} page`} scale={0.94} style={{ alignItems: 'center', gap: 6, flex: 1 }}>
-              <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: t.bg, borderWidth: on ? 3 : StyleSheet.hairlineWidth * 2, borderColor: on ? theme.fg : theme.line }} />
+              <View style={{ width: 44, height: 44, borderRadius: R.pill, backgroundColor: t.bg, borderWidth: on ? 3 : StyleSheet.hairlineWidth * 2, borderColor: on ? theme.fg : theme.line }} />
               <T v="small" color={on ? theme.fg : theme.mute}>
                 {t.name}
               </T>
@@ -987,8 +988,8 @@ function LookLabel({ theme, children }: { theme: ReaderTheme; children: string }
 /** A switch drawn in the page's ink, so it belongs to whichever page is open. */
 function PageSwitch({ on, theme }: { on: boolean; theme: ReaderTheme }) {
   return (
-    <View style={{ width: 46, height: 28, borderRadius: 14, padding: 3, backgroundColor: on ? theme.fg : theme.line, alignItems: on ? 'flex-end' : 'flex-start' }}>
-      <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: on ? theme.bg : theme.bar }} />
+    <View style={{ width: 46, height: 28, borderRadius: R.pill, padding: 3, backgroundColor: on ? theme.fg : theme.line, alignItems: on ? 'flex-end' : 'flex-start' }}>
+      <View style={{ width: 22, height: 22, borderRadius: R.pill, backgroundColor: on ? theme.bg : theme.bar }} />
     </View>
   );
 }
@@ -998,7 +999,7 @@ function Spacing({ gap, color }: { gap: number; color: string }) {
   return (
     <View style={{ gap, alignItems: 'flex-start' }}>
       {[22, 22, 14].map((w, k) => (
-        <View key={k} style={{ width: w, height: 2.5, borderRadius: 1.25, backgroundColor: color }} />
+        <View key={k} style={{ width: w, height: 2.5, borderRadius: R.pill, backgroundColor: color }} />
       ))}
     </View>
   );
@@ -1022,7 +1023,7 @@ function LookSheet({ look, theme, setLook }: { look: ReaderLook; theme: ReaderTh
 
       {/* The page as it will read. */}
       <View style={[card, { backgroundColor: now.bg, borderColor: now.line, paddingHorizontal: 18, paddingVertical: 16, marginTop: -6 }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <T color={now.mute} style={{ fontFamily: F.sans, fontSize: 12, marginBottom: 6 }}>
+        <T color={now.mute} style={{ fontFamily: F.sans, fontSize: 13, marginBottom: 6 }}>
           Chapter 1
         </T>
         <T color={now.fg} numberOfLines={3} style={{ fontFamily: face, fontSize: Math.min(look.size, 26), lineHeight: Math.min(look.size, 26) * look.leading, textAlign: look.justify ? 'justify' : 'left' }}>
@@ -1038,7 +1039,7 @@ function LookSheet({ look, theme, setLook }: { look: ReaderLook; theme: ReaderTh
             return (
               <Tap key={t.id} onPress={() => setLook({ theme: t.id, themeSet: true })} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={t.name} scale={0.94} style={{ flex: 1 }}>
                 <View style={{ height: 72, borderRadius: R.md, backgroundColor: t.bg, borderWidth: on ? 2.5 : StyleSheet.hairlineWidth * 2, borderColor: on ? theme.fg : theme.line, alignItems: 'center', justifyContent: 'center', gap: 2 }}>
-                  <T color={t.fg} style={{ fontFamily: F.serif, fontSize: 22, lineHeight: 26 }}>
+                  <T color={t.fg} style={{ fontFamily: F.serif, fontSize: 23, lineHeight: 26 }}>
                     Aa
                   </T>
                   <T color={t.mute} style={{ fontFamily: F.sans, fontSize: 11.5 }}>
@@ -1067,11 +1068,11 @@ function LookSheet({ look, theme, setLook }: { look: ReaderLook; theme: ReaderTh
           {/* One dot a size, the chosen one larger and dark: where the size sits between the smallest and largest. */}
           <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4 }}>
             {SIZES.map((z, k) => (
-              <View key={z} style={{ width: k === at ? 10 : 5, height: k === at ? 10 : 5, borderRadius: 5, backgroundColor: k <= at ? theme.fg : theme.line }} />
+              <View key={z} style={{ width: k === at ? 10 : 5, height: k === at ? 10 : 5, borderRadius: R.pill, backgroundColor: k <= at ? theme.fg : theme.line }} />
             ))}
           </View>
           <Tap onPress={() => step(1)} disabled={at === SIZES.length - 1} accessibilityRole="button" accessibilityLabel="Larger type" scale={0.9} style={{ width: 60, height: 56, alignItems: 'center', justifyContent: 'center', opacity: at === SIZES.length - 1 ? 0.35 : 1 }}>
-            <T color={theme.fg} style={{ fontFamily: face, fontSize: 25, lineHeight: 30 }}>
+            <T color={theme.fg} style={{ fontFamily: face, fontSize: 27, lineHeight: 32 }}>
               A
             </T>
           </Tap>
@@ -1083,7 +1084,7 @@ function LookSheet({ look, theme, setLook }: { look: ReaderLook; theme: ReaderTh
         <View style={{ flexDirection: 'row', gap: 10 }}>
           {(['serif', 'sans'] as const).map((f) => (
             <Tap key={f} onPress={() => setLook({ family: f })} accessibilityRole="radio" accessibilityState={{ checked: look.family === f }} accessibilityLabel={f === 'serif' ? 'Serif, like a printed book' : 'Sans, plain and open'} scale={0.97} style={choice(look.family === f)}>
-              <T color={theme.fg} style={{ fontFamily: f === 'serif' ? F.serif : F.sans, fontSize: 24, lineHeight: 28 }}>
+              <T color={theme.fg} style={{ fontFamily: f === 'serif' ? F.serif : F.sans, fontSize: 23, lineHeight: 28 }}>
                 Aa
               </T>
               <T v="small" color={look.family === f ? theme.fg : theme.mute}>
@@ -1155,5 +1156,5 @@ const styles = StyleSheet.create({
   top: { position: 'absolute', top: 0, left: 0, right: 0, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 10, borderBottomWidth: StyleSheet.hairlineWidth },
   bottom: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: GUTTER, paddingTop: 14, borderTopWidth: StyleSheet.hairlineWidth },
   keep: { position: 'absolute', alignSelf: 'center', flexDirection: 'row', gap: 10 },
-  keepButton: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 46, paddingHorizontal: 20, borderRadius: 23, backgroundColor: C.flame },
+  keepButton: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 46, paddingHorizontal: 20, borderRadius: R.pill, backgroundColor: C.flame },
 });

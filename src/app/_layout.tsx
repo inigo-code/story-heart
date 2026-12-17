@@ -6,7 +6,6 @@ import { useFonts } from 'expo-font';
 import { NavigationBar } from 'expo-navigation-bar';
 import { Stack, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Platform, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
@@ -21,10 +20,12 @@ import { entry, setProgress } from '@/lib/diary';
 import { onFinished } from '@/lib/player';
 // Podcasts' sync sources, registered before the first sync.
 import '@/lib/podSync';
+import { startFollowedCheck } from '@/lib/podcasts';
 import { startProblemLog } from '@/lib/problemReport';
 import { retryWaiting } from '@/lib/articles';
 import { startShareIntake } from '@/lib/shareIntake';
 import { startAutoDownload } from '@/lib/autoDownload';
+import { RootStatus } from '@/ui/statusBar';
 import { markShown, noteTouch, whenShown } from '@/lib/start';
 import { startTidy } from '@/lib/tidy';
 import { useSettings } from '@/lib/settings';
@@ -127,6 +128,7 @@ export default function RootLayout() {
   useEffect(() => warmLibrary(), []);
   useEffect(() => startTidy(), []);
   useEffect(() => startAbsSync(), []);
+  useEffect(() => startFollowedCheck(), []);
   useEffect(() => startAutoDownload(), []);
   // The reading reminder is set again each time the app opens, so a changed time or a restored phone always holds.
   // Both after the splash has gone, so they don't share its fade.
@@ -154,7 +156,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <View style={{ flex: 1, backgroundColor: C.page }} onLayout={firstDrawn} onTouchStart={noteTouch}>
-        <StatusBar style={DARK ? 'light' : 'dark'} />
+        <RootStatus />
         {/* The system's buttons sit on the page, with no grey scrim (enforceContrast is off in app.json). */}
         <NavigationBar style={DARK ? 'light' : 'dark'} />
         {!s.onboarded ? (

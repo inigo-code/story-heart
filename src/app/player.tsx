@@ -4,7 +4,6 @@
 
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { ActivityIndicator, Modal, PanResponder, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
@@ -24,6 +23,7 @@ import { Icon, RoundButton, T } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
 import { toast } from '@/ui/toast';
 import { Track } from '@/ui/track';
+import { PageStatus } from '@/ui/statusBar';
 import { C, GUTTER, R } from '@/ui/theme';
 
 // The player, as the audiobook and podcast apps have it: what's playing, large, on its book's own colour (the cover's
@@ -171,7 +171,7 @@ export default function PlayerPage() {
         </Defs>
         <Rect width="100%" height="100%" fill="url(#shade)" />
       </Svg>
-      <StatusBar style="light" />
+      <PageStatus look="light" />
       <ScrollView
         style={{ marginTop: insets.top, marginBottom: insets.bottom }}
         contentContainerStyle={{ flexGrow: 1, paddingTop: 8, paddingBottom: 16 }}
@@ -264,7 +264,7 @@ export default function PlayerPage() {
             accessibilityRole="button"
             accessibilityLabel={s.buffering ? 'Loading. Pause' : s.playing ? 'Pause' : s.failed ? 'Try again' : 'Play'}
             scale={0.92}
-            style={{ width: 78, height: 78, borderRadius: 39, backgroundColor: C.flame, alignItems: 'center', justifyContent: 'center', marginHorizontal: 8 }}>
+            style={{ width: 78, height: 78, borderRadius: R.pill, backgroundColor: C.flame, alignItems: 'center', justifyContent: 'center', marginHorizontal: 8 }}>
             {s.buffering ? <ActivityIndicator size={74} color={C.onFlame} style={StyleSheet.absoluteFill} /> : null}
             <Icon name={s.failed ? 'refresh' : s.playing ? 'pause' : 'play-arrow'} size={s.buffering ? 34 : 44} color={C.onFlame} filled />
           </Tap>
@@ -313,8 +313,8 @@ export default function PlayerPage() {
 
       <Modal visible={!!sheet} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setSheet(null)}>
         <SheetBackdrop onPress={() => setSheet(null)} accessibilityLabel="Close">
-          <SheetPressable style={{ backgroundColor: C.page, borderTopLeftRadius: 26, borderTopRightRadius: 26, maxHeight: '78%', paddingBottom: insets.bottom + 16 }}>
-            <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: C.line, marginTop: 10, marginBottom: 10 }} />
+          <SheetPressable style={{ backgroundColor: C.page, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, maxHeight: '78%', paddingBottom: insets.bottom + 16 }}>
+            <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: R.pill, backgroundColor: C.line, marginTop: 10, marginBottom: 10 }} />
             {sheet === 'more' ? null : (
               <T v="section" style={{ paddingHorizontal: GUTTER, marginBottom: 6 }}>
                 {SHEET_TITLES[sheet ?? 'parts']}
@@ -463,9 +463,10 @@ function Tool({ icon, label, a11y, on, onPress, onLongPress }: { icon: IconName;
   return (
     <Tap onPress={onPress} onLongPress={onLongPress} accessibilityRole="button" accessibilityLabel={a11y} scale={0.92} style={{ minWidth: 56, minHeight: 60, alignItems: 'center', justifyContent: 'center', gap: 5 }}>
       <View style={{ width: 44, height: 36, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.flame : 'rgba(255,255,255,0.14)' }}>
-        <Icon name={icon} size={21} color={on ? C.onFlame : C.white} />
+        <Icon name={icon} size={21} color={on ? C.onFlame : C.white} fixed />
       </View>
-      <T v="small" color={on ? C.white : 'rgba(255,255,255,0.78)'} numberOfLines={1}>
+      {/* Five or six names in one row: they grow a little with the phone's text, then hold, or they ran together. */}
+      <T v="small" color={on ? C.white : 'rgba(255,255,255,0.78)'} numberOfLines={1} maxFontSizeMultiplier={1.15}>
         {label}
       </T>
     </Tap>
@@ -494,14 +495,14 @@ function SpeedPicker({ rate }: { rate: number }) {
     tick();
     setRate(Math.round(Math.max(SLOWEST, Math.min(FASTEST, r)) * 10) / 10);
   };
-  const round = { width: 56, height: 56, borderRadius: 28, alignItems: 'center' as const, justifyContent: 'center' as const, backgroundColor: C.band };
+  const round = { width: 56, height: 56, borderRadius: R.pill, alignItems: 'center' as const, justifyContent: 'center' as const, backgroundColor: C.band };
   return (
     <View style={{ paddingHorizontal: GUTTER, paddingBottom: 8, gap: 18 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Tap onPress={() => to(rate - STEP)} disabled={rate <= SLOWEST} accessibilityRole="button" accessibilityLabel="Slower" scale={0.9} style={[round, { opacity: rate <= SLOWEST ? 0.4 : 1 }]}>
           <Icon name="remove" size={26} color={C.ink} />
         </Tap>
-        <T v="numeral" style={{ fontSize: 44, lineHeight: 50 }} accessibilityLiveRegion="polite">
+        <T v="numeral" style={{ fontSize: 48, lineHeight: 54 }} accessibilityLiveRegion="polite">
           {speedLabel(rate)}
         </T>
         <Tap onPress={() => to(rate + STEP)} disabled={rate >= FASTEST} accessibilityRole="button" accessibilityLabel="Faster" scale={0.9} style={[round, { opacity: rate >= FASTEST ? 0.4 : 1 }]}>
@@ -513,7 +514,7 @@ function SpeedPicker({ rate }: { rate: number }) {
           const on = Math.abs(v - rate) < 0.01;
           return (
             <Tap key={v} onPress={() => to(v)} accessibilityRole="button" accessibilityState={{ selected: on }} scale={0.94} style={{ minHeight: 40, minWidth: 58, paddingHorizontal: 12, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.ink : C.band }}>
-              <T v="label" color={on ? C.onInk : C.ink} style={{ fontSize: 14 }}>
+              <T v="control" color={on ? C.onInk : C.ink}>
                 {speedLabel(v)}
               </T>
             </Tap>
@@ -576,9 +577,9 @@ function Queue({ queue, onPlay }: { queue: Playable[]; onPlay: (q: Playable) => 
       {queue.map((q, i) => (
         <View key={q.key} style={[styles.row, { gap: 4, paddingRight: 8 }]}>
           <Tap onPress={() => onPlay(q)} accessibilityRole="button" accessibilityLabel={`Play ${q.title} now`} scale={0.99} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}>
-            {q.art ? <Image source={{ uri: sized(q.art, 44) }} style={{ width: 44, height: 44, borderRadius: 8, backgroundColor: C.band }} contentFit="cover" cachePolicy="memory-disk" /> : <View style={{ width: 44, height: 44, borderRadius: 8, backgroundColor: C.band }} />}
+            {q.art ? <Image source={{ uri: sized(q.art, 44) }} style={{ width: 44, height: 44, borderRadius: R.xs, backgroundColor: C.band }} contentFit="cover" cachePolicy="memory-disk" /> : <View style={{ width: 44, height: 44, borderRadius: R.xs, backgroundColor: C.band }} />}
             <View style={{ flex: 1, minWidth: 0 }}>
-              <T v="label" numberOfLines={2} style={{ fontSize: 14.5 }}>
+              <T v="control" numberOfLines={2}>
                 {q.title}
               </T>
               <T v="small" color={C.mute} numberOfLines={1}>

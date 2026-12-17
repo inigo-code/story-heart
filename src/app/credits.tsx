@@ -24,7 +24,7 @@ export default function Credits() {
       <Rise i={0} style={{ paddingHorizontal: GUTTER, gap: 10, marginTop: 6 }}>
         {CREDITS.map(([icon, head, line]) => (
           <View key={head} style={{ flexDirection: 'row', gap: 14, padding: 16, borderRadius: R.card, backgroundColor: C.band }}>
-            <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 36, height: 36, borderRadius: R.pill, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name={icon} size={19} color={C.ink2} />
             </View>
             <View style={{ flex: 1, gap: 3 }}>

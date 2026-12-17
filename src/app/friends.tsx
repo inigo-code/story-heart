@@ -148,7 +148,7 @@ export default function Friends() {
       title="Friends"
       onRefresh={reload}
       actions={
-        <Tap onPress={reload} accessibilityRole="button" accessibilityLabel="Refresh" scale={0.92} style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: C.card, borderWidth: 1, borderColor: C.line }}>
+        <Tap onPress={reload} accessibilityRole="button" accessibilityLabel="Refresh" scale={0.92} style={{ width: 40, height: 40, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: C.card, borderWidth: 1, borderColor: C.line }}>
           {loading ? <ActivityIndicator size="small" color={C.ink2} /> : <Icon name="refresh" size={21} />}
         </Tap>
       }>
@@ -235,8 +235,8 @@ export default function Friends() {
                       </View>
                     ) : null}
                   </View>
-                  <View style={{ height: 8, borderRadius: 4, backgroundColor: C.band, overflow: 'hidden' }}>
-                    <View style={{ width: `${Math.max(2, (b.minutes / top) * 100)}%`, height: 8, borderRadius: 4, backgroundColor: b.you ? C.flame : C.ink }} />
+                  <View style={{ height: 8, borderRadius: R.pill, backgroundColor: C.band, overflow: 'hidden' }}>
+                    <View style={{ width: `${Math.max(2, (b.minutes / top) * 100)}%`, height: 8, borderRadius: R.pill, backgroundColor: b.you ? C.flame : C.ink }} />
                   </View>
                 </View>
                 <T v="metaM" style={{ minWidth: 54, textAlign: 'right' }}>{`${b.minutes} min`}</T>

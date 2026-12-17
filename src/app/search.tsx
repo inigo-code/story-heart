@@ -138,7 +138,7 @@ function Pill({ icon, label }: { icon: 'menu-book' | 'auto-stories' | 'headphone
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 24, paddingLeft: 7, paddingRight: 9, borderRadius: R.pill, backgroundColor: C.band }}>
       <Icon name={icon} size={14} color={C.ink2} />
-      <T v="meta" color={C.ink2} style={{ fontSize: 12.5 }}>
+      <T v="meta" color={C.ink2}>
         {label}
       </T>
     </View>
@@ -204,9 +204,9 @@ export default function Search() {
                   onPress={() => setQ(k)}
                   accessibilityRole="button"
                   scale={0.95}
-                  style={{ minHeight: 44, paddingLeft: 12, paddingRight: 16, borderRadius: 12, borderWidth: 1, borderColor: C.outline, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  style={{ minHeight: 44, paddingLeft: 12, paddingRight: 16, borderRadius: R.md, borderWidth: 1, borderColor: C.outline, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <Icon name={(KIND_ICON[k] ?? 'book') as never} size={20} />
-                  <T v="label" style={{ fontSize: 14 }}>
+                  <T v="control">
                     {k}
                   </T>
                 </Tap>
@@ -345,7 +345,7 @@ export default function Search() {
                 onPress={() => router.push({ pathname: '/podcast-search', params: { q: q.trim() } })}
                 accessibilityRole="button"
                 style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: GUTTER, marginTop: 18, padding: 16, borderRadius: R.card, borderWidth: 1, borderColor: C.line, backgroundColor: pressed ? C.press : C.card })}>
-                <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.band, alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ width: 44, height: 44, borderRadius: R.pill, backgroundColor: C.band, alignItems: 'center', justifyContent: 'center' }}>
                   <Icon name="podcasts" size={21} />
                 </View>
                 <View style={{ flex: 1 }}>
@@ -363,7 +363,7 @@ export default function Search() {
                 onPress={() => router.push({ pathname: '/add', params: { q: q.trim() } })}
                 accessibilityRole="button"
                 style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: GUTTER, marginTop: 18, padding: 16, borderRadius: R.card, borderWidth: 1, borderColor: C.line, backgroundColor: pressed ? C.press : C.card })}>
-                <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.band, alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ width: 44, height: 44, borderRadius: R.pill, backgroundColor: C.band, alignItems: 'center', justifyContent: 'center' }}>
                   <Icon name="edit" size={21} />
                 </View>
                 <View style={{ flex: 1 }}>

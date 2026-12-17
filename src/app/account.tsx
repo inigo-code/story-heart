@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Platform, TextInput, View } from 'react-native';
+import { View } from 'react-native';
 
 import { removeMyPhotos } from '@/lib/profile';
 import { REVIEW_EMAIL, accountsOn, deleteAccount, sendCode, signInReview, signOut, syncNow, useSync, verifyCode } from '@/lib/sync';
 import { Rise, tick } from '@/ui/motion';
-import { Button, Group, Icon, Page, T } from '@/ui/parts';
+import { Button, Field, Group, Icon, Page, T } from '@/ui/parts';
 import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
@@ -30,7 +30,6 @@ export default function Account() {
   const [problem, setProblem] = useState('');
   const [deleting, setDeleting] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  const field = [{ minHeight: 52, borderRadius: R.md, backgroundColor: C.band, paddingHorizontal: 16, color: C.ink }, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null];
   const valid = /^\S+@\S+\.\S+$/.test(email.trim());
   // Play's reviewers sign in with a password (see REVIEW_EMAIL); everyone else gets a code.
   const review = email.trim().toLowerCase() === REVIEW_EMAIL;
@@ -172,47 +171,30 @@ export default function Account() {
           Have your diary on all your phones. We email you a code to sign in.
         </T>
       </Rise>
-      <Rise i={1} style={{ gap: 10, paddingHorizontal: GUTTER, marginTop: 20 }}>
-        <TextInput
+      <Rise i={1} style={{ gap: 16, paddingHorizontal: GUTTER, marginTop: 20 }}>
+        <Field
+          label="Your email address"
+          hint="name@example.com"
+          accessibilityLabel="Your email address"
           value={email}
           onChangeText={(v) => (setEmail(v), setSent(false))}
-          placeholder="Your email address"
-          placeholderTextColor={C.mute}
-          selectionColor={C.flame}
           autoCapitalize="none"
           autoCorrect={false}
           autoComplete="email"
           keyboardType="email-address"
-          accessibilityLabel="Email address"
-          style={[...field, inputFont(F.sans, 16, email)]}
           onSubmitEditing={send}
         />
         {sent && review ? (
-          <TextInput
-            value={code}
-            onChangeText={setCode}
-            placeholder="Password"
-            placeholderTextColor={C.mute}
-            selectionColor={C.flame}
-            secureTextEntry
-            autoCapitalize="none"
-            autoCorrect={false}
-            accessibilityLabel="Password"
-            style={[...field, inputFont(F.sans, 16, code)]}
-            onSubmitEditing={verify}
-          />
+          <Field label="Password" value={code} onChangeText={setCode} secureTextEntry autoCapitalize="none" autoCorrect={false} autoComplete="current-password" onSubmitEditing={verify} />
         ) : sent ? (
-          <TextInput
+          <Field
+            label="The code from the email"
             value={code}
             onChangeText={(v) => setCode(v.replace(/\D/g, '').slice(0, 8))}
-            placeholder="The code from the email"
-            placeholderTextColor={C.mute}
-            selectionColor={C.flame}
             keyboardType="number-pad"
             autoComplete="one-time-code"
             textContentType="oneTimeCode"
-            accessibilityLabel="Code from the email"
-            style={[...field, inputFont(F.sansDisplay, 22, code), { letterSpacing: 4 }]}
+            style={[inputFont(F.sansDisplay, 23, code), { letterSpacing: 4 }]}
             onSubmitEditing={verify}
           />
         ) : null}

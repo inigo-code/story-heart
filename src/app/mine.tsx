@@ -30,6 +30,8 @@ const comicFile = (name: string) => /\.(cbz|cbt)$/i.test(name);
 
 const KIND: Record<Mine['format'], string> = { epub: 'EPUB', pdf: 'PDF', mobi: 'Kindle', fb2: 'FB2', fbz: 'FB2', cbz: 'Comic', cbt: 'Comic', txt: 'Text', md: 'Markdown', html: 'Web page', docx: 'Word', odt: 'OpenDocument', rtf: 'RTF' };
 
+type Line = { key: string } & ({ audio: MyAudio } | { book: Mine } | { folder: { uri: string; name: string }; note?: string } | { file: FolderFile; from: string });
+
 export default function YourBooks() {
   const router = useRouter();
   const st = useMyBooks();
@@ -119,8 +121,58 @@ export default function YourBooks() {
     toast(m.server ? 'Removed from this phone. It’s still on your server.' : 'Removed. The original file stays where it was.', undefined, 'delete-outline');
   };
 
+  // The page's long part, a line at a time: the books, then each folder with the files in it not opened yet. A shelf can
+  // run to hundreds, and only the lines near the screen are drawn.
+  const lines: Line[] = [
+    ...audio.map((a) => ({ key: `a${a.id}`, audio: a })),
+    ...books.map((m) => ({ key: `b${m.id}`, book: m })),
+    ...st.folders.flatMap((f): Line[] => {
+      const files = scans[f.uri];
+      // Of the kind chosen above (a folder's audiobooks are listed with the others).
+      const fresh = files?.filter((x) => !x.id && (shelf === 'all' || (shelf === 'comics' ? comicFile(x.name) : shelf === 'ebooks' && !comicFile(x.name)))) ?? [];
+      const note =
+        files === null
+          ? 'This folder can’t be opened now. It may have moved. Add it again to see its books.'
+          : fresh.length
+            ? undefined
+            : files?.length || audioIn[f.uri]
+              ? 'Every book in it is above.'
+              : 'No books in it yet.';
+      return [{ key: f.uri, folder: f, note }, ...(files ? fresh : []).map((x) => ({ key: `${f.uri}|${x.uri}`, file: x, from: f.name }))];
+    }),
+  ];
+  const row = (l: Line) => {
+    if ('audio' in l) {
+      const a = l.audio;
+      return (
+        <AudioRow
+          a={a}
+          onOpen={() => open(a.id)}
+          onRemove={() => {
+            tick();
+            removeAudio(a.id);
+            toast(a.folder ? 'Removed from Story Heart. The files stay in your folder.' : 'Removed from this phone.', undefined, 'delete-outline');
+          }}
+        />
+      );
+    }
+    if ('book' in l) return <MineRow m={l.book} onOpen={() => open(l.book.id)} onRemove={() => remove(l.book)} />;
+    if ('file' in l) return <FileRow x={l.file} onOpen={() => fromFolder(l.file, folderTitle(l.from))} />;
+    return (
+      <FolderHead
+        name={folderTitle(l.folder.name)}
+        note={l.note}
+        onRemove={() => {
+          tick();
+          removeFolder(l.folder.uri);
+          toast('Folder taken off. Its books you opened stay.', undefined, 'folder-off');
+        }}
+      />
+    );
+  };
+
   return (
-    <Page title="Your books">
+    <Page title="Your books" list={{ data: lines, keyOf: (l) => l.key, row }}>
       {phone ? (
         <Rise i={1} style={{ flexDirection: 'row', gap: 10, paddingHorizontal: GUTTER, marginTop: 4 }}>
           <Button label={busy ? 'Adding…' : 'Add files'} icon="note-add" style={{ flex: 1 }} onPress={add} busy={busy} />
@@ -158,23 +210,7 @@ export default function YourBooks() {
           </View>
         ) : null}
         {books.length || audio.length ? (
-          <View style={{ marginTop: 6 }}>
-            {audio.map((a) => (
-              <AudioRow
-                key={a.id}
-                a={a}
-                onOpen={() => open(a.id)}
-                onRemove={() => {
-                  tick();
-                  removeAudio(a.id);
-                  toast(a.folder ? 'Removed from Story Heart. The files stay in your folder.' : 'Removed from this phone.', undefined, 'delete-outline');
-                }}
-              />
-            ))}
-            {books.map((m) => (
-              <MineRow key={m.id} m={m} onOpen={() => open(m.id)} onRemove={() => remove(m)} />
-            ))}
-          </View>
+          <View style={{ height: 6 }} />
         ) : (
           <T v="body" color={C.ink2} style={{ paddingHorizontal: GUTTER, marginTop: 8 }}>
             {phone ? 'No books of your own yet. EPUB, PDF, Kindle without DRM, comics, Word and text files read here; MP3, M4B and other audio play as audiobooks. For an audiobook, pick its files together, or add its folder.' : 'On your phone, your own files are added here.'}
@@ -182,55 +218,43 @@ export default function YourBooks() {
         )}
       </View>
 
-      {st.folders.map((f) => {
-        const files = scans[f.uri];
-        // Its files not opened yet, of the kind chosen above (a folder's audiobooks are listed with the others).
-        const fresh = files?.filter((x) => !x.id && (shelf === 'all' || (shelf === 'comics' ? comicFile(x.name) : shelf === 'ebooks' && !comicFile(x.name)))) ?? [];
-        return (
-          <View key={f.uri} style={{ marginTop: 28 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: GUTTER, paddingRight: 8 }}>
-              <Icon name="folder" size={20} color={C.ink2} filled />
-              <T v="section" numberOfLines={1} style={{ flex: 1, marginLeft: 8 }}>
-                {folderTitle(f.name)}
-              </T>
-              <Tap
-                onPress={() => {
-                  tick();
-                  removeFolder(f.uri);
-                  toast('Folder taken off. Its books you opened stay.', undefined, 'folder-off');
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={`Stop showing ${folderTitle(f.name)}`}
-                scale={0.9}
-                style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name="close" size={20} color={C.ink2} />
-              </Tap>
-            </View>
-            {files === null ? (
-              <T v="meta" color={C.ink2} style={{ paddingHorizontal: GUTTER }}>
-                This folder can’t be opened now. It may have moved. Add it again to see its books.
-              </T>
-            ) : !fresh.length ? (
-              <T v="meta" color={C.ink2} style={{ paddingHorizontal: GUTTER }}>
-                {files?.length || audioIn[f.uri] ? 'Every book in it is above.' : 'No books in it yet.'}
-              </T>
-            ) : (
-              fresh.map((x) => (
-                <Tap key={x.uri} onPress={() => fromFolder(x, folderTitle(f.name))} accessibilityRole="button" scale={0.99} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: GUTTER, minHeight: 52, borderBottomWidth: 1, borderBottomColor: C.line }}>
-                  <Icon name={comicFile(x.name) ? 'collections' : 'menu-book'} size={20} color={C.ink2} />
-                  <T v="body" numberOfLines={1} style={{ flex: 1 }}>
-                    {x.name}
-                  </T>
-                  <T v="small" color={C.mute}>
-                    {sizeLabel(x.size)}
-                  </T>
-                </Tap>
-              ))
-            )}
-          </View>
-        );
-      })}
     </Page>
+  );
+}
+
+function FolderHead({ name, note, onRemove }: { name: string; note?: string; onRemove: () => void }) {
+  return (
+    <View style={{ marginTop: 28 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: GUTTER, paddingRight: 8 }}>
+        <Icon name="folder" size={20} color={C.ink2} filled />
+        <T v="section" numberOfLines={1} style={{ flex: 1, marginLeft: 8 }}>
+          {name}
+        </T>
+        <Tap onPress={onRemove} accessibilityRole="button" accessibilityLabel={`Stop showing ${name}`} scale={0.9} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="close" size={20} color={C.ink2} />
+        </Tap>
+      </View>
+      {note ? (
+        <T v="meta" color={C.ink2} style={{ paddingHorizontal: GUTTER }}>
+          {note}
+        </T>
+      ) : null}
+    </View>
+  );
+}
+
+/** A file in a folder the reader chose, not opened yet. */
+function FileRow({ x, onOpen }: { x: FolderFile; onOpen: () => void }) {
+  return (
+    <Tap onPress={onOpen} accessibilityRole="button" scale={0.99} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: GUTTER, minHeight: 52, borderBottomWidth: 1, borderBottomColor: C.line }}>
+      <Icon name={comicFile(x.name) ? 'collections' : 'menu-book'} size={20} color={C.ink2} />
+      <T v="body" numberOfLines={1} style={{ flex: 1 }}>
+        {x.name}
+      </T>
+      <T v="small" color={C.mute}>
+        {sizeLabel(x.size)}
+      </T>
+    </Tap>
   );
 }
 

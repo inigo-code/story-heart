@@ -169,7 +169,7 @@ function Later({ onAdd }: { onAdd: () => void }) {
             <T v="label" color={show === k ? C.ink : C.mute}>
               {k === 'unread' ? `To read · ${unread.length}` : `Read · ${read.length}`}
             </T>
-            <View style={{ height: 2, marginTop: 6, borderRadius: 1, backgroundColor: show === k ? C.ink : 'transparent' }} />
+            <View style={{ height: 2, marginTop: 6, borderRadius: R.pill, backgroundColor: show === k ? C.ink : 'transparent' }} />
           </Tap>
         ))}
       </View>
@@ -250,7 +250,7 @@ function Feeds() {
               <T v="small" color={!only ? C.ink : C.ink2}>
                 All
               </T>
-              <T v="small" color={C.mute} numberOfLines={1} style={{ marginTop: -4, fontSize: 11.5 }}>
+              <T v="small" color={C.mute} numberOfLines={1} style={{ marginTop: -4,  }}>
                 {`${total} ${total === 1 ? 'article' : 'articles'}`}
               </T>
             </Tap>
@@ -341,7 +341,7 @@ function Popular() {
                   scale={0.95}
                   style={{ minHeight: 40, borderRadius: R.pill, paddingLeft: 11, paddingRight: 15, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: on ? C.ink : C.card, borderWidth: on ? 0 : 1, borderColor: C.outline }}>
                   {busy === f.url ? <ActivityIndicator size="small" color={on ? C.onInk : C.ink} /> : <Icon name={on ? 'check' : 'add'} size={18} color={on ? C.onInk : C.ink} />}
-                  <T v="label" color={on ? C.onInk : C.ink} style={{ fontSize: 13.5 }}>
+                  <T v="control" color={on ? C.onInk : C.ink}>
                     {f.title}
                   </T>
                 </Tap>

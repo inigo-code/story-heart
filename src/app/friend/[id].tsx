@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 
 import { SHELVES } from '@/lib/diary';
 import type { Shelf } from '@/lib/diary';
@@ -16,6 +16,7 @@ import { artOf } from '@/ui/refCover';
 import { Stars } from '@/ui/log';
 import { openMenu } from '@/ui/menu';
 import { Rise, Tap, tick } from '@/ui/motion';
+import { Shimmer } from '@/ui/podcast';
 import { Button, Chip, Empty, Icon, Page, RoundButton, Settled, T } from '@/ui/parts';
 import { C, F, GUTTER, R, fontFor, hasTamil } from '@/ui/theme';
 import { toast } from '@/ui/toast';
@@ -144,7 +145,7 @@ export default function FriendPage() {
       <View style={{ paddingHorizontal: GUTTER, marginTop: 16, gap: 14 }}>
         {open === 'quotes' ? (
           !quotes ? (
-            <ActivityIndicator color={C.ink2} style={{ marginTop: 20 }} />
+            <QuotesSkeleton />
           ) : !quotes.length ? (
             <T v="body" color={C.ink2}>
               {`${f.name} hasn’t shared any quotes yet.`}
@@ -158,7 +159,7 @@ export default function FriendPage() {
               {f.name}’s shelves couldn’t be reached just now. Try again in a moment.
             </T>
           ) : (
-            <ActivityIndicator color={C.ink2} style={{ marginTop: 20 }} />
+            <ShelfSkeleton />
           )
         ) : !items.length ? (
           <T v="body" color={C.ink2}>
@@ -191,7 +192,7 @@ export default function FriendPage() {
                     </View>
                   ) : e.shelf === 'reading' ? (
                     <View style={{ gap: 4, marginTop: 2 }}>
-                      <View style={{ height: 4, borderRadius: 2, backgroundColor: C.band, overflow: 'hidden' }}>
+                      <View style={{ height: 4, borderRadius: R.pill, backgroundColor: C.band, overflow: 'hidden' }}>
                         <View style={{ width: `${percentOfFriend(e)}%`, height: 4, backgroundColor: C.ink }} />
                       </View>
                       <T v="small" color={C.mute}>
@@ -225,11 +226,45 @@ export default function FriendPage() {
   );
 }
 
+/** Their books on the way, the shape of the cards that take their place. */
+function ShelfSkeleton() {
+  return (
+    <>
+      {[0, 1, 2].map((i) => (
+        <View key={i} style={{ backgroundColor: C.card, borderRadius: R.card, borderWidth: 1, borderColor: C.line, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <Shimmer width={62} height={93} radius={6} onCard />
+          <View style={{ flex: 1, gap: 10 }}>
+            <Shimmer width={i % 2 ? '64%' : '86%'} height={14} radius={6} onCard />
+            <Shimmer width="48%" height={12} radius={6} onCard />
+            <Shimmer width="34%" height={10} radius={6} onCard />
+          </View>
+        </View>
+      ))}
+    </>
+  );
+}
+
+/** Their quotes on the way: the same slips of paper, the lines still to come. */
+function QuotesSkeleton() {
+  return (
+    <>
+      {[0, 1, 2].map((i) => (
+        <View key={i} style={{ borderRadius: R.card, backgroundColor: C.paper, overflow: 'hidden', paddingLeft: 22, paddingRight: 18, paddingVertical: 20, gap: 12 }}>
+          <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, backgroundColor: C.line }} />
+          <Shimmer width="96%" height={15} radius={6} onCard />
+          <Shimmer width={i % 2 ? '52%' : '74%'} height={15} radius={6} onCard />
+          <Shimmer width="40%" height={11} radius={6} onCard />
+        </View>
+      ))}
+    </>
+  );
+}
+
 /** A line a friend kept and shared: the slip of paper of Quotes, without their note (that stays theirs). */
 function SharedQuote({ q }: { q: FriendQuote }) {
   const tint = tintOf(artOf(q.book));
   const tamil = hasTamil(q.text);
-  const size = tamil ? 17 : q.text.length > 220 ? 18 : 20;
+  const size = tamil ? 18 : q.text.length > 220 ? 18 : 20;
   return (
     <View style={{ borderRadius: R.card, backgroundColor: C.paper, overflow: 'hidden', paddingLeft: 22, paddingRight: 18, paddingVertical: 16, gap: 10 }}>
       <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, backgroundColor: tint }} />
