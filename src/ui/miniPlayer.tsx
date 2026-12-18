@@ -5,7 +5,7 @@
 import { Image } from 'expo-image';
 import { useRouter, useSegments } from 'expo-router';
 import { useEffect } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { Easing, FadeIn, FadeInDown, FadeOut, FadeOutDown, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
@@ -30,6 +30,9 @@ export function MiniPlayer({ ink, light }: { ink: string; light: string }) {
   const router = useRouter();
   // Redrawn on play, pause and a new part; only its hairline follows the place.
   const s = usePlayerQuiet();
+  // With large text, the skips step aside (they're in the player) so the title has room, and the words stop growing at
+  // 1.5x: at 200% only "Alice's ..." was left (design review FINDING-027).
+  const big = useWindowDimensions().fontScale >= 1.3;
   const item = s.item;
   if (!item) return null;
   const b = item.bookId ? findBook(item.bookId) : undefined;
@@ -47,16 +50,18 @@ export function MiniPlayer({ ink, light }: { ink: string; light: string }) {
         style={{ minHeight: MINI_HEIGHT, borderRadius: R.card, backgroundColor: ink, flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 10, paddingRight: 6, overflow: 'hidden' }}>
         {b ? <BookCover b={b} width={30} flat /> : item.art ? <Image source={{ uri: sized(item.art, 40) }} style={{ width: 40, height: 40, borderRadius: R.xs }} contentFit="cover" cachePolicy="memory-disk" /> : <View style={{ width: 30, height: 45, borderRadius: R.xs, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}><Icon name="podcasts" size={18} color={light} /></View>}
         <View style={{ flex: 1, minWidth: 0 }}>
-          <T v="control" color={light} numberOfLines={1}>
+          <T v="control" color={light} numberOfLines={1} maxFontSizeMultiplier={1.5}>
             {item.title}
           </T>
-          <T v="small" color="rgba(251,243,226,0.62)" numberOfLines={1}>
+          <T v="small" color="rgba(251,243,226,0.62)" numberOfLines={1} maxFontSizeMultiplier={1.5}>
             {part ?? ''}
           </T>
         </View>
-        <Tap onPress={() => seekBy(-10)} accessibilityRole="button" accessibilityLabel="Back 10 seconds" scale={0.88} style={{ width: 40, height: 46, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="replay-10" size={24} color={light} />
-        </Tap>
+        {big ? null : (
+          <Tap onPress={() => seekBy(-10)} accessibilityRole="button" accessibilityLabel="Back 10 seconds" scale={0.88} style={{ width: 40, height: 46, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="replay-10" size={24} color={light} />
+          </Tap>
+        )}
         <Tap
           onPress={() => {
             tick();
@@ -69,9 +74,11 @@ export function MiniPlayer({ ink, light }: { ink: string; light: string }) {
           {s.buffering ? <ActivityIndicator size={46} color={C.onFlame} style={StyleSheet.absoluteFill} /> : null}
           <Icon name={s.failed ? 'refresh' : s.playing ? 'pause' : 'play-arrow'} size={s.buffering ? 20 : 26} color={C.onFlame} filled />
         </Tap>
-        <Tap onPress={() => seekBy(30)} accessibilityRole="button" accessibilityLabel="On 30 seconds" scale={0.88} style={{ width: 40, height: 46, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="forward-30" size={24} color={light} />
-        </Tap>
+        {big ? null : (
+          <Tap onPress={() => seekBy(30)} accessibilityRole="button" accessibilityLabel="On 30 seconds" scale={0.88} style={{ width: 40, height: 46, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="forward-30" size={24} color={light} />
+          </Tap>
+        )}
         {s.playing ? null : (
           <Animated.View entering={FadeIn.duration(120).reduceMotion(ReduceMotion.System)} exiting={FadeOut.duration(100).reduceMotion(ReduceMotion.System)}>
             <Tap
