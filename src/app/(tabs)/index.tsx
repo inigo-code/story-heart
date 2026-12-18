@@ -243,7 +243,9 @@ function StreakCard({ streak, minutes, goal, name, days, book }: { streak: numbe
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Sudar size={148} mood={mood} tails={tails} place="home" onPress={() => setTaps((n) => n + 1)} a11y="Sudar. Tap for a word of cheer" />
           <View style={{ flex: 1, gap: 6 }}>
-            <T allowFontScaling={false} style={{ fontFamily: F.display, fontSize: 40, lineHeight: 42, letterSpacing: -1, color: C.ink }}>
+            {/* It grows with the reader's text size, a little less than the words (to 1.5x), so it stays the lead at 200%
+                (design review FINDING-024). */}
+            <T maxFontSizeMultiplier={1.5} style={{ fontFamily: F.display, fontSize: 40, lineHeight: 42, letterSpacing: -1, color: C.ink }}>
               {(first ? counted : streak).toLocaleString('en-IN')}
               <T style={{ fontFamily: F.italic, fontSize: 20, letterSpacing: 0, color: C.ink }}>{streak === 1 ? ' day' : ' days'}</T>
             </T>
