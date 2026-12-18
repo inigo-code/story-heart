@@ -71,10 +71,13 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
-- **Ready, not sent (2026-12-18, What's new 16, QA 173):** Sudar the nine-tailed fire fox (painted layers, tails that grow, a flame that emotes, smoke when a streak goes out), the 3D book, Reveal's turn, nine books in each
-  Little library, justified reading text, and the bug, memory and smoothness pass. All JavaScript and pictures: it can go
-  over the air (`python ..\Tools\expo\ota.py story-heart "..."` after a commit). Not seen yet: a real phone (the feel
-  of the fox's hop, the book's drag and the flip), TalkBack on the fox, the celebration's cheer, a long listening session.
+- **Sent over the air on 2026-12-18 (What's new 16, QA 173, `1412fb7`):** Sudar the nine-tailed fire fox (painted layers,
+  tails that grow, a flame that emotes, smoke when a streak goes out), the 3D book, Reveal's turn, nine books in each
+  Little library, justified reading text, and the bug, memory and smoothness pass. Groups: preview `531cf37b` (1.0.1)
+  and `28ae0ed7` (1.0.2), production `97728601` (1.0.1) and `5675e674` (1.0.2). Seen on the emulator (test27): Home
+  and Streak with the smoking head, the giggle, What's new, and every mood and 1 to 9 tails in the web preview. Not
+  seen yet: a lit Sudar on a phone, the light look, the celebration and a tail growing in, TalkBack on Sudar, the feel
+  of the hop and the book's drag on a real phone.
 - **Sent over the air on 2026-12-18 (What's new 15, `3609564`):** New episodes come much sooner (QA 170) and the design
   review's 20 findings (QA 171 and 172; `design-baseline.json`, which the next review compares itself with). Groups:
   preview `133f36a4` (1.0.1) and `a704aeb4` (1.0.2), production `b0b81beb` (1.0.1) and `c9a3a52e` (1.0.2). Checked: a
