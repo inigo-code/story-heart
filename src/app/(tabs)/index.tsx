@@ -213,10 +213,12 @@ function StreakCard({ streak, minutes, goal, name, days, book }: { streak: numbe
   const [taps, setTaps] = useState(0);
   const cheers = sudarCheers(streak, minutes, goal, longestRun(days), tails, daysRead);
   const line = taps ? cheers[(taps - 1) % cheers.length]! : said.line;
+  // This week, Monday first, as the streak page has it (design review FINDING-025).
+  const now = new Date();
+  const todayAt = (now.getDay() + 6) % 7;
   const week = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date();
-    d.setDate(d.getDate() - 6 + i);
-    return { day: d.toLocaleDateString('en-GB', { weekday: 'narrow' }), m: days[dayKey(d)] ?? 0, today: i === 6 };
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - todayAt + i);
+    return { day: d.toLocaleDateString('en-GB', { weekday: 'narrow' }), m: i <= todayAt ? (days[dayKey(d)] ?? 0) : 0, today: i === todayAt, ahead: i > todayAt };
   });
   const most = Math.max(goal, ...week.map((w) => w.m));
   // The first time Home shows after the app opens, the number counts up and the week's bars grow; after that they're
@@ -251,19 +253,31 @@ function StreakCard({ streak, minutes, goal, name, days, book }: { streak: numbe
           </View>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
-          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', height: 58 }} importantForAccessibility="no-hide-descendants">
-            {week.map((w, i) => (
-              <View key={i} style={{ alignItems: 'center', gap: 4 }}>
-                <Animated.View
-                  key={go ? 'go' : 'wait'}
-                  entering={first && go ? growUp(i * 60) : undefined}
-                  style={{ width: 11, height: Math.max(6, Math.round((w.m / most) * 40)), borderRadius: R.pill, transformOrigin: 'bottom', opacity: go ? 1 : 0, backgroundColor: w.m ? (w.today && w.m < goal ? C.ink : C.flame) : C.line }}
-                />
-                <T v="small" color={C.mute} allowFontScaling={false}>
-                  {w.day}
-                </T>
-              </View>
-            ))}
+          {/* The week's spines standing on a shelf: a day read rises by its minutes, a day missed is a low stub, a day to
+              come is bare shelf. A quiet week still reads as a shelf waiting (design review FINDING-025). */}
+          <View style={{ flex: 1 }} importantForAccessibility="no-hide-descendants">
+            <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', height: 44, paddingHorizontal: 6, borderBottomWidth: 2, borderColor: C.outline }}>
+              {week.map((w, i) => (
+                <View key={i} style={{ width: 14, alignItems: 'center' }}>
+                  {w.ahead ? null : (
+                    <Animated.View
+                      key={go ? 'go' : 'wait'}
+                      entering={first && go ? growUp(i * 60) : undefined}
+                      style={{ width: 11, height: w.m ? Math.max(8, Math.round((w.m / most) * 40)) : 5, borderTopLeftRadius: R.pill, borderTopRightRadius: R.pill, transformOrigin: 'bottom', opacity: go ? 1 : 0, backgroundColor: w.m ? (w.today && w.m < goal ? C.ink : C.flame) : C.outline }}
+                    />
+                  )}
+                </View>
+              ))}
+            </View>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 6, marginTop: 6 }}>
+              {week.map((w, i) => (
+                <View key={i} style={{ width: 14, alignItems: 'center' }}>
+                  <T v="small" color={w.today ? C.ink : C.mute} allowFontScaling={false}>
+                    {w.day}
+                  </T>
+                </View>
+              ))}
+            </View>
           </View>
           {book ? null : (
             <View style={{ marginBottom: 18 }}>
