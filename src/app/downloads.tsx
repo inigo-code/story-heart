@@ -69,14 +69,14 @@ export default function Downloads() {
   return (
     <Page title="Downloads">
       <Rise i={0} style={{ flexDirection: 'row', gap: 10, paddingHorizontal: GUTTER, marginTop: 6 }}>
-        <View style={{ flex: 1, backgroundColor: C.band, borderRadius: R.card, paddingVertical: 16, paddingHorizontal: 16 }}>
+        <View style={{ flex: 1, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, borderRadius: R.card, paddingVertical: 16, paddingHorizontal: 16 }}>
           <T v="numeral">{count || eps.length ? sizeLabel(all.reduce((a, r) => a + r.d.size, 0) + episodes.total) : '0 MB'}</T>
           <T v="small" color={C.ink2}>
             {[count === 1 ? '1 book' : `${count} books`, eps.length ? (eps.length === 1 ? '1 episode' : `${eps.length} episodes`) : null].filter(Boolean).join(' and ')}
           </T>
         </View>
         {free != null ? (
-          <View style={{ flex: 1, backgroundColor: C.band, borderRadius: R.card, paddingVertical: 16, paddingHorizontal: 16 }}>
+          <View style={{ flex: 1, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, borderRadius: R.card, paddingVertical: 16, paddingHorizontal: 16 }}>
             <T v="numeral">{spaceLabel(free)}</T>
             <T v="small" color={C.ink2}>
               free on the phone
@@ -134,8 +134,6 @@ export default function Downloads() {
         </Rise>
       ) : null}
 
-      {Platform.OS === 'web' ? null : <AutoEpisodes />}
-
       {eps.length ? (
         <View style={{ marginTop: 28, paddingHorizontal: GUTTER }}>
           <T v="section" accessibilityRole="header">
@@ -165,8 +163,12 @@ export default function Downloads() {
         </View>
       ) : null}
 
+      {/* The settings for new episodes after the episodes themselves, so the two lists of what's on the phone come
+          together (Inigo: the order of some pages felt illogical). */}
+      {Platform.OS === 'web' ? null : <AutoEpisodes />}
+
       {kept ? (
-        <View style={{ marginHorizontal: GUTTER, marginTop: 30, padding: 16, borderRadius: R.card, backgroundColor: C.band, gap: 10 }}>
+        <View style={{ marginHorizontal: GUTTER, marginTop: 30, padding: 16, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, gap: 10 }}>
           <T v="label">Kept from the web</T>
           <T v="meta" color={C.ink2}>
             {`Book details, summaries, podcast lists and feeds (${kept}), kept so pages open at once. Old ones go by themselves; clearing them only means they load again.`}

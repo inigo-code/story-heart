@@ -176,7 +176,7 @@ export default function Streak() {
 
       <Rise reveal i={1} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: GUTTER, marginTop: 14 }}>
         {stats.map((x) => (
-          <View key={x.label} style={{ flexBasis: '47%', flexGrow: 1, borderRadius: R.card, backgroundColor: C.band, padding: 16 }}>
+          <View key={x.label} style={{ flexBasis: '47%', flexGrow: 1, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, padding: 16 }}>
             <Icon name={x.icon} size={20} color={C.flame} filled />
             <T style={{ fontFamily: F.display, fontSize: 27, lineHeight: 32, letterSpacing: -0.6, color: C.ink, marginTop: 10 }}>{x.n}</T>
             <T v="small" color={C.ink2} style={{ marginTop: 2 }}>
@@ -186,21 +186,8 @@ export default function Streak() {
         ))}
       </Rise>
 
-      <Rise reveal i={2} style={{ marginTop: 28 }}>
-        <View style={{ paddingHorizontal: GUTTER }}>
-          <T v="section">Badges</T>
-          <T v="meta" color={C.ink2} style={{ marginTop: 2 }}>
-            Each one is yours for good, even when a run ends.
-          </T>
-        </View>
-        <View style={{ marginTop: 10 }}>
-          {FAMILIES.map((f) => (
-            <BadgeRow key={f.id} f={f} best={have[f.id].best} now={have[f.id].now} open={open === f.id} onPress={() => setOpen(open === f.id ? null : f.id)} />
-          ))}
-        </View>
-      </Rise>
-
-      <Rise reveal i={3} style={{ paddingHorizontal: GUTTER, marginTop: 28 }}>
+      {/* This month's spines straight after this week, then the badges (Inigo: the order felt illogical). */}
+      <Rise reveal i={2} style={{ paddingHorizontal: GUTTER, marginTop: 28 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <T v="section" style={{ flex: 1 }}>
             {label}
@@ -259,6 +246,20 @@ export default function Streak() {
                 })}
               </View>
             </View>
+          ))}
+        </View>
+      </Rise>
+
+      <Rise reveal i={3} style={{ marginTop: 28 }}>
+        <View style={{ paddingHorizontal: GUTTER }}>
+          <T v="section">Badges</T>
+          <T v="meta" color={C.ink2} style={{ marginTop: 2 }}>
+            Each one is yours for good, even when a run ends.
+          </T>
+        </View>
+        <View style={{ marginTop: 10 }}>
+          {FAMILIES.map((f) => (
+            <BadgeRow key={f.id} f={f} best={have[f.id].best} now={have[f.id].now} open={open === f.id} onPress={() => setOpen(open === f.id ? null : f.id)} />
           ))}
         </View>
       </Rise>

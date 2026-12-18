@@ -86,7 +86,7 @@ export default function Profile() {
       </Rise>
       <Rise i={1} style={{ flexDirection: 'row', gap: 10, paddingHorizontal: GUTTER }}>
         {stats.map((x) => (
-          <View key={x.label} style={{ flex: 1, backgroundColor: C.band, borderRadius: R.card, paddingVertical: 16, alignItems: 'center' }}>
+          <View key={x.label} style={{ flex: 1, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, borderRadius: R.card, paddingVertical: 16, alignItems: 'center' }}>
             <T v="numeral">{x.n}</T>
             <T v="small" color={C.ink2} style={{ textAlign: 'center', paddingHorizontal: 6 }}>
               {x.label}
@@ -115,13 +115,14 @@ export default function Profile() {
       <Rise i={2} style={{ marginTop: 26 }}>
         <SectionHead title="Reading" />
         <Group style={{ marginTop: 12 }}>
-          <Row icon="local-fire-department" title="Daily reading" value={s.dailyMinutes ? `${s.dailyMinutes} min` : 'Off'} onPress={chooseDaily} divider={false} />
-          <Row icon="favorite-border" title="What you like" value={s.interests.length ? `${s.interests.length} kinds` : 'None yet'} onPress={() => router.push('/likes')} />
-          <Row icon="flag" title="Yearly goal" value={s.goal ? `${s.goal} books` : 'Not set'} onPress={() => router.push('/goal')} />
-          <Row icon="bar-chart" title="Statistics" sub="Books, pages, minutes and streaks" onPress={() => router.push('/stats')} />
-          {accountsOn ? <Row icon="group" title="Friends" sub={fresh ? `${fresh} new for you` : 'Read along with the people you add'} onPress={() => router.push('/friends')} /> : null}
+          {/* What to look at first (your numbers, Recap, friends), then the settings (Inigo: the order felt illogical). */}
+          <Row icon="bar-chart" title="Statistics" sub="Books, pages, minutes and streaks" onPress={() => router.push('/stats')} divider={false} />
           <Row icon="auto-awesome" title="Recap" sub="Your month or year, as a picture to share" onPress={() => router.push('/recap')} />
+          {accountsOn ? <Row icon="group" title="Friends" sub={fresh ? `${fresh} new for you` : 'Read along with the people you add'} onPress={() => router.push('/friends')} /> : null}
+          <Row icon="local-fire-department" title="Daily reading" value={s.dailyMinutes ? `${s.dailyMinutes} min` : 'Off'} onPress={chooseDaily} />
+          <Row icon="flag" title="Yearly goal" value={s.goal ? `${s.goal} books` : 'Not set'} onPress={() => router.push('/goal')} />
           <Row icon="notifications-none" title="Reading reminder" value={s.reminderOn ? timeLabel(s.reminderMinutes) : 'Off'} onPress={() => router.push('/reminder')} />
+          <Row icon="favorite-border" title="What you like" value={s.interests.length ? `${s.interests.length} kinds` : 'None yet'} onPress={() => router.push('/likes')} />
         </Group>
       </Rise>
 
@@ -147,13 +148,13 @@ export default function Profile() {
         <Group style={{ marginTop: 12 }}>
           <Row icon="lock" title="App lock" value={s.lockOn ? 'On' : 'Off'} onPress={() => router.push('/lock')} divider={false} />
           <Row icon="backup" title="Backup" sub="Save your diary to a file, or open one" onPress={() => router.push('/backup')} />
-          {updatesOn ? <Row icon="system-update" title="Updates" sub="Small fixes arrive by themselves, with What’s new" value={s.updateCheck ? 'On' : 'Off'} onPress={() => setSettings({ updateCheck: !s.updateCheck })} /> : null}
         </Group>
       </Rise>
 
       <Rise i={6} style={{ marginTop: 26 }}>
         <Group>
           <Row icon="info" title="About Story Heart" sub="What’s new, credits, Report a problem" onPress={() => router.push('/about')} divider={false} />
+          {updatesOn ? <Row icon="system-update" title="Updates" sub="Small fixes arrive by themselves, with What’s new" value={s.updateCheck ? 'On' : 'Off'} onPress={() => setSettings({ updateCheck: !s.updateCheck })} /> : null}
         </Group>
       </Rise>
     </Page>
