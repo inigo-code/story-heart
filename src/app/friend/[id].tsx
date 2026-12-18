@@ -122,7 +122,7 @@ export default function FriendPage() {
 
       <Rise i={1} style={{ flexDirection: 'row', gap: 10, paddingHorizontal: GUTTER, marginTop: 18 }}>
         {stats.map((x) => (
-          <View key={x.label} style={{ flex: 1, backgroundColor: x.flame && streak ? C.flameSoft : C.band, borderRadius: R.card, paddingVertical: 14, alignItems: 'center', gap: 2 }}>
+          <View key={x.label} style={{ flex: 1, backgroundColor: x.flame && streak ? C.flameSoft : C.card, borderWidth: 1, borderColor: C.line, borderRadius: R.card, paddingVertical: 14, alignItems: 'center', gap: 2 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
               {x.flame ? <Flame size={20} lit={streak > 0} /> : null}
               <T v="numeral">{x.n}</T>

@@ -205,7 +205,7 @@ export default function QuotePage() {
           </View>
 
           {withFriends || shared ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 18, padding: 14, borderRadius: R.md, backgroundColor: C.band }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 18, padding: 14, borderRadius: R.md, backgroundColor: C.card, borderWidth: 1, borderColor: C.line }}>
               <Icon name="group" size={22} color={C.ink2} />
               <View style={{ flex: 1, gap: 2 }}>
                 <T v="bodyM">Share with friends</T>

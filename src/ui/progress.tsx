@@ -27,7 +27,7 @@ export function Progress({ label, icon = 'downloading', done, total, style }: { 
       accessibilityRole="progressbar"
       accessibilityLabel={label}
       accessibilityValue={counted ? { min: 0, max: total, now: done } : undefined}
-      style={[{ marginHorizontal: GUTTER, padding: 16, borderRadius: R.card, backgroundColor: C.band, gap: 12 }, style]}>
+      style={[{ marginHorizontal: GUTTER, padding: 16, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, gap: 12 }, style]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <Icon name={icon} size={20} color={C.ink2} />
         <T v="label" style={{ flex: 1 }} numberOfLines={2}>

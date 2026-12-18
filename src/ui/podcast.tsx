@@ -497,7 +497,7 @@ export function FolderCard({ folder, width, fresh, onPress }: { folder: Folder; 
       accessibilityRole="button"
       accessibilityLabel={`${folder.name}, ${folder.shows.length} ${folder.shows.length === 1 ? 'show' : 'shows'}${fresh ? `, ${fresh} new episodes` : ''}`}
       scale={0.97}
-      style={{ width, borderRadius: R.card, backgroundColor: C.band, padding: 10 }}>
+      style={{ width, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, padding: 10 }}>
       <View style={{ width: inner, height: inner, flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         {four.length === 1 ? (
           <Artwork show={four[0]!} size={inner} />

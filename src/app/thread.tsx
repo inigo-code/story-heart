@@ -94,7 +94,7 @@ export default function Thread() {
   return (
     <Page title={owner === uid ? `${f.name} on your book` : `With ${f.name}`}>
       {book ? (
-        <Tap onPress={() => openRef(router, book)} accessibilityRole="button" accessibilityLabel={book.title} scale={0.99} style={{ marginHorizontal: GUTTER, flexDirection: 'row', gap: 14, padding: 12, borderRadius: R.card, backgroundColor: C.band }}>
+        <Tap onPress={() => openRef(router, book)} accessibilityRole="button" accessibilityLabel={book.title} scale={0.99} style={{ marginHorizontal: GUTTER, flexDirection: 'row', gap: 14, padding: 12, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line }}>
           <RefCover b={book} width={52} />
           <View style={{ flex: 1, gap: 4, justifyContent: 'center' }}>
             <T v="label" numberOfLines={2}>

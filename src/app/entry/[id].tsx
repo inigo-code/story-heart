@@ -130,7 +130,7 @@ function Thoughts({ e }: { e: Entry }) {
         onPress={() => openLog(e.id)}
         accessibilityRole="button"
         scale={0.98}
-        style={{ marginTop: 26, padding: 16, borderRadius: R.card, backgroundColor: C.band, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        style={{ marginTop: 26, padding: 16, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <Stars value={0} size={20} />
         <T v="label" style={{ flex: 1 }}>
           {e.shelf === 'read' ? 'Rate and review' : 'Thoughts so far'}

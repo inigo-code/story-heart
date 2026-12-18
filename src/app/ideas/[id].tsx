@@ -428,7 +428,7 @@ function InOneLine({ text, tint, ta, onHold }: { text: string; tint: string; ta:
 /** Something to do with the idea, today: as Headway's action points close a chapter. */
 function TryThis({ text, ta }: { text: string; ta: boolean }) {
   return (
-    <View style={{ flexDirection: 'row', gap: 12, marginTop: 4, padding: 14, borderRadius: R.card, backgroundColor: C.band }}>
+    <View style={{ flexDirection: 'row', gap: 12, marginTop: 4, padding: 14, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line }}>
       <Icon name="task-alt" size={20} color={C.ink} />
       <View style={{ flex: 1, gap: 4 }}>
         <T v="metaM" color={C.ink2}>
@@ -475,7 +475,7 @@ function End({ k, tint, at, pages, onFree, onShelf, onDone }: { k: KeyIdeas; tin
       <T v="body" color={C.ink2} style={{ textAlign: 'center', marginTop: -8 }}>
         {ta ? `${k.title}: நினைவில் வைக்க வேண்டியவை` : `${k.title}, in ${k.takeaways.length} lines to remember`}
       </T>
-      <View style={{ backgroundColor: C.band, borderRadius: R.card, padding: 18, gap: 14 }}>
+      <View style={{ backgroundColor: C.card, borderWidth: 1, borderColor: C.line, borderRadius: R.card, padding: 18, gap: 14 }}>
         {k.takeaways.map((t, i) => (
           <View key={t} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
             <View style={{ width: 24, height: 24, borderRadius: R.pill, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center', marginTop: 2 }}>

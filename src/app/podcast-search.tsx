@@ -69,7 +69,7 @@ export default function PodcastSearch() {
       </View>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 16, paddingBottom: insets.bottom + 40 }}>
         {link ? (
-          <Pressable onPress={add} accessibilityRole="button" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: R.card, backgroundColor: pressed ? C.press : C.band })}>
+          <Pressable onPress={add} accessibilityRole="button" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: R.card, backgroundColor: pressed ? C.press : C.card, borderWidth: 1, borderColor: C.line })}>
             <Icon name="rss-feed" size={26} />
             <View style={{ flex: 1 }}>
               <T v="label">{adding ? 'Adding…' : 'Add this show'}</T>

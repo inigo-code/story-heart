@@ -319,12 +319,12 @@ export function BookFriends({ bookKey, flush }: { bookKey: string; flush?: boole
       accessibilityRole="button"
       accessibilityLabel={line}
       scale={0.98}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: flush ? 0 : GUTTER, marginBottom: 20, padding: 10, paddingRight: 14, borderRadius: R.card, backgroundColor: C.band }}>
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: flush ? 0 : GUTTER, marginBottom: 20, padding: 10, paddingRight: 14, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line }}>
       <View style={{ flexDirection: 'row' }}>
         {shown.slice(0, 3).map((g, i) => {
           const f = friendById(g.user)!;
           return (
-            <View key={g.user} style={{ marginLeft: i ? -10 : 0, borderRadius: R.pill, borderWidth: 2, borderColor: C.band }}>
+            <View key={g.user} style={{ marginLeft: i ? -10 : 0, borderRadius: R.pill, borderWidth: 2, borderColor: C.card }}>
               <FriendFace f={f} size={30} />
             </View>
           );
@@ -411,7 +411,7 @@ function TogetherRow({ t, book, mine }: { t: Together; book: BookRef; mine: numb
     ]);
   if (t.status === 'asked' && !t.askedByMe)
     return (
-      <View style={{ borderRadius: R.card, backgroundColor: C.band, padding: 14, gap: 12 }}>
+      <View style={{ borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, padding: 14, gap: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <FriendFace f={f} size={34} />
           <T v="metaM" style={{ flex: 1 }}>{`${f.name} asks you to read this together`}</T>
@@ -423,7 +423,7 @@ function TogetherRow({ t, book, mine }: { t: Together; book: BookRef; mine: numb
       </View>
     );
   return (
-    <Tap onPress={stop} accessibilityRole="button" accessibilityLabel={t.status === 'on' ? `Reading with ${f.name}: you ${mine}%, ${f.name} ${theirs}%` : `Asked ${f.name} to read it with you`} scale={0.99} style={{ borderRadius: R.card, backgroundColor: C.band, padding: 14, gap: 12 }}>
+    <Tap onPress={stop} accessibilityRole="button" accessibilityLabel={t.status === 'on' ? `Reading with ${f.name}: you ${mine}%, ${f.name} ${theirs}%` : `Asked ${f.name} to read it with you`} scale={0.99} style={{ borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, padding: 14, gap: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <FriendFace f={f} size={34} />
         <T v="metaM" style={{ flex: 1 }}>
@@ -490,7 +490,7 @@ export function ReviewReplies({ entryId }: { entryId: string }) {
       {rows.map(([id, { last, n }]) => {
         const f = friendById(id)!;
         return (
-          <Tap key={id} onPress={() => router.push({ pathname: '/thread', params: { owner: me!, entry: entryId, friend: id } })} accessibilityRole="button" accessibilityLabel={`${f.name}: ${last.body}`} scale={0.99} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: R.card, backgroundColor: C.band }}>
+          <Tap key={id} onPress={() => router.push({ pathname: '/thread', params: { owner: me!, entry: entryId, friend: id } })} accessibilityRole="button" accessibilityLabel={`${f.name}: ${last.body}`} scale={0.99} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line }}>
             <FriendFace f={f} size={32} />
             <View style={{ flex: 1, gap: 1 }}>
               <T v="metaM" numberOfLines={1}>

@@ -201,7 +201,7 @@ export default function YourBooks() {
           </ScrollView>
         ) : null}
         {phone && bare ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: GUTTER, marginTop: 12, padding: 14, borderRadius: R.card, backgroundColor: C.band }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: GUTTER, marginTop: 12, padding: 14, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line }}>
             <Icon name="image" size={22} color={C.ink2} />
             <View style={{ flex: 1, minWidth: 0 }}>
               <T v="label">{bare === 1 ? 'One has no cover' : `${bare} have no cover`}</T>

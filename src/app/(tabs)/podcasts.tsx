@@ -209,7 +209,7 @@ function Yours({ onDiscover }: { onDiscover: () => void }) {
     return (
       <>
         {going}
-        <Rise style={{ marginHorizontal: GUTTER, marginTop: 22, backgroundColor: C.band, borderRadius: R.hero, padding: 22, gap: 10 }}>
+        <Rise style={{ marginHorizontal: GUTTER, marginTop: 22, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, borderRadius: R.hero, padding: 22, gap: 10 }}>
           <Icon name="podcasts" size={30} />
           <T v="section">The shows you follow live here</T>
           <T v="body" color={C.ink2}>
@@ -364,7 +364,7 @@ function Looking() {
 function PlaceRow({ icon, label, sub, href }: { icon: IconName; label: string; sub: string; href: '/downloads' }) {
   const router = useRouter();
   return (
-    <Tap onPress={() => router.push(href)} accessibilityRole="button" accessibilityLabel={`${label}, ${sub}`} scale={0.98} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: C.band, borderRadius: R.card, padding: 14 }}>
+    <Tap onPress={() => router.push(href)} accessibilityRole="button" accessibilityLabel={`${label}, ${sub}`} scale={0.98} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, borderRadius: R.card, padding: 14 }}>
       <Icon name={icon} size={24} />
       <View style={{ flex: 1 }}>
         <T v="label">{label}</T>
@@ -379,7 +379,7 @@ function PlaceRow({ icon, label, sub, href }: { icon: IconName; label: string; s
 
 function ActionRow({ icon, label, sub, onPress }: { icon: IconName; label: string; sub: string; onPress: () => void }) {
   return (
-    <Tap onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}. ${sub}`} scale={0.98} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: C.band, borderRadius: R.card, padding: 14 }}>
+    <Tap onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}. ${sub}`} scale={0.98} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, borderRadius: R.card, padding: 14 }}>
       <Icon name={icon} size={24} />
       <View style={{ flex: 1 }}>
         <T v="label">{label}</T>
@@ -554,7 +554,7 @@ function Discover({ place, onPlace }: { place: Place; onPlace: (p: Place) => voi
           </Pressable>
         ) : null}
         {top.failed ? (
-          <View style={{ backgroundColor: C.band, borderRadius: R.card, padding: 18, gap: 6 }}>
+          <View style={{ backgroundColor: C.card, borderWidth: 1, borderColor: C.line, borderRadius: R.card, padding: 18, gap: 6 }}>
             <T v="label">No connection</T>
             <T v="meta" color={C.ink2}>
               Check your internet and try again. Downloaded episodes still play.

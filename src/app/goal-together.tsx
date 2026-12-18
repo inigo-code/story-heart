@@ -73,7 +73,7 @@ export default function GoalTogether() {
       <View style={{ paddingHorizontal: GUTTER, marginTop: 24, gap: 10 }}>
         <T v="label">{chosen.length ? `Friends to ask · ${chosen.length}` : 'Friends to ask'}</T>
         {friends.length ? (
-          <View style={{ borderRadius: R.card, backgroundColor: C.band, overflow: 'hidden' }}>
+          <View style={{ borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, overflow: 'hidden' }}>
             {friends.map((f, i) => {
               const on = chosen.includes(f.id);
               return (

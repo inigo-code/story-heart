@@ -81,7 +81,7 @@ function askPassword(server: Server, onRetry: () => void) {
 function Problem({ server, signIn, home, onRetry }: { server: Server; signIn?: boolean; home: boolean; onRetry: () => void }) {
   const key = needsKey(server);
   return (
-    <View style={{ marginHorizontal: GUTTER, marginTop: 12, backgroundColor: C.band, borderRadius: R.card, padding: 18, gap: 6 }}>
+    <View style={{ marginHorizontal: GUTTER, marginTop: 12, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, borderRadius: R.card, padding: 18, gap: 6 }}>
       <T v="label">{key ? 'It wants its key' : signIn ? 'It wants its password' : 'The library isn’t answering'}</T>
       <T v="meta" color={C.ink2}>
         {key

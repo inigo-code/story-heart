@@ -55,7 +55,7 @@ export default function BackupPage() {
         ) : null}
       </Rise>
       {picked?.backup ? (
-        <Rise i={2} style={{ marginHorizontal: GUTTER, marginTop: 24, borderRadius: R.card, backgroundColor: C.band, padding: 18, gap: 8 }}>
+        <Rise i={2} style={{ marginHorizontal: GUTTER, marginTop: 24, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, padding: 18, gap: 8 }}>
           <T v="label">{`A backup from ${new Date(picked.at ?? 0).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}`}</T>
           <T v="body" color={C.ink2}>
             {`${picked.books} ${picked.books === 1 ? 'book' : 'books'} and ${picked.quotes} ${picked.quotes === 1 ? 'quote' : 'quotes'}. Opening it replaces the diary on this phone with this one, and Story Heart starts again.`}

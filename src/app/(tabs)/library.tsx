@@ -410,10 +410,10 @@ function FeaturedCard({ b, i, x, step, card }: { b: Book; i: number; x: SharedVa
 }
 
 const styles = StyleSheet.create({
-  part: { height: 128, borderRadius: R.card, backgroundColor: C.band, paddingHorizontal: 14, paddingTop: 12, overflow: 'hidden' },
+  part: { height: 128, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, paddingHorizontal: 14, paddingTop: 12, overflow: 'hidden' },
   partCovers: { position: 'absolute', right: 10, bottom: -18, flexDirection: 'row', alignItems: 'flex-end' },
-  net: { width: 150, minHeight: 112, borderRadius: R.card, backgroundColor: C.band, padding: 14, gap: 12, justifyContent: 'space-between' },
-  netIcon: { width: 40, height: 40, borderRadius: R.sm, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' },
+  net: { width: 150, minHeight: 112, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, padding: 14, gap: 12, justifyContent: 'space-between' },
+  netIcon: { width: 40, height: 40, borderRadius: R.sm, backgroundColor: C.band, alignItems: 'center', justifyContent: 'center' },
   search: {
     marginHorizontal: GUTTER,
     marginTop: 16,

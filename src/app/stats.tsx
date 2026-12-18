@@ -133,7 +133,7 @@ export default function Stats() {
 
       <Rise i={3} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: GUTTER, marginTop: 24 }}>
         {tiles.map((x) => (
-          <View key={x.label} style={{ width: '48%', flexGrow: 1, backgroundColor: C.band, borderRadius: R.card, paddingVertical: 16, paddingHorizontal: 16 }}>
+          <View key={x.label} style={{ width: '48%', flexGrow: 1, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, borderRadius: R.card, paddingVertical: 16, paddingHorizontal: 16 }}>
             <T v="numeral">{x.n}</T>
             <T v="small" color={C.ink2}>
               {x.label}

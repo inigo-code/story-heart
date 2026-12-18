@@ -45,7 +45,7 @@ export default function About() {
 
       <Rise i={2} style={{ marginTop: 28 }}>
         <SectionHead title="Heart Apps" />
-        <View style={{ marginHorizontal: GUTTER, marginTop: 12, backgroundColor: C.band, borderRadius: R.card, padding: 16, gap: 10 }}>
+        <View style={{ marginHorizontal: GUTTER, marginTop: 12, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, borderRadius: R.card, padding: 16, gap: 10 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <Image source={LOGO} style={{ width: 46, height: 46, borderRadius: 12 }} />
             <View style={{ flex: 1 }}>

@@ -79,6 +79,13 @@ Static cuts per weight (`tools/fonts/make_fonts.py`); never set `fontWeight`.
 - Corners (`R`): 6 thumbnails, 10 small tiles, 14 fields, 18 cards, 22 wide cards, 26 sheets, 36 a page's coloured panel;
   buttons, bars and rounds are pills.
 - Sections: serif head with a chevron when it opens more, an optional grey line under it; some sit on the soft band.
+- **Cards** (tiles, grouped rows, info boxes, empty states) are one surface: `C.card` with a 1 px `C.line` edge, white
+  with a warm edge by day and a step lighter at night, as Home's streak card. The band is only for whole-width section
+  bands and quiet fills (search fields, chips, rails, icon wells), never a card: on the page it differed by about 7%
+  and the cards read as faint (Inigo, 2026-12-18).
+- **Order on a page:** what there is to see comes first, the settings for it last (Downloads' new-episode settings
+  after the episodes; the goal's books before changing it; the streak's month before its badges; on You, Statistics,
+  Recap and Friends before the reading settings, and Updates beside About, not under Privacy).
 - Covers in rows run off the right edge, each standing on a shelf plank. Nothing is drawn over a cover (real covers
   print their title anywhere): an audiobook shows headphones before the author's name under it.
 - Sliders: one `Track` (`src/ui/track.tsx`), an ink rail with a knob that glides to where it is let go; the progress

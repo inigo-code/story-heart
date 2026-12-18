@@ -621,11 +621,11 @@ export function Field({ label, hint, style, value, box, ...rest }: Omit<TextInpu
 /** Whether a row is in a Group: there it sits in from the group's edge, on a bare page on the page's own text edge. */
 const InGroup = createContext(false);
 
-/** A grouped list of rows, on the soft band. */
+/** A grouped list of rows, on a card: white with a fine edge by day, a step lighter at night (as Home's streak card). */
 export function Group({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   return (
     <InGroup.Provider value>
-      <View style={[{ backgroundColor: C.band, borderRadius: R.card, overflow: 'hidden', marginHorizontal: GUTTER }, style]}>{children}</View>
+      <View style={[{ backgroundColor: C.card, borderWidth: 1, borderColor: C.line, borderRadius: R.card, overflow: 'hidden', marginHorizontal: GUTTER }, style]}>{children}</View>
     </InGroup.Provider>
   );
 }
@@ -760,7 +760,7 @@ export function Tag({ label, color = C.ink }: { label: string; color?: string })
 /** An empty state: a picture, a heading, one line and the next step. Empty is an invitation, never a complaint. */
 export function Empty({ art, title, line, actions, style }: { art?: ReactNode; title: string; line: string; actions?: ReactNode; style?: StyleProp<ViewStyle> }) {
   return (
-    <View style={[{ backgroundColor: C.band, borderRadius: R.hero, padding: 22, gap: 14, marginHorizontal: GUTTER }, style]}>
+    <View style={[{ backgroundColor: C.card, borderWidth: 1, borderColor: C.line, borderRadius: R.hero, padding: 22, gap: 14, marginHorizontal: GUTTER }, style]}>
       {art ?? <Sudar size={64} mood="curious" />}
       <View style={{ gap: 6 }}>
         <T v="section" style={{ fontSize: 20, lineHeight: 26 }}>

@@ -106,7 +106,7 @@ export function TogetherList({ list }: { list: Together[] }) {
           const mine = Math.round((get(t.book.key)?.percent ?? 0) * 100);
           const theirs = percentOfFriend(t.theirs);
           return (
-            <Tap key={t.id} onPress={() => openRef(router, t.book)} accessibilityRole="button" accessibilityLabel={`${t.book.title} with ${f.name}: you ${mine}%, ${f.name} ${theirs}%`} scale={0.99} style={{ flexDirection: 'row', gap: 14, padding: 12, borderRadius: R.card, backgroundColor: C.band }}>
+            <Tap key={t.id} onPress={() => openRef(router, t.book)} accessibilityRole="button" accessibilityLabel={`${t.book.title} with ${f.name}: you ${mine}%, ${f.name} ${theirs}%`} scale={0.99} style={{ flexDirection: 'row', gap: 14, padding: 12, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line }}>
               <RefCover b={t.book} width={52} />
               <View style={{ flex: 1, gap: 7, justifyContent: 'center' }}>
                 <T v="label" numberOfLines={1}>
@@ -185,7 +185,7 @@ export function CircleCard({ c }: { c: Circle }) {
 
   if (c.status === 'asked')
     return (
-      <View style={{ borderRadius: R.card, backgroundColor: C.band, padding: 16, gap: 12 }}>
+      <View style={{ borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, padding: 16, gap: 12 }}>
         <T v="label">{c.name}</T>
         <T v="meta" color={C.ink2}>
           {`${asker ? first(asker.name) : 'A friend'} asks you into a goal together: ${goalLabel(c.weekly)}, with ${members.map((m) => first(m.face.name || 'a friend')).join(', ')}. Its members see your minutes in it.`}
@@ -198,7 +198,7 @@ export function CircleCard({ c }: { c: Circle }) {
     );
 
   return (
-    <Tap onPress={menu} accessibilityRole="button" accessibilityLabel={`${c.name}: ${total} of ${c.weekly} minutes this week`} scale={0.99} style={{ borderRadius: R.card, backgroundColor: C.band, padding: 16, gap: 12 }}>
+    <Tap onPress={menu} accessibilityRole="button" accessibilityLabel={`${c.name}: ${total} of ${c.weekly} minutes this week`} scale={0.99} style={{ borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, padding: 16, gap: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <T v="label" numberOfLines={1} style={{ flex: 1 }}>
           {c.name}
