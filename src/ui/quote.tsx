@@ -48,9 +48,11 @@ export function QuoteCard({ q, showBook = true }: { q: Quote; showBook?: boolean
               <T v="metaM" color={k.fg} numberOfLines={1} style={{ fontFamily: F.sansBold }}>
                 {q.book.title}
               </T>
-              <T v="meta" color={k.fg} numberOfLines={1} style={{ opacity: 0.75 }}>
-                {[q.book.authors.split(',')[0], quotePlace(q.page)].filter(Boolean).join(' · ')}
-              </T>
+              {q.book.authors || q.page ? (
+                <T v="meta" color={k.fg} numberOfLines={1} style={{ opacity: 0.75 }}>
+                  {[q.book.authors.split(',')[0], quotePlace(q.page)].filter(Boolean).join(' · ')}
+                </T>
+              ) : null}
             </View>
           </View>
         ) : q.page ? (
@@ -62,7 +64,7 @@ export function QuoteCard({ q, showBook = true }: { q: Quote; showBook?: boolean
 }
 
 /** A quote's colour block, the same one each time for the same quote (its card in Quotes and its story picture). */
-function blockOf(q: Quote) {
+export function blockOf(q: Pick<Quote, 'id'>) {
   const n = [...q.id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
   return { k: BLOCKS[n % BLOCKS.length]!, n };
 }

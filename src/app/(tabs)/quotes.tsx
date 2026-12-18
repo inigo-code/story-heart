@@ -12,6 +12,7 @@ import { Button, Icon, Later, RoundButton, T, TabPage } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
 import { QuoteCard } from '@/ui/quote';
 import { RefCover } from '@/ui/refCover';
+import { StoryLinesDoor } from '@/ui/storyLines';
 import { C, F, GUTTER, R, inputFont, lift } from '@/ui/theme';
 
 // Quotes: every kept line, newest first, searchable, and narrowed to one book by its cover along the top. Until the
@@ -38,6 +39,7 @@ export default function Quotes() {
   const shown = quotes.filter((q) => (!only || q.bookKey === only) && matches(q, words));
   return (
     <TabPage title="Quotes" headline={['Lines you', 'kept.']} actions={add}>
+      <StoryLinesDoor style={{ marginBottom: 14 }} />
       <View style={{ marginHorizontal: GUTTER, minHeight: 48, borderRadius: R.md, backgroundColor: C.band, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 10 }}>
         <Icon name="search" size={21} color={C.ink2} />
         <TextInput
@@ -164,6 +166,9 @@ function FirstQuote({ action }: { action: ReactNode }) {
       </Rise>
       <Rise i={3} style={{ paddingHorizontal: GUTTER, marginTop: 20 }}>
         <Button label="Keep your first quote" icon="format-quote" onPress={() => router.push('/quote')} />
+      </Rise>
+      <Rise i={4} style={{ marginTop: 26 }}>
+        <StoryLinesDoor />
       </Rise>
     </TabPage>
   );

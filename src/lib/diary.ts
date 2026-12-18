@@ -66,6 +66,8 @@ export type Quote = {
   color?: string;
   /** Shared with friends (the line, its book and page; never the note). */
   shared?: boolean;
+  /** Kept from StoryLines (its line's id): not counted toward the quotes badges, which are for lines found in books. */
+  bank?: string;
   createdAt: number;
   updatedAt: number;
 };

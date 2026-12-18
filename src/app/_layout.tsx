@@ -43,6 +43,7 @@ import { PageMini } from '@/ui/miniPlayer';
 import { ToastHost, toast } from '@/ui/toast';
 import { C, DARK } from '@/ui/theme';
 import { Welcome } from '@/ui/welcome';
+import { LineSheetHost, OpeningLine } from '@/ui/storyLines';
 
 // Notes errors and crashes for "Report a problem" (About), from the first moment.
 startProblemLog();
@@ -186,6 +187,8 @@ export default function RootLayout() {
             <MenuHost />
             <AskHost />
             <BadgeHost />
+            <LineSheetHost />
+            <OpeningLine />
             <BadgeWatch />
             <FriendNotesKeeper />
             <LogSheetHost />

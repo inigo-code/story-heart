@@ -49,6 +49,8 @@ export type Settings = {
   autoRoomMB: number;
   /** Only on Wi-Fi (an unmetered connection), never on mobile data. */
   autoWifiOnly: boolean;
+  /** A line from StoryLines each time the app opens on Home (ui/storyLines.tsx). */
+  openingLine: boolean;
 };
 
 const DEFAULTS: Settings = {
@@ -72,6 +74,7 @@ const DEFAULTS: Settings = {
   autoPerShow: 2,
   autoRoomMB: 1024,
   autoWifiOnly: true,
+  openingLine: true,
 };
 
 const KEY = 'settings';

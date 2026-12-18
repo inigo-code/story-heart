@@ -71,6 +71,17 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **Not sent yet (What's new 19):** StoryLines, the bank of lines from books: 999 lines (913 English from about 250
+  books, 86 Tamil), modelled on Watch Heart's ReelLines, by a side session on 2026-12-18. Inigo's choices: English and
+  Tamil, all four parts (the page from Quotes, keep a line into your quotes, Line of the day on Home, a line as the app
+  opens, off in You under Look), named StoryLines. Then Inigo asked for about a thousand lines, modern books too (a line
+  from a library book can be read here; a modern book's can't, it shows its real Open Library cover), lines that
+  follow the reader (the For you shelf, and Line of the day and the opening line, by their own books and streak), and
+  a designed picture to share (`LineStory`: the line in its colour block, then the book's cover and Sudar on the
+  shelf). Lines come from `..\Tools\expo\story-lines` (README there; `years.json` corrects Open Library's years,
+  covers checked by eye on a contact sheet); a kept line is a quote with `bank`, not counted for badges. Also in 19:
+  the design-review fixes 021 to 027 (committed before it). Premium isn't on sale, so StoryLines is free for now.
+
 - **Sent over the air on 2026-12-18 (What's new 18, QA 175, `82c2f97`):** the badges as award shields in laurel wreaths after Inigo's
   reference, drawn by `tools/badges/shield.py` (shares `draw()` with `flat.py`, which made What's new 17's flat
   badges), packed by `pack.py`; Sudar's smoke as its own rising layer (`wisp-smoke`, `wisp-smokesad`, lifted off by

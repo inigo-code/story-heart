@@ -138,6 +138,7 @@ export default function Profile() {
         <SectionHead title="Look" />
         <Group style={{ marginTop: 12 }}>
           <Row icon={DARK ? 'dark-mode' : 'light-mode'} title="Appearance" value={APPEARANCES.find((a) => a.id === s.appearance)?.label ?? 'Same as phone'} onPress={chooseLook} divider={false} />
+          <Row icon="format-quote" title="A line as you open" sub="From StoryLines, each time the app starts" value={s.openingLine ? 'On' : 'Off'} onPress={() => setSettings({ openingLine: !s.openingLine })} />
         </Group>
       </Rise>
 

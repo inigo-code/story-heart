@@ -44,11 +44,13 @@ export function BadgeWatch() {
   const away = path.startsWith('/read/') || path === '/player';
   const books = useMemo(() => finishedIn(all, new Date(0), new Date(8.64e15)).length, [all]);
   const heard = useMemo(() => Math.floor(Object.values(kinds).reduce((sum, k) => sum + (k.book ?? 0) + (k.podcast ?? 0), 0) / 60), [kinds]);
+  // Lines kept from StoryLines don't count: the quotes badges are for lines found in books.
+  const found = useMemo(() => quotes.filter((q) => !q.bank).length, [quotes]);
   // The newest badge still to be shown, kept outside React: it changes as counts change, and nothing here draws.
   const waiting = useRef<{ family: Family; n: number } | null>(null);
 
   useEffect(() => {
-    const now = tops({ books, heard, quotes: quotes.length } as Record<Family, number>);
+    const now = tops({ books, heard, quotes: found } as Record<Family, number>);
     const seen = readSeen();
     try {
       storage.setItemSync(KEY, JSON.stringify({ ...seen, ...Object.fromEntries(WATCHED.map((f) => [f, Math.max(now[f] ?? 0, seen?.[f] ?? 0)])) }));
@@ -56,7 +58,7 @@ export function BadgeWatch() {
     if (!seen) return;
     const won = WATCHED.find((f) => (now[f] ?? 0) > (seen[f] ?? 0));
     if (won) waiting.current = { family: won, n: now[won]! };
-  }, [books, heard, quotes.length]);
+  }, [books, heard, found]);
 
   useEffect(() => {
     if (away) return;

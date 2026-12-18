@@ -1,10 +1,13 @@
 // "What's new" after every update (Heart Apps rule): bump `id` and write its lines with each release or eas update.
 
 export const WHATS_NEW = {
-  id: 18,
+  id: 19,
   lines: [
-    'Your badges are now award shields in laurel wreaths, in bronze, silver and gold, then fire and night: a flame for days in a row, a star for weeks, a book, headphones and quote marks.',
-    'Sudar is bigger on Home, and he answers your touch: he crouches under your finger, leans after it, and springs up laughing when you let go.',
-    'When your streak has gone out, the smoke over Sudar\'s head now curls and rises. Read again and an ember catches in it, and his flame bursts back up: on Home, on your streak page and when you reach the day\'s goal.',
+    'StoryLines: about a thousand lines from books, classic and new, in English and Tamil. A For you shelf picks lines from the books on your shelves and for how your reading is going. Keep any of them in your quotes, share one as a picture with Sudar, or open the free ones in the library. Find it at the top of Quotes.',
+    'A line of the day on Home, and a line to begin with each time you open the app (turn it off in You, under Look).',
+    'A book’s page, the player and the turning book now take their colour from the cover you see.',
+    'When you’ve listened further than you’ve read, a book now says how much you’ve heard.',
+    'Home’s week now runs Monday to Sunday, like your streak page, and each day’s reading stands on a little shelf.',
+    'At large text sizes, Home’s day count grows with the words, and the mini player makes room for the book’s name.',
   ],
 };

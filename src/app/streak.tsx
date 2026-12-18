@@ -72,7 +72,7 @@ export default function Streak() {
     weeks: { best: longestWeeks(days), now: weekRun },
     books: { best: finishedIn(all, new Date(0), new Date(8.64e15)).length, now: -1 },
     heard: { best: Math.floor(heard / 60), now: -1 },
-    quotes: { best: quotes.length, now: -1 },
+    quotes: { best: quotes.filter((q) => !q.bank).length, now: -1 },
   };
   const [open, setOpen] = useState<Family | null>('days');
   const weekLine =
