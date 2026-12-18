@@ -122,7 +122,7 @@ export default function Streak() {
             </Svg>
           ) : null}
           {streak > 0 ? <Embers width={240} height={204} count={counts(today) ? 14 : 7} loops={4} /> : null}
-          <Sudar size={184} mood={!streak ? (daysRead > 0 ? 'out' : 'asleep') : counts(today) ? 'glad' : 'waiting'} tails={tails} onPress={() => setTaps((n) => n + 1)} a11y="Sudar. Tap for a word of cheer" />
+          <Sudar size={184} mood={!streak ? (today > 0 ? 'curious' : daysRead > 0 ? 'out' : 'asleep') : counts(today) ? 'glad' : 'waiting'} tails={tails} place="streak" onPress={() => setTaps((n) => n + 1)} a11y="Sudar. Tap for a word of cheer" />
           {taps ? <Says key={taps} line={sudarCheers(streak, today, goal, best, tails, daysRead)[(taps - 1) % 5]!} /> : null}
         </View>
         <T accessibilityRole="header" style={{ fontFamily: F.display, fontSize: 104, lineHeight: 110, letterSpacing: -3, color: C.cream, marginTop: 10 }}>

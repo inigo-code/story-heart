@@ -23,13 +23,13 @@ import { SheetBackdrop, SheetPressable, tick } from './motion';
 import { T } from './parts';
 import { BLOCKS, C, GUTTER, R } from './theme';
 
-// The badges (2026-12-18), drawn flat like a reading programme's badges (Inigo's reference) by tools/badges/flat.py:
-// a shape for each family (a sun for days, a crest for weeks, a hexagon for books, headphones for hours, a speech
-// bubble for quotes), a field of the app's colour blocks with rays, Sudar on it as a sticker doing the family's thing,
-// a ribbon with the number, and the step in the rim (copper, silver, gold, flame, then night lined in gold) and its
-// stars. A badge not yet earned is greyed. Held in the badge sheet or won in the celebration, a badge spins in showing
-// its back, a shine crosses it as it lands, it sways a little on its own, and it tilts under the finger with the shine
-// moving over it. With reduced motion it is simply there.
+// The badges (2026-12-18), award shields in laurel wreaths after Inigo's reference, drawn by tools/badges/shield.py:
+// a bevelled metal shield with a darker face, a faceted emblem for each family (a flame for days in a row, a star for
+// weeks, an open book, headphones, quote marks), the number below it, a laurel lit on one side of each leaf's vein,
+// and glints. The step is the metal: bronze, silver, gold, fire, night. A badge not yet earned is greyed. Held in the
+// badge sheet or won in the celebration, a badge spins in showing its back, a shine crosses it as it lands, it sways a
+// little on its own, and it tilts under the finger with the shine moving over it. With reduced motion it is simply
+// there.
 
 /** A badge, still: in colour if earned, else greyed. */
 export function Badge({ family, n, earned, size }: { family: Family; n: number; earned: boolean; size: number }) {

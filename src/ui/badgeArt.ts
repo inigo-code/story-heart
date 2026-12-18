@@ -1,4 +1,4 @@
-// Written by tools/badges/pack.py from tools/badges/flat.py: the badges' pictures. Don't edit by hand.
+// Written by tools/badges/pack.py from tools/badges/shield.py: the badges' pictures. Don't edit by hand.
 import type { Family } from '@/lib/growth';
 
 export type Metal = 'copper' | 'silver' | 'gold' | 'flame' | 'night';

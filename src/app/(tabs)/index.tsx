@@ -199,8 +199,8 @@ export default function Home() {
   );
 }
 
-/** The streak, the day's second hero: Sudar with how today stands, the days in a row in big numerals, and this week's
- * minutes as orange bars (today's in ink while it's still going). A tap opens the streak. */
+/** The streak, the day's second hero: Sudar large, with the days in a row in big numerals and what he says, and this
+ * week's minutes as orange bars along the foot (today's in ink while it's still going). A tap opens the streak. */
 /** Whether Home's streak card has had its moment since the app opened. */
 const streakShown = { done: false };
 
@@ -237,15 +237,21 @@ function StreakCard({ streak, minutes, goal, name, days, book }: { streak: numbe
         accessibilityLabel={`${streak} ${streak === 1 ? 'day' : 'days'} in a row. ${line}`}
         scale={0.98}
         style={{ borderRadius: R.hero, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, padding: 16, gap: 12 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
-          <Sudar size={76} mood={mood} tails={tails} onPress={() => setTaps((n) => n + 1)} a11y="Sudar. Tap for a word of cheer" />
-          <View style={{ flex: 1 }}>
+        {/* Sudar large beside the day's count and what he says; the week's minutes along the foot. */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <Sudar size={148} mood={mood} tails={tails} place="home" onPress={() => setTaps((n) => n + 1)} a11y="Sudar. Tap for a word of cheer" />
+          <View style={{ flex: 1, gap: 6 }}>
             <T allowFontScaling={false} style={{ fontFamily: F.display, fontSize: 40, lineHeight: 42, letterSpacing: -1, color: C.ink }}>
               {(first ? counted : streak).toLocaleString('en-IN')}
               <T style={{ fontFamily: F.italic, fontSize: 20, letterSpacing: 0, color: C.ink }}>{streak === 1 ? ' day' : ' days'}</T>
             </T>
+            <T v="body" color={C.ink2} style={{ fontSize: 14, lineHeight: 20 }}>
+              {line}
+            </T>
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6, height: 58 }} importantForAccessibility="no-hide-descendants">
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
+          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', height: 58 }} importantForAccessibility="no-hide-descendants">
             {week.map((w, i) => (
               <View key={i} style={{ alignItems: 'center', gap: 4 }}>
                 <Animated.View
@@ -259,12 +265,11 @@ function StreakCard({ streak, minutes, goal, name, days, book }: { streak: numbe
               </View>
             ))}
           </View>
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-          <T v="body" color={C.ink2} style={{ flex: 1, fontSize: 14, lineHeight: 20 }}>
-            {line}
-          </T>
-          {book ? null : <Icon name="chevron-right" size={18} color={C.mute} />}
+          {book ? null : (
+            <View style={{ marginBottom: 18 }}>
+              <Icon name="chevron-right" size={18} color={C.mute} />
+            </View>
+          )}
         </View>
       </Tap>
     </Rise>

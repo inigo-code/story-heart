@@ -1,11 +1,10 @@
 // "What's new" after every update (Heart Apps rule): bump `id` and write its lines with each release or eas update.
 
 export const WHATS_NEW = {
-  id: 17,
+  id: 18,
   lines: [
-    'New badges with Sudar on every one: a sun for days in a row, a crest for weeks, a hexagon for books, headphones for hours and a speech bubble for quotes, each rising from copper through silver and gold to flame and night.',
-    'Sudar\'s head flame now sits on top of his head in every pose, not by his ear.',
-    'Tap a badge on your streak page to hold it up, and turn it with your finger to catch the light.',
-    'Badges for books finished, hours listened and quotes kept now come up the moment you win them.',
+    'Your badges are now award shields in laurel wreaths, in bronze, silver and gold, then fire and night: a flame for days in a row, a star for weeks, a book, headphones and quote marks.',
+    'Sudar is bigger on Home, and he answers your touch: he crouches under your finger, leans after it, and springs up laughing when you let go.',
+    'When your streak has gone out, the smoke over Sudar\'s head now curls and rises. Read again and an ember catches in it, and his flame bursts back up: on Home, on your streak page and when you reach the day\'s goal.',
   ],
 };

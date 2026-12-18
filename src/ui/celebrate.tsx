@@ -142,7 +142,7 @@ function Celebration({ streak, grew, onDone }: { streak: number; grew: number; o
           </View>
           <Animated.View style={flameStyle}>
             {/* A new tail grows in as it stands proud; a badge makes it proud too; any other day it leaps. */}
-            <Sudar size={200} mood={grew || badge || weekBadge ? 'proud' : 'cheer'} tails={grew || undefined} grow={grew} />
+            <Sudar size={200} mood={grew || badge || weekBadge ? 'proud' : 'cheer'} tails={grew || undefined} grow={grew} place="celebrate" />
           </Animated.View>
           <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: -60, left: 0, width: 240, height: 230 }, wordStyle]}>
             <Embers width={240} height={230} count={badge ? 24 : 16} />

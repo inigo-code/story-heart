@@ -1,6 +1,6 @@
-"""Puts flat.py's pictures in assets/badges and writes src/ui/badgeArt.ts (the lists are badges.py's).
+"""Puts shield.py's pictures in assets/badges and writes src/ui/badgeArt.ts (the lists are badges.py's).
 
-    python -I tools/badges/pack.py <folder flat.py all wrote>
+    python -I tools/badges/pack.py <folder shield.py all wrote>
 """
 import os, shutil, sys
 
@@ -22,7 +22,7 @@ names += backs + [f'glint-{fa}.webp' for fa in FAMILIES]
 for n in names: shutil.copy(os.path.join(inp, n), os.path.join(out, n))
 
 req = lambda n: f"require('../../assets/badges/{n}')"
-lines = ["// Written by tools/badges/pack.py from tools/badges/flat.py: the badges' pictures. Don't edit by hand.",
+lines = ["// Written by tools/badges/pack.py from tools/badges/shield.py: the badges' pictures. Don't edit by hand.",
          "import type { Family } from '@/lib/growth';", '',
          "export type Metal = " + ' | '.join(f"'{t}'" for t in TIERS) + ';', '',
          '/** Each badge struck, by family and number. */',

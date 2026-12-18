@@ -12,7 +12,7 @@ Sudar keeps one size as tails grow.
 """
 import json, math, os
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -69,6 +69,31 @@ def grade(im, shift=TOWARD_FLAME):
     return Image.fromarray(np.dstack([out, a[..., 3:]]).__mul__(255).round().clip(0, 255).astype(np.uint8), 'RGBA')
 
 
+SMOKES = ('smoke', 'smokesad')
+
+
+def wisp(im):
+    """A streak-out pose's smoke, lifted off as its own layer so it can rise: the grey-white piece of the painting joined
+    to its topmost pixel (the smoke touches the ember on the tuft, so colour, not a gap, tells them apart), with its
+    soft edge. Gives the pose without it and the smoke alone."""
+    rgba = np.asarray(im).astype(np.float64) / 255
+    rgb, av = rgba[..., :3], rgba[..., 3]
+    sat = (rgb.max(-1) - rgb.min(-1)) / np.maximum(rgb.max(-1), 1e-6)
+    pale = (av > 0.08) & (sat < 0.22)
+    mask = Image.fromarray((pale * 255).astype(np.uint8)).copy()
+    ys, xs = np.nonzero(pale)
+    top = ys.argmin()
+    ImageDraw.floodfill(mask, (int(xs[top]), int(ys[top])), 128)
+    core = mask.point(lambda v: 255 if v == 128 else 0)
+    near = np.asarray(core.filter(ImageFilter.MaxFilter(9))) > 0
+    keep = (np.asarray(core) > 0) | (near & ((sat < 0.35) | (av < 0.5)))
+    left = (av * ~keep * 255).round()
+    left[left < 10] = 0  # the smoke's last faint haze goes with it
+    body = im.copy(); body.putalpha(Image.fromarray(left.astype(np.uint8)))
+    puff = im.copy(); puff.putalpha(Image.fromarray((av * keep * 255).round().astype(np.uint8)))
+    return body, puff
+
+
 def load(name):
     im = grade(Image.open(os.path.join(MASTERS, name + '.webp')).convert('RGBA'))
     return im, im.getbbox()
@@ -118,11 +143,20 @@ def main():
     poses = {}
     for p in POSES:
         im, box = load(p)
+        smoke = None
+        if p in SMOKES:
+            im, puff = wisp(im)
+            box = im.getbbox(); sb = puff.getbbox()
+            smoke = [sb[0], sb[1], sb[2] - sb[0], sb[3] - sb[1]]
         x0, y0, x1, y1 = box
         c = im.crop(box)
         s = POSE_PX / max(c.size)
         c.resize((round(c.width * s), round(c.height * s)), Image.LANCZOS).save(os.path.join(ASSETS, f'{p}.webp'), quality=88, method=6)
         pts = [(x0, y0), (x1, y1)]
+        if smoke:
+            sc = puff.crop(sb)
+            sc.resize((max(1, round(sc.width * s)), max(1, round(sc.height * s))), Image.LANCZOS).save(os.path.join(ASSETS, f'wisp-{p}.webp'), quality=88, method=6)
+            pts += [(sb[0], sb[1]), (sb[2], sb[3])]
         (px, py), lean, length = RIG[p]
         for i, a in enumerate(angles(lean, 9)):
             t, bx = tails['B' if i % 2 == 0 else 'A']
@@ -139,7 +173,7 @@ def main():
         side = max(fx1 - fx0, fy1 - fy0) * 1.02
         cx, cy = (fx0 + fx1) / 2, (fy0 + fy1) / 2
         poses[p] = {'frame': [round(cx - side / 2), round(cy - side / 2), round(side)], 'box': [x0, y0, x1 - x0, y1 - y0],
-                    'hip': [px, py], 'lean': lean, 'length': length, 'head': list(HEAD[p]) if p in HEAD else None}
+                    'hip': [px, py], 'lean': lean, 'length': length, 'head': list(HEAD[p]) if p in HEAD else None, 'smoke': smoke}
     rig = {'poses': poses, 'tails': {k: {'aspect': round(t.width / t.height, 4), 'base': round(bx, 4)} for k, (t, bx) in tails.items()},
            'flames': {k: round(v, 4) for k, v in flames.items()}, 'flameHeight': FH, 'flameRel': REL, 'front': FRONT, 'side': SIDE,
            'sinkTail': SINK_TAIL, 'sinkFlame': SINK_FLAME}
@@ -149,6 +183,8 @@ def main():
           'export const POSE_ART = {' + ', '.join(f'{p}: {req(p)}' for p in POSES) + '};',
           'export const FLAME_ART = {' + ', '.join(f'{f}: {req("flame-" + f)}' for f in FLAMES) + '};',
           f"export const TAIL_ART = {{ A: {req('tail-a')}, B: {req('tail-b')} }};",
+          '/** The streak-out poses\' smoke, a layer of its own so it can rise. */',
+          'export const SMOKE_ART: Partial<Record<keyof typeof POSE_ART, number>> = {' + ', '.join(f'{p}: {req("wisp-" + p)}' for p in SMOKES) + '};',
           'export type Pose = keyof typeof POSE_ART;',
           'export type Flame = keyof typeof FLAME_ART;', '']
     with open(RIG_TS, 'w', encoding='utf-8', newline='\n') as fh:

@@ -71,6 +71,12 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **Ready, not sent (2026-12-18, What's new 18, QA 175):** the badges as award shields in laurel wreaths after Inigo's
+  reference, drawn by `tools/badges/shield.py` (shares `draw()` with `flat.py`, which made What's new 17's flat
+  badges), packed by `pack.py`; Sudar's smoke as its own rising layer (`wisp-smoke`, `wisp-smokesad`, lifted off by
+  colour in `tools/sudar/make.py`; `Smoke` and `Puff` in `sudar.tsx`); Sudar large on Home's streak card (148); his
+  touch redone (squash, lean, spring, laughing face kept loaded and aligned by the feet); the relight once the reader is
+  back (`place` on `Sudar`, `sudar-out` in the kv-store). Seen on the emulator: see QA 175.
 - **Sent over the air on 2026-12-18 (What's new 17, QA 174, `afbce8d`):** the badges, flat with Sudar on each, after Inigo's reference
   (a reading programme's badge sheet), drawn by `tools/badges/flat.py` and `render.mjs` (no Blender; the medallion
   scripts `medallion3d.py`, `medallion.py`, `real.py`, `directions.py`, `concepts2.py` remain as the rounds before),

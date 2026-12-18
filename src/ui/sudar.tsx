@@ -1,14 +1,15 @@
 import { Image } from 'expo-image';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
-import Animated, { Easing, ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
-import Svg, { Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg';
+import { View } from 'react-native';
+import Animated, { cancelAnimation, Easing, ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
+import Svg, { Circle, Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg';
 
 import { TAIL_AT, TAIL_WORD } from '@/lib/growth';
 import { useProgress } from '@/lib/progress';
+import { storage } from '@/lib/storage';
 
 import { tick } from './motion';
-import { FLAME_ART, POSE_ART, RIG, TAIL_ART, type Flame, type Pose } from './sudarRig';
+import { FLAME_ART, POSE_ART, RIG, SMOKE_ART, TAIL_ART, type Flame, type Pose } from './sudarRig';
 import { BLOCKS, C, DARK } from './theme';
 
 // Sudar (சுடர், "flame"): Story Heart's companion, a nine-tailed fire fox kit (Inigo, 2026-12-18). Painted in Canva's
@@ -18,11 +19,32 @@ import { BLOCKS, C, DARK } from './theme';
 //
 // Drawn as layers so each can move: the tails rise from its hips and curl up, each swaying on its root; the head's
 // flame flickers; the body breathes from its feet. It moves for a few breaths when it appears and then rests (a still
-// page draws no frames). Tapped, it hops, throws sparks and giggles. When a streak has gone out its flame is smoke.
+// page draws no frames). Touched, it squashes under the finger, leans after it, and let go it hops, throws sparks and
+// giggles. When a streak has gone out its flame is smoke, which keeps rising; once the reader is back (reading again,
+// or the day's goal met) each place that showed the smoke lights it again, once: an ember glows in the smoke, then the
+// flame bursts up as it springs.
+
+/** The places that light Sudar again after they, or any other, showed its flame out (kept, so it waits for the next
+ * time the place is seen; each lights it once). */
+export type Place = 'home' | 'streak' | 'celebrate';
+const PLACES: Place[] = ['home', 'streak', 'celebrate'];
+const OUT_KEY = 'sudar-out';
+function owedPlaces(): Place[] {
+  try {
+    const v = JSON.parse(storage.getItemSync(OUT_KEY) ?? '[]') as unknown;
+    return Array.isArray(v) ? (v as Place[]) : [];
+  } catch {
+    return [];
+  }
+}
+/** Whether `place` still owes the reader a relight (`_seen` only makes a fresh reading after one is played). */
+function owes(place: Place, _seen: number) {
+  return owedPlaces().includes(place);
+}
 
 export type Mood = 'glad' | 'waiting' | 'cheer' | 'asleep' | 'curious' | 'out' | 'love' | 'proud' | 'listen' | 'sad' | 'giggle';
 
-/** Each mood's pose and head flame (the streak-out pose has its smoke painted in). */
+/** Each mood's pose and head flame (the streak-out poses have their smoke as a layer of their own). */
 const LOOK: Record<Mood, { pose: Pose; flame: Flame | null }> = {
   glad: { pose: 'wave', flame: 'joy' },
   waiting: { pose: 'sit', flame: 'calm' },
@@ -40,9 +62,13 @@ const LOOK: Record<Mood, { pose: Pose; flame: Flame | null }> = {
 type Spot = { left: number; top: number; width: number; height: number };
 type TailSpot = Spot & { k: 'A' | 'B'; angle: number; base: number; mirror: boolean; n: number };
 
+/** A pose's place in its square: its offset and scale, and where its feet stand (the bottom of its picture, in the middle). */
+type Frame = { fx: number; fy: number; k: number; ax: number; ay: number };
+
 /** Where every layer of a pose goes in a square of side `size`, with `tails` tails (1 to 9) and its flame: the square
- * fits what is drawn closely, centred across, standing on its bottom edge. */
-function layout(pose: Pose, flame: Flame | null, tails: number, size: number) {
+ * fits what is drawn closely, centred across, standing on its bottom edge. Given another pose's `frame`, it is drawn at
+ * that one's scale, standing where that one stands (so a change of face doesn't make it jump or shrink). */
+function layout(pose: Pose, flame: Flame | null, tails: number, size: number, frame?: Frame) {
   const P = RIG.poses[pose];
   const [hx, hy] = P.hip;
   const angles = (P.lean === 0 ? RIG.front : RIG.side.map((o) => P.lean + o)).slice(0, tails);
@@ -88,21 +114,32 @@ function layout(pose: Pose, flame: Flame | null, tails: number, size: number) {
       take(hx + (px - hx) * Math.cos(r) - (py - hy) * Math.sin(r), hy + (px - hx) * Math.sin(r) + (py - hy) * Math.cos(r));
   }
   if (head) take(head.left + head.width / 2, head.top);
+  let smoke: Spot | null = null;
+  if (P.smoke) {
+    const [sx, sy, sw, sh] = P.smoke;
+    smoke = { left: sx, top: sy, width: sw, height: sh };
+    // Room for the puffs that drift up from it.
+    take(sx, sy - sh * 0.2);
+  }
   const side = Math.max(x1 - x0, y1 - y0) * 1.04;
-  const k = size / side;
-  const fx = (x0 + x1) / 2 - side / 2;
-  const fy = y1 + side * 0.02 - side;
+  const ax = bx + bw / 2;
+  const ay = by + bh;
+  const k = frame?.k ?? size / side;
+  const fx = frame ? frame.fx + (ax - frame.ax) : (x0 + x1) / 2 - side / 2;
+  const fy = frame ? frame.fy + (ay - frame.ay) : y1 + side * 0.02 - side;
   const at = <T extends Spot>(s: T): T => ({ ...s, left: (s.left - fx) * k, top: (s.top - fy) * k, width: s.width * k, height: s.height * k });
   return {
     pose: at({ left: bx, top: by, width: bw, height: bh }),
     tails: spots.map(at),
     head: head ? at(head) : null,
+    smoke: smoke ? at(smoke) : null,
+    frame: { fx, fy, k, ax, ay } as Frame,
     feet: { x: ((hx - fx) * k) / size, y: ((by + bh - fy) * k) / size },
     crown: head ? { x: (head.left - fx + head.width / 2) * k, y: (head.top - fy + head.height * 0.3) * k } : { x: size / 2, y: size * 0.2 },
   };
 }
 
-type Motion = { sway: SharedValue<number>; breath: SharedValue<number>; flicker: SharedValue<number>; squash: SharedValue<number>; flare: SharedValue<number> };
+type Motion = { sway: SharedValue<number>; breath: SharedValue<number>; flicker: SharedValue<number>; squash: SharedValue<number>; flare: SharedValue<number>; lean: SharedValue<number>; ignite: SharedValue<number> };
 
 /** One tail on its root, swaying a little out of step with the others. */
 function Tail({ s, m, grow, sleepy }: { s: TailSpot; m: Motion; grow: boolean; sleepy: boolean }) {
@@ -123,19 +160,63 @@ function Tail({ s, m, grow, sleepy }: { s: TailSpot; m: Motion; grow: boolean; s
   );
 }
 
+/** The smoke of a streak gone out: the wisp sways where it leaves the tuft, and puffs of it drift up and thin away, one
+ * after another, for as long as it's shown (only transforms, on the UI thread). Still, or with reduced motion, it
+ * simply stands. */
+function Smoke({ pose, s, still }: { pose: Pose; s: Spot; still: boolean }) {
+  const reduced = useReducedMotion();
+  const t = useSharedValue(0);
+  useEffect(() => {
+    if (still || reduced) return;
+    t.set(withRepeat(withTiming(1, { duration: 4200, easing: Easing.linear }), -1, false));
+    return () => cancelAnimation(t);
+  }, [still, reduced, t]);
+  const art = SMOKE_ART[pose];
+  const stem = useAnimatedStyle(() => {
+    const a = Math.sin(t.get() * 2 * Math.PI);
+    const b = Math.sin(t.get() * 4 * Math.PI + 1);
+    return { opacity: 0.9 + 0.1 * b, transform: [{ rotate: `${a * 6}deg` }, { scaleX: 1 + b * 0.06 }, { scaleY: 1 + a * 0.04 }] };
+  });
+  if (!art) return null;
+  const box = { position: 'absolute' as const, left: s.left, top: s.top, width: s.width, height: s.height, transformOrigin: '50% 100%' };
+  return (
+    <>
+      {still || reduced ? null : [0, 0.5].map((phase) => <Puff key={phase} t={t} phase={phase} s={s} art={art} />)}
+      <Animated.View pointerEvents="none" style={[box, stem]}>
+        <Image source={art} style={{ width: '100%', height: '100%' }} contentFit="fill" transition={0} />
+      </Animated.View>
+    </>
+  );
+}
+function Puff({ t, phase, s, art }: { t: SharedValue<number>; phase: number; s: Spot; art: number }) {
+  const st = useAnimatedStyle(() => {
+    const k = (t.get() + phase) % 1;
+    return {
+      opacity: Math.sin(Math.PI * k) * 0.55 * (1 - k * 0.4),
+      transform: [{ translateY: -k * s.height * 0.6 }, { translateX: Math.sin(k * 2 * Math.PI + phase * 6) * s.width * 0.12 }, { rotate: `${(phase ? -1 : 1) * (8 + k * 10)}deg` }, { scale: 0.7 + k * 0.5 }],
+    };
+  });
+  return (
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: s.left, top: s.top, width: s.width, height: s.height, transformOrigin: '50% 100%' }, st]}>
+      <Image source={art} style={{ width: '100%', height: '100%' }} contentFit="fill" transition={0} />
+    </Animated.View>
+  );
+}
+
 /** A pose with its tails and head flame. */
-const Fox = memo(function Fox({ pose, flame, tails, size, m, grow, sleepy }: { pose: Pose; flame: Flame | null; tails: number; size: number; m: Motion; grow: number; sleepy: boolean }) {
-  const L = layout(pose, flame, tails, size);
+const Fox = memo(function Fox({ pose, flame, tails, size, m, grow, sleepy, still, frame }: { pose: Pose; flame: Flame | null; tails: number; size: number; m: Motion; grow: number; sleepy: boolean; still: boolean; frame?: Frame }) {
+  const L = layout(pose, flame, tails, size, frame);
   const feet = `${L.feet.x * 100}% ${L.feet.y * 100}%`;
   const body = useAnimatedStyle(() => {
     const s = m.squash.get();
     const b = m.breath.get() * 0.018;
-    return { transform: [{ scaleX: 1 + s * 0.06 - b * 0.4 }, { scaleY: 1 - s * 0.08 + b }] };
+    return { transform: [{ rotate: `${m.lean.get() * 13}deg` }, { scaleX: 1 + s * 0.07 - b * 0.4 }, { scaleY: 1 - s * 0.1 + b }] };
   });
   const fire = useAnimatedStyle(() => {
     const f = m.flicker.get();
     const up = m.flare.get();
-    return { transform: [{ rotate: `${(L.head?.tilt ?? 0) + f * 3}deg` }, { scaleX: 1 - f * 0.04 + up * 0.15 }, { scaleY: 1 + f * 0.07 + up * 0.35 }] };
+    const g = m.ignite.get();
+    return { opacity: Math.min(1, g * 2.5), transform: [{ rotate: `${(L.head?.tilt ?? 0) + f * 3}deg` }, { scaleX: (1 - f * 0.04 + up * 0.15) * g }, { scaleY: (1 + f * 0.07 + up * 0.35) * g }] };
   });
   return (
     <Animated.View style={[{ position: 'absolute', width: size, height: size, transformOrigin: feet }, body]}>
@@ -148,25 +229,35 @@ const Fox = memo(function Fox({ pose, flame, tails, size, m, grow, sleepy }: { p
           <Image source={FLAME_ART[flame]} style={{ width: '100%', height: '100%' }} contentFit="fill" transition={0} />
         </Animated.View>
       ) : null}
+      {L.smoke ? <Smoke pose={pose} s={L.smoke} still={still} /> : null}
     </Animated.View>
   );
 });
 
 /** Sudar at `size` (the side of its square), in a `mood`, with the reader's tails (or `tails`). `lit` gives it its
  * glow on the night stage. `still` draws it without motion (a small picture beside text). `grow` (1 to 9) is a tail
- * just grown, which grows in. With `onPress`, a tap makes it hop, throw sparks and giggle, then calls it. */
-export function Sudar({ size = 64, mood = 'glad', tails, lit = true, still = false, grow = 0, onPress, a11y }: { size?: number; mood?: Mood; tails?: number; lit?: boolean; still?: boolean; grow?: number; onPress?: () => void; a11y?: string }) {
+ * just grown, which grows in. With `onPress` it answers a touch: it squashes as the finger lands, leans after it as it
+ * moves, and let go it springs up, laughing, throws sparks from its flame and lands with a bounce, then calls it.
+ * `place` makes it remember being seen out there, and light its flame again there once the reader is back. */
+export function Sudar({ size = 64, mood = 'glad', tails, lit = true, still = false, grow = 0, onPress, a11y, place }: { size?: number; mood?: Mood; tails?: number; lit?: boolean; still?: boolean; grow?: number; onPress?: () => void; a11y?: string; place?: Place }) {
   const own = useProgress().tails;
   const n = Math.max(1, Math.min(9, tails ?? own ?? 1));
   const sleepy = mood === 'asleep' || mood === 'out';
   const reduced = useReducedMotion();
-  const m: Motion = { sway: useSharedValue(0), breath: useSharedValue(0), flicker: useSharedValue(0), squash: useSharedValue(0), flare: useSharedValue(0) };
-  const { sway, breath, flicker, squash, flare } = m;
+  // Lit again here, after its flame was seen out: shown smoking first, then the ember, then the flame.
+  const [seen, setSeen] = useState(0);
+  const relight = !!place && !still && !reduced && mood !== 'out' && mood !== 'asleep' && owes(place, seen);
+  const m: Motion = { sway: useSharedValue(0), breath: useSharedValue(0), flicker: useSharedValue(0), squash: useSharedValue(0), flare: useSharedValue(0), lean: useSharedValue(0), ignite: useSharedValue(relight ? 0 : 1) };
+  const { sway, breath, flicker, squash, flare, lean, ignite } = m;
+  const relit = useSharedValue(relight ? 0 : 1);
+  const ember = useSharedValue(0);
+  const relitAtStart = useRef(relight);
   const hop = useSharedValue(0);
   const sparks = useSharedValue(0);
   const giggle = useSharedValue(0);
-  const [tapped, setTapped] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const landed = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const touch = useRef({ x: 0, y: 0, moved: false });
   const RM = ReduceMotion.System;
 
   // A few sways, breaths and flickers as it appears, then rest. Nothing runs between them.
@@ -184,31 +275,92 @@ export function Sudar({ size = 64, mood = 'glad', tails, lit = true, still = fal
       flicker.set(withTiming(0, { duration: 300, reduceMotion: RM }));
     }, RM));
   }, [still, sleepy, sway, breath, flicker, RM]);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => () => (clearTimeout(timer.current), clearTimeout(landed.current)), []);
 
+  const OUT = Easing.bezier(0.23, 1, 0.32, 1);
+  // Seen out here: every place owes a relight.
+  useEffect(() => {
+    if (place && mood === 'out') storage.setItemSync(OUT_KEY, JSON.stringify(PLACES));
+  }, [place, mood]);
+  // The relight: the smoke for a breath, an ember glowing up in it, and then at once the flame, bursting up and settling
+  // with a flare, the body springing from a crouch, sparks and a tick. Then this place is paid.
+  useEffect(() => {
+    if (!relight || !place) return;
+    const IGNITE = 1250;
+    relit.set(0);
+    ignite.set(0);
+    ember.set(0);
+    ember.set(withSequence(withDelay(600, withTiming(1, { duration: 650, easing: OUT })), withTiming(2.4, { duration: 420, easing: OUT })));
+    relit.set(withDelay(IGNITE, withTiming(1, { duration: 0 })));
+    ignite.set(withDelay(IGNITE, withSpring(1, { duration: 750, dampingRatio: 0.42 })));
+    flare.set(withDelay(IGNITE, withSequence(withTiming(1, { duration: 130, easing: OUT }), withSpring(0, { duration: 900, dampingRatio: 0.45 }))));
+    squash.set(withDelay(IGNITE - 140, withSequence(withTiming(0.7, { duration: 140, easing: OUT }), withTiming(-0.9, { duration: 130, easing: OUT }), withSpring(0, { duration: 650, dampingRatio: 0.4 }))));
+    sparks.set(0);
+    sparks.set(withDelay(IGNITE, withTiming(1, { duration: 1000, easing: Easing.out(Easing.cubic) })));
+    const a = setTimeout(tick, IGNITE);
+    const b = setTimeout(() => {
+      storage.setItemSync(OUT_KEY, JSON.stringify(owedPlaces().filter((p) => p !== place)));
+      setSeen((n) => n + 1);
+    }, IGNITE + 1300);
+    return () => {
+      clearTimeout(a);
+      clearTimeout(b);
+      relit.set(1);
+      ignite.set(1);
+      ember.set(0);
+    };
+  }, [relight, place, relit, ignite, ember, flare, squash, sparks, OUT]);
+  // Let go, it springs: stretched as it leaves the ground, up, down, squashed as it lands, a wobble; its tails wag and
+  // its flame flares. From a crouch (the finger's press) the spring is bigger.
   const jump = useCallback(() => {
     if (reduced) return;
-    squash.set(withSequence(withTiming(1, { duration: 90, easing: Easing.out(Easing.quad) }), withTiming(-1, { duration: 160 }), withDelay(170, withTiming(0.8, { duration: 70 })), withSpring(0, { duration: 420, dampingRatio: 0.45 })));
-    hop.set(withSequence(withDelay(80, withTiming(1, { duration: 250, easing: Easing.bezier(0.23, 1, 0.32, 1) })), withTiming(0, { duration: 230, easing: Easing.bezier(0.55, 0, 0.9, 0.5) })));
-    sway.set(withSequence(withTiming(1, { duration: 120 }), withTiming(-1, { duration: 140 }), withTiming(1, { duration: 140 }), withTiming(0, { duration: 260 })));
-    flare.set(withSequence(withTiming(1, { duration: 140, easing: Easing.bezier(0.23, 1, 0.32, 1) }), withSpring(0, { duration: 600, dampingRatio: 0.5 })));
+    const up = 300;
+    squash.set(withSequence(withTiming(-1, { duration: 110, easing: OUT }), withTiming(0, { duration: up - 110 }), withTiming(-0.4, { duration: 200 }), withTiming(0.9, { duration: 70 }), withSpring(0, { duration: 520, dampingRatio: 0.4 })));
+    hop.set(withSequence(withTiming(1, { duration: up, easing: OUT }), withTiming(0, { duration: 260, easing: Easing.bezier(0.55, 0, 0.9, 0.5) })));
+    sway.set(withSequence(withTiming(1, { duration: 110 }), withTiming(-1, { duration: 130 }), withTiming(1, { duration: 130 }), withTiming(-0.6, { duration: 130 }), withSpring(0, { duration: 500, dampingRatio: 0.5 })));
+    flare.set(withSequence(withTiming(1, { duration: 140, easing: OUT }), withSpring(0, { duration: 700, dampingRatio: 0.45 })));
     sparks.set(0);
-    sparks.set(withDelay(120, withTiming(1, { duration: 900, easing: Easing.out(Easing.cubic) })));
-  }, [reduced, squash, hop, sway, flare, sparks]);
+    sparks.set(withDelay(100, withTiming(1, { duration: 950, easing: Easing.out(Easing.cubic) })));
+    clearTimeout(landed.current);
+    landed.current = setTimeout(tick, up + 260);
+  }, [reduced, squash, hop, sway, flare, sparks, OUT]);
   // A cheer hops twice as it appears.
   useEffect(() => {
     if (still || mood !== 'cheer') return;
-    const a = setTimeout(jump, 500);
-    const b = setTimeout(jump, 1250);
+    // After a relight, once its flame is up.
+    const late = relitAtStart.current ? 1600 : 0;
+    const a = setTimeout(jump, 500 + late);
+    const b = setTimeout(jump, 1250 + late);
     return () => (clearTimeout(a), clearTimeout(b));
   }, [still, mood, jump]);
 
-  const whole = useAnimatedStyle(() => ({ transform: [{ translateY: -hop.get() * size * 0.12 }] }));
-  const main = useAnimatedStyle(() => ({ opacity: 1 - giggle.get() }));
-  const laugh = useAnimatedStyle(() => ({ opacity: giggle.get() }));
+  // It laughs from the top of the hop (no fade: a face changes at once), and a while after landing it's itself again,
+  // with a little bounce to carry the change.
+  const laughs = useCallback(() => {
+    if (mood === 'giggle' || reduced) return;
+    giggle.set(withDelay(150, withTiming(1, { duration: 0 })));
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      giggle.set(0);
+      squash.set(withSequence(withTiming(0.45, { duration: 90 }), withSpring(0, { duration: 450, dampingRatio: 0.45 })));
+    }, 1700);
+  }, [mood, reduced, giggle, squash]);
+
+  const whole = useAnimatedStyle(() => ({ transform: [{ translateY: -hop.get() * size * 0.2 }] }));
+  const main = useAnimatedStyle(() => ({ opacity: giggle.get() > 0.5 || relit.get() < 0.5 ? 0 : 1 }));
+  const smoking = useAnimatedStyle(() => ({ opacity: relit.get() < 0.5 ? 1 : 0 }));
+  const glow = useAnimatedStyle(() => {
+    const e = ember.get();
+    const pulse = 1 + 0.1 * Math.sin(e * 18);
+    return { opacity: e <= 1 ? e : Math.max(0, 1 - (e - 1) / 1.4), transform: [{ scale: e <= 1 ? (0.25 + 0.75 * e) * pulse : e }] };
+  });
+  const laugh = useAnimatedStyle(() => ({ opacity: giggle.get() > 0.5 ? 1 : 0 }));
 
   const look = LOOK[mood];
   const L = layout(look.pose, look.flame, n, size);
+  const Lout = relight ? layout(LOOK.out.pose, null, n, size, L.frame) : null;
+  const E = size * 0.26;
+  const emberAt = Lout?.smoke ? { x: Lout.smoke.left + Lout.smoke.width / 2, y: Lout.smoke.top + Lout.smoke.height * 0.96 } : L.crown;
   const fox = (
     <Animated.View style={[{ width: size, height: size }, whole]}>
       {/* Its own light on the night stage. */}
@@ -224,11 +376,32 @@ export function Sudar({ size = 64, mood = 'glad', tails, lit = true, still = fal
         </Svg>
       ) : null}
       <Animated.View style={[{ position: 'absolute', width: size, height: size }, main]}>
-        <Fox pose={look.pose} flame={look.flame} tails={n} size={size} m={m} grow={grow} sleepy={sleepy} />
+        <Fox pose={look.pose} flame={look.flame} tails={n} size={size} m={m} grow={grow} sleepy={sleepy} still={still} />
       </Animated.View>
-      {tapped ? (
-        <Animated.View style={[{ position: 'absolute', width: size, height: size }, laugh]}>
-          <Fox pose={LOOK.giggle.pose} flame={LOOK.giggle.flame} tails={n} size={size} m={m} grow={0} sleepy={false} />
+      {/* Its flame out, shown until the relight catches; the ember glows where the smoke leaves its tuft. */}
+      {relight ? (
+        <>
+          <Animated.View style={[{ position: 'absolute', width: size, height: size }, smoking]} pointerEvents="none">
+            <Fox pose={LOOK.out.pose} flame={null} tails={n} size={size} m={m} grow={0} sleepy still={false} frame={L.frame} />
+          </Animated.View>
+          <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: emberAt.x - E / 2, top: emberAt.y - E / 2, width: E, height: E }, glow]}>
+            <Svg width={E} height={E}>
+              <Defs>
+                <RadialGradient id="sudarEmber" cx="50%" cy="50%" r="50%">
+                  <Stop offset="0" stopColor={GOLD} stopOpacity={1} />
+                  <Stop offset="0.4" stopColor={C.flame} stopOpacity={0.75} />
+                  <Stop offset="1" stopColor={C.flame} stopOpacity={0} />
+                </RadialGradient>
+              </Defs>
+              <Circle cx={E / 2} cy={E / 2} r={E / 2} fill="url(#sudarEmber)" />
+            </Svg>
+          </Animated.View>
+        </>
+      ) : null}
+      {/* Its laughing face, ready and hidden (loaded with the rest, so a touch never finds it still coming). */}
+      {onPress && !still && mood !== 'giggle' ? (
+        <Animated.View style={[{ position: 'absolute', width: size, height: size }, laugh]} pointerEvents="none">
+          <Fox pose={LOOK.giggle.pose} flame={LOOK.giggle.flame} tails={n} size={size} m={m} grow={0} sleepy={false} still={still} frame={L.frame} />
         </Animated.View>
       ) : null}
       {still ? null : <Sparks t={sparks} size={size} at={L.crown} />}
@@ -241,26 +414,53 @@ export function Sudar({ size = 64, mood = 'glad', tails, lit = true, still = fal
       </View>
     );
   }
+  type Touch = { nativeEvent: { pageX: number; pageY: number } };
+  const settle = () => {
+    lean.set(withSpring(0, { duration: 600, dampingRatio: 0.4 }));
+    squash.set(withSpring(0, { duration: 400, dampingRatio: 0.6 }));
+  };
   return (
-    <Pressable
-      onPress={() => {
-        tick();
-        jump();
-        // It giggles for a moment, then is itself again.
-        if (mood !== 'giggle') {
-          setTapped(true);
-          giggle.set(withTiming(1, { duration: 140 }));
-          clearTimeout(timer.current);
-          timer.current = setTimeout(() => giggle.set(withTiming(0, { duration: 260 })), 1400);
-        }
-        onPress();
-      }}
+    <View
+      accessible
       accessibilityRole="button"
       accessibilityLabel={a11y ?? 'Sudar'}
-      hitSlop={6}
-      style={{ width: size, height: size }}>
+      onAccessibilityTap={() => (jump(), laughs(), onPress())}
+      hitSlop={10}
+      style={{ width: size, height: size }}
+      onStartShouldSetResponder={() => true}
+      // A scroll that starts on it still scrolls the page.
+      onResponderTerminationRequest={() => true}
+      onResponderGrant={(e: Touch) => {
+        touch.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY, moved: false };
+        tick();
+        if (!reduced) squash.set(withTiming(0.75, { duration: 120, easing: OUT }));
+      }}
+      onResponderMove={(e: Touch) => {
+        const dx = e.nativeEvent.pageX - touch.current.x;
+        const dy = e.nativeEvent.pageY - touch.current.y;
+        if (Math.abs(dx) > 8 || Math.abs(dy) > 8) touch.current.moved = true;
+        // It leans after the finger, less and less the further it goes.
+        if (!reduced) lean.set(Math.tanh(dx / (size * 0.4)));
+      }}
+      onResponderRelease={() => {
+        const petted = touch.current.moved;
+        lean.set(withSpring(0, { duration: 650, dampingRatio: 0.35 }));
+        if (reduced) return onPress();
+        if (petted) {
+          // Stroked rather than tapped: a happy wriggle and a flare, no hop.
+          squash.set(withSpring(0, { duration: 500, dampingRatio: 0.45 }));
+          sway.set(withSequence(withTiming(1, { duration: 120 }), withTiming(-1, { duration: 140 }), withTiming(0.6, { duration: 140 }), withSpring(0, { duration: 500, dampingRatio: 0.5 })));
+          flare.set(withSequence(withTiming(0.7, { duration: 140, easing: OUT }), withSpring(0, { duration: 600, dampingRatio: 0.5 })));
+          laughs();
+          return;
+        }
+        jump();
+        laughs();
+        onPress();
+      }}
+      onResponderTerminate={settle}>
       {fox}
-    </Pressable>
+    </View>
   );
 }
 

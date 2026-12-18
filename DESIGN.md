@@ -132,7 +132,21 @@ apps, build your own version of it and don't fail to be creative"). What is Stor
   that looked like wings was turned down). Each mood is a pose and a flame: glad (wave, joy), waiting (sit, calm),
   curious (read), cheer (leap), proud (a badge or a new tail, which grows in), love (hug), listen, sad, giggle (a tap),
   asleep (curled up; a reader who hasn't begun), out (a smoking head: only when a streak has gone out). Never in a list, never more than once a
-  screen; the small streak flames (Home's badge, friends) stay plain.
+  screen; the small streak flames (Home's badge, friends) stay plain. The head flame sits on the crown's tuft between
+  the ears (its anchors were on the right ear's base until 2026-12-18). The smoke of a streak gone out is a layer of its
+  own (lifted off the painting by `tools/sudar/make.py`): it sways where it leaves the tuft and puffs drift up and thin
+  away, for as long as it shows (Inigo: "The smoke on the sudar's head is not moving"). On Home's streak card he is
+  large (148), beside the count and what he says (Inigo: "Sudar is very small on the home screen"). Touched (Inigo: "User
+  interaction with sudar animation is very bad"), he squashes as the finger lands, leans after it as it moves, and let
+  go he springs up stretched, lands squashed with a wobble, tails wagging and flame flaring, with a landing tick; his
+  laughing face comes in at the top of the hop with no fade, at his own size and standing where he stood, kept loaded
+  so it never flashes blank; stroked rather than tapped he wriggles and laughs without the hop. Once the reader is
+  back (Inigo: "when the user gets active again or hit the daily goal, the smokey head should light up again flamey
+  with an animation"), each place that can show the smoke (Home, the streak page, the goal's celebration; `place` on
+  `Sudar`) lights him again once, the next time it shows him lit after the smoke was seen anywhere (`sudar-out` in the
+  kv-store lists the places still owed): the smoke for a second, an ember glowing up at his tuft, then at once his lit
+  pose with the flame springing up from nothing in a flare, the body crouching and springing, sparks and a tick; in
+  the celebration his hops come after. The streak page shows him curious, lit, once there is reading today.
 - **Sudar grows, the weeks count, the badges stay** (`src/lib/growth.ts`, all worked out from the days read and the
   diary, so nothing new is kept or synced):
   - *Tails.* Sudar starts with one tail and grows another as reading days add up (days the daily goal was met, in
@@ -149,18 +163,19 @@ apps, build your own version of it and don't fail to be creative"). What is Stor
     Duolingo lists its achievements: the best medal, how many of the family's badges, a line and a bar to the next;
     a tap shows every medal in it. The celebration names the rarest thing the day brought: a tail, a streak badge, a
     week badge, then a week that counts.
-  - *The badges are flat, with Sudar on each* (2026-12-18). After Sudar medallions in metal (rejected four times:
-    real metal round a painted cartoon fox never sits right), Inigo sent a reading programme's badge sheet as the
-    reference and asked for Sudar in it. Drawn by `tools/badges/flat.py` (SVG, drawn by resvg with the app's fonts): a
-    shape for each family (a sun for days in a row, a crest for weeks, a hexagon for books, a round badge in headphones
-    for hours, a speech bubble for quotes), a cream border, a field of the app's colour blocks (ember for days, mint,
-    lilac, pink, yellow) with rays, Sudar's head and flame as a sticker with a cream edge doing the family's thing, the
-    flame over the border, and a coral ribbon with the number in Bricolage. No blue anywhere (Inigo: it stood out). The
-    step is the rim, with a darker edge below as its thickness, and its stars: copper one, silver two, gold three, flame
-    four, and night (the app's warm near-black lined in gold) five. A badge not yet won is greyed, at 70%. Held in the
-    badge sheet (a tap on the streak page) or won (the celebration; books, hours and quotes as they're won) it moves as
-    Watch Heart's medals do: it spins in showing its back (the app's mark on the family's shape), a shine crosses it as
-    it lands, it sways, and it tilts under the finger with the shine moving over it; a new one throws gold and flame dust.
+  - *The badges are award shields in laurel wreaths* (2026-12-18). After metal medallions (rejected four times) and
+    flat badges with Sudar (sent as What's new 17), Inigo sent a stock image of silver, gold and bronze award shields
+    with a faceted star and laurels as the reference: "Make the badges like this." Drawn by `tools/badges/shield.py`
+    (SVG through `render.mjs`, resvg): a shield with a polished rim (light from the top left, a dark band across, as a
+    chrome bevel shows), a darker face with a sheen, a faceted emblem for each family where the reference has its star
+    (a flame of three tongues with a bright heart for days in a row, the star itself for weeks, an open book, headphones,
+    quote marks; the left facet lit, the right in shade), the number in Inter where the reference says "Award winner", a
+    laurel of paired leaves rising from a knot, each leaf lit on one side of its vein, and glints of light. The step is
+    the metal: bronze, silver, gold, fire (orange metal with a gold laurel and emblem) and night (blackened, with gold).
+    A badge not yet won is greyed, at 70%. Held in the badge sheet (a tap on the streak page) or won (the celebration;
+    books, hours and quotes as they're won) it moves as Watch Heart's medals do: it spins in showing its back (the app's
+    mark struck on the shield, the laurel turned), a shine crosses it as it lands, it sways, and it tilts under the
+    finger with the shine moving over it; a new one throws gold and flame dust.
   - *Not yet:* the reference sheet's bandanas and capes. If they come, they come in the colour blocks.
 - **Shelves are wood.** Covers stand on planks seen from the front: a lit top edge, the plank's face and a shadow under
   it (`PLANK`, `C.plankLip`, `C.plankShade`), in every row and grid of covers, the streak's bookcase and the empty
