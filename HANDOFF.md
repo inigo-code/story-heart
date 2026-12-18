@@ -71,7 +71,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
-- **Not sent yet (What's new 19):** StoryLines, the bank of lines from books: 999 lines (913 English from about 250
+- **Sent over the air on 2026-12-18 (What's new 19, `dfb3982`; production groups 385eb23f and 44354ad2):** StoryLines, the bank of lines from books: 999 lines (913 English from about 250
   books, 86 Tamil), modelled on Watch Heart's ReelLines, by a side session on 2026-12-18. Inigo's choices: English and
   Tamil, all four parts (the page from Quotes, keep a line into your quotes, Line of the day on Home, a line as the app
   opens, off in You under Look), named StoryLines. Then Inigo asked for about a thousand lines, modern books too (a line
