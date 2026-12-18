@@ -428,7 +428,8 @@ setInterval(() => {
   if (book && sinceDiary >= 30) {
     sinceDiary = 0;
     const e = entry(book.key);
-    if (e && e.shelf === 'reading') setProgress(book.key, { percent: Math.min(0.99, Math.max(e.percent ?? 0, fractionOf())) });
+    const heard = fractionOf();
+    if (e && e.shelf === 'reading') setProgress(book.key, { percent: Math.min(0.99, Math.max(e.percent ?? 0, heard)), heard });
   }
 }, 5000);
 

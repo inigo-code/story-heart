@@ -30,8 +30,10 @@ const RM = ReduceMotion.System;
 export const SHELF_ICON: Record<Shelf, IconName> = { want: 'bookmark', reading: 'auto-stories', read: 'task-alt' };
 export const shelfName = (s: Shelf) => SHELVES.find((x) => x.id === s)!.label;
 
+// Listened further than read, it says heard (design review FINDING-022: Home said "62% read" of a book only listened to,
+// while its page's Continue gave the place in the text, 4%).
 export const progressLine = (e: Entry) =>
-  e.shelf === 'read' ? 'Finished' : e.page && e.book.pages ? `Page ${e.page.toLocaleString('en-IN')} of ${e.book.pages.toLocaleString('en-IN')}` : e.percent > 0 ? `${percentOf(e.percent)}% read` : 'Not started';
+  e.shelf === 'read' ? 'Finished' : e.percent > 0 && e.heard !== undefined && e.heard >= e.percent - 0.005 ? `${percentOf(e.percent)}% heard` : e.page && e.book.pages ? `Page ${e.page.toLocaleString('en-IN')} of ${e.book.pages.toLocaleString('en-IN')}` : e.percent > 0 ? `${percentOf(e.percent)}% read` : 'Not started';
 
 // ---- The shelf sheet, opened from anywhere with `chooseShelf(book)`. ----
 

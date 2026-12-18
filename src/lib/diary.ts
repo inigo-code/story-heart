@@ -38,6 +38,8 @@ export type Entry = {
   /** The page reached, when the reader keeps pages; otherwise progress is the percent. */
   page?: number;
   percent: number;
+  /** How far it has been heard in the player, 0 to 1: when listening is what's furthest, its progress says heard. */
+  heard?: number;
   addedAt: number;
   startedAt?: number;
   finishedAt?: number;
@@ -173,13 +175,13 @@ export function shelve(book: BookRef, shelf: Shelf) {
 }
 
 /** Progress by page (when the book has a page count) or by percent; reaching the end finishes the book. */
-export function setProgress(id: string, p: { page?: number; percent?: number }) {
+export function setProgress(id: string, p: { page?: number; percent?: number; heard?: number }) {
   const e = state.entries[id];
   if (!e) return;
   const pages = e.book.pages;
   const page = p.page !== undefined ? Math.max(0, pages ? Math.min(pages, p.page) : p.page) : e.page;
   const percent = p.percent !== undefined ? Math.max(0, Math.min(1, p.percent)) : pages && page !== undefined ? page / pages : e.percent;
-  const next: Entry = { ...e, page, percent, updatedAt: Date.now(), shelf: e.shelf === 'want' && percent > 0 ? 'reading' : e.shelf, startedAt: e.startedAt ?? Date.now() };
+  const next: Entry = { ...e, page, percent, heard: p.heard ?? e.heard, updatedAt: Date.now(), shelf: e.shelf === 'want' && percent > 0 ? 'reading' : e.shelf, startedAt: e.startedAt ?? Date.now() };
   put(next);
   if (percent >= 1 && e.shelf !== 'read') shelve(next.book, 'read');
 }
@@ -211,7 +213,7 @@ export function readAgain(id: string) {
   if (!e) return;
   const done: Reading = { startedAt: e.startedAt, finishedAt: e.finishedAt, rating: e.rating, review: e.review };
   const now = Date.now();
-  put({ ...e, past: [done, ...(e.past ?? [])], shelf: 'reading', percent: 0, page: e.book.pages ? 0 : undefined, startedAt: now, finishedAt: undefined, rating: undefined, review: undefined, updatedAt: now });
+  put({ ...e, past: [done, ...(e.past ?? [])], shelf: 'reading', percent: 0, heard: undefined, page: e.book.pages ? 0 : undefined, startedAt: now, finishedAt: undefined, rating: undefined, review: undefined, updatedAt: now });
 }
 
 // ---- Quotes ----
