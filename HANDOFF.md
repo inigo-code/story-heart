@@ -71,7 +71,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
-- **Ready, not sent (2026-12-18, What's new 18, QA 175):** the badges as award shields in laurel wreaths after Inigo's
+- **Sent over the air on 2026-12-18 (What's new 18, QA 175, `82c2f97`):** the badges as award shields in laurel wreaths after Inigo's
   reference, drawn by `tools/badges/shield.py` (shares `draw()` with `flat.py`, which made What's new 17's flat
   badges), packed by `pack.py`; Sudar's smoke as its own rising layer (`wisp-smoke`, `wisp-smokesad`, lifted off by
   colour in `tools/sudar/make.py`; `Smoke` and `Puff` in `sudar.tsx`); Sudar large on Home's streak card (148); his
