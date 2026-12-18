@@ -282,7 +282,7 @@ function BadgeRow({ f, best, now, open, onPress }: { f: (typeof FAMILIES)[number
         accessibilityState={{ expanded: open }}
         accessibilityLabel={`${f.title}: ${st.earned.length} of ${st.tiers.length} badges. ${line}`}
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: GUTTER, paddingVertical: 10, opacity: pressed ? 0.7 : 1 })}>
-        <Badge family={f.id} n={shown.n} earned={!!st.top} size={56} />
+        <Badge family={f.id} n={shown.n} earned={!!st.top} size={56} plain />
         <View style={{ flex: 1 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
             <T v="bodyM" style={{ flex: 1 }}>

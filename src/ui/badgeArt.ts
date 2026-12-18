@@ -39,5 +39,17 @@ export const BADGE_BACK: Record<Family, Record<number, number>> = {
   quotes: { 1: require('../../assets/badges/back-quotes-copper.webp'), 10: require('../../assets/badges/back-quotes-silver.webp'), 25: require('../../assets/badges/back-quotes-gold.webp'), 50: require('../../assets/badges/back-quotes-flame.webp'), 100: require('../../assets/badges/back-quotes-night.webp') },
 };
 
+/** A row's small badge: its family's emblem in its step's metal, with no number (too small to read). */
+export const BADGE_PLAIN: Record<Family, Record<number, number>> = {
+  days: { 3: require('../../assets/badges/plain-days-copper.webp'), 7: require('../../assets/badges/plain-days-copper.webp'), 14: require('../../assets/badges/plain-days-silver.webp'), 30: require('../../assets/badges/plain-days-silver.webp'), 50: require('../../assets/badges/plain-days-gold.webp'), 100: require('../../assets/badges/plain-days-gold.webp'), 200: require('../../assets/badges/plain-days-flame.webp'), 365: require('../../assets/badges/plain-days-flame.webp'), 500: require('../../assets/badges/plain-days-night.webp'), 1000: require('../../assets/badges/plain-days-night.webp') },
+  weeks: { 2: require('../../assets/badges/plain-weeks-copper.webp'), 4: require('../../assets/badges/plain-weeks-silver.webp'), 8: require('../../assets/badges/plain-weeks-gold.webp'), 13: require('../../assets/badges/plain-weeks-gold.webp'), 26: require('../../assets/badges/plain-weeks-flame.webp'), 52: require('../../assets/badges/plain-weeks-night.webp') },
+  books: { 1: require('../../assets/badges/plain-books-copper.webp'), 5: require('../../assets/badges/plain-books-silver.webp'), 10: require('../../assets/badges/plain-books-gold.webp'), 25: require('../../assets/badges/plain-books-gold.webp'), 50: require('../../assets/badges/plain-books-flame.webp'), 100: require('../../assets/badges/plain-books-night.webp') },
+  heard: { 1: require('../../assets/badges/plain-heard-copper.webp'), 10: require('../../assets/badges/plain-heard-silver.webp'), 25: require('../../assets/badges/plain-heard-gold.webp'), 50: require('../../assets/badges/plain-heard-flame.webp'), 100: require('../../assets/badges/plain-heard-night.webp') },
+  quotes: { 1: require('../../assets/badges/plain-quotes-copper.webp'), 10: require('../../assets/badges/plain-quotes-silver.webp'), 25: require('../../assets/badges/plain-quotes-gold.webp'), 50: require('../../assets/badges/plain-quotes-flame.webp'), 100: require('../../assets/badges/plain-quotes-night.webp') },
+};
+
+/** A row's small badge, greyed. */
+export const BADGE_PLAIN_CAST: Record<Family, number> = { days: require('../../assets/badges/plain-days-cast.webp'), weeks: require('../../assets/badges/plain-weeks-cast.webp'), books: require('../../assets/badges/plain-books-cast.webp'), heard: require('../../assets/badges/plain-heard-cast.webp'), quotes: require('../../assets/badges/plain-quotes-cast.webp') };
+
 /** Only the light that moves over a badge as it tilts, in each family's shape. */
 export const BADGE_GLINT: Record<Family, number> = { days: require('../../assets/badges/glint-days.webp'), weeks: require('../../assets/badges/glint-weeks.webp'), books: require('../../assets/badges/glint-books.webp'), heard: require('../../assets/badges/glint-heard.webp'), quotes: require('../../assets/badges/glint-quotes.webp') };

@@ -18,7 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Family } from '@/lib/growth';
 
-import { BADGE_ART, BADGE_BACK, BADGE_CAST, BADGE_GLINT } from './badgeArt';
+import { BADGE_ART, BADGE_BACK, BADGE_CAST, BADGE_GLINT, BADGE_PLAIN, BADGE_PLAIN_CAST } from './badgeArt';
 import { SheetBackdrop, SheetPressable, tick } from './motion';
 import { T } from './parts';
 import { BLOCKS, C, GUTTER, R } from './theme';
@@ -32,10 +32,12 @@ import { BLOCKS, C, GUTTER, R } from './theme';
 // there.
 
 /** A badge, still: in colour if earned, else greyed. */
-export function Badge({ family, n, earned, size }: { family: Family; n: number; earned: boolean; size: number }) {
+/** `plain` for a row's small one: the emblem without the number, which can't be read that small (design review
+ * FINDING-026); the row says the count beside it. */
+export function Badge({ family, n, earned, size, plain }: { family: Family; n: number; earned: boolean; size: number; plain?: boolean }) {
   return (
     <Image
-      source={earned ? BADGE_ART[family][n] : BADGE_CAST[family][n]}
+      source={plain ? (earned ? BADGE_PLAIN[family][n] : BADGE_PLAIN_CAST[family]) : earned ? BADGE_ART[family][n] : BADGE_CAST[family][n]}
       style={{ width: size, height: size, opacity: earned ? 1 : 0.7 }}
       contentFit="contain"
       accessible={false}

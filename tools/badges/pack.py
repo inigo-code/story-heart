@@ -18,7 +18,8 @@ inp = sys.argv[1]; out = os.path.join(ROOT, 'assets', 'badges'); os.makedirs(out
 for f in os.listdir(out): os.remove(os.path.join(out, f))
 names = [f'{fa}-{n}.webp' for fa, xs in FAMILIES.items() for n in xs] + [f'{fa}-{n}-cast.webp' for fa, xs in FAMILIES.items() for n in xs]
 backs = sorted({f'back-{fa}-{tier_of(fa, n)}.webp' for fa, xs in FAMILIES.items() for n in xs})
-names += backs + [f'glint-{fa}.webp' for fa in FAMILIES]
+plains = sorted({f'plain-{fa}-{tier_of(fa, n)}.webp' for fa, xs in FAMILIES.items() for n in xs}) + [f'plain-{fa}-cast.webp' for fa in FAMILIES]
+names += backs + [f'glint-{fa}.webp' for fa in FAMILIES] + plains
 for n in names: shutil.copy(os.path.join(inp, n), os.path.join(out, n))
 
 req = lambda n: f"require('../../assets/badges/{n}')"
@@ -34,7 +35,10 @@ lines += ['};', '', '/** The step each badge stands at. */', 'export const BADGE
 for fa, xs in FAMILIES.items(): lines.append(f"  {fa}: {{ " + ', '.join(f"{n}: '{tier_of(fa, n)}'" for n in xs) + ' },')
 lines += ['};', '', '/** Each badge\'s back, seen as it turns. */', 'export const BADGE_BACK: Record<Family, Record<number, number>> = {']
 for fa, xs in FAMILIES.items(): lines.append(f"  {fa}: {{ " + ', '.join(f'{n}: {req(f"back-{fa}-{tier_of(fa, n)}.webp")}' for n in xs) + ' },')
-lines += ['};', '', '/** Only the light that moves over a badge as it tilts, in each family\'s shape. */', 'export const BADGE_GLINT: Record<Family, number> = { ' + ', '.join(f'{fa}: {req(f"glint-{fa}.webp")}' for fa in FAMILIES) + ' };', '']
+lines += ['};', '', '/** A row\'s small badge: its family\'s emblem in its step\'s metal, with no number (too small to read). */', 'export const BADGE_PLAIN: Record<Family, Record<number, number>> = {']
+for fa, xs in FAMILIES.items(): lines.append(f"  {fa}: {{ " + ', '.join(f'{n}: {req(f"plain-{fa}-{tier_of(fa, n)}.webp")}' for n in xs) + ' },')
+lines += ['};', '', '/** A row\'s small badge, greyed. */', 'export const BADGE_PLAIN_CAST: Record<Family, number> = { ' + ', '.join(f'{fa}: {req(f"plain-{fa}-cast.webp")}' for fa in FAMILIES) + ' };']
+lines += ['', '/** Only the light that moves over a badge as it tilts, in each family\'s shape. */', 'export const BADGE_GLINT: Record<Family, number> = { ' + ', '.join(f'{fa}: {req(f"glint-{fa}.webp")}' for fa in FAMILIES) + ' };', '']
 open(os.path.join(ROOT, 'src', 'ui', 'badgeArt.ts'), 'w', encoding='utf-8', newline='\n').write('\n'.join(lines))
 size = sum(os.path.getsize(os.path.join(out, n)) for n in names)
 print(len(names), 'pictures,', size // 1024, 'KB; src/ui/badgeArt.ts written')

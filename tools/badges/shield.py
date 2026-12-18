@@ -161,14 +161,19 @@ def glint(x, y, r, colour):
             f'<path d="{rays}" fill="#FFFFFF"/><circle cx="{x}" cy="{y}" r="{r * 0.12}" fill="#FFFFFF"/>')
 
 
-def badge_svg(fam, n, tier, grey=False):
+def badge_svg(fam, n, tier, grey=False, plain=False):
+    """A badge; `plain` for a row's small one: no number (it can't be read at that size) and the emblem larger, centred
+    on the shield (design review FINDING-026)."""
     rim, lau, emb = ('cast',) * 3 if grey else STEP[tier]
     defs = grads('r', rim) + grads('l', lau) + grads('e', emb)
     glow = METAL[emb][0]
     label = str(n)
     size = 30 if len(label) <= 2 else 27 if len(label) == 3 else 23
     face_hi = 'r'
-    sparkle = '' if grey else (glint(184, 58, 15, glow) + glint(64, 70, 9, glow) + glint(96, 198, 8, glow))
+    sparkle = '' if grey or plain else (glint(184, 58, 15, glow) + glint(64, 70, 9, glow) + glint(96, 198, 8, glow))
+    mark = f'translate({CX} {EY + 14}) scale(1.42) translate({-CX} {-EY})' if plain else f'translate({CX} {EY}) scale(1.22) translate({-CX} {-EY})'
+    number = '' if plain else (f'<text x="{CX + 1}" y="{173 + 1.5}" font-family="Inter-Display" font-size="{size}" text-anchor="middle" fill="#000000" fill-opacity="0.45" letter-spacing="0.5">{label}</text>'
+                                f'<text x="{CX}" y="173" font-family="Inter-Display" font-size="{size}" text-anchor="middle" fill="url(#etext)" letter-spacing="0.5">{label}</text>')
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
 <defs>{defs}
 <radialGradient id="glow"><stop offset="0" stop-color="{glow}" stop-opacity="0.95"/><stop offset="1" stop-color="{glow}" stop-opacity="0"/></radialGradient>
@@ -182,9 +187,8 @@ def badge_svg(fam, n, tier, grey=False):
 <path d="{shield(0.86)}" fill="url(#rface)"/>
 <path d="{shield(0.86)}" fill="url(#sheen)"/>
 <path d="{shield(0.86)}" fill="none" stroke="url(#rlt)" stroke-width="1.2" stroke-opacity="0.7"/>
-<g transform="translate({CX} {EY}) scale(1.22) translate({-CX} {-EY})">{emblem(fam, 'e')}</g>
-<text x="{CX + 1}" y="{173 + 1.5}" font-family="Inter-Display" font-size="{size}" text-anchor="middle" fill="#000000" fill-opacity="0.45" letter-spacing="0.5">{label}</text>
-<text x="{CX}" y="173" font-family="Inter-Display" font-size="{size}" text-anchor="middle" fill="url(#etext)" letter-spacing="0.5">{label}</text>
+<g transform="{mark}">{emblem(fam, 'e')}</g>
+{number}
 {sparkle}
 </svg>'''
 
@@ -233,3 +237,10 @@ if __name__ == '__main__':
                 items.append((f'back-{fam}-{t}', back_svg(fam, t)))
             items.append((f'glint-{fam}', glint_svg()))
         flat.draw(out, items, 480)
+        # The rows' small ones, one for each family and step, and greyed.
+        small = []
+        for fam, xs in FAMILIES.items():
+            for t in sorted({tier_of(fam, n) for n in xs}):
+                small.append((f'plain-{fam}-{t}', badge_svg(fam, xs[0], t, plain=True)))
+            small.append((f'plain-{fam}-cast', badge_svg(fam, xs[0], tier_of(fam, xs[0]), True, plain=True)))
+        flat.draw(out, small, 240)
