@@ -181,35 +181,35 @@
       "impact": "polish",
       "category": "navigation",
       "summary": "Streak page has no title: scrolled, its bar is a back arrow over nothing (Trunk Test Q2 partial)",
-      "status": "open"
+      "status": "fixed"
     },
     {
       "id": "FINDING-024",
       "impact": "polish",
       "category": "typography",
       "summary": "Home's streak card at 200%: the day count stays at 40 while Sudar's line grows to four lines",
-      "status": "open"
+      "status": "fixed"
     },
     {
       "id": "FINDING-025",
       "impact": "polish",
       "category": "surfaces",
       "summary": "Home's streak card: empty days are 1.27:1 stubs on white, so a quiet week leaves a blank band; its week runs Sat-Fri, the streak page's Mon-Sun",
-      "status": "open"
+      "status": "fixed"
     },
     {
       "id": "FINDING-026",
       "impact": "polish",
       "category": "interaction",
       "summary": "Badge rows' leading shields are about 44 dp and their numbers can't be read",
-      "status": "open"
+      "status": "fixed"
     },
     {
       "id": "FINDING-027",
       "impact": "polish",
       "category": "typography",
       "summary": "Mini player at 200%: 'Alice's ...' and 'Chapter ..' are all that's left of the title",
-      "status": "open"
+      "status": "fixed"
     }
   ],
   "unverified": [
@@ -223,5 +223,5 @@
     "reader, search, profile and forms (unchanged since the last review)",
     "signed-in friends pages"
   ],
-  "note": "Regression run after Sudar, the shield badges, the 3D book and the relight. 021 and 022 fixed the same day (test38, dark and light); 023-027 are polish, open."
+  "note": "Regression run after Sudar, the shield badges, the 3D book and the relight. All seven new findings fixed the same day: 021 and 022 in test38, 023 to 027 in test39 (dark, light, 200%)."
 }

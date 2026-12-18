@@ -239,7 +239,8 @@ The signatures:
   `track.tsx`); the wave itself stays still, so nothing else works every frame.
 - **The streak counts:** Home's streak card counts up and its week's bars grow from their feet once per launch,
   after the splash has gone (`growUp`); the streak page counts its number up and pops each day read this week in turn
-  (`popIn`).
+  (`popIn`). Home's week runs Monday to Sunday, as the streak page's does, its spines standing on a shelf line: a
+  day missed is a low stub, a day to come bare shelf (so a quiet week still reads as a shelf waiting).
 - **Colour cards fan out** under the finger: their covers spread and the middle one lifts, and gather when let go
   (`FanCover` in `books.tsx`).
 - **The book is a book:** on a book's page the cover has its thickness, the page edges on one side and the spine in
