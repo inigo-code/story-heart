@@ -20,6 +20,8 @@ export type Progress = {
   celebrated: string;
   /** Minutes from the reader's other phones (signed in), by `day@phone`, added to this phone's own. */
   others: Record<string, DayRow>;
+  /** The most tails Sudar has had, so a changed goal never takes one away. */
+  tails?: number;
 };
 
 type DayRow = { total: number; kinds: Partial<Record<MinuteKind, number>> };
@@ -27,7 +29,7 @@ type DayRow = { total: number; kinds: Partial<Record<MinuteKind, number>> };
 const KEY = 'progress';
 let value: Progress = load();
 const listeners = new Set<() => void>();
-const celebrations = new Set<(streak: number) => void>();
+const celebrations = new Set<(streak: number, grew: number) => void>();
 
 function load(): Progress {
   try {
@@ -98,6 +100,15 @@ export function counts(minutes: number) {
   return g ? minutes >= g : minutes > 0;
 }
 
+/** The days read, in all, at which Sudar has 1, 2, ... 9 tails (growth.ts). A nine-tailed fox takes a year of reading days. */
+export const TAIL_AT = [0, 3, 7, 15, 30, 60, 100, 200, 365];
+
+/** How many tails `daysRead` days of reading grow: 1 to 9. */
+export const tailsFor = (daysRead: number) => TAIL_AT.filter((n) => daysRead >= n).length;
+
+/** Days that met the daily goal, in all. */
+export const daysReadOf = (days: Record<string, number>) => Object.values(days).filter((m) => counts(m)).length;
+
 /** Consecutive counted days ending today, or yesterday if today isn't done yet. */
 export function streakOf(days: Record<string, number>, now = new Date()) {
   const d = new Date(now);
@@ -119,16 +130,22 @@ export function addMinutes(minutes: number, kind: MinuteKind = 'read') {
   const k = value.kinds[today] ?? {};
   const kinds = { ...value.kinds, [today]: { ...k, [kind]: (k[kind] ?? 0) + minutes } };
   const reached = !counts(before) && counts(before + minutes) && value.celebrated !== today;
+  const had = Math.max(value.tails ?? 0, tailsFor(daysReadOf(all().days)));
   save({ ...value, days, kinds, celebrated: reached ? today : value.celebrated });
   touch('day', `${today}@${deviceId()}`);
   if (reached) {
-    const streak = streakOf(all().days);
-    celebrations.forEach((c) => c(streak));
+    const m = all().days;
+    const tails = tailsFor(daysReadOf(m));
+    // A new tail grows on the day the reading days reach its mark; the celebration shows it.
+    const grew = tails > had ? tails : 0;
+    if (tails > (value.tails ?? 0)) save({ ...value, tails });
+    const streak = streakOf(m);
+    celebrations.forEach((c) => c(streak, grew));
   }
 }
 
 /** Listen for the celebration (the root layout shows it). */
-export function onCelebrate(fn: (streak: number) => void) {
+export function onCelebrate(fn: (streak: number, grew: number) => void) {
   celebrations.add(fn);
   return () => {
     celebrations.delete(fn);
@@ -138,7 +155,9 @@ export function onCelebrate(fn: (streak: number) => void) {
 /** Show the celebration without reading, for development builds only (long-press the streak on Home). */
 export function previewCelebration() {
   if (!__DEV__) return;
-  celebrations.forEach((c) => c(Math.max(1, streakOf(all().days)) + 0));
+  const m = all().days;
+  // The tail that grew last, so the preview shows a tail growing.
+  celebrations.forEach((c) => c(Math.max(1, streakOf(m)), Math.max(2, tailsFor(daysReadOf(m)))));
 }
 
 /** Today's minutes and the streak, outside React (the reminder). */
@@ -165,5 +184,14 @@ export function useProgress() {
   );
   const m = p === value ? all() : merged;
   const today = m.days[dayKey()] ?? 0;
-  return { days: m.days, kinds: m.kinds, today, streak: streakOf(m.days), total: Object.values(m.days).reduce((a, b) => a + b, 0) };
+  const daysRead = daysReadOf(m.days);
+  return {
+    days: m.days,
+    kinds: m.kinds,
+    today,
+    streak: streakOf(m.days),
+    total: Object.values(m.days).reduce((a, b) => a + b, 0),
+    daysRead,
+    tails: Math.max(p.tails ?? 1, tailsFor(daysRead)),
+  };
 }

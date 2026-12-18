@@ -168,7 +168,7 @@ function FeedCard({ user, e, reactions, width }: { user: string; e: FriendEntry;
         </View>
       </Tap>
       {e.review ? (
-        <T v="meta" color={C.ink2} numberOfLines={3}>
+        <T justify v="meta" color={C.ink2} numberOfLines={3}>
           {`“${e.review}”`}
         </T>
       ) : null}

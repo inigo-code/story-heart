@@ -11,12 +11,12 @@ import { useProfile } from '@/lib/profile';
 import { dayKey, previewCelebration, useProgress } from '@/lib/progress';
 import { useSettings } from '@/lib/settings';
 import { whenShown } from '@/lib/start';
-import { finishedIn } from '@/lib/stats';
+import { finishedIn, longestRun } from '@/lib/stats';
 import { Avatar } from '@/ui/avatar';
 import { BookCover, BookRow, CollectionCard } from '@/ui/books';
 import { tintOf } from '@/ui/cover';
 import { ContinueCard, RefCover, SHELF_ICON } from '@/ui/diary';
-import { Ember, emberLine } from '@/ui/ember';
+import { Sudar, sudarCheers, sudarLine } from '@/ui/sudar';
 import { DayBadges, Ring } from '@/ui/goal';
 import { listenTo } from '@/ui/listen';
 import { Rise, Tap, tick } from '@/ui/motion';
@@ -199,14 +199,20 @@ export default function Home() {
   );
 }
 
-/** The streak, the day's second hero: Ember with how today stands, the days in a row in big numerals, and this week's
+/** The streak, the day's second hero: Sudar with how today stands, the days in a row in big numerals, and this week's
  * minutes as orange bars (today's in ink while it's still going). A tap opens the streak. */
 /** Whether Home's streak card has had its moment since the app opened. */
 const streakShown = { done: false };
 
 function StreakCard({ streak, minutes, goal, name, days, book }: { streak: number; minutes: number; goal: number; name: string; days: Record<string, number>; book?: DiaryEntry }) {
   const router = useRouter();
-  const { mood, line } = emberLine(streak, minutes, goal, name);
+  const { tails, daysRead } = useProgress();
+  const said = sudarLine(streak, minutes, goal, name, daysRead);
+  const { mood } = said;
+  // Tapped, Sudar hops, giggles and says something else to keep the reader going, a new line at each tap.
+  const [taps, setTaps] = useState(0);
+  const cheers = sudarCheers(streak, minutes, goal, longestRun(days), tails, daysRead);
+  const line = taps ? cheers[(taps - 1) % cheers.length]! : said.line;
   const week = Array.from({ length: 7 }, (_, i) => {
     const d = new Date();
     d.setDate(d.getDate() - 6 + i);
@@ -232,7 +238,7 @@ function StreakCard({ streak, minutes, goal, name, days, book }: { streak: numbe
         scale={0.98}
         style={{ borderRadius: R.hero, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, padding: 16, gap: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
-          <Ember size={50} mood={mood} lit={mood !== 'asleep'} />
+          <Sudar size={76} mood={mood} tails={tails} onPress={() => setTaps((n) => n + 1)} a11y="Sudar. Tap for a word of cheer" />
           <View style={{ flex: 1 }}>
             <T allowFontScaling={false} style={{ fontFamily: F.display, fontSize: 40, lineHeight: 42, letterSpacing: -1, color: C.ink }}>
               {(first ? counted : streak).toLocaleString('en-IN')}
@@ -338,7 +344,8 @@ function StartDiary() {
 
 /**
  * Today's first line: a small daily ritual of Story Heart's own. The card in the book's colour shows only its opening
- * sentence and asks which book it is; Reveal swings the cover in with its name. A book with no first line on file
+ * sentence and asks which book it is, the book lying face down beside it; Reveal turns it over (in 3D, lifted a little
+ * as a hand turns a book) with its name. A book with no first line on file
  * shows its title instead.
  */
 function TodayCard({ b }: { b: Book }) {
@@ -354,9 +361,26 @@ function TodayCard({ b }: { b: Book }) {
   const reveal = () => {
     tick();
     setShown(true);
-    t.set(withSpring(1, { damping: 12, stiffness: 120, reduceMotion: ReduceMotion.System }));
+    t.set(withSpring(1, { duration: 900, dampingRatio: 0.68, reduceMotion: ReduceMotion.System }));
   };
-  const coverIn = useAnimatedStyle(() => ({ opacity: t.get(), transform: [{ translateX: (1 - t.get()) * 60 }, { rotate: `${8 - t.get() * 2}deg` }] }));
+  // The book turns over about its middle: its back until half way, then its cover; lifted and a little nearer at the
+  // turn, and settling at the slight angle it rests at.
+  const turned = (v: number) => {
+    'worklet';
+    return (1 - v) * 180;
+  };
+  const lifted = (v: number) => {
+    'worklet';
+    return Math.sin(Math.min(1, Math.max(0, v)) * Math.PI);
+  };
+  const coverIn = useAnimatedStyle(() => {
+    const a = turned(t.get());
+    return { opacity: a < 90 ? 1 : 0, transform: [{ perspective: 700 }, { translateY: -lifted(t.get()) * 14 }, { rotateY: `${a}deg` }, { rotate: `${6 * t.get()}deg` }, { scale: 1 + lifted(t.get()) * 0.1 }] };
+  });
+  const backIn = useAnimatedStyle(() => {
+    const a = turned(t.get());
+    return { opacity: a >= 90 ? 1 : 0, transform: [{ perspective: 700 }, { translateY: -lifted(t.get()) * 14 }, { rotateY: `${a - 180}deg` }, { scale: 1 + lifted(t.get()) * 0.1 }] };
+  });
   const nameIn = useAnimatedStyle(() => ({ opacity: t.get(), transform: [{ translateY: (1 - t.get()) * 10 }] }));
   const cw = Math.min(84, width * 0.21);
   return (
@@ -395,11 +419,20 @@ function TodayCard({ b }: { b: Book }) {
             )}
           </View>
         </View>
-        <Animated.View style={coverIn} pointerEvents={shown ? 'auto' : 'none'}>
-          <Tap onPress={open} accessibilityRole="link" accessibilityLabel={`Open ${b.roman ?? b.title}`} scale={0.95}>
-            <BookCover b={b} width={cw} />
-          </Tap>
-        </Animated.View>
+        <View>
+          {/* The book face down: its back in a deeper shade of its colour, a question mark where the title will be. */}
+          <Animated.View pointerEvents="none" importantForAccessibility="no-hide-descendants" style={[{ position: 'absolute', width: cw, height: Math.round(cw * 1.5), borderRadius: 5, backgroundColor: 'rgba(0,0,0,0.28)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' }, backIn]}>
+            <View style={{ position: 'absolute', left: 6, top: 0, bottom: 0, width: 1.5, backgroundColor: 'rgba(255,255,255,0.16)' }} />
+            <T allowFontScaling={false} style={{ fontFamily: F.italic, fontSize: 40, lineHeight: 46, color: 'rgba(255,255,255,0.8)' }}>
+              ?
+            </T>
+          </Animated.View>
+          <Animated.View style={coverIn} pointerEvents={shown ? 'auto' : 'none'}>
+            <Tap onPress={open} accessibilityRole="link" accessibilityLabel={`Open ${b.roman ?? b.title}`} scale={0.95}>
+              <BookCover b={b} width={cw} />
+            </Tap>
+          </Animated.View>
+        </View>
       </View>
     </View>
   );

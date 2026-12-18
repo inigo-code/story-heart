@@ -5,7 +5,7 @@ import { book, collection } from '@/lib/catalog';
 import type { Book } from '@/lib/catalog';
 import { BookTile, Stack } from '@/ui/books';
 import { Rise } from '@/ui/motion';
-import { Page, T } from '@/ui/parts';
+import { Page, T, useSettled } from '@/ui/parts';
 import { C, GUTTER, R } from '@/ui/theme';
 
 // A collection: its covers stacked on the soft band with its name, then every book in a grid.
@@ -14,8 +14,11 @@ export default function CollectionPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const c = collection(id ?? '');
   const { width } = useWindowDimensions();
+  // The hand-picked books at once; those from the libraries once the page has slid in, as looking them up the first
+  // time reads a whole library.
+  const settled = useSettled();
   if (!c) return <Redirect href="/library" />;
-  const books = c.books.map(book).filter(Boolean) as Book[];
+  const books = (settled ? c.books : c.books.filter((id) => !/^(pg|ta|ft|pc)-/.test(id))).map(book).filter(Boolean) as Book[];
   const tile = Math.floor((width - GUTTER * 2 - 18) / 2);
   return (
     <Page>
@@ -29,7 +32,7 @@ export default function CollectionPage() {
             {c.line}
           </T>
           <T v="meta" color={C.mute} style={{ textAlign: 'center' }}>
-            {`${books.length} books`}
+            {`${c.books.length} books`}
           </T>
         </View>
       </Rise>

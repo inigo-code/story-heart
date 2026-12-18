@@ -178,7 +178,7 @@ export default function ShowPage() {
               <Button kind="light" label={offline ? 'Play' : 'Play latest'} icon="play-arrow" style={big ? null : { flex: 1.3 }} onPress={playLatest} disabled={!latest} />
             </Rise>
             {s?.description ? (
-              <T v="body" color="rgba(255,255,255,0.82)" numberOfLines={4} style={{ paddingHorizontal: GUTTER, marginTop: 18 }}>
+              <T justify v="body" color="rgba(255,255,255,0.82)" numberOfLines={4} style={{ paddingHorizontal: GUTTER, marginTop: 18 }}>
                 {s.description}
               </T>
             ) : null}

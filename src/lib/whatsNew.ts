@@ -1,16 +1,15 @@
 // "What's new" after every update (Heart Apps rule): bump `id` and write its lines with each release or eas update.
 
 export const WHATS_NEW = {
-  id: 15,
+  id: 16,
   lines: [
-    'Podcasts: new episodes show up much sooner, and Story Heart looks for them as soon as you open it.',
-    'New episodes also appear by themselves while a show or a podcast folder is open.',
-    'What you already have stays on screen while it checks, with no connection too.',
-    'Each new episode says how new it is and how long first, and its buttons are easier to press.',
-    'The keyboard no longer covers what you are typing or the button under it.',
-    'Larger text sizes fit better, and the clock at the top can always be read in the light look.',
-    'A book you save gets its bookmark at the foot of the cover, so the title is never covered.',
-    'Long shows, charts and your own books scroll all the way down, with no Show more to press.',
-    'Forms keep each field’s name in sight, and the keyboard’s Next goes to the next one.',
+    'Meet Sudar, a little fire fox who reads along with you. Tap Sudar on Home or on your streak for a giggle and a word of cheer.',
+    'Sudar grows a new tail of fire as your reading days add up, up to nine. When a streak goes out, so does the flame on Sudar’s head.',
+    'A book’s page shows the book itself: it turns as the page opens, and you can turn it with a finger.',
+    'Each Little library now holds nine books.',
+    'Longer descriptions, notes and reviews line up at both edges, like a printed page.',
+    'Listening keeps your place more surely, also when you switch to another book or move while paused.',
+    'A sleep timer no longer carries over to the next thing you play.',
+    'Smoother playing screen and progress bars, and Story Heart uses less memory as you browse podcasts.',
   ],
 };

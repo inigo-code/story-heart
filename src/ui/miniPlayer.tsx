@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { Easing, FadeIn, FadeInDown, FadeOut, FadeOutDown, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { book as findBook } from '@/lib/catalog';
-import { fractionOf, seekBy, stop, toggle, usePlayer } from '@/lib/player';
+import { fractionOf, seekBy, stop, toggle, usePlayerQuiet, usePlayerWith } from '@/lib/player';
 import { sized } from '@/lib/podcasts';
 import { BookCover } from '@/ui/books';
 import { Tap, tick } from '@/ui/motion';
@@ -28,7 +28,8 @@ export const MINI_HEIGHT = 60;
 
 export function MiniPlayer({ ink, light }: { ink: string; light: string }) {
   const router = useRouter();
-  const s = usePlayer();
+  // Redrawn on play, pause and a new part; only its hairline follows the place.
+  const s = usePlayerQuiet();
   const item = s.item;
   if (!item) return null;
   const b = item.bookId ? findBook(item.bookId) : undefined;
@@ -86,7 +87,7 @@ export function MiniPlayer({ ink, light }: { ink: string; light: string }) {
             </Tap>
           </Animated.View>
         )}
-        <Hairline fraction={fractionOf(s)} />
+        <Hairline />
       </Tap>
     </Animated.View>
   );
@@ -114,12 +115,15 @@ export function PageMini() {
 
 /** How far it has got: a hairline along the foot that runs at an even speed between the player's half-second reports,
  * as the player's own bar does, and moves quickly to a new place after a skip. Out of the layout, so only it is drawn. */
-function Hairline({ fraction }: { fraction: number }) {
+function Hairline() {
+  // A thousandth at a time: the bar redraws when it would move a pixel, not at every report.
+  const fraction = usePlayerWith((s) => Math.round(fractionOf(s) * 1000) / 1000);
   const at = useSharedValue(fraction);
   useEffect(() => {
     const jump = Math.abs(fraction - at.get()) > 0.01;
     at.set(withTiming(fraction, { duration: jump ? 180 : 500, easing: jump ? Easing.bezier(0.23, 1, 0.32, 1) : Easing.linear, reduceMotion: ReduceMotion.System }));
   }, [fraction, at]);
-  const style = useAnimatedStyle(() => ({ width: `${at.get() * 100}%` }));
-  return <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, bottom: 0, height: 2, backgroundColor: 'rgba(251,243,226,0.7)' }, style]} />;
+  // Slid in from the left (a transform), never re-laid out.
+  const style = useAnimatedStyle(() => ({ transform: [{ translateX: `${(at.get() - 1) * 100}%` }] }));
+  return <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 2, backgroundColor: 'rgba(251,243,226,0.7)' }, style]} />;
 }

@@ -14,7 +14,8 @@ import { SHELVES, fromCatalog, shelve, useDiary } from '@/lib/diary';
 import { download, removeLater, sizeLabel, useDownloads } from '@/lib/downloads';
 import { lengthLabel, prepareAudiobook } from '@/lib/librivox';
 import { positionOf } from '@/lib/positions';
-import { BookCover, BookRow } from '@/ui/books';
+import { BookRow } from '@/ui/books';
+import { Book3D } from '@/ui/book3d';
 import { tintOf } from '@/ui/cover';
 import { SHELF_ICON, chooseShelf } from '@/ui/diary';
 import { listenTo } from '@/ui/listen';
@@ -167,10 +168,7 @@ export default function BookPage() {
         {/* A soft panel in the book's colour behind the cover (DESIGN.md: warm and bold's book page). */}
         <View style={{ position: 'absolute', top: -80, left: 0, right: 0, height: 80 + 196, backgroundColor: panel, borderBottomLeftRadius: R.panel, borderBottomRightRadius: R.panel }} />
         <Grow style={{ alignItems: 'center', paddingTop: 4 }}>
-          <View>
-            <Ribbon on={saved} />
-            <BookCover b={b} width={164} />
-          </View>
+          <Book3D b={b} width={164} over={<Ribbon on={saved} />} />
         </Grow>
 
         <Rise reveal i={3} style={{ alignItems: 'center', paddingHorizontal: GUTTER, paddingTop: 30 }}>

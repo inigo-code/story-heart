@@ -724,14 +724,20 @@ export const book = (id: string): Book | undefined =>
 export type Collection = { id: string; title: string; line: string; books: string[] };
 
 export const COLLECTIONS: Collection[] = [
-  { id: 'mysteries', title: 'Mysteries and adventures', line: 'Baker Street, the moor and the high seas', books: ['sherlock-holmes', 'hound-of-the-baskervilles', 'treasure-island'] },
-  { id: 'novels', title: 'Novels that last', line: 'Loved for a century and more', books: ['pride-and-prejudice', 'jane-eyre', 'ponniyin-selvan'] },
-  { id: 'strange', title: 'Strange and wonderful', line: 'Monsters, time travel and a rabbit hole', books: ['frankenstein', 'time-machine', 'alice'] },
-  { id: 'young', title: 'For young readers', line: 'To read together, or alone', books: ['peter-pan', 'jungle-book', 'wind-in-the-willows'] },
-  { id: 'wisdom', title: 'Words to live by', line: 'Self-help, old and older', books: ['meditations', 'as-a-man-thinketh', 'self-help', 'thirukkural'] },
-  { id: 'kalki', title: 'Kalki’s great histories', line: 'Cholas and Pallavas, in three Tamil novels', books: ['ponniyin-selvan', 'sivagamiyin-sabatham', 'parthiban-kanavu'] },
-  { id: 'tamil-poems', title: 'Tamil poetry', line: 'Bharati, Valluvar and Ilango', books: ['kannan-pattu', 'thirukkural', 'silappathikaram'] },
+  { id: 'mysteries', title: 'Mysteries and adventures', line: 'Baker Street, the moor and the high seas', books: ['sherlock-holmes', 'hound-of-the-baskervilles', 'treasure-island', 'pg-244', 'pg-2097', 'pg-155', 'pg-204', 'pg-558', 'pg-103'] },
+  { id: 'novels', title: 'Novels that last', line: 'Loved for a century and more', books: ['pride-and-prejudice', 'jane-eyre', 'ponniyin-selvan', 'pg-1400', 'pg-768', 'pg-145', 'pg-1399', 'pg-2554', 'pg-37106'] },
+  { id: 'strange', title: 'Strange and wonderful', line: 'Monsters, time travel and a rabbit hole', books: ['frankenstein', 'time-machine', 'alice', 'pg-43', 'pg-345', 'pg-36', 'pg-5230', 'pg-174', 'pg-829'] },
+  { id: 'young', title: 'For young readers', line: 'To read together, or alone', books: ['peter-pan', 'jungle-book', 'wind-in-the-willows', 'pg-55', 'pg-113', 'pg-45', 'pg-271', 'pg-1874', 'pg-12'] },
+  { id: 'wisdom', title: 'Words to live by', line: 'Self-help, old and older', books: ['meditations', 'as-a-man-thinketh', 'self-help', 'thirukkural', 'pg-45109', 'pg-58585', 'pg-205', 'pg-2944', 'pg-10661'] },
+  { id: 'kalki', title: 'Kalki’s great novels', line: 'Cholas and Pallavas, and the years of freedom', books: ['ponniyin-selvan', 'sivagamiyin-sabatham', 'parthiban-kanavu', 'ft-7214', 'ft-13847', 'ft-13859', 'ft-8154', 'ft-7850', 'ft-7739'] },
+  { id: 'tamil-poems', title: 'Tamil poetry', line: 'Valluvar, Ilango, Bharati and Bharathidasan', books: ['kannan-pattu', 'thirukkural', 'silappathikaram', 'ta-958', 'ft-8041', 'ft-8066', 'ta-1562', 'ta-3537', 'ta-405627'] },
 ];
+
+/** How many of a collection's books have a free recording, without loading the libraries the rest come from (Home
+ * shows it on each collection's card at start). */
+export function heardIn(c: Collection): number {
+  return c.books.filter((id) => (id.startsWith('pg-') ? !!LIBRIVOX[`pg:${id.slice(3)}`] : !/^(ta|ft|pc)-/.test(id) && !!BOOKS.find((b) => b.id === id)?.audiobook)).length;
+}
 
 export const collection = (id: string) => COLLECTIONS.find((c) => c.id === id);
 

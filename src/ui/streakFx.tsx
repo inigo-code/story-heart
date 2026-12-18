@@ -5,8 +5,8 @@ import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withD
 import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import { Flame } from './flame';
-import { T } from './parts';
-import { C, DARK, F } from './theme';
+import { Icon, T, type IconName } from './parts';
+import { BLOCKS, C, DARK, F } from './theme';
 
 // The streak's effects: embers rising from the flame, a burst of sparks when a day is won, a number that rolls over to
 // the new day, and the badges a streak earns on the way (3 days, a week, a fortnight, a month...). All of it rests still
@@ -14,24 +14,6 @@ import { C, DARK, F } from './theme';
 
 const RM = ReduceMotion.System;
 const EMBER = ['#FFD66E', '#FFB347', '#F2843A', '#FF6B4A', '#FFE7A3'];
-
-/** The streaks that earn a badge, with their names. */
-export const MILESTONES: { n: number; name: string }[] = [
-  { n: 3, name: 'Three days' },
-  { n: 7, name: 'One week' },
-  { n: 14, name: 'Two weeks' },
-  { n: 30, name: 'One month' },
-  { n: 50, name: 'Fifty days' },
-  { n: 100, name: 'A hundred days' },
-  { n: 200, name: 'Two hundred days' },
-  { n: 365, name: 'A whole year' },
-  { n: 500, name: 'Five hundred days' },
-  { n: 1000, name: 'A thousand days' },
-];
-
-export const milestoneOf = (n: number) => MILESTONES.find((m) => m.n === n);
-export const nextMilestone = (n: number) => MILESTONES.find((m) => m.n > n);
-export const lastMilestone = (n: number) => [...MILESTONES].reverse().find((m) => m.n <= n);
 
 // Fixed scatter, so embers fall the same way every time (and render purely).
 const SCATTER = Array.from({ length: 24 }, (_, i) => {
@@ -163,8 +145,9 @@ export function useCountUp(to: number, ms = 900): number {
 
 let medalIds = 0;
 
-/** A streak badge: a medal with the flame and its number. Earned ones glow (and shine when `shine`); others are grey. */
-export function Medal({ n, earned, size = 64, shine = false }: { n: number; earned: boolean; size?: number; shine?: boolean }) {
+/** A badge: a medal with the flame (or a family's `icon`) and its number. Earned ones glow (and shine when `shine`);
+ * others are grey. */
+export function Medal({ n, earned, size = 64, shine = false, icon }: { n: number; earned: boolean; size?: number; shine?: boolean; icon?: IconName }) {
   const [id] = useState(() => `md${++medalIds}`);
   const sweep = useSharedValue(-1);
   const pop = useSharedValue(shine ? 0 : 1);
@@ -198,7 +181,7 @@ export function Medal({ n, earned, size = 64, shine = false }: { n: number; earn
         <Circle cx={50} cy={50} r={36} fill={earned ? (DARK ? '#2A1A10' : '#FFF6E8') : DARK ? '#232326' : '#F3F2EF'} />
       </Svg>
       <View style={{ alignItems: 'center', marginTop: -size * 0.04 }}>
-        <Flame size={size * 0.3} lit={earned} />
+        {icon ? <Icon name={icon} size={size * 0.26} color={earned ? (DARK ? BLOCKS[0].bg : C.flame) : C.mute} filled={earned} /> : <Flame size={size * 0.3} lit={earned} />}
         <T allowFontScaling={false} style={{ fontFamily: F.sansBold, fontSize: size * (n >= 100 ? 0.17 : 0.21), lineHeight: size * 0.24, color: earned ? (DARK ? '#FFE7A3' : '#7A3B0E') : C.mute }}>
           {String(n)}
         </T>

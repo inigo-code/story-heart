@@ -35,6 +35,9 @@ export function Track({
   const width = useRef(1);
   const [w, setW] = useState(0);
   const fill = useSharedValue(value);
+  // The bar's width on the screen's thread: the fill and the knob slide by it (a transform), rather than the fill
+  // changing width, which laid the whole wave out again on every frame while sound played.
+  const wide = useSharedValue(0);
   // One clock for the playhead's bars, going round once a second while it plays; still when motion is reduced.
   const clock = useSharedValue(0);
   const still = useReducedMotion();
@@ -64,8 +67,9 @@ export function Track({
     fill.set(last.current);
     onMove(last.current);
   };
-  const bar = useAnimatedStyle(() => ({ width: `${fill.get() * 100}%` }));
-  const knob = useAnimatedStyle(() => ({ left: `${fill.get() * 100}%` }));
+  const bar = useAnimatedStyle(() => ({ transform: [{ translateX: -(1 - fill.get()) * wide.get() }] }));
+  const barBack = useAnimatedStyle(() => ({ transform: [{ translateX: (1 - fill.get()) * wide.get() }] }));
+  const knob = useAnimatedStyle(() => ({ transform: [{ translateX: fill.get() * wide.get() }] }));
   const { rail, thick, knob: k } = look;
   return (
     <View
@@ -84,6 +88,7 @@ export function Track({
       onResponderTerminate={() => setActive(false)}
       onLayout={(e) => {
         width.current = e.nativeEvent.layout.width || 1;
+        wide.set(e.nativeEvent.layout.width);
         if (look.wave) setW(e.nativeEvent.layout.width);
       }}
       accessible
@@ -96,8 +101,10 @@ export function Track({
       {look.wave ? (
         <View pointerEvents="none" style={{ height: 44 }}>
           <Wave w={w} color={rail} />
-          <Animated.View style={[{ position: 'absolute', left: 0, top: 0, bottom: 0, overflow: 'hidden' }, bar]}>
-            <Wave w={w} color={look.fill} />
+          <Animated.View style={[{ position: 'absolute', left: 0, top: 0, bottom: 0, width: w, overflow: 'hidden' }, bar]}>
+            <Animated.View style={barBack}>
+              <Wave w={w} color={look.fill} />
+            </Animated.View>
           </Animated.View>
         </View>
       ) : (
@@ -106,7 +113,7 @@ export function Track({
         </View>
       )}
       {look.wave ? (
-        <Animated.View pointerEvents="none" style={[{ position: 'absolute', marginLeft: -6.5, width: 13, top: 2, bottom: 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2 }, knob]}>
+        <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, marginLeft: -6.5, width: 13, top: 2, bottom: 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2 }, knob]}>
           {[0, 1, 2].map((i) => (
             <LiveBar key={i} i={i} clock={clock} color={look.ring} />
           ))}
@@ -114,7 +121,7 @@ export function Track({
       ) : (
         <Animated.View
           pointerEvents="none"
-          style={[{ position: 'absolute', marginLeft: -k / 2, width: k, height: k, borderRadius: k / 2, backgroundColor: look.ring === look.fill ? C.white : look.fill, borderWidth: 3, borderColor: look.ring }, knob]}
+          style={[{ position: 'absolute', left: 0, marginLeft: -k / 2, width: k, height: k, borderRadius: k / 2, backgroundColor: look.ring === look.fill ? C.white : look.fill, borderWidth: 3, borderColor: look.ring }, knob]}
         />
       )}
     </View>

@@ -1,0 +1,162 @@
+"""Sudar's layers for the app, from the masters in design/sudar/masters (2048 px, lossless).
+
+Writes assets/sudar/*.webp (each pose cut to its figure, the two tails, the eight head flames) and src/ui/sudarRig.ts
+(where each layer goes, in the pose's own 2048 px space). Run from the project folder:
+
+    python -I tools/sudar/make.py
+
+The rig: a pose is drawn over its tails, which rise from its hips and curl up, alternating the two tail paintings; the
+flame sits on its head. Front-facing poses fan the tails out to both sides from the outside in; side-facing ones lean
+them one way in a sheaf. The frame is the square that holds the pose with all nine tails and its tallest flame, so
+Sudar keeps one size as tails grow.
+"""
+import json, math, os
+import numpy as np
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+MASTERS = os.path.join(ROOT, 'design', 'sudar', 'masters')
+ASSETS = os.path.join(ROOT, 'assets', 'sudar')
+RIG_TS = os.path.join(ROOT, 'src', 'ui', 'sudarRig.ts')
+
+POSES = ['sit', 'hug', 'read', 'leap', 'listen', 'wave', 'run', 'proud', 'sad', 'sleep', 'giggle', 'smoke', 'smokesad']
+FLAMES = ['calm', 'joy', 'love', 'proud', 'sad', 'surprised', 'curious', 'sleepy']
+# hip pivot (x, y), the way the tails lean (deg, 0 = up, + = clockwise), tail length; 2048 px pose space
+RIG = {'sit': ((1024, 1760), 0, 1300), 'smoke': ((1024, 1760), 0, 1300),
+       'hug': ((1110, 1640), 40, 1250), 'read': ((900, 1690), -40, 1250), 'leap': ((560, 1480), -118, 900),
+       'listen': ((1090, 1540), 36, 1250), 'wave': ((1130, 1580), 40, 1250), 'run': ((520, 1480), -84, 930),
+       'proud': ((800, 1680), 36, 1250), 'sad': ((1000, 1760), -64, 1150), 'smokesad': ((1000, 1760), -64, 1150),
+       'sleep': ((1480, 1520), 96, 980), 'giggle': ((1030, 1690), 36, 1250)}
+# the head flame: anchor (x, y), tilt (deg), scale; the smoke poses have their smoke painted in and no flame
+HEAD = {'sit': (1015, 615, 0, 1.0), 'hug': (975, 560, -8, 1.0), 'read': (1040, 575, 4, 1.0), 'leap': (1075, 495, 10, 0.95),
+        'listen': (930, 560, -10, 1.0), 'wave': (1090, 500, 8, 1.0), 'run': (1410, 680, -30, 0.9), 'proud': (955, 490, 0, 1.0),
+        'sad': (1130, 565, 0, 1.0), 'sleep': (775, 885, -6, 0.9), 'giggle': (1030, 560, 4, 1.0)}
+FH = 470  # a flame's height at scale 1
+REL = {'calm': 1.0, 'joy': 1.12, 'love': 0.95, 'proud': 1.1, 'sad': 0.7, 'surprised': 1.25, 'curious': 1.05, 'sleepy': 0.55}
+FRONT = [58, -58, 74, -74, 42, -42, 88, -88, 26]
+SIDE = [0, 14, -14, 28, -28, 42, -42, 54, -54]
+SINK_TAIL, SINK_FLAME = 0.05, 0.10
+# The painting's orange is about 12 deg yellower than the app's flame (C.flame); its oranges are turned 6 deg toward
+# it (Inigo, 2026-12-18), leaving cream, browns, eyes and the flames' gold cores alone.
+TOWARD_FLAME = -6
+POSE_PX, TAIL_PX, FLAME_PX = 1024, 1024, 512  # the shipped pictures' sizes (a pose's longer side, a tail's and a flame's height)
+
+
+def grade(im, shift=TOWARD_FLAME):
+    """Turn the oranges' hue by `shift` degrees, in floating point; the weight fades out for pale, dark and other hues."""
+    a = np.asarray(im, dtype=np.float64) / 255
+    rgb = a[..., :3]
+    mx, mn = rgb.max(-1), rgb.min(-1)
+    d = mx - mn
+    s = np.where(mx > 0, d / np.maximum(mx, 1e-9), 0)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    dd = np.maximum(d, 1e-9)
+    h = np.where(mx == r, ((g - b) / dd) % 6, np.where(mx == g, (b - r) / dd + 2, (r - g) / dd + 4)) * 60
+    h = np.where(d > 0, h, 0)
+    w = np.clip((s - 0.35) / 0.25, 0, 1) * np.clip((mx - 0.45) / 0.2, 0, 1) * np.clip(1 - np.abs(h - 30) / 25, 0, 1)
+    h = (h + shift * w) % 360
+    c = mx * s
+    x = c * (1 - np.abs((h / 60) % 2 - 1))
+    m = mx - c
+    k = (h // 60).astype(int)
+    zeros = np.zeros_like(c)
+    table = [(c, x, zeros), (x, c, zeros), (zeros, c, x), (zeros, x, c), (x, zeros, c), (c, zeros, x)]
+    out = np.zeros_like(rgb)
+    for i, (rr, gg, bb) in enumerate(table):
+        sel = k == i
+        out[sel] = np.stack([rr, gg, bb], -1)[sel]
+    out += m[..., None]
+    return Image.fromarray(np.dstack([out, a[..., 3:]]).__mul__(255).round().clip(0, 255).astype(np.uint8), 'RGBA')
+
+
+def load(name):
+    im = grade(Image.open(os.path.join(MASTERS, name + '.webp')).convert('RGBA'))
+    return im, im.getbbox()
+
+
+def tail_info(name):
+    im, box = load('tail-' + name)
+    t = im.crop(box)
+    a = t.getchannel('A').load()
+    rows = range(t.height - max(4, t.height // 40), t.height)
+    xs = [x for y in rows for x in range(t.width) if a[x, y] > 40]
+    return t, sum(xs) / len(xs) / t.width  # the base's x as a share of the width
+
+
+def angles(lean, n):
+    return FRONT[:n] if lean == 0 else [lean + o for o in SIDE[:n]]
+
+
+def tail_len(length, a, lean):
+    return length * (1 - 0.18 * min(1, abs(a - lean) / 72))
+
+
+def rot(px, py, ox, oy, deg):
+    r = math.radians(deg)
+    c, s = math.cos(r), math.sin(r)
+    dx, dy = px - ox, py - oy
+    return ox + dx * c - dy * s, oy + dx * s + dy * c
+
+
+def corners(x, y, w, h, ox, oy, deg):
+    return [rot(px, py, ox, oy, deg) for px, py in ((x, y), (x + w, y), (x, y + h), (x + w, y + h))]
+
+
+def main():
+    os.makedirs(ASSETS, exist_ok=True)
+    tails = {k: tail_info(k) for k in ('A', 'B')}
+    for k, (t, _) in tails.items():
+        s = TAIL_PX / t.height
+        t.resize((round(t.width * s), TAIL_PX), Image.LANCZOS).save(os.path.join(ASSETS, f'tail-{k.lower()}.webp'), quality=88, method=6)
+    flames = {}
+    for f in FLAMES:
+        im, box = load('flame-' + f)
+        c = im.crop(box)
+        flames[f] = c.width / c.height
+        s = FLAME_PX / c.height
+        c.resize((round(c.width * s), FLAME_PX), Image.LANCZOS).save(os.path.join(ASSETS, f'flame-{f}.webp'), quality=88, method=6)
+    poses = {}
+    for p in POSES:
+        im, box = load(p)
+        x0, y0, x1, y1 = box
+        c = im.crop(box)
+        s = POSE_PX / max(c.size)
+        c.resize((round(c.width * s), round(c.height * s)), Image.LANCZOS).save(os.path.join(ASSETS, f'{p}.webp'), quality=88, method=6)
+        pts = [(x0, y0), (x1, y1)]
+        (px, py), lean, length = RIG[p]
+        for i, a in enumerate(angles(lean, 9)):
+            t, bx = tails['B' if i % 2 == 0 else 'A']
+            L = tail_len(length, a, lean)
+            w = t.width * L / t.height
+            pts += corners(px - bx * w, py - L * (1 - SINK_TAIL), w, L, px, py, a)
+        if p in HEAD:
+            hx, hy, tilt, sc = HEAD[p]
+            h = FH * sc * REL['surprised']
+            w = h * max(flames.values())
+            pts += corners(hx - w / 2, hy - h * (1 - SINK_FLAME), w, h, hx, hy, tilt)
+        fx0 = min(q[0] for q in pts); fx1 = max(q[0] for q in pts)
+        fy0 = min(q[1] for q in pts); fy1 = max(q[1] for q in pts)
+        side = max(fx1 - fx0, fy1 - fy0) * 1.02
+        cx, cy = (fx0 + fx1) / 2, (fy0 + fy1) / 2
+        poses[p] = {'frame': [round(cx - side / 2), round(cy - side / 2), round(side)], 'box': [x0, y0, x1 - x0, y1 - y0],
+                    'hip': [px, py], 'lean': lean, 'length': length, 'head': list(HEAD[p]) if p in HEAD else None}
+    rig = {'poses': poses, 'tails': {k: {'aspect': round(t.width / t.height, 4), 'base': round(bx, 4)} for k, (t, bx) in tails.items()},
+           'flames': {k: round(v, 4) for k, v in flames.items()}, 'flameHeight': FH, 'flameRel': REL, 'front': FRONT, 'side': SIDE,
+           'sinkTail': SINK_TAIL, 'sinkFlame': SINK_FLAME}
+    req = lambda n: f"require('../../assets/sudar/{n}.webp')"
+    ts = ['// Made by tools/sudar/make.py from design/sudar/masters; don\'t edit. Where each of Sudar\'s layers goes, in a pose\'s 2048 px space.',
+          f'export const RIG = {json.dumps(rig, separators=(",", ":"))} as const;',
+          'export const POSE_ART = {' + ', '.join(f'{p}: {req(p)}' for p in POSES) + '};',
+          'export const FLAME_ART = {' + ', '.join(f'{f}: {req("flame-" + f)}' for f in FLAMES) + '};',
+          f"export const TAIL_ART = {{ A: {req('tail-a')}, B: {req('tail-b')} }};",
+          'export type Pose = keyof typeof POSE_ART;',
+          'export type Flame = keyof typeof FLAME_ART;', '']
+    with open(RIG_TS, 'w', encoding='utf-8', newline='\n') as fh:
+        fh.write('\n'.join(ts))
+    total = sum(os.path.getsize(os.path.join(ASSETS, n)) for n in os.listdir(ASSETS))
+    print(f'{len(os.listdir(ASSETS))} pictures, {total // 1024} KB; {RIG_TS}')
+
+
+if __name__ == '__main__':
+    main()

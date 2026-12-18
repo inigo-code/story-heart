@@ -64,8 +64,9 @@ function tidyCacheFiles(days = 3) {
   const walk = (dir: Directory, depth: number) => {
     for (const item of dir.list()) {
       if (item instanceof Directory) {
-        // Only the folders these come from: expo's own (ImageManipulator, ImagePicker) and view-shot's.
-        if (depth < 2 && /ImageManipulator|ImagePicker|ReactNative-snapshot|view-shot/i.test(item.name)) walk(item, depth + 1);
+        // Only the folders these come from: expo's own (ImageManipulator, ImagePicker), view-shot's, and the PDF reader's
+        // pages (drawn again in a moment when the PDF is next opened).
+        if (depth < 2 && /ImageManipulator|ImagePicker|ReactNative-snapshot|view-shot|pdf-pages/i.test(item.name)) walk(item, depth + 1);
         continue;
       }
       const f = item as File;

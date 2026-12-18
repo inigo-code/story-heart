@@ -1,25 +1,39 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown, FadeOut, ReduceMotion } from 'react-native-reanimated';
 
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
+import { useDiary } from '@/lib/diary';
+import { WEEK_DAYS, daysThisWeek, longestWeeks, standing, weeksInRow, type Family } from '@/lib/growth';
 import { counts, dayKey, useProgress, type MinuteKind } from '@/lib/progress';
 import { useSettings } from '@/lib/settings';
-import { longestRun } from '@/lib/stats';
+import { finishedIn, longestRun } from '@/lib/stats';
 import { artFor } from '@/ui/cover';
-import { Ember } from '@/ui/ember';
-import { Rise } from '@/ui/motion';
-import { Embers, MILESTONES, Medal, nextMilestone, popIn, useCountUp } from '@/ui/streakFx';
+import { Sudar, sudarCheers } from '@/ui/sudar';
+import { Rise, tick } from '@/ui/motion';
+import { Embers, Medal, popIn, useCountUp } from '@/ui/streakFx';
 import { Icon, Page, T, type IconName } from '@/ui/parts';
 import { C, F, GUTTER, PLANK, R } from '@/ui/theme';
 
-// The streak page: Ember and the run on the dark stage (DESIGN.md), the week's minutes, the badges, and a month as a
-// bookcase. Each week is a shelf; each day read stands on it as a
+// The streak page: Sudar and the run on the dark stage (DESIGN.md), this week and the weeks in a row, the week's
+// minutes, the badges in their five families, and a month as a bookcase. Each week is a shelf; each day read stands on it as a
 // spine, taller for a longer read and coloured like a book; a missed day is only a gap. The streak is how many spines
 // stand in a row up to today.
 
 const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** The badge families as the page lists them: each with its medal's icon (the flame for days) and how its next badge
+ * is reached. */
+const FAMILIES: { id: Family; title: string; icon?: IconName; toGo: (left: number, name: string) => string }[] = [
+  { id: 'days', title: 'Days in a row', toGo: (n, name) => `Read ${plural(n, 'more day', 'more days')} in a row for ${name}.` },
+  { id: 'weeks', title: 'Weeks in a row', icon: 'done-all', toGo: (n, name) => `${plural(n, 'more week', 'more weeks')} of ${WEEK_DAYS} reading days for ${name}.` },
+  { id: 'books', title: 'Books finished', icon: 'menu-book', toGo: (n, name) => `Finish ${plural(n, 'more book', 'more books')} for ${name}.` },
+  { id: 'heard', title: 'Hours listened', icon: 'headphones', toGo: (n, name) => `Listen ${plural(n, 'more hour', 'more hours')} for ${name}.` },
+  { id: 'quotes', title: 'Quotes kept', icon: 'format-quote', toGo: (n, name) => `Keep ${plural(n, 'more quote', 'more quotes')} for ${name}.` },
+];
 
 /** Minutes as the tiles show them: "45 m", "4 h 12 m". */
 function hours(min: number) {
@@ -28,10 +42,12 @@ function hours(min: number) {
 }
 
 export default function Streak() {
-  const { days, kinds, streak, today } = useProgress();
+  const { days, kinds, streak, today, tails, daysRead } = useProgress();
   const shown = useCountUp(streak);
   const s = useSettings();
   const [offset, setOffset] = useState(0);
+  // Tapped, Sudar hops and says a line over its head, a new one at each tap.
+  const [taps, setTaps] = useState(0);
   const now = new Date();
   const month = new Date(now.getFullYear(), now.getMonth() + offset, 1);
   const label = month.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
@@ -45,9 +61,28 @@ export default function Streak() {
   const goal = s.dailyMinutes || 15;
   const readThisMonth = cells.filter((d) => d && counts(days[dayKey(d)] ?? 0)).length;
   const best = longestRun(days);
-  const next = nextMilestone(Math.max(streak, 0));
-  // Badges are earned by the longest run, so a broken streak keeps what it won.
-  const badges = MILESTONES.filter((m) => m.n <= Math.max(best, 30) || m.n <= (next?.n ?? 0));
+  const weekRun = weeksInRow(days, now);
+  const thisWeek = daysThisWeek(days, now);
+  const { all, quotes } = useDiary();
+  // Every family counts by the best ever done (a broken run keeps what it won); runs measure the next badge by the
+  // run going now.
+  const heard = Object.values(kinds).reduce((sum, k) => sum + (k.book ?? 0) + (k.podcast ?? 0), 0);
+  const have: Record<Family, { best: number; now: number }> = {
+    days: { best, now: streak },
+    weeks: { best: longestWeeks(days), now: weekRun },
+    books: { best: finishedIn(all, new Date(0), new Date(8.64e15)).length, now: -1 },
+    heard: { best: Math.floor(heard / 60), now: -1 },
+    quotes: { best: quotes.length, now: -1 },
+  };
+  const [open, setOpen] = useState<Family | null>('days');
+  const weekLine =
+    thisWeek >= WEEK_DAYS
+      ? weekRun > 1
+        ? `This week counts: ${weekRun} weeks in a row.`
+        : 'This week counts: your weeks in a row begin.'
+      : weekRun
+        ? `${plural(WEEK_DAYS - thisWeek, 'more day', 'more days')} this week makes it ${weekRun + 1} weeks in a row.`
+        : `Read on ${plural(WEEK_DAYS - thisWeek, 'more day', 'more days')} this week and your weeks in a row begin.`;
   // This week, Monday first: each day read, today, and the days gone by.
   const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
   const week = Array.from({ length: 7 }, (_, i) => {
@@ -66,28 +101,29 @@ export default function Streak() {
   const stats: { n: string; label: string; icon: IconName }[] = [
     { n: hours(readWeek), label: 'read this week', icon: 'menu-book' },
     { n: hours(heardWeek), label: 'listened this week', icon: 'headphones' },
+    { n: String(weekRun), label: weekRun === 1 ? 'week in a row' : 'weeks in a row', icon: 'done-all' },
     { n: String(best), label: 'longest run', icon: 'local-fire-department' },
-    { n: String(readThisMonth), label: readThisMonth === 1 ? 'day this month' : 'days this month', icon: 'task-alt' },
   ];
 
   return (
     <Page>
-      {/* The hero, on the dark stage (DESIGN.md): Ember lit in a glow, the run in big numerals, this week as rounds. */}
+      {/* The hero, on the dark stage (DESIGN.md): Sudar lit in a glow, the run in big numerals, this week as rounds. */}
       <Rise reveal i={0} style={{ marginHorizontal: GUTTER, marginTop: 8, borderRadius: R.hero, backgroundColor: C.stage, overflow: 'hidden', paddingTop: 22, paddingBottom: 22, paddingHorizontal: 20, alignItems: 'center' }}>
-        <View style={{ width: 200, height: 150, alignItems: 'center', justifyContent: 'flex-end' }}>
+        <View style={{ width: 240, height: 184, alignItems: 'center', justifyContent: 'flex-end' }}>
           {streak > 0 ? (
-            <Svg width={220} height={220} style={{ position: 'absolute', top: -40, left: -10 }} pointerEvents="none">
+            <Svg width={260} height={260} style={{ position: 'absolute', top: -38, left: -10 }} pointerEvents="none">
               <Defs>
                 <RadialGradient id="glow" cx="50%" cy="50%" r="50%">
                   <Stop offset="0" stopColor={C.flame} stopOpacity={0.5} />
                   <Stop offset="1" stopColor={C.flame} stopOpacity={0} />
                 </RadialGradient>
               </Defs>
-              <Circle cx={110} cy={110} r={110} fill="url(#glow)" />
+              <Circle cx={130} cy={130} r={130} fill="url(#glow)" />
             </Svg>
           ) : null}
-          {streak > 0 ? <Embers width={200} height={170} count={counts(today) ? 14 : 7} /> : null}
-          <Ember size={118} mood={!streak ? 'asleep' : counts(today) ? 'glad' : 'waiting'} lit={streak > 0} />
+          {streak > 0 ? <Embers width={240} height={204} count={counts(today) ? 14 : 7} loops={4} /> : null}
+          <Sudar size={184} mood={!streak ? (daysRead > 0 ? 'out' : 'asleep') : counts(today) ? 'glad' : 'waiting'} tails={tails} onPress={() => setTaps((n) => n + 1)} a11y="Sudar. Tap for a word of cheer" />
+          {taps ? <Says key={taps} line={sudarCheers(streak, today, goal, best, tails, daysRead)[(taps - 1) % 5]!} /> : null}
         </View>
         <T accessibilityRole="header" style={{ fontFamily: F.display, fontSize: 104, lineHeight: 110, letterSpacing: -3, color: C.cream, marginTop: 10 }}>
           {String(streak ? shown || 1 : 0)}
@@ -132,6 +168,9 @@ export default function Streak() {
             </View>
           ))}
         </View>
+        <T v="small" color={C.cream2} style={{ marginTop: 14, textAlign: 'center' }}>
+          {weekLine}
+        </T>
       </Rise>
 
       <Rise reveal i={1} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: GUTTER, marginTop: 14 }}>
@@ -150,28 +189,14 @@ export default function Streak() {
         <View style={{ paddingHorizontal: GUTTER }}>
           <T v="section">Badges</T>
           <T v="meta" color={C.ink2} style={{ marginTop: 2 }}>
-            {next ? `Read ${next.n - streak} more ${next.n - streak === 1 ? 'day' : 'days'} in a row for your next badge.` : 'Every badge is yours.'}
+            Each one is yours for good, even when a run ends.
           </T>
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 14, paddingTop: 14 }}>
-          {badges.map((m) => {
-            const earned = best >= m.n;
-            const isNext = m.n === next?.n;
-            return (
-              <View key={m.n} style={{ width: 76, alignItems: 'center', gap: 6 }} accessible accessibilityLabel={`${m.name}${earned ? ', earned' : isNext ? `, ${m.n - streak} days to go` : ''}`}>
-                <Medal n={m.n} earned={earned} size={68} />
-                <T v="small" color={earned ? C.ink : C.mute} style={{ textAlign: 'center' }} numberOfLines={2}>
-                  {m.name}
-                </T>
-                {isNext ? (
-                  <View style={{ alignSelf: 'stretch', height: 4, borderRadius: R.pill, backgroundColor: C.band, overflow: 'hidden' }}>
-                    <View style={{ width: `${Math.round((streak / m.n) * 100)}%`, height: 4, backgroundColor: C.flame }} />
-                  </View>
-                ) : null}
-              </View>
-            );
-          })}
-        </ScrollView>
+        <View style={{ marginTop: 10 }}>
+          {FAMILIES.map((f) => (
+            <BadgeRow key={f.id} f={f} best={have[f.id].best} now={have[f.id].now} open={open === f.id} onPress={() => setOpen(open === f.id ? null : f.id)} />
+          ))}
+        </View>
       </Rise>
 
       <Rise reveal i={3} style={{ paddingHorizontal: GUTTER, marginTop: 28 }}>
@@ -187,7 +212,7 @@ export default function Streak() {
           </Pressable>
         </View>
         <T v="meta" color={C.ink2} style={{ marginTop: 2 }}>
-          {`Each spine is a day you read your ${goal} minutes. Taller means longer.`}
+          {`${plural(readThisMonth, 'day', 'days')} read. Each spine is a day you read your ${goal} minutes; taller means longer.`}
         </T>
 
         <View style={{ flexDirection: 'row', marginTop: 16 }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
@@ -237,5 +262,86 @@ export default function Streak() {
         </View>
       </Rise>
     </Page>
+  );
+}
+
+/** A badge family: its best medal, how far to the next, and, opened, every medal in it. */
+function BadgeRow({ f, best, now, open, onPress }: { f: (typeof FAMILIES)[number]; best: number; now: number; open: boolean; onPress: () => void }) {
+  const st = standing(f.id, best, now < 0 ? best : now);
+  const shown = st.top ?? st.tiers[0]!;
+  const line = st.next ? f.toGo(st.next.n - Math.max(0, st.now), st.next.name) : 'Every badge is yours.';
+  return (
+    <View>
+      <Pressable
+        onPress={() => {
+          tick();
+          onPress();
+        }}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        accessibilityLabel={`${f.title}: ${st.earned.length} of ${st.tiers.length} badges. ${line}`}
+        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: GUTTER, paddingVertical: 10, opacity: pressed ? 0.7 : 1 })}>
+        <Medal n={shown.n} earned={!!st.top} size={54} icon={f.icon} />
+        <View style={{ flex: 1 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+            <T v="bodyM" style={{ flex: 1 }}>
+              {f.title}
+            </T>
+            <T v="small" color={C.ink2}>{`${st.earned.length} of ${st.tiers.length}`}</T>
+          </View>
+          <T v="small" color={C.ink2} style={{ marginTop: 2 }}>
+            {line}
+          </T>
+          <View style={{ height: 4, borderRadius: R.pill, backgroundColor: C.band, overflow: 'hidden', marginTop: 8 }}>
+            <View style={{ width: `${Math.round(st.part * 100)}%`, height: 4, borderRadius: R.pill, backgroundColor: C.flame }} />
+          </View>
+        </View>
+        <Icon name={open ? 'expand-less' : 'expand-more'} size={20} color={C.mute} />
+      </Pressable>
+      {open ? (
+        <Animated.View entering={FadeIn.duration(180).reduceMotion(ReduceMotion.System)}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 14, paddingTop: 6, paddingBottom: 10 }}>
+            {st.tiers.map((m) => {
+              const earned = best >= m.n;
+              const isNext = m.n === st.next?.n;
+              return (
+                <View key={m.n} style={{ width: 76, alignItems: 'center', gap: 6 }} accessible accessibilityLabel={`${m.name}${earned ? ', earned' : isNext ? ', next' : ''}`}>
+                  <Medal n={m.n} earned={earned} size={64} icon={f.icon} />
+                  <T v="small" color={earned ? C.ink : C.mute} style={{ textAlign: 'center' }} numberOfLines={2}>
+                    {m.name}
+                  </T>
+                </View>
+              );
+            })}
+          </ScrollView>
+        </Animated.View>
+      ) : null}
+    </View>
+  );
+}
+
+/** Sudar's line over its head after a tap: a bubble that pops up from it and goes a few seconds later. */
+function Says({ line }: { line: string }) {
+  const [on, setOn] = useState(true);
+  useEffect(() => {
+    const t = setTimeout(() => setOn(false), 4000);
+    return () => clearTimeout(t);
+  }, []);
+  if (!on) return null;
+  return (
+    <Animated.View
+      entering={FadeInDown.springify().duration(420).dampingRatio(0.7).reduceMotion(ReduceMotion.System)}
+      exiting={FadeOut.duration(200)}
+      pointerEvents="none"
+      accessibilityLiveRegion="polite"
+      style={{ position: 'absolute', top: -19, alignSelf: 'center', width: 300, alignItems: 'center' }}>
+      <View style={{ maxWidth: 290, backgroundColor: C.cream, borderRadius: R.pill, paddingHorizontal: 14, paddingVertical: 7 }}>
+        <T v="bodyM" color={C.stage} maxFontSizeMultiplier={1.3} numberOfLines={2} style={{ textAlign: 'center', fontSize: 14, lineHeight: 19 }}>
+          {line}
+        </T>
+      </View>
+      {/* Its point, down to Sudar. */}
+      <View style={{ width: 10, height: 10, backgroundColor: C.cream, transform: [{ translateY: -6 }, { rotate: '45deg' }] }} />
+    </Animated.View>
   );
 }

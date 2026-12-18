@@ -121,16 +121,41 @@ export function refreshPodcasts() {
 // What was read from the phone is held in memory too: Your podcasts asks for every followed show's episodes at each
 // visit, and reading forty shows' kept feeds again each time (100 KB apiece) held up the page.
 const memo = new Map<string, Kept<unknown>>();
+// Shows only looked at (a chart's, a search's) are let go from memory after a while: each is a whole feed, and a long
+// browse kept every one for as long as the app ran. Followed shows stay, as Your podcasts reads them all at each visit.
+const LOOKED_AT = 16;
+function letGo() {
+  const shows = [...memo.keys()].filter((k) => k.startsWith('pod:show:'));
+  if (shows.length <= LOOKED_AT + following().length) return;
+  const keep = new Set(following().map((id) => `pod:show:${id}`));
+  let extra = shows.filter((k) => !keep.has(k)).length - LOOKED_AT;
+  // The oldest first: a show read again goes to the back (`kept`).
+  for (const k of shows) {
+    if (extra <= 0) break;
+    if (keep.has(k) || unsaved.has(k) || inflight.has(k)) continue;
+    memo.delete(k);
+    extra--;
+  }
+}
 // What the phone doesn't have is remembered as well: shows never read were looked for again at every redraw.
 const none = new Set<string>();
 function kept<T>(k: string): Kept<T> | null {
   const m = memo.get(k);
-  if (m) return m as Kept<T>;
+  if (m) {
+    if (k.startsWith('pod:show:')) {
+      memo.delete(k);
+      memo.set(k, m);
+    }
+    return m as Kept<T>;
+  }
   if (none.has(k)) return null;
   try {
     const raw = storage.getItemSync(k);
     const v = raw ? (JSON.parse(raw) as Kept<T>) : null;
-    if (v) memo.set(k, v);
+    if (v) {
+      memo.set(k, v);
+      if (k.startsWith('pod:show:')) letGo();
+    }
     else none.add(k);
     return v;
   } catch {
@@ -147,7 +172,9 @@ function keep<T>(k: string, data: T) {
 const unsaved = new Set<string>();
 let saving = false;
 function put(k: string, v: Kept<unknown>) {
+  memo.delete(k);
   memo.set(k, v);
+  if (k.startsWith('pod:show:')) setTimeout(letGo, 0);
   none.delete(k);
   unsaved.add(k);
   saveSoon();

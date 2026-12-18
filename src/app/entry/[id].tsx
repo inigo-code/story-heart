@@ -155,7 +155,7 @@ function Thoughts({ e }: { e: Entry }) {
         </View>
       ) : null}
       {e.review ? (
-        <T style={{ fontFamily: fontFor(F.italic, e.review), fontSize: 18, lineHeight: 27, color: C.ink, marginTop: 10 }} numberOfLines={8}>
+        <T justify style={{ fontFamily: fontFor(F.italic, e.review), fontSize: 18, lineHeight: 27, color: C.ink, marginTop: 10 }} numberOfLines={8}>
           {e.review}
         </T>
       ) : null}

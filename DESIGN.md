@@ -119,12 +119,37 @@ apps, build your own version of it and don't fail to be creative"). What is Stor
   near-black (`scripts/make-icons.mjs`, chosen 2026-12-04). The splash shows it in a dark round on the page's own
   colour (`#FBF6EE` by day, `#15110D` at night).
 - **The story flame** was the first icon; it stays the streak's flame everywhere.
-- **Ember** (`src/ui/ember.tsx`, chosen 2026-12-05) is that flame with a face: Story Heart's companion, as Duolingo has
-  its owl. Moods: glad (today's goal met), waiting (not yet), curious (begun), cheer (the celebration), asleep (no
-  streak; grey). The blush on its cheeks is the first flame's heart. It sways and blinks now and then, and speaks in
-  one line in Home's streak card, which opens the streak. It stands on the streak page, rises in the
-  celebration and greets an empty page (`Empty` without its own picture). Never in a list, never more than once a
+- **Sudar** (`src/ui/sudar.tsx`) is Story Heart's companion, as Duolingo has its owl: since 2026-12-18 a nine-tailed
+  fox kit of flame named சுடர், the flame of a lamp, for reading by lamplight in Tamil and English alike. It was Ember
+  before, the flame with a face (2026-12-05), then a fox in code and in 3D, which Inigo found amateurish and not cute;
+  he asked for the painted chibi style of his reference sheet, a nine-tailed fox, a name, touch, and the app's colours
+  only. Painted (the painting and its parts: see `tools/sudar`), in the app's orange with cream, dark socks and ear
+  tips, gold in its eyes and flames; no purple, no pink. Painted in Canva's AI
+  (design `DAHeCgxEzbI`), enlarged 4x with Real-ESRGAN's anime model, kept at 2048 px in `design/sudar/masters`; its oranges are turned 6 deg toward `C.flame` when the app's pictures
+  are made (the painting is 12 deg yellower; Inigo, 2026-12-18);
+  Inigo turned down a flat, outline-free redraw (2026-12-18) and kept the painting. Layers: a pose, the head flame
+  (it shows the feeling), and the tails, which rise from the hips and curl up, two paintings alternating (a wide fan
+  that looked like wings was turned down). Each mood is a pose and a flame: glad (wave, joy), waiting (sit, calm),
+  curious (read), cheer (leap), proud (a badge or a new tail, which grows in), love (hug), listen, sad, giggle (a tap),
+  asleep (curled up; a reader who hasn't begun), out (a smoking head: only when a streak has gone out). Never in a list, never more than once a
   screen; the small streak flames (Home's badge, friends) stay plain.
+- **Sudar grows, the weeks count, the badges stay** (`src/lib/growth.ts`, all worked out from the days read and the
+  diary, so nothing new is kept or synced):
+  - *Tails.* Sudar starts with one tail and grows another as reading days add up (days the daily goal was met, in
+    all, not only in a row): at 3, 7, 15, 30, 60, 100, 200 and 365 days. Nine tails take a year of reading days, as the
+    legend's fox takes centuries. A tail once grown is never lost (`progress.ts` keeps the most there have been). The
+    celebration shows a new tail growing; tapped, Sudar says how far the next one is.
+  - *Days in a row:* the streak, as before.
+  - *Weeks in a row:* a week (Monday to Sunday) counts once the daily goal is met on three of its days, and the run
+    carries on through the open week as the streak does through today. It gives a reader who can't read every day a
+    run of their own; the streak page says what this week still needs.
+  - *Badges,* in five families, each earned once by the best ever done, so a run that ends keeps what it won: days in
+    a row (3 to 1000, the flame), weeks in a row (2 to 52, two ticks), books finished (1 to 100, a book), hours
+    listened (1 to 100, headphones) and quotes kept (1 to 100, the quote mark). The streak page lists the families as
+    Duolingo lists its achievements: the best medal, how many of the family's badges, a line and a bar to the next;
+    a tap shows every medal in it. The celebration names the rarest thing the day brought: a tail, a streak badge, a
+    week badge, then a week that counts.
+  - *Not yet:* the reference sheet's bandanas and capes. If they come, they come in the colour blocks.
 - **Shelves are wood.** Covers stand on planks seen from the front: a lit top edge, the plank's face and a shadow under
   it (`PLANK`, `C.plankLip`, `C.plankShade`), in every row and grid of covers, the streak's bookcase and the empty
   diary; covers have a spine down their left edge.
@@ -136,7 +161,7 @@ apps, build your own version of it and don't fail to be creative"). What is Stor
   it stand as three cloth-bound books of different heights on a plank; they rise in one by one, and the chosen one
   lifts and turns ink with its mark in the flame's orange. Search's add button springs into that shelf's mark.
 - **Continue** is Home's hero: the cover big on the stage, the title in the serif, an orange bar that fills as the
-  card arrives and an orange Continue. Under it the streak card: Ember, the days in a row in big numerals and this
+  card arrives and an orange Continue. Under it the streak card: Sudar, the days in a row in big numerals and this
   week's minutes as orange bars, then Up next (the Want to read covers); the three shelves on
   Home are counters in the serif with the newest covers peeking over their foot; an empty diary is three blank spines
   leaning on a plank and "What are you reading?".
@@ -190,6 +215,13 @@ The signatures:
   (`popIn`).
 - **Colour cards fan out** under the finger: their covers spread and the middle one lifts, and gather when let go
   (`FanCover` in `books.tsx`).
+- **The book is a book:** on a book's page the cover has its thickness, the page edges on one side and the spine in
+  its own deep colour on the other (`Book3D`). It arrives turned to show its pages and settles face on with a little
+  give; drag it sideways and it turns in the hand, harder the further it goes, and springs back when let go. Each face
+  turns about the edge it shares with the cover, so they meet exactly on Android.
+- **Today's first line is a book face down:** its back, a question mark where the title will be; Reveal turns it over
+  in 3D, lifted a little at the turn as a hand turns a book.
+- **Sudar answers a touch** (see the signatures above).
 
 ## Don't
 

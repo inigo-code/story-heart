@@ -1,7 +1,7 @@
 import { useNavigation, useRouter } from 'expo-router';
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type { ComponentRef, ReactNode, Ref } from 'react';
-import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, Pressable, RefreshControl, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, Pressable, RefreshControl, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions, PixelRatio } from 'react-native';
 import type { FlatList, StyleProp, TextInputProps, TextProps, TextStyle, ViewStyle } from 'react-native';
 import Animated, { interpolate, useAnimatedReaction, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
@@ -13,7 +13,7 @@ import { usePlayerWith } from '@/lib/player';
 import { half, letters } from './icons';
 import type { IconName } from './icons';
 import { Tap, tick } from './motion';
-import { Ember } from './ember';
+import { Sudar } from './sudar';
 import { C, DARK, F, GUTTER, R, TAB_BAR, TAMIL_LEADING, TYPE, fontFor, hasTamil, inputFont } from './theme';
 import type { TypeRole } from './theme';
 
@@ -34,7 +34,13 @@ export function Icon({ name, size = 24, color = C.ink, filled, fixed }: { name: 
   );
 }
 
-type TProps = TextProps & { v?: TypeRole; color?: string; children?: ReactNode; style?: StyleProp<TextStyle> };
+type TProps = TextProps & { v?: TypeRole; color?: string; children?: ReactNode; style?: StyleProp<TextStyle>; justify?: boolean };
+
+/** Long reading text set to both edges, as a printed page: a paragraph of a book's About, a summary, an episode's notes,
+ * a review. Not a short line (its few words would stretch apart), and not with the phone's text very large, where a
+ * line holds a few words and the gaps between them would open into rivers. */
+const JUSTIFY_FROM = 140;
+const justified = (text: string) => text.length >= JUSTIFY_FROM && PixelRatio.getFontScale() < 1.6;
 
 function plain(children: ReactNode): string {
   if (typeof children === 'string' || typeof children === 'number') return String(children);
@@ -46,7 +52,7 @@ function plain(children: ReactNode): string {
 /** The least line height Tamil text gets, as a multiple of its size (its letters' full height, with a little air). */
 const TAMIL_MIN = 1.5;
 
-export function T({ v = 'body', color = C.ink, style, children, ...rest }: TProps) {
+export function T({ v = 'body', color = C.ink, style, children, justify, ...rest }: TProps) {
   const role = TYPE[v];
   const text = plain(children);
   const tamil = hasTamil(text);
@@ -68,6 +74,7 @@ export function T({ v = 'body', color = C.ink, style, children, ...rest }: TProp
           letterSpacing: tamil ? 0 : role.tracking,
           color,
         },
+        (justify ?? v === 'read') && justified(text) ? { textAlign: 'justify' } : null,
         style,
         tall ? { lineHeight: tall } : null,
       ]}>
@@ -754,7 +761,7 @@ export function Tag({ label, color = C.ink }: { label: string; color?: string })
 export function Empty({ art, title, line, actions, style }: { art?: ReactNode; title: string; line: string; actions?: ReactNode; style?: StyleProp<ViewStyle> }) {
   return (
     <View style={[{ backgroundColor: C.band, borderRadius: R.hero, padding: 22, gap: 14, marginHorizontal: GUTTER }, style]}>
-      {art ?? <Ember size={64} mood="curious" />}
+      {art ?? <Sudar size={64} mood="curious" />}
       <View style={{ gap: 6 }}>
         <T v="section" style={{ fontSize: 20, lineHeight: 26 }}>
           {title}

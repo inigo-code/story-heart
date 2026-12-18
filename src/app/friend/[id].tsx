@@ -207,7 +207,7 @@ export default function FriendPage() {
                 </View>
               </Tap>
               {e.review ? (
-                <T v="body" color={C.ink2}>
+                <T justify v="body" color={C.ink2}>
                   {e.review}
                 </T>
               ) : null}

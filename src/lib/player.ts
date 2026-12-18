@@ -1,6 +1,6 @@
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer, type AudioStatus } from 'expo-audio';
 import { useSyncExternalStore } from 'react';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 import { entry, setProgress, shelve, type BookRef } from './diary';
 import { UA } from './net';
@@ -114,13 +114,29 @@ syncable('place', {
   all: () => Object.fromEntries(Object.entries(saved.places).filter(([k]) => !k.startsWith('abs:')).map(([k, p]) => [k, p.at])),
 });
 
+// Everything heard is one record (places, Up next with its episodes' notes): written whole at each pause, skip and
+// change, but while something plays at most every half minute, and at once when the app goes behind another (Android
+// may close it then). Written every five seconds, it was the phone's busiest work while listening.
+const SOON = 30_000;
+let lastWrite = 0;
+let writeLater: ReturnType<typeof setTimeout> | null = null;
 function persist() {
+  if (writeLater) clearTimeout(writeLater);
+  writeLater = null;
+  lastWrite = Date.now();
   try {
     storage.setItemSync(KEY, JSON.stringify(saved));
   } catch {
     // Kept for this session.
   }
 }
+function persistSoon() {
+  if (writeLater) return;
+  writeLater = setTimeout(persist, Math.max(0, lastWrite + SOON - Date.now()));
+}
+AppState.addEventListener('change', (st) => {
+  if (st !== 'active' && writeLater) persist();
+});
 
 function set(patch: Partial<PlayerState>) {
   // The player reports twice a second, paused or not: nothing changed, nothing to draw.
@@ -244,8 +260,13 @@ function onStatus(s: AudioStatus) {
     playing: s.playing || coming,
     buffering: coming || (s.isBuffering && s.playing),
   });
-  if (!s.playing && !coming) tickers.forEach((t) => t(state));
+  // Told once when it stops playing (a server takes the place back), not at every report while it stays paused: the
+  // player reports twice a second, and each told an Audiobookshelf server the place again.
+  const still = !s.playing && !coming;
+  if (still && !pausedTold) tickers.forEach((t) => t(state));
+  pausedTold = still;
 }
+let pausedTold = true;
 
 function partEnded() {
   const item = state.item;
@@ -334,8 +355,10 @@ function keep(force = false) {
   const old = saved.places[item.key];
   if (!force && old && old.index === state.index && Math.abs(old.time - state.time) < 4) return;
   saved.places[item.key] = withClips(item.key, { index: state.index, time: Math.floor(state.time), at: Date.now() });
+  const changed = saved.last !== item;
   saved.last = item;
-  persist();
+  if (force || changed) persist();
+  else persistSoon();
   shared(item.key);
 }
 
@@ -420,6 +443,9 @@ function rewindFor(key: string): number {
 
 /** Play something: from where it was left, or a given part. */
 export function play(item: Playable, from?: { index: number; time?: number }) {
+  // What was playing keeps its exact place, not the one kept up to five seconds before.
+  // (Not one just heard to its end, which Up next moves on from: it stays marked heard.)
+  if (state.item && state.item.key !== item.key && loadedKey && !saved.places[state.item.key]?.done) keep(true);
   if (state.queue.some((q) => q.key === item.key)) setQueue(state.queue.filter((q) => q.key !== item.key));
   const kept = saved.places[item.key];
   const back = from || (state.item?.key === item.key && state.playing) ? 0 : rewindFor(item.key);
@@ -479,6 +505,8 @@ export function seekTo(secs: number) {
   if (!player || !state.item) return;
   const t = Math.max(0, Math.min(secs, (state.duration || Infinity) - 1));
   set({ time: t });
+  // A place moved while paused is kept at once, as if the app closes now it opens there.
+  if (!state.playing) keep(true);
   // Before the part has loaded, a seek does nothing on Android: it waits for the load instead.
   if (pendingSeek != null || !player.isLoaded) pendingSeek = startOf() + t;
   else player.seekTo(startOf() + t).catch(() => {});
@@ -508,6 +536,9 @@ export function setSleep(min: number | 'part' | null) {
 /** Stop and put it away (the mini player goes). Its place stays kept. */
 export function stop() {
   keep(true);
+  // A sleep timer belongs to what was playing: put away, it doesn't stop the next thing an hour later.
+  endFade();
+  if (state.sleep !== null) set({ sleep: null, sleepLeft: null });
   player?.pause();
   want(false);
   try {
@@ -591,6 +622,19 @@ export function usePlayer() {
 
 /** One value from the state, re-rendering only when it changes. `pick` returns a primitive or a kept object (`item`):
  * pages and rows that only need what is playing must use this, or each re-renders twice a second while audio plays. */
+/** The state as `usePlayer`, but redrawn only when something other than the place in the part changes (play, pause,
+ * a new part, Up next): for pages whose time-keeping pieces each read `usePlayer` themselves. */
+let quietOf: PlayerState = state;
+const quiet = () => {
+  const q = quietOf;
+  if (q === state) return q;
+  for (const k of Object.keys(state) as (keyof PlayerState)[]) if (k !== 'time' && k !== 'duration' && !Object.is(q[k], state[k])) return (quietOf = state);
+  return q;
+};
+export function usePlayerQuiet() {
+  return useSyncExternalStore(subscribe, quiet, quiet);
+}
+
 export function usePlayerWith<T>(pick: (s: PlayerState) => T): T {
   return useSyncExternalStore(subscribe, () => pick(state), () => pick(state));
 }

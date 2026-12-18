@@ -12,7 +12,7 @@ import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-nat
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { book as findBook } from '@/lib/catalog';
-import { SPEEDS, addClip, clipsOf, fractionOf, markHeard, play, playClip, queueClear, queueMove, queueRemove, removeClip, seekBy, seekTo, setRate, setSleep, skipTo, stop, toggle, usePlayer } from '@/lib/player';
+import { SPEEDS, addClip, clipsOf, fractionOf, markHeard, play, playClip, queueClear, queueMove, queueRemove, removeClip, seekBy, seekTo, setRate, setSleep, skipTo, stop, toggle, usePlayer, usePlayerQuiet } from '@/lib/player';
 import type { Clip, Playable } from '@/lib/player';
 import { sized } from '@/lib/podcasts';
 import { Backdrop } from '@/ui/podcast';
@@ -64,8 +64,9 @@ export default function PlayerPage() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const s = usePlayer();
-  const [scrub, setScrub] = useState<number | null>(null);
+  // The page redraws when what plays or how changes; the place in the part (twice a second) redraws only the pieces
+  // that show it (PlaceBar, TimeLeft).
+  const s = usePlayerQuiet();
   const [sheet, setSheet] = useState<null | 'parts' | 'sleep' | 'speed' | 'clips' | 'notes' | 'more' | 'queue'>(null);
   // The height the artwork has, once the page is laid out.
   const [room, setRoom] = useState(0);
@@ -116,11 +117,7 @@ export default function PlayerPage() {
   // An episode's or the reader's own audiobook's picture, blurred behind the player (a library book keeps its colour).
   const blur = !b && item.art ? item.art : undefined;
   const part = item.tracks[s.index];
-  const dur = s.duration || part?.secs || 0;
-  const time = scrub != null ? scrub * dur : s.time;
   const many = item.tracks.length > 1;
-  // Time left in the whole book, at the chosen speed, as the audiobook apps show it.
-  const bookLeft = (item.tracks.slice(s.index + 1).reduce((a, t) => a + t.secs, 0) + Math.max(0, dur - time)) / (s.rate || 1);
   // A square picture as wide as the page allows, a book's cover (2 by 3) as tall: both inside the room left.
   const square = Math.max(160, Math.min(width - GUTTER * 2, room));
   const tall = Math.max(110, Math.min(width - GUTTER * 2, Math.round(room / 1.5)));
@@ -217,35 +214,10 @@ export default function PlayerPage() {
               {[`${s.index + 1} of ${item.tracks.length}: ${part.title}`].join('')}
             </T>
           ) : null}
-          {many && bookLeft > 60 ? (
-            <T v="meta" color={dim} numberOfLines={1}>
-              {`${leftLabel(bookLeft)} left${s.rate !== 1 ? ` at ${speedLabel(s.rate)}` : ''} · ${Math.round(fractionOf(s) * 100)}% heard`}
-            </T>
-          ) : null}
+          {many ? <TimeLeft color={dim} /> : null}
         </View>
 
-        <View style={{ paddingHorizontal: GUTTER, marginTop: 16 }}>
-          <Track
-            value={dur ? time / dur : 0}
-            label="Place in this part"
-            step={0.01}
-            look={{ rail: 'rgba(246,239,230,0.26)', fill: C.flame, ring: C.cream, thick: 4, knob: 18, wave: true }}
-            playing={s.playing && !s.buffering}
-            onMove={setScrub}
-            onDone={(v) => {
-              setScrub(null);
-              seekTo(v * dur);
-            }}
-          />
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <T v="small" color={dim}>
-              {clock(time)}
-            </T>
-            <T v="small" color={dim}>
-              {`−${clock(dur - time)}`}
-            </T>
-          </View>
-        </View>
+        <PlaceBar color={dim} />
 
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 14 }}>
           {many ? (
@@ -611,3 +583,51 @@ function Queue({ queue, onPlay }: { queue: Playable[]; onPlay: (q: Playable) => 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: GUTTER, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line },
 });
+
+/** The place in the part: the wave to drag, and the time gone and to go. Its own piece, redrawn with every report of the
+ * player while the rest of the page stays as it is. */
+function PlaceBar({ color }: { color: string }) {
+  const s = usePlayer();
+  const [scrub, setScrub] = useState<number | null>(null);
+  const dur = s.duration || s.item?.tracks[s.index]?.secs || 0;
+  const time = scrub != null ? scrub * dur : s.time;
+  return (
+        <View style={{ paddingHorizontal: GUTTER, marginTop: 16 }}>
+      <Track
+        value={dur ? time / dur : 0}
+        label="Place in this part"
+        step={0.01}
+        look={{ rail: 'rgba(246,239,230,0.26)', fill: C.flame, ring: C.cream, thick: 4, knob: 18, wave: true }}
+        playing={s.playing && !s.buffering}
+        onMove={setScrub}
+        onDone={(v) => {
+          setScrub(null);
+          seekTo(v * dur);
+        }}
+      />
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <T v="small" color={color}>
+          {clock(time)}
+        </T>
+        <T v="small" color={color}>
+          {`−${clock(dur - time)}`}
+        </T>
+      </View>
+    </View>
+  );
+}
+
+/** Time left in the whole book at the chosen speed, and how much is heard, as the audiobook apps show it. */
+function TimeLeft({ color }: { color: string }) {
+  const s = usePlayer();
+  const item = s.item;
+  if (!item) return null;
+  const dur = s.duration || item.tracks[s.index]?.secs || 0;
+  const left = (item.tracks.slice(s.index + 1).reduce((a, t) => a + t.secs, 0) + Math.max(0, dur - s.time)) / (s.rate || 1);
+  if (left <= 60) return null;
+  return (
+    <T v="meta" color={color} numberOfLines={1}>
+      {`${leftLabel(left)} left${s.rate !== 1 ? ` at ${speedLabel(s.rate)}` : ''} · ${Math.round(fractionOf(s) * 100)}% heard`}
+    </T>
+  );
+}

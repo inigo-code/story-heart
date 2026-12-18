@@ -310,7 +310,7 @@ export function EpisodeRow({ ep, rank, image, onShow }: { ep: Episode; rank?: nu
       {open ? (
         <View style={{ paddingLeft: 72, paddingBottom: 12, gap: 10 }}>
           {ep.about ? (
-            <T v="body" color={C.ink2} style={{ fontSize: 15, lineHeight: 22 }}>
+            <T justify v="body" color={C.ink2} style={{ fontSize: 15, lineHeight: 22 }}>
               {ep.about}
             </T>
           ) : null}

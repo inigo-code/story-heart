@@ -8,7 +8,7 @@ import { setSettings, useSettings } from '@/lib/settings';
 import { timeLabel } from '@/lib/stats';
 import { Rise, tick } from '@/ui/motion';
 import { Button, Chip, Group, Page, RoundButton, T, Toggle } from '@/ui/parts';
-import { Ember } from '@/ui/ember';
+import { Sudar } from '@/ui/sudar';
 import { C, F, GUTTER, R } from '@/ui/theme';
 
 // The reading reminder: off until the reader turns it on, once a day at their time, about the book being read (or
@@ -80,7 +80,7 @@ export default function Reminder() {
         {/* The next note, drawn as the phone shows one. */}
         <View accessible accessibilityLabel={`${note.tomorrow ? 'Tomorrow' : 'Tonight'}’s note: ${note.title}. ${note.body}`} style={{ flexDirection: 'row', gap: 12, padding: 14, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line }}>
           <View style={{ width: 36, alignItems: 'center' }}>
-            <Ember size={36} mood="curious" still />
+            <Sudar size={36} mood="curious" still />
           </View>
           <View style={{ flex: 1, gap: 2 }}>
             <T v="small" color={C.ink2}>{`Story Heart · ${note.tomorrow ? 'Tomorrow' : 'Today'}, ${timeLabel(s.reminderMinutes)}`}</T>

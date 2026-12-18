@@ -17,21 +17,22 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { usePathname } from 'expo-router';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
+import { BADGES, TAIL_AT, TAIL_WORD, WEEK_DAYS, daysThisWeek, longestWeeks, milestoneOf, nextMilestone, weeksInRow } from '@/lib/growth';
 import { counts, dayKey, onCelebrate, useProgress } from '@/lib/progress';
 import { shareView } from '@/lib/shareImage';
 
 import { artFor } from './cover';
-import { Ember } from './ember';
+import { Sudar } from './sudar';
 import { Flame } from './flame';
 import { Button, T } from './parts';
-import { Burst, Embers, Medal, RollNumber, milestoneOf, nextMilestone } from './streakFx';
+import { Burst, Embers, Medal, RollNumber } from './streakFx';
 import { toast } from './toast';
 import { C, F, R } from './theme';
 
 // The streak celebration, Story Heart's own: reading by lamplight. When the day's goal is met the screen dims to a
-// lamp-lit page, Ember rises cheering, and the day takes its place on this week's shelf as a new spine, coloured like a
+// lamp-lit page, Sudar rises cheering, and the day takes its place on this week's shelf as a new spine, coloured like a
 // book. A streak is a shelf of days. (It used to open a book with the flame rising from its gutter: the icon idea that
-// was dropped, so Ember stands alone now.) It never covers a book being read: met in the reader, a quiet note says so,
+// was dropped, so Sudar stands alone now.) It never covers a book being read: met in the reader, a quiet note says so,
 // and the celebration waits until the book is closed.
 
 const RM = ReduceMotion.System;
@@ -73,7 +74,7 @@ function Spine({ i, read, today, height, delay }: { i: number; read: boolean; to
   );
 }
 
-function Celebration({ streak, onDone }: { streak: number; onDone: () => void }) {
+function Celebration({ streak, grew, onDone }: { streak: number; grew: number; onDone: () => void }) {
   const insets = useSafeAreaInsets();
   const { days } = useProgress();
   const lamp = useSharedValue(0);
@@ -107,8 +108,12 @@ function Celebration({ streak, onDone }: { streak: number; onDone: () => void })
     return { read: i === weekday || (i < weekday && counts(m)), minutes: m };
   });
 
+  // What today brought, the rarest first: a new tail for Sudar, a streak badge, a week badge, a week that counts.
   const badge = milestoneOf(streak);
   const next = nextMilestone(streak);
+  const weeks = weeksInRow(days);
+  const weekWon = daysThisWeek(days) === WEEK_DAYS;
+  const weekBadge = weekWon && longestWeeks(days) === weeks ? BADGES.weeks.find((t) => t.n === weeks) : undefined;
   const card = useRef<ComponentRef<typeof View>>(null);
   const share = async () => {
     const ok = await shareView(card, 'Share your streak').catch(() => false);
@@ -135,7 +140,8 @@ function Celebration({ streak, onDone }: { streak: number; onDone: () => void })
             <Burst size={260} delay={650} />
           </View>
           <Animated.View style={flameStyle}>
-            <Ember size={200} mood="cheer" />
+            {/* A new tail grows in as it stands proud; a badge makes it proud too; any other day it leaps. */}
+            <Sudar size={200} mood={grew || badge || weekBadge ? 'proud' : 'cheer'} tails={grew || undefined} grow={grew} />
           </Animated.View>
           <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: -60, left: 0, width: 240, height: 230 }, wordStyle]}>
             <Embers width={240} height={230} count={badge ? 24 : 16} />
@@ -150,10 +156,23 @@ function Celebration({ streak, onDone }: { streak: number; onDone: () => void })
           <T v="bodyM" color="rgba(251,243,226,0.75)" style={{ fontSize: 16 }}>
             {streak === 1 ? 'Your reading streak begins tonight' : 'of your reading streak'}
           </T>
-          {badge ? (
+          {grew ? (
+            <View style={{ alignItems: 'center', marginTop: 18, gap: 4, paddingHorizontal: 24 }}>
+              <T v="label" color={PAGE}>{`Sudar grew a ${TAIL_WORD[grew - 1]} tail`}</T>
+              <T v="meta" color="rgba(251,243,226,0.7)" style={{ textAlign: 'center' }}>
+                {grew < 9 ? `The ${TAIL_WORD[grew]} grows at ${TAIL_AT[grew]} reading days.` : 'All nine tails: a fox of legend.'}
+                {badge ? ` And a new badge: ${badge.name}.` : ''}
+              </T>
+            </View>
+          ) : badge || weekBadge ? (
             <View style={{ alignItems: 'center', marginTop: 18, gap: 6 }}>
-              <Medal n={badge.n} earned size={92} shine />
-              <T v="label" color={PAGE}>{`New badge: ${badge.name}`}</T>
+              <Medal n={(badge ?? weekBadge)!.n} earned size={92} shine icon={badge ? undefined : 'done-all'} />
+              <T v="label" color={PAGE}>{`New badge: ${(badge ?? weekBadge)!.name}`}</T>
+            </View>
+          ) : weekWon ? (
+            <View style={{ alignItems: 'center', marginTop: 16, gap: 4 }}>
+              <T v="label" color={PAGE}>{weeks > 1 ? `${weeks} weeks in a row` : 'Your weeks in a row begin'}</T>
+              <T v="meta" color="rgba(251,243,226,0.7)">{`This week counts: ${WEEK_DAYS} days read.`}</T>
             </View>
           ) : next ? (
             <View style={{ alignItems: 'center', marginTop: 16, gap: 8, width: 220 }}>
@@ -211,6 +230,8 @@ function Progress({ part }: { part: number }) {
 export function CelebrationHost() {
   const [streak, setStreak] = useState(0);
   const [held, setHeld] = useState(0);
+  // The tail that grew with today's reading, if one did (0 when none).
+  const [grew, setGrew] = useState(0);
   const path = usePathname();
   const reading = path.startsWith('/read/');
   const inBook = useRef(reading);
@@ -219,7 +240,8 @@ export function CelebrationHost() {
   }, [reading]);
   useEffect(
     () =>
-      onCelebrate((n) => {
+      onCelebrate((n, tail) => {
+        setGrew(tail);
         if (!inBook.current) return setStreak(n);
         setHeld(n);
         toast(n > 1 ? `Today counts: day ${n} of your streak` : 'Today counts: your streak begins', undefined, 'local-fire-department');
@@ -237,7 +259,7 @@ export function CelebrationHost() {
   }, [reading, held]);
   return (
     <Modal visible={streak > 0} animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setStreak(0)}>
-      {streak > 0 ? <Celebration streak={streak} onDone={() => setStreak(0)} /> : null}
+      {streak > 0 ? <Celebration streak={streak} grew={grew} onDone={() => setStreak(0)} /> : null}
     </Modal>
   );
 }
