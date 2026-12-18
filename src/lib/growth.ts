@@ -114,6 +114,23 @@ export const BADGES: Record<Family, Tier[]> = {
   ],
 };
 
+/** What a badge was won for, as its sheet says it. */
+export function wonFor(family: Family, n: number) {
+  const one = n === 1;
+  switch (family) {
+    case 'days':
+      return `${n} days of reading in a row.`;
+    case 'weeks':
+      return `${n} weeks in a row with ${WEEK_DAYS} reading days each.`;
+    case 'books':
+      return one ? 'Your first book finished.' : `${n} books finished.`;
+    case 'heard':
+      return one ? 'Your first hour of listening.' : `${n} hours of listening.`;
+    case 'quotes':
+      return one ? 'Your first quote kept.' : `${n} quotes kept.`;
+  }
+}
+
 /** The streak badges (the days family), as the streak page and the celebration name them. */
 export const MILESTONES = BADGES.days;
 export const milestoneOf = (n: number) => MILESTONES.find((m) => m.n === n);

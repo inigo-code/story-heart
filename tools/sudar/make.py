@@ -28,10 +28,9 @@ RIG = {'sit': ((1024, 1760), 0, 1300), 'smoke': ((1024, 1760), 0, 1300),
        'listen': ((1090, 1540), 36, 1250), 'wave': ((1130, 1580), 40, 1250), 'run': ((520, 1480), -84, 930),
        'proud': ((800, 1680), 36, 1250), 'sad': ((1000, 1760), -64, 1150), 'smokesad': ((1000, 1760), -64, 1150),
        'sleep': ((1480, 1520), 96, 980), 'giggle': ((1030, 1690), 36, 1250)}
-# the head flame: anchor (x, y), tilt (deg), scale; the smoke poses have their smoke painted in and no flame
-HEAD = {'sit': (1015, 615, 0, 1.0), 'hug': (975, 560, -8, 1.0), 'read': (1040, 575, 4, 1.0), 'leap': (1075, 495, 10, 0.95),
-        'listen': (930, 560, -10, 1.0), 'wave': (1090, 500, 8, 1.0), 'run': (1410, 680, -30, 0.9), 'proud': (955, 490, 0, 1.0),
-        'sad': (1130, 565, 0, 1.0), 'sleep': (775, 885, -6, 0.9), 'giggle': (1030, 560, 4, 1.0)}
+# the head flame: anchor (x, y) on the crown's tuft between the ears, tilt (deg), scale (moved there from the base of the
+# right ear, 2026-12-18); the smoke poses have their smoke painted in and no flame
+HEAD = {'sit': (850, 657, 0, 1.0), 'hug': (825, 598, -8, 1.0), 'read': (785, 605, 4, 1.0), 'leap': (829, 544, 10, 0.95), 'listen': (855, 532, -10, 1.0), 'wave': (898, 574, 8, 1.0), 'run': (1345, 680, -30, 0.9), 'proud': (781, 580, 0, 1.0), 'sad': (860, 572, 0, 1.0), 'sleep': (710, 770, -6, 0.9), 'giggle': (820, 558, 4, 1.0)}
 FH = 470  # a flame's height at scale 1
 REL = {'calm': 1.0, 'joy': 1.12, 'love': 0.95, 'proud': 1.1, 'sad': 0.7, 'surprised': 1.25, 'curious': 1.05, 'sleepy': 0.55}
 FRONT = [58, -58, 74, -74, 42, -42, 88, -88, 26]

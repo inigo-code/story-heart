@@ -71,6 +71,14 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **Ready, not sent (2026-12-18, What's new 17, QA 174):** the badges, flat with Sudar on each, after Inigo's reference
+  (a reading programme's badge sheet), drawn by `tools/badges/flat.py` and `render.mjs` (no Blender; the medallion
+  scripts `medallion3d.py`, `medallion.py`, `real.py`, `directions.py`, `concepts2.py` remain as the rounds before),
+  packed by `pack.py` (backs per family and step, shines per family), 94 pictures in `assets/badges`; `badge3d.tsx`
+  (still, live, the badge sheet), `badgeWatch.tsx` (books, hours, quotes badges as won). Also Sudar's head flame moved
+  from his right ear's base to his crown in every pose (`HEAD` in `tools/sudar/make.py`, `sudarRig.ts`). Seen on the
+  emulator in test33. Not seen: the celebration's badge, a badge popping up as won, feel on a phone. Gotcha: a local
+  build reuses expo-image's cache for pictures with unchanged names; clear the app's cache (adb root) to see new ones.
 - **Sent over the air on 2026-12-18 (What's new 16, QA 173, `1412fb7`):** Sudar the nine-tailed fire fox (painted layers,
   tails that grow, a flame that emotes, smoke when a streak goes out), the 3D book, Reveal's turn, nine books in each
   Little library, justified reading text, and the bug, memory and smoothness pass. Groups: preview `531cf37b` (1.0.1)

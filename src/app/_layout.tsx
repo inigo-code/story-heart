@@ -37,6 +37,8 @@ import { UpdatePrompt } from '@/ui/updates';
 import { WhatsNew } from '@/ui/whatsNew';
 import { LockGate } from '@/ui/lockGate';
 import { AskHost, MenuHost } from '@/ui/menu';
+import { BadgeHost } from '@/ui/badge3d';
+import { BadgeWatch } from '@/ui/badgeWatch';
 import { PageMini } from '@/ui/miniPlayer';
 import { ToastHost, toast } from '@/ui/toast';
 import { C, DARK } from '@/ui/theme';
@@ -183,6 +185,8 @@ export default function RootLayout() {
             <ShelfSheetHost />
             <MenuHost />
             <AskHost />
+            <BadgeHost />
+            <BadgeWatch />
             <FriendNotesKeeper />
             <LogSheetHost />
             <WhatsNew />

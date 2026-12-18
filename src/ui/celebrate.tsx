@@ -25,7 +25,8 @@ import { artFor } from './cover';
 import { Sudar } from './sudar';
 import { Flame } from './flame';
 import { Button, T } from './parts';
-import { Burst, Embers, Medal, RollNumber } from './streakFx';
+import { LiveBadge } from './badge3d';
+import { Burst, Embers, RollNumber } from './streakFx';
 import { toast } from './toast';
 import { C, F, R } from './theme';
 
@@ -166,7 +167,7 @@ function Celebration({ streak, grew, onDone }: { streak: number; grew: number; o
             </View>
           ) : badge || weekBadge ? (
             <View style={{ alignItems: 'center', marginTop: 18, gap: 6 }}>
-              <Medal n={(badge ?? weekBadge)!.n} earned size={92} shine icon={badge ? undefined : 'done-all'} />
+              <LiveBadge family={badge ? 'days' : 'weeks'} n={(badge ?? weekBadge)!.n} size={132} fresh />
               <T v="label" color={PAGE}>{`New badge: ${(badge ?? weekBadge)!.name}`}</T>
             </View>
           ) : weekWon ? (
@@ -225,6 +226,10 @@ function Progress({ part }: { part: number }) {
   return <Animated.View style={[{ height: 6, borderRadius: R.pill, backgroundColor: C.flame }, a]} />;
 }
 
+let celebrating = false;
+/** Whether the celebration is on screen, so the badge sheet waits for it. */
+export const isCelebrating = () => celebrating;
+
 /** Mounted once at the root: shows the celebration whenever progress reports today's goal met, but never over a book
  * being read: there a note says so, and the celebration follows once the reader has left the book. */
 export function CelebrationHost() {
@@ -248,6 +253,9 @@ export function CelebrationHost() {
       }),
     [],
   );
+  useEffect(() => {
+    celebrating = streak > 0 || held > 0;
+  }, [streak, held]);
   useEffect(() => {
     if (reading || !held) return;
     // A moment after the book has gone, so the page it returned to is in place first.

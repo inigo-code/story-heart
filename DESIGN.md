@@ -149,6 +149,18 @@ apps, build your own version of it and don't fail to be creative"). What is Stor
     Duolingo lists its achievements: the best medal, how many of the family's badges, a line and a bar to the next;
     a tap shows every medal in it. The celebration names the rarest thing the day brought: a tail, a streak badge, a
     week badge, then a week that counts.
+  - *The badges are flat, with Sudar on each* (2026-12-18). After Sudar medallions in metal (rejected four times:
+    real metal round a painted cartoon fox never sits right), Inigo sent a reading programme's badge sheet as the
+    reference and asked for Sudar in it. Drawn by `tools/badges/flat.py` (SVG, drawn by resvg with the app's fonts): a
+    shape for each family (a sun for days in a row, a crest for weeks, a hexagon for books, a round badge in headphones
+    for hours, a speech bubble for quotes), a cream border, a field of the app's colour blocks (ember for days, mint,
+    lilac, pink, yellow) with rays, Sudar's head and flame as a sticker with a cream edge doing the family's thing, the
+    flame over the border, and a coral ribbon with the number in Bricolage. No blue anywhere (Inigo: it stood out). The
+    step is the rim, with a darker edge below as its thickness, and its stars: copper one, silver two, gold three, flame
+    four, and night (the app's warm near-black lined in gold) five. A badge not yet won is greyed, at 70%. Held in the
+    badge sheet (a tap on the streak page) or won (the celebration; books, hours and quotes as they're won) it moves as
+    Watch Heart's medals do: it spins in showing its back (the app's mark on the family's shape), a shine crosses it as
+    it lands, it sways, and it tilts under the finger with the shine moving over it; a new one throws gold and flame dust.
   - *Not yet:* the reference sheet's bandanas and capes. If they come, they come in the colour blocks.
 - **Shelves are wood.** Covers stand on planks seen from the front: a lit top edge, the plank's face and a shadow under
   it (`PLANK`, `C.plankLip`, `C.plankShade`), in every row and grid of covers, the streak's bookcase and the empty

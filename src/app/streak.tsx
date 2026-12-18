@@ -5,14 +5,15 @@ import Animated, { FadeIn, FadeInDown, FadeOut, ReduceMotion } from 'react-nativ
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
 import { useDiary } from '@/lib/diary';
-import { WEEK_DAYS, daysThisWeek, longestWeeks, standing, weeksInRow, type Family } from '@/lib/growth';
+import { WEEK_DAYS, daysThisWeek, longestWeeks, standing, weeksInRow, wonFor, type Family } from '@/lib/growth';
 import { counts, dayKey, useProgress, type MinuteKind } from '@/lib/progress';
 import { useSettings } from '@/lib/settings';
 import { finishedIn, longestRun } from '@/lib/stats';
 import { artFor } from '@/ui/cover';
 import { Sudar, sudarCheers } from '@/ui/sudar';
 import { Rise, tick } from '@/ui/motion';
-import { Embers, Medal, popIn, useCountUp } from '@/ui/streakFx';
+import { Badge, openBadge } from '@/ui/badge3d';
+import { Embers, popIn, useCountUp } from '@/ui/streakFx';
 import { Icon, Page, T, type IconName } from '@/ui/parts';
 import { C, F, GUTTER, PLANK, R } from '@/ui/theme';
 
@@ -25,14 +26,13 @@ const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** The badge families as the page lists them: each with its medal's icon (the flame for days) and how its next badge
- * is reached. */
-const FAMILIES: { id: Family; title: string; icon?: IconName; toGo: (left: number, name: string) => string }[] = [
+/** The badge families as the page lists them, and how each one's next badge is reached. */
+const FAMILIES: { id: Family; title: string; toGo: (left: number, name: string) => string }[] = [
   { id: 'days', title: 'Days in a row', toGo: (n, name) => `Read ${plural(n, 'more day', 'more days')} in a row for ${name}.` },
-  { id: 'weeks', title: 'Weeks in a row', icon: 'done-all', toGo: (n, name) => `${plural(n, 'more week', 'more weeks')} of ${WEEK_DAYS} reading days for ${name}.` },
-  { id: 'books', title: 'Books finished', icon: 'menu-book', toGo: (n, name) => `Finish ${plural(n, 'more book', 'more books')} for ${name}.` },
-  { id: 'heard', title: 'Hours listened', icon: 'headphones', toGo: (n, name) => `Listen ${plural(n, 'more hour', 'more hours')} for ${name}.` },
-  { id: 'quotes', title: 'Quotes kept', icon: 'format-quote', toGo: (n, name) => `Keep ${plural(n, 'more quote', 'more quotes')} for ${name}.` },
+  { id: 'weeks', title: 'Weeks in a row', toGo: (n, name) => `${plural(n, 'more week', 'more weeks')} of ${WEEK_DAYS} reading days for ${name}.` },
+  { id: 'books', title: 'Books finished', toGo: (n, name) => `Finish ${plural(n, 'more book', 'more books')} for ${name}.` },
+  { id: 'heard', title: 'Hours listened', toGo: (n, name) => `Listen ${plural(n, 'more hour', 'more hours')} for ${name}.` },
+  { id: 'quotes', title: 'Quotes kept', toGo: (n, name) => `Keep ${plural(n, 'more quote', 'more quotes')} for ${name}.` },
 ];
 
 /** Minutes as the tiles show them: "45 m", "4 h 12 m". */
@@ -281,7 +281,7 @@ function BadgeRow({ f, best, now, open, onPress }: { f: (typeof FAMILIES)[number
         accessibilityState={{ expanded: open }}
         accessibilityLabel={`${f.title}: ${st.earned.length} of ${st.tiers.length} badges. ${line}`}
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: GUTTER, paddingVertical: 10, opacity: pressed ? 0.7 : 1 })}>
-        <Medal n={shown.n} earned={!!st.top} size={54} icon={f.icon} />
+        <Badge family={f.id} n={shown.n} earned={!!st.top} size={56} />
         <View style={{ flex: 1 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
             <T v="bodyM" style={{ flex: 1 }}>
@@ -305,12 +305,20 @@ function BadgeRow({ f, best, now, open, onPress }: { f: (typeof FAMILIES)[number
               const earned = best >= m.n;
               const isNext = m.n === st.next?.n;
               return (
-                <View key={m.n} style={{ width: 76, alignItems: 'center', gap: 6 }} accessible accessibilityLabel={`${m.name}${earned ? ', earned' : isNext ? ', next' : ''}`}>
-                  <Medal n={m.n} earned={earned} size={64} icon={f.icon} />
+                <Pressable
+                  key={m.n}
+                  onPress={() => {
+                    tick();
+                    openBadge({ family: f.id, n: m.n, name: m.name, earned, line: earned ? wonFor(f.id, m.n) : f.toGo(m.n - Math.max(0, st.now), m.name) });
+                  }}
+                  style={({ pressed }) => ({ width: 76, alignItems: 'center', gap: 6, transform: [{ scale: pressed ? 0.95 : 1 }] })}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${m.name}${earned ? ', earned' : isNext ? ', next' : ''}`}>
+                  <Badge family={f.id} n={m.n} earned={earned} size={68} />
                   <T v="small" color={earned ? C.ink : C.mute} style={{ textAlign: 'center' }} numberOfLines={2}>
                     {m.name}
                   </T>
-                </View>
+                </Pressable>
               );
             })}
           </ScrollView>

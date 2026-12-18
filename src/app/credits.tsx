@@ -14,6 +14,7 @@ const CREDITS: [IconName, string, string][] = [
   ['translate', 'Look up', 'Open English WordNet, and Wiktionary (CC BY-SA).'],
   ['auto-stories', 'Reading', 'foliate-js by John Factotum, MIT licence. Fonts under the SIL Open Font Licence. Icons: Solar by 480 Design, CC BY 4.0.'],
   ['local-fire-department', 'Sudar', 'Painted for Story Heart with Canva’s AI, and made sharper with Real-ESRGAN (BSD licence).'],
+  ['auto-awesome', 'The badges', 'Drawn for Story Heart with Sudar on each, numbers in Bricolage Grotesque (OFL).'],
   ['lock', 'Your privacy', 'Your email is used only to sign in. Friends see only what you share. Stats, recaps and pictures to share are made on the phone. Nothing is sold, and there are no ads or tracking.'],
 ];
 
