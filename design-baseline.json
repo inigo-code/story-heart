@@ -161,17 +161,67 @@
       "category": "content",
       "summary": "DESIGN.md's Book page describes an older look; package.json says 1.0.1, the app 1.0.2",
       "status": "fixed"
+    },
+    {
+      "id": "FINDING-021",
+      "impact": "medium",
+      "category": "color",
+      "summary": "A library book's page panel, player glow and 3D spine take their colour from its designed cover while its real cover painting is shown (Alice: lavender panel, navy player glow behind a green and red painting)",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-022",
+      "impact": "medium",
+      "category": "content",
+      "summary": "The same book reads '62% read' on Home's Continue card and 'Continue · 4%' on its page: listening moves the diary's percent, which is labelled 'read'",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-023",
+      "impact": "polish",
+      "category": "navigation",
+      "summary": "Streak page has no title: scrolled, its bar is a back arrow over nothing (Trunk Test Q2 partial)",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-024",
+      "impact": "polish",
+      "category": "typography",
+      "summary": "Home's streak card at 200%: the day count stays at 40 while Sudar's line grows to four lines",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-025",
+      "impact": "polish",
+      "category": "surfaces",
+      "summary": "Home's streak card: empty days are 1.27:1 stubs on white, so a quiet week leaves a blank band; its week runs Sat-Fri, the streak page's Mon-Sun",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-026",
+      "impact": "polish",
+      "category": "interaction",
+      "summary": "Badge rows' leading shields are about 44 dp and their numbers can't be read",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-027",
+      "impact": "polish",
+      "category": "typography",
+      "summary": "Mini player at 200%: 'Alice's ...' and 'Chapter ..' are all that's left of the title",
+      "status": "open"
     }
   ],
   "unverified": [
     "a real phone",
     "iOS",
-    "scroll smoothness",
     "TalkBack",
-    "signed-in friends, threads and friend pages",
-    "welcome screens",
-    "keyboard on quote, sign-in, profile and Net Library forms",
-    "comic and PDF readers"
+    "scroll smoothness",
+    "Articles tab",
+    "celebration and badge sheet in light",
+    "Sudar's relight and touch with reduced motion",
+    "reader, search, profile and forms (unchanged since the last review)",
+    "signed-in friends pages"
   ],
-  "note": "At the review: Design B, AI Slop A. All 20 findings were fixed the same day, so the sums have nothing left to take off; not a second review, which may find new ones."
+  "note": "Regression run after Sudar, the shield badges, the 3D book and the relight. 021 and 022 fixed the same day (test38, dark and light); 023-027 are polish, open."
 }
