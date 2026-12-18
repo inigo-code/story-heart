@@ -10,7 +10,7 @@ import { allBooks } from '@/lib/catalog';
 import type { Book } from '@/lib/catalog';
 import { percentOf, readAgain, recall, remember, remove, setProgress, shelve, useDiary } from '@/lib/diary';
 import type { BookRef, Entry } from '@/lib/diary';
-import { tintOf } from '@/ui/cover';
+import { tintOf, toneOf } from '@/ui/cover';
 import { BookCover } from '@/ui/books';
 import { RefCover, SHELF_ICON, artOf, chooseShelf, shelfName } from '@/ui/diary';
 import { Stars, openLog, ratingWord } from '@/ui/log';
@@ -185,7 +185,7 @@ function BookQuotes({ e }: { e: Entry }) {
         </View>
       ) : (
         <Tap onPress={add} accessibilityRole="button" scale={0.98} style={{ marginTop: 12, padding: 16, borderRadius: R.card, backgroundColor: C.paper, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <T style={{ fontFamily: F.display, fontSize: 40, lineHeight: 40, color: tintOf(artOf(e.book)), marginTop: 6 }} importantForAccessibility="no">
+          <T style={{ fontFamily: F.display, fontSize: 40, lineHeight: 40, color: tintOf(toneOf(artOf(e.book), e.book.cover)), marginTop: 6 }} importantForAccessibility="no">
             “
           </T>
           <T v="bodyM" color={C.ink2} style={{ flex: 1 }}>
@@ -371,7 +371,7 @@ export default function EntryPage() {
   const e = get(id ?? '');
   const b: BookRef | undefined = e?.book ?? recall(id ?? '');
   if (!b) return <Redirect href="/" />;
-  const bg = tintOf(artOf(b));
+  const bg = tintOf(toneOf(artOf(b), b.cover));
   // A book found in search that the free library also has can be read here, not only tracked.
   const freeId = b.freeId ?? freeCopyOf(b)?.id;
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));

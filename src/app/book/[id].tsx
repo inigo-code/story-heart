@@ -16,7 +16,7 @@ import { lengthLabel, prepareAudiobook } from '@/lib/librivox';
 import { positionOf } from '@/lib/positions';
 import { BookRow } from '@/ui/books';
 import { Book3D } from '@/ui/book3d';
-import { tintOf } from '@/ui/cover';
+import { tintOf, toneOf } from '@/ui/cover';
 import { SHELF_ICON, chooseShelf } from '@/ui/diary';
 import { listenTo } from '@/ui/listen';
 import { openMenu, type MenuItem } from '@/ui/menu';
@@ -99,7 +99,8 @@ export default function BookPage() {
     toast('On Want to read', { label: 'Change', run: () => chooseShelf(ref) }, 'bookmark');
   };
   // The panel: the cover's colour, softened toward the page (pastel by day, deep at night).
-  const panel = mix(DARK ? tintOf(b.art) : b.art.bg, C.page, DARK ? 0.45 : 0.72);
+  const tone = toneOf(b.art, b.cover);
+  const panel = mix(DARK ? tintOf(tone) : tone.bg, C.page, DARK ? 0.45 : 0.72);
   const by = b.authorRoman ?? b.author;
   const every = allBooks();
   const more = every.filter((x) => x.id !== b.id && (x.authorRoman ?? x.author) === by).slice(0, 12);

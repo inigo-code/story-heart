@@ -14,6 +14,24 @@ const BUNDLED: Record<string, number> = {
   'lewis-carroll_alices-adventures-in-wonderland_john-tenniel': require('../../assets/covers/lewis-carroll_alices-adventures-in-wonderland_john-tenniel.webp'),
 };
 
+// Each bundled cover's own colour, taken from its painting (its strongest colour, a little richer), so the page and
+// player around it are lit by what the reader sees, not by the designed cover it stands in for (design review
+// FINDING-021, 2026-12-18: Alice's lavender panel behind a green and red painting).
+const TONES: Record<string, string> = {
+  'jane-austen_pride-and-prejudice': '#71581E',
+  'arthur-conan-doyle_the-adventures-of-sherlock-holmes': '#7D1712',
+  'rabindranath-tagore_gitanjali': '#D69C1F',
+  'rudyard-kipling_the-jungle-book': '#765B19',
+  'lewis-carroll_alices-adventures-in-wonderland_john-tenniel': '#BA8D3B',
+};
+/** A real cover whose colour isn't known: a warm neutral, which sits with any picture. */
+const NEUTRAL = '#5A4A3A';
+
+/** The colour of the real cover at `uri`: its own when bundled, else a warm neutral. */
+export function pictureTone(uri: string): string {
+  return (uri.startsWith(SE) && TONES[uri.slice(SE.length).split('/')[0] ?? '']) || NEUTRAL;
+}
+
 /** The bundled picture for a cover address, if the app has one. */
 export function bundledCover(uri: string): number | undefined {
   if (!uri.startsWith(SE)) return undefined;

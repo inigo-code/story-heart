@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Image as Picture, Platform, StyleSheet, Text, View } from 'react-native';
 import Svg, { G, Path } from 'react-native-svg';
 
-import { bundledCover } from '../lib/covers';
+import { bundledCover, pictureTone } from '../lib/covers';
 
 import { COVER_PICTURES } from './coverPictures';
 import { KINDS, PALETTE, shapePaths, tonesOf } from './coverShapes';
@@ -41,6 +41,11 @@ function luminance(hex: string) {
 export function markOf(art: CoverArt): string {
   if (!DARK) return tintOf(art);
   return luminance(art.bg) >= luminance(art.fg) ? art.bg : art.fg;
+}
+
+/** The colours to light a book's page by: its real cover's when it has one (`uri`), else its designed cover's. */
+export function toneOf(art: CoverArt, uri?: string): CoverArt {
+  return uri ? { ...art, bg: pictureTone(uri), fg: '#F6EFE6' } : art;
 }
 
 export function tintOf(art: CoverArt): string {

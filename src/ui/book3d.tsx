@@ -6,7 +6,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import type { Book } from '@/lib/catalog';
 
 import { BookCover } from './books';
-import { artFor, tintOf } from './cover';
+import { artFor, tintOf, toneOf } from './cover';
 import { tick } from './motion';
 
 // A book's cover on its page as the book itself: a real thickness of pages on one side and its spine on the other. It
@@ -27,7 +27,7 @@ export function Book3D({ b, width, over }: { b: Book; width: number; over?: Reac
   const deep = Math.round(width * 0.15);
   const turn = useSharedValue(0);
   const reduced = useReducedMotion();
-  const spine = tintOf(b.art ?? artFor(b.id));
+  const spine = tintOf(toneOf(b.art ?? artFor(b.id), b.cover));
 
   // It arrives turned to show its pages, and settles.
   useEffect(() => {

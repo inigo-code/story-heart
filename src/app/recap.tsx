@@ -10,7 +10,7 @@ import { Flame } from '@/ui/flame';
 import { Rise, tick } from '@/ui/motion';
 import { Button, Chip, Icon, Page, T } from '@/ui/parts';
 import { RefCover, artOf } from '@/ui/refCover';
-import { tintOf } from '@/ui/cover';
+import { tintOf, toneOf } from '@/ui/cover';
 import { C, F, GUTTER, R, fontFor, hasTamil } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
@@ -37,7 +37,7 @@ export default function Recap() {
   const seen = new Set<string>();
   const books: Entry[] = [...n.books.map((f) => f.entry).reverse(), ...touched].filter((e) => (seen.has(e.id) ? false : (seen.add(e.id), true))).slice(0, 4);
   const lead = books[0];
-  const ground = lead ? tintOf(artOf(lead.book)) : C.ink;
+  const ground = lead ? tintOf(toneOf(artOf(lead.book), lead.book.cover)) : C.ink;
 
   const w = Math.min(width - GUTTER * 2, 360);
   const u = w / 360;

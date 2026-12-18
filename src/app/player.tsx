@@ -17,7 +17,7 @@ import type { Clip, Playable } from '@/lib/player';
 import { sized } from '@/lib/podcasts';
 import { Backdrop } from '@/ui/podcast';
 import { BookCover } from '@/ui/books';
-import { Cover, artFor, tintOf } from '@/ui/cover';
+import { Cover, artFor, tintOf, toneOf } from '@/ui/cover';
 import { EASE_OUT, SheetBackdrop, SheetPressable, Tap, tick } from '@/ui/motion';
 import { Icon, RoundButton, T } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
@@ -113,7 +113,7 @@ export default function PlayerPage() {
   }
   const b = item.bookId ? findBook(item.bookId) : undefined;
   // A book's page colour, or a show's (as on its page).
-  const bg = tintOf(b ? b.art : artFor(item.by));
+  const bg = tintOf(b ? toneOf(b.art, b.cover) : artFor(item.by));
   // An episode's or the reader's own audiobook's picture, blurred behind the player (a library book keeps its colour).
   const blur = !b && item.art ? item.art : undefined;
   const part = item.tracks[s.index];
