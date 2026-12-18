@@ -71,7 +71,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
-- **Ready, not sent (2026-12-18, What's new 17, QA 174):** the badges, flat with Sudar on each, after Inigo's reference
+- **Sent over the air on 2026-12-18 (What's new 17, QA 174, `afbce8d`):** the badges, flat with Sudar on each, after Inigo's reference
   (a reading programme's badge sheet), drawn by `tools/badges/flat.py` and `render.mjs` (no Blender; the medallion
   scripts `medallion3d.py`, `medallion.py`, `real.py`, `directions.py`, `concepts2.py` remain as the rounds before),
   packed by `pack.py` (backs per family and step, shines per family), 94 pictures in `assets/badges`; `badge3d.tsx`
