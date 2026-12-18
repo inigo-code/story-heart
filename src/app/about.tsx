@@ -21,7 +21,7 @@ const LOGO = require('../../assets/heart-apps.png');
 export default function About() {
   const router = useRouter();
   return (
-    <Page>
+    <Page barTitle="About">
       <Rise i={0} style={{ alignItems: 'center', paddingHorizontal: GUTTER, marginTop: 8 }}>
         <Image source={ICON} style={{ width: 104, height: 104, borderRadius: 26 }} accessibilityIgnoresInvertColors />
         <T v="display" style={{ marginTop: 16 }}>

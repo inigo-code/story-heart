@@ -478,7 +478,7 @@ export type PageList<Item> = { data: readonly Item[]; keyOf: (item: Item, i: num
 /** A pushed page: a round back button, then a big title, then the content. Scrolled, a solid bar with the back button
  * and the title comes over the content (DESIGN.md: solid bars over scrolling content). */
 /** `list`: a long list under the page's content, only the rows near the screen drawn (a chart of 100, a shelf of 500). */
-export function Page<Item = never>({ title, sub, children, actions, onRefresh, list: rows }: { title?: string; sub?: string; children?: ReactNode; actions?: ReactNode; onRefresh?: Refresh; list?: PageList<Item> }) {
+export function Page<Item = never>({ title, barTitle, sub, children, actions, onRefresh, list: rows }: { title?: string; barTitle?: string; sub?: string; children?: ReactNode; actions?: ReactNode; onRefresh?: Refresh; list?: PageList<Item> }) {
   const insets = useSafeAreaInsets();
   // A part of the page can offer its own refresh (useRefresh); the page's own comes first.
   const [inner, setInner] = useState<Refresh | undefined>(undefined);
@@ -527,7 +527,7 @@ export function Page<Item = never>({ title, sub, children, actions, onRefresh, l
           <RoundButton name="arrow-back" label="Back" onPress={back} />
         </View>
         <T v="label" numberOfLines={1} style={{ fontSize: 16, maxWidth: '62%' }}>
-          {title ?? ''}
+          {title ?? barTitle ?? ''}
         </T>
       </Animated.View>
       <KeyboardRoom {...keyboard}>

@@ -21,7 +21,7 @@ export default function CollectionPage() {
   const books = (settled ? c.books : c.books.filter((id) => !/^(pg|ta|ft|pc)-/.test(id))).map(book).filter(Boolean) as Book[];
   const tile = Math.floor((width - GUTTER * 2 - 18) / 2);
   return (
-    <Page>
+    <Page barTitle={c.title}>
       <Rise i={0} style={{ marginHorizontal: GUTTER, marginTop: 14, backgroundColor: C.band, borderRadius: R.hero, paddingTop: 26, paddingBottom: 22, alignItems: 'center', gap: 18 }}>
         <Stack ids={c.books} width={92} />
         <View style={{ alignItems: 'center', gap: 4, paddingHorizontal: 20 }}>

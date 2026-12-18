@@ -106,7 +106,8 @@ export default function Streak() {
   ];
 
   return (
-    <Page>
+    // Its hero leads, so its name shows only in the bar that comes in on scrolling (design review FINDING-023).
+    <Page barTitle="Your streak">
       {/* The hero, on the dark stage (DESIGN.md): Sudar lit in a glow, the run in big numerals, this week as rounds. */}
       <Rise reveal i={0} style={{ marginHorizontal: GUTTER, marginTop: 8, borderRadius: R.hero, backgroundColor: C.stage, overflow: 'hidden', paddingTop: 22, paddingBottom: 22, paddingHorizontal: 20, alignItems: 'center' }}>
         <View style={{ width: 240, height: 184, alignItems: 'center', justifyContent: 'flex-end' }}>
