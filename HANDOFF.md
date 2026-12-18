@@ -71,7 +71,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
-- **Not sent yet (What's new 21):** StoryLines share looks and a calmer Home. Inigo asked why Home had two quote
+- **Sent 2026-12-19 (What's new 21, bc59158; production groups f5f27d75 and a6565643):** StoryLines share looks and a calmer Home. Inigo asked why Home had two quote
   cards (Today's first line and Line of the day, with a line as the app opens too) and chose to keep Today's first
   line only: Line of the day moved to the top of the StoryLines page. Inigo also asked for a choice of look when sharing a
   line: Share now shows the picture first, with the six quote-block colours and Paper or Night (`ShareStep`).
