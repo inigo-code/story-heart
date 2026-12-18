@@ -134,9 +134,18 @@ export const BLOCKS = [
 /** Colours, for this run's look. */
 export const C = DARK ? NIGHT : LIGHT;
 
+/** Both looks' colours, for a picture drawn in a look the reader picks (a StoryLines picture on paper or at night). */
+export const LOOKS = { paper: LIGHT, night: NIGHT } as const;
+export type LookName = keyof typeof LOOKS;
+
 /** A shelf seen from the front, as covers stand on it: the plank's lit top, its face and the shadow under it, in one
  * view (one per cover on a long shelf). */
-export const PLANK = { height: 9, borderRadius: 2, backgroundColor: C.plank, borderTopWidth: 2, borderTopColor: C.plankLip, borderBottomWidth: 2, borderBottomColor: C.plankShade } as const;
+export const PLANK = plankOf(C);
+
+/** The plank in one look's colours. */
+export function plankOf(t: Pick<typeof LIGHT, 'plank' | 'plankLip' | 'plankShade'>) {
+  return { height: 9, borderRadius: 2, backgroundColor: t.plank, borderTopWidth: 2, borderTopColor: t.plankLip, borderBottomWidth: 2, borderBottomColor: t.plankShade } as const;
+}
 
 /**
  * Font families, one static file per weight and optical size (tools/fonts/make_fonts.py). Never set fontWeight on

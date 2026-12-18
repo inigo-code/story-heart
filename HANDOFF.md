@@ -71,6 +71,24 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **Not sent yet (What's new 21):** StoryLines share looks and a calmer Home. Inigo asked why Home had two quote
+  cards (Today's first line and Line of the day, with a line as the app opens too) and chose to keep Today's first
+  line only: Line of the day moved to the top of the StoryLines page. Inigo also asked for a choice of look when sharing a
+  line: Share now shows the picture first, with the six quote-block colours and Paper or Night (`ShareStep`).
+  Inigo found the line on launch clunky: a recording showed its slide losing most frames (the share picture, a cover
+  and Sudar's layers, was drawn as the sheet opened) and closing was a cut. Now the picture is drawn only for Share,
+  sheets can slide away (`leaving` on `SheetBackdrop`/`SheetPressable`, `SHEET_OUT`), and the line waits 1.2 s after
+  the splash. Also fixed: four modern books (The Alchemist, The Road, Cosmos, East of Eden) were linked by title to
+  other writers' library books, so Read it opened the wrong one (sent in 19); `make_storylines.py` now checks the writer.
+  Every bottom sheet popped up whole rather than rising: a 60 fps recording showed Android shows a Modal's window
+  200 to 300 ms after it mounts, after the slide had run. Sheets now sit in `SheetModal` (motion.tsx), and
+  `SheetBackdrop`/`SheetPressable` wait for its `onShow` (then two frames) before they move.
+  StoryLines' search, shelves and note stay under the top bar (Inigo): `Page`'s `pinned` (the list starts under the
+  bar, back button in the strip above, and the pinned part is its sticky header; a see-through overlap caught taps) and `toTop` (Back to top, after a screen).
+  You → Languages (Inigo: for global users): Tamil books (`langs`; `booksIn` in catalog.ts for Library, Search, a
+  shelf in full, a book page's similar books; Home's picks already followed it) and Tamil lines (`tamilLines`,
+  `lineLangs`; StoryLines' shelves, search, For you, Line of the day, the opening line and Quotes' door).
+
 - **Sent over the air on 2026-12-18 (What's new 20, production groups 0d569d30 and b91fd182):** cards raised to the streak
   card's surface (`C.card` with a `C.line` edge; the band only for section bands and quiet fills, DESIGN.md) and pages in a
   clearer order (Downloads, Goal, Streak, You). Checked in test40, light and dark.

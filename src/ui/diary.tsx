@@ -4,7 +4,7 @@
 
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useSyncExternalStore } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -14,7 +14,7 @@ import type { BookRef, Entry, Shelf } from '@/lib/diary';
 
 import { openLog } from './log';
 import { RefCover, artOf } from './refCover';
-import { EASE_OUT, SheetBackdrop, SheetPressable, Tap, tick } from './motion';
+import { EASE_OUT, SheetBackdrop, SheetModal, SheetPressable, Tap, tick } from './motion';
 import { Icon, T } from './parts';
 import type { IconName } from './parts';
 import { C, GUTTER, PLANK, R, lift } from './theme';
@@ -161,11 +161,11 @@ export function ShelfSheetHost() {
     () => asking,
   );
   return (
-    <Modal visible={!!b} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={close}>
+    <SheetModal visible={!!b} onRequestClose={close}>
       <SheetBackdrop onPress={close} accessibilityLabel="Close">
         {b ? <Sheet b={b} /> : null}
       </SheetBackdrop>
-    </Modal>
+    </SheetModal>
   );
 }
 

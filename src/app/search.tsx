@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { INTEREST_GROUPS, allBooks } from '@/lib/catalog';
+import { INTEREST_GROUPS, booksIn } from '@/lib/catalog';
+import { useSettings } from '@/lib/settings';
 import type { Book } from '@/lib/catalog';
 import { findBooks } from '@/lib/booksearch';
 import { fromCatalog, remember } from '@/lib/diary';
@@ -152,7 +153,9 @@ export default function Search() {
   const asked = useLocalSearchParams<{ q?: string }>().q;
   const [q, setQ] = useState(asked ?? '');
   const [all, setAll] = useState(false);
-  const every = useMemo(() => (q.trim() ? allBooks().filter((b) => matches(b, q)) : []), [q]);
+  // In the reader's languages: with Tamil books off, the free library is searched in English only.
+  const { langs } = useSettings();
+  const every = useMemo(() => (q.trim() ? booksIn(langs).filter((b) => matches(b, q)) : []), [q, langs]);
   // The free library can match hundreds (a kind of book); the first ones show, then the rest on a tap.
   const found = all ? every : every.slice(0, SHOWN);
   const any = useFound(q);
@@ -161,7 +164,7 @@ export default function Search() {
     router.push({ pathname: '/server/[id]', params: f.server.kind === 'opds' ? { id: f.server.id, href: f.href, title: `“${q.trim()}”` } : { id: f.server.id, q: q.trim() } });
   const freeTitles = new Set(found.map((b) => b.title.toLowerCase()));
   const others = any.books.filter((b) => !freeTitles.has(b.title.toLowerCase()));
-  const kinds = ['Audiobooks', ...INTEREST_GROUPS.flatMap((g) => g.items).filter((k) => allBooks().some((b) => b.tags.includes(k)))];
+  const kinds = ['Audiobooks', ...INTEREST_GROUPS.flatMap((g) => g.items).filter((k) => booksIn(langs).some((b) => b.tags.includes(k)))];
 
   return (
     <View style={{ flex: 1, backgroundColor: C.page, paddingTop: insets.top + 8 }}>

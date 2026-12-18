@@ -1,12 +1,12 @@
 import { usePathname, useRouter } from 'expo-router';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { ComponentRef, RefObject } from 'react';
-import { Image, Modal, Platform, Pressable, View } from 'react-native';
+import { Image, Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { removeQuote, saveQuote, useDiary } from '@/lib/diary';
 import { useProgress } from '@/lib/progress';
-import { useSettings } from '@/lib/settings';
+import { lineLangs, useSettings } from '@/lib/settings';
 import { shareView } from '@/lib/shareImage';
 import { whenShown } from '@/lib/start';
 import { storage } from '@/lib/storage';
@@ -14,14 +14,15 @@ import { asQuote, keptId, lineBook, lineMood, lineOfTheDay, lineSource, pickLine
 import type { LineMood, StoryLine } from '@/lib/storyLines';
 import { WHATS_NEW } from '@/lib/whatsNew';
 
-import { SheetBackdrop, SheetPressable, Tap, TapCard, tick } from './motion';
-import { Icon, SectionHead, T } from './parts';
+import { SHEET_OUT, SheetBackdrop, SheetModal, SheetPressable, Tap, TapCard, tick } from './motion';
+import { Button, Chip, Icon, SectionHead, T } from './parts';
 import type { IconName } from './parts';
 import { blockOf } from './quote';
 import { RefCover } from './refCover';
 import { Sudar } from './sudar';
 import type { Mood } from './sudar';
-import { BLOCKS, C, F, GUTTER, PLANK, R, fontFor, hasTamil } from './theme';
+import { BLOCKS, C, DARK, F, GUTTER, LOOKS, R, fontFor, hasTamil, plankOf } from './theme';
+import type { LookName } from './theme';
 import { toast } from './toast';
 
 // StoryLines in the app: a line as a colour block (the same block it keeps once it's in Quotes), the sheet a line opens
@@ -91,50 +92,60 @@ export function LineCard({ l, onPress }: { l: StoryLine; onPress: () => void }) 
 // ---------- The sheet a line opens in ----------
 
 type Open = { l: StoryLine; head?: string; close?: string; key: number };
-let open: Open | null = null;
+// The sheet's state: the line open, and whether it's sliding away (it stays mounted for SHEET_OUT, then goes).
+let state: { open: Open | null; leaving: boolean } = { open: null, leaving: false };
+let gone: ReturnType<typeof setTimeout> | undefined;
 const listeners = new Set<() => void>();
-const notify = () => listeners.forEach((f) => f());
+const set = (next: typeof state) => {
+  state = next;
+  listeners.forEach((f) => f());
+};
 
 /** Open a line to keep, share or read. `head` names why it shows ("A line to begin"); `close` is the quiet way out. */
 export function openLine(l: StoryLine, head?: string, close?: string) {
-  open = { l, head, close, key: Date.now() };
-  notify();
+  if (gone) clearTimeout(gone);
+  set({ open: { l, head, close, key: Date.now() }, leaving: false });
 }
 
 function closeLine() {
-  open = null;
-  notify();
+  if (!state.open || state.leaving) return;
+  set({ ...state, leaving: true });
+  gone = setTimeout(() => set({ open: null, leaving: false }), SHEET_OUT);
 }
 
 /** Mounted once at the root, with the other sheets. */
 export function LineSheetHost() {
-  const o = useSyncExternalStore(
+  const { open: o, leaving } = useSyncExternalStore(
     (f) => {
       listeners.add(f);
       return () => listeners.delete(f);
     },
-    () => open,
-    () => open,
+    () => state,
+    () => state,
   );
   return (
-    <Modal visible={!!o} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={closeLine}>
-      <SheetBackdrop onPress={closeLine} accessibilityLabel="Close">
-        {o ? <LineSheet key={o.key} o={o} /> : null}
+    <SheetModal visible={!!o} onRequestClose={closeLine}>
+      <SheetBackdrop onPress={closeLine} accessibilityLabel="Close" leaving={leaving} pointerEvents={leaving ? 'none' : 'auto'}>
+        {o ? <LineSheet key={o.key} o={o} leaving={leaving} /> : null}
       </SheetBackdrop>
-    </Modal>
+    </SheetModal>
   );
 }
 
-function LineSheet({ o }: { o: Open }) {
+function LineSheet({ o, leaving }: { o: Open; leaving: boolean }) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { l } = o;
   const kept = useKept(l);
   const story = useRef<ComponentRef<typeof View>>(null);
-  const { k } = blockOf({ id: keptId(l) });
+  const { k, n } = blockOf({ id: keptId(l) });
   const canRead = !!l.freeId && lineBook(l).source === 'free';
+  // Share first shows the picture with its looks: the line's own colour and the app's look, changed before it goes.
+  const [step, setStep] = useState<'line' | 'share'>('line');
+  const [look, setLook] = useState<Look>(() => ({ block: n % BLOCKS.length, stage: lastStage ?? (DARK ? 'night' : 'paper') }));
   const share = async () => {
     tick();
+    lastStage = look.stage;
     try {
       if (!(await shareView(story, 'Share this line'))) toast(Platform.OS === 'web' ? 'Share lines from the app on your phone' : 'This phone can’t share pictures', undefined, 'info');
     } catch {
@@ -147,9 +158,15 @@ function LineSheet({ o }: { o: Open }) {
     setTimeout(() => router.push({ pathname: '/book/[id]', params: { id: l.freeId! } }), 180);
   };
   return (
-    <SheetPressable style={{ backgroundColor: C.page, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, paddingTop: 10, paddingHorizontal: GUTTER, paddingBottom: insets.bottom + 12 }}>
-      <LineStory l={l} view={story} />
+    <SheetPressable leaving={leaving} style={{ backgroundColor: C.page, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, paddingTop: 10, paddingHorizontal: GUTTER, paddingBottom: insets.bottom + 12 }}>
+      {/* The picture (a cover and Sudar's painted layers) is drawn only once Share is chosen: drawn as the sheet opened,
+          it cost the slide its frames, most of all as the app starts. */}
+      {step === 'share' ? <LineStory l={l} view={story} look={look} /> : null}
       <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: R.pill, backgroundColor: C.line, marginBottom: 14 }} />
+      {step === 'share' ? (
+        <ShareStep l={l} look={look} setLook={setLook} onShare={share} onBack={() => setStep('line')} />
+      ) : (
+        <>
       {o.head ? (
         <T v="label" color={C.ink2} style={{ marginBottom: 10 }}>
           {o.head}
@@ -174,7 +191,14 @@ function LineSheet({ o }: { o: Open }) {
       </View>
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 16 }}>
         <SheetAction icon={kept ? 'bookmark' : 'bookmark-add'} filled={kept} label={kept ? 'Kept' : 'Keep'} on={kept} onPress={() => toggleKeep(l, kept)} />
-        <SheetAction icon="ios-share" label="Share" onPress={share} />
+        <SheetAction
+          icon="ios-share"
+          label="Share"
+          onPress={() => {
+            tick();
+            setStep('share');
+          }}
+        />
         {canRead ? <SheetAction icon="menu-book" label="Read it" onPress={read} /> : null}
       </View>
       <Pressable
@@ -189,7 +213,83 @@ function LineSheet({ o }: { o: Open }) {
           {o.close ?? 'Close'}
         </T>
       </Pressable>
+        </>
+      )}
     </SheetPressable>
+  );
+}
+
+const STAGES: { key: LookName; label: string }[] = [
+  { key: 'paper', label: 'Paper' },
+  { key: 'night', label: 'Night' },
+];
+const PREVIEW = 0.56;
+
+/** Share's step in the sheet: the picture as it will go, its colour (the six quote blocks) and paper or night. */
+function ShareStep({ l, look, setLook, onShare, onBack }: { l: StoryLine; look: Look; setLook: (k: Look) => void; onShare: () => void; onBack: () => void }) {
+  return (
+    <View>
+      <T v="label" color={C.ink2} style={{ marginBottom: 12 }}>
+        Share this line
+      </T>
+      <View
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel={`The picture: ${l.line}`}
+        style={{ alignSelf: 'center', width: 360 * PREVIEW, height: 640 * PREVIEW, borderRadius: R.md, overflow: 'hidden', borderWidth: 1, borderColor: C.outline }}>
+        <View style={{ transform: [{ scale: PREVIEW }], transformOrigin: 'top left' }}>
+          <LineStory l={l} look={look} shown />
+        </View>
+      </View>
+      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 10, marginTop: 18 }}>
+        {BLOCKS.map((b, i) => {
+          const on = look.block === i;
+          return (
+            <Tap
+              key={b.bg}
+              onPress={() => {
+                tick();
+                setLook({ ...look, block: i });
+              }}
+              accessibilityRole="radio"
+              accessibilityLabel={`Colour ${i + 1} of ${BLOCKS.length}`}
+              accessibilityState={{ selected: on }}
+              hitSlop={4}
+              scale={0.9}
+              style={{ width: 44, height: 44, borderRadius: R.pill, borderWidth: 2, borderColor: on ? C.ink : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ width: 34, height: 34, borderRadius: R.pill, backgroundColor: b.bg }} />
+            </Tap>
+          );
+        })}
+      </View>
+      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: 12 }}>
+        {STAGES.map((st) => (
+          <Chip
+            key={st.key}
+            label={st.label}
+            icon={st.key === 'paper' ? 'light-mode' : 'dark-mode'}
+            on={look.stage === st.key}
+            onPress={() => {
+              tick();
+              setLook({ ...look, stage: st.key });
+            }}
+          />
+        ))}
+      </View>
+      <Button label="Share the picture" icon="ios-share" onPress={onShare} style={{ marginTop: 18 }} />
+      <Pressable
+        onPress={() => {
+          tick();
+          onBack();
+        }}
+        accessibilityRole="button"
+        hitSlop={6}
+        style={({ pressed }) => ({ alignSelf: 'center', minHeight: 48, paddingHorizontal: 20, justifyContent: 'center', marginTop: 6, opacity: pressed ? 0.6 : 1 })}>
+        <T v="control" color={C.ink2}>
+          Back to the line
+        </T>
+      </Pressable>
+    </View>
   );
 }
 
@@ -206,6 +306,12 @@ function SheetAction({ icon, label, onPress, on, filled }: { icon: IconName; lab
 }
 
 // ---------- The line as a picture to share ----------
+
+/** How a line's picture looks: one of the quote blocks' colours, on paper or at night. */
+export type Look = { block: number; stage: LookName };
+
+/** The look the reader last shared in, for this run (each line still starts in its own colour). */
+let lastStage: LookName | null = null;
 
 /** Sudar's face for a line, by its shelf: fond of a love line, proud of a brave one, and curious about the rest. */
 const SUDAR_FOR: Partial<Record<StoryLine['shelf'], Mood>> = { love: 'love', family: 'love', courage: 'proud', dreams: 'glad', tamil: 'glad', books: 'listen' };
@@ -229,13 +335,15 @@ function storyType(text: string) {
  * it, over a shelf where the book's own cover stands on the app's plank with Sudar sitting beside it. Drawn out of
  * sight (`shown` puts it on screen, for a preview) and taken as a picture by `shareView`.
  */
-export function LineStory({ l, view, shown }: { l: StoryLine; view?: RefObject<ComponentRef<typeof View> | null>; shown?: boolean }) {
-  const { k } = blockOf({ id: keptId(l) });
+export function LineStory({ l, view, shown, look }: { l: StoryLine; view?: RefObject<ComponentRef<typeof View> | null>; shown?: boolean; look?: Look }) {
+  const { k: own } = blockOf({ id: keptId(l) });
+  const k = look ? BLOCKS[look.block]! : own;
+  const t = LOOKS[look?.stage ?? (DARK ? 'night' : 'paper')];
   const b = lineBook(l);
   const words = storyType(l.line);
   const by = [b.authors.split(',')[0], l.year ? String(l.year) : ''].filter(Boolean).join(' · ');
   const card = (
-    <View ref={view} collapsable={false} style={{ width: 360, height: 640, backgroundColor: C.page, paddingHorizontal: 18, paddingTop: 18 }}>
+    <View ref={view} collapsable={false} style={{ width: 360, height: 640, backgroundColor: t.page, paddingHorizontal: 18, paddingTop: 18 }}>
       <View style={{ flex: 1, borderRadius: R.hero, backgroundColor: k.bg, paddingHorizontal: 26, paddingVertical: 24, justifyContent: 'center' }}>
         <T allowFontScaling={false} style={{ fontFamily: F.display, fontSize: 104, lineHeight: 104, height: 60, color: k.fg, marginLeft: -5 }}>
           “
@@ -260,17 +368,17 @@ export function LineStory({ l, view, shown }: { l: StoryLine; view?: RefObject<C
       </View>
       <View style={{ height: 192, justifyContent: 'flex-end' }}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center' }}>
-          <View style={{ transform: [{ rotate: '-3deg' }], shadowColor: C.deep, shadowOpacity: 0.28, shadowRadius: 7, shadowOffset: { width: 0, height: 4 }, elevation: 7 }}>
+          <View style={{ transform: [{ rotate: '-3deg' }], shadowColor: t.deep, shadowOpacity: 0.28, shadowRadius: 7, shadowOffset: { width: 0, height: 4 }, elevation: 7 }}>
             <RefCover b={b} width={80} flat />
           </View>
           <View style={{ marginLeft: -2, marginBottom: -5 }}>
             <Sudar size={108} mood={SUDAR_FOR[l.shelf] ?? 'curious'} lit={false} still />
           </View>
         </View>
-        <View style={{ ...PLANK, marginHorizontal: -18 }} />
+        <View style={{ ...plankOf(t), marginHorizontal: -18 }} />
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, paddingTop: 12, paddingBottom: 16 }}>
           <Image source={MARK} style={{ width: 18, height: 18, borderRadius: R.xs }} />
-          <T v="small" allowFontScaling={false} color={C.ink2} style={{ fontFamily: F.sansBold }}>
+          <T v="small" allowFontScaling={false} color={t.ink2} style={{ fontFamily: F.sansBold }}>
             StoryLines, in Story Heart
           </T>
         </View>
@@ -292,25 +400,38 @@ const MARK = require('../../assets/icon.png');
 /** The reader's own lines (from their books and writers) and the mood of their reading, kept current. */
 export function useReaderLines(): { mine: StoryLine[]; mood: LineMood } {
   const { all } = useDiary();
-  const { langs, dailyMinutes } = useSettings();
+  const s = useSettings();
   const { streak, today: minutes, daysRead } = useProgress();
-  return { mine: readerLines(all, langs), mood: lineMood({ streak, today: minutes, goal: dailyMinutes || 15, daysRead }) };
+  return { mine: readerLines(all, lineLangs(s)), mood: lineMood({ streak, today: minutes, goal: s.dailyMinutes || 15, daysRead }) };
 }
 
-// ---------- Line of the day, on Home ----------
+/** Every line in the reader's languages (Tamil lines can be turned off in You). */
+export function useLines(): StoryLine[] {
+  const langs = lineLangs(useSettings());
+  const all = storyLines();
+  return langs.includes('ta') ? all : all.filter((l) => langs.includes(l.lang));
+}
 
-export function LineOfTheDay() {
-  const router = useRouter();
-  const { langs } = useSettings();
+/** "999 lines from books, in English and Tamil" or, with Tamil lines off, "913 lines from books". */
+export const linesAbout = (n: number, langs: readonly string[]) => `${n} lines from books${langs.includes('ta') ? ', in English and Tamil' : ''}`;
+
+// ---------- Line of the day, at the top of StoryLines ----------
+
+/** Today's line for this reader (the same all day). */
+export function useLineOfTheDay(): StoryLine | null {
+  const langs = lineLangs(useSettings());
   const { mine, mood } = useReaderLines();
-  const l = lineOfTheDay(today(), langs, mine, mood);
-  if (!l) return null;
-  const yours = mine.some((m) => m.id === l.id);
+  return lineOfTheDay(today(), langs, mine, mood);
+}
+
+/** Line of the day, at the head of StoryLines. Home keeps Today's first line instead (Inigo, 2026-12-18: two quote
+ * cards on Home, with a line as the app opens as well, was one too many). */
+export function LineOfTheDay({ l }: { l: StoryLine }) {
   return (
-    <View style={{ marginTop: 26 }}>
-      <SectionHead title="Line of the day" sub={yours ? 'From a book on your shelves' : 'From StoryLines, lines from books'} onPress={() => router.push('/story-lines')} />
+    <View style={{ marginTop: 6, marginBottom: 18 }}>
+      <SectionHead title="Line of the day" sub="Chosen for you, for today" />
       <View style={{ paddingHorizontal: GUTTER, marginTop: 14 }}>
-        <LineCard l={l} onPress={() => openLine(l, undefined, 'Back to Home')} />
+        <LineCard l={l} onPress={() => openLine(l, 'Line of the day')} />
       </View>
     </View>
   );
@@ -321,14 +442,15 @@ export function LineOfTheDay() {
 /** StoryLines from the Quotes tab: three of its blocks fanned out beside its name. */
 export function StoryLinesDoor({ style }: { style?: object }) {
   const router = useRouter();
-  const count = storyLines().length;
+  const count = useLines().length;
+  const about = linesAbout(count, lineLangs(useSettings()));
   // Three of the quote blocks, the warm ones, fanned like cards in a hand.
   const fan = [BLOCKS[4], BLOCKS[1], BLOCKS[0]];
   return (
     <Tap
       onPress={() => router.push('/story-lines')}
       accessibilityRole="button"
-      accessibilityLabel={`StoryLines: ${count} lines from books to keep and share`}
+      accessibilityLabel={`StoryLines: ${about}, to keep and share`}
       scale={0.98}
       style={[{ marginHorizontal: GUTTER, minHeight: 84, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.outline, flexDirection: 'row', alignItems: 'center', gap: 16, paddingLeft: 18, paddingRight: 14, paddingVertical: 14 }, style]}>
       <View style={{ width: 52, height: 52 }}>
@@ -347,7 +469,7 @@ export function StoryLinesDoor({ style }: { style?: object }) {
       <View style={{ flex: 1, gap: 2 }}>
         <T v="cardTitle">StoryLines</T>
         <T v="meta" color={C.ink2} numberOfLines={2}>
-          {count} lines from books, in English and Tamil, to keep and share
+          {about}, to keep and share
         </T>
       </View>
       <Icon name="chevron-right" size={22} color={C.ink2} />
@@ -382,19 +504,20 @@ export function OpeningLine() {
   useEffect(() => {
     reader.current = now;
   });
-  useEffect(() => whenShown(() => setReady(true), 700), []);
+  // Well after Home has drawn and its numbers have rolled in, so the sheet's slide has the phone to itself.
+  useEffect(() => whenShown(() => setReady(true), 1200), []);
   useEffect(() => {
     if (decided || !ready) return;
     decided = true;
     const newsWaiting = s.opened && s.seenWhatsNew < WHATS_NEW.id;
     if (!s.openingLine || newsWaiting || path !== '/') return;
     const seen = shownIds();
-    const l = pickLine(`open:${Date.now()}`, { langs: s.langs, mine: reader.current.mine, mood: reader.current.mood, avoid: new Set(seen) });
+    const l = pickLine(`open:${Date.now()}`, { langs: lineLangs({ tamilLines: s.tamilLines }), mine: reader.current.mine, mood: reader.current.mood, avoid: new Set(seen) });
     if (!l) return;
     try {
       storage.setItemSync(SHOWN, JSON.stringify([...seen, l.id].slice(-400)));
     } catch {}
     openLine(l, 'A line to begin', 'On to your books');
-  }, [ready, s.openingLine, s.opened, s.seenWhatsNew, s.langs, path]);
+  }, [ready, s.openingLine, s.opened, s.seenWhatsNew, s.tamilLines, path]);
   return null;
 }

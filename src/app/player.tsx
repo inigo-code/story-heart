@@ -5,7 +5,7 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Modal, PanResponder, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, PanResponder, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
@@ -18,7 +18,7 @@ import { sized } from '@/lib/podcasts';
 import { Backdrop } from '@/ui/podcast';
 import { BookCover } from '@/ui/books';
 import { Cover, artFor, tintOf, toneOf } from '@/ui/cover';
-import { EASE_OUT, SheetBackdrop, SheetPressable, Tap, tick } from '@/ui/motion';
+import { EASE_OUT, SheetBackdrop, SheetModal, SheetPressable, Tap, tick } from '@/ui/motion';
 import { Icon, RoundButton, T } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
 import { toast } from '@/ui/toast';
@@ -283,7 +283,7 @@ export default function PlayerPage() {
 
       </ScrollView>
 
-      <Modal visible={!!sheet} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setSheet(null)}>
+      <SheetModal visible={!!sheet} onRequestClose={() => setSheet(null)}>
         <SheetBackdrop onPress={() => setSheet(null)} accessibilityLabel="Close">
           <SheetPressable style={{ backgroundColor: C.page, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, maxHeight: '78%', paddingBottom: insets.bottom + 16 }}>
             <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: R.pill, backgroundColor: C.line, marginTop: 10, marginBottom: 10 }} />
@@ -423,7 +423,7 @@ export default function PlayerPage() {
             </ScrollView>
           </SheetPressable>
         </SheetBackdrop>
-      </Modal>
+      </SheetModal>
     </Animated.View>
   );
 }

@@ -24,7 +24,6 @@ import { FromYourFeeds } from '@/ui/articles';
 import { FriendsLately } from '@/ui/friends';
 import { SummaryShelf } from '@/ui/summary';
 import { growUp, useCountUp } from '@/ui/streakFx';
-import { LineOfTheDay } from '@/ui/storyLines';
 import { Button, Icon, Later, RoundButton, SectionHead, T, TabPage } from '@/ui/parts';
 import { C, DARK, F, GUTTER, PLANK, R, fontFor, hasTamil, lift } from '@/ui/theme';
 
@@ -120,8 +119,6 @@ export default function Home() {
         <SectionHead title="Today’s first line" sub="A free book a day, from what you like. Know it?" />
         <TodayCard b={today} />
       </Rise>
-
-      <LineOfTheDay />
 
       <Later height={300}>
         <Rise i={2} style={{ marginTop: 26 }}>

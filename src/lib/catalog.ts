@@ -692,6 +692,14 @@ export const gutenbergBooks = (): Book[] => gutenberg().list;
 let everyBook: Book[] | null = null;
 export const allBooks = (): Book[] => (everyBook ??= [...BOOKS, ...pepperCarrot().list, ...gutenberg().list, ...tamil().list, ...freeTamil().list]);
 
+let inLangs: { key: string; list: Book[] } | null = null;
+/** The free library in the reader's languages: with Tamil books turned off (You → Languages) it is English only. */
+export function booksIn(langs: readonly Lang[]): Book[] {
+  const key = langs.join();
+  if (inLangs?.key !== key) inLangs = { key, list: allBooks().filter((b) => langs.includes(b.lang)) };
+  return inLangs.list;
+}
+
 type Part = { n: number; ids: string[] };
 let counted: { total: number; gutenberg: Part; audio: Part; tamil: Part; comics: Part } | null = null;
 /** How many free books, in all and by where they come from or what they are, each with its first three books (the

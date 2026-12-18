@@ -34,7 +34,7 @@ import { ReaderView } from '@/reader/ReaderView';
 import { SearchBar, SearchPanel, type BookSearch } from '@/reader/search';
 import { BookCover } from '@/ui/books';
 import { openLog } from '@/ui/log';
-import { SheetBackdrop, SheetPressable, Tap, tick } from '@/ui/motion';
+import { SheetBackdrop, SheetModal, SheetPressable, Tap, tick } from '@/ui/motion';
 import { Button, Icon, RoundButton, T, type IconName } from '@/ui/parts';
 import { Track } from '@/ui/track';
 import { PageStatus } from '@/ui/statusBar';
@@ -647,7 +647,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
         <SearchPanel theme={theme} search={search} onQuery={find} onPick={goHit} onClose={() => setFinding(false)} />
       </Modal>
 
-      <Modal visible={!!sheet} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setSheet(null)}>
+      <SheetModal visible={!!sheet} onRequestClose={() => setSheet(null)}>
         <SheetBackdrop onPress={() => setSheet(null)} accessibilityLabel="Close">
           <SheetPressable style={{ backgroundColor: theme.bar, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, maxHeight: '82%', paddingBottom: insets.bottom + 16 }}>
             <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: R.pill, backgroundColor: theme.line, marginTop: 10, marginBottom: 14 }} />
@@ -662,7 +662,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
             ) : null}
           </SheetPressable>
         </SheetBackdrop>
-      </Modal>
+      </SheetModal>
     </View>
   );
 }

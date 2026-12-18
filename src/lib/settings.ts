@@ -12,8 +12,10 @@ import { syncable, touch } from './sync';
 export type Settings = {
   /** The welcome has been seen and answered (or skipped). */
   onboarded: boolean;
-  /** The book languages the home draws from: every language unless the reader narrows it (not asked at the welcome). */
+  /** The free library's languages: English, and Tamil unless the reader turns Tamil books off (You → Languages). */
   langs: ('ta' | 'en')[];
+  /** Tamil lines in StoryLines (its shelves, For you, Line of the day and the line as the app opens). */
+  tamilLines: boolean;
   /** What the reader likes, from the welcome. Shapes the home's picks. */
   interests: string[];
   /** Minutes a day the reader means to read or listen; 0 hides the daily ring. */
@@ -56,6 +58,7 @@ export type Settings = {
 const DEFAULTS: Settings = {
   onboarded: false,
   langs: ['en', 'ta'],
+  tamilLines: true,
   interests: [],
   dailyMinutes: 15,
   goal: 0,
@@ -78,6 +81,9 @@ const DEFAULTS: Settings = {
 };
 
 const KEY = 'settings';
+
+/** The languages of StoryLines' lines, from the Tamil lines switch. */
+export const lineLangs = (s: Pick<Settings, 'tamilLines'>): ('en' | 'ta')[] => (s.tamilLines ? ['en', 'ta'] : ['en']);
 let value: Settings = load();
 const listeners = new Set<() => void>();
 

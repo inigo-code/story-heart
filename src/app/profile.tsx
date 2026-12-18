@@ -136,6 +136,22 @@ export default function Profile() {
       </Rise>
 
       <Rise i={4} style={{ marginTop: 26 }}>
+        {/* For readers who don't read Tamil: the library and StoryLines can each be English only. */}
+        <SectionHead title="Languages" />
+        <Group style={{ marginTop: 12 }}>
+          <Row
+            icon="library-books"
+            title="Tamil books"
+            sub="In Library, Search and your picks"
+            value={s.langs.includes('ta') ? 'On' : 'Off'}
+            onPress={() => setSettings({ langs: s.langs.includes('ta') ? ['en'] : ['en', 'ta'] })}
+            divider={false}
+          />
+          <Row icon="format-quote" title="Tamil lines" sub="In StoryLines and when you open" value={s.tamilLines ? 'On' : 'Off'} onPress={() => setSettings({ tamilLines: !s.tamilLines })} />
+        </Group>
+      </Rise>
+
+      <Rise i={4} style={{ marginTop: 26 }}>
         <SectionHead title="Look" />
         <Group style={{ marginTop: 12 }}>
           <Row icon={DARK ? 'dark-mode' : 'light-mode'} title="Appearance" value={APPEARANCES.find((a) => a.id === s.appearance)?.label ?? 'Same as phone'} onPress={chooseLook} divider={false} />

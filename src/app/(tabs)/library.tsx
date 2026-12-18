@@ -5,8 +5,9 @@ import Animated, { interpolate, useAnimatedScrollHandler, useAnimatedStyle, useS
 import type { SharedValue } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { COLLECTIONS, allBooks, book as findBook, libraryCounts } from '@/lib/catalog';
+import { COLLECTIONS, book as findBook, booksIn, libraryCounts } from '@/lib/catalog';
 import { refreshCounts } from '@/lib/serverCount';
+import { useSettings } from '@/lib/settings';
 import { audioPlayable, bookOf, isComic, rescanAudio, useMyBooks, type MyAudio } from '@/lib/mybooks';
 import { play } from '@/lib/player';
 import { hostOf, nameOf, removeServer, renameServer, useServers } from '@/lib/servers';
@@ -176,11 +177,24 @@ function NetLibrary() {
 
 export default function Library() {
   const router = useRouter();
-  const [filter, setFilter] = useState<Filter>('all');
-  const shown = allBooks().filter((b) => filter === 'all' || (filter === 'audio' ? !!b.audiobook : b.lang === filter || b.tags.includes(filter)));
+  const [picked, setFilter] = useState<Filter>('all');
+  // Tamil books can be turned off in You (for readers who don't read Tamil): then the library is English only, with
+  // no Tamil card, shelf or language chips (and a language chip chosen before goes back to All).
+  const { langs } = useSettings();
+  const tamil = langs.includes('ta');
+  const filters = tamil ? FILTERS : FILTERS.filter((f) => f.id !== 'en' && f.id !== 'ta');
+  const filter = filters.some((f) => f.id === picked) ? picked : 'all';
+  const shown = booksIn(langs).filter((b) => filter === 'all' || (filter === 'audio' ? !!b.audiobook : b.lang === filter || b.tags.includes(filter)));
   const mostRead = filter === 'all' || filter === 'en' || filter === 'audio' ? shown.filter((b) => b.id.startsWith('pg-')).slice(0, ON_SHELF) : [];
   const seeAll = (tags: string[], title: string) => router.push({ pathname: '/kind/[tag]', params: { tag: tags.join(','), title } });
   const counts = libraryCounts();
+  const total = counts.total - (tamil ? 0 : counts.tamil.n);
+  const parts = [
+    { n: counts.gutenberg.n, label: 'English classics', ids: counts.gutenberg.ids, tags: ['*'] },
+    { n: counts.audio.n, label: 'Audiobooks', ids: counts.audio.ids, tags: ['audio'] },
+    ...(tamil ? [{ n: counts.tamil.n, label: 'Tamil books', ids: counts.tamil.ids, tags: ['ta'] }] : []),
+    { n: counts.comics.n, label: 'Comics', ids: counts.comics.ids, tags: ['Comics & graphic novels'] },
+  ];
   const half = (useWindowDimensions().width - GUTTER * 2 - 10) / 2;
   const featured = FEATURED.map((id) => shown.find((b) => b.id === id)).filter(Boolean) as Book[];
   // With Audiobooks chosen every shelf is audiobooks, so their own row steps aside.
@@ -217,17 +231,17 @@ export default function Library() {
       <YourShelf />
       <NetLibrary />
 
-      <SectionHead title="Free library" sub={`${counts.total.toLocaleString('en-IN')} books, free to read, listen to and keep`} style={{ marginTop: 26 }} />
+      <SectionHead title="Free library" sub={`${total.toLocaleString('en-IN')} books, free to read, listen to and keep`} style={{ marginTop: 26 }} />
       {/* What's in it, by where it comes from: four cards, each with three of its covers standing at its foot, and each
           opens in full. */}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: GUTTER, marginTop: 14 }}>
-        <PartCard n={counts.gutenberg.n} label="English classics" ids={counts.gutenberg.ids} width={half} onPress={() => seeAll(['*'], 'English classics')} />
-        <PartCard n={counts.audio.n} label="Audiobooks" ids={counts.audio.ids} width={half} onPress={() => seeAll(['audio'], 'Audiobooks')} />
-        <PartCard n={counts.tamil.n} label="Tamil books" ids={counts.tamil.ids} width={half} onPress={() => seeAll(['ta'], 'Tamil books')} />
-        <PartCard n={counts.comics.n} label="Comics" ids={counts.comics.ids} width={half} onPress={() => seeAll(['Comics & graphic novels'], 'Comics')} />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10, paddingHorizontal: GUTTER, marginTop: 14 }}>
+        {/* Three cards (Tamil books off) stand in one row. */}
+        {parts.map((p) => (
+          <PartCard key={p.label} n={p.n} label={p.label} ids={p.ids} width={parts.length === 3 ? Math.floor((half * 2 - 10) / 3) - 1 : half} onPress={() => seeAll(p.tags, p.label)} />
+        ))}
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 8, paddingTop: 14 }}>
-        {FILTERS.map((f) => {
+        {filters.map((f) => {
           const on = f.id === filter;
           return (
             <Pressable

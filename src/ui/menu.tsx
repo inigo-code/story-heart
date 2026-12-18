@@ -1,8 +1,8 @@
 import { useState, useSyncExternalStore } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { SheetBackdrop, SheetPressable, tick } from './motion';
+import { SheetBackdrop, SheetModal, SheetPressable, tick } from './motion';
 import { Button, Icon, T } from './parts';
 import type { IconName } from './parts';
 import { C, F, GUTTER, R, inputFont } from './theme';
@@ -38,7 +38,7 @@ export function MenuHost() {
     () => open,
   );
   return (
-    <Modal visible={!!m} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={close}>
+    <SheetModal visible={!!m} onRequestClose={close}>
       <SheetBackdrop onPress={close} accessibilityLabel="Close">
         {m ? (
           <SheetPressable style={{ backgroundColor: C.page, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, paddingTop: 10, paddingBottom: insets.bottom + 14 }}>
@@ -66,7 +66,7 @@ export function MenuHost() {
           </SheetPressable>
         ) : null}
       </SheetBackdrop>
-    </Modal>
+    </SheetModal>
   );
 }
 
@@ -101,13 +101,13 @@ export function AskHost() {
     () => asking,
   );
   return (
-    <Modal visible={!!a} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={closeAsk}>
+    <SheetModal visible={!!a} onRequestClose={closeAsk}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
         <SheetBackdrop onPress={closeAsk} accessibilityLabel="Close">
           {a ? <AskSheet key={a.key} ask={a} /> : null}
         </SheetBackdrop>
       </KeyboardAvoidingView>
-    </Modal>
+    </SheetModal>
   );
 }
 

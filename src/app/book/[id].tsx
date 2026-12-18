@@ -9,7 +9,8 @@ import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring } 
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { allBooks, canRead, book as findBook } from '@/lib/catalog';
+import { allBooks, booksIn, canRead, book as findBook } from '@/lib/catalog';
+import { settings } from '@/lib/settings';
 import { SHELVES, fromCatalog, shelve, useDiary } from '@/lib/diary';
 import { download, removeLater, sizeLabel, useDownloads } from '@/lib/downloads';
 import { lengthLabel, prepareAudiobook } from '@/lib/librivox';
@@ -104,7 +105,8 @@ export default function BookPage() {
   const by = b.authorRoman ?? b.author;
   const every = allBooks();
   const more = every.filter((x) => x.id !== b.id && (x.authorRoman ?? x.author) === by).slice(0, 12);
-  const alike = more.length ? more : every.filter((x) => x.id !== b.id && x.tags.some((t) => b.tags.includes(t) && t !== 'Classics')).slice(0, 8);
+  // Books like it, in the reader's languages (no Tamil ones when Tamil books are off).
+  const alike = more.length ? more : booksIn(settings().langs).filter((x) => x.id !== b.id && x.tags.some((t) => b.tags.includes(t) && t !== 'Classics')).slice(0, 8);
   const here = downloads.done[b.id];
   const getting = downloads.busy(b.id);
   const at = positionOf(b.id)?.fraction ?? 0;

@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Modal, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   interpolate,
@@ -19,7 +19,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Family } from '@/lib/growth';
 
 import { BADGE_ART, BADGE_BACK, BADGE_CAST, BADGE_GLINT, BADGE_PLAIN, BADGE_PLAIN_CAST } from './badgeArt';
-import { SheetBackdrop, SheetPressable, tick } from './motion';
+import { SheetBackdrop, SheetModal, SheetPressable, tick } from './motion';
 import { T } from './parts';
 import { BLOCKS, C, GUTTER, R } from './theme';
 
@@ -205,11 +205,11 @@ export function BadgeHost() {
     () => shown,
   );
   return (
-    <Modal visible={!!b} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={close}>
+    <SheetModal visible={!!b} onRequestClose={close}>
       <SheetBackdrop onPress={close} accessibilityLabel="Close">
         {b ? <Sheet key={b.key} b={b} bottom={insets.bottom} /> : null}
       </SheetBackdrop>
-    </Modal>
+    </SheetModal>
   );
 }
 

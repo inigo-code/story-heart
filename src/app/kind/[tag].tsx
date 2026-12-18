@@ -3,7 +3,7 @@ import { useDeferredValue, useMemo, useState } from 'react';
 import { FlatList, ScrollView, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { allBooks, picksFor } from '@/lib/catalog';
+import { booksIn, picksFor } from '@/lib/catalog';
 import { useSettings } from '@/lib/settings';
 import { BookTile } from '@/ui/books';
 import { tick } from '@/ui/motion';
@@ -35,7 +35,7 @@ export default function KindPage() {
   const tags = useMemo(() => (tag ?? '').split(','), [tag]);
   const audio = tags.includes('audio');
   const { langs, interests } = useSettings();
-  const shelf = useMemo(() => (tags.includes('picks') ? picksFor(langs, interests) : allBooks().filter((b) => (audio ? !!b.audiobook : tags.includes('*') ? b.lang === 'en' && b.id.startsWith('pg-') : tags.includes('ta') ? b.lang === 'ta' : b.tags.some((t) => tags.includes(t))))), [tags, audio, langs, interests]);
+  const shelf = useMemo(() => (tags.includes('picks') ? picksFor(langs, interests) : booksIn(langs).filter((b) => (audio ? !!b.audiobook : tags.includes('*') ? b.lang === 'en' && b.id.startsWith('pg-') : tags.includes('ta') ? b.lang === 'ta' : b.tags.some((t) => tags.includes(t))))), [tags, audio, langs, interests]);
   // Narrowing a shelf, as the audiobook apps have it: by kind of book, language, and in order of most read, A to Z, or
   // (audiobooks) shortest first.
   const [genre, setGenre] = useState<string | null>(null);

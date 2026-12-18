@@ -3,7 +3,7 @@
 'use no memo';
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import Svg, { ClipPath, Defs, Path, Rect } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { entry, logReading } from '@/lib/diary';
 
 import { RefCover } from './refCover';
-import { EASE_OUT, SheetBackdrop, SheetPressable, tick } from './motion';
+import { EASE_OUT, SheetBackdrop, SheetModal, SheetPressable, tick } from './motion';
 import { Button, Icon, T } from './parts';
 import { C, F, GUTTER, R, inputFont } from './theme';
 import { toast } from './toast';
@@ -259,12 +259,12 @@ export function LogSheetHost() {
     () => asking,
   );
   return (
-    <Modal visible={!!ask} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={close}>
+    <SheetModal visible={!!ask} onRequestClose={close}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
         <SheetBackdrop onPress={close} accessibilityLabel="Close">
           {ask ? <Sheet key={ask.key} ask={ask} /> : null}
         </SheetBackdrop>
       </KeyboardAvoidingView>
-    </Modal>
+    </SheetModal>
   );
 }

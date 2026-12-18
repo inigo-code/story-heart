@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import type { ComponentRef, ReactNode, Ref } from 'react';
 import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, Pressable, RefreshControl, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions, PixelRatio } from 'react-native';
 import type { FlatList, StyleProp, TextInputProps, TextProps, TextStyle, ViewStyle } from 'react-native';
-import Animated, { interpolate, useAnimatedReaction, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, { interpolate, useAnimatedReaction, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -14,7 +14,7 @@ import { half, letters } from './icons';
 import type { IconName } from './icons';
 import { Tap, tick } from './motion';
 import { Sudar } from './sudar';
-import { C, DARK, F, GUTTER, R, TAB_BAR, TAMIL_LEADING, TYPE, fontFor, hasTamil, inputFont } from './theme';
+import { C, DARK, F, GUTTER, R, TAB_BAR, TAMIL_LEADING, TYPE, fontFor, hasTamil, inputFont, lift } from './theme';
 import type { TypeRole } from './theme';
 
 // The small pieces every screen is built from: text, icons, buttons, rows and the page frames.
@@ -477,8 +477,13 @@ export type PageList<Item> = { data: readonly Item[]; keyOf: (item: Item, i: num
 
 /** A pushed page: a round back button, then a big title, then the content. Scrolled, a solid bar with the back button
  * and the title comes over the content (DESIGN.md: solid bars over scrolling content). */
-/** `list`: a long list under the page's content, only the rows near the screen drawn (a chart of 100, a shelf of 500). */
-export function Page<Item = never>({ title, barTitle, sub, children, actions, onRefresh, list: rows }: { title?: string; barTitle?: string; sub?: string; children?: ReactNode; actions?: ReactNode; onRefresh?: Refresh; list?: PageList<Item> }) {
+/** The pinned part's place in a Page's list (its first row). */
+const PIN = { pinned: true };
+
+/** `list`: a long list under the page's content, only the rows near the screen drawn (a chart of 100, a shelf of 500).
+ * With a list, `pinned` (a search and its shelves) sits over the list and stays under the top bar as the rows scroll,
+ * and `toTop` brings a Back to top button once the page is a screen down. */
+export function Page<Item = never>({ title, barTitle, sub, children, actions, onRefresh, list: rows, pinned, toTop }: { title?: string; barTitle?: string; sub?: string; children?: ReactNode; actions?: ReactNode; onRefresh?: Refresh; list?: PageList<Item>; pinned?: ReactNode; toTop?: boolean }) {
   const insets = useSafeAreaInsets();
   // A part of the page can offer its own refresh (useRefresh); the page's own comes first.
   const [inner, setInner] = useState<Refresh | undefined>(undefined);
@@ -495,15 +500,37 @@ export function Page<Item = never>({ title, barTitle, sub, children, actions, on
   const list = useRef<ComponentRef<typeof Animated.ScrollView>>(null);
   const long = useRef<FlatList<Item>>(null);
   const keyboard = useKeyboardReveal((to) => (long.current ? long.current.scrollToOffset({ offset: to, animated: true }) : list.current?.scrollTo({ y: to, animated: true })), () => y.get(), insets.top + 64);
-  const room = { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 40 + mini };
+  // With a pinned part the list starts under the top bar (its back button stays in the strip above, where it always
+  // is), so the list's own sticky header holds the pinned part right under the bar. The bar's line moves to the foot of
+  // the pinned part once it's holding.
+  const pin = !!(rows && pinned);
+  const barH = insets.top + 56;
+  const room = { paddingTop: pin ? 0 : insets.top + 8, paddingBottom: insets.bottom + 40 + mini };
+  const pinAt = useSharedValue(1e9);
+  const pinLine = useAnimatedStyle(() => ({ opacity: interpolate(y.get(), [pinAt.get(), pinAt.get() + 8], [0, 1], 'clamp') }));
+  const barLine = useAnimatedStyle(() => ({ opacity: Math.min(interpolate(y.get(), [0, 8], [0, 1], 'clamp'), interpolate(y.get(), [pinAt.get(), pinAt.get() + 8], [1, 0], 'clamp')) }));
+  const height = useWindowDimensions().height;
+  const [up, setUp] = useState(false);
+  useAnimatedReaction(
+    () => !!toTop && y.get() > height,
+    (on, was) => {
+      if (on !== was) scheduleOnRN(setUp, on);
+    },
+    [toTop, height],
+  );
+  const toTopIn = useAnimatedStyle(() => ({ opacity: withTiming(up ? 1 : 0, { duration: 180 }), transform: [{ scale: withTiming(up ? 1 : 0.9, { duration: 180 }) }] }));
+  const topRow = (
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 16 }}>
+      <RoundButton name="arrow-back" label="Back" onPress={back} />
+      <View style={{ flexDirection: 'row', gap: 8 }}>{actions}</View>
+    </View>
+  );
   const head = (
-    <>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 16 }}>
-        <RoundButton name="arrow-back" label="Back" onPress={back} />
-        <View style={{ flexDirection: 'row', gap: 8 }}>{actions}</View>
-      </View>
+    <View onLayout={pin ? (e) => pinAt.set(e.nativeEvent.layout.height) : undefined}>
+      {pin ? null : topRow}
       {title ? (
-        <T v="display" accessibilityRole="header" numberOfLines={3} style={{ paddingHorizontal: GUTTER, marginTop: 14, marginBottom: sub ? 2 : 8 }}>
+        // Pinned, the title sits where it would under the back button: 8 + 40 + 14 from the safe area's top, less the bar.
+        <T v="display" accessibilityRole="header" numberOfLines={3} style={{ paddingHorizontal: GUTTER, marginTop: pin ? 6 : 14, marginBottom: sub ? 2 : 8 }}>
           {title}
         </T>
       ) : null}
@@ -513,8 +540,9 @@ export function Page<Item = never>({ title, barTitle, sub, children, actions, on
         </T>
       ) : null}
       <PullSlot.Provider value={register}>{children}</PullSlot.Provider>
-    </>
+    </View>
   );
+  const data: readonly (Item | typeof PIN)[] | undefined = pin ? [PIN, ...rows!.data] : rows?.data;
   return (
     <View style={{ flex: 1, backgroundColor: C.page }}>
       {/* The status bar's strip stays solid; the bar under it comes in as the page scrolls. Until then only its back
@@ -522,7 +550,7 @@ export function Page<Item = never>({ title, barTitle, sub, children, actions, on
       <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: C.page, zIndex: 2 }} />
       {/* Solid under the phone's own buttons, so nothing scrolls beneath them (DESIGN.md: solid bars). */}
       <View pointerEvents="none" style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: insets.bottom, backgroundColor: C.page, zIndex: 2 }} />
-      <Animated.View pointerEvents="box-none" style={[styles.bar, { height: insets.top + 56, paddingTop: insets.top, zIndex: 3 }, bar]}>
+      <Animated.View pointerEvents="box-none" style={[styles.bar, { height: insets.top + 56, paddingTop: insets.top, zIndex: 3 }, pin ? { borderBottomWidth: 0 } : null, bar]}>
         <View style={{ position: 'absolute', left: 16, bottom: 8 }}>
           <RoundButton name="arrow-back" label="Back" onPress={back} />
         </View>
@@ -530,14 +558,30 @@ export function Page<Item = never>({ title, barTitle, sub, children, actions, on
           {title ?? barTitle ?? ''}
         </T>
       </Animated.View>
+      {pin ? (
+        <>
+          <View style={{ height: barH, paddingTop: insets.top + 8 }}>{topRow}</View>
+          <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: barH - StyleSheet.hairlineWidth * 2, left: 0, right: 0, height: StyleSheet.hairlineWidth * 2, backgroundColor: C.line, zIndex: 3 }, barLine]} />
+        </>
+      ) : null}
       <KeyboardRoom {...keyboard}>
         {rows ? (
           <Animated.FlatList
-            ref={long}
-            data={rows.data}
-            keyExtractor={rows.keyOf}
-            renderItem={({ item, index }) => <>{rows.row(item, index)}</>}
+            ref={long as never}
+            data={data}
+            keyExtractor={(item, i) => (item === PIN ? 'pinned' : rows.keyOf(item as Item, pin ? i - 1 : i))}
+            renderItem={({ item, index }) =>
+              item === PIN ? (
+                <View style={{ backgroundColor: C.page }}>
+                  {pinned}
+                  <Animated.View style={[{ height: StyleSheet.hairlineWidth * 2, backgroundColor: C.line }, pinLine]} />
+                </View>
+              ) : (
+                <>{rows.row(item as Item, pin ? index - 1 : index)}</>
+              )
+            }
             ListHeaderComponent={head}
+            stickyHeaderIndices={pin ? [1] : undefined}
             // A screenful at once, the rest as the page settles or scrolls.
             initialNumToRender={10}
             windowSize={9}
@@ -554,6 +598,23 @@ export function Page<Item = never>({ title, barTitle, sub, children, actions, on
           </Animated.ScrollView>
         )}
       </KeyboardRoom>
+      {toTop ? (
+        <Animated.View pointerEvents={up ? 'box-none' : 'none'} style={[{ position: 'absolute', right: GUTTER, bottom: insets.bottom + 20 + mini, zIndex: 3 }, toTopIn]}>
+          <Tap
+            onPress={() => {
+              tick();
+              long.current?.scrollToOffset({ offset: 0, animated: true });
+              list.current?.scrollTo({ y: 0, animated: true });
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Back to top"
+            hitSlop={6}
+            scale={0.92}
+            style={{ width: 48, height: 48, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: C.card, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: C.line, ...lift }}>
+            <Icon name="keyboard-arrow-up" size={26} color={C.ink} />
+          </Tap>
+        </Animated.View>
+      ) : null}
     </View>
   );
 }
