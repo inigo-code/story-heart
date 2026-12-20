@@ -131,6 +131,8 @@ const applyLook = () => {
     r.setAttribute('flow', look.flow === 'scrolled' ? 'scrolled' : 'paginated')
     r.setAttribute('margin', `${look.margin ?? 40}px`)
     r.setAttribute('gap', pictureBook ? '0%' : `${look.gap ?? 6}%`)
+    // A picture book's next page is drawn before it's turned to, so its picture slides in with it.
+    r.toggleAttribute('ahead', pictureBook)
     r.setAttribute('max-inline-size', '720px')
     r.setAttribute('max-column-count', '1')
     // A page slides over when turned (a tap, a volume key, a swipe let go), unless the phone asks for less motion.
@@ -195,7 +197,9 @@ const fitSoon = (doc) => {
         fitPage(doc)
         const img = doc.querySelector('figure img')
         const late = doc.fonts?.status === 'loading' || (img && !img.complete)
-        if (late) Promise.all([doc.fonts?.ready, img?.decode().catch(() => {})]).then(() => requestAnimationFrame(() => fitPage(doc)))
+        // Unpacked now even when it came in time: a page drawn ahead should have no work left when it's turned to.
+        const ready = Promise.all([doc.fonts?.ready, img?.decode().catch(() => {})])
+        if (late) ready.then(() => requestAnimationFrame(() => fitPage(doc)))
     })
 }
 window.addEventListener('resize', () => requestAnimationFrame(fitPages))

@@ -332,6 +332,7 @@ export function startSync() {
   started = true;
   supabase.auth.onAuthStateChange((_event, s) => {
     session = s;
+    known = true;
     setStatus(s ? { state: status.state === 'off' || status.state === 'signed-out' ? 'synced' : status.state, email: s.user.email ?? null } : { state: 'signed-out', email: null });
     if (s) later(300);
   });
@@ -342,6 +343,11 @@ export function startSync() {
 
 /** The signed-in account's id, or null. */
 export const userId = () => session?.user.id ?? null;
+
+/** The same, with the account last signed in here standing in while the app opens and the sign-in is still being read
+ * (that can wait on the network): for what's kept on the phone, so it shows from the first frame. */
+let known = false;
+export const keptUserId = () => userId() ?? (known ? null : (meta.user ?? null));
 
 /** Premium, from the account (false when signed out). Nothing is sold in version 1. */
 export const usePremium = () => useSync().premium;

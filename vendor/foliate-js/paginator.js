@@ -451,6 +451,12 @@ export class Paginator extends HTMLElement {
     #touchState
     #touchScrolled
     #lastVisibleRange
+    // Story Heart: with the `ahead` attribute (a picture book, a page to a section), the sections on
+    // either side are drawn beforehand, where the empty page past this one's edge would be. So the next
+    // picture slides in as the page turns; opened only after the slide, it came a second late on a phone.
+    #ahead = new Map() // index -> { view, ready, loaded, cancel }
+    #aheadTimer
+    #layout
     constructor() {
         super()
         this.#root.innerHTML = `<style>
@@ -509,6 +515,9 @@ export class Paginator extends HTMLElement {
             grid-column: 2 / 5;
             grid-row: 2;
             overflow: hidden;
+        }
+        :host([ahead]) #container {
+            position: relative;
         }
         :host([flow="scrolled"]) #container {
             grid-column: 1 / -1;
@@ -602,7 +611,7 @@ export class Paginator extends HTMLElement {
             doc.addEventListener('keydown', () => isKeyboardSelecting = true)
             doc.addEventListener('keyup', () => isKeyboardSelecting = false)
             doc.addEventListener('selectionchange', () => {
-                if (this.scrolled) return
+                if (this.scrolled || doc !== this.#view?.document) return
                 const range = this.#lastVisibleRange
                 if (!range) return
                 const sel = doc.getSelection()
@@ -616,7 +625,7 @@ export class Paginator extends HTMLElement {
                     this.#scrollToAnchor(selRange)
                 }
             })
-            doc.addEventListener('focusin', e => this.scrolled ? null :
+            doc.addEventListener('focusin', e => this.scrolled || doc !== this.#view?.document ? null :
                 // NOTE: `requestAnimationFrame` is needed in WebKit
                 requestAnimationFrame(() => this.#scrollToAnchor(e.target)))
         })
@@ -665,7 +674,129 @@ export class Paginator extends HTMLElement {
                     `break-${x}: ${y ?? ''}column`))
         })
     }
+    get #keepsAhead() {
+        return this.hasAttribute('ahead') && !this.scrolled && !this.#vertical && !this.#rtl
+    }
+    // Draws the sections beside this one, once it's shown: the next first.
+    #prepareAhead() {
+        clearTimeout(this.#aheadTimer)
+        this.#aheadTimer = setTimeout(async () => {
+            for (const dir of [1, -1]) {
+                if (!this.#view || !this.#layout || !this.#keepsAhead) return
+                const index = this.#adjacentIndex(dir)
+                if (index != null && !this.#ahead.has(index)) await this.#drawAhead(index)
+            }
+        }, 30)
+    }
+    #drawAhead(index) {
+        const view = new View({
+            container: this,
+            onExpand: () => view === this.#view
+                ? this.#scrollToAnchor(this.#anchor) : this.#placeAhead(),
+        })
+        const entry = { view, loaded: false }
+        this.#ahead.set(index, entry)
+        const draw = async () => {
+            const src = await this.sections[index].load()
+            if (this.#ahead.get(index) !== entry) {
+                this.sections[index].unload?.()
+                return false
+            }
+            entry.loaded = true
+            Object.assign(view.element.style,
+                { position: 'absolute', top: '0', left: '100%', pointerEvents: 'none' })
+            this.#container.append(view.element)
+            await view.load(src, doc => {
+                this.#dress(doc)
+                this.dispatchEvent(new CustomEvent('load', { detail: { doc, index } }))
+            }, () => this.#layout)
+            this.#placeAhead()
+            return true
+        }
+        entry.ready = Promise.race([
+            draw().catch(e => {
+                console.warn(e)
+                if (this.#ahead.get(index) === entry) this.#dropAhead(i => i !== index)
+                return false
+            }),
+            // taken off the page, a frame never says it has loaded
+            new Promise(resolve => entry.cancel = () => resolve(false)),
+        ])
+        return entry.ready
+    }
+    // The last page of the one before stands on the empty page at this one's start, the first page of
+    // the one after on the empty page at its end.
+    #placeAhead() {
+        if (!this.#view) return
+        const { size, pages } = this
+        for (const [index, { view, loaded }] of this.#ahead) if (loaded) {
+            const own = Math.round(view.element.getBoundingClientRect().width / size) - 2
+            Object.assign(view.element.style, {
+                position: 'absolute', top: '0', pointerEvents: 'none',
+                left: `${(index > this.#index ? pages - 2 : -own) * size}px`,
+            })
+        }
+    }
+    #dropAhead(keep = () => false) {
+        for (const [index, entry] of [...this.#ahead]) if (!keep(index)) {
+            this.#ahead.delete(index)
+            entry.cancel?.()
+            entry.view.destroy()
+            entry.view.element.remove()
+            if (entry.loaded) this.sections[index].unload?.()
+        }
+    }
+    // Drawn again for a new size or look.
+    #renewAhead() {
+        this.#dropAhead()
+        if (this.#view) this.#prepareAhead()
+    }
+    // The section drawn beforehand takes the page, and the one it leaves waits beside it: in one step,
+    // so no frame shows anything else.
+    #takeAhead(index) {
+        const { view } = this.#ahead.get(index)
+        const hasFocus = this.#view.document?.hasFocus()
+        this.#ahead.delete(index)
+        this.#ahead.set(this.#index, { view: this.#view, loaded: true, ready: Promise.resolve(true) })
+        this.#view = view
+        this.#index = index
+        Object.assign(view.element.style, { position: 'relative', left: '0', pointerEvents: '' })
+        const beside = [this.#adjacentIndex(-1), this.#adjacentIndex(1)]
+        this.#dropAhead(i => beside.includes(i))
+        this.#placeAhead()
+        this.#background.style.background = getBackground(view.document)
+        if (!view.overlayer) this.dispatchEvent(new CustomEvent('create-overlayer', {
+            detail: {
+                doc: view.document, index,
+                attach: overlayer => view.overlayer = overlayer,
+            },
+        }))
+        if (hasFocus) this.focusView()
+    }
+    // A document's two style sheets, before and after its own.
+    #dress(doc) {
+        if (doc.head) {
+            const $styleBefore = doc.createElement('style')
+            doc.head.prepend($styleBefore)
+            const $style = doc.createElement('style')
+            doc.head.append($style)
+            this.#styleMap.set(doc, [$styleBefore, $style])
+        }
+        this.#fillStyles(doc)
+    }
+    #fillStyles(doc) {
+        const $$styles = this.#styleMap.get(doc)
+        if (!$$styles) return false
+        const [$beforeStyle, $style] = $$styles
+        if (Array.isArray(this.#styles)) {
+            const [beforeStyle, style] = this.#styles
+            $beforeStyle.textContent = beforeStyle
+            $style.textContent = style
+        } else $style.textContent = this.#styles
+        return true
+    }
     #createView() {
+        this.#dropAhead()
         if (this.#view) {
             this.#view.destroy()
             this.#container.removeChild(this.#view.element)
@@ -751,7 +882,7 @@ export class Paginator extends HTMLElement {
         this.#header.replaceChildren(...heads)
         this.#footer.replaceChildren(...feet)
 
-        return { height, width, margin, gap, columnWidth }
+        return this.#layout = { height, width, margin, gap, columnWidth }
     }
     render() {
         if (!this.#view) return
@@ -760,6 +891,7 @@ export class Paginator extends HTMLElement {
             rtl: this.#rtl,
         }))
         this.#scrollToAnchor(this.#anchor)
+        this.#renewAhead()
     }
     get scrolled() {
         return this.getAttribute('flow') === 'scrolled'
@@ -1009,11 +1141,18 @@ export class Paginator extends HTMLElement {
     }
     async #goTo({ index, anchor, select}) {
         if (index === this.#index) await this.#display({ index, anchor, select })
+        else if (this.#keepsAhead && await this.#ahead.get(index)?.ready && this.#ahead.has(index)) {
+            this.#takeAhead(index)
+            await this.scrollToAnchor((typeof anchor === 'function'
+                ? anchor(this.#view.document) : anchor) ?? 0, select)
+            this.#prepareAhead()
+            return true
+        }
         else {
             const oldIndex = this.#index
             const onLoad = detail => {
                 this.sections[oldIndex]?.unload?.()
-                this.setStyles(this.#styles)
+                this.#restyle()
                 this.dispatchEvent(new CustomEvent('load', { detail }))
             }
             await this.#display(Promise.resolve(this.sections[index].load())
@@ -1023,6 +1162,7 @@ export class Paginator extends HTMLElement {
                     console.warn(new Error(`Failed to load section ${index}`))
                     return {}
                 }))
+            this.#prepareAhead()
         }
     }
     async goTo(target) {
@@ -1068,11 +1208,12 @@ export class Paginator extends HTMLElement {
         this.#locked = true
         const prev = dir === -1
         const shouldGo = await (prev ? this.#scrollPrev(distance) : this.#scrollNext(distance))
-        if (shouldGo) await this.#goTo({
+        // Story Heart: a section drawn beforehand needs no pause before the next turn
+        const taken = shouldGo && await this.#goTo({
             index: this.#adjacentIndex(dir),
             anchor: prev ? () => 1 : () => 0,
         })
-        if (shouldGo || !this.hasAttribute('animated')) await wait(100)
+        if ((shouldGo && !taken) || !this.hasAttribute('animated')) await wait(100)
         this.#locked = false
     }
     prev(distance) {
@@ -1105,14 +1246,11 @@ export class Paginator extends HTMLElement {
     }
     setStyles(styles) {
         this.#styles = styles
-        const $$styles = this.#styleMap.get(this.#view?.document)
-        if (!$$styles) return
-        const [$beforeStyle, $style] = $$styles
-        if (Array.isArray(styles)) {
-            const [beforeStyle, style] = styles
-            $beforeStyle.textContent = beforeStyle
-            $style.textContent = style
-        } else $style.textContent = styles
+        this.#restyle()
+        this.#renewAhead()
+    }
+    #restyle() {
+        if (!this.#fillStyles(this.#view?.document)) return
 
         // NOTE: needs `requestAnimationFrame` in Chromium
         requestAnimationFrame(() =>
@@ -1126,6 +1264,8 @@ export class Paginator extends HTMLElement {
     }
     destroy() {
         this.#observer.unobserve(this)
+        clearTimeout(this.#aheadTimer)
+        this.#dropAhead()
         this.#view.destroy()
         this.#view = null
         this.sections[this.#index]?.unload?.()

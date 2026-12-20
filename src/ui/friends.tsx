@@ -1,26 +1,25 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, View, useWindowDimensions } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { book as findBook } from '@/lib/catalog';
-import { REACTIONS, repliesOn, unseen, togetherOn, answerTogether, askTogether, endTogether, friendsNow, percentOfFriend, recommend, bookFriends, freshen, refreshFriends, friendById, keptPhoto, photoUrl, picked, react, streakFor, useFriends } from '@/lib/friends';
-import type { Friend, FriendEntry, FriendQuote, Reaction, Reply, Together } from '@/lib/friends';
-import { entry as diaryEntry, shelve } from '@/lib/diary';
+import { REACTIONS, dismissRec, repliesOn, unseen, togetherOn, answerTogether, askTogether, endTogether, friendsNow, percentOfFriend, recommend, bookFriends, freshen, refreshFriends, friendById, keptPhoto, photoUrl, picked, react, streakFor, useFriends } from '@/lib/friends';
+import type { Friend, FriendEntry, FriendQuote, Reaction, Rec, Reply, Together } from '@/lib/friends';
+import { entry as diaryEntry, shelve, useDiary } from '@/lib/diary';
 import type { BookRef } from '@/lib/diary';
-import { useSync, userId } from '@/lib/sync';
+import { accountsOn, useSync, userId } from '@/lib/sync';
 
 import { ago } from './articles';
 import { Avatar } from './avatar';
 import { RefCover } from './diary';
-import { Flame } from './flame';
 import { Stars } from './log';
-import { Rise, Tap, tick } from './motion';
+import { Rise, SHEET_OUT, SheetBackdrop, SheetModal, SheetPressable, Tap, tick } from './motion';
 import { askName, openMenu } from './menu';
-import { Button, Icon, SectionHead, T, useRefresh, useSettled } from './parts';
-import { refTint } from './refCover';
-import { C, F, GUTTER, R, fontFor, hasTamil, lift } from './theme';
-import { RecCard } from './together';
+import { Button, Icon, RoundButton, SectionHead, T, useRefresh, useSettled } from './parts';
+import { C, F, GUTTER, R, fontFor, hasTamil } from './theme';
+import { openRef } from './together';
 import { toast } from './toast';
 
 // Friends on screen: their faces, what they've been reading (Home's "Friends lately"), reactions, and who among them has
@@ -39,9 +38,9 @@ export function useFriendPhoto(path: string | null) {
   return path ? (uri ?? keptPhoto(path)) : null;
 }
 
-export function FriendFace({ f, size = 40, ring }: { f: Pick<Friend, 'name' | 'photoPath'>; size?: number; ring?: string }) {
+export function FriendFace({ f, size = 40, ring, solid }: { f: Pick<Friend, 'name' | 'photoPath'>; size?: number; ring?: string; solid?: boolean }) {
   const uri = useFriendPhoto(f.photoPath);
-  return <Avatar uri={uri} name={f.name} size={size} ring={ring} />;
+  return <Avatar uri={uri} name={f.name} size={size} ring={ring} solid={solid} />;
 }
 
 /** What a friend did with a book, in a few words. */
@@ -131,64 +130,14 @@ function PickEmoji({ emoji, on, onPress }: { emoji: string; on: boolean; onPress
   );
 }
 
-/** One thing a friend did, as a card for Home's row. */
-function FeedCard({ user, e, reactions, width }: { user: string; e: FriendEntry; reactions: Reaction[]; width: number }) {
-  const router = useRouter();
-  const f = friendById(user);
-  if (!f) return null;
-  return (
-    <View style={[{ width, borderRadius: R.card, backgroundColor: C.card, padding: 14, gap: 12 }, lift]}>
-      <Tap onPress={() => router.push({ pathname: '/friend/[id]', params: { id: user } })} accessibilityRole="button" accessibilityLabel={`${f.name}'s shelves`} scale={0.98} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <FriendFace f={f} size={34} />
-        <View style={{ flex: 1 }}>
-          <T v="metaM" numberOfLines={1}>
-            {f.name}
-          </T>
-          <T v="small" color={C.mute} numberOfLines={1}>
-            {`${didLine(e)} · ${ago(e.finishedAt && e.shelf === 'read' ? e.finishedAt : e.updatedAt)}`}
-          </T>
-        </View>
-      </Tap>
-      <Tap onPress={() => openFriendBook(router, e)} accessibilityRole="button" accessibilityLabel={`${e.book.title}, by ${e.book.authors}`} scale={0.98} style={{ flexDirection: 'row', gap: 12 }}>
-        <RefCover b={e.book} width={58} />
-        <View style={{ flex: 1, gap: 4, justifyContent: 'center' }}>
-          <T v="label" numberOfLines={2}>
-            {e.book.title}
-          </T>
-          <T v="meta" color={C.ink2} numberOfLines={1}>
-            {e.book.authors}
-          </T>
-          {e.shelf === 'read' && e.rating ? <Stars value={e.rating} size={14} color={C.flame} /> : null}
-          {e.shelf === 'reading' && percentOfFriend(e) ? (
-            <View style={{ height: 4, borderRadius: R.pill, backgroundColor: C.band, overflow: 'hidden', marginTop: 4 }}>
-              <View style={{ width: `${percentOfFriend(e)}%`, height: 4, backgroundColor: C.ink }} />
-            </View>
-          ) : null}
-        </View>
-      </Tap>
-      {e.review ? (
-        <T justify v="meta" color={C.ink2} numberOfLines={3}>
-          {`“${e.review}”`}
-        </T>
-      ) : null}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <View style={{ flex: 1 }}>
-          <Reactions owner={user} entryId={e.id} list={reactions} />
-        </View>
-        {e.review ? <ReplyButton owner={user} entryId={e.id} /> : null}
-      </View>
-    </View>
-  );
-}
-
 /** Write to a friend about their review: the thread only the two of you see. */
-export function ReplyButton({ owner, entryId, onLight = true }: { owner: string; entryId: string; onLight?: boolean }) {
+export function ReplyButton({ owner, entryId, onLight = true, go = (to) => to() }: { owner: string; entryId: string; onLight?: boolean; /** How to leave for the thread: a sheet closes first. */ go?: (to: () => void) => void }) {
   const router = useRouter();
   const me = userId();
   if (!me) return null;
   return (
     <Tap
-      onPress={() => (tick(), router.push({ pathname: '/thread', params: { owner, entry: entryId, friend: me } }))}
+      onPress={() => (tick(), go(() => router.push({ pathname: '/thread', params: { owner, entry: entryId, friend: me } })))}
       accessibilityRole="button"
       accessibilityLabel="Reply"
       scale={0.92}
@@ -201,94 +150,228 @@ export function ReplyButton({ owner, entryId, onLight = true }: { owner: string;
   );
 }
 
-/** A line a friend kept and shared, as a slip on Home's row. */
-function FriendQuoteCard({ user, q, width }: { user: string; q: FriendQuote; width: number }) {
+/** Friends, at the top of Home: the way to the Friends page, with how many things friends did for you since you were last there. */
+export function FriendsButton() {
   const router = useRouter();
-  const f = friendById(user);
-  if (!f) return null;
-  const tint = refTint(q.book);
+  useSync();
+  const n = unseen(useFriends());
+  if (!accountsOn) return null;
   return (
-    <Tap onPress={() => router.push({ pathname: '/friend/[id]', params: { id: user, show: 'quotes' } })} accessibilityRole="button" accessibilityLabel={`${f.name} kept a line from ${q.book.title}: ${q.text}`} scale={0.98} style={[{ width, borderRadius: R.card, backgroundColor: C.paper, overflow: 'hidden', padding: 14, paddingLeft: 18, gap: 10 }, lift]}>
-      <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, backgroundColor: tint }} />
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <FriendFace f={f} size={30} />
-        <T v="small" color={C.ink2} numberOfLines={1} style={{ flex: 1 }}>
-          {`${f.name.split(' ')[0]} kept a line · ${ago(q.createdAt)}`}
-        </T>
+    <View>
+      <RoundButton name="group" label={n ? `Friends, ${n} new for you` : 'Friends'} onPress={() => router.push('/friends')} />
+      {n ? (
+        <View pointerEvents="none" style={{ position: 'absolute', top: -5, right: -5, minWidth: 20, height: 20, paddingHorizontal: 4, borderRadius: R.pill, borderWidth: 2, borderColor: C.page, backgroundColor: C.flame, alignItems: 'center', justifyContent: 'center' }}>
+          <T v="small" color={C.onFlame} allowFontScaling={false} style={{ fontSize: 11.5, lineHeight: 15 }}>
+            {n > 9 ? '9+' : n}
+          </T>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/** One thing a friend did with a book: read it, kept a line from it, or sent it to you. */
+type Lately = { key: string; user: string; book: BookRef; at: number; entry?: FriendEntry; reactions?: Reaction[]; line?: FriendQuote; rec?: Rec };
+
+const firstName = (f: Friend) => f.name.split(' ')[0] || f.name;
+
+/** What they did, in the two or three words that fit under a cover. */
+function shortDid(x: Lately): string {
+  if (x.rec) return 'Sent to you';
+  if (x.line) return 'Kept a line';
+  const e = x.entry!;
+  if (e.shelf === 'read') return 'Finished';
+  if (e.shelf === 'reading') return percentOfFriend(e) ? `${percentOfFriend(e)}% read` : 'Started';
+  return 'Wants to read';
+}
+
+function longDid(x: Lately): string {
+  if (x.rec) return 'thinks you’d like it';
+  if (x.line) return 'kept a line';
+  return didLine(x.entry!);
+}
+
+const FACE = 30;
+
+/** A book in Home's "Friends lately": its cover with the friend's face on it, then what they did or their stars. */
+function LatelyTile({ x, onPress }: { x: Lately; onPress: () => void }) {
+  const f = friendById(x.user);
+  if (!f) return null;
+  const rating = x.entry?.shelf === 'read' ? x.entry.rating : undefined;
+  return (
+    <Tap onPress={onPress} accessibilityRole="button" accessibilityLabel={`${f.name} ${longDid(x)}: ${x.book.title}${rating ? `, ${rating} out of 5 stars` : ''}`} scale={0.96} style={{ width: TILE }}>
+      <View style={{ marginBottom: 12 }}>
+        <RefCover b={x.book} width={TILE} />
+        <View style={{ position: 'absolute', right: -5, bottom: -7, borderRadius: R.pill, borderWidth: 2, borderColor: C.page }}>
+          <FriendFace f={f} size={FACE} solid />
+        </View>
       </View>
-      <T style={{ fontFamily: fontFor(F.serif, q.text), fontSize: 18, lineHeight: hasTamil(q.text) ? 31 : 26, color: C.ink }} numberOfLines={7}>
-        {`“${q.text}”`}
+      <T v="metaM" numberOfLines={1}>
+        {x.book.title}
       </T>
       <T v="meta" color={C.ink2} numberOfLines={1}>
-        {q.book.title}
+        {firstName(f)}
       </T>
+      {rating ? (
+        <View style={{ marginTop: 4 }}>
+          <Stars value={rating} size={12} color={C.flame} />
+        </View>
+      ) : (
+        <T v="meta" color={C.mute} numberOfLines={2}>
+          {shortDid(x)}
+        </T>
+      )}
     </Tap>
   );
 }
 
-/** Home's "Friends lately": what friends have been reading, newest first, and their streaks. Nothing without friends. */
+const TILE = 104;
+
+/** Home's "Friends lately" (Watch Heart's row): books sent to you, then what friends read and the lines they kept, newest
+ * first. A tap opens what they said of it. Nothing without friends; friends with nothing to show yet stand as faces. */
 export function FriendsLately({ i = 0 }: { i?: number }) {
   const router = useRouter();
   const sync = useSync();
   const s = useFriends();
   const { friends, feed } = s;
   const signedIn = !!sync.email;
+  const [open, setOpen] = useState<Lately | null>(null);
   useEffect(() => {
     if (signedIn) freshen();
   }, [signedIn]);
   // Pull Home down: what friends have been up to, asked for again.
   useRefresh(signedIn ? () => refreshFriends().catch(() => {}) : undefined);
-  if (!signedIn || !friends.length) return null;
-  // Books sent to you come first; then what friends read and the lines they shared, the latest first.
-  const recs = s.extra.recs.filter((r) => friendById(r.from)).slice(0, 3);
+  if (!friends.length) return null;
   const items = [
-    ...feed.filter((x) => friendById(x.user)).map((x) => ({ at: x.entry.updatedAt, read: x })),
-    ...s.extra.quotes.filter((x) => friendById(x.user)).map((x) => ({ at: x.quote.createdAt, said: x })),
+    ...s.extra.recs.slice(0, 3).map((r): Lately => ({ key: `r:${r.id}`, user: r.from, book: r.book, at: Infinity, rec: r })),
+    ...feed.map((x): Lately => ({ key: `${x.user}:${x.entry.id}`, user: x.user, book: x.entry.book, at: x.entry.updatedAt, entry: x.entry, reactions: x.reactions })),
+    ...s.extra.quotes.map((x): Lately => ({ key: `q:${x.user}:${x.quote.id}`, user: x.user, book: x.quote.book, at: x.quote.createdAt, line: x.quote })),
   ]
-    .sort((a, b) => b.at - a.at)
-    .slice(0, 14 - recs.length);
-  const fresh = unseen(s);
+    .filter((x) => friends.some((f) => f.id === x.user))
+    .sort((a, b) => (a.at === b.at ? 0 : b.at - a.at))
+    .slice(0, 20);
   return (
-    <Rise i={i} style={{ marginTop: 26 }}>
-      <SectionHead title="Friends lately" sub={fresh ? `${fresh} new for you` : undefined} onPress={() => router.push('/friends')} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 12, gap: 12 }}>
-        {friends.map((f) => {
-          const streak = streakFor(f.days, f.daily);
-          return (
-            <Tap key={f.id} onPress={() => router.push({ pathname: '/friend/[id]', params: { id: f.id } })} accessibilityRole="button" accessibilityLabel={`${f.name}${streak ? `, ${streak} day streak` : ''}`} scale={0.94} style={{ width: 64, alignItems: 'center', gap: 6 }}>
-              <View>
-                <FriendFace f={f} size={58} ring={streak ? C.flame : undefined} />
-                {streak ? (
-                  <View style={{ position: 'absolute', bottom: -6, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 1, backgroundColor: C.card, borderRadius: R.pill, paddingHorizontal: 5, paddingVertical: 1, borderWidth: 1, borderColor: C.line }}>
-                    <Flame size={11} />
-                    <T v="small" style={{ lineHeight: 13 }} allowFontScaling={false}>
-                      {streak}
-                    </T>
+    <Rise i={i} style={{ marginBottom: 26 }}>
+      <SectionHead title="Friends lately" onPress={() => router.push('/friends')} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 14, gap: 16 }}>
+        {items.length
+          ? items.map((x) => <LatelyTile key={x.key} x={x} onPress={() => (tick(), setOpen(x))} />)
+          : friends.map((f) => {
+              const streak = streakFor(f.days, f.daily);
+              return (
+                <Tap key={f.id} onPress={() => router.push({ pathname: '/friend/[id]', params: { id: f.id } })} accessibilityRole="button" accessibilityLabel={`${f.name}${streak ? `, ${streak} day streak` : ''}`} scale={0.94} style={{ width: 64, alignItems: 'center', gap: 6 }}>
+                  <FriendFace f={f} size={58} ring={streak ? C.flame : undefined} />
+                  <T v="small" color={C.ink2} numberOfLines={1}>
+                    {firstName(f)}
+                  </T>
+                </Tap>
+              );
+            })}
+      </ScrollView>
+      {open ? <LatelySheet key={open.key} x={open} onClosed={() => setOpen(null)} /> : null}
+    </Rise>
+  );
+}
+
+/** What a friend did with a book, in full: their stars and review, the line they kept or the note they sent, with your
+ * reaction, a reply, and the way to the book. */
+function LatelySheet({ x, onClosed }: { x: Lately; onClosed: () => void }) {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const diary = useDiary();
+  const [leaving, setLeaving] = useState(false);
+  const close = (then?: () => void) => {
+    if (leaving) return;
+    setLeaving(true);
+    setTimeout(() => {
+      onClosed();
+      then?.();
+    }, SHEET_OUT);
+  };
+  const f = friendById(x.user);
+  if (!f) return null;
+  const e = x.entry;
+  const mine = diary.all.some((d) => d.book.key === x.book.key);
+  const said = x.line?.text ?? e?.review ?? x.rec?.note;
+  const when = x.rec ? Date.parse(x.rec.at) : e?.shelf === 'read' && e.finishedAt ? e.finishedAt : x.at;
+  const toFriend = () => close(() => router.push({ pathname: '/friend/[id]', params: x.line ? { id: x.user, show: 'quotes' } : { id: x.user } }));
+  const toBook = () => close(() => (x.book.freeId && findBook(x.book.freeId) ? router.push({ pathname: '/book/[id]', params: { id: x.book.freeId } }) : openRef(router, x.book)));
+  const want = () => {
+    tick();
+    if (!mine) shelve(x.book, 'want');
+    if (x.rec) dismissRec(x.rec.id);
+    close(() => toast(x.rec ? `On Want to read. ${firstName(f)} will be glad.` : 'On Want to read', undefined, 'bookmark-add'));
+  };
+  return (
+    <SheetModal visible onRequestClose={() => close()}>
+      <SheetBackdrop onPress={() => close()} accessibilityLabel="Close" leaving={leaving} pointerEvents={leaving ? 'none' : 'auto'}>
+        <SheetPressable leaving={leaving} style={{ maxHeight: height * 0.88, backgroundColor: C.page, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, paddingTop: 10, paddingBottom: insets.bottom + 14 }}>
+          <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: R.pill, backgroundColor: C.line, marginBottom: 14 }} />
+          <ScrollView style={{ flexGrow: 0 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 18 }}>
+            <Tap onPress={toFriend} accessibilityRole="button" accessibilityLabel={`${f.name} ${longDid(x)}. Opens their shelves`} scale={0.98} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <FriendFace f={f} size={44} />
+              <View style={{ flex: 1, gap: 1 }}>
+                <T v="label" numberOfLines={1}>
+                  {f.name}
+                </T>
+                <T v="meta" color={C.ink2}>
+                  {`${longDid(x)} · ${ago(when)}`}
+                </T>
+              </View>
+              <Icon name="chevron-right" size={22} color={C.mute} />
+            </Tap>
+            <Tap onPress={toBook} accessibilityRole="button" accessibilityLabel={`${x.book.title}, by ${x.book.authors}`} scale={0.98} style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+              <RefCover b={x.book} width={92} />
+              <View style={{ flex: 1, gap: 5 }}>
+                <T v="section" numberOfLines={4} style={{ letterSpacing: 0 }}>
+                  {x.book.title}
+                </T>
+                <T v="meta" color={C.ink2} numberOfLines={2}>
+                  {x.book.authors}
+                </T>
+                {e?.shelf === 'read' && e.rating ? (
+                  <View style={{ marginTop: 3 }}>
+                    <Stars value={e.rating} size={18} color={C.flame} />
+                  </View>
+                ) : null}
+                {e?.shelf === 'reading' && percentOfFriend(e) ? (
+                  <View style={{ height: 5, borderRadius: R.pill, backgroundColor: C.band, overflow: 'hidden', marginTop: 5 }}>
+                    <View style={{ width: `${percentOfFriend(e)}%`, height: 5, borderRadius: R.pill, backgroundColor: C.ink }} />
                   </View>
                 ) : null}
               </View>
-              <T v="small" color={C.ink2} numberOfLines={1} style={{ marginTop: 2 }}>
-                {f.name.split(' ')[0]}
-              </T>
             </Tap>
-          );
-        })}
-      </ScrollView>
-      {items.length || recs.length ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={300 + 12} decelerationRate="fast" contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 14, paddingBottom: 10, gap: 12 }}>
-          {recs.map((r) => (
-            <RecCard key={r.id} r={r} width={300} />
-          ))}
-          {items.map((x) =>
-            'read' in x && x.read ? (
-              <FeedCard key={`${x.read.user}:${x.read.entry.id}`} user={x.read.user} e={x.read.entry} reactions={x.read.reactions} width={300} />
-            ) : 'said' in x && x.said ? (
-              <FriendQuoteCard key={`q:${x.said.user}:${x.said.quote.id}`} user={x.said.user} q={x.said.quote} width={300} />
-            ) : null,
-          )}
-        </ScrollView>
-      ) : null}
-    </Rise>
+            {said ? (
+              <T style={{ fontFamily: fontFor(F.serif, said), fontSize: 18, lineHeight: hasTamil(said) ? 31 : 27, color: C.ink }}>{`“${said}”`}</T>
+            ) : null}
+            {e ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <View style={{ flex: 1 }}>
+                  <Reactions owner={x.user} entryId={e.id} list={x.reactions ?? []} />
+                </View>
+                {e.review ? <ReplyButton owner={x.user} entryId={e.id} go={(to) => close(to)} /> : null}
+              </View>
+            ) : null}
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              {x.rec ? (
+                <>
+                  <Button label="Want to read" icon="bookmark-add" onPress={want} style={{ flex: 1.4 }} />
+                  <Button kind="outline" label="Not for me" onPress={() => (tick(), dismissRec(x.rec!.id), close())} style={{ flex: 1 }} />
+                </>
+              ) : mine ? (
+                <Button label="See the book" onPress={toBook} style={{ flex: 1 }} />
+              ) : (
+                <>
+                  <Button label="Want to read" icon="bookmark-add" onPress={want} style={{ flex: 1.4 }} />
+                  <Button kind="outline" label="See the book" onPress={toBook} style={{ flex: 1 }} />
+                </>
+              )}
+            </View>
+          </ScrollView>
+        </SheetPressable>
+      </SheetBackdrop>
+    </SheetModal>
   );
 }
 

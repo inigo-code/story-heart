@@ -6,8 +6,9 @@ The engine inside Story Heart's reader: it opens EPUB, KEPUB, MOBI, AZW3, FB2, F
   The npm package of the same name is someone else's; don't install it.
 - Licence: MIT (`LICENSE`), by John Factotum.
 - `vendor/zip.js`: zip.js by Gildas Lormeau, BSD-3-Clause. `vendor/fflate.js`: fflate by Arjun Barrett, MIT.
-- Changed: `paginator.js`, three small edits marked "Story Heart" (the third: a picture a hair wider than its page adds no empty one): a touch has to move 10px before it turns into a page
-  swipe, so a finger resting on a word can still select it on a phone.
+- Changed: `paginator.js`, small edits marked "Story Heart" (the third: a picture a hair wider than its page adds no empty one): a touch has to move 10px before it turns into a page
+  swipe, so a finger resting on a word can still select it on a phone. And one larger: with the `ahead` attribute (picture books), the
+  sections on either side are drawn beforehand and slide in as the page turns.
 - Copied unchanged: `view.js`, `epub.js`, `epubcfi.js`, `fixed-layout.js`, `overlayer.js`,
   `progress.js`, `mobi.js`, `fb2.js`, `comic-book.js`, `search.js`, `tts.js`, `text-walker.js`, `vendor/`.
 - Ours: `pdf.js` is a stub: PDFs open in Story Heart's own page viewer (`src/reader/pdf.tsx`, Android's PdfRenderer), not here. Documents (text, Markdown, web pages, Word, OpenDocument, RTF) are made into books by `reader/documents.js`, outside this folder.

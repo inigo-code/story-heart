@@ -10,6 +10,7 @@ import type { Entry as DiaryEntry } from '@/lib/diary';
 import { useProfile } from '@/lib/profile';
 import { dayKey, previewCelebration, useProgress } from '@/lib/progress';
 import { useSettings } from '@/lib/settings';
+import { accountsOn } from '@/lib/sync';
 import { whenShown } from '@/lib/start';
 import { finishedIn, longestRun } from '@/lib/stats';
 import { Avatar } from '@/ui/avatar';
@@ -21,7 +22,7 @@ import { DayBadges, Ring } from '@/ui/goal';
 import { listenTo } from '@/ui/listen';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { FromYourFeeds } from '@/ui/articles';
-import { FriendsLately } from '@/ui/friends';
+import { FriendsButton, FriendsLately } from '@/ui/friends';
 import { SummaryShelf } from '@/ui/summary';
 import { growUp, useCountUp } from '@/ui/streakFx';
 import { Button, Icon, Later, RoundButton, SectionHead, T, TabPage } from '@/ui/parts';
@@ -29,18 +30,21 @@ import { C, DARK, F, GUTTER, PLANK, R, fontFor, hasTamil, lift } from '@/ui/them
 
 // Home: the reader's own books first, never a feed (Apple Books' Home, with Headway's streak and Blinkist's book of the
 // day), in three bands. Yours: the books being read as Continue cards, the streak with Sudar, Your shelves (three
-// shelves and the year's goal) and Up next. New today: your feeds, today's first line, friends lately. To discover:
+// shelves and the year's goal), friends lately (above Up next, as in Watch Heart: Inigo, 2026-12-20) and Up next. New
+// today: your feeds, today's first line. To discover:
 // picks from what the reader likes, free audiobooks, key ideas and little libraries. An empty diary asks what they're
 // reading in place of the shelves.
 
 const YEAR = new Date().getFullYear();
 
-/** Good morning, afternoon or evening, by name when the reader has given one. */
-function greeting(name: string) {
+/** Good morning, afternoon or evening, by name when the reader has given one and the line has room for it (`room` in
+ * letters): a greeting cut short ("Good evening, An…") is worse than one without the name, or none in very large text. */
+function greeting(name: string, room: number) {
   const h = new Date().getHours();
   const part = h < 5 ? 'Reading late' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
   const first = name.trim().split(/\s+/)[0];
-  return first ? `${part}, ${first}` : part;
+  const full = first ? `${part}, ${first}` : part;
+  return full.length <= room ? full : part.length <= room ? part : '';
 }
 
 export default function Home() {
@@ -56,17 +60,20 @@ export default function Home() {
   const reading = diary.on('reading');
   const upNext = diary.on('want').slice(0, 12);
   const finished = finishedIn(diary.all, new Date(YEAR, 0, 1), new Date(YEAR + 1, 0, 1)).length;
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
   const me = useProfile();
+  // What's left of the line beside the streak, Friends and the photo, in letters of about 7.4 at the phone's own text size.
+  const room = Math.floor((width - GUTTER * 2 - 12 - 80 - (accountsOn ? 48 : 0) - 48 - 9 * String(streak).length * fontScale) / (7.4 * fontScale));
 
   return (
     <TabPage
       title="Home"
       headline={reading.length ? ['Pick up where you', 'left off.'] : diary.all.length ? ['What will you', 'read next?'] : ['Find your next', 'story.']}
-      sub={greeting(me.name)}
+      sub={greeting(me.name, room)}
       actions={
         <>
           <DayBadges streak={streak} minutes={minutes} goal={s.dailyMinutes || 15} onPress={() => router.push('/streak')} onLongPress={previewCelebration} />
+          <FriendsButton />
           {me.photo || me.name ? (
             <Tap onPress={() => router.push('/profile')} accessibilityRole="button" accessibilityLabel="You" hitSlop={4} scale={0.92}>
               <Avatar uri={me.photo} name={me.name} size={40} />
@@ -95,6 +102,8 @@ export default function Home() {
 
       <YourShelves finished={finished} goal={s.goal} empty={!diary.all.length} />
 
+      <FriendsLately i={1} />
+
       {upNext.length ? (
         <Rise i={1} style={{ marginBottom: 26 }}>
           <SectionHead title="Up next" onPress={() => router.push({ pathname: '/shelf', params: { s: 'want' } })} />
@@ -120,8 +129,6 @@ export default function Home() {
         <SectionHead title="Today’s first line" sub="A free book a day, from what you like. Know it?" />
         <TodayCard b={today} />
       </Rise>
-
-      <FriendsLately i={2} />
 
       <Later height={300}>
         <Rise i={2} style={{ marginTop: 26 }}>

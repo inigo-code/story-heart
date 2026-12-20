@@ -24,17 +24,19 @@ POSES = ['sit', 'hug', 'read', 'leap', 'listen', 'wave', 'run', 'proud', 'sad', 
 FLAMES = ['calm', 'joy', 'love', 'proud', 'sad', 'surprised', 'curious', 'sleepy']
 # hip pivot (x, y), the way the tails lean (deg, 0 = up, + = clockwise), tail length; 2048 px pose space
 RIG = {'sit': ((1024, 1760), 0, 1300), 'smoke': ((1024, 1760), 0, 1300),
-       'hug': ((1110, 1640), 40, 1250), 'read': ((900, 1690), -40, 1250), 'leap': ((560, 1480), -118, 900),
-       'listen': ((1090, 1540), 36, 1250), 'wave': ((1130, 1580), 40, 1250), 'run': ((520, 1480), -84, 930),
-       'proud': ((800, 1680), 36, 1250), 'sad': ((1000, 1760), -64, 1150), 'smokesad': ((1000, 1760), -64, 1150),
-       'sleep': ((1480, 1520), 96, 980), 'giggle': ((1030, 1690), 36, 1250)}
+       'hug': ((1200, 1730), 60, 1200), 'read': ((900, 1690), -40, 1250), 'leap': ((960, 1500), -94, 1050),
+       'listen': ((1190, 1660), 60, 1200), 'wave': ((1130, 1580), 40, 1250), 'run': ((800, 1370), -66, 1000),
+       'proud': ((880, 1670), -52, 1200), 'sad': ((1000, 1760), -64, 1150), 'smokesad': ((1000, 1760), -64, 1150),
+       'sleep': ((1470, 1490), 82, 1000), 'giggle': ((900, 1690), -60, 1150)}
 # the head flame: anchor (x, y) on the crown's tuft between the ears, tilt (deg), scale (moved there from the base of the
 # right ear, 2026-12-18); the smoke poses have their smoke painted in and no flame
-HEAD = {'sit': (850, 657, 0, 1.0), 'hug': (825, 598, -8, 1.0), 'read': (785, 605, 4, 1.0), 'leap': (829, 544, 10, 0.95), 'listen': (855, 532, -10, 1.0), 'wave': (898, 574, 8, 1.0), 'run': (1345, 680, -30, 0.9), 'proud': (781, 580, 0, 1.0), 'sad': (860, 572, 0, 1.0), 'sleep': (710, 770, -6, 0.9), 'giggle': (820, 558, 4, 1.0)}
+HEAD = {'sit': (1018, 612, 0, 1.0), 'hug': (1008, 590, 0, 1.0), 'read': (965, 608, 3, 1.0), 'leap': (990, 505, 4, 0.95), 'listen': (940, 568, -4, 1.0), 'wave': (1108, 530, 5, 1.0), 'run': (1400, 725, -16, 0.9), 'proud': (1000, 572, 0, 1.0), 'sad': (1005, 560, 0, 1.0), 'sleep': (785, 862, -4, 0.9), 'giggle': (1005, 580, 2, 1.0)}
 FH = 470  # a flame's height at scale 1
 REL = {'calm': 1.0, 'joy': 1.12, 'love': 0.95, 'proud': 1.1, 'sad': 0.7, 'surprised': 1.25, 'curious': 1.05, 'sleepy': 0.55}
 FRONT = [58, -58, 74, -74, 42, -42, 88, -88, 26]
 SIDE = [0, 14, -14, 28, -28, 42, -42, 54, -54]
+# How far from upright a tail may turn: a fan stays above the ground it stands on (one in the air has no ground).
+LOW, AIR = 96, {'leap': 150, 'run': 110}
 SINK_TAIL, SINK_FLAME = 0.05, 0.10
 # The painting's orange is about 12 deg yellower than the app's flame (C.flame); its oranges are turned 6 deg toward
 # it (Inigo, 2026-12-18), leaving cream, browns, eyes and the flames' gold cores alone.
@@ -108,8 +110,13 @@ def tail_info(name):
     return t, sum(xs) / len(xs) / t.width  # the base's x as a share of the width
 
 
-def angles(lean, n):
-    return FRONT[:n] if lean == 0 else [lean + o for o in SIDE[:n]]
+def angles(lean, n, low=LOW):
+    if lean == 0:
+        return FRONT[:n]
+    # The half of the fan that turns down closes up to fit.
+    side = 1 if lean > 0 else -1
+    down = min(1, max(0, low - abs(lean)) / 54)
+    return [lean + (o * down if o * side > 0 else o) for o in SIDE[:n]]
 
 
 def tail_len(length, a, lean):
@@ -158,7 +165,7 @@ def main():
             sc.resize((max(1, round(sc.width * s)), max(1, round(sc.height * s))), Image.LANCZOS).save(os.path.join(ASSETS, f'wisp-{p}.webp'), quality=88, method=6)
             pts += [(sb[0], sb[1]), (sb[2], sb[3])]
         (px, py), lean, length = RIG[p]
-        for i, a in enumerate(angles(lean, 9)):
+        for i, a in enumerate(angles(lean, 9, AIR.get(p, LOW))):
             t, bx = tails['B' if i % 2 == 0 else 'A']
             L = tail_len(length, a, lean)
             w = t.width * L / t.height
@@ -173,7 +180,7 @@ def main():
         side = max(fx1 - fx0, fy1 - fy0) * 1.02
         cx, cy = (fx0 + fx1) / 2, (fy0 + fy1) / 2
         poses[p] = {'frame': [round(cx - side / 2), round(cy - side / 2), round(side)], 'box': [x0, y0, x1 - x0, y1 - y0],
-                    'hip': [px, py], 'lean': lean, 'length': length, 'head': list(HEAD[p]) if p in HEAD else None, 'smoke': smoke}
+                    'hip': [px, py], 'lean': lean, 'low': AIR.get(p, LOW), 'length': length, 'head': list(HEAD[p]) if p in HEAD else None, 'smoke': smoke}
     rig = {'poses': poses, 'tails': {k: {'aspect': round(t.width / t.height, 4), 'base': round(bx, 4)} for k, (t, bx) in tails.items()},
            'flames': {k: round(v, 4) for k, v in flames.items()}, 'flameHeight': FH, 'flameRel': REL, 'front': FRONT, 'side': SIDE,
            'sinkTail': SINK_TAIL, 'sinkFlame': SINK_FLAME}

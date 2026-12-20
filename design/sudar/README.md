@@ -16,3 +16,6 @@ Made on 2026-12-18:
 
 A flat, outline-free redraw was tried and turned down (Inigo kept the painting). A wide, wing-like fan of tails was
 turned down too: the tails rise from the hips and curl up (`RIG` in `tools/sudar/make.py`).
+
+The flame stands on the tuft between the ears (`HEAD`), and every tail shows and joins the body where it can be seen
+(Inigo, 2026-12-20). After a change, look at every pose with 1, 4 and 9 tails.

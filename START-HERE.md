@@ -18,7 +18,7 @@ one of Inigo's Heart Apps (Android, Expo). It belongs to Inigo's charity. Free, 
   and Play's closed test (track `alpha`, versionCode 10). Play production needs 12 testers for 14 days first.
 - **Over the air:** everything since 1.0.2 went out as `eas update`s.
   Runtimes: 1.0.1 is `be5afcf2`, 1.0.2 is `b01c84d8`. Both are listed in `..\Tools\expo\ota-apps.json`. What's new 25
-  (commit `b8b23ea`) went out on 2026-12-20; the next update is What's new 26.
+  (commit `b8b23ea`) went out on 2026-12-20; What's new 26 is built and waits for Inigo's OK to push and send.
 - **Working tree:** branch `main` at `inigo-code/story-heart` (public, all rights reserved, no licence: never call it
   open source). Another session may push to it too: `git pull --ff-only` before work, push after (when Inigo says so).
 
@@ -161,14 +161,8 @@ GitHub release (`storyheart.apk`), update the F-Droid repo, then the sites.
    (its `google-services.json`, kept out of the public repo, and the key uploaded to Expo) and the SQL run on the server. It changes the native app, so it
    needs a **new build** (and its runtime in `ota-apps.json`); if Firebase is in the production build, the rest can follow over the air. The privacy page,
    Play's Data safety and the "no push server" lines (`friendNotes.ts`, the Friends page) change with it.
-7. **Friends on Home, as Watch Heart has them (Inigo, 2026-12-20; not started).** Home has Friends lately already (`FriendsLately` in `src/ui/friends.tsx`),
-   below the feeds and first line, as faces and then wide cards. Watch Heart's `FriendsRow.tsx`: one row of posters, each with the friend's face and
-   stars, the last one kept and shown at once, grey shapes holding its place, a tap opening the friend's entry. Do it with book covers in
-   Story Heart's own look. Its `PeopleRow.tsx` (People you might know, under five friends) needs suggestions from the server, which Story Heart's invite-only
-   friends don't have: ask Inigo first. Can go over the air.
-   **With it, a Friends icon at the top of Home** (Inigo, 2026-12-20), as in Watch Heart's `AppHeader.tsx`: opens `/friends`. Goes in `TabPage`'s
-   `actions` in `(tabs)/index.tsx`, between `DayBadges` and the avatar, with the number from `unseen` in `friends.ts` on a small flame badge (9+ at most). Today Friends opens
-   only from You, or from Friends lately once there are friends. Check the line still fits beside the greeting on a 360 dp phone and at 200% text.
+7. **Friends on Home: built 2026-12-20 (What's new 26; HANDOFF.md, top of Open work).** Left out: Watch Heart's People you might know, which needs
+   suggestions from the server; Story Heart's friends are by invite only. Ask Inigo first.
 8. Smaller: the diary moving to SQLite tables (PLAN.md section 6); Podcast Index trending (the edge function needs its
    secret, set by Inigo); the `translate` icon glyph; the next design review compares itself with `design-baseline.json`.
 

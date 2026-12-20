@@ -71,7 +71,9 @@ type Frame = { fx: number; fy: number; k: number; ax: number; ay: number };
 function layout(pose: Pose, flame: Flame | null, tails: number, size: number, frame?: Frame) {
   const P = RIG.poses[pose];
   const [hx, hy] = P.hip;
-  const angles = (P.lean === 0 ? RIG.front : RIG.side.map((o) => P.lean + o)).slice(0, tails);
+  // The half of a fan that turns down closes up, so no tail dips below the ground (`low`).
+  const down = Math.min(1, Math.max(0, P.low - Math.abs(P.lean)) / 54);
+  const angles = (P.lean === 0 ? RIG.front : RIG.side.map((o) => P.lean + (o * P.lean > 0 ? o * down : o))).slice(0, tails);
   const spots: TailSpot[] = angles.map((a, i) => {
     const t: 'A' | 'B' = i % 2 === 0 ? 'B' : 'A';
     const L = P.length * (1 - 0.18 * Math.min(1, Math.abs(a - P.lean) / 72));

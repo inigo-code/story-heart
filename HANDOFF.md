@@ -73,9 +73,18 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
-- **Asked for 2026-12-20, not started:** instant notes from friends (needs Firebase and a new build) and Friends on Home as in Watch Heart
-  (the row of covers, and a Friends icon at the top).
-  What each takes is in START-HERE.md's Open work, 6 and 7.
+- **Built 2026-12-20, not sent or pushed (What's new 26): Friends on Home, quick picture books, Sudar put right.** Ask before sending.
+  - **Friends on Home** (Inigo: "just like in watch heart"): a Friends icon at the top with how many are new (`FriendsButton`), and one row of
+    covers below Your shelves (`FriendsLately`): books sent first, then finished, being read and reviewed, with the friend's face and stars; a tap opens
+    `LatelySheet` (what they said, reactions, reply, Want to read). It is kept and shown from the first frame (`keptUserId` in `sync.ts`). No friends, no
+    row. The greeting drops the name, then goes, when the line has no room. Seen with made-up friends, not with two real accounts.
+  - **Picture books' turns** (Inigo: "a bit slow"): each page is a section of its own, opened only after the slide, so the picture came a second late on
+    a phone. With `ahead` on the paginator, the pages on either side are drawn beforehand and slide in (`#drawAhead`, `#takeAhead`). Picture books
+    only; an ordinary book's pages came out the same to the pixel. On the emulator the picture is there during the slide; not yet timed on Inigo's phone.
+  - **Sudar** (Inigo: the flame off its crown, the tail missing on story cards, "look for the issue in all the poses", "the tail should not look detached"):
+    in every pose the flame stood left of the tuft, and proud's, giggle's, hug's, listen's, leap's and run's tails began in the wrong place. Corrected in
+    `tools/sudar/make.py` (`HEAD`, `RIG`, and `LOW`: a fan stays above the ground). Check a change with every pose at 1, 4 and 9 tails.
+- **Asked for 2026-12-20, not started:** instant notes from friends (needs Firebase and a new build): START-HERE.md's Open work, 6.
 
 - **Sent 2026-12-20 (What's new 25, `b8b23ea`; production groups 99834075 and 4187e117; site `4869097`): modern Tamil books' covers come at once.** Inigo's phone showed plain brown
   boxes on Tamil novels: 281 FreeTamilEbooks covers came full size from the Internet Archive, 8.6 s each (median of 14). Now small copies

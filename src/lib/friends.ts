@@ -4,7 +4,7 @@ import type { BookRef, Shelf } from './diary';
 import { dayKey } from './progress';
 import { storage } from './storage';
 import { supabase } from './supabase';
-import { userId } from './sync';
+import { keptUserId, userId } from './sync';
 
 // Friends (Watch Heart's way, supabase/friends.sql): each account has an invite code, and entering a friend's code makes
 // you friends both ways. Friends see each other's shelves, reviews and minutes, as each one shares them (profile.ts),
@@ -105,7 +105,7 @@ export function useFriends(): State {
     () => state,
     () => state,
   );
-  return s.user && s.user === userId() ? s : EMPTY;
+  return s.user && s.user === keptUserId() ? s : EMPTY;
 }
 
 export const friendById = (id: string) => state.friends.find((f) => f.id === id);

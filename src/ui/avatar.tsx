@@ -8,7 +8,7 @@ import { C, F, fontFor } from './theme';
 
 // A person's face: their photo, else the first letters of their name, else a quiet figure. Round, on the band.
 
-export function Avatar({ uri, name, size = 40, ring }: { uri?: string | null; name?: string; size?: number; ring?: string }) {
+export function Avatar({ uri, name, size = 40, ring, solid }: { uri?: string | null; name?: string; size?: number; ring?: string; /** Initials on ink, to read over a cover. */ solid?: boolean }) {
   const letters = initials(name ?? '');
   const border = ring ? { borderWidth: Math.max(2, size / 22), borderColor: ring } : null;
   if (uri)
@@ -18,13 +18,13 @@ export function Avatar({ uri, name, size = 40, ring }: { uri?: string | null; na
       </View>
     );
   return (
-    <View style={[{ width: size, height: size, borderRadius: size / 2, backgroundColor: C.band, alignItems: 'center', justifyContent: 'center' }, border]}>
+    <View style={[{ width: size, height: size, borderRadius: size / 2, backgroundColor: solid ? C.ink : C.band, alignItems: 'center', justifyContent: 'center' }, border]}>
       {letters ? (
-        <T style={{ fontFamily: fontFor(F.sansBold, letters), fontSize: size * 0.38, lineHeight: size * 0.5, color: C.ink2 }} maxFontSizeMultiplier={1.2}>
+        <T style={{ fontFamily: fontFor(F.sansBold, letters), fontSize: size * 0.38, lineHeight: size * 0.5, color: solid ? C.page : C.ink2 }} maxFontSizeMultiplier={1.2}>
           {letters}
         </T>
       ) : (
-        <Icon name="person" size={size * 0.56} color={C.mute} filled />
+        <Icon name="person" size={size * 0.56} color={solid ? C.page : C.mute} filled />
       )}
     </View>
   );
