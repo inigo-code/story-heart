@@ -105,6 +105,9 @@ export default function Streak() {
     { n: String(best), label: 'longest run', icon: 'local-fire-department' },
   ];
 
+  // What Sudar says at each tap, one line after another (the lists differ in length: a fixed count gave an empty bubble).
+  const cheers = sudarCheers(streak, today, goal, best, tails, daysRead);
+
   return (
     // Its hero leads, so its name shows only in the bar that comes in on scrolling (design review FINDING-023).
     <Page barTitle="Your streak">
@@ -124,7 +127,7 @@ export default function Streak() {
           ) : null}
           {streak > 0 ? <Embers width={240} height={204} count={counts(today) ? 14 : 7} loops={4} /> : null}
           <Sudar size={184} mood={!streak ? (today > 0 ? 'curious' : daysRead > 0 ? 'out' : 'asleep') : counts(today) ? 'glad' : 'waiting'} tails={tails} place="streak" onPress={() => setTaps((n) => n + 1)} a11y="Sudar. Tap for a word of cheer" />
-          {taps ? <Says key={taps} line={sudarCheers(streak, today, goal, best, tails, daysRead)[(taps - 1) % 5]!} /> : null}
+          {taps ? <Says key={taps} line={cheers[(taps - 1) % cheers.length]!} /> : null}
         </View>
         <T accessibilityRole="header" style={{ fontFamily: F.display, fontSize: 104, lineHeight: 110, letterSpacing: -3, color: C.cream, marginTop: 10 }}>
           {String(streak ? shown || 1 : 0)}
@@ -337,7 +340,7 @@ function Says({ line }: { line: string }) {
     const t = setTimeout(() => setOn(false), 4000);
     return () => clearTimeout(t);
   }, []);
-  if (!on) return null;
+  if (!on || !line) return null;
   return (
     <Animated.View
       entering={FadeInDown.springify().duration(420).dampingRatio(0.7).reduceMotion(ReduceMotion.System)}

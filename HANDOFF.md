@@ -73,6 +73,10 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **Not sent yet (What's new 23):** Inigo saw an empty speech bubble over Sudar on the streak page (flame out). The page
+  picked his tap lines with `% 5`, but `sudarCheers` gives four lines while the flame is out, so the fifth tap showed
+  nothing. It now uses the list's own length, and `Says` draws nothing for an empty line.
+
 - **Sent 2026-12-20 (What's new 22, cae79f8; production groups 5ffc8601 and 7e6512c0):** Inigo found the shelf cards easy to miss (no fill, below Up next and the feeds), Home's
   order illogical, and Sudar's touch too excited for his character. Home is now three bands (see the comment at the top of
   `src/app/(tabs)/index.tsx`): Yours (Continue, the streak card, `YourShelves`, Up next), New today (feeds, Today's first
