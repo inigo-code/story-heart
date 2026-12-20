@@ -73,7 +73,8 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
-- **Asked for 2026-12-20, not started:** instant notes from friends (needs Firebase and a new build) and Friends on Home as in Watch Heart.
+- **Asked for 2026-12-20, not started:** instant notes from friends (needs Firebase and a new build) and Friends on Home as in Watch Heart
+  (the row of covers, and a Friends icon at the top).
   What each takes is in START-HERE.md's Open work, 6 and 7.
 
 - **Sent 2026-12-20 (What's new 25, `b8b23ea`; production groups 99834075 and 4187e117; site `4869097`): modern Tamil books' covers come at once.** Inigo's phone showed plain brown

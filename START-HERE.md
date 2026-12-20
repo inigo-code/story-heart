@@ -166,6 +166,9 @@ GitHub release (`storyheart.apk`), update the F-Droid repo, then the sites.
    stars, the last one kept and shown at once, grey shapes holding its place, a tap opening the friend's entry. Do it with book covers in
    Story Heart's own look. Its `PeopleRow.tsx` (People you might know, under five friends) needs suggestions from the server, which Story Heart's invite-only
    friends don't have: ask Inigo first. Can go over the air.
+   **With it, a Friends icon at the top of Home** (Inigo, 2026-12-20), as in Watch Heart's `AppHeader.tsx`: opens `/friends`. Goes in `TabPage`'s
+   `actions` in `(tabs)/index.tsx`, between `DayBadges` and the avatar, with the number from `unseen` in `friends.ts` on a small flame badge (9+ at most). Today Friends opens
+   only from You, or from Friends lately once there are friends. Check the line still fits beside the greeting on a 360 dp phone and at 200% text.
 8. Smaller: the diary moving to SQLite tables (PLAN.md section 6); Podcast Index trending (the edge function needs its
    secret, set by Inigo); the `translate` icon glyph; the next design review compares itself with `design-baseline.json`.
 
