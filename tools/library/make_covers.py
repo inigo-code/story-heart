@@ -4,6 +4,7 @@
     python tools/library/make_covers.py match     books to covers, by title and writer, and covers.json's `hand` and `never`
     python tools/library/make_covers.py fetch     the matched covers (20 minutes or so)
     python tools/library/make_covers.py make      src/lib/realCovers.json, src/lib/coverFiles.ts, assets/covers and the site's covers/
+    python tools/library/make_covers.py tamil     modern Tamil books' covers for the site, and src/lib/tamilCovers.json (after make_freetamil.py)
     python tools/library/make_covers.py sheet N   contact sheets in the work folder, to look over every cover by eye
 
 Needs Pillow. Reads tools/library/covers.json:
@@ -208,8 +209,8 @@ def make():
     SITE.mkdir(exist_ok=True)
     ours = ROOT / 'assets' / 'covers'
     for f in [*ours.glob('*.webp'), *SITE.glob('*.webp')]:
-        # The picture books' covers (make_picturebooks.py) share the site's folder.
-        if not f.name.startswith('pb-'):
+        # The picture books' covers (make_picturebooks.py) and the Tamil books' (tamil, below) share the site's folder.
+        if not f.name.startswith(('pb-', 'ft-')):
             f.unlink()
     rows, bundled, seen = {}, {}, {}
     for i, (k, painting, name) in sorted(kept.items()):
@@ -231,6 +232,42 @@ def make():
     (LIB / 'coverFiles.ts').write_text(f'// Made by tools/library/make_covers.py: the real covers that come with the app.\nexport const BUNDLED: Record<string, number> = {{\n{lines}\n}};\n', encoding='utf-8', newline='\n')
     size = lambda d: sum(f.stat().st_size for f in d.glob('*.webp')) / 1e6
     print(f'{len(rows)} books, {len(seen)} covers; site {size(SITE):.1f} MB, with the app {len(bundled)} covers, {size(ours):.2f} MB')
+
+
+def tamil():
+    """FreeTamilEbooks' own covers, small, beside the classics': the Internet Archive took about 9 s to send each (2026-12-20).
+    Whole, never cropped: some of the licences allow no changes but size and format. Each one's colour goes in tamilCovers.json."""
+    from concurrent.futures import ThreadPoolExecutor
+    from PIL import Image
+    folder = WORK / 'tamil'
+    folder.mkdir(parents=True, exist_ok=True)
+    rows = [b for b in read(LIB / 'freetamil.json')['books'] if b[11]]
+
+    def take(b):
+        f = folder / f'ft-{b[0]}.jpg'
+        if not f.exists():
+            try:
+                f.write_bytes(get(f'https://archive.org/download/{b[6]}/{b[11]}', raw=True))
+            except SystemExit as e:
+                print(e, flush=True)
+        return f
+
+    with ThreadPoolExecutor(4) as pool:
+        files = list(pool.map(take, rows))
+    tones = {}
+    for f in files:
+        if not f.exists():
+            continue
+        try:
+            im = Image.open(f).convert('RGB')
+        except Exception as e:
+            print(f.stem, 'is no picture:', e)
+            continue
+        im.thumbnail((WIDTH, WIDTH * 2), Image.LANCZOS)
+        im.save(SITE / f'{f.stem}.webp', quality=78, method=6)
+        tones[f.stem] = tone(im)
+    (LIB / 'tamilCovers.json').write_text(json.dumps(tones, indent=0) + '\n', encoding='utf-8', newline='\n')
+    print(len(tones), 'of', len(rows), f'covers; {sum(f.stat().st_size for f in SITE.glob("ft-*.webp")) / 1e6:.1f} MB')
 
 
 def sheet(per=60):
@@ -259,4 +296,4 @@ def sheet(per=60):
 
 
 if __name__ == '__main__':
-    {'list': listing, 'match': matching, 'fetch': fetch, 'make': make, 'sheet': sheet}[sys.argv[1]]()
+    {'list': listing, 'match': matching, 'fetch': fetch, 'make': make, 'tamil': tamil, 'sheet': sheet}[sys.argv[1]]()

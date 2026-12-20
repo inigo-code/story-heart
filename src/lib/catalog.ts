@@ -548,8 +548,8 @@ export const tamilBooks = (): Book[] => tamil().list;
 
 // Modern Tamil books from FreeTamilEbooks.com (the Kaniyam Foundation), which their writers put under Creative Commons,
 // built by tools/library/make_freetamil.py into freetamil.json. Only CC BY, CC BY-SA, CC BY-ND and public domain, read
-// from each EPUB: NonCommercial books are left out, as Story Heart sells an optional Premium. Each EPUB and cover
-// downloads from the Internet Archive, where the site keeps them. A row: the site's id, title, author, kind, tags, year
+// from each EPUB: NonCommercial books are left out, as Story Heart sells an optional Premium. Each EPUB
+// downloads from the Internet Archive, where the site keeps them; their covers come small from the app's site (covers.ts). A row: the site's id, title, author, kind, tags, year
 // it was published there, the Internet Archive item, its EPUB, licence code and version, size in KB, cover file ('' for
 // none), and the site's few lines about it.
 
@@ -587,7 +587,7 @@ function ftBook(data: FtData, [n, named, author, kind, tags, year, item, epub, c
     licence: `${name}${ver && code !== 'pd' ? ` ${ver}` : ''}, ${author}, FreeTamilEbooks.com`,
     tags: tags.map((t) => data.tags[t]!),
     art: artFor(id),
-    cover: cover ? `${IA_FILES}/${item}/${cover}` : undefined,
+    cover: realCover(id) ?? (cover ? `${IA_FILES}/${item}/${cover}` : undefined),
     epub: `${IA_FILES}/${item}/${encodeURIComponent(epub)}`,
     size: size || undefined,
   };
@@ -837,9 +837,9 @@ export const COLLECTIONS: Collection[] = [
   { id: 'tamil-classics', lang: 'ta', title: 'Tamil classics', line: 'From the Sangam poets to Abirami Pattar', books: ['ta-645', 'ta-552588', 'ft-8661', 'ta-433842', 'ta-538399', 'ta-546622', 'ft-6446', 'ta-538332', 'ft-7429'] },
 ];
 
-/** The first three books of a collection, when they come from the big libraries: [title, author, an Internet Archive
- * cover]. Home draws them without loading thousands of books for a few covers. Keep it in step with COLLECTIONS. */
-const FACES: Record<string, [string, string, string?]> = {
+/** The first three books of a collection, when they come from the big libraries: [title, author].
+ * Home draws them without loading thousands of books for a few covers. Keep it in step with COLLECTIONS. */
+const FACES: Record<string, [string, string]> = {
   'pg-7256': ['The Gift of the Magi', 'O. Henry'],
   'pg-11757': ['The Velveteen Rabbit', 'Margery Williams Bianco'],
   'pg-1080': ['A Modest Proposal', 'Jonathan Swift'],
@@ -847,13 +847,13 @@ const FACES: Record<string, [string, string, string?]> = {
   'pg-2518': ['The Hungry Stones, and Other Stories', 'Rabindranath Tagore'],
   'ta-645': ['அபிராமி அந்தாதி', 'அபிராமி பட்டர்'],
   'ta-552588': ['நற்றிணை 1', 'புலியூர்க் கேசிகன்'],
-  'ft-8661': ['சிலம்பின் கதை – இலக்கியம் – ரா. சீனிவாசன்', 'ரா. சீனிவாசன்', 'Silambin_Kadhai-2019-01-10-09-11-29/cover.jpg'],
-  'ft-8592': ['புதுமைப்பித்தன் படைப்புகள் – 1, 2', 'புதுமைப்பித்தன்', 'Puthumaipithan_Padaipugal-2018-10-02-07-27-36/cover.jpg'],
-  'ft-10727': ['கதைக் கொத்து', 'சி. சுப்ரமணிய பாரதியார்', 'Kathai_Kothu-2018-07-07-20-55-01/cover.jpg'],
-  'ft-8190': ['வல்லிக்கண்ணன் கதைகள் – சிறுகதைகள் – வல்லிக்கண்ணன்', 'வல்லிக்கண்ணன்', 'Vallikkannan_Stories-2018-10-01-08-22-27/cover.jpg'],
-  'ft-8528': ['குறிஞ்சி மலர்', 'நா. பார்த்தசாரதி', 'kurinjimalar_6_inch/cover.jpg'],
-  'ft-8540': ['குறிஞ்சித் தேன்', 'ராஜம் கிருஷ்ணன்', 'kurinchithen_6_inch/cover.jpg'],
-  'ft-8866': ['விசிறி வாழை – நாவல் – சாவி', 'சாவி', 'VisiriVazhai6Inch/cover.jpg'],
+  'ft-8661': ['சிலம்பின் கதை – இலக்கியம் – ரா. சீனிவாசன்', 'ரா. சீனிவாசன்'],
+  'ft-8592': ['புதுமைப்பித்தன் படைப்புகள் – 1, 2', 'புதுமைப்பித்தன்'],
+  'ft-10727': ['கதைக் கொத்து', 'சி. சுப்ரமணிய பாரதியார்'],
+  'ft-8190': ['வல்லிக்கண்ணன் கதைகள் – சிறுகதைகள் – வல்லிக்கண்ணன்', 'வல்லிக்கண்ணன்'],
+  'ft-8528': ['குறிஞ்சி மலர்', 'நா. பார்த்தசாரதி'],
+  'ft-8540': ['குறிஞ்சித் தேன்', 'ராஜம் கிருஷ்ணன்'],
+  'ft-8866': ['விசிறி வாழை – நாவல் – சாவி', 'சாவி'],
   'pg-74': ['The Adventures of Tom Sawyer', 'Mark Twain'],
   'pg-113': ['The Secret Garden', 'Frances Hodgson Burnett'],
   'pg-209': ['The Turn of the Screw', 'Henry James'],
@@ -886,7 +886,7 @@ export function facesOf(c: Collection): CoverBook[] {
     .map((id): CoverBook | undefined => {
       const f = FACES[id];
       if (!f) return book(id);
-      return { id, title: id.startsWith('ft-') ? ftTitle(f[0], f[1]) : f[0], author: f[1], art: artFor(id), cover: f[2] ? `${IA_FILES}/${f[2]}` : realCover(id) };
+      return { id, title: id.startsWith('ft-') ? ftTitle(f[0], f[1]) : f[0], author: f[1], art: artFor(id), cover: realCover(id) };
     })
     .filter((b): b is CoverBook => !!b);
 }

@@ -1,6 +1,7 @@
 import { BUNDLED } from './coverFiles';
 import pictureCovers from './pictureCovers.json';
 import data from './realCovers.json';
+import tamilCovers from './tamilCovers.json';
 
 // Real covers for the library's classics: a painting with the title on it, made by Standard Ebooks and given to the
 // public domain (CC0). They're served from Story Heart's own site, since Standard Ebooks' addresses change whenever a
@@ -10,22 +11,23 @@ import data from './realCovers.json';
 // leaves out a painting whose painter died after the library's own cutoff.
 //
 // The picture books (catalog.ts) have covers of their own, made from each book's cover picture and served from the same
-// folder; pictureCovers.json holds each one's ground colour.
+// folder; pictureCovers.json holds each one's ground colour. So are the modern Tamil books' own covers (tamilCovers.json,
+// make_covers.py tamil): small copies, as the Internet Archive takes many seconds to send one.
 
 type Row = [file: string, tone: string, painting: string, painter: string];
 const COVERS = data.covers as unknown as Record<string, Row>;
-const PICTURE_BOOKS = pictureCovers as Record<string, string>;
+const OWN = { ...pictureCovers, ...tamilCovers } as Record<string, string>;
 
 /** The address covers had before they moved to the app's own site; diaries kept then still hold it. */
 const OLD = 'https://standardebooks.org/images/covers/';
 /** A real cover whose colour isn't known: a warm neutral, which sits with any picture. */
 const NEUTRAL = '#5A4A3A';
 
-const tones = new Map([...Object.values(COVERS).map((r): [string, string] => [r[0], r[1]]), ...Object.entries(PICTURE_BOOKS)]);
+const tones = new Map([...Object.values(COVERS).map((r): [string, string] => [r[0], r[1]]), ...Object.entries(OWN)]);
 
 /** A free book's real cover, when it has one. */
 export function realCover(id: string): string | undefined {
-  const file = COVERS[id]?.[0] ?? (PICTURE_BOOKS[id] ? id : undefined);
+  const file = COVERS[id]?.[0] ?? (OWN[id] ? id : undefined);
   return file && `${data.base}${file}.webp`;
 }
 
