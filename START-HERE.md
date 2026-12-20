@@ -153,3 +153,47 @@ GitHub release (`storyheart.apk`), update the F-Droid repo, then the sites.
 5. Smaller: the diary moving to SQLite tables (PLAN.md section 6); Podcast Index trending (the edge function needs its
    secret, set by Inigo); a signature look for black, white and grey parts waits on Inigo's choice; the `translate`
    icon glyph; the next design review compares itself with `design-baseline.json`.
+
+## Suggested next (2026-12-20)
+
+Inigo asked what the app needs next: original covers, more summaries, more free content, the mascot as the icon, more
+books in Little libraries. These were the suggestions, with the numbers as they stood. **Nothing here is decided yet:
+ask Inigo which to start.**
+
+Where the content stands: 5,000 English books (`gutenberg.json`, designed covers except the 28 hand-picked books with
+Standard Ebooks covers in `assets/covers` and `covers.ts`), 506 Tamil Wikisource and 377 FreeTamilEbooks books, 1,815
+LibriVox audiobooks, Pepper&Carrot (4 entries, the only comic), 47 key-idea summaries over 8 themes
+(`src/lib/keyideas/*.json`), 7 Little libraries of 9 books each (`COLLECTIONS` in `catalog.ts`).
+
+1. **Original covers, first.** Standard Ebooks gives about a thousand classics real, public-domain cover art (CC0), and
+   most of the famous titles in the library are among them: match them to the Gutenberg books and use their covers
+   there; keep the designed covers for the rest (they're consistent). LibriVox's own cover art (public domain) for the
+   1,815 audiobooks. Not Open Library's covers for library books: those are modern publishers' covers under copyright,
+   against the clear-licence rule (StoryLines' modern books are quotations with their cover, a different case). Check
+   each source's licence page again before building, and view the matched covers on a contact sheet.
+2. **More shelves, not bigger ones.** Inigo's rule is under 10 books a Little library, and each of the 7 holds 9. Grow
+   to about 15 to 20 shelves: Tamil classics, audiobooks, short reads (under an hour), poetry, Indian writers, and
+   children's books once item 3 is in.
+3. **Children's books from StoryWeaver** (Pratham, an Indian charity): thousands of illustrated children's books in
+   English and Tamil under an open licence (CC BY 4.0 for most; confirm the terms and the attribution it asks for, and
+   that it can be read inside the app, before building). It fills the library's biggest gaps (children, picture books)
+   and suits a charity's app.
+4. **Summaries in batches of about 20,** reviewed by Inigo, toward about 150: the most-searched non-fiction first, in
+   Story Heart's own words (never a summary service's text), plus summaries of library classics with "Read the whole
+   book" under them.
+5. **Store graphics with Sudar, then 1.0.3 and Play production** (Open work 2 and 3): the feature graphic and phone
+   screenshots in the current look, Sudar big where there's room. This is the gate to new readers.
+
+Also suggested:
+
+- **Keep the launcher icon** (the book with a heart of sound bars). A painted fox with flames turns to mush at icon size,
+  the heart ties Story Heart to the other Heart Apps, and a new icon needs a native build. Put Sudar where he can be big
+  instead: store graphics and the splash. (Inigo had turned down earlier redraws of Sudar as flat vectors, which an
+  icon would need.)
+- **A real-phone pass** (Open work 1): ten minutes on Inigo's phone settles Sudar's feel and the sheets.
+- **Reminders in Sudar's voice** (`src/lib/reminderNotes.ts`): "My flame's getting low…" rather than a plain nudge.
+- **A home-screen widget** with the streak and Sudar (on the Premium list; native work, so it rides a build).
+- **Premium in 1.1** (Open work 4), so the app earns for the charity.
+
+Suggested order: covers, shelves, StoryWeaver, summaries, then store graphics, 1.0.3 and Play production; the phone
+pass whenever Inigo has ten minutes.
