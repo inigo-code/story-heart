@@ -73,6 +73,9 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **Asked for 2026-12-20, not started:** instant notes from friends (needs Firebase and a new build) and Friends on Home as in Watch Heart.
+  What each takes is in START-HERE.md's Open work, 6 and 7.
+
 - **Sent 2026-12-20 (What's new 25, `b8b23ea`; production groups 99834075 and 4187e117; site `4869097`): modern Tamil books' covers come at once.** Inigo's phone showed plain brown
   boxes on Tamil novels: 281 FreeTamilEbooks covers came full size from the Internet Archive, 8.6 s each (median of 14). Now small copies
   (9.9 MB, 33 KB each) in the site's `covers/` as `ft-<id>.webp`, made by `make_covers.py tamil` (run it after `make_freetamil.py`), and
