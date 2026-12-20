@@ -77,12 +77,14 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   Put online 2026-12-20 with Inigo's OK: the code (`c7c2320`), the 36 books (GitHub release `picture-books`, made with `--latest=false`, so
   `releases/latest` is still v1.0.2 and the site's APK link works), and the site with its 563 covers and new privacy page (site `ab7eabd`). Every book and cover
   was downloaded again and matched; a test build with the real addresses opened a book from GitHub.
-  **Left, each with Inigo's OK:** the build (`eas build --profile production`) and/or the update (`ota.py story-heart "What's new 24: …"`). Phones have
-  nothing new until then. Never mark the `picture-books` release as latest or delete it: the app reads its books from there. A book changed later is
+  **Sent over the air 2026-12-20 (What's new 24, `4e0dd6c`; preview groups 196c8dce and 9608471e, production bcb4778b and 9cbf4a9f)**; every file downloaded
+  as a phone does and checked. Inigo tries it on a real phone first (page turns). **Left for the production release:** Play's own steps, and a new build only
+  if wanted (1.0.2 gets this update by itself; a fresh install opens the older look until it has fetched it), each with Inigo's OK.
+  Never mark the `picture-books` release as latest or delete it: the app reads its books from there. A book changed later is
   uploaded over the old one (`gh release upload picture-books --clobber`); phones that have it keep their copy.
   A local test build after changing only a JSON file needs `gradlew :app:createBundleReleaseJsAndAssets --rerun assembleRelease`, or it keeps the old one.
 
-- **Built 2026-12-20, books online, app NOT sent: 18 children's picture books, each in English and Tamil.** Inigo said to build the first 18 so the
+- **Built 2026-12-20, sent in What's new 24: 18 children's picture books, each in English and Tamil.** Inigo said to build the first 18 so the
   look can be approved before the rest (160 Tamil and 362 English are open to us). In the release by Inigo's choice, 2026-12-20.
   - Made by `tools/library/make_picturebooks.py` (its docstring has the steps; run `epub`, then `list`) from the choices, covers, descriptions
     and Tamil corrections in `picturebooks.json`; `picturebooks-work/` (ignored by git, 42 MB of books) is the only copy of the results
@@ -104,7 +106,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   - Hosting: GitHub release downloads (a book from one was opened in the app on the emulator), covers on the site. GitHub Pages allows 1 GB a site; all
     522 books would be about 0.6 GB. Next choice if ever needed: Cloudflare R2.
 
-- **Built 2026-12-20, NOT sent (goes with What's new 24): ten more Little libraries, 17 in all (19 with the two of picture books).** Inigo approved the books.
+- **Built and sent 2026-12-20 (What's new 24): ten more Little libraries, 17 in all (19 with the two of picture books).** Inigo approved the books.
   Every newly added file was downloaded once and opens. Best to listen to: one reader throughout, 4.67 stars or more from
   listeners on the Internet Archive (not judged by ear). Short reads: all under an hour by word count. Home and Library
   each show six a day, not the same six (`todaysLibraries`; the order of `COLLECTIONS` mixes them), Library those with most
@@ -119,7 +121,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   Noticed, not done: a designed cover sets long Tamil titles very small (பெரும்பாணாற்றுப்படை), as `fitTitle` in cover.tsx counts every sign
   as a full letter; measuring the font would let them grow, but must never break a word.
 
-- **Built 2026-12-20, NOT sent or published (What's new 24): painted covers on the classics.** Inigo chose covers first from
+- **Built 2026-12-20, published and sent in What's new 24: painted covers on the classics.** Inigo chose covers first from
   START-HERE.md's suggestions, and the app's website as their home. 544 library books (16 of the 20 most read, 50 of the
   first 100) wear Standard Ebooks' covers (CC0): 527 pictures, 18.6 MB, in `..\Sites\Story Heart\covers`, the 39 best
   known also in the app (1.1 MB). `tools/library/make_covers.py` makes everything (`covers.ts`, `realCovers.json`,

@@ -17,8 +17,8 @@ one of Inigo's Heart Apps (Android, Expo). It belongs to Inigo's charity. Free, 
 - **Version:** 1.0.2 (versionCode 11) is the latest native build. GitHub release `v1.0.2`, its own F-Droid repo,
   and Play's closed test (track `alpha`, versionCode 10). Play production needs 12 testers for 14 days first.
 - **Over the air:** everything since 1.0.2 went out as `eas update`s.
-  Runtimes: 1.0.1 is `be5afcf2`, 1.0.2 is `b01c84d8`. Both are listed in `..\Tools\expo\ota-apps.json`. What's new 23
-  (commit `0dc1846`) went out on 2026-12-20; the next update is What's new 24.
+  Runtimes: 1.0.1 is `be5afcf2`, 1.0.2 is `b01c84d8`. Both are listed in `..\Tools\expo\ota-apps.json`. What's new 24
+  (commit `4e0dd6c`) went out on 2026-12-20; the next update is What's new 25.
 - **Working tree:** branch `main` at `inigo-code/story-heart` (public, all rights reserved, no licence: never call it
   open source). Another session may push to it too: `git pull --ff-only` before work, push after (when Inigo says so).
 
@@ -172,8 +172,8 @@ LibriVox audiobooks, Pepper&Carrot (4 entries, the only comic), 47 key-idea summ
    wears its book's painting.
 2. **More shelves, not bigger ones: done 2026-12-20** (HANDOFF.md), 7 to 17. Inigo's rule is under 10 books a Little
    library. A children's shelf can follow once item 3 is in.
-3. **Children's books from StoryWeaver** (Pratham, an Indian charity): **the first 18 built and their files online 2026-12-20; the
-   app update isn't sent yet** (HANDOFF.md, top of Open work). Then all 160 Tamil ones with their English editions.
+3. **Children's books from StoryWeaver** (Pratham, an Indian charity): **the first 18 built and sent 2026-12-20
+   (What's new 24)** (HANDOFF.md, top of Open work). Then all 160 Tamil ones with their English editions.
 4. **Summaries in batches of about 20,** reviewed by Inigo, toward about 150: the most-searched non-fiction first, in
    Story Heart's own words (never a summary service's text), plus summaries of library classics with "Read the whole
    book" under them.
