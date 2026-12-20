@@ -24,3 +24,5 @@ __pycache__/
 # Open English WordNet download (make_dictionary.py says where from)
 tools/dictionary/source/
 tools/library/freetamil-cache.json
+/tools/library/covers-work/
+/tools/library/picturebooks-work/

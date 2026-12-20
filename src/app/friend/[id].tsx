@@ -11,8 +11,7 @@ import { RefCover } from '@/ui/diary';
 import { Flame } from '@/ui/flame';
 import { FriendFace, Reactions, ReplyButton, openFriendBook } from '@/ui/friends';
 import { quotePlace } from '@/ui/quote';
-import { tintOf } from '@/ui/cover';
-import { artOf } from '@/ui/refCover';
+import { refTint } from '@/ui/refCover';
 import { Stars } from '@/ui/log';
 import { openMenu } from '@/ui/menu';
 import { Rise, Tap, tick } from '@/ui/motion';
@@ -262,7 +261,7 @@ function QuotesSkeleton() {
 
 /** A line a friend kept and shared: the slip of paper of Quotes, without their note (that stays theirs). */
 function SharedQuote({ q }: { q: FriendQuote }) {
-  const tint = tintOf(artOf(q.book));
+  const tint = refTint(q.book);
   const tamil = hasTamil(q.text);
   const size = tamil ? 18 : q.text.length > 220 ? 18 : 20;
   return (

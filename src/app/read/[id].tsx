@@ -77,7 +77,9 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
   // Each kind reads its own way by default: a book in pages turned sideways, an article or a web page scrolled down (as
   // Pocket and the browsers' reading views have them), a webtoon as one long strip (reader/comic.js).
   const flowing = b.kind === 'Article' || /\.(x?html?|mhtml|md|markdown)$/i.test(b.file ?? '');
-  const look = useMemo(() => (flowing ? { ...saved, flow: saved.articleFlow ?? ('scrolled' as const) } : saved), [saved, flowing]);
+  // A picture book always turns its pages: each fits the screen, so there's nothing to scroll to the next one.
+  const pictures = b.kind === 'Picture book';
+  const look = useMemo(() => (pictures ? { ...saved, flow: 'paginated' as const } : flowing ? { ...saved, flow: saved.articleFlow ?? ('scrolled' as const) } : saved), [saved, flowing, pictures]);
   const theme = themeOf(themeIdOf(look));
   const view = useRef<ReaderHandle>(null);
   const [phase, setPhase] = useState<Phase>(() => (isDownloaded(b.id) ? 'opening' : canRead(b) ? 'getting' : 'unavailable'));
@@ -654,7 +656,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
             {sheet === 'contents' ? (
               <Contents toc={toc} marks={marks} highlights={highlights} theme={theme} current={place?.chapter} name={chapterName} onPick={go} onRemove={(cfi) => removeBookmark(b.id, cfi)} />
             ) : sheet === 'look' ? (
-              <LookSheet look={look} theme={theme} setLook={setLook} />
+              <LookSheet look={look} theme={theme} setLook={setLook} turns={!pictures} />
             ) : sheet === 'comic' && comicHow ? (
               <ComicSheet how={comicHow} look={look} theme={theme} setLook={setLook} onPick={readAs} />
             ) : sheet === 'define' && answer ? (
@@ -1007,7 +1009,7 @@ function Spacing({ gap, color }: { gap: number; color: string }) {
 
 // Type and page, after Apple Books' Themes & Settings: a page that shows the choices as they're made, then the pages
 // to read on, the size, the face, the spacing and the layout, and the two switches together.
-function LookSheet({ look, theme, setLook }: { look: ReaderLook; theme: ReaderTheme; setLook: (p: Partial<ReaderLook>) => void }) {
+function LookSheet({ look, theme, setLook, turns }: { look: ReaderLook; theme: ReaderTheme; setLook: (p: Partial<ReaderLook>) => void; turns: boolean }) {
   const i = SIZES.indexOf(look.size);
   const at = i < 0 ? 4 : i;
   const step = (d: number) => setLook({ size: SIZES[Math.max(0, Math.min(SIZES.length - 1, at + d))] });
@@ -1109,24 +1111,26 @@ function LookSheet({ look, theme, setLook }: { look: ReaderLook; theme: ReaderTh
             ))}
           </View>
         </View>
-        <View style={{ flex: 2 }}>
-          <LookLabel theme={theme}>Turn by</LookLabel>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            {(
-              [
-                ['paginated', 'Pages', 'auto-stories'],
-                ['scrolled', 'Scroll', 'swap-vert'],
-              ] as const
-            ).map(([f, name, icon]) => (
-              <Tap key={f} onPress={() => setLook({ flow: f })} accessibilityRole="radio" accessibilityState={{ checked: look.flow === f }} accessibilityLabel={f === 'paginated' ? 'Turn pages' : 'Scroll down'} scale={0.95} style={choice(look.flow === f)}>
-                <Icon name={icon} size={20} color={look.flow === f ? theme.fg : theme.mute} />
-                <T v="small" color={look.flow === f ? theme.fg : theme.mute}>
-                  {name}
-                </T>
-              </Tap>
-            ))}
+        {turns ? (
+          <View style={{ flex: 2 }}>
+            <LookLabel theme={theme}>Turn by</LookLabel>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              {(
+                [
+                  ['paginated', 'Pages', 'auto-stories'],
+                  ['scrolled', 'Scroll', 'swap-vert'],
+                ] as const
+              ).map(([f, name, icon]) => (
+                <Tap key={f} onPress={() => setLook({ flow: f })} accessibilityRole="radio" accessibilityState={{ checked: look.flow === f }} accessibilityLabel={f === 'paginated' ? 'Turn pages' : 'Scroll down'} scale={0.95} style={choice(look.flow === f)}>
+                  <Icon name={icon} size={20} color={look.flow === f ? theme.fg : theme.mute} />
+                  <T v="small" color={look.flow === f ? theme.fg : theme.mute}>
+                    {name}
+                  </T>
+                </Tap>
+              ))}
+            </View>
           </View>
-        </View>
+        ) : null}
       </View>
 
       <View style={card}>

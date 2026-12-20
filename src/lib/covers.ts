@@ -1,44 +1,55 @@
-import type { ImageSource } from 'expo-image';
+import { BUNDLED } from './coverFiles';
+import pictureCovers from './pictureCovers.json';
+import data from './realCovers.json';
 
-// The hand-picked books' covers come with the app (Standard Ebooks' covers, public domain, at 480 px), so the welcome
-// screen and Home show them at once instead of waiting on the network. The diary keeps each book's cover address, so
-// books kept before this still find their picture here.
+// Real covers for the library's classics: a painting with the title on it, made by Standard Ebooks and given to the
+// public domain (CC0). They're served from Story Heart's own site, since Standard Ebooks' addresses change whenever a
+// cover is redone; the best-known books' come with the app (coverFiles.ts), so Home and the Library's first shelves
+// show theirs at once and with no connection. Every other book keeps the cover Story Heart designs for it. The list
+// (realCovers.json), the site's pictures and the bundled ones are all made by tools/library/make_covers.py, which
+// leaves out a painting whose painter died after the library's own cutoff.
+//
+// The picture books (catalog.ts) have covers of their own, made from each book's cover picture and served from the same
+// folder; pictureCovers.json holds each one's ground colour.
 
-const SE = 'https://standardebooks.org/images/covers/';
+type Row = [file: string, tone: string, painting: string, painter: string];
+const COVERS = data.covers as unknown as Record<string, Row>;
+const PICTURE_BOOKS = pictureCovers as Record<string, string>;
 
-const BUNDLED: Record<string, number> = {
-  'jane-austen_pride-and-prejudice': require('../../assets/covers/jane-austen_pride-and-prejudice.webp'),
-  'arthur-conan-doyle_the-adventures-of-sherlock-holmes': require('../../assets/covers/arthur-conan-doyle_the-adventures-of-sherlock-holmes.webp'),
-  'rabindranath-tagore_gitanjali': require('../../assets/covers/rabindranath-tagore_gitanjali.webp'),
-  'rudyard-kipling_the-jungle-book': require('../../assets/covers/rudyard-kipling_the-jungle-book.webp'),
-  'lewis-carroll_alices-adventures-in-wonderland_john-tenniel': require('../../assets/covers/lewis-carroll_alices-adventures-in-wonderland_john-tenniel.webp'),
-};
-
-// Each bundled cover's own colour, taken from its painting (its strongest colour, a little richer), so the page and
-// player around it are lit by what the reader sees, not by the designed cover it stands in for (design review
-// FINDING-021, 2026-12-18: Alice's lavender panel behind a green and red painting).
-const TONES: Record<string, string> = {
-  'jane-austen_pride-and-prejudice': '#71581E',
-  'arthur-conan-doyle_the-adventures-of-sherlock-holmes': '#7D1712',
-  'rabindranath-tagore_gitanjali': '#D69C1F',
-  'rudyard-kipling_the-jungle-book': '#765B19',
-  'lewis-carroll_alices-adventures-in-wonderland_john-tenniel': '#BA8D3B',
-};
+/** The address covers had before they moved to the app's own site; diaries kept then still hold it. */
+const OLD = 'https://standardebooks.org/images/covers/';
 /** A real cover whose colour isn't known: a warm neutral, which sits with any picture. */
 const NEUTRAL = '#5A4A3A';
 
-/** The colour of the real cover at `uri`: its own when bundled, else a warm neutral. */
+const tones = new Map([...Object.values(COVERS).map((r): [string, string] => [r[0], r[1]]), ...Object.entries(PICTURE_BOOKS)]);
+
+/** A free book's real cover, when it has one. */
+export function realCover(id: string): string | undefined {
+  const file = COVERS[id]?.[0] ?? (PICTURE_BOOKS[id] ? id : undefined);
+  return file && `${data.base}${file}.webp`;
+}
+
+/** The painting on a free book's real cover: "The Wanderer, by Caspar David Friedrich". */
+export function coverCredit(id: string): string | undefined {
+  const row = COVERS[id];
+  if (!row) return undefined;
+  return [row[2], row[3]].filter(Boolean).join(', by ');
+}
+
+/** The cover a diary (or a friend's) book shows: a free book's as the library has it now, else the one kept with it. */
+export function refCoverUri(b: { freeId?: string; cover?: string }): string | undefined {
+  return (b.freeId && realCover(b.freeId)) || (b.cover?.startsWith(OLD) ? undefined : b.cover);
+}
+
+const fileOf = (uri: string) => (uri.startsWith(data.base) ? uri.slice(data.base.length).replace(/\.webp$/, '') : undefined);
+
+/** The colour of the real cover at `uri`: its painting's own (its strongest colour, a little richer), so the page and
+ * player around it are lit by what the reader sees (design review FINDING-021); a warm neutral when it isn't known. */
 export function pictureTone(uri: string): string {
-  return (uri.startsWith(SE) && TONES[uri.slice(SE.length).split('/')[0] ?? '']) || NEUTRAL;
+  return tones.get(fileOf(uri) ?? '') ?? NEUTRAL;
 }
 
 /** The bundled picture for a cover address, if the app has one. */
 export function bundledCover(uri: string): number | undefined {
-  if (!uri.startsWith(SE)) return undefined;
-  return BUNDLED[uri.slice(SE.length).split('/')[0] ?? ''];
-}
-
-/** What an Image shows for a cover address: the bundled copy when there is one, else the address. */
-export function coverSource(uri: string): ImageSource | number {
-  return bundledCover(uri) ?? { uri };
+  return BUNDLED[fileOf(uri) ?? ''];
 }

@@ -5,7 +5,7 @@ import Animated, { interpolate, useAnimatedScrollHandler, useAnimatedStyle, useS
 import type { SharedValue } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { COLLECTIONS, book as findBook, booksIn, libraryCounts } from '@/lib/catalog';
+import { book as findBook, booksIn, collectionsIn, inLang, librariesWith, libraryCounts, todaysLibraries } from '@/lib/catalog';
 import { refreshCounts } from '@/lib/serverCount';
 import { useSettings } from '@/lib/settings';
 import { audioPlayable, bookOf, isComic, rescanAudio, useMyBooks, type MyAudio } from '@/lib/mybooks';
@@ -13,7 +13,7 @@ import { play } from '@/lib/player';
 import { hostOf, nameOf, removeServer, renameServer, useServers } from '@/lib/servers';
 import type { Book } from '@/lib/catalog';
 import { BookCover, BookRow, BookTile, CollectionCard } from '@/ui/books';
-import { Cover, artFor } from '@/ui/cover';
+import { Cover, artFor, toneOf } from '@/ui/cover';
 import { askName, openMenu } from '@/ui/menu';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { SummaryShelf } from '@/ui/summary';
@@ -34,6 +34,7 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: 'Self-help', label: 'Self-help' },
   { id: 'Science fiction', label: 'Sci-fi' },
   { id: 'Children’s', label: 'Children’s' },
+  { id: 'Picture books', label: 'Picture books' },
   { id: 'Comics & graphic novels', label: 'Comics' },
   { id: 'Poetry', label: 'Poetry' },
   { id: 'en', label: 'English' },
@@ -46,6 +47,7 @@ const PAPER2 = C.paper2;
 const SHELVES: { title: string; tags: string[] }[] = [
   { title: 'Novels that last', tags: ['Literary fiction', 'Romance'] },
   { title: 'Comics', tags: ['Comics & graphic novels'] },
+  { title: 'Picture books', tags: ['Picture books'] },
   { title: 'Mystery and adventure', tags: ['Mystery & thriller', 'Adventure'] },
   { title: 'Self-help and philosophy', tags: ['Self-help', 'Philosophy'] },
   { title: 'Science fiction, fantasy and horror', tags: ['Science fiction', 'Fantasy', 'Horror'] },
@@ -184,11 +186,12 @@ export default function Library() {
   const tamil = langs.includes('ta');
   const filters = tamil ? FILTERS : FILTERS.filter((f) => f.id !== 'en' && f.id !== 'ta');
   const filter = filters.some((f) => f.id === picked) ? picked : 'all';
-  const shown = booksIn(langs).filter((b) => filter === 'all' || (filter === 'audio' ? !!b.audiobook : b.lang === filter || b.tags.includes(filter)));
+  const every = booksIn(langs);
+  const shown = filter === 'all' ? every : filter === 'en' || filter === 'ta' ? inLang(every, filter) : every.filter((b) => (filter === 'audio' ? !!b.audiobook : b.tags.includes(filter)));
   const mostRead = filter === 'all' || filter === 'en' || filter === 'audio' ? shown.filter((b) => b.id.startsWith('pg-')).slice(0, ON_SHELF) : [];
   const seeAll = (tags: string[], title: string) => router.push({ pathname: '/kind/[tag]', params: { tag: tags.join(','), title } });
   const counts = libraryCounts();
-  const total = counts.total - (tamil ? 0 : counts.tamil.n);
+  const total = counts.total - (tamil ? 0 : counts.tamilOnly);
   const parts = [
     { n: counts.gutenberg.n, label: 'English classics', ids: counts.gutenberg.ids, tags: ['*'] },
     { n: counts.audio.n, label: 'Audiobooks', ids: counts.audio.ids, tags: ['audio'] },
@@ -199,7 +202,8 @@ export default function Library() {
   const featured = FEATURED.map((id) => shown.find((b) => b.id === id)).filter(Boolean) as Book[];
   // With Audiobooks chosen every shelf is audiobooks, so their own row steps aside.
   const listen = filter === 'audio' ? [] : shown.filter((b) => b.audiobook);
-  const collections = COLLECTIONS.filter((c) => c.books.some((id) => shown.some((b) => b.id === id)));
+  // Six Little libraries a day, or those that hold most of the kind chosen; the page of all of them is behind the head.
+  const collections = filter === 'all' ? todaysLibraries(langs, 0) : librariesWith(shown, langs);
   const addMenu = () => {
     tick();
     openMenu('Add books', [
@@ -262,7 +266,8 @@ export default function Library() {
       </ScrollView>
 
       {collections.length ? (
-        <Rise i={1} style={{ marginTop: 18, gap: 10 }} key={`c-${filter}`}>
+        <Rise i={1} style={{ marginTop: 22, gap: 10 }} key={`c-${filter}`}>
+          <SectionHead title="Little libraries" sub={filter === 'all' ? `${collectionsIn(langs).length} hand-picked shelves, a new six each day` : 'Hand-picked shelves with this in them'} onPress={() => router.push('/little-libraries')} style={{ marginBottom: 4 }} />
           {collections.map((c, n) => (
             <CollectionCard key={c.id} c={c} i={n} />
           ))}
@@ -301,7 +306,8 @@ export default function Library() {
       {(rest ? SHELVES : []).map((sh, i) => {
         const books = shown.filter((b) => b.tags.some((t) => sh.tags.includes(t)));
         if (!books.length) return null;
-        const more = books.length > ON_SHELF;
+        // The picture books' page also has them in Tamil.
+        const more = books.length > ON_SHELF || sh.tags.includes('Picture books');
         return (
           <Later key={sh.title} height={290}>
             <Rise i={5 + i} style={{ marginTop: 26 }}>
@@ -387,7 +393,7 @@ function FeaturedCard({ b, i, x, step, card }: { b: Book; i: number; x: SharedVa
         onPress={() => router.push(`/book/${b.id}`)}
         accessibilityRole="button"
         accessibilityLabel={`${b.roman ?? b.title}, ${b.authorRoman ?? b.author}. ${b.about}`}
-        style={[{ width: card, minHeight: 250, borderRadius: R.md, backgroundColor: PAPER, flexDirection: 'row', overflow: 'hidden', borderTopWidth: 6, borderTopColor: b.art.bg }, lift]}>
+        style={[{ width: card, minHeight: 250, borderRadius: R.md, backgroundColor: PAPER, flexDirection: 'row', overflow: 'hidden', borderTopWidth: 6, borderTopColor: toneOf(b.art, b.cover).bg }, lift]}>
         {/* An open book: the cover on the left page, the first line set on the right, a soft gutter between. */}
         <View style={{ width: card * 0.44, alignItems: 'center', justifyContent: 'center', backgroundColor: PAPER2 }}>
           <BookCover b={b} width={Math.min(108, card * 0.32)} />

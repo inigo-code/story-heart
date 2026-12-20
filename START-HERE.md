@@ -42,7 +42,7 @@ account can reach before planning work that needs it:
 
 - **GitHub:** `gh auth status` (owner `inigo-code`). Commits must be by `Inigo <270059847+inigo-code@users.noreply.github.com>`,
   with no Claude co-author line: `git -c user.name=Inigo -c user.email=270059847+inigo-code@users.noreply.github.com commit ...`.
-- **Expo / EAS:** project owner `inigojo`, slug `story-heart`. `npx eas whoami`. Channels `development`, `preview`,
+- **Expo / EAS:** project owner `inigojo`, slug `story-heart`. `npx eas-cli whoami`. Channels `development`, `preview`,
   `production`. Runtime policy `fingerprint`.
 - **Supabase:** the project "Story Heart" on Inigo's third Supabase account (sync, friends, the Podcast Index edge
   function). The app's two public values are in `.env.local` and EAS env, not in git. Schema: `supabase/*.sql`,
@@ -103,7 +103,7 @@ Leave the emulator as you found it (dark look, Tamil on).
 publishes to both runtimes on preview and production and records groups in `ota-log.json`. Never add
 `updates.requestHeaders` to app.json (it changes the fingerprint and the update reaches no phone).
 
-**Native release** (needed for anything native, e.g. the new icon from 2026-12-10): `eas build -p android --profile
+**Native release** (needed for anything native; 1.0.2 already carries the icon of 2026-12-10): `eas build -p android --profile
 preview` (APK for GitHub and F-Droid, ARM only) and `--profile production` (Play bundle), after Inigo's OK. Bump and
 commit versionCode, add the new runtime to `ota-apps.json`, write Play notes in `..\Tools\expo\play-notes\`, make the
 GitHub release (`storyheart.apk`), update the F-Droid repo, then the sites.
@@ -114,7 +114,7 @@ GitHub release (`storyheart.apk`), update the F-Droid repo, then the sites.
 
 - **Home** `src/app/(tabs)/index.tsx`: three bands. Yours (Continue, the streak card with Sudar, Your shelves with
   the year's goal, Up next), New today (feeds, Today's first line, friends lately), To discover (picks, audiobooks,
-  key ideas, little libraries).
+  key ideas, six of the Little libraries).
 - **Sudar** `src/ui/sudar.tsx`: painted layers (`assets/sudar`, rig `sudarRig.ts`, both made by
   `tools/sudar/make.py`), a pose and head flame per mood, 1 to 9 tails from reading days (`growth.ts`), the smoke of
   a broken streak and the relight (`place`), and his manner on touch (`boop`, the hug). He rests when still (a still
@@ -145,44 +145,39 @@ GitHub release (`storyheart.apk`), update the F-Droid repo, then the sites.
 
 1. **Real-phone checks** never done on hardware: Sudar's feel, the relight, sheets rising, the 3D book's drag, friends
    with two accounts (`supabase/friends2.sql`), auto-download over real Wi-Fi, TalkBack on Sudar and badges.
-2. **A native build 1.0.3** to carry the icon change of 2026-12-10, then its runtime into `ota-apps.json`.
-3. **Play:** remake the feature graphic and screenshots in the current look and icon (`store/graphics`); move from the
+2. **No native build is waiting.** The icon change of 2026-12-10 went out in 1.0.2 (commit `cdd79e9`); 1.0.3 is only needed
+   for the next native change.
+3. **Play:** remake the feature graphic and screenshots (`store/graphics`; last made 2026-12-10, before Sudar, the badge shields, the
+   new Home and the painted covers); move from the
    closed test to production once 12 testers have had it 14 days.
 4. **Premium in 1.1:** Inigo's plan is in `..\Premium plan.md` (one-time, monthly and yearly, patron badges, RevenueCat,
    Play only). It overrides PLAN.md's older Premium lines.
 5. **More free sources** (the list under "Free sources to add" below), and a way for NonCommercial books.
 6. Smaller: the diary moving to SQLite tables (PLAN.md section 6); Podcast Index trending (the edge function needs its
-   secret, set by Inigo); a signature look for black, white and grey parts waits on Inigo's choice; the `translate`
-   icon glyph; the next design review compares itself with `design-baseline.json`.
+   secret, set by Inigo); the `translate` icon glyph; the next design review compares itself with `design-baseline.json`.
 
 ## Suggested next (2026-12-20)
 
 Inigo asked what the app needs next: original covers, more summaries, more free content, the mascot as the icon, more
-books in Little libraries. These were the suggestions, with the numbers as they stood. **Nothing here is decided yet:
-ask Inigo which to start.**
+books in Little libraries. These were the suggestions, with the numbers as they stood. **Inigo chose covers, then
+shelves (both built 2026-12-20, see HANDOFF.md's Open work); the rest isn't decided: ask which to start.**
 
-Where the content stands: 5,000 English books (`gutenberg.json`, designed covers except the 28 hand-picked books with
-Standard Ebooks covers in `assets/covers` and `covers.ts`), 506 Tamil Wikisource and 377 FreeTamilEbooks books, 1,815
+Where the content stands: 5,000 English books (`gutenberg.json`, the classics with painted covers, the rest with designed
+ones: `covers.ts`), 506 Tamil Wikisource and 377 FreeTamilEbooks books, 1,815
 LibriVox audiobooks, Pepper&Carrot (4 entries, the only comic), 47 key-idea summaries over 8 themes
-(`src/lib/keyideas/*.json`), 7 Little libraries of 9 books each (`COLLECTIONS` in `catalog.ts`).
+(`src/lib/keyideas/*.json`), 19 Little libraries of 9 books each (`COLLECTIONS` in `catalog.ts`).
 
-1. **Original covers, first.** Standard Ebooks gives about a thousand classics real, public-domain cover art (CC0), and
-   most of the famous titles in the library are among them: match them to the Gutenberg books and use their covers
-   there; keep the designed covers for the rest (they're consistent). LibriVox's own cover art (public domain) for the
-   1,815 audiobooks. Not Open Library's covers for library books: those are modern publishers' covers under copyright,
-   against the clear-licence rule (StoryLines' modern books are quotations with their cover, a different case). Check
-   each source's licence page again before building, and view the matched covers on a contact sheet.
-2. **More shelves, not bigger ones.** Inigo's rule is under 10 books a Little library, and each of the 7 holds 9. Grow
-   to about 15 to 20 shelves: Tamil classics, audiobooks, short reads (under an hour), poetry, Indian writers, and
-   children's books once item 3 is in.
-3. **Children's books from StoryWeaver** (Pratham, an Indian charity): thousands of illustrated children's books in
-   English and Tamil under an open licence (CC BY 4.0 for most; confirm the terms and the attribution it asks for, and
-   that it can be read inside the app, before building). It fills the library's biggest gaps (children, picture books)
-   and suits a charity's app.
+1. **Original covers: done 2026-12-20** (HANDOFF.md). Standard Ebooks' paintings on the classics, on our own site, the best
+   known in the app. LibriVox's own covers were looked at and turned down (homemade, square, every style); an audiobook
+   wears its book's painting.
+2. **More shelves, not bigger ones: done 2026-12-20** (HANDOFF.md), 7 to 17. Inigo's rule is under 10 books a Little
+   library. A children's shelf can follow once item 3 is in.
+3. **Children's books from StoryWeaver** (Pratham, an Indian charity): **the first 18 built 2026-12-20, unsent, waiting for Inigo to
+   approve the look** (HANDOFF.md, top of Open work). Then all 160 Tamil ones with their English editions.
 4. **Summaries in batches of about 20,** reviewed by Inigo, toward about 150: the most-searched non-fiction first, in
    Story Heart's own words (never a summary service's text), plus summaries of library classics with "Read the whole
    book" under them.
-5. **Store graphics with Sudar, then 1.0.3 and Play production** (Open work 2 and 3): the feature graphic and phone
+5. **Store graphics with Sudar, then Play production** (Open work 3): the feature graphic and phone
    screenshots in the current look, Sudar big where there's room. This is the gate to new readers.
 
 Also suggested:
@@ -196,7 +191,7 @@ Also suggested:
 - **A home-screen widget** with the streak and Sudar (on the Premium list; native work, so it rides a build).
 - **Premium in 1.1** (Open work 4), so the app earns for the charity.
 
-Suggested order: covers, shelves, StoryWeaver, summaries, then store graphics, 1.0.3 and Play production; the phone
+Suggested order: StoryWeaver, summaries, then store graphics and Play production; the phone
 pass whenever Inigo has ten minutes.
 
 ## Free sources to add (pending, 2026-12-20)
@@ -209,7 +204,7 @@ no lending schemes or copyrighted books; and, for now, no NonCommercial licences
 Best fits, in the order suggested:
 
 1. **StoryWeaver** (Pratham, an Indian charity): thousands of illustrated children's books in English, Tamil and many
-   other Indian languages, mostly CC BY 4.0. Fills the library's biggest gap (children, picture books).
+   other Indian languages, CC BY 4.0 (first 18 built 2026-12-20, see HANDOFF.md). Fills the library's biggest gap (children, picture books).
 2. **Standard Ebooks:** about a thousand public-domain classics (CC0), better typeset than Gutenberg's and with real
    cover art. Use their EPUB in place of Gutenberg's where both have a book; check their terms for bulk downloads.
 3. **More Tamil:** **Project Madurai** (Tamil classics; keep each book's header page; PLAN.md says Inigo meant to write

@@ -22,7 +22,7 @@ const PERSPECTIVE = 900;
 /** How far it turns, at most, in degrees. */
 const MOST = 62;
 
-export function Book3D({ b, width, over }: { b: Book; width: number; over?: ReactNode }) {
+export function Book3D({ b, width, behind }: { b: Book; width: number; behind?: ReactNode }) {
   const height = Math.round(width * 1.5);
   const deep = Math.round(width * 0.15);
   const turn = useSharedValue(0);
@@ -70,8 +70,8 @@ export function Book3D({ b, width, over }: { b: Book; width: number; over?: Reac
   return (
     <View style={{ width, height }} {...responder} accessible={false}>
       <Faces turn={turn} width={width} height={height} deep={deep} spine={spine}>
+        {behind}
         <BookCover b={b} width={width} />
-        {over}
       </Faces>
     </View>
   );

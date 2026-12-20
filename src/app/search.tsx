@@ -4,9 +4,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { INTEREST_GROUPS, booksIn } from '@/lib/catalog';
+import { INTEREST_GROUPS, allBooks, booksIn } from '@/lib/catalog';
 import { useSettings } from '@/lib/settings';
-import type { Book } from '@/lib/catalog';
+import type { Book, Lang } from '@/lib/catalog';
 import { findBooks } from '@/lib/booksearch';
 import { fromCatalog, remember } from '@/lib/diary';
 import type { BookRef } from '@/lib/diary';
@@ -24,12 +24,19 @@ import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
 // typing, the kinds of book to browse.
 
 function matches(b: Book, q: string) {
-  const hay = [b.title, b.roman, b.author, b.authorRoman, b.translator, b.kind, b.audiobook ? 'audiobooks' : '', ...b.tags].filter(Boolean).join(' ').toLowerCase();
+  const hay = [b.title, b.roman, b.inEnglish, b.author, b.authorRoman, b.illustrator, b.translator, b.kind, b.audiobook ? 'audiobooks' : '', ...b.tags].filter(Boolean).join(' ').toLowerCase();
   return q
     .toLowerCase()
     .split(/\s+/)
     .filter(Boolean)
     .every((w) => hay.includes(w));
+}
+
+/** The free books matching `q`. A story in both languages comes once: in English, or in Tamil when only that matches. */
+function searchBooks(langs: readonly Lang[], q: string) {
+  const hits = allBooks().filter((b) => langs.includes(b.lang) && matches(b, q));
+  const ids = new Set(hits.filter((b) => b.other && b.lang === 'en').map((b) => b.id));
+  return hits.filter((b) => !(b.lang === 'ta' && b.other && ids.has(b.other)));
 }
 
 /** Any book matching `q`, asked for once the reader pauses typing. */
@@ -155,7 +162,7 @@ export default function Search() {
   const [all, setAll] = useState(false);
   // In the reader's languages: with Tamil books off, the free library is searched in English only.
   const { langs } = useSettings();
-  const every = useMemo(() => (q.trim() ? booksIn(langs).filter((b) => matches(b, q)) : []), [q, langs]);
+  const every = useMemo(() => (q.trim() ? searchBooks(langs, q) : []), [q, langs]);
   // The free library can match hundreds (a kind of book); the first ones show, then the rest on a tap.
   const found = all ? every : every.slice(0, SHOWN);
   const any = useFound(q);

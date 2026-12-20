@@ -153,6 +153,8 @@ export function Cover({ width, title, author, uri, art, flat }: CoverProps) {
   const tamil = hasTamil(title);
   const fit = fitTitle(title, author, width, height);
   const picture = width <= PICTURE_UP_TO ? COVER_PICTURES[`${art.kind}|${art.bg}|${art.fg}`] : undefined;
+  // While a real cover is on its way, its place holds the painting's own colour.
+  const ground = uri && !failed ? pictureTone(uri) : art.bg;
   const fs = fit.size;
   const by = fit.by;
   const face = (
@@ -213,12 +215,12 @@ export function Cover({ width, title, author, uri, art, flat }: CoverProps) {
   // cast its shadow: a long shelf has a view fewer per cover. iOS clips the shadow too, so it keeps the two.
   if (ONE_VIEW)
     return (
-      <View accessible accessibilityRole="image" accessibilityLabel={label} style={[{ width, height, backgroundColor: art.bg }, styles.oneView, shadow]}>
+      <View accessible accessibilityRole="image" accessibilityLabel={label} style={[{ width, height, backgroundColor: ground }, styles.oneView, shadow]}>
         {face}
       </View>
     );
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel={label} style={[{ width, height, backgroundColor: art.bg }, styles.round, shadow]}>
+    <View accessible accessibilityRole="image" accessibilityLabel={label} style={[{ width, height, backgroundColor: ground }, styles.round, shadow]}>
       <View style={[{ flex: 1 }, styles.face]}>{face}</View>
     </View>
   );

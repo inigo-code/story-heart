@@ -9,7 +9,8 @@ import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring } 
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { allBooks, booksIn, canRead, book as findBook } from '@/lib/catalog';
+import { LEVELS, allBooks, booksIn, canRead, book as findBook } from '@/lib/catalog';
+import { coverCredit } from '@/lib/covers';
 import { settings } from '@/lib/settings';
 import { SHELVES, fromCatalog, shelve, useDiary } from '@/lib/diary';
 import { download, removeLater, sizeLabel, useDownloads } from '@/lib/downloads';
@@ -24,7 +25,7 @@ import { openMenu, type MenuItem } from '@/ui/menu';
 import { Grow, Rise, Tap, tick } from '@/ui/motion';
 import { BookFriends, TogetherCard, friendItems } from '@/ui/friends';
 import { SummaryCard } from '@/ui/summary';
-import { Button, Icon, RoundButton, SectionHead, Settled, T, useMiniRoom } from '@/ui/parts';
+import { Button, Icon, RoundButton, SectionHead, Segmented, Settled, T, useMiniRoom } from '@/ui/parts';
 import { C, DARK, F, GUTTER, R, fontFor, hasTamil } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
@@ -38,6 +39,14 @@ function mix(a: string, b: string, t: number) {
   const y = parseInt(b.slice(1, 7), 16);
   const ch = (s: number) => Math.round(((x >> s) & 255) * (1 - t) + ((y >> s) & 255) * t);
   return `#${((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1)}`;
+}
+
+/** A painting's colour as light paper takes it: brighter and a little purer, or a dark painting's panel turns to grey. */
+function lift(hex: string) {
+  const n = parseInt(hex.slice(1, 7), 16);
+  const rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  const most = Math.max(...rgb, 1);
+  return `#${rgb.map((c) => Math.round(Math.max(0, 205 - (205 - (c * 205) / most) * 1.45)).toString(16).padStart(2, '0')).join('')}`;
 }
 
 /** "61 chapters" as ["61", "chapters"]; anything else whole, under "parts". */
@@ -83,7 +92,8 @@ export default function BookPage() {
   const downloads = useDownloads();
   const [fetching, setFetching] = useState(false);
   // At a large text size the two buttons go one above the other, so neither label is cut short.
-  const big = useWindowDimensions().fontScale >= 1.5;
+  const screen = useWindowDimensions();
+  const big = screen.fontScale >= 1.5;
   // Its audiobook is fetched while the page is read, so Listen starts at once.
   useEffect(() => {
     if (b?.librivox) prepareAudiobook(b);
@@ -101,12 +111,23 @@ export default function BookPage() {
   };
   // The panel: the cover's colour, softened toward the page (pastel by day, deep at night).
   const tone = toneOf(b.art, b.cover);
-  const panel = mix(DARK ? tintOf(tone) : tone.bg, C.page, DARK ? 0.45 : 0.72);
+  const panel = DARK ? mix(tintOf(tone), C.page, 0.45) : b.cover ? mix(lift(tone.bg), C.page, 0.66) : mix(tone.bg, C.page, 0.72);
   const by = b.authorRoman ?? b.author;
-  const every = allBooks();
-  const more = every.filter((x) => x.id !== b.id && (x.authorRoman ?? x.author) === by).slice(0, 12);
+  const { langs } = settings();
+  const more = allBooks()
+    .filter((x) => x.id !== b.id && (x.authorRoman ?? x.author) === by && (x.other ? x.lang === b.lang : langs.includes(x.lang) || x.lang === b.lang))
+    .slice(0, 12);
   // Books like it, in the reader's languages (no Tamil ones when Tamil books are off).
-  const alike = more.length ? more : booksIn(settings().langs).filter((x) => x.id !== b.id && x.tags.some((t) => b.tags.includes(t) && t !== 'Classics')).slice(0, 8);
+  // A picture book's are the other picture books in its language, the nearest in how much there is to read first.
+  const near = (x: typeof b) => Math.abs((x.level ?? 9) - (b.level ?? 9));
+  const alike = more.length
+    ? more
+    : b.level
+      ? allBooks()
+          .filter((x) => x.level && x.lang === b.lang && x.id !== b.id)
+          .sort((x, y) => near(x) - near(y))
+          .slice(0, 8)
+      : booksIn(langs).filter((x) => x.id !== b.id && x.tags.some((t) => b.tags.includes(t) && t !== 'Classics')).slice(0, 8);
   const here = downloads.done[b.id];
   const getting = downloads.busy(b.id);
   const at = positionOf(b.id)?.fraction ?? 0;
@@ -141,22 +162,27 @@ export default function BookPage() {
   const comic = !!b.pages || b.kind === 'Comic';
   const facts = [
     ['Language', b.lang === 'ta' ? 'Tamil' : 'English'],
+    ['Pictures by', b.illustrator],
     ['Translated by', b.translator],
+    ['To read', b.level && LEVELS[b.level]],
     ['Length', b.parts],
     ['Published', b.year],
     ['Kind', b.kind],
     ['Source', b.source],
     ['Licence', b.licence],
+    ['Cover', coverCredit(b.id)],
     here ? ['On this phone', sizeLabel(here.size)] : ['Download', b.size ? sizeLabel(b.size * 1024) : undefined],
   ].filter((f): f is [string, string] => !!f[1]);
 
   // The numbers under the title (as the mockup's 61 chapters · 11 h to listen): how it's divided, how long it plays,
   // when it was written, at most three.
+  // A story in both languages has a button for each, in place of its language among the numbers.
+  const switches = !!b.other && (langs.includes('ta') || b.lang === 'ta');
   const stats = [
     b.parts ? splitCount(b.parts) : null,
     b.librivox ? [shortLength(b.librivox[1]), 'to listen'] : null,
     b.year ? [b.year, 'published'] : null,
-    [b.lang === 'ta' ? 'Tamil' : 'English', 'language'],
+    switches ? null : [b.lang === 'ta' ? 'Tamil' : 'English', 'language'],
   ]
     .filter((x): x is [string, string] => !!x)
     .slice(0, 3);
@@ -164,6 +190,10 @@ export default function BookPage() {
   const lead = words.length > 1 ? words.slice(0, -1).join(' ') + ' ' : '';
   const last = words[words.length - 1]!;
   const tamilTitle = hasTamil(b.title);
+  // A long Tamil word (about 0.9 of the size a letter, the pulli apart) has to stand on one line at any text size:
+  // Android breaks one that doesn't fit, between any two letters.
+  const longest = tamilTitle ? Math.max(...words.flatMap((w) => w.split('-')).map((w) => w.replace(/\u0BCD/g, '').length)) : 0;
+  const titleSize = Math.min(32, Math.max(20, Math.floor((screen.width - 2 * GUTTER) / (longest * 0.9 * Math.min(Math.max(screen.fontScale, 1), 1.2)))));
 
   return (
     <View style={{ flex: 1, backgroundColor: C.page }}>
@@ -171,18 +201,19 @@ export default function BookPage() {
         {/* A soft panel in the book's colour behind the cover (DESIGN.md: warm and bold's book page). */}
         <View style={{ position: 'absolute', top: -80, left: 0, right: 0, height: 80 + 196, backgroundColor: panel, borderBottomLeftRadius: R.panel, borderBottomRightRadius: R.panel }} />
         <Grow style={{ alignItems: 'center', paddingTop: 4 }}>
-          <Book3D b={b} width={164} over={<Ribbon on={saved} />} />
+          <Book3D b={b} width={164} behind={<Ribbon on={saved} />} />
         </Grow>
 
         <Rise reveal i={3} style={{ alignItems: 'center', paddingHorizontal: GUTTER, paddingTop: 30 }}>
-          <T v="display" accessibilityRole="header" accessibilityLabel={b.title} style={{ textAlign: 'center', fontSize: 32, lineHeight: tamilTitle ? 52 : 36, letterSpacing: -0.6 }}>
+          {/* Across the page, as below: shrunk to fit, a long last word was dropped (The Inspector-General). */}
+          <T v="display" accessibilityRole="header" accessibilityLabel={b.title} style={{ alignSelf: 'stretch', textAlign: 'center', fontSize: titleSize, lineHeight: tamilTitle ? Math.round(titleSize * 1.625) : 36, letterSpacing: tamilTitle ? 0 : -0.6 }}>
             {lead}
             <Text style={{ fontFamily: fontFor(F.italic, last), color: C.flame, letterSpacing: -0.3 }}>{last}</Text>
           </T>
-          {b.roman ? (
+          {(b.roman ?? b.inEnglish) ? (
             // Across the page: shrunk to fit, Android measured the italic short and dropped its last word.
             <T v="body" color={C.ink2} style={{ alignSelf: 'stretch', textAlign: 'center', fontFamily: F.italic, fontSize: 18, marginTop: 4 }}>
-              {b.roman}
+              {b.roman ?? b.inEnglish}
             </T>
           ) : null}
           {/* Everything by the author: the free library's books and any in print. */}
@@ -199,6 +230,20 @@ export default function BookPage() {
             {by && !b.mine ? <Icon name="chevron-right" size={20} color={C.mute} /> : null}
           </Tap>
         </Rise>
+
+        {switches ? (
+          <Rise reveal i={4} style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 12, marginBottom: 4 }}>
+            <Segmented
+              label="Language"
+              options={[
+                { id: 'en', label: 'English' },
+                { id: 'ta', label: 'தமிழ்' },
+              ]}
+              value={b.lang}
+              onChange={() => router.setParams({ id: b.other! })}
+            />
+          </Rise>
+        ) : null}
 
         {stats.length > 1 ? (
           <Rise reveal i={4} style={{ flexDirection: 'row', marginHorizontal: GUTTER, marginTop: 14 }}>
@@ -217,7 +262,7 @@ export default function BookPage() {
 
         <Rise reveal i={4} style={{ marginHorizontal: GUTTER, marginTop: 20, flexDirection: big ? 'column' : 'row', gap: 10 }}>
           {/* A book with nothing to read inside the app offers no Read (PLAN.md section 2). */}
-          {canRead(b) ? <Button label={readLabel} icon={comic ? 'auto-stories' : 'menu-book'} style={big ? undefined : { flex: 1.25 }} onPress={read} /> : null}
+          {canRead(b) ? <Button label={readLabel} icon={comic ? 'auto-stories' : 'menu-book'} style={big ? undefined : { flex: at > 0.005 ? 1.6 : 1.25 }} onPress={read} /> : null}
           {/* Pictures aren't read aloud. */}
           {comic ? null : <Button kind="outline" label={fetching ? 'Getting it…' : 'Listen'} icon={b.audiobook ? 'headphones' : 'record-voice-over'} style={big ? undefined : { flex: 1 }} onPress={listen} />}
         </Rise>

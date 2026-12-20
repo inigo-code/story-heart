@@ -13,7 +13,7 @@ import { SHELVES, entry, percentOf, remove, shelve, useDiary } from '@/lib/diary
 import type { BookRef, Entry, Shelf } from '@/lib/diary';
 
 import { openLog } from './log';
-import { RefCover, artOf } from './refCover';
+import { RefCover, artOf, refTint } from './refCover';
 import { EASE_OUT, SheetBackdrop, SheetModal, SheetPressable, Tap, tick } from './motion';
 import { Icon, T } from './parts';
 import type { IconName } from './parts';
@@ -23,7 +23,7 @@ import { toast } from './toast';
 // The diary's pieces: a book's cover whatever its source, the shelf sheet (Story Heart's own: three books stood side
 // by side, and the one you pick slides onto its shelf), the Continue card and a shelf's tile.
 
-export { RefCover, artOf };
+export { RefCover, artOf, refTint };
 
 const RM = ReduceMotion.System;
 
@@ -264,14 +264,7 @@ export function EntryTile({ e, width }: { e: Entry; width: number }) {
       accessibilityRole="button"
       accessibilityLabel={`${e.book.title}, ${e.book.authors}. ${progressLine(e)}`}
       style={{ width }}>
-      <View>
-        <RefCover b={e.book} width={width} />
-        {e.shelf === 'reading' && e.percent > 0 ? (
-          <View style={styles.tilePct}>
-            <T v="small" color={C.white} allowFontScaling={false}>{`${percentOf(e.percent)}%`}</T>
-          </View>
-        ) : null}
-      </View>
+      <RefCover b={e.book} width={width} />
       <View style={{ ...PLANK, marginLeft: -8, marginRight: -8 }} />
       <T v="metaM" numberOfLines={2} style={{ marginTop: 6 }}>
         {e.book.title}
@@ -279,6 +272,15 @@ export function EntryTile({ e, width }: { e: Entry; width: number }) {
       <T v="meta" color={C.ink2} numberOfLines={1}>
         {e.book.authors}
       </T>
+      {/* How far along, under the book: nothing is drawn over a cover, whose title may stand anywhere. */}
+      {e.shelf === 'reading' && e.percent > 0 ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 5 }}>
+          <View style={{ flex: 1, height: 4, borderRadius: R.pill, backgroundColor: C.line, overflow: 'hidden' }}>
+            <View style={{ width: `${Math.max(3, percentOf(e.percent))}%`, height: 4, borderRadius: R.pill, backgroundColor: C.flame }} />
+          </View>
+          <T v="small" color={C.ink2}>{`${percentOf(e.percent)}%`}</T>
+        </View>
+      ) : null}
     </Tap>
   );
 }
@@ -288,5 +290,4 @@ export const onShelf = (key: string) => entry(key)?.shelf;
 
 const styles = StyleSheet.create({
   band: { position: 'absolute', left: 0, right: 0, height: 2 },
-  tilePct: { position: 'absolute', left: 6, bottom: 6, paddingHorizontal: 6, minHeight: 20, borderRadius: R.pill, backgroundColor: 'rgba(17,17,17,0.78)', justifyContent: 'center' },
 });

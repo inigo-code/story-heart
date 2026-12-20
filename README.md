@@ -101,7 +101,7 @@ The APK is for ARM phones, which is nearly every Android phone. **Google Play** 
 
 ## 📜 Sources
 
-- English books: [Project Gutenberg](https://www.gutenberg.org/) (public domain in the US), with covers from [Standard Ebooks](https://standardebooks.org/).
+- English books: [Project Gutenberg](https://www.gutenberg.org/) (public domain in the US), with the classics' painted covers from [Standard Ebooks](https://standardebooks.org/) (CC0).
 - Tamil books: [Tamil Wikisource](https://ta.wikisource.org/), the nationalised works of the Government of Tamil Nadu (CC0), with Wikisource's own CC BY-SA 4.0 transcription credits inside each book.
 - Audiobooks: [LibriVox](https://librivox.org/) volunteers (public domain). Podcasts belong to their makers.
 - Book search: Open Library and Google Books. Dictionary: [Open English WordNet](https://en-word.net/) (CC BY 4.0) and Wiktionary (CC BY-SA).

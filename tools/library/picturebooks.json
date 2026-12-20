@@ -1,0 +1,804 @@
+{
+ "books": {
+  "my-friends": {
+   "en": "My Friends",
+   "ta": "என் நண்பர்கள்",
+   "fix": {
+    "ta": [
+     [
+      "தியவர்கள்",
+      "முதியவர்கள்"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 433,
+    "w": 640,
+    "bg": "#0C6B45",
+    "fg": "#FFF4D6"
+   },
+   "about": "A child counts up friends of every kind, with tails, with wings, with no feet at all, and then names the very best one."
+  },
+  "wild-cat": {
+   "en": "Wild Cat! Wild Cat!",
+   "ta": "காட்டுப் பூனை! காட்டுப் பூனை!",
+   "fix": {
+    "ta": [
+     [
+      "Cat பளிங்குப்",
+      "Cat\nபளிங்குப்"
+     ],
+     [
+      "Cat மேகச்",
+      "Cat\nமேகச்"
+     ],
+     [
+      "Leopard பனிச்சிறுத்தை",
+      "Leopard\nபனிச்சிறுத்தை"
+     ],
+     [
+      "Leopard பல்லாஸ்",
+      "Leopard\nபல்லாஸ்"
+     ],
+     [
+      "Cat பாலைவனப்",
+      "Cat\nபாலைவனப்"
+     ],
+     [
+      "Cat நிகண்டுப்",
+      "Cat\nநிகண்டுப்"
+     ],
+     [
+      "Caracal சிவிங்கிப்",
+      "Caracal\nசிவிங்கிப்"
+     ],
+     [
+      "Lynx மீன்பிடிப்",
+      "Lynx\nமீன்பிடிப்"
+     ],
+     [
+      "Cat துறுப்பன்",
+      "Cat\nதுறுப்பன்"
+     ],
+     [
+      "Cat தங்க",
+      "Cat\nதங்க"
+     ],
+     [
+      "Cat காட்டுப்",
+      "Cat\nகாட்டுப்"
+     ],
+     [
+      "காட்டுப்பூனைகள் மீன்",
+      "காட்டுப் பூனைகள் மீன்"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 28,
+    "w": 705,
+    "bg": "#F08A24",
+    "fg": "#231A12"
+   },
+   "about": "Stripes, spots, manes and hairy ears: meet the wild cats, from the tiger to the smallest wild cat in the world."
+  },
+  "moon-and-cap": {
+   "en": "The Moon and The Cap",
+   "ta": "நிலாவும் தொப்பியும்",
+   "fix": {
+    "ta": [
+     [
+      "அன்றிரவு நானும் நிலவும் புன்னகை செய்தோம். நாங்கள் மகிழ்ச்சியாக இருந்தோம். அவரவர் தொப்பியை அணிந்துகொண்டு",
+      "அன்றிரவு நானும் நிலவும் அவரவர் தொப்பியை அணிந்துகொண்டு புன்னகை செய்தோம். நாங்கள் மகிழ்ச்சியாக இருந்தோம்."
+     ]
+    ]
+   },
+   "cover": {
+    "x": 232,
+    "w": 600,
+    "bg": "#27476E",
+    "fg": "#FFF8DC",
+    "plain": true
+   },
+   "about": "A new blue cap blows away and lands in an old Pipal tree. That night the moon comes up and tries it on."
+  },
+  "kite": {
+   "en": "The Kite",
+   "ta": "காத்தாடி!",
+   "cover": {
+    "x": 463,
+    "w": 610,
+    "bg": "#D93A2B",
+    "fg": "#FFF4DC"
+   },
+   "thanks": {
+    "support": "P.A.N.I. Foundation"
+   },
+   "about": "A red kite comes floating down, and the chase is on: through a house, past the hay and the market, and away."
+  },
+  "susheelas-kolams": {
+   "en": "Susheela's Kolams",
+   "ta": "சுசீலாவின் கோலங்கள்",
+   "fix": {
+    "ta": [
+     [
+      "வரைன்தாள்",
+      "வரைந்தாள்"
+     ],
+     [
+      "இல்லோரரும்",
+      "எல்லோரும்"
+     ],
+     [
+      "நினைக்கிரீர்கள்",
+      "நினைக்கிறீர்கள்"
+     ],
+     [
+      "எதர்சியான",
+      "எதேச்சையான"
+     ],
+     [
+      "யென்ன",
+      "என்ன"
+     ],
+     [
+      "வண்ணமயமானக் கோலம்",
+      "வண்ணமயமான கோலம்"
+     ],
+     [
+      "பள்ளிகூடங்களிலும்",
+      "பள்ளிக்கூடங்களிலும்"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 433,
+    "w": 640,
+    "bg": "#C4206B",
+    "fg": "#FFF1DA"
+   },
+   "thanks": {
+    "note": "Made in a workshop of authors and illustrators held by Pratham Books."
+   },
+   "about": "Susheela draws her kolams on floors, on trains, even on kites. Then the Air Force asks her to draw one in the sky."
+  },
+  "not-afraid": {
+   "en": "I Am Not Afraid!",
+   "ta": "நான் பயப்படவில்லை!",
+   "cover": {
+    "x": 20,
+    "w": 600,
+    "bg": "#0E0E12",
+    "fg": "#B9DCF5"
+   },
+   "thanks": {
+    "print": "Parag (Promoting Innovative Publishing in Education)",
+    "note": "Part of the Pratham Books lab with Srishti School of Art, Design and Technology, Bangalore."
+   },
+   "about": "Out alone in the dark, a girl hears creaks and footsteps and finds out what each one is.",
+   "ta_about": "Every line is in English and Tamil, one under the other."
+  },
+  "ammachis-machines": {
+   "en": "Ammachi's Amazing Machines",
+   "ta": "அம்மாச்சியின் அதிசய இயந்திரங்கள்",
+   "fix": {
+    "ta": [
+     [
+      "அம்மாச்சியின் பர்பி",
+      "¶அம்மாச்சியின் பர்பி"
+     ]
+    ],
+    "en": [
+     [
+      "\" YAY!\"",
+      "\"YAY!\""
+     ]
+    ]
+   },
+   "cover": {
+    "x": 254,
+    "w": 600,
+    "bg": "#F6F4C7",
+    "fg": "#2B4426",
+    "plain": true
+   },
+   "thanks": {
+    "support": "Oracle",
+    "editor": "Vinayak Varma",
+    "art": "Vinayak Varma"
+   },
+   "about": "Sooraj and his grandmother make coconut barfi with Ammachi’s clever machines, from the top of the tree to the plate. Can you spot the simple machines they use?."
+  },
+  "haircut-day": {
+   "en": "Annual Haircut Day",
+   "ta": "வருடாந்திர முடிதிருத்தும் நாள்",
+   "fix": {
+    "ta": [
+     [
+      "முடிதிருத்துபரிடம்",
+      "முடிதிருத்துபவரிடம்"
+     ],
+     [
+      "முடிதிருப்பவரோ",
+      "முடிதிருத்துபவரோ"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 0,
+    "w": 620,
+    "bg": "#FECB00",
+    "fg": "#1B1410",
+    "plain": true
+   },
+   "about": "Once a year Sringeri Srinivas has his very long hair cut, and this year nobody has the time. Then he wakes a tiger."
+  },
+  "angry-akku": {
+   "en": "Angry Akku",
+   "ta": "அக்கூவின் ஆத்திரம்",
+   "fix": {
+    "ta": [
+     [
+      "ஒரு வடைகூடச் சாப்பிடலாம்! 5.",
+      "ஒரு வடைகூடச் சாப்பிடலாம்!\n5."
+     ],
+     [
+      "பல...\" இது",
+      "பல... \"இது"
+     ]
+    ],
+    "en": [
+     [
+      "said Akku.\" She",
+      "said Akku. \"She"
+     ],
+     [
+      "Sing it aloud! 10.",
+      "Sing it aloud!\n10."
+     ]
+    ]
+   },
+   "cover": {
+    "x": 340,
+    "w": 640,
+    "bg": "#CF2530",
+    "fg": "#FFEBD2"
+   },
+   "thanks": {
+    "support": "Oracle"
+   },
+   "about": "School is over, everyone is happy, and Akku is furious. Her father asks gently what happened. With ten things to try when you’re angry.",
+   "join": [
+    3
+   ]
+  },
+  "rainbow-sambar": {
+   "en": "Rainbow Sambar",
+   "ta": "வானவில் சாம்பார்",
+   "cover": {
+    "x": 10,
+    "w": 600,
+    "bg": "#FEC81D",
+    "fg": "#3A2A86",
+    "plain": true
+   },
+   "thanks": {
+    "art": "Amitabh Kumar"
+   },
+   "about": "Violet onions, green drumsticks, yellow dal, red tomatoes: Bhavya shows her Paati how to cook a sambar in every colour."
+  },
+  "uma-versus-upma": {
+   "en": "Uma Versus Upma",
+   "ta": "உமாவும், உப்புமாவும்",
+   "fix": {
+    "ta": [
+     [
+      "தான்அந்த",
+      "தான் அந்த"
+     ],
+     [
+      "கைகுட்டையாக்கி",
+      "கைக்குட்டையாக்கி"
+     ],
+     [
+      "ரசித்துப் சாப்பிடுவார்கள்",
+      "ரசித்துச் சாப்பிடுவார்கள்"
+     ],
+     [
+      "முடியாது அங்கே",
+      "முடியாது. அங்கே"
+     ],
+     [
+      "முடியாதுஅதற்கு",
+      "முடியாது. அதற்கு"
+     ],
+     [
+      "போட்டு கொள்ள",
+      "போட்டுக் கொள்ள"
+     ],
+     [
+      "போட்டு கொண்டாள்",
+      "போட்டுக் கொண்டாள்"
+     ],
+     [
+      "\" போய் வருகிறேன்",
+      "\"போய் வருகிறேன்"
+     ],
+     [
+      "அட! இஞ்சித் துண்டு!",
+      "அட! இஞ்சித் துண்டு!’"
+     ],
+     [
+      "ஆ, ஊ ...",
+      "ஆ, ஊ..."
+     ],
+     [
+      "\" உமா!",
+      "\"உமா!"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 236,
+    "w": 600,
+    "bg": "#FFD75A",
+    "fg": "#33241A",
+    "plain": true,
+    "tint": true
+   },
+   "thanks": {
+    "editor": "Yamini Vijayan",
+    "art": "Somesh Kumar"
+   },
+   "about": "Dosas make good hankies and vadas make good rings. Uma will do anything with her breakfast but eat it, until the day of the upma."
+  },
+  "butterfly-smile": {
+   "en": "A Butterfly Smile",
+   "ta": "புன்னகைக்கும் பட்டாம்பூச்சி!",
+   "fix": {
+    "en": [
+     [
+      "formore",
+      "for more"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 290,
+    "w": 600,
+    "bg": "#C5265B",
+    "fg": "#FFEFD8"
+   },
+   "thanks": {
+    "support": "Oracle",
+    "editor": "Bijal Vachharajani",
+    "art": "Vinayak Varma"
+   },
+   "about": "Kavya is new to the city and too shy to speak in class. But she knows all about butterflies. With ways to bring butterflies to your own window."
+  },
+  "book-for-puchku": {
+   "en": "A Book for Puchku",
+   "ta": "புச்குவுக்கு ஒரு புத்தகம்",
+   "fix": {
+    "ta": [
+     [
+      "கிசுகிசுத்தாள் போல்ட்டு",
+      "கிசுகிசுத்தான் போல்ட்டு"
+     ],
+     [
+      "அது வரை. உனக்கு",
+      "அது வரை, உனக்கு"
+     ]
+    ],
+    "en": [
+     [
+      "a line And a letter",
+      "a line,\nAnd a letter"
+     ],
+     [
+      "another. Then a word!",
+      "another.\nThen a word!"
+     ],
+     [
+      "And another, A sentence.",
+      "And another,\nA sentence."
+     ]
+    ]
+   },
+   "cover": {
+    "x": 237,
+    "w": 600,
+    "bg": "#6E3A94",
+    "fg": "#FFF0C9"
+   },
+   "thanks": {
+    "art": "Maithili Doshi"
+   },
+   "about": "Puchku has read every book she can reach in the library. The rest are on the high shelves, and she needs a plan."
+  },
+  "jadav": {
+   "en": "Jadav and the Tree-Place",
+   "ta": "ஜாதவின் காடு",
+   "fix": {
+    "ta": [
+     [
+      "கடினமாக வேலையாகஇருந்தது",
+      "கடினமான வேலையாக இருந்தது"
+     ],
+     [
+      "இப்பொது",
+      "இப்போது"
+     ],
+     [
+      "காற்றுமாறியது",
+      "காற்று மாறியது"
+     ],
+     [
+      "வேலை ய்யும்போது",
+      "வேலை செய்யும்போது"
+     ],
+     [
+      "நடுகிறார்..",
+      "நடுகிறார்."
+     ],
+     [
+      "பாம்புகள்இறந்து",
+      "பாம்புகள் இறந்து"
+     ],
+     [
+      "அளவில்மூங்கில்",
+      "அளவில் மூங்கில்"
+     ],
+     [
+      "சிரமங்களைஅனுபவித்து",
+      "சிரமங்களை அனுபவித்து"
+     ],
+     [
+      "வளர்ந்திருக்கினறன",
+      "வளர்ந்திருக்கின்றன"
+     ],
+     [
+      "எங்கெல்லாம் காலி",
+      "எங்கெல்லாம் காலியிடங்கள் உள்ளனவோ, அங்கெல்லாம் மரங்களை நடுகிறார்."
+     ],
+     [
+      "சென்றுஇன்னொரு",
+      "சென்று இன்னொரு"
+     ],
+     [
+      " (அடுத்த பக்கத்தில் தொடர்கிறது)",
+      ""
+     ],
+     [
+      "(முந்தைய பக்கத்தின் தொடர்ச்சி)",
+      ""
+     ],
+     [
+      "ஒர் ஆரோக்கியமான",
+      "ஓர் ஆரோக்கியமான"
+     ],
+     [
+      "சாப்பிடும, சில",
+      "சாப்பிடும், சில"
+     ],
+     [
+      "புத்தகத்தில எழுதி",
+      "புத்தகத்தில் எழுதி"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 330,
+    "w": 600,
+    "bg": "#2F6473",
+    "fg": "#FBE9D2"
+   },
+   "thanks": {
+    "support": "Oracle Giving Initiative",
+    "editor": "Bijal Vachharajani"
+   },
+   "about": "The story of Jadav Payeng, who found snakes dying on bare sand beside the Brahmaputra and began to plant trees, until there was a forest."
+  },
+  "poori-puff": {
+   "en": "Why Does A Poori Puff Up?",
+   "ta": "பூரி உப்புவது ஏன்?",
+   "fix": {
+    "ta": [
+     [
+      "சைகிள்",
+      "சைக்கிள்"
+     ],
+     [
+      "பருமனாகாவும்",
+      "பருமனாகவும்"
+     ],
+     [
+      "பூர்த்தியாக போது",
+      "பூர்த்தியாகும் போது"
+     ],
+     [
+      "க்லூட்டன் வரிவடிவம் தலைப்புடன் ",
+      ""
+     ],
+     [
+      "க்லூட்ட",
+      "க்ளூட்ட"
+     ],
+     [
+      "க்ளுட்டநை",
+      "க்ளூட்டனை"
+     ],
+     [
+      "எழும்பிகிறது",
+      "எழும்புகிறது"
+     ],
+     [
+      "தட்டில் போடுகிறார்",
+      "தட்டில் போடுகிறார்."
+     ],
+     [
+      "ப்ரோட்டின்கள்",
+      "ப்ரோட்டீன்கள்"
+     ],
+     [
+      " (வரிவடிவங்கள்) பரிசோதனை:",
+      ""
+     ],
+     [
+      "இழுபதும்",
+      "இழுபடும்"
+     ],
+     [
+      "(.உருமாரும்) தன்மையைக் காட்டுகிறது",
+      "(உருமாறும்) தன்மையைக் காட்டுகிறது."
+     ],
+     [
+      "ரூசிகரமான",
+      "ருசிகரமான"
+     ],
+     [
+      "கோதுமைகிடைத்துள்ளது",
+      "கோதுமை கிடைத்துள்ளது"
+     ],
+     [
+      "ட்யாமாஸ்கஸ்",
+      "டமாஸ்கஸ்"
+     ],
+     [
+      "எண்ணைய",
+      "எண்ணெய"
+     ],
+     [
+      "எண்ணை",
+      "எண்ணெய்"
+     ],
+     [
+      "என்கிறார் அம்மா, இவை",
+      "என்கிறார் அம்மா. இவை"
+     ]
+    ],
+    "en": [
+     [
+      "shreekhand– poori",
+      "shreekhand-poori"
+     ],
+     [
+      "aaloo-poori. finger",
+      "aaloo-poori. Finger"
+     ],
+     [
+      "aloo– dahi",
+      "aloo-dahi"
+     ],
+     [
+      "if the poori is rolled",
+      "If the poori is rolled"
+     ],
+     [
+      "Damaskas",
+      "Damascus"
+     ],
+     [
+      "the same sight",
+      "the same site"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 110,
+    "w": 640,
+    "bg": "#2E5AA6",
+    "fg": "#FFF3DC"
+   },
+   "thanks": {
+    "support": "Oracle Giving Initiative"
+   },
+   "about": "Aditi and Aarav watch pooris being made and ask why each one puffs up. The answer is in the flour, the water and the heat."
+  },
+  "biryani": {
+   "en": "Dum Dum-a-Dum Biryani!",
+   "ta": "தம்-தம்-த-தம் பிரியாணி!",
+   "fix": {
+    "ta": [
+     [
+      "1.5.கப்",
+      "1.5 கப்"
+     ],
+     [
+      "அவ்வளவுதான்\"",
+      "அவ்வளவுதான்.\""
+     ],
+     [
+      "சாப்பிடலாமா?'",
+      "சாப்பிடலாமா?\""
+     ],
+     [
+      "ஏலக்காயைச் சேர்க்கவும்",
+      "ஏலக்காயைச் சேர்க்கவும்."
+     ],
+     [
+      "வடிகட்டி மூலம்",
+      "வடிகட்டி* மூலம்"
+     ],
+     [
+      "ஹண்டியில்*",
+      "ஹண்டியில்"
+     ],
+     [
+      "* நீரை வடிகட்டுவதற்காகக் கீழே சிறு துளைகளைக் கொண்ட ஒரு பாத்திரம்",
+      ""
+     ],
+     [
+      "பிரியாணி பரிமாறத் தயார்!",
+      "பிரியாணி பரிமாறத் தயார்!¶* வடிகட்டி: நீரை வடிகட்டுவதற்காகக் கீழே சிறு துளைகளைக் கொண்ட ஒரு பாத்திரம்"
+     ],
+     [
+      "வெங்காயங்கள் 2. 9",
+      "வெங்காயங்கள்\n2. 9"
+     ]
+    ],
+    "en": [
+     [
+      "kitchen everyday",
+      "kitchen every day"
+     ],
+     [
+      "have to have to make",
+      "have to make"
+     ],
+     [
+      "a colander*. 9. In",
+      "a colander*.\n9. In"
+     ],
+     [
+      "onions 2. 9 florets 3. 6",
+      "onions\n2. 9 florets\n3. 6"
+     ],
+     [
+      "people 5. 16",
+      "people\n5. 16"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 130,
+    "w": 640,
+    "bg": "#25915A",
+    "fg": "#FFFBC4"
+   },
+   "thanks": {
+    "support": "Oracle Giving Initiative",
+    "editor": "Roopa Pai",
+    "art": "Kaveri Gopalakrishnan"
+   },
+   "about": "Ammi is ill and twenty-four hungry guests are two hours away. Basha has a recipe for four, and some sums to do."
+  },
+  "arya": {
+   "en": "Arya in the Cockpit",
+   "ta": "கேப்டன் ஆர்யா",
+   "fix": {
+    "ta": [
+     [
+      "விமானம் ஒட்டியபோது",
+      "விமானம் ஓட்டியபோது"
+     ],
+     [
+      "ராஜுவின் கதையைப் படிக்க இங்கே க்ளிக் செய்யவும்",
+      ""
+     ],
+     [
+      "அறையில்(Cockpit)",
+      "அறையில் (Cockpit)"
+     ],
+     [
+      "’மெட்ராஸ்",
+      "‘மெட்ராஸ்"
+     ],
+     [
+      "இந்தியாவின் பஞ்சாபில்",
+      "இந்தியாவின் ஹரியானாவில்"
+     ]
+    ],
+    "en": [
+     [
+      "Kummudammal",
+      "Kumudammal"
+     ],
+     [
+      "Click here to read Raju's version of the story.",
+      ""
+     ]
+    ]
+   },
+   "cover": {
+    "x": 80,
+    "w": 640,
+    "bg": "#F4BE2A",
+    "fg": "#1C2F45"
+   },
+   "thanks": {
+    "support": "Oracle",
+    "editor": "Payal Dhar",
+    "art": "Kaveri Gopalakrishnan"
+   },
+   "about": "Arya wants to fly: first as a trapeze artist, then as an astronaut, then as a pilot. With the true stories of the women she looks up to.",
+   "card": "rgba(146,178,96,.26)"
+  },
+  "muttajji": {
+   "en": "How Old is Muttajji?",
+   "ta": "முத்தஜ்ஜியின் வயது என்ன?",
+   "fix": {
+    "ta": [
+     [
+      "1942! *",
+      "1942!*"
+     ],
+     [
+      "84 * ஆண்டு",
+      "84* ஆண்டு"
+     ],
+     [
+      "முத்தஜ்ஜி 1916-ல்",
+      "முத்தஜ்ஜி 1916*-ல்"
+     ],
+     [
+      "சுமார் 1911-ல் அது",
+      "சுமார் 1911**-ல் அது"
+     ],
+     [
+      "100 * வயது",
+      "100* வயது"
+     ],
+     [
+      "முதல்மின்சார",
+      "முதல் மின்சார"
+     ],
+     [
+      "கர்நாடகாமற்றும்",
+      "கர்நாடகா மற்றும்"
+     ]
+    ],
+    "en": [
+     [
+      "Putta.\" Electric",
+      "Putta. \"Electric"
+     ],
+     [
+      "if we add five",
+      "If we add five"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 215,
+    "w": 780,
+    "bg": "#1F9CBE",
+    "fg": "#FFF6E4"
+   },
+   "thanks": {
+    "support": "Oracle Giving Initiative"
+   },
+   "about": "Nobody knows how old great-grandmother is. Putta and Putti work it out from her memories, and walk through India’s history on the way."
+  }
+ }
+}

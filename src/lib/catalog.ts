@@ -2,14 +2,14 @@ import type { CoverArt } from '@/ui/cover';
 import { artFor } from '@/ui/cover';
 
 import { articleBook } from './articles';
+import { realCover } from './covers';
 import { mineBook } from './mybooks';
 
 // A first, hand-picked shelf of the free library: real public-domain and nationalised books for every kind of reader,
 // with Tamil books as one shelf among them. Each is out of copyright in India as well as where it was written. Milestones 3 and 4 replace this with the catalogue built by script (PLAN.md section 5), and
 // downloads; until then these power the home and the library so a first day is never empty.
 //
-// English covers are Standard Ebooks' (public domain), loaded from their site; with no connection the app prints its
-// own cover instead, as it does for every Tamil book.
+// English classics have real covers where Standard Ebooks made one (covers.ts); every other book gets the app's own.
 
 export type Lang = 'ta' | 'en';
 
@@ -20,7 +20,15 @@ export type Book = {
   roman?: string;
   author: string;
   authorRoman?: string;
+  /** The story's name in English, under a Tamil picture book's title and found by search. */
+  inEnglish?: string;
   translator?: string;
+  /** A picture book's edition in the other language. Lists show a story once (booksIn); its page has a button for each. */
+  other?: string;
+  /** Who drew a picture book's pictures. */
+  illustrator?: string;
+  /** How much there is to read on a picture book's page, 1 (a few words) to 4. */
+  level?: 1 | 2 | 3 | 4;
   lang: Lang;
   year?: string;
   /** How the book is divided, as its own pages say: "5 parts", "12 stories". */
@@ -54,8 +62,7 @@ export type Book = {
   mine?: boolean;
 };
 
-const SE = 'https://standardebooks.org/images/covers/';
-// The hand-picked English books keep Standard Ebooks' covers (CC0 art) but download from Project Gutenberg: since
+// The hand-picked English books have Standard Ebooks' covers (CC0 art) but download from Project Gutenberg: since
 // December 2026 Standard Ebooks answers an app's download with a "Your download has started" page and a one-time token,
 // not the book, and that page carries a link that bans the address that follows it for 24 hours.
 // Project Gutenberg's books come from its official mirror, never www.gutenberg.org: the main site is for people
@@ -100,7 +107,6 @@ export const BOOKS: Book[] = [
     licence: PG_LICENCE,
     epub: pg(1342, true),
     art: { bg: '#F29FB4', fg: '#5A0F2A', kind: 'dots' },
-    cover: SE + 'jane-austen_pride-and-prejudice/495dd49502f1fd5609a27a16f5af2f0a387accb4/cover@2x.jpg',
   },
   {
     id: 'sherlock-holmes',
@@ -117,7 +123,6 @@ export const BOOKS: Book[] = [
     licence: PG_LICENCE,
     epub: pg(1661),
     art: { bg: '#1B2B5E', fg: '#F7C843', kind: 'rings' },
-    cover: SE + 'arthur-conan-doyle_the-adventures-of-sherlock-holmes/a8e833d443c0db97e1e05312725bbf2a406f0df8/cover@2x.jpg',
   },
   {
     id: 'gitanjali',
@@ -134,7 +139,6 @@ export const BOOKS: Book[] = [
     licence: PG_LICENCE,
     epub: pg(7164),
     art: { bg: '#F6D9A8', fg: '#B23A1E', kind: 'petals' },
-    cover: SE + 'rabindranath-tagore_gitanjali/337bdd3d8aaf8d3700e9bfc1b9eb354fe56d718f/cover@2x.jpg',
   },
   {
     id: 'jungle-book',
@@ -151,7 +155,6 @@ export const BOOKS: Book[] = [
     licence: PG_LICENCE,
     epub: pg(236, true),
     art: { bg: '#2F6B3B', fg: '#F6E7B0', kind: 'grid' },
-    cover: SE + 'rudyard-kipling_the-jungle-book/4d3d870b2c7a93b6d2fdb83776d22b4451cde89b/cover@2x.jpg',
   },
   {
     id: 'alice',
@@ -168,7 +171,6 @@ export const BOOKS: Book[] = [
     licence: PG_LICENCE,
     epub: pg(11),
     art: { bg: '#5B7FFF', fg: '#FFE6F0', kind: 'grid' },
-    cover: SE + 'lewis-carroll_alices-adventures-in-wonderland_john-tenniel/6646aa82efefe0c673971c9df73c778c6f87d383/cover@2x.jpg',
   },
   {
     id: 'hound-of-the-baskervilles',
@@ -436,6 +438,7 @@ export const BOOKS: Book[] = [
 // LibriVox's recordings of the library's books (tools/library/make_librivox.py): `pg:<number>` or `id:<hand-picked id>`.
 const LIBRIVOX = (require('./librivox.json') as { books: Record<string, [number, number, number]> }).books;
 for (const b of BOOKS) {
+  b.cover = realCover(b.id);
   const lv = LIBRIVOX[`id:${b.id}`];
   if (lv) {
     b.librivox = lv;
@@ -472,6 +475,7 @@ function pgBook(data: GutenbergData, [n, title, author, translator, kind, tags, 
     licence: PG_LICENCE,
     tags: tags.map((t) => data.tags[t]!),
     art: artFor(id),
+    cover: realCover(id),
     epub: pgEpub(n, !!plain || size > PG_PICTURES_MAX_KB),
     // The text-only file's size isn't in the list, so a book switched to it shows none.
     size: plain || size <= PG_PICTURES_MAX_KB ? size : undefined,
@@ -555,8 +559,21 @@ type FtData = { made: string; tags: string[]; licences: Record<string, string>; 
 const IA_FILES = 'https://archive.org/download';
 let ftCache: { list: Book[]; byId: Map<string, Book> } | null = null;
 
-function ftBook(data: FtData, [n, title, author, kind, tags, year, item, epub, code, ver, size, cover, about]: FtRow): Book {
+// The site names some books "Title – novel – author": the kind and the author stand under the title already.
+const FT_KINDS = /^(நாவல்|சிறுவர் நாவல்|சிறுகதைகள்|சிறுகதை|சிறுகதைத் தொகுப்பு|கதைகள்|கட்டுரைகள்|கட்டுரை|கட்டுரைகள், கவிதைகள்|கவிதைகள்|குறுங்கவிதைகள்|இலக்கியம்|சங்க இலக்கியம்|வரலாறு|வாழ்க்கை வரலாறு|அறிவியல்|ஆன்மிகம்|சொற்பொழிவுகள்)$/;
+function ftTitle(title: string, author: string) {
+  const bare = (t: string) => t.replace(/[\s.]+/g, '');
+  const parts = title.split(/\s+–\s+/);
+  if (parts.length > 2 && bare(parts[parts.length - 1]!) === bare(author)) {
+    parts.pop();
+    if (parts.length > 1 && FT_KINDS.test(parts[parts.length - 1]!.trim())) parts.pop();
+  }
+  return parts.join(' – ');
+}
+
+function ftBook(data: FtData, [n, named, author, kind, tags, year, item, epub, code, ver, size, cover, about]: FtRow): Book {
   const id = `ft-${n}`;
+  const title = ftTitle(named, author);
   const name = data.licences[code] ?? code;
   return {
     id,
@@ -579,12 +596,20 @@ function ftBook(data: FtData, [n, title, author, kind, tags, year, item, epub, c
 function freeTamil() {
   if (ftCache) return ftCache;
   const data = require('./freetamil.json') as FtData;
-  // A book already offered (hand-picked, or from Wikisource) isn't offered twice. By its title alone, spaces and
-  // marks aside: the two sources write an author differently ("அறிஞர் அண்ணா", "அண்ணாதுரை"; "ரா.சீனிவாசன்", "ரா. சீனிவாசன்").
+  // A book already offered (hand-picked, or from Wikisource) isn't offered twice. By its title as the site gives it,
+  // spaces and marks aside: the two sources write an author differently ("அறிஞர் அண்ணா", "அண்ணாதுரை"). By its bare title
+  // (ftTitle) the author must be the same too, titles before the name aside ("டாக்டர். மா. இராசமாணிக்கனார்").
   const key = (t: string) => t.replace(/[\s.\-–—:,!?()‘’'"]+/g, '');
-  const offered = new Set([...BOOKS.filter((b) => b.lang === 'ta'), ...tamil().list].map((b) => key(b.title)));
-  const list = data.books.filter((r) => !offered.has(key(r[1]))).map((r) => ftBook(data, r));
-  ftCache = { list, byId: new Map(list.map((b) => [b.id, b])) };
+  const offered = new Map([...BOOKS.filter((b) => b.lang === 'ta'), ...tamil().list].map((b) => [key(b.title), key(b.author)]));
+  const twice = (b: Book, named: string) => {
+    if (offered.has(key(named))) return true;
+    const by = offered.get(key(b.title));
+    const own = key(b.author);
+    return !!by && (by.endsWith(own) || own.endsWith(by));
+  };
+  const all = data.books.map((r) => ftBook(data, r));
+  // The ones left out of the list are still found by id: a diary or a Little library may hold them.
+  ftCache = { list: all.filter((b, i) => !twice(b, data.books[i]![1])), byId: new Map(all.map((b) => [b.id, b])) };
   return ftCache;
 }
 
@@ -638,6 +663,52 @@ function pepperCarrot() {
 /** The free comics, English episodes first. */
 export const comicBooks = (): Book[] => pepperCarrot().list;
 
+// The picture books: children's stories from Pratham Books' StoryWeaver in English and Tamil, CC BY 4.0, laid out again
+// for a phone by tools/library/make_picturebooks.py, which also makes picturebooks.json and their covers (covers.ts).
+// The easiest come first. Each story is in both languages: two books, each the other's `other`.
+
+type PbRow = [slug: string, lang: Lang, title: string, author: string, illustrator: string, translator: string | 0, year: string, pages: number, kb: number];
+type PbData = { made: string; base: string; stories: Record<string, [level: 1 | 2 | 3 | 4, about: string, inTamil?: string]>; books: PbRow[] };
+
+/** What a picture book's level says on its page. */
+export const LEVELS = { 1: 'A few words a page', 2: 'A line or two a page', 3: 'A short paragraph a page', 4: 'A longer story' } as const;
+
+let pbCache: { list: Book[]; byId: Map<string, Book> } | null = null;
+
+function pictureStories() {
+  if (pbCache) return pbCache;
+  const data = require('./picturebooks.json') as PbData;
+  const english = new Map(data.books.filter((r) => r[1] === 'en').map((r) => [r[0], r[2]]));
+  const list = data.books.map(([slug, lang, title, author, illustrator, translator, year, pages, size]): Book => {
+    const id = `pb-${lang}-${slug}`;
+    const [level, about, inTamil] = data.stories[slug]!;
+    return {
+      id,
+      title,
+      inEnglish: lang === 'ta' ? english.get(slug) : undefined,
+      other: `pb-${lang === 'ta' ? 'en' : 'ta'}-${slug}`,
+      author,
+      illustrator,
+      translator: translator || undefined,
+      lang,
+      year,
+      parts: `${pages} pages`,
+      level,
+      about: lang === 'ta' && inTamil ? `${about} ${inTamil}` : about,
+      kind: 'Picture book',
+      source: 'Pratham Books’ StoryWeaver',
+      licence: 'CC BY 4.0, © Pratham Books',
+      tags: ['Picture books', 'Children’s'],
+      art: artFor(id),
+      cover: realCover(id),
+      epub: `${data.base}${id}.epub`,
+      size,
+    };
+  });
+  pbCache = { list, byId: new Map(list.map((b) => [b.id, b])) };
+  return pbCache;
+}
+
 /** A book can be read in the app: it has an EPUB, a comic's pages, or it's the reader's own. */
 export const canRead = (b: Book) => !!(b.epub || b.pages?.length || b.mine);
 
@@ -654,9 +725,10 @@ export function warmLibrary(): () => void {
 const oneBook = new Map<string, Book | undefined>();
 
 function libraryBook(id: string): Book | undefined {
-  const lib = id.startsWith('pg-') ? gutenbergCache : id.startsWith('ta-') ? tamilCache : id.startsWith('ft-') ? ftCache : id.startsWith('pc-') ? pcCache : undefined;
+  const lib = id.startsWith('pg-') ? gutenbergCache : id.startsWith('ta-') ? tamilCache : id.startsWith('ft-') ? ftCache : id.startsWith('pc-') ? pcCache : id.startsWith('pb-') ? pbCache : undefined;
   if (lib) return lib.byId.get(id);
   if (id.startsWith('pc-')) return pepperCarrot().byId.get(id);
+  if (id.startsWith('pb-')) return pictureStories().byId.get(id);
   if (oneBook.has(id)) return oneBook.get(id);
   const n = Number(id.slice(3));
   let found: Book | undefined;
@@ -679,29 +751,36 @@ function libraryBook(id: string): Book | undefined {
 
 /** A free book's designed cover, without loading its library: a library book's is drawn from its id. */
 export function freeArt(id: string): CoverArt | undefined {
-  if (/^(pg|ta|ft|pc)-/.test(id)) return artFor(id);
+  if (/^(pg|ta|ft|pc|pb)-/.test(id)) return artFor(id);
   return book(id)?.art;
 }
 
 /** The English library from Project Gutenberg, most read first. */
 export const gutenbergBooks = (): Book[] => gutenberg().list;
 
-/** Every free book: the hand-picked ones, then the comics, the English library and the two Tamil ones. */
+/** Every free book: the hand-picked ones, then the comics, the English library, the two Tamil ones and the picture books
+ * (last, or they would fill every children's shelf before its classics). */
 // Every free book, made once: the lists are fixed for the app's life, and Library, Search and the shelves ask for it at
 // each draw (a new array of thousands each time).
 let everyBook: Book[] | null = null;
-export const allBooks = (): Book[] => (everyBook ??= [...BOOKS, ...pepperCarrot().list, ...gutenberg().list, ...tamil().list, ...freeTamil().list]);
+export const allBooks = (): Book[] => (everyBook ??= [...BOOKS, ...pepperCarrot().list, ...gutenberg().list, ...tamil().list, ...freeTamil().list, ...pictureStories().list]);
 
 let inLangs: { key: string; list: Book[] } | null = null;
-/** The free library in the reader's languages: with Tamil books turned off (You → Languages) it is English only. */
+/** The free library in the reader's languages: with Tamil books turned off (You → Languages) it is English only. A story
+ * in both languages stands once, as its English book. */
 export function booksIn(langs: readonly Lang[]): Book[] {
   const key = langs.join();
-  if (inLangs?.key !== key) inLangs = { key, list: allBooks().filter((b) => langs.includes(b.lang)) };
+  if (inLangs?.key !== key) inLangs = { key, list: allBooks().filter((b) => langs.includes(b.lang) && !(b.other && b.lang === 'ta' && langs.includes('en'))) };
   return inLangs.list;
 }
 
+/** These books in one language: a story in both as its book in that one, and the rest only if they're in it. */
+export function inLang(books: readonly Book[], lang: Lang): Book[] {
+  return books.flatMap((b) => (b.lang === lang ? [b] : b.other ? [book(b.other)!] : []));
+}
+
 type Part = { n: number; ids: string[] };
-let counted: { total: number; gutenberg: Part; audio: Part; tamil: Part; comics: Part } | null = null;
+let counted: { total: number; tamilOnly: number; gutenberg: Part; audio: Part; tamil: Part; comics: Part } | null = null;
 /** How many free books, in all and by where they come from or what they are, each with its first three books (the
  * hand-picked ones first) for the covers on Library's cards. */
 export function libraryCounts() {
@@ -722,29 +801,127 @@ export function libraryCounts() {
     if (b.lang === 'ta') add(tamil, b);
     if (b.tags.includes('Comics & graphic novels')) add(comics, b);
   }
-  counted = { total: all.length, gutenberg, audio, tamil, comics };
+  // A story in both languages is one book in the total.
+  const twice = all.filter((b) => b.other && b.lang === 'ta').length;
+  counted = { total: all.length - twice, tamilOnly: tamil.n - twice, gutenberg, audio, tamil, comics };
   return counted;
 }
 
 export const book = (id: string): Book | undefined =>
   id.startsWith('my-') ? mineBook(id) : id.startsWith('ar-') ? articleBook(id) : (BOOKS.find((b) => b.id === id) ?? libraryBook(id));
 
-export type Collection = { id: string; title: string; line: string; books: string[] };
+/** A Little library: up to nine books to choose between, in one language (a Tamil book may stand among English ones). */
+export type Collection = { id: string; lang: Lang; title: string; line: string; books: string[] };
 
+// In an order that mixes them, so any few in a row differ: Home and Library show six at a time (todaysLibraries). In
+// each, books whose designed covers share a colour stand apart, as two alike side by side read as one book twice.
 export const COLLECTIONS: Collection[] = [
-  { id: 'mysteries', title: 'Mysteries and adventures', line: 'Baker Street, the moor and the high seas', books: ['sherlock-holmes', 'hound-of-the-baskervilles', 'treasure-island', 'pg-244', 'pg-2097', 'pg-155', 'pg-204', 'pg-558', 'pg-103'] },
-  { id: 'novels', title: 'Novels that last', line: 'Loved for a century and more', books: ['pride-and-prejudice', 'jane-eyre', 'ponniyin-selvan', 'pg-1400', 'pg-768', 'pg-145', 'pg-1399', 'pg-2554', 'pg-37106'] },
-  { id: 'strange', title: 'Strange and wonderful', line: 'Monsters, time travel and a rabbit hole', books: ['frankenstein', 'time-machine', 'alice', 'pg-43', 'pg-345', 'pg-36', 'pg-5230', 'pg-174', 'pg-829'] },
-  { id: 'young', title: 'For young readers', line: 'To read together, or alone', books: ['peter-pan', 'jungle-book', 'wind-in-the-willows', 'pg-55', 'pg-113', 'pg-45', 'pg-271', 'pg-1874', 'pg-12'] },
-  { id: 'wisdom', title: 'Words to live by', line: 'Self-help, old and older', books: ['meditations', 'as-a-man-thinketh', 'self-help', 'thirukkural', 'pg-45109', 'pg-58585', 'pg-205', 'pg-2944', 'pg-10661'] },
-  { id: 'kalki', title: 'Kalki’s great novels', line: 'Cholas and Pallavas, and the years of freedom', books: ['ponniyin-selvan', 'sivagamiyin-sabatham', 'parthiban-kanavu', 'ft-7214', 'ft-13847', 'ft-13859', 'ft-8154', 'ft-7850', 'ft-7739'] },
-  { id: 'tamil-poems', title: 'Tamil poetry', line: 'Valluvar, Ilango, Bharati and Bharathidasan', books: ['kannan-pattu', 'thirukkural', 'silappathikaram', 'ta-958', 'ft-8041', 'ft-8066', 'ta-1562', 'ta-3537', 'ta-405627'] },
+  { id: 'mysteries', lang: 'en', title: 'Mysteries and adventures', line: 'Baker Street, the moor and the high seas', books: ['sherlock-holmes', 'hound-of-the-baskervilles', 'treasure-island', 'pg-244', 'pg-2097', 'pg-155', 'pg-204', 'pg-558', 'pg-103'] },
+  { id: 'tamil-stories', lang: 'ta', title: 'Tamil stories', line: 'Pudumaippittan, Bharati, La.\u00a0Sa.\u00a0Ra. and more', books: ['ft-8592', 'ft-10727', 'ft-8190', 'ft-7641', 'ta-623497', 'ta-935', 'ta-435522', 'ta-619864', 'ft-14685'] },
+  { id: 'novels', lang: 'en', title: 'Novels that last', line: 'Loved for a century and more', books: ['pride-and-prejudice', 'jane-eyre', 'ponniyin-selvan', 'pg-1400', 'pg-768', 'pg-145', 'pg-1399', 'pg-2554', 'pg-37106'] },
+  { id: 'pictures', lang: 'en', title: 'First picture books', line: 'A big picture and a few words on every page', books: ['pb-en-moon-and-cap', 'pb-en-susheelas-kolams', 'pb-en-wild-cat', 'pb-en-my-friends', 'pb-en-kite', 'pb-en-not-afraid', 'pb-en-haircut-day', 'pb-en-angry-akku', 'pb-en-ammachis-machines'] },
+  { id: 'short', lang: 'en', title: 'Short reads', line: 'Each done in under an hour', books: ['pg-7256', 'pg-11757', 'pg-1080', 'pg-1952', 'pg-1063', 'pg-41', 'pg-23218', 'pg-1065', 'pg-3174'] },
+  { id: 'young', lang: 'en', title: 'For young readers', line: 'To read together, or alone', books: ['peter-pan', 'jungle-book', 'wind-in-the-willows', 'pg-55', 'pg-113', 'pg-45', 'pg-271', 'pg-1874', 'pg-12'] },
+  { id: 'ghosts', lang: 'en', title: 'Ghost stories', line: 'For a dark evening and a lamp', books: ['pg-209', 'pg-46', 'pg-175', 'pg-4366', 'pg-8486', 'pg-14522', 'pg-1289', 'pg-14471', 'pg-1210'] },
+  { id: 'kalki', lang: 'ta', title: 'Kalki’s great novels', line: 'Cholas and Pallavas, and the years of freedom', books: ['ponniyin-selvan', 'sivagamiyin-sabatham', 'parthiban-kanavu', 'ft-7214', 'ft-13847', 'ft-13859', 'ft-8154', 'ft-7850', 'ft-7739'] },
+  { id: 'listen', lang: 'en', title: 'Best to listen to', line: 'One good reader, start to finish', books: ['pg-74', 'treasure-island', 'pg-113', 'wind-in-the-willows', 'pg-108', 'pg-43', 'pg-62', 'pg-16389', 'pg-521'] },
+  { id: 'love', lang: 'en', title: 'Love stories', line: 'Long looks and second chances', books: ['pg-105', 'pg-1513', 'pg-67979', 'pg-541', 'pg-107', 'pg-158', 'pg-1608', 'pg-468', 'pg-2002'] },
+  { id: 'india', lang: 'en', title: 'Indian writers', line: 'Tagore, Gandhi, Kabir and more', books: ['gitanjali', 'pg-7166', 'pg-2518', 'pg-6519', 'pg-23245', 'pg-6524', 'pg-7452', 'pg-38488', 'pg-40461'] },
+  { id: 'more-pictures', lang: 'en', title: 'Picture books to grow into', line: 'Butterflies, biryani and a first flight', books: ['pb-en-jadav', 'pb-en-rainbow-sambar', 'pb-en-butterfly-smile', 'pb-en-uma-versus-upma', 'pb-en-book-for-puchku', 'pb-en-poori-puff', 'pb-en-arya', 'pb-en-biryani', 'pb-en-muttajji'] },
+  { id: 'tamil-novels', lang: 'ta', title: 'Tamil novels', line: 'With the very first, from 1879', books: ['ft-8528', 'ft-8540', 'ft-8866', 'ta-2360', 'ft-7713', 'ft-8360', 'ta-443294', 'ft-8552', 'ta-624342'] },
+  { id: 'strange', lang: 'en', title: 'Strange and wonderful', line: 'Monsters, time travel, Wonderland', books: ['frankenstein', 'time-machine', 'alice', 'pg-43', 'pg-345', 'pg-36', 'pg-5230', 'pg-174', 'pg-829'] },
+  { id: 'poems', lang: 'en', title: 'Poems to keep', line: 'To learn a line of, and carry about', books: ['pg-246', 'pg-1322', 'pg-13650', 'pg-12242', 'pg-1934', 'pg-151', 'pg-1280', 'pg-1041', 'pg-16950'] },
+  { id: 'wisdom', lang: 'en', title: 'Words to live by', line: 'Self-help, old and older', books: ['meditations', 'as-a-man-thinketh', 'self-help', 'thirukkural', 'pg-45109', 'pg-58585', 'pg-205', 'pg-2944', 'pg-10661'] },
+  { id: 'tamil-poems', lang: 'ta', title: 'Tamil poetry', line: 'Valluvar, Ilango, Bharati and Bharathidasan', books: ['kannan-pattu', 'thirukkural', 'silappathikaram', 'ft-8041', 'ta-958', 'ft-8066', 'ta-1562', 'ta-3537', 'ta-405627'] },
+  { id: 'lives', lang: 'en', title: 'True lives', line: 'Told by those who lived them', books: ['pg-148', 'pg-5199', 'pg-23', 'pg-45631', 'pg-1325', 'pg-2010', 'pg-10376', 'pg-2376', 'pg-3177'] },
+  { id: 'tamil-classics', lang: 'ta', title: 'Tamil classics', line: 'From the Sangam poets to Abirami Pattar', books: ['ta-645', 'ta-552588', 'ft-8661', 'ta-433842', 'ta-538399', 'ta-546622', 'ft-6446', 'ta-538332', 'ft-7429'] },
 ];
+
+/** The first three books of a collection, when they come from the big libraries: [title, author, an Internet Archive
+ * cover]. Home draws them without loading thousands of books for a few covers. Keep it in step with COLLECTIONS. */
+const FACES: Record<string, [string, string, string?]> = {
+  'pg-7256': ['The Gift of the Magi', 'O. Henry'],
+  'pg-11757': ['The Velveteen Rabbit', 'Margery Williams Bianco'],
+  'pg-1080': ['A Modest Proposal', 'Jonathan Swift'],
+  'pg-7166': ['The Home and the World', 'Rabindranath Tagore'],
+  'pg-2518': ['The Hungry Stones, and Other Stories', 'Rabindranath Tagore'],
+  'ta-645': ['அபிராமி அந்தாதி', 'அபிராமி பட்டர்'],
+  'ta-552588': ['நற்றிணை 1', 'புலியூர்க் கேசிகன்'],
+  'ft-8661': ['சிலம்பின் கதை – இலக்கியம் – ரா. சீனிவாசன்', 'ரா. சீனிவாசன்', 'Silambin_Kadhai-2019-01-10-09-11-29/cover.jpg'],
+  'ft-8592': ['புதுமைப்பித்தன் படைப்புகள் – 1, 2', 'புதுமைப்பித்தன்', 'Puthumaipithan_Padaipugal-2018-10-02-07-27-36/cover.jpg'],
+  'ft-10727': ['கதைக் கொத்து', 'சி. சுப்ரமணிய பாரதியார்', 'Kathai_Kothu-2018-07-07-20-55-01/cover.jpg'],
+  'ft-8190': ['வல்லிக்கண்ணன் கதைகள் – சிறுகதைகள் – வல்லிக்கண்ணன்', 'வல்லிக்கண்ணன்', 'Vallikkannan_Stories-2018-10-01-08-22-27/cover.jpg'],
+  'ft-8528': ['குறிஞ்சி மலர்', 'நா. பார்த்தசாரதி', 'kurinjimalar_6_inch/cover.jpg'],
+  'ft-8540': ['குறிஞ்சித் தேன்', 'ராஜம் கிருஷ்ணன்', 'kurinchithen_6_inch/cover.jpg'],
+  'ft-8866': ['விசிறி வாழை – நாவல் – சாவி', 'சாவி', 'VisiriVazhai6Inch/cover.jpg'],
+  'pg-74': ['The Adventures of Tom Sawyer', 'Mark Twain'],
+  'pg-113': ['The Secret Garden', 'Frances Hodgson Burnett'],
+  'pg-209': ['The Turn of the Screw', 'Henry James'],
+  'pg-46': ['A Christmas Carol in Prose', 'Charles Dickens'],
+  'pg-175': ['The Phantom of the Opera', 'Gaston Leroux'],
+  'pg-105': ['Persuasion', 'Jane Austen'],
+  'pg-1513': ['Romeo and Juliet', 'William Shakespeare'],
+  'pg-67979': ['The Blue Castle', 'L. M. Montgomery'],
+  'pg-246': ['The Rubaiyat of Omar Khayyam', 'Omar Khayyam'],
+  'pg-1322': ['Leaves of Grass', 'Walt Whitman'],
+  'pg-13650': ['Nonsense Books', 'Edward Lear'],
+  'pg-148': ['The Autobiography of Benjamin Franklin', 'Benjamin Franklin'],
+  'pg-5199': ['South', 'Ernest Henry Shackleton'],
+  'pg-23': ['Narrative of the Life of Frederick Douglass, an American Slave', 'Frederick Douglass'],
+  'pb-en-moon-and-cap': ['The Moon and The Cap', 'Rohini Nilekani'],
+  'pb-en-susheelas-kolams': ['Susheela’s Kolams', 'Sridala Swami'],
+  'pb-en-wild-cat': ['Wild Cat! Wild Cat!', 'Sejal Mehta'],
+  'pb-en-jadav': ['Jadav and the Tree-Place', 'Vinayak Varma'],
+  'pb-en-rainbow-sambar': ['Rainbow Sambar', 'Mathangi Subramanian'],
+  'pb-en-butterfly-smile': ['A Butterfly Smile', 'Mathangi Subramanian'],
+};
+
+/** What a cover needs of a book. */
+export type CoverBook = Pick<Book, 'id' | 'title' | 'author' | 'art' | 'cover'>;
+
+/** The three books that stand on a collection's card. */
+export function facesOf(c: Collection): CoverBook[] {
+  return c.books
+    .slice(0, 3)
+    .map((id): CoverBook | undefined => {
+      const f = FACES[id];
+      if (!f) return book(id);
+      return { id, title: id.startsWith('ft-') ? ftTitle(f[0], f[1]) : f[0], author: f[1], art: artFor(id), cover: f[2] ? `${IA_FILES}/${f[2]}` : realCover(id) };
+    })
+    .filter((b): b is CoverBook => !!b);
+}
+
+/** The Little libraries in the reader's languages. */
+export const collectionsIn = (langs: readonly Lang[]) => COLLECTIONS.filter((c) => langs.includes(c.lang));
+
+/** How many Little libraries a page shows before its See all. */
+const SHOWN_LIBRARIES = 6;
+
+/** Six of the Little libraries, the next six each day, so every one comes round. `turn` picks another six the same day:
+ * Library shows the day's first (0), Home the ones after (1). */
+export function todaysLibraries(langs: readonly Lang[], turn: 0 | 1, date = new Date()): Collection[] {
+  const all = collectionsIn(langs);
+  if (all.length <= SHOWN_LIBRARIES) return all;
+  const day = Math.floor((date.getTime() - date.getTimezoneOffset() * 60000) / 86400000);
+  const from = ((day + turn) * SHOWN_LIBRARIES) % all.length;
+  return Array.from({ length: SHOWN_LIBRARIES }, (_, i) => all[(from + i) % all.length]!);
+}
+
+/** The Little libraries with the most of these books in them, for a kind chosen on Library. */
+export function librariesWith(books: readonly Book[], langs: readonly Lang[]): Collection[] {
+  const ids = new Set(books.map((b) => b.id));
+  return collectionsIn(langs)
+    .map((c) => ({ c, n: c.books.filter((id) => ids.has(id)).length }))
+    .filter((x) => x.n > 1)
+    .sort((x, y) => y.n - x.n)
+    .slice(0, SHOWN_LIBRARIES)
+    .map((x) => x.c);
+}
 
 /** How many of a collection's books have a free recording, without loading the libraries the rest come from (Home
  * shows it on each collection's card at start). */
 export function heardIn(c: Collection): number {
-  return c.books.filter((id) => (id.startsWith('pg-') ? !!LIBRIVOX[`pg:${id.slice(3)}`] : !/^(ta|ft|pc)-/.test(id) && !!BOOKS.find((b) => b.id === id)?.audiobook)).length;
+  return c.books.filter((id) => (id.startsWith('pg-') ? !!LIBRIVOX[`pg:${id.slice(3)}`] : !/^(ta|ft|pc|pb)-/.test(id) && !!BOOKS.find((b) => b.id === id)?.audiobook)).length;
 }
 
 export const collection = (id: string) => COLLECTIONS.find((c) => c.id === id);

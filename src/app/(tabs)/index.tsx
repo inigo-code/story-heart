@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { ScrollView, View, useWindowDimensions } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
-import { BOOKS, COLLECTIONS, picksFor, todaysPick } from '@/lib/catalog';
+import { BOOKS, picksFor, todaysLibraries, todaysPick } from '@/lib/catalog';
 import type { Book } from '@/lib/catalog';
 import { SHELVES, useDiary } from '@/lib/diary';
 import type { Entry as DiaryEntry } from '@/lib/diary';
@@ -51,7 +51,7 @@ export default function Home() {
   const today = todaysPick(mine, s.interests) ?? BOOKS[0]!;
   const picks = mine.filter((b) => b.id !== today.id).slice(0, 10);
   const listen = mine.filter((b) => b.audiobook && b.id !== today.id).slice(0, 10);
-  const collections = COLLECTIONS.filter((c) => c.books.some((id) => mine.some((b) => b.id === id)));
+  const collections = todaysLibraries(s.langs, 1);
   const diary = useDiary();
   const reading = diary.on('reading');
   const upNext = diary.on('want').slice(0, 12);
@@ -152,7 +152,7 @@ export default function Home() {
             paddingTop: 20,
             paddingBottom: 22,
           }}>
-          <SectionHead title="Little libraries" sub="Hand-picked shelves to wander" />
+          <SectionHead title="Little libraries" sub="Hand-picked shelves to wander" onPress={() => router.push('/little-libraries')} />
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}

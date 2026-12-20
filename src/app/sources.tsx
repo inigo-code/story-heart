@@ -18,6 +18,7 @@ const BUILT_IN: { icon: IconName; name: string; line: string }[] = [
   { icon: 'translate', name: 'Tamil Wikisource', line: 'Tamil books Tamil Nadu made free, proofread by volunteers' },
   { icon: 'menu-book', name: 'FreeTamilEbooks.com', line: 'New Tamil writing, shared by its writers under Creative Commons' },
   { icon: 'headphones', name: 'LibriVox', line: 'Free audiobooks read by volunteers' },
+  { icon: 'image', name: 'StoryWeaver', line: 'Pratham Books’ children’s picture books, in English and Tamil, CC BY 4.0' },
   { icon: 'view-day', name: 'Pepper&Carrot', line: 'David Revoy’s webcomic, in English and Tamil, CC BY 4.0' },
 ];
 

@@ -63,6 +63,10 @@ Static cuts per weight (`tools/fonts/make_fonts.py`); never set `fontWeight`.
 
 ## Covers
 
+- The classics wear a painting (Standard Ebooks' covers, `tools/library/make_covers.py`): one family, the title on a dark
+  band, each painting named on its book's page. While one loads, its place holds the painting's own colour; the page,
+  player and quotes around a book take that colour (`refTint`, `toneOf`). No nudes, and never one cover on several
+  volumes of a set. LibriVox's covers were looked at and turned down (homemade, square, every style).
 - Real cover art when a book has it; when it hasn't, or the art can't load, a **designed cover** like a new paperback:
   one strong colour, one big shape (arches, rings, bolt, sun, stripes, dots, waves, petals, grid), a big title and the
   author in small capitals. Catalogue books have chosen ones; any other book gets one from its title (`artFor`), the

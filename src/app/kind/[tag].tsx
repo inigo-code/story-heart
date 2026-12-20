@@ -3,7 +3,7 @@ import { useDeferredValue, useMemo, useState } from 'react';
 import { FlatList, ScrollView, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { booksIn, picksFor } from '@/lib/catalog';
+import { booksIn, inLang, picksFor } from '@/lib/catalog';
 import { useSettings } from '@/lib/settings';
 import { BookTile } from '@/ui/books';
 import { tick } from '@/ui/motion';
@@ -34,32 +34,35 @@ export default function KindPage() {
   const { width } = useWindowDimensions();
   const tags = useMemo(() => (tag ?? '').split(','), [tag]);
   const audio = tags.includes('audio');
+  const pictures = tags.includes('Picture books');
   const { langs, interests } = useSettings();
-  const shelf = useMemo(() => (tags.includes('picks') ? picksFor(langs, interests) : booksIn(langs).filter((b) => (audio ? !!b.audiobook : tags.includes('*') ? b.lang === 'en' && b.id.startsWith('pg-') : tags.includes('ta') ? b.lang === 'ta' : b.tags.some((t) => tags.includes(t))))), [tags, audio, langs, interests]);
+  const shelf = useMemo(() => (tags.includes('picks') ? picksFor(langs, interests) : tags.includes('ta') ? inLang(booksIn(langs), 'ta') : booksIn(langs).filter((b) => (audio ? !!b.audiobook : tags.includes('*') ? b.lang === 'en' && b.id.startsWith('pg-') : b.tags.some((t) => tags.includes(t))))), [tags, audio, langs, interests]);
   // Narrowing a shelf, as the audiobook apps have it: by kind of book, language, and in order of most read, A to Z, or
   // (audiobooks) shortest first.
   const [genre, setGenre] = useState<string | null>(null);
-  const [lang, setLang] = useState<'all' | 'en' | 'ta'>('all');
+  const [lang, setLang] = useState<'all' | 'en' | 'ta'>(tags.includes('Picture books') ? 'en' : 'all');
   const [order, setOrder] = useState<'popular' | 'az' | 'short'>('popular');
   const genres = useMemo(() => {
     const n = new Map<string, number>();
     for (const b of shelf) for (const t of b.tags) if (!tags.includes(t)) n.set(t, (n.get(t) ?? 0) + 1);
     return [...n].filter(([, c]) => c >= 3 && c < shelf.length).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([t]) => t);
   }, [shelf, tags]);
-  const both = useMemo(() => shelf.some((b) => b.lang === 'ta') && shelf.some((b) => b.lang !== 'ta'), [shelf]);
+  const both = useMemo(() => langs.includes('ta') && (shelf.some((b) => b.other) || shelf.some((b) => b.lang === 'ta')) && shelf.some((b) => b.lang !== 'ta'), [shelf, langs]);
   // The choices light at once; the shelf follows a moment later, so a tap never waits for five thousand books.
   const want = useDeferredValue({ genre, lang, order });
   const books = useMemo(() => {
-    const list = shelf.filter((b) => (!want.genre || b.tags.includes(want.genre)) && (want.lang === 'all' || (want.lang === 'ta' ? b.lang === 'ta' : b.lang !== 'ta')));
+    const list = (want.lang === 'all' ? shelf : inLang(shelf, want.lang)).filter((b) => !want.genre || b.tags.includes(want.genre));
     if (want.order === 'az') return [...list].sort((a, b) => byTitle.compare(a.title, b.title));
+    if (want.order === 'popular' && pictures) return [...list].sort((a, b) => (a.level ?? 9) - (b.level ?? 9));
     if (want.order === 'short') return [...list].sort((a, b) => (a.librivox?.[1] ?? 9e9) - (b.librivox?.[1] ?? 9e9));
     return list;
-  }, [shelf, want]);
+  }, [shelf, want, pictures]);
   // While the page slides in only its first rows are drawn; the rest come once it has stopped.
   const settled = useSettled();
   const data = settled ? books : books.slice(0, FIRST_ROWS * COLUMNS);
   const ORDERS: { id: typeof order; label: string }[] = [
-    { id: 'popular', label: 'Most read' },
+    // The picture books stand by how much there is to read.
+    { id: 'popular', label: pictures ? 'Easiest first' : 'Most read' },
     { id: 'az', label: 'A to Z' },
     ...(audio ? [{ id: 'short' as const, label: 'Shortest' }] : []),
   ];
@@ -104,7 +107,8 @@ export default function KindPage() {
                 <Segmented
                   label="Language"
                   options={[
-                    { id: 'all', label: 'All' },
+                    // Every picture book is in both, so All would be the English ones again.
+                    ...(pictures ? [] : [{ id: 'all' as const, label: 'All' }]),
                     { id: 'en', label: 'English' },
                     { id: 'ta', label: 'தமிழ்' },
                   ]}

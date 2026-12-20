@@ -18,8 +18,7 @@ import { Stars } from './log';
 import { Rise, Tap, tick } from './motion';
 import { askName, openMenu } from './menu';
 import { Button, Icon, SectionHead, T, useRefresh, useSettled } from './parts';
-import { tintOf } from './cover';
-import { artOf } from './refCover';
+import { refTint } from './refCover';
 import { C, F, GUTTER, R, fontFor, hasTamil, lift } from './theme';
 import { RecCard } from './together';
 import { toast } from './toast';
@@ -207,7 +206,7 @@ function FriendQuoteCard({ user, q, width }: { user: string; q: FriendQuote; wid
   const router = useRouter();
   const f = friendById(user);
   if (!f) return null;
-  const tint = tintOf(artOf(q.book));
+  const tint = refTint(q.book);
   return (
     <Tap onPress={() => router.push({ pathname: '/friend/[id]', params: { id: user, show: 'quotes' } })} accessibilityRole="button" accessibilityLabel={`${f.name} kept a line from ${q.book.title}: ${q.text}`} scale={0.98} style={[{ width, borderRadius: R.card, backgroundColor: C.paper, overflow: 'hidden', padding: 14, paddingLeft: 18, gap: 10 }, lift]}>
       <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, backgroundColor: tint }} />

@@ -1,10 +1,10 @@
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring, type SharedValue } from 'react-native-reanimated';
 
-import type { Book, Collection } from '@/lib/catalog';
-import { book as findBook, heardIn } from '@/lib/catalog';
+import type { Book, Collection, CoverBook } from '@/lib/catalog';
+import { book as findBook, facesOf, heardIn } from '@/lib/catalog';
 
 import { Cover } from './cover';
 import { InlineIcon } from './icons';
@@ -14,7 +14,7 @@ import { BLOCKS, C, F, GUTTER, PLANK, R } from './theme';
 
 // Book pieces shared by the home, the library, search and collections.
 
-export function BookCover({ b, width, flat }: { b: Book; width: number; flat?: boolean }) {
+export function BookCover({ b, width, flat }: { b: CoverBook; width: number; flat?: boolean }) {
   return <Cover width={width} title={b.title} author={b.author} uri={b.cover} art={b.art} flat={flat} />;
 }
 
@@ -106,23 +106,16 @@ export function Stack({ ids, width = 70 }: { ids: string[]; width?: number }) {
   );
 }
 
-/** A collection as a card with its covers stacked on the right, as Apple Books lays out "More to Explore". */
-/** A collection as a colour block (DESIGN.md): a fan of its covers, its name in the serif and how many books, big. `i`
+/** A collection as a colour block (DESIGN.md): a fan of its covers, its name in the serif and how many books. `i`
  * picks its colour, so neighbours differ; `width` sets it in a row, and without one it fills the page's width. */
 export function CollectionCard({ c, i = 0, width }: { c: Collection; i?: number; width?: number }) {
   const router = useRouter();
-  // Only the three covers shown are looked up: the rest of a collection may come from the libraries, which Home doesn't
-  // load to count them.
-  const books = c.books.slice(0, 3).map(findBook).filter(Boolean) as Book[];
+  // Only the three covers shown, without loading the libraries the books come from (facesOf).
+  const books = facesOf(c);
   const total = c.books.length;
   const heard = heardIn(c);
   const k = BLOCKS[i % BLOCKS.length]!;
-  // The big count stands at the card's right only when the card is wide and the text plain-sized; on Home's narrower
-  // cards, or with the phone's text made larger, it joins the line under the title, so the title never breaks
-  // mid-word ("Myster / ies").
-  const { width: screen, fontScale } = useWindowDimensions();
-  const wide = (width ?? screen - GUTTER * 2) >= 360 && fontScale < 1.15;
-  const count = heard ? `${total} books, ${heard} heard` : `${total} books`;
+  const count = heard === total ? `${total} books to read or hear` : heard ? `${total} books, ${heard} to listen to` : `${total} books`;
   // Under the finger the covers fan out, as a hand spreads a few books to show them; let go and they gather again.
   const fan = useSharedValue(0);
   return (
@@ -131,11 +124,11 @@ export function CollectionCard({ c, i = 0, width }: { c: Collection; i?: number;
       onPressIn={() => fan.set(withSpring(1, { duration: 380, dampingRatio: 0.6, reduceMotion: ReduceMotion.System }))}
       onPressOut={() => fan.set(withSpring(0, { duration: 420, dampingRatio: 0.7, reduceMotion: ReduceMotion.System }))}
       accessibilityRole="button"
-      accessibilityLabel={`${c.title}. ${c.line}. ${total} books${heard ? `, ${heard} to listen to` : ''}`}
+      accessibilityLabel={`${c.title}. ${c.line}. ${count}`}
       scale={0.98}
       style={[{ minHeight: 116, borderRadius: R.hero, backgroundColor: k.bg, flexDirection: 'row', alignItems: 'center', paddingLeft: 14, paddingRight: 18, paddingVertical: 12, gap: 14, overflow: 'hidden' }, width ? { width } : { marginHorizontal: GUTTER }]}>
       <View style={{ width: 54 + 26 * (Math.min(3, books.length) - 1), height: 92 }} importantForAccessibility="no-hide-descendants">
-        {books.slice(0, 3).map((b, n) => (
+        {books.map((b, n) => (
           <FanCover key={b.id} b={b} n={n} fan={fan} />
         ))}
       </View>
@@ -143,31 +136,19 @@ export function CollectionCard({ c, i = 0, width }: { c: Collection; i?: number;
         <T v="section" color={k.fg} numberOfLines={3} style={{ fontSize: 20, lineHeight: 24 }}>
           {c.title}
         </T>
-        <T v="meta" color={k.fg} numberOfLines={2} style={{ opacity: 0.75 }}>
+        <T v="meta" color={k.fg} numberOfLines={3} style={{ opacity: 0.75 }}>
           {c.line}
         </T>
-        {wide ? null : (
-          <T v="small" color={k.fg} numberOfLines={1} style={{ fontFamily: F.sansBold, marginTop: 4 }}>
-            {count}
-          </T>
-        )}
+        <T v="small" color={k.fg} numberOfLines={2} style={{ fontFamily: F.sansBold, marginTop: 4 }}>
+          {count}
+        </T>
       </View>
-      {wide ? (
-        <View style={{ alignItems: 'flex-end' }}>
-          <T allowFontScaling={false} style={{ fontFamily: F.display, fontSize: 40, lineHeight: 44, letterSpacing: -1, color: k.fg }}>
-            {total}
-          </T>
-          <T v="small" color={k.fg} style={{ opacity: 0.75 }}>
-            {heard ? `books, ${heard} heard` : 'books'}
-          </T>
-        </View>
-      ) : null}
     </Tap>
   );
 }
 
 /** One of a colour card's covers, at its place in the fan: `fan` 0 gathered, 1 spread. */
-function FanCover({ b, n, fan }: { b: Book; n: number; fan: SharedValue<number> }) {
+function FanCover({ b, n, fan }: { b: CoverBook; n: number; fan: SharedValue<number> }) {
   const side = n - 1;
   const a = useAnimatedStyle(() => {
     const f = fan.get();

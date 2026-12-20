@@ -371,7 +371,9 @@ class View {
             const contentStart = this.#vertical ? 0
                 : this.#rtl ? rootRect.right - contentRect.right : contentRect.left - rootRect.left
             const contentSize = contentStart + contentRect[side]
-            const pageCount = Math.ceil(contentSize / this.#size)
+            // Story Heart: on a screen a fraction of a pixel wide, a picture running edge to edge
+            // rounds to a hair wider than its page, which must not add an empty one
+            const pageCount = Math.max(1, Math.ceil((contentSize - 1) / this.#size))
             const expandedSize = pageCount * this.#size
             this.#element.style.padding = '0'
             this.#iframe.style[side] = `${expandedSize}px`

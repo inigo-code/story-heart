@@ -23,8 +23,19 @@ let comic = null
 let strip = null
 let look = null
 let fontCSS = ''
+// The fonts come packed into their rules (the page can't reach the app's files). They're unpacked once, here, for every
+// chapter to point at: read again with each chapter's styles, they held up its first frame, and a picture book's every page.
+const unpacked = (css) => css.replace(/url\(data:(font\/ttf);base64,([^)]+)\)/g, (whole, type, data) => {
+    try {
+        return `url(${URL.createObjectURL(new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], { type }))})`
+    } catch {
+        return whole
+    }
+})
 let parts = []
 let lastSelection = ''
+/** The book open is one of the library's picture books, whose pictures run from edge to edge. */
+let pictureBook = false
 /** The book's bookmarks (CFIs), from the app, to say whether the page in view holds one. */
 let marks = []
 let lastDetail = null
@@ -87,6 +98,21 @@ ol, ul { padding-inline-start: 2.4em !important; }
 [align="center"] { text-align: center; }
 a:link, a:visited { color: inherit !important; text-decoration-color: ${l.accent}; }
 img, svg { ${l.dark ? 'filter: brightness(0.86);' : ''} }
+/* A picture book's page (tools/library/make_picturebooks.py): the picture and its words stand together in the screen's
+   height, a little above the middle, at any type size; what doesn't fit runs on to the next page. */
+body.picture-page {
+    display: flex;
+    flex-direction: column;
+    min-height: ${l.flow === 'scrolled' ? '0' : `calc(100vh - ${2 * (l.margin ?? 40) + 2}px)`};
+}
+body.picture-page::before { content: ''; flex: 1 0 0px; }
+body.picture-page::after { content: ''; flex: 1.8 0 0px; }
+/* Until fitPage has measured it (a frame), the page isn't shown: nothing moves under the reader's eyes. */
+body.picture-page:not([data-fit]) { visibility: hidden; }
+/* A note card keeps the tint its book gives it (every other ground is the reader's). */
+body.picture-page.card .words { background-color: var(--card) !important; }
+body.picture-page :is(p, h1, h2, div) { -webkit-hyphens: manual; hyphens: manual; }
+body.picture-page :is(p, h1, h2):lang(ta) { line-height: ${(l.leading * 1.12).toFixed(2)} !important; }
 pre { white-space: pre-wrap !important; }
 ::selection { background: ${l.select}; }
 ::highlight(story-aloud) { background-color: ${l.select}; color: inherit; }
@@ -104,13 +130,75 @@ const applyLook = () => {
     const r = view.renderer
     r.setAttribute('flow', look.flow === 'scrolled' ? 'scrolled' : 'paginated')
     r.setAttribute('margin', `${look.margin ?? 40}px`)
-    r.setAttribute('gap', `${look.gap ?? 6}%`)
+    r.setAttribute('gap', pictureBook ? '0%' : `${look.gap ?? 6}%`)
     r.setAttribute('max-inline-size', '720px')
     r.setAttribute('max-column-count', '1')
     // A page slides over when turned (a tap, a volume key, a swipe let go), unless the phone asks for less motion.
     r.toggleAttribute('animated', !matchMedia('(prefers-reduced-motion: reduce)').matches)
     r.setStyles?.(css(look))
+    if (pictureBook) requestAnimationFrame(fitPages)
 }
+
+// A picture book's page is kept whole: where the words would run over, the picture gives way to them, then the type, each
+// a little. A page with more words than that keeps its picture full and runs on to the next. A small drawing says how much
+// of the page's width it may take (`data-most`), so it isn't blown up.
+const fitPage = (doc) => {
+    const body = doc?.body
+    const win = doc?.defaultView
+    if (!win || !body?.classList.contains('picture-page')) return
+    const figure = body.querySelector('figure')
+    const img = figure?.querySelector('img')
+    const said = body.querySelector('.words')
+    const most = Number(figure?.dataset.most) || 1
+    // The title is set as large as keeps its longest word whole.
+    const title = body.querySelector('h1')
+    if (title) {
+        title.style.setProperty('overflow-wrap', 'normal', 'important')
+        for (const size of [1, 0.9, 0.8, 0.7, 0.6, 0.5]) {
+            title.style.setProperty('zoom', String(size))
+            if (title.scrollWidth <= title.clientWidth + 1) break
+        }
+        title.style.removeProperty('overflow-wrap')
+    }
+    const set = (width, type) => {
+        figure?.style.setProperty('width', `${Math.floor(width * 100)}%`)
+        figure?.classList.toggle('in', width < 1)
+        if (type < 1) said?.style.setProperty('zoom', String(type))
+        else said?.style.removeProperty('zoom')
+    }
+    set(most, 1)
+    const ready = img?.naturalWidth && look.flow !== 'scrolled'
+    if (ready && said) {
+        const room = win.innerHeight - 2 * (look.margin ?? 40) - 4
+        const full = (body.clientWidth * img.naturalHeight) / img.naturalWidth
+        const wordsHigh = () => [...said.getClientRects()].reduce((n, r) => n + r.height, 0) + parseFloat(win.getComputedStyle(said).marginTop)
+        let done = false
+        for (const [type, least] of [[1, 0.74], [0.94, 0.66], [0.88, 0.56]]) {
+            set(1, type)
+            const width = Math.min(most, (room - wordsHigh()) / full)
+            if (width < least * most) continue
+            set(width > 0.97 ? 1 : width, type)
+            done = true
+            break
+        }
+        if (!done) set(most, 1)
+    } else if (ready) set(Math.min(most, (win.innerHeight - 2 * (look.margin ?? 40) - 4) / ((body.clientWidth * img.naturalHeight) / img.naturalWidth)), 1)
+    body.dataset.fit = ''
+}
+const fitPages = () => {
+    for (const { doc } of view?.renderer?.getContents?.() ?? []) fitPage(doc)
+}
+// At the first frame it's laid out, so a turned page is never blank, then once more if its type or picture came later.
+const fitSoon = (doc) => {
+    if (!doc?.body?.classList.contains('picture-page')) return
+    requestAnimationFrame(() => {
+        fitPage(doc)
+        const img = doc.querySelector('figure img')
+        const late = doc.fonts?.status === 'loading' || (img && !img.complete)
+        if (late) Promise.all([doc.fonts?.ready, img?.decode().catch(() => {})]).then(() => requestAnimationFrame(() => fitPage(doc)))
+    })
+}
+window.addEventListener('resize', () => requestAnimationFrame(fitPages))
 
 const flatten = (items, depth = 0, out = []) => {
     for (const item of items ?? []) {
@@ -211,6 +299,7 @@ const listenForPinch = (doc) => {
 const onLoad = ({ detail: { doc, index } }) => {
     doc.addEventListener('click', (e) => onTap(doc, e))
     listenForPinch(doc)
+    fitSoon(doc)
     // A long press selects the word under the finger, but one that lands between words selects nothing (the browser
     // leaves an invisible caret). Then it takes the nearest word, so a press a little off still works.
     doc.addEventListener('contextmenu', (e) => {
@@ -516,6 +605,7 @@ async function open({ name, bytes, cfi, meta, comic: chosen }) {
             book = comic.makeBook(comic.dir)
         } else {
             await newView().open(isDocument(name) ? await makeDocument(file) : file)
+            pictureBook = String(view.book.metadata?.identifier ?? '').startsWith('story-heart:pb-')
             applyLook()
             await view.init({ lastLocation: cfi || null, showTextStart: !cfi })
             book = view.book
@@ -546,7 +636,7 @@ const receive = async (cmd) => {
             case 'part':
                 return void parts.push(cmd.s)
             case 'fonts':
-                fontCSS = cmd.css ?? parts.join('')
+                fontCSS = unpacked(cmd.css ?? parts.join(''))
                 parts = []
                 return applyLook()
             case 'look':

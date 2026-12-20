@@ -11,8 +11,7 @@ import { entry, removeQuote, saveQuote, useDiary } from '@/lib/diary';
 import { shareView } from '@/lib/shareImage';
 import type { BookRef } from '@/lib/diary';
 import { HIGHLIGHTS, type HighlightId } from '@/reader/look';
-import { tintOf } from '@/ui/cover';
-import { RefCover, artOf, progressLine } from '@/ui/diary';
+import { RefCover, progressLine, refTint } from '@/ui/diary';
 import { tick } from '@/ui/motion';
 import { Button, Icon, KeyboardRoom, RoundButton, T, Toggle, useKeyboardReveal } from '@/ui/parts';
 import { friendsNow } from '@/lib/friends';
@@ -84,7 +83,7 @@ export default function QuotePage() {
   const withFriends = friendsNow().length > 0;
   const [color, setColor] = useState<HighlightId>((old?.color as HighlightId | undefined) ?? 'yellow');
   const back = () => (router.canGoBack() ? router.back() : router.replace('/quotes'));
-  const tint = book ? tintOf(artOf(book)) : C.ink;
+  const tint = book ? refTint(book) : C.ink;
   const tamil = hasTamil(text);
   const web = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null;
   const story = useRef<ComponentRef<typeof View>>(null);

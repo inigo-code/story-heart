@@ -73,6 +73,71 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **Production release planned for 2026-12-21. Inigo decided (2026-12-20): the picture books, Little libraries and painted covers go IN.**
+  They are uncommitted in the working tree. The order, each online step only with Inigo's OK:
+  1. Commit here (as Inigo, no co-author line) and push.
+  2. The books: `gh release create picture-books --latest=false --title "Picture books" tools/library/picturebooks-work/books/*.epub`
+     on inigo-code/story-heart. Without `--latest=false` the site's and README's `releases/latest/download/storyheart.apk` breaks.
+     Then check one address in `picturebooks.json` answers, and that `releases/latest` is still v1.0.2 (or the new app release).
+  3. The covers and the privacy page: commit `covers/` (the `pb-*.webp` are already copied in), `privacy.html` and `index.html` in
+     `..\Sites\Story Heart`, then `..\Tools\publish_heartapps.py`. Check a `covers/….webp` address answers.
+  4. Only then the build (`eas build --profile production`) or the update (`ota.py story-heart "What's new 24: …"`).
+
+- **Built 2026-12-20, NOT sent or published: 18 children's picture books, each in English and Tamil.** Inigo said to build the first 18 so the
+  look can be approved before the rest (160 Tamil and 362 English are open to us). Not yet approved.
+  - Made by `tools/library/make_picturebooks.py` (its docstring has the steps; run `epub`, then `list`) from the choices, covers, descriptions
+    and Tamil corrections in `picturebooks.json`; `picturebooks-work/` (ignored by git, 42 MB of books) is the only copy of the results
+    and source PDFs. Every word was proofread in both languages. One line cut off in the Tamil Jadav was finished from the English, and Arya's
+    "Punjab" made Haryana as in the English.
+  - App: ids `pb-en-…` and `pb-ta-…`, `picturebooks.json` (addresses, titles; `base` moves the books with one update) and
+    `pictureCovers.json` (cover colours). One book per story, with English and தமிழ் buttons on its page (Inigo's ask): `other` on a
+    `Book` is its edition in the other language, and lists show the English one unless Tamil is asked for.
+  - Reader: `fitPage` in `reader/main.js` fits each page of a picture book (body class `picture-page`) to the screen: the picture gives way
+    first, then the type, else the words run on; long title words are never broken; a note card keeps its tint (`--card`).
+  - Found on the emulator and fixed, for every book: the page fonts are unpacked once and shared (they were read again with each chapter), and
+    a picture a hair wider than its page no longer adds an empty screen (`vendor/foliate-js/paginator.js`). A turn shows the next page about
+    35 ms after its slide on this PC; the emulator, without a graphics chip, takes 1 to 2 s. **Check page turns on a real phone.**
+  - Checked 2026-12-20: every page of all 36 books, and on the emulator the dark and light looks, 200% text, Tamil books off, Search, the shelf's page, both
+    Little libraries, reading, and Listen (it marks the words and turns the pages). Picture books always turn by pages (no Turn by in Type and page): a page that fits the
+    screen can't be scrolled to the next. A book page's Tamil title is sized so its longest word stays whole (`titleSize`). **Left: page turns on a real phone.**
+  - Licence: CC BY 4.0, from Pratham Books' open channel on Kolibri (131e543dbecf5776bb13cfcfddf05605), never from StoryWeaver's site, which
+    gives files only to signed-in readers. The last page credits everyone and says what was changed. Leave out the Readalong videos (NonCommercial).
+  - Hosting: GitHub release downloads (a book from one was opened in the app on the emulator), covers on the site. GitHub Pages allows 1 GB a site; all
+    522 books would be about 0.6 GB. Next choice if ever needed: Cloudflare R2.
+
+- **Built 2026-12-20, NOT sent (goes with What's new 24): ten more Little libraries, 17 in all (19 with the two of picture books).** Inigo approved the books.
+  Every newly added file was downloaded once and opens. Best to listen to: one reader throughout, 4.67 stars or more from
+  listeners on the Internet Archive (not judged by ear). Short reads: all under an hour by word count. Home and Library
+  each show six a day, not the same six (`todaysLibraries`; the order of `COLLECTIONS` mixes them), Library those with most
+  of a kind when one is chosen (`librariesWith`), and the head opens `little-libraries.tsx`, all of them. A collection has
+  a `lang`: with Tamil off its Tamil ones go. `FACES` in `catalog.ts` holds the card covers' titles, so Home doesn't load the
+  libraries at start: change it with `COLLECTIONS`.
+  Fixed with it: FreeTamilEbooks names books "title – kind – author"; `ftTitle` keeps the title, and about 20 books both
+  Tamil sources have, hidden by those names, are listed once (still found by id, for diaries).
+  The card lost its big count (nine on every card) for one line, "9 books, 5 to listen to", so titles have room. In each
+  shelf, books whose designed covers share a colour stand apart. Checked in test55 (its covers point at this PC too, as
+  test54's): light, dark, a kind chosen, Tamil off, 200% text. Not tried on a real phone.
+  Noticed, not done: a designed cover sets long Tamil titles very small (பெரும்பாணாற்றுப்படை), as `fitTitle` in cover.tsx counts every sign
+  as a full letter; measuring the font would let them grow, but must never break a word.
+
+- **Built 2026-12-20, NOT sent or published (What's new 24): painted covers on the classics.** Inigo chose covers first from
+  START-HERE.md's suggestions, and the app's website as their home. 544 library books (16 of the 20 most read, 50 of the
+  first 100) wear Standard Ebooks' covers (CC0): 527 pictures, 18.6 MB, in `..\Sites\Story Heart\covers`, the 39 best
+  known also in the app (1.1 MB). `tools/library/make_covers.py` makes everything (`covers.ts`, `realCovers.json`,
+  `coverFiles.ts`), by the rules in `covers.json`. Kept out: 34 whose painter died after 1955, or isn't known and the
+  painting is under 120 years old (The Count of Monte Cristo, Gatsby, The Wind in the Willows, the Burroughs books: Standard
+  Ebooks vouches for the US only); eight with a nude or a title spelt another way (`never`); volumes of a set. These keep
+  their designed covers. LibriVox's own covers were turned down (homemade, every style); an audiobook wears its book's.
+  A book's page names the painting and painter (`coverCredit`). The painting's colour lights the page, player and quotes.
+  Fixed with it: the percent on Your shelves stood on the title (now a bar under the book); the bookmark lay over the
+  cover (now behind it, `behind` on `Book3D`); dark paintings made a grey panel by day (`lift` in book/[id].tsx).
+  An older bug too: a long last word was dropped from a book page's title (The Inspector-General read "The"). Checked in
+  test54, light, dark and offline (a cover that can't load shows the designed one). test54's covers point at this PC
+  (10.0.2.2:8093), so without that server it shows designed covers; never give that APK to anyone. After installing a test
+  over another, clear `cache/image_manager_disk_cache`: bundled pictures are cached by number and come up swapped.
+  **To send, after Inigo's OK, in this order:** commit `..\Sites\Story Heart` and run `publish_heartapps.py`, check a cover
+  opens at heartapps.github.io/story-heart/covers/, then the OTA. The other way round, readers see designed covers.
+
 - **Sent 2026-12-20 (What's new 23, 0dc1846; production groups ae7994cf and 38dd0c00):** Inigo saw an empty speech bubble over Sudar on the streak page (flame out). The page
   picked his tap lines with `% 5`, but `sudarCheers` gives four lines while the flame is out, so the fifth tap showed
   nothing. It now uses the list's own length, and `Says` draws nothing for an empty line.
