@@ -17,8 +17,8 @@ one of Inigo's Heart Apps (Android, Expo). It belongs to Inigo's charity. Free, 
 - **Version:** 1.0.2 (versionCode 11) is the latest native build. GitHub release `v1.0.2`, its own F-Droid repo,
   and Play's closed test (track `alpha`, versionCode 10). Play production needs 12 testers for 14 days first.
 - **Over the air:** everything since 1.0.2 went out as `eas update`s.
-  Runtimes: 1.0.1 is `be5afcf2`, 1.0.2 is `b01c84d8`. Both are listed in `..\Tools\expo\ota-apps.json`. What's new 22
-  (commit `cae79f8`) went out on 2026-12-20; the next update is What's new 23.
+  Runtimes: 1.0.1 is `be5afcf2`, 1.0.2 is `b01c84d8`. Both are listed in `..\Tools\expo\ota-apps.json`. What's new 23
+  (commit `0dc1846`) went out on 2026-12-20; the next update is What's new 24.
 - **Working tree:** branch `main` at `inigo-code/story-heart` (public, all rights reserved, no licence: never call it
   open source). Another session may push to it too: `git pull --ff-only` before work, push after (when Inigo says so).
 
@@ -88,7 +88,7 @@ npx expo start --web            # quick look at 360 x 780 (not for feel)
 2. `cd /c/sh/android && ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64,arm64-v8a -q` (run it in the
    background; about 3 to 6 minutes).
 3. Copy `C:\sh\android\app\build\outputs\apk\release\app-release.apk` to `dist\storyheart-1.0.1-testNN.apk`, then
-   `adb install -r`. Number test builds on from the last one in `dist\` (test52 at handoff).
+   `adb install -r`. Number test builds on from the last one in `dist\` (test53 at handoff).
 
 After a change to a library list alone (`gutenberg.json` and the like), delete
 `C:\sh\android\app\build\generated\assets\react\release\index.android.bundle` first.

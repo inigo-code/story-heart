@@ -73,7 +73,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
-- **Not sent yet (What's new 23):** Inigo saw an empty speech bubble over Sudar on the streak page (flame out). The page
+- **Sent 2026-12-20 (What's new 23, 0dc1846; production groups ae7994cf and 38dd0c00):** Inigo saw an empty speech bubble over Sudar on the streak page (flame out). The page
   picked his tap lines with `% 5`, but `sudarCheers` gives four lines while the flame is out, so the fifth tap showed
   nothing. It now uses the list's own length, and `Says` draws nothing for an empty line.
 
