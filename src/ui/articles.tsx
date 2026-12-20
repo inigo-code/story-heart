@@ -204,7 +204,7 @@ export function FromYourFeeds({ i = 1 }: { i?: number }) {
     toast(got?.state === 'failed' ? 'This site doesn’t let apps keep its pages.' : 'The article didn’t come. Check your connection and try again.', undefined, 'cloud-off');
   };
   const tile = (key: string, o: { image?: string; top: string; title: string; foot: string; label: string; onPress: () => void; waiting?: boolean }) => (
-    <Tap key={key} onPress={o.onPress} accessibilityRole="button" accessibilityLabel={o.label} scale={0.97} style={{ width: 232, borderRadius: R.card, backgroundColor: C.card, overflow: 'hidden' }}>
+    <Tap key={key} onPress={o.onPress} accessibilityRole="button" accessibilityLabel={o.label} scale={0.97} style={{ width: 232, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, overflow: 'hidden' }}>
       {o.image ? <Image source={{ uri: o.image }} contentFit="cover" recyclingKey={o.image} transition={150} style={{ width: 232, height: 116, backgroundColor: C.band }} /> : null}
       <View style={{ padding: 12, gap: 3, flex: 1 }}>
         <T v="small" color={C.ink2} numberOfLines={1}>

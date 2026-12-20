@@ -2,6 +2,8 @@
 
 ## Start here
 
+New to this project, or working from another account? Read `START-HERE.md` first (accounts, rules, build and release, open work).
+
 Read `PRODUCT.md` (the brief), `PLAN.md` (the plan, decisions and milestones), `DESIGN.md` (the look) and
 `CLAUDE.md` (how to work here), and Heart Apps\Inigo's Playbook.md.
 
@@ -70,6 +72,18 @@ deletes `C:\sh\android` (it happened on 2026-12-05; `npx expo prebuild -p androi
 put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copies into a folder `sh` inside the project.
 
 ## Open work
+
+- **Not sent yet (What's new 22):** Inigo found the shelf cards easy to miss (no fill, below Up next and the feeds), Home's
+  order illogical, and Sudar's touch too excited for his character. Home is now three bands (see the comment at the top of
+  `src/app/(tabs)/index.tsx`): Yours (Continue, the streak card, `YourShelves`, Up next), New today (feeds, Today's first
+  line, Friends lately), To discover (picks, audiobooks, key ideas, little libraries). `YourShelves`: a Your shelves head,
+  three cubbies on `C.card` with an edge (the count, the shelf's mark, its newest covers standing on a plank, blank spines
+  when empty) and the year's goal card under them (the old Your reading section at the foot is gone); an empty diary shows
+  StartDiary there. Feed tiles got the card edge. Sudar's manner (`boop` in sudar.tsx): a shy, warm kit; one small
+  gesture a tap, warmer while taps come within 4 s (look up toward the finger, bob hello, hide a blush), bashful after
+  five (ducks, flame shrinks), stroked he leans in with his shy face, held 550 ms he hugs his heart (the love pose, kept
+  loaded like the shy face); asleep or out he only stirs. No hop or sparks on a tap any more (kept for the goal and the
+  relight). Also `START-HERE.md`: the handoff for working from another account (Inigo asked for it).
 
 - **Sent 2026-12-19 (What's new 21, bc59158; production groups f5f27d75 and a6565643):** StoryLines share looks and a calmer Home. Inigo asked why Home had two quote
   cards (Today's first line and Line of the day, with a line as the app opens too) and chose to keep Today's first

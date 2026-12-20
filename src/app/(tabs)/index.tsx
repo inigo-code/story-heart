@@ -28,8 +28,10 @@ import { Button, Icon, Later, RoundButton, SectionHead, T, TabPage } from '@/ui/
 import { C, DARK, F, GUTTER, PLANK, R, fontFor, hasTamil, lift } from '@/ui/theme';
 
 // Home: the reader's own books first, never a feed (Apple Books' Home, with Headway's streak and Blinkist's book of the
-// day). The books being read lead, as Continue cards; then the three shelves; then today's free book, picks from what
-// the reader likes, free audiobooks, collections and the daily reading. An empty diary asks what they're reading.
+// day), in three bands. Yours: the books being read as Continue cards, the streak with Sudar, Your shelves (three
+// shelves and the year's goal) and Up next. New today: your feeds, today's first line, friends lately. To discover:
+// picks from what the reader likes, free audiobooks, key ideas and little libraries. An empty diary asks what they're
+// reading in place of the shelves.
 
 const YEAR = new Date().getFullYear();
 
@@ -91,6 +93,8 @@ export default function Home() {
 
       <StreakCard streak={streak} minutes={minutes} goal={s.dailyMinutes || 15} name={me.name} days={days} book={reading[0]} />
 
+      <YourShelves finished={finished} goal={s.goal} empty={!diary.all.length} />
+
       {upNext.length ? (
         <Rise i={1} style={{ marginBottom: 26 }}>
           <SectionHead title="Up next" onPress={() => router.push({ pathname: '/shelf', params: { s: 'want' } })} />
@@ -106,19 +110,18 @@ export default function Home() {
 
       <FromYourFeeds i={1} />
 
-      {diary.all.length ? <Shelves /> : <StartDiary />}
-
       <Rise
         i={1}
         style={{
           backgroundColor: C.band,
-          marginTop: 26,
           paddingTop: 20,
           paddingBottom: 22,
         }}>
         <SectionHead title="Today’s first line" sub="A free book a day, from what you like. Know it?" />
         <TodayCard b={today} />
       </Rise>
+
+      <FriendsLately i={2} />
 
       <Later height={300}>
         <Rise i={2} style={{ marginTop: 26 }}>
@@ -165,36 +168,6 @@ export default function Home() {
         </Rise>
       </Later>
 
-      <FriendsLately i={5} />
-
-      <Later height={320}>
-        <Rise i={5} style={{ marginTop: 26, paddingHorizontal: GUTTER }}>
-          <T v="section" accessibilityRole="header">
-            Your reading
-          </T>
-          <View
-            style={{
-              marginTop: 14,
-              borderRadius: R.card,
-              backgroundColor: C.card,
-              borderWidth: 1,
-              borderColor: C.line,
-              padding: 18,
-            }}>
-            <Tap onPress={() => router.push('/goal')} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              {s.goal ? (
-                <Ring done={finished} goal={s.goal} size={30} stroke={3}>
-                  <Icon name="flag" size={14} />
-                </Ring>
-              ) : (
-                <Icon name="flag" size={22} />
-              )}
-              <T v="bodyM" style={{ flex: 1 }}>{s.goal ? `${finished} of ${s.goal} books in ${YEAR}` : `Set a goal for ${YEAR}`}</T>
-              <Icon name="chevron-right" color={C.mute} />
-            </Tap>
-          </View>
-        </Rise>
-      </Later>
     </TabPage>
   );
 }
@@ -209,7 +182,7 @@ function StreakCard({ streak, minutes, goal, name, days, book }: { streak: numbe
   const { tails, daysRead } = useProgress();
   const said = sudarLine(streak, minutes, goal, name, daysRead);
   const { mood } = said;
-  // Tapped, Sudar hops, giggles and says something else to keep the reader going, a new line at each tap.
+  // Tapped, Sudar answers shyly (sudar.tsx `boop`) and says something else to keep the reader going, a new line at each tap.
   const [taps, setTaps] = useState(0);
   const cheers = sudarCheers(streak, minutes, goal, longestRun(days), tails, daysRead);
   const line = taps ? cheers[(taps - 1) % cheers.length]! : said.line;
@@ -292,43 +265,77 @@ function StreakCard({ streak, minutes, goal, name, days, book }: { streak: numbe
   );
 }
 
-/** The three shelves as three book-ends: a count, the shelf's mark, and the newest covers peeking out. */
-function Shelves() {
+/** Your shelves, right under the streak: the three shelves as three cubbies (a count, the shelf's mark, and its newest
+ * covers standing on a plank; blank spines while a shelf is empty), and the year's goal under them. An empty diary
+ * shows the question that starts it instead of the cubbies. */
+function YourShelves({ finished, goal, empty }: { finished: number; goal: number; empty: boolean }) {
   const router = useRouter();
-  const { on } = useDiary();
+  const { on, all } = useDiary();
   return (
-    <Rise i={1} style={{ flexDirection: 'row', gap: 10, paddingHorizontal: GUTTER }}>
-      {SHELVES.map((s) => {
-        const list = on(s.id);
-        return (
-          <Tap
-            key={s.id}
-            onPress={() => router.push({ pathname: '/shelf', params: { s: s.id } })}
-            accessibilityRole="button"
-            accessibilityLabel={`${s.label}, ${list.length}`}
-            scale={0.96}
-            style={{ flex: 1, minHeight: 118, borderRadius: R.card, borderWidth: 1, borderColor: C.line, padding: 12, overflow: 'hidden' }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-              <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} style={{ flexShrink: 1, fontFamily: F.display, fontSize: 32, lineHeight: 36, color: C.ink }}>
-                {list.length.toLocaleString('en-IN')}
-              </T>
-              <Icon name={SHELF_ICON[s.id]} size={18} color={list.length ? C.flame : C.mute} filled />
-            </View>
-            {/* One line that shrinks rather than breaking a word in two at large text sizes. */}
-            <T v="metaM" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ marginTop: 2 }}>
-              {s.short}
-            </T>
-            {/* The newest covers peek over the card's foot, under the label. */}
-            <View pointerEvents="none" style={{ position: 'absolute', right: -4, bottom: -18, flexDirection: 'row' }} importantForAccessibility="no-hide-descendants">
-              {list.slice(0, 2).map((e, i) => (
-                <View key={e.id} style={{ marginLeft: -14, transform: [{ rotate: `${i ? 8 : -4}deg` }], opacity: 0.95 }}>
-                  <RefCover b={e.book} width={30} flat />
-                </View>
-              ))}
-            </View>
-          </Tap>
-        );
-      })}
+    <Rise i={1} style={{ marginBottom: 26 }}>
+      {empty ? (
+        <StartDiary />
+      ) : (
+        <>
+          <SectionHead title="Your shelves" sub={`${all.length.toLocaleString('en-IN')} ${all.length === 1 ? 'book' : 'books'} in your diary`} onPress={() => router.push('/shelf')} />
+          <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: GUTTER, marginTop: 14 }}>
+            {SHELVES.map((s) => {
+              const list = on(s.id);
+              return (
+                <Tap
+                  key={s.id}
+                  onPress={() => router.push({ pathname: '/shelf', params: { s: s.id } })}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${s.label}, ${list.length}`}
+                  scale={0.96}
+                  style={{ flex: 1, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, paddingTop: 12, paddingHorizontal: 12, paddingBottom: 12, overflow: 'hidden' }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <Icon name={SHELF_ICON[s.id]} size={16} color={list.length ? C.flame : C.mute} filled />
+                    {/* One line that shrinks rather than breaking a word in two at large text sizes. */}
+                    <T v="metaM" color={C.ink2} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ flexShrink: 1 }}>
+                      {s.short}
+                    </T>
+                  </View>
+                  <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} style={{ fontFamily: F.display, fontSize: 32, lineHeight: 38, color: list.length ? C.ink : C.mute, marginTop: 2 }}>
+                    {list.length.toLocaleString('en-IN')}
+                  </T>
+                  {/* The shelf itself: its newest covers, or blank spines, standing on a plank. */}
+                  <View style={{ height: 54, marginTop: 4, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center' }} importantForAccessibility="no-hide-descendants">
+                    {list.length
+                      ? list.slice(0, 3).map((e, i, a) => (
+                          <View key={e.id} style={{ marginLeft: i ? -8 : 0, zIndex: a.length - i, transform: [{ rotate: i === a.length - 1 && a.length > 1 ? '7deg' : '0deg' }, { translateX: i === a.length - 1 && a.length > 1 ? 2 : 0 }] }}>
+                            <RefCover b={e.book} width={34} flat />
+                          </View>
+                        ))
+                      : [38, 48, 34].map((h, i) => <View key={i} style={{ width: 11, height: h, marginLeft: i ? 3 : 0, borderRadius: 2, backgroundColor: C.band, transform: [{ rotate: i === 2 ? '9deg' : '0deg' }] }} />)}
+                  </View>
+                  <View style={{ ...PLANK, marginHorizontal: -4 }} />
+                </Tap>
+              );
+            })}
+          </View>
+        </>
+      )}
+      <Tap
+        onPress={() => router.push('/goal')}
+        accessibilityRole="button"
+        scale={0.98}
+        style={{ marginHorizontal: GUTTER, marginTop: 10, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, paddingHorizontal: 16, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        {goal ? (
+          <Ring done={finished} goal={goal} size={34} stroke={3}>
+            <Icon name="flag" size={15} />
+          </Ring>
+        ) : (
+          <Icon name="flag" size={22} color={C.flame} />
+        )}
+        <View style={{ flex: 1 }}>
+          <T v="bodyM">{goal ? `${finished} of ${goal} books in ${YEAR}` : `Set a goal for ${YEAR}`}</T>
+          <T v="small" color={C.ink2}>
+            {goal ? (finished >= goal ? 'Goal reached. Well read!' : `${goal - finished} to go this year`) : 'How many books will you read this year?'}
+          </T>
+        </View>
+        <Icon name="chevron-right" color={C.mute} />
+      </Tap>
     </Rise>
   );
 }
@@ -337,7 +344,7 @@ function Shelves() {
 function StartDiary() {
   const router = useRouter();
   return (
-    <Rise i={0} style={{ marginHorizontal: GUTTER, marginTop: 4, borderRadius: R.hero, borderWidth: 1, borderColor: C.line, padding: 20, flexDirection: 'row', gap: 18, alignItems: 'center' }}>
+    <View style={{ marginHorizontal: GUTTER, borderRadius: R.hero, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, padding: 20, flexDirection: 'row', gap: 18, alignItems: 'center' }}>
       <View style={{ alignItems: 'center' }} importantForAccessibility="no-hide-descendants">
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 3 }}>
           {[
@@ -359,7 +366,7 @@ function StartDiary() {
         </View>
         <Button small label="Add a book" icon="add" style={{ alignSelf: 'flex-start' }} onPress={() => router.push('/search')} />
       </View>
-    </Rise>
+    </View>
   );
 }
 

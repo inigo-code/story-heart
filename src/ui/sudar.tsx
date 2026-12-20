@@ -19,8 +19,8 @@ import { BLOCKS, C, DARK } from './theme';
 //
 // Drawn as layers so each can move: the tails rise from its hips and curl up, each swaying on its root; the head's
 // flame flickers; the body breathes from its feet. It moves for a few breaths when it appears and then rests (a still
-// page draws no frames). Touched, it squashes under the finger, leans after it, and let go it hops, throws sparks and
-// giggles. When a streak has gone out its flame is smoke, which keeps rising; once the reader is back (reading again,
+// page draws no frames). Its manner is a shy, warm kit's: a touch gets one small answer, never a show, and it warms to
+// the reader the more they touch it (see `boop`). When a streak has gone out its flame is smoke, which keeps rising; once the reader is back (reading again,
 // or the day's goal met) each place that showed the smoke lights it again, once: an ember glows in the smoke, then the
 // flame bursts up as it springs.
 
@@ -236,8 +236,9 @@ const Fox = memo(function Fox({ pose, flame, tails, size, m, grow, sleepy, still
 
 /** Sudar at `size` (the side of its square), in a `mood`, with the reader's tails (or `tails`). `lit` gives it its
  * glow on the night stage. `still` draws it without motion (a small picture beside text). `grow` (1 to 9) is a tail
- * just grown, which grows in. With `onPress` it answers a touch: it squashes as the finger lands, leans after it as it
- * moves, and let go it springs up, laughing, throws sparks from its flame and lands with a bounce, then calls it.
+ * just grown, which grows in. With `onPress` it answers a touch as a shy kit would (`boop`): it looks up at a tap,
+ * bobs hello at the next, hides a blush at the third; tapped and tapped it ducks bashfully; stroked it leans into the
+ * finger, pleased; held, it hugs its heart. A tap calls `onPress`.
  * `place` makes it remember being seen out there, and light its flame again there once the reader is back. */
 export function Sudar({ size = 64, mood = 'glad', tails, lit = true, still = false, grow = 0, onPress, a11y, place }: { size?: number; mood?: Mood; tails?: number; lit?: boolean; still?: boolean; grow?: number; onPress?: () => void; a11y?: string; place?: Place }) {
   const own = useProgress().tails;
@@ -255,9 +256,13 @@ export function Sudar({ size = 64, mood = 'glad', tails, lit = true, still = fal
   const hop = useSharedValue(0);
   const sparks = useSharedValue(0);
   const giggle = useSharedValue(0);
+  const hug = useSharedValue(0);
+  const pats = useRef({ n: 0, at: 0 });
+  const held = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const hugging = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const landed = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const touch = useRef({ x: 0, y: 0, moved: false });
+  const touch = useRef({ x: 0, y: 0, moved: false, side: 0 });
   const RM = ReduceMotion.System;
 
   // A few sways, breaths and flickers as it appears, then rest. Nothing runs between them.
@@ -275,7 +280,7 @@ export function Sudar({ size = 64, mood = 'glad', tails, lit = true, still = fal
       flicker.set(withTiming(0, { duration: 300, reduceMotion: RM }));
     }, RM));
   }, [still, sleepy, sway, breath, flicker, RM]);
-  useEffect(() => () => (clearTimeout(timer.current), clearTimeout(landed.current)), []);
+  useEffect(() => () => (clearTimeout(timer.current), clearTimeout(landed.current), clearTimeout(held.current)), []);
 
   const OUT = Easing.bezier(0.23, 1, 0.32, 1);
   // Seen out here: every place owes a relight.
@@ -334,27 +339,98 @@ export function Sudar({ size = 64, mood = 'glad', tails, lit = true, still = fal
     return () => (clearTimeout(a), clearTimeout(b));
   }, [still, mood, jump]);
 
-  // It laughs from the top of the hop (no fade: a face changes at once), and a while after landing it's itself again,
-  // with a little bounce to carry the change.
-  const laughs = useCallback(() => {
-    if (mood === 'giggle' || reduced) return;
-    giggle.set(withDelay(150, withTiming(1, { duration: 0 })));
+  // Its shy face (paws over its mouth, a blush) for a moment, and then itself again with a small settle.
+  const shy = useCallback(
+    (ms: number) => {
+      if (mood === 'giggle' || reduced) return;
+      giggle.set(1);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => {
+        giggle.set(0);
+        squash.set(withSequence(withTiming(0.2, { duration: 90 }), withSpring(0, { duration: 500, dampingRatio: 0.7 })));
+      }, ms);
+    },
+    [mood, reduced, giggle, squash],
+  );
+  // A tap, from `side` (-1 left to 1 right of its middle). Sudar is a shy, warm kit and answers softly, one small gesture
+  // at a time, each a little warmer than the last while the taps come close together: it looks up toward the finger,
+  // then bobs hello, then hides a blush. Tapped and tapped, it ducks bashfully and its flame shrinks a little ("that
+  // tickles"), and starts over. Asleep or out, it only stirs. Soft springs throughout: no hop, no sparks (those are
+  // kept for the goal and the relight).
+  const boop = useCallback(
+    (side: number) => {
+      if (reduced) return;
+      const now = Date.now();
+      const p = pats.current;
+      p.n = now - p.at < 4000 ? p.n + 1 : 0;
+      p.at = now;
+      const sine = Easing.inOut(Easing.sin);
+      const soft = (duration: number) => withSpring(0, { duration, dampingRatio: 0.85 });
+      squash.set(soft(500));
+      if (sleepy) {
+        lean.set(withSequence(withTiming(side * 0.12, { duration: 420, easing: sine }), soft(900)));
+        return;
+      }
+      if (p.n >= 4) {
+        p.n = -1;
+        lean.set(withSequence(withTiming(-side * 0.2, { duration: 200, easing: OUT }), withDelay(650, soft(900))));
+        squash.set(withSequence(withTiming(0.32, { duration: 200, easing: OUT }), withDelay(600, soft(700))));
+        flare.set(withSequence(withTiming(-0.35, { duration: 220, easing: OUT }), withDelay(650, soft(900))));
+        shy(1500);
+        return;
+      }
+      const k = p.n % 3;
+      if (k === 0) {
+        // It looks up toward the finger: a tilt, the flame lifting, one lazy swish of its tails.
+        lean.set(withSequence(withTiming(side * 0.22 || 0.12, { duration: 260, easing: OUT }), withDelay(300, soft(800))));
+        flare.set(withSequence(withTiming(0.3, { duration: 200, easing: OUT }), soft(900)));
+        sway.set(withSequence(withTiming(-(side || 1) * 0.6, { duration: 320, easing: sine }), soft(1000)));
+      } else if (k === 1) {
+        // A small bob of hello: a crouch, a little lift, a soft landing, two gentle wags.
+        squash.set(withSequence(withTiming(0.22, { duration: 90, easing: OUT }), withTiming(-0.3, { duration: 130, easing: OUT }), withSpring(0, { duration: 600, dampingRatio: 0.6 })));
+        hop.set(withSequence(withDelay(90, withTiming(0.2, { duration: 170, easing: OUT })), withSpring(0, { duration: 520, dampingRatio: 0.8 })));
+        sway.set(withSequence(withTiming(0.7, { duration: 200, easing: sine }), withTiming(-0.7, { duration: 240, easing: sine }), soft(800)));
+        flare.set(withSequence(withTiming(0.35, { duration: 180, easing: OUT }), soft(900)));
+      } else {
+        // It hides a blush behind its paws, its flame glowing.
+        squash.set(withSequence(withTiming(0.18, { duration: 120, easing: OUT }), soft(600)));
+        flare.set(withSequence(withTiming(0.45, { duration: 220, easing: OUT }), withDelay(400, soft(1000))));
+        shy(1200);
+      }
+    },
+    [reduced, sleepy, squash, lean, flare, sway, hop, shy, OUT],
+  );
+  // Held still a while, it hugs its heart and sinks into the hand; let go, it holds on a moment more.
+  const hugNow = useCallback(() => {
+    if (reduced || sleepy || mood === 'giggle') return;
+    hugging.current = true;
+    hug.set(1);
+    giggle.set(0);
+    clearTimeout(timer.current);
+    squash.set(withTiming(0.16, { duration: 600, easing: Easing.inOut(Easing.sin) }));
+    flare.set(withTiming(0.25, { duration: 600, easing: Easing.inOut(Easing.sin) }));
+    tick();
+  }, [reduced, sleepy, mood, hug, giggle, squash, flare]);
+  const unhug = useCallback(() => {
+    hugging.current = false;
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
-      giggle.set(0);
-      squash.set(withSequence(withTiming(0.45, { duration: 90 }), withSpring(0, { duration: 450, dampingRatio: 0.45 })));
-    }, 1700);
-  }, [mood, reduced, giggle, squash]);
+      hug.set(0);
+      squash.set(withSequence(withTiming(0.2, { duration: 90 }), withSpring(0, { duration: 600, dampingRatio: 0.7 })));
+      flare.set(withSpring(0, { duration: 900, dampingRatio: 0.85 }));
+    }, 900);
+  }, [hug, squash, flare]);
 
   const whole = useAnimatedStyle(() => ({ transform: [{ translateY: -hop.get() * size * 0.2 }] }));
-  const main = useAnimatedStyle(() => ({ opacity: giggle.get() > 0.5 || relit.get() < 0.5 ? 0 : 1 }));
+  const main = useAnimatedStyle(() => ({ opacity: giggle.get() > 0.5 || hug.get() > 0.5 || relit.get() < 0.5 ? 0 : 1 }));
   const smoking = useAnimatedStyle(() => ({ opacity: relit.get() < 0.5 ? 1 : 0 }));
   const glow = useAnimatedStyle(() => {
     const e = ember.get();
     const pulse = 1 + 0.1 * Math.sin(e * 18);
     return { opacity: e <= 1 ? e : Math.max(0, 1 - (e - 1) / 1.4), transform: [{ scale: e <= 1 ? (0.25 + 0.75 * e) * pulse : e }] };
   });
-  const laugh = useAnimatedStyle(() => ({ opacity: giggle.get() > 0.5 ? 1 : 0 }));
+  const laugh = useAnimatedStyle(() => ({ opacity: giggle.get() > 0.5 && hug.get() < 0.5 ? 1 : 0 }));
+  const hugs = useAnimatedStyle(() => ({ opacity: hug.get() > 0.5 ? 1 : 0 }));
 
   const look = LOOK[mood];
   const L = layout(look.pose, look.flame, n, size);
@@ -398,11 +474,16 @@ export function Sudar({ size = 64, mood = 'glad', tails, lit = true, still = fal
           </Animated.View>
         </>
       ) : null}
-      {/* Its laughing face, ready and hidden (loaded with the rest, so a touch never finds it still coming). */}
+      {/* Its shy face and its hug, ready and hidden (loaded with the rest, so a touch never finds them still coming). */}
       {onPress && !still && mood !== 'giggle' ? (
-        <Animated.View style={[{ position: 'absolute', width: size, height: size }, laugh]} pointerEvents="none">
-          <Fox pose={LOOK.giggle.pose} flame={LOOK.giggle.flame} tails={n} size={size} m={m} grow={0} sleepy={false} still={still} frame={L.frame} />
-        </Animated.View>
+        <>
+          <Animated.View style={[{ position: 'absolute', width: size, height: size }, laugh]} pointerEvents="none">
+            <Fox pose={LOOK.giggle.pose} flame={LOOK.giggle.flame} tails={n} size={size} m={m} grow={0} sleepy={false} still={still} frame={L.frame} />
+          </Animated.View>
+          <Animated.View style={[{ position: 'absolute', width: size, height: size }, hugs]} pointerEvents="none">
+            <Fox pose={LOOK.love.pose} flame={LOOK.love.flame} tails={n} size={size} m={m} grow={0} sleepy={false} still={still} frame={L.frame} />
+          </Animated.View>
+        </>
       ) : null}
       {still ? null : <Sparks t={sparks} size={size} at={L.crown} />}
     </Animated.View>
@@ -414,48 +495,66 @@ export function Sudar({ size = 64, mood = 'glad', tails, lit = true, still = fal
       </View>
     );
   }
-  type Touch = { nativeEvent: { pageX: number; pageY: number } };
+  type Touch = { nativeEvent: { pageX: number; pageY: number; locationX: number } };
   const settle = () => {
-    lean.set(withSpring(0, { duration: 600, dampingRatio: 0.4 }));
-    squash.set(withSpring(0, { duration: 400, dampingRatio: 0.6 }));
+    clearTimeout(held.current);
+    if (hugging.current) unhug();
+    giggle.set(0);
+    lean.set(withSpring(0, { duration: 700, dampingRatio: 0.85 }));
+    squash.set(withSpring(0, { duration: 500, dampingRatio: 0.85 }));
+    flare.set(withSpring(0, { duration: 700, dampingRatio: 0.85 }));
   };
   return (
     <View
       accessible
       accessibilityRole="button"
       accessibilityLabel={a11y ?? 'Sudar'}
-      onAccessibilityTap={() => (jump(), laughs(), onPress())}
+      onAccessibilityTap={() => (boop(0), onPress())}
       hitSlop={10}
       style={{ width: size, height: size }}
       onStartShouldSetResponder={() => true}
       // A scroll that starts on it still scrolls the page.
       onResponderTerminationRequest={() => true}
       onResponderGrant={(e: Touch) => {
-        touch.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY, moved: false };
+        touch.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY, moved: false, side: Math.max(-1, Math.min(1, (e.nativeEvent.locationX / size - 0.5) * 2)) };
         tick();
-        if (!reduced) squash.set(withTiming(0.75, { duration: 120, easing: OUT }));
+        if (reduced) return;
+        // A soft give under the finger.
+        squash.set(withTiming(0.2, { duration: 140, easing: OUT }));
+        clearTimeout(held.current);
+        held.current = setTimeout(() => !touch.current.moved && hugNow(), 550);
       }}
       onResponderMove={(e: Touch) => {
         const dx = e.nativeEvent.pageX - touch.current.x;
         const dy = e.nativeEvent.pageY - touch.current.y;
-        if (Math.abs(dx) > 8 || Math.abs(dy) > 8) touch.current.moved = true;
-        // It leans after the finger, less and less the further it goes.
-        if (!reduced) lean.set(Math.tanh(dx / (size * 0.4)));
+        if (reduced || hugging.current) return;
+        if (!touch.current.moved && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+          // Stroked: it closes its eyes, pleased, and its flame warms.
+          touch.current.moved = true;
+          clearTimeout(held.current);
+          if (!sleepy) {
+            shy(60000);
+            flare.set(withTiming(0.3, { duration: 300, easing: OUT }));
+          }
+        }
+        // It leans into the finger, less and less the further it goes.
+        if (touch.current.moved) lean.set(Math.tanh(dx / (size * 0.5)) * 0.45);
       }}
       onResponderRelease={() => {
-        const petted = touch.current.moved;
-        lean.set(withSpring(0, { duration: 650, dampingRatio: 0.35 }));
+        clearTimeout(held.current);
         if (reduced) return onPress();
-        if (petted) {
-          // Stroked rather than tapped: a happy wriggle and a flare, no hop.
-          squash.set(withSpring(0, { duration: 500, dampingRatio: 0.45 }));
-          sway.set(withSequence(withTiming(1, { duration: 120 }), withTiming(-1, { duration: 140 }), withTiming(0.6, { duration: 140 }), withSpring(0, { duration: 500, dampingRatio: 0.5 })));
-          flare.set(withSequence(withTiming(0.7, { duration: 140, easing: OUT }), withSpring(0, { duration: 600, dampingRatio: 0.5 })));
-          laughs();
+        if (hugging.current) return unhug();
+        if (touch.current.moved) {
+          // Let go after a stroke: it settles slowly, its tails swaying, content, and opens its eyes a moment later.
+          const sine = Easing.inOut(Easing.sin);
+          lean.set(withSpring(0, { duration: 900, dampingRatio: 0.85 }));
+          squash.set(withSpring(0, { duration: 600, dampingRatio: 0.85 }));
+          sway.set(withSequence(withTiming(0.6, { duration: 420, easing: sine }), withTiming(-0.6, { duration: 520, easing: sine }), withSpring(0, { duration: 900, dampingRatio: 0.85 })));
+          flare.set(withDelay(300, withSpring(0, { duration: 1000, dampingRatio: 0.85 })));
+          shy(900);
           return;
         }
-        jump();
-        laughs();
+        boop(touch.current.side);
         onPress();
       }}
       onResponderTerminate={settle}>
@@ -520,6 +619,7 @@ export function sudarCheers(streak: number, minutes: number, goal: number, best:
   const tail = tails >= 9 ? 'All nine tails, lit by your reading.' : `${toTail} more reading ${toTail === 1 ? 'day' : 'days'} and I grow a ${TAIL_WORD[tails]} tail.`;
   if (minutes >= goal)
     return ['Today’s done. I’m glowing.', streak >= best && streak > 1 ? `${streak} days. Your best yet!` : `Tomorrow makes ${streak + 1}.`, tail, 'Every page keeps me warm.', 'One more chapter? I won’t tell.'];
-  if (streak <= 0) return ['Read a while and I’ll light up again.', 'A page is enough to begin.', 'Listening counts too.', `${goal} minutes lights me up.`];
+  // Lit by today's first minutes, it no longer asks to be lit.
+  if (streak <= 0 && minutes <= 0) return ['Read a while and I’ll light up again.', 'A page is enough to begin.', 'Listening counts too.', `${goal} minutes lights me up.`];
   return [`${left} ${left === 1 ? 'minute' : 'minutes'} to go today.`, tail, 'Listening counts too.', best > streak ? `Your best is ${best} days. Beat it?` : 'Your longest run yet. Keep it lit.', 'A page or two is all it takes.'];
 }
