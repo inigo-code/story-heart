@@ -73,11 +73,11 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
-- **Built 2026-12-20, NOT sent or published (What's new 25): modern Tamil books' covers come at once.** Inigo's phone showed plain brown
+- **Sent 2026-12-20 (What's new 25, `b8b23ea`; production groups 99834075 and 4187e117; site `4869097`): modern Tamil books' covers come at once.** Inigo's phone showed plain brown
   boxes on Tamil novels: 281 FreeTamilEbooks covers came full size from the Internet Archive, 8.6 s each (median of 14). Now small copies
   (9.9 MB, 33 KB each) in the site's `covers/` as `ft-<id>.webp`, made by `make_covers.py tamil` (run it after `make_freetamil.py`), and
   `src/lib/tamilCovers.json` holds each one's colour, which fills its place while it loads and lights the book's page. `catalog.ts` falls back to the
-  Archive's address for a book with no copy yet. **Order: publish the site first (covers, privacy page), then the update**, or the new app finds no covers.
+  Archive's address for a book with no copy yet. New covers always go on the site before the update that names them. Online they take about 0.4 s.
   Tested in the emulator from a local copy, at 0.6 s and 5 s of delay. The comic's covers (peppercarrot.com, 1 to 4 s) were left as they are.
 
 - **Production release planned for 2026-12-21, with the picture books, Little libraries and painted covers IN (Inigo, 2026-12-20).**
