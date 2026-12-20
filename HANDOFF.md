@@ -73,7 +73,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
-- **Not sent yet (What's new 22):** Inigo found the shelf cards easy to miss (no fill, below Up next and the feeds), Home's
+- **Sent 2026-12-20 (What's new 22, cae79f8; production groups 5ffc8601 and 7e6512c0):** Inigo found the shelf cards easy to miss (no fill, below Up next and the feeds), Home's
   order illogical, and Sudar's touch too excited for his character. Home is now three bands (see the comment at the top of
   `src/app/(tabs)/index.tsx`): Yours (Continue, the streak card, `YourShelves`, Up next), New today (feeds, Today's first
   line, Friends lately), To discover (picks, audiobooks, key ideas, little libraries). `YourShelves`: a Your shelves head,
