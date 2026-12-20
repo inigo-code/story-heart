@@ -172,8 +172,8 @@ LibriVox audiobooks, Pepper&Carrot (4 entries, the only comic), 47 key-idea summ
    wears its book's painting.
 2. **More shelves, not bigger ones: done 2026-12-20** (HANDOFF.md), 7 to 17. Inigo's rule is under 10 books a Little
    library. A children's shelf can follow once item 3 is in.
-3. **Children's books from StoryWeaver** (Pratham, an Indian charity): **the first 18 built 2026-12-20, unsent, waiting for Inigo to
-   approve the look** (HANDOFF.md, top of Open work). Then all 160 Tamil ones with their English editions.
+3. **Children's books from StoryWeaver** (Pratham, an Indian charity): **the first 18 built and their files online 2026-12-20; the
+   app update isn't sent yet** (HANDOFF.md, top of Open work). Then all 160 Tamil ones with their English editions.
 4. **Summaries in batches of about 20,** reviewed by Inigo, toward about 150: the most-searched non-fiction first, in
    Story Heart's own words (never a summary service's text), plus summaries of library classics with "Read the whole
    book" under them.

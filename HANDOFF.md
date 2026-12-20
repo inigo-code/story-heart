@@ -73,18 +73,17 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
-- **Production release planned for 2026-12-21. Inigo decided (2026-12-20): the picture books, Little libraries and painted covers go IN.**
-  They are uncommitted in the working tree. The order, each online step only with Inigo's OK:
-  1. Commit here (as Inigo, no co-author line) and push.
-  2. The books: `gh release create picture-books --latest=false --title "Picture books" tools/library/picturebooks-work/books/*.epub`
-     on inigo-code/story-heart. Without `--latest=false` the site's and README's `releases/latest/download/storyheart.apk` breaks.
-     Then check one address in `picturebooks.json` answers, and that `releases/latest` is still v1.0.2 (or the new app release).
-  3. The covers and the privacy page: commit `covers/` (the `pb-*.webp` are already copied in), `privacy.html` and `index.html` in
-     `..\Sites\Story Heart`, then `..\Tools\publish_heartapps.py`. Check a `covers/….webp` address answers.
-  4. Only then the build (`eas build --profile production`) or the update (`ota.py story-heart "What's new 24: …"`).
+- **Production release planned for 2026-12-21, with the picture books, Little libraries and painted covers IN (Inigo, 2026-12-20).**
+  Put online 2026-12-20 with Inigo's OK: the code (`c7c2320`), the 36 books (GitHub release `picture-books`, made with `--latest=false`, so
+  `releases/latest` is still v1.0.2 and the site's APK link works), and the site with its 563 covers and new privacy page (site `ab7eabd`). Every book and cover
+  was downloaded again and matched; a test build with the real addresses opened a book from GitHub.
+  **Left, each with Inigo's OK:** the build (`eas build --profile production`) and/or the update (`ota.py story-heart "What's new 24: …"`). Phones have
+  nothing new until then. Never mark the `picture-books` release as latest or delete it: the app reads its books from there. A book changed later is
+  uploaded over the old one (`gh release upload picture-books --clobber`); phones that have it keep their copy.
+  A local test build after changing only a JSON file needs `gradlew :app:createBundleReleaseJsAndAssets --rerun assembleRelease`, or it keeps the old one.
 
-- **Built 2026-12-20, NOT sent or published: 18 children's picture books, each in English and Tamil.** Inigo said to build the first 18 so the
-  look can be approved before the rest (160 Tamil and 362 English are open to us). Not yet approved.
+- **Built 2026-12-20, books online, app NOT sent: 18 children's picture books, each in English and Tamil.** Inigo said to build the first 18 so the
+  look can be approved before the rest (160 Tamil and 362 English are open to us). In the release by Inigo's choice, 2026-12-20.
   - Made by `tools/library/make_picturebooks.py` (its docstring has the steps; run `epub`, then `list`) from the choices, covers, descriptions
     and Tamil corrections in `picturebooks.json`; `picturebooks-work/` (ignored by git, 42 MB of books) is the only copy of the results
     and source PDFs. Every word was proofread in both languages. One line cut off in the Tamil Jadav was finished from the English, and Arya's
