@@ -273,7 +273,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 - **The Thirukkural's key ideas (QA.md 161), not yet in an APK:** `keyideas/meaning.json`'s `thirukkural-ta` has a third
   paragraph quoting each idea's kural and a `try`, like the English books.
 - **More with friends (QA.md 155-158), not yet built into an APK or tried with two accounts:** `supabase/friends2.sql`
-  (run it after friends.sql; it isn't on the server yet: this machine's Supabase connection reaches only Mentor Heart's
+  (run it after friends.sql; on the server, seen 2026-12-20: `friends_extra` answers; this machine's Supabase connection reaches only Mentor Heart's
   project) adds books sent to a friend (`recommendations`), reading together (`read_together`), goals together
   (`circles`, `circle_members`), reply threads (`entry_replies`), shared quotes (a quote's own `shared`) and the
   episode being listened to (`listening`, off unless switched on), all through security-definer functions, and
