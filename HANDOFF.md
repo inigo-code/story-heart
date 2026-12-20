@@ -73,7 +73,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
-- **Built 2026-12-20, not sent or pushed (What's new 26): Friends on Home, quick picture books, Sudar put right.** Ask before sending.
+- **Sent 2026-12-20 (What's new 26, `7c4aea3`; production groups 41b1100f and de944521): Friends on Home, quick picture books, Sudar put right.**
   - **Friends on Home** (Inigo: "just like in watch heart"): a Friends icon at the top with how many are new (`FriendsButton`), and one row of
     covers below Your shelves (`FriendsLately`): books sent first, then finished, being read and reviewed, with the friend's face and stars; a tap opens
     `LatelySheet` (what they said, reactions, reply, Want to read). It is kept and shown from the first frame (`keptUserId` in `sync.ts`). No friends, no
