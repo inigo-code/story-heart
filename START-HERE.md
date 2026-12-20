@@ -150,7 +150,8 @@ GitHub release (`storyheart.apk`), update the F-Droid repo, then the sites.
    closed test to production once 12 testers have had it 14 days.
 4. **Premium in 1.1:** Inigo's plan is in `..\Premium plan.md` (one-time, monthly and yearly, patron badges, RevenueCat,
    Play only). It overrides PLAN.md's older Premium lines.
-5. Smaller: the diary moving to SQLite tables (PLAN.md section 6); Podcast Index trending (the edge function needs its
+5. **More free sources** (the list under "Free sources to add" below), and a way for NonCommercial books.
+6. Smaller: the diary moving to SQLite tables (PLAN.md section 6); Podcast Index trending (the edge function needs its
    secret, set by Inigo); a signature look for black, white and grey parts waits on Inigo's choice; the `translate`
    icon glyph; the next design review compares itself with `design-baseline.json`.
 
@@ -197,3 +198,63 @@ Also suggested:
 
 Suggested order: covers, shelves, StoryWeaver, summaries, then store graphics, 1.0.3 and Play production; the phone
 pass whenever Inigo has ten minutes.
+
+## Free sources to add (pending, 2026-12-20)
+
+Inigo asked which other free sources the app could carry. Listed from what was known on 2026-12-20, **not yet checked:
+confirm each licence and the site's own terms before building**, and show every book's source and licence in the app as
+the rest of the library does. The rules that decide a source: a clear licence; it can be read or heard inside the app;
+no lending schemes or copyrighted books; and, for now, no NonCommercial licences (see the next section).
+
+Best fits, in the order suggested:
+
+1. **StoryWeaver** (Pratham, an Indian charity): thousands of illustrated children's books in English, Tamil and many
+   other Indian languages, mostly CC BY 4.0. Fills the library's biggest gap (children, picture books).
+2. **Standard Ebooks:** about a thousand public-domain classics (CC0), better typeset than Gutenberg's and with real
+   cover art. Use their EPUB in place of Gutenberg's where both have a book; check their terms for bulk downloads.
+3. **More Tamil:** **Project Madurai** (Tamil classics; keep each book's header page; PLAN.md says Inigo meant to write
+   to its coordinators first, and emails rarely get answers, so decide without waiting on one) and the **Tamil Virtual
+   Academy**'s nationalised books (PDFs; the app reads PDFs).
+4. **More children's books:** **African Storybook** (CC BY) and **Bloom Library** (many CC BY; check each book).
+5. **A learning shelf:** **OpenStax** textbooks (CC BY 4.0, PDF) and **Wikibooks** (CC BY-SA).
+
+Good, with care:
+
+6. **Public-domain comics:** golden-age comics from **Comic Book Plus** and the **Digital Comic Museum**, and *Little
+   Nemo* from Wikimedia Commons (the comic reader takes CBZ). Check each site's terms on reuse of its scans.
+7. **Indian writers in English on Wikisource** (Tagore's translations, Sarojini Naidu, Toru Dutt; CC BY-SA
+   transcriptions), where Gutenberg lacks them.
+8. **The Conversation** as a suggested feed in Articles (CC BY-ND: whole articles, unchanged).
+
+Leave out: anything NonCommercial while it's undecided (xkcd, MIT OpenCourseWare, many LibreTexts and open-access
+academic books), the Internet Archive's and Open Library's lending (copyrighted books), and sites of scans with no
+clear rights. Free Tamil audiobooks remain scarce beyond LibriVox, so the phone's read-aloud stays the Tamil audio.
+
+## NonCommercial books: options (pending, Inigo to choose)
+
+Why they're out: a CC NonCommercial licence limits the *use*, not the price of the item. Story Heart gives every book
+free, but the app sells Premium, so a writer could say the books serve "commercial advantage". The licence alone doesn't
+settle it either way. PLAN.md, `tools/library/make_freetamil.py` and the comment above `FtRow` in `catalog.ts` record the
+cautious rule: NonCommercial left out while Premium is sold.
+
+What it costs: FreeTamilEbooks (the Kaniyam Foundation) has **435 NonCommercial books** left out (and 64 with no
+licence named), against the 377 the app carries: taking them would more than double the modern Tamil books.
+
+Asking permission by email is **not a way**: Inigo's emails almost never get replies. The routes left:
+
+1. **The reader adds the catalogue themselves (the cleanest).** Story Heart is already a reader for catalogues the reader
+   adds (Net Library, OPDS; `src/lib/sources.ts` suggests addresses only, never content). If FreeTamilEbooks (or
+   another source with NonCommercial books) offers an OPDS catalogue, list it among Net Library's suggestions: the
+   reader adds it and browses everything there, as in any reading app, and Story Heart doesn't distribute the books
+   itself. Check whether such a catalogue exists and works with `opds.ts`. Its books then aren't in the free library,
+   StoryLines or Home's picks, only in that Net Library.
+2. **A public request instead of an email:** an issue or post where the source works in public (for FreeTamilEbooks,
+   the Kaniyam Foundation's public code or forum pages, if they have them) is more likely to be answered and leaves a
+   record anyone can see. Worth one try; build nothing on it until there's a clear yes in writing.
+3. **Carry them on the charity's standing:** the books are never sold, the app belongs to a charity, and Premium sells
+   only features. Arguable, not certain. If Inigo chooses this, show each book's NonCommercial licence plainly, say in
+   About that any book is taken down on request, and keep NonCommercial books out of Premium-only places.
+4. **Keep them out** (as now): no risk, least Tamil.
+
+Suggested: route 1 first (no permission needed), with route 2 tried once alongside.
+
