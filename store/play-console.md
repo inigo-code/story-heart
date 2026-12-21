@@ -62,6 +62,14 @@ After 14 days, Dashboard → **Apply for production**. Plain answers: testers re
 and podcasts and kept their diaries; what they found and what changed; who it's for (readers of English and Tamil who
 want one private place for everything they read and hear, and a free library inside it).
 
+Sent on 2026-12-21 at 19:22 (Inigo's OK). The form has three steps; each text box takes 300 characters. What was sent:
+recruiting: friends and family who read in English or Tamil, on the email list "Heart Apps - Testers" (56), each sent the link with
+what to try; ease: Easy; engagement: 10 to 13 installed every day, 7 to 20 December (Play's Statistics); feedback: by the test's
+feedback email and in person, about covers, picture-book page turns, Tamil layout and more books, all fixed; audience: adults and
+older students reading English or Tamil, and parents reading with children; value: the diary plus the free library inside the app;
+installs in year one: 0 to 10K; changes: covers, picture books, Little libraries, friends on Home, Tamil at large text; readiness:
+14 days of daily use, every screen checked in both looks, both languages, small phones and 200% text.
+
 ### 7. Production release
 
 Test and release → **Production** → countries → Create new release → **Add from library** → notes → **Start

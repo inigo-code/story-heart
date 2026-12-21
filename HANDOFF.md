@@ -73,6 +73,17 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **1.0.3 built on this PC and production applied for (2026-12-21).** Expo's free Android builds were used up until 1 January, so the Play
+  bundle was made locally: a fresh short copy `C:\shp` (robocopy as above, `npm ci`, `npx expo prebuild -p android --clean --no-install`, the
+  cmake lines in `settings.gradle`, and in `AndroidManifest.xml` the meta-data
+  `expo.modules.updates.UPDATES_CONFIGURATION_REQUEST_HEADERS_KEY` = `{"expo-channel-name":"production"}`, which EAS adds for the
+  production profile; never in app.json), `./gradlew :app:bundleRelease -PreactNativeArchitectures=armeabi-v7a,arm64-v8a,x86,x86_64`, then
+  `python -I ../Tools/expo/resign_build.py credentials.json dist/storyheart-1.0.3.aab`. The key came from `eas credentials` (production,
+  Download to credentials.json); `credentials.json` and `credentials/` stay out of git. Checked: one signer, the upload key `04b94ca6…8c29883f`,
+  four ABIs, all four local modules in the dex, the production channel header, What's new 26 inside and no made-up friends. Runtime
+  `f2c7115f` (in `assets/fingerprint`), added to `ota-apps.json` for preview and production. Play notes: `..\Tools\expo\play-notes\story-heart-1.0.3.txt`.
+  Production access was applied for at 19:22 with Inigo's OK (answers in store/play-console.md section 6); Google emails the result.
+
 - **Sent 2026-12-20 (What's new 26, `7c4aea3`; production groups 41b1100f and de944521): Friends on Home, quick picture books, Sudar put right.**
   - **Friends on Home** (Inigo: "just like in watch heart"): a Friends icon at the top with how many are new (`FriendsButton`), and one row of
     covers below Your shelves (`FriendsLately`): books sent first, then finished, being read and reviewed, with the friend's face and stars; a tap opens

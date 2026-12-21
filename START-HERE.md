@@ -12,12 +12,14 @@ kept by Sudar the nine-tailed fire fox, badges, friends, and StoryLines (about a
 one of Inigo's Heart Apps (Android, Expo). It belongs to Inigo's charity. Free, with an optional Premium planned for
 1.1.
 
-## Where it stands (2026-12-20)
+## Where it stands (2026-12-21)
 
-- **Version:** 1.0.2 (versionCode 11) is the latest native build. GitHub release `v1.0.2`, its own F-Droid repo,
-  and Play's closed test (track `alpha`, versionCode 10). Play production needs 12 testers for 14 days first.
+- **Version:** 1.0.3 (versionCode 12) is the latest native build: a Play bundle made on this PC on 2026-12-21 (Expo's
+  free builds ran out until 1 January), `dist\storyheart-1.0.3.aab`, runtime `f2c7115f`. 1.0.2 (versionCode 11) is on GitHub
+  (`v1.0.2`) and its own F-Droid repo; Play's closed test (track `alpha`) has versionCode 10. Production access was
+  applied for on 2026-12-21 (Google reviews in about seven days); no 1.0.3 APK for GitHub or F-Droid yet.
 - **Over the air:** everything since 1.0.2 went out as `eas update`s.
-  Runtimes: 1.0.1 is `be5afcf2`, 1.0.2 is `b01c84d8`. Both are listed in `..\Tools\expo\ota-apps.json`. What's new 25
+  Runtimes: 1.0.1 is `be5afcf2`, 1.0.2 is `b01c84d8`, 1.0.3 is `f2c7115f`. All are listed in `..\Tools\expo\ota-apps.json`. What's new 25
   (commit `b8b23ea`) went out on 2026-12-20; What's new 26 (commit `7c4aea3`) the same night; the next update is What's new 27.
 - **Working tree:** branch `main` at `inigo-code/story-heart` (public, all rights reserved, no licence: never call it
   open source). Another session may push to it too: `git pull --ff-only` before work, push after (when Inigo says so).
