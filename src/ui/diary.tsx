@@ -9,7 +9,7 @@ import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withDelay, wi
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { book as findBook, canRead } from '@/lib/catalog';
-import { SHELVES, entry, percentOf, putBack, remove, shelve, useDiary } from '@/lib/diary';
+import { SHELVES, entry, percentOf, progressLine, putBack, remove, shelve, useDiary } from '@/lib/diary';
 import type { BookRef, Entry, Shelf } from '@/lib/diary';
 
 import { openLog } from './log';
@@ -30,10 +30,7 @@ const RM = ReduceMotion.System;
 export const SHELF_ICON: Record<Shelf, IconName> = { want: 'bookmark', reading: 'auto-stories', read: 'task-alt' };
 export const shelfName = (s: Shelf) => SHELVES.find((x) => x.id === s)!.label;
 
-// Listened further than read, it says heard (design review FINDING-022: Home said "62% read" of a book only listened to,
-// while its page's Continue gave the place in the text, 4%).
-export const progressLine = (e: Entry) =>
-  e.shelf === 'read' ? 'Finished' : e.percent > 0 && e.heard !== undefined && e.heard >= e.percent - 0.005 ? `${percentOf(e.percent)}% heard` : e.page && e.book.pages ? `Page ${e.page.toLocaleString('en-IN')} of ${e.book.pages.toLocaleString('en-IN')}` : e.percent > 0 ? `${percentOf(e.percent)}% read` : 'Not started';
+export { progressLine };
 
 // ---- The shelf sheet, opened from anywhere with `chooseShelf(book)`. ----
 

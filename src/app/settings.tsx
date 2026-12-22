@@ -6,6 +6,8 @@ import { timeLabel } from '@/lib/stats';
 import { accountsOn, useSync } from '@/lib/sync';
 import { openMenu } from '@/ui/menu';
 import { Rise } from '@/ui/motion';
+import { toast } from '@/ui/toast';
+import { addWidget, hasWidget } from '@/widget/widgets';
 import { Button, Group, Icon, Page, Row, SectionHead, T } from '@/ui/parts';
 import { C, DARK, followPhone, GUTTER, R } from '@/ui/theme';
 import { restartApp, updatesOn } from '@/ui/updates';
@@ -44,6 +46,10 @@ export default function Settings() {
         },
       })),
     );
+  const putWidget = () =>
+    void addWidget().then((asked) => {
+      if (!asked) toast('Hold a finger on your home screen, then choose Widgets and Story Heart.', undefined, 'info');
+    });
   return (
     <Page title="Settings">
       <Rise i={0} style={{ marginHorizontal: GUTTER, borderRadius: R.hero, backgroundColor: C.deep, padding: 20, gap: 14 }}>
@@ -94,6 +100,7 @@ export default function Settings() {
         <Group style={{ marginTop: 12 }}>
           <Row icon={DARK ? 'dark-mode' : 'light-mode'} title="Appearance" value={APPEARANCES.find((a) => a.id === s.appearance)?.label ?? 'Same as phone'} onPress={chooseLook} divider={false} />
           <Row icon="format-quote" title="A line as you open" sub="From StoryLines, each time the app starts" on={s.openingLine} onPress={() => setSettings({ openingLine: !s.openingLine })} />
+          {hasWidget() ? <Row icon="smartphone" title="Home-screen widget" sub="Your book and Sudar, a tap from the page" onPress={putWidget} /> : null}
         </Group>
       </Rise>
 

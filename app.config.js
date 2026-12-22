@@ -4,6 +4,7 @@
 //     build servers, which only get what git tracks; or
 //   * google-services.json in this folder, for builds on this computer and `expo config`.
 // A build with neither still works, with the background check instead (src/lib/friendNotes.ts).
+/* global __dirname */
 const fs = require('node:fs');
 const path = require('node:path');
 

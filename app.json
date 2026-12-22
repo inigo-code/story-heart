@@ -128,6 +128,26 @@
           ]
         }
       ],
+      [
+        "react-native-android-widget",
+        {
+          "widgets": [
+            {
+              "name": "Reading",
+              "label": "Keep reading",
+              "description": "The book you’re reading and how far along you are, with Sudar’s flame. Tap to read on.",
+              "minWidth": "120dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "maxResizeHeight": "260dp",
+              "resizeMode": "horizontal|vertical",
+              "previewImage": "./assets/widget-preview/reading.png",
+              "updatePeriodMillis": 10800000
+            }
+          ]
+        }
+      ],
       "expo-sqlite",
       "expo-image",
       "expo-asset",

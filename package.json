@@ -9,7 +9,7 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
-    "postinstall": "node scripts/patch-expo-audio.mjs",
+    "postinstall": "node scripts/patch-expo-audio.mjs && patch-package",
     "icons": "node scripts/make-icons.mjs"
   },
   "dependencies": {
@@ -44,9 +44,11 @@
     "expo-task-manager": "~58.0.15",
     "expo-updates": "~58.0.23",
     "fast-xml-parser": "^4.5.7",
+    "patch-package": "^8.0.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
+    "react-native-android-widget": "^0.25.0",
     "react-native-reanimated": "4.7.1",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.30.1",

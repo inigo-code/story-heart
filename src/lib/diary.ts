@@ -133,6 +133,11 @@ export function fromCatalog(b: Book): BookRef {
 /** A share of a book as a whole percent to show: 100 only when it's finished, 1 as soon as it's started. */
 export const percentOf = (part: number) => (part >= 1 ? 100 : part > 0 ? Math.min(99, Math.max(1, Math.floor(part * 100))) : 0);
 
+// Listened further than read, it says heard (design review FINDING-022: Home said "62% read" of a book only listened to,
+// while its page's Continue gave the place in the text, 4%).
+export const progressLine = (e: Entry) =>
+  e.shelf === 'read' ? 'Finished' : e.percent > 0 && e.heard !== undefined && e.heard >= e.percent - 0.005 ? `${percentOf(e.percent)}% heard` : e.page && e.book.pages ? `Page ${e.page.toLocaleString('en-IN')} of ${e.book.pages.toLocaleString('en-IN')}` : e.percent > 0 ? `${percentOf(e.percent)}% read` : 'Not started';
+
 export const entry = (key: string): Entry | undefined => state.entries[key];
 
 /** Every book in the diary (outside React). */

@@ -45,6 +45,7 @@ import { ToastHost, toast } from '@/ui/toast';
 import { C, DARK } from '@/ui/theme';
 import { Welcome } from '@/ui/welcome';
 import { LineSheetHost, OpeningLine } from '@/ui/storyLines';
+import { WidgetSync } from '@/widget/WidgetSync';
 
 // Notes errors and crashes for "Report a problem" (About), from the first moment.
 startProblemLog();
@@ -200,6 +201,7 @@ export default function RootLayout() {
             <OpeningLine />
             <BadgeWatch />
             <FriendNotesKeeper />
+            <WidgetSync />
             <LogSheetHost />
             <WhatsNew />
             <UpdatePrompt />

@@ -186,11 +186,12 @@ export function previewCelebration() {
   celebrations.forEach((c) => c(Math.max(1, streakOf(m)), Math.max(2, tailsFor(daysReadOf(m)))));
 }
 
-/** Today's minutes and the streak, outside React (the reminder). */
+/** Today's minutes and the streak, outside React (the reminder, the home-screen widget). */
 export function progressNow() {
   const m = all();
   const today = m.days[dayKey()] ?? 0;
-  return { today, streak: streakOf(m.days), done: counts(today, dayKey()) };
+  const daysRead = daysReadOf(m.days);
+  return { today, streak: streakOf(m.days), done: counts(today, dayKey()), daysRead, tails: Math.max(value.tails ?? 1, tailsFor(daysRead)) };
 }
 
 /** Called when the day's minutes change. */

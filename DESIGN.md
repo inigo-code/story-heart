@@ -228,6 +228,10 @@ apps, build your own version of it and don't fail to be creative"). What is Stor
   among the round buttons marks the page (outlined, then solid), and a small solid ribbon sits at the right of the
   chapter line while the page holds one; Contents has a second tab, Bookmarks, each with its chapter, percent and
   first words. Time left is in the reader's own pace once they have read for five minutes.
+- **The home-screen widget** is Continue made small: the dark stage by day and at night, the cover at full height on the left, the title in the serif, an
+  orange bar with how far, and Sudar standing on it beside his words on the streak. Smaller, it keeps the cover, Sudar, the title and the bar. With nothing being
+  read Sudar stands larger, or sleeps over "Read to wake Sudar". Nothing on it moves or asks to be pressed: the whole card opens the book.
+- **A comic's cover made here** (strips and Sundays that never had one): one panel filling the top, and the cream band with the series' name in the display serif and its number in brown.
 - **Designed covers** for books and podcast artwork that have none: a strong colour, one shape, a title band.
 - **On air:** a chart's number one is a big card in its colour with the flame; the rest rank in the serif, the top
   three in the flame's orange; Follow is a plus that springs into a tick.
