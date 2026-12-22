@@ -1,0 +1,917 @@
+[
+  {
+    "id": "tao-te-ching",
+    "title": "Tao Te Ching",
+    "author": "Laozi",
+    "year": -400,
+    "cat": "meaning",
+    "free": true,
+    "hook": "Do less, force nothing, and more gets done.",
+    "about": "Eighty-one short chapters, some only a few lines long, that Chinese tradition gives to a keeper of archives called Laozi. Scholars think several hands wrote them, more than two thousand years ago. They speak of the Tao, the way everything moves by itself, and of how a person or a ruler can move with it. The book likes paradoxes: soft beats hard, empty is useful, and the best leader is hardly noticed.",
+    "forWho": [
+      "Anyone tired of pushing",
+      "People who lead others",
+      "Readers who like a page they can think about all day"
+    ],
+    "ideas": [
+      {
+        "t": "The way that can’t be named",
+        "p": [
+          "The book opens by warning you about itself: the Tao that can be put into words isn’t the lasting one. Words cut the world into pieces, and the Tao is what was there before the cutting.",
+          "So it points, with pictures: water, a valley, a newborn child, an uncarved block of wood. You aren’t asked to believe in the Tao. You’re asked to notice how things go when nobody forces them."
+        ],
+        "key": "Names are useful, but they aren’t the thing itself.",
+        "try": "Watch something for two minutes, a tree or a street, without naming anything in it."
+      },
+      {
+        "t": "Acting without forcing",
+        "p": [
+          "Its most famous idea is wu wei, often translated as “not doing”. It doesn’t mean lying still. It means acting the way a good swimmer uses the current: at the right moment, with no more effort than is needed.",
+          "Laozi says that difficult things are best dealt with while they are still easy, and great things while they’re small. A tree as wide as your arms began as a shoot. Whoever acts early hardly seems to act at all."
+        ],
+        "key": "Do the small thing early, and the big struggle never comes.",
+        "try": "Find one problem that is still small and deal with it today."
+      },
+      {
+        "t": "Soft is stronger than hard",
+        "p": [
+          "Nothing is softer than water, the book says, and nothing is better at wearing away what is hard. Living plants bend; dead ones are stiff and snap.",
+          "It asks for the same in people: give way, stay low, don’t meet force with force. Water serves everyone and settles in the places others look down on, and that is why it comes close to the Tao."
+        ],
+        "key": "What can bend lasts longer than what can’t.",
+        "try": "In your next disagreement, give way on one point that doesn’t really matter to you."
+      },
+      {
+        "t": "The use of what is empty",
+        "p": [
+          "Thirty spokes meet in a wheel, but the hole in the middle lets it turn. Clay makes a pot, but the space inside holds the water. Walls make a room, but you live in the emptiness between them.",
+          "We count what we have and forget the room around it. An evening with nothing in it, or a pause in a conversation, may be the part that makes the rest work."
+        ],
+        "key": "What isn’t there is often what makes a thing useful.",
+        "try": "Leave one hour of this week empty, and don’t fill it when it comes."
+      },
+      {
+        "t": "Knowing when it’s enough",
+        "p": [
+          "Fill a cup to the brim and it spills. Sharpen a blade too far and it soon goes blunt. The book returns again and again to stopping in time.",
+          "It says that whoever knows they have enough is rich. It names three treasures: gentleness, frugality, and not pushing to be first."
+        ],
+        "key": "Whoever knows what is enough always has enough.",
+        "try": "Name one thing in your life that is already enough, and stop adding to it."
+      },
+      {
+        "t": "Leading so quietly that nobody notices",
+        "p": [
+          "The worst rulers are despised, better ones are feared, better still are loved. Of the best, people hardly know they are there. When the work is finished, everyone says: we did it ourselves.",
+          "Laozi compares ruling a great country to cooking a small fish: too much poking spoils it. More rules make more rule-breakers. A leader who trusts, and keeps still, lets people find their own order."
+        ],
+        "key": "The best leader’s work feels like everyone’s own.",
+        "try": "Let somebody finish a task their own way, and give them the credit for it."
+      }
+    ],
+    "takeaways": [
+      "Deal with things while they’re small.",
+      "Bend, and you’ll last.",
+      "Leave some space empty.",
+      "Stop before the cup spills.",
+      "Lead quietly, and give the credit away."
+    ]
+  },
+  {
+    "id": "bhagavad-gita",
+    "title": "The Bhagavad Gita",
+    "author": "Vyasa",
+    "year": -200,
+    "cat": "meaning",
+    "free": true,
+    "hook": "Do your work with your whole heart, and let go of the reward.",
+    "about": "Two armies face each other, and Arjuna, the greatest archer alive, sits down in his chariot and refuses to fight. On the other side stand his teachers and cousins. His charioteer is Krishna, and what Krishna says to him in those minutes is the Gita: seven hundred verses inside the Mahabharata, about duty, action, devotion and what in us doesn’t die. Gandhi said that he turned to it for guidance as others turn to a dictionary.",
+    "forWho": [
+      "Anyone facing a decision they dread",
+      "People who worry about results",
+      "Readers curious about Indian thought"
+    ],
+    "ideas": [
+      {
+        "t": "Arjuna puts down his bow",
+        "p": [
+          "The book begins with a breakdown. Arjuna’s hands shake, his mouth is dry and he can see no good in winning. He isn’t a coward. He sees clearly what his duty will cost, and it’s more than he can bear.",
+          "That is why the Gita has lasted. It doesn’t speak to someone calm. It starts where many of us start, with two duties pulling opposite ways, and it takes his despair seriously enough to answer it for eighteen chapters."
+        ],
+        "key": "Being torn isn’t weakness. It’s where the questions begin.",
+        "try": "Write down the two duties that pull at you in your hardest decision."
+      },
+      {
+        "t": "What doesn’t die",
+        "p": [
+          "Krishna’s first answer is about death. The body changes from childhood to youth to age, and the self within goes on. He compares it to changing worn-out clothes for new ones.",
+          "Pleasure and pain, heat and cold, come and go like seasons. A steady person feels them and isn’t carried away. Whatever you believe about the soul, that second lesson can be used today."
+        ],
+        "key": "Feelings arrive and leave. You are the one who watches them do it.",
+        "try": "The next time something upsets you, say to yourself: this has come, and it will go."
+      },
+      {
+        "t": "Work without grasping at the fruit",
+        "p": [
+          "The Gita’s best-known teaching is that you have a right to your work, but not to its results. You can prepare, try and care. How it turns out also depends on a hundred things that aren’t yours.",
+          "This isn’t indifference. Krishna asks for skill and full attention. He takes away only the bargaining: I’ll do this if I get that. Someone who works without bargaining is less afraid, and usually works better."
+        ],
+        "key": "Give yourself to the work, not to the prize.",
+        "try": "Do one task today as well as you can, and don’t check how it was received until tomorrow."
+      },
+      {
+        "t": "More than one road",
+        "p": [
+          "The Gita knows that people differ. For some the way is knowledge, for some it’s action, and for others it’s love and devotion. Krishna says that however people come to him, he meets them.",
+          "He also says it’s better to do your own duty imperfectly than someone else’s perfectly. The path has to be yours, or it won’t hold when things get hard."
+        ],
+        "key": "Your own road, walked badly, beats a borrowed one.",
+        "try": "Ask which comes most naturally to you, thinking, doing or loving, and begin there."
+      },
+      {
+        "t": "The mind as friend or enemy",
+        "p": [
+          "Arjuna objects that the mind is as hard to hold as the wind. Krishna agrees with him. It can be done, he says, with practice and with letting go.",
+          "He asks for moderation: not too much food or too little, not too much sleep or too little. The mind that has been trained is a person’s best friend, and the untrained one acts like an enemy."
+        ],
+        "key": "The mind is hard to hold, and practice holds it.",
+        "try": "Sit still for five minutes. Each time your mind runs off, bring it back without scolding it."
+      },
+      {
+        "t": "And then, choose",
+        "p": [
+          "After all his teaching, Krishna doesn’t give an order. He tells Arjuna to think it over fully, and then to do as he wishes.",
+          "Arjuna stands up, his doubt gone. Readers have argued for centuries about the war itself, and Gandhi read the battlefield as the human heart. But the freedom at the end is plain: advice can light the road, and you’re still the one who walks."
+        ],
+        "key": "Listen to the wise, think it through, then decide for yourself.",
+        "try": "Take the decision you wrote down at the start, and choose the next small step."
+      }
+    ],
+    "takeaways": [
+      "Do the work fully, and let the result go.",
+      "Feelings come and go. Stay steady under them.",
+      "Follow your own road, even imperfectly.",
+      "Train the mind with practice and patience.",
+      "Think it over, then choose."
+    ]
+  },
+  {
+    "id": "dhammapada",
+    "title": "The Dhammapada",
+    "author": "The Buddha",
+    "year": -250,
+    "cat": "meaning",
+    "free": true,
+    "hook": "What we are is made by what we think.",
+    "about": "A collection of 423 short verses that Buddhists have learned by heart for more than two thousand years. They were gathered from the Buddha’s talks and arranged by theme: the mind, anger, old age, happiness, the self. There’s no story and little theory, only plain advice in pictures anyone can see: a cart, a bee, a leaking roof, an arrow being made straight.",
+    "forWho": [
+      "Beginners who want Buddhism in its own words",
+      "Anyone working on their temper",
+      "People who like one verse a day"
+    ],
+    "ideas": [
+      {
+        "t": "The mind goes first",
+        "p": [
+          "The opening verses set out the whole book. Everything we live through is led by the mind. Speak or act with a troubled mind, and trouble follows as the wheel follows the ox that pulls the cart. With a clear one, happiness follows like a shadow that never leaves.",
+          "So the work starts inside. You can’t always choose what happens, but what you do with it begins as a thought, and thoughts can be trained."
+        ],
+        "key": "Trouble and happiness both begin as a thought.",
+        "try": "Catch one unkind thought today before it becomes a word."
+      },
+      {
+        "t": "Hatred doesn’t end by hatred",
+        "p": [
+          "Someone hurt me, someone robbed me: people who keep telling themselves this story, the verses say, never see their hatred end. It ends only when it isn’t fed. The book calls this an old law, one that holds everywhere.",
+          "It’s practical advice. Going over an old wrong keeps the injury fresh, and the one who hurt you doesn’t feel a thing."
+        ],
+        "key": "Anger you keep burns you, not the other person.",
+        "try": "Choose one old grievance, and don’t retell it this week, even to yourself."
+      },
+      {
+        "t": "Straighten the mind like an arrow",
+        "p": [
+          "The mind is quick and flighty, like a fish thrown on dry land. An arrow-maker makes his arrow straight, a carpenter shapes his wood, and wise people shape themselves.",
+          "Rain gets in through a badly thatched roof, and craving gets into a mind that hasn’t been looked after. Attention is the thatch. The verses praise being awake to what you’re doing more than almost anything else."
+        ],
+        "key": "Attention is a craft, and it gets better with practice.",
+        "try": "Do one ordinary thing, like washing a cup, with your whole attention."
+      },
+      {
+        "t": "Conquer yourself first",
+        "p": [
+          "A person may beat a thousand others in battle a thousand times over. Whoever has conquered themselves, the book says, has won the greater victory.",
+          "It’s easy to see other people’s faults and hard to see our own, which we hide like a cheat hiding a bad throw of the dice. The verses keep turning the reader back: look at what you have done and left undone, not at them."
+        ],
+        "key": "The hardest win is over yourself, and nobody can take it from you.",
+        "try": "Before you criticise someone today, name one time you did the same."
+      },
+      {
+        "t": "Drop by drop",
+        "p": [
+          "Don’t think lightly of a small wrong, or of a small good. A water pot is filled by falling drops, and a person is filled the same way with either one.",
+          "Nobody else can do it for you. Teachers can only show the way, the verses say. The walking is yours."
+        ],
+        "key": "Small acts add up to a character.",
+        "try": "Do one good thing today that’s too small to mention, and don’t mention it."
+      }
+    ],
+    "takeaways": [
+      "Watch your thoughts: actions follow them.",
+      "Let an old grudge starve.",
+      "Train attention every day.",
+      "Look at your own faults first.",
+      "Little by little, for good or bad."
+    ]
+  },
+  {
+    "id": "the-analects",
+    "title": "The Analects of Confucius",
+    "author": "Confucius",
+    "year": -450,
+    "cat": "people",
+    "free": true,
+    "hook": "Be the kind of person others can rely on, starting at home.",
+    "about": "Confucius was a teacher who wandered from state to state in ancient China looking for a ruler who’d listen, and mostly didn’t find one. After his death his students wrote down what they remembered: short talks, answers, jokes and complaints. Those scraps became the Analects, and for two thousand years they shaped how East Asia thought about family, study and government.",
+    "forWho": [
+      "Teachers and students",
+      "Anyone who leads a family or a team",
+      "Readers who like short scenes better than long arguments"
+    ],
+    "ideas": [
+      {
+        "t": "Learning is a pleasure",
+        "p": [
+          "The first lines ask whether it isn’t a joy to learn something and practise it when the time comes. Confucius didn’t claim to be born wise. He said he loved the past and was quick to look for knowledge there.",
+          "He joined two things we often pull apart. Learning without thinking is wasted, he said, and thinking without learning is dangerous. He wanted students who came back with the other three corners when he showed them one."
+        ],
+        "key": "Study and think, and practise what you’ve learned.",
+        "try": "Take one thing you read this week and use it before the week ends."
+      },
+      {
+        "t": "Humaneness",
+        "p": [
+          "The word at the centre of the book is ren: goodness, or being fully human towards others. Asked for one word to live by, Confucius offered consideration: don’t do to others what you wouldn’t want done to yourself.",
+          "It isn’t a feeling that comes and goes. It shows in how you greet a guest, speak to a blind musician or treat someone who can do nothing for you."
+        ],
+        "key": "Don’t do to others what you wouldn’t want done to you.",
+        "try": "Before one message today, read it as the person who’ll receive it."
+      },
+      {
+        "t": "Manners with a heart in them",
+        "p": [
+          "Confucius cared a great deal about ritual: the right bow, the right music, the right way to mourn. But he also asked what use ritual is to a person without humaneness.",
+          "Forms teach us respect before we feel it, and they give feeling a shape. Without the feeling they’re only noise. He preferred real grief to a perfect funeral."
+        ],
+        "key": "Good manners are kindness with practice behind it.",
+        "try": "Do one small courtesy slowly, and mean it."
+      },
+      {
+        "t": "The exemplary person",
+        "p": [
+          "He took a word that meant a nobleman’s son and gave it to anyone with noble conduct. His exemplary person is calm where the petty one is always worried, asks more of themselves than of others, and thinks about what is right while the petty one thinks about profit.",
+          "They’re ashamed when their words go further than their deeds. And when they see someone good, they think about becoming their equal. When they see someone bad, they look within."
+        ],
+        "key": "Ask much of yourself and little of others.",
+        "try": "Think of someone you admire, and copy one thing they do."
+      },
+      {
+        "t": "Leading by example",
+        "p": [
+          "Rule people with orders and punishments, he said, and they’ll stay out of trouble but have no shame. Lead with your own character, and they’ll put themselves right.",
+          "He compared a good ruler to the north star, which stays in its place while the other stars turn round it. And when a state has food, arms and the people’s trust and must give something up, trust is the last to go, because nothing stands without it."
+        ],
+        "key": "People follow what you do, and trust is the last thing to lose.",
+        "try": "Ask something of others only after you’ve done it yourself."
+      }
+    ],
+    "takeaways": [
+      "Learn, think, then practise.",
+      "Don’t do to others what you wouldn’t want.",
+      "Put feeling into good manners.",
+      "Ask more of yourself than of others.",
+      "Guard people’s trust above all."
+    ]
+  },
+  {
+    "id": "apology-of-socrates",
+    "title": "Apology",
+    "author": "Plato",
+    "year": -399,
+    "cat": "meaning",
+    "free": true,
+    "hook": "A life that is never questioned isn’t worth living.",
+    "about": "In 399 BC, Athens put a seventy-year-old man on trial for not honouring the city’s gods and for corrupting its young. “Apology” here means a defence speech, and Socrates makes one that apologises for nothing. Plato, his student, was there. In about an hour’s reading you get the whole of philosophy’s most famous day: the charge, the defence, the verdict, and what Socrates said after he was condemned to death.",
+    "forWho": [
+      "First-time readers of philosophy",
+      "Anyone who has had to stand alone",
+      "People who ask too many questions"
+    ],
+    "ideas": [
+      {
+        "t": "Knowing that you don’t know",
+        "p": [
+          "A friend once asked the oracle at Delphi whether anyone was wiser than Socrates, and the answer was no. Socrates was puzzled, so he set out to prove it wrong by finding someone wiser.",
+          "He questioned politicians, poets and craftsmen. Each knew something, and each thought that this made them wise about everything else. Socrates decided that he was wiser in one small way: he didn’t think he knew what he didn’t."
+        ],
+        "key": "Wisdom starts with the words “I don’t know”.",
+        "try": "Say “I don’t know” once today where you’d usually guess."
+      },
+      {
+        "t": "Questions make enemies",
+        "p": [
+          "Young men followed Socrates because they enjoyed hearing important people questioned, and then they went home and did it themselves. The important people blamed him.",
+          "He says that the old rumours are harder to fight than the charges in court, because they have no face. It’s a sharp picture of how a reputation is made: by people who feel foolish and need someone to be angry with."
+        ],
+        "key": "People often forgive a wrong sooner than a good question.",
+        "try": "When a question annoys you today, ask why before you answer it."
+      },
+      {
+        "t": "The gadfly",
+        "p": [
+          "Socrates compares the city to a large, noble horse, grown slow because of its size, and himself to a gadfly sent to sting it awake. He took no money for it, and his poverty was his proof.",
+          "What he asked everyone was this: aren’t you ashamed to care so much about money and reputation, and so little about your own soul?"
+        ],
+        "key": "A good friend sometimes stings.",
+        "try": "Ask yourself his question: what am I looking after more carefully than my own character?"
+      },
+      {
+        "t": "Doing right matters more than staying alive",
+        "p": [
+          "He could have promised to stop. He tells the jury that if they let him go on that condition, he’ll thank them and carry on. A person of any worth, he says, should ask only whether an act is right or wrong, not whether it’s safe.",
+          "To fear death is to think you know what you don’t, for nobody knows whether it might be the greatest good. That wrongdoing is bad, he does know."
+        ],
+        "key": "Ask whether it’s right before you ask whether it’s safe.",
+        "try": "Name one thing you’d still refuse to do if refusing cost you something."
+      },
+      {
+        "t": "The examined life",
+        "p": [
+          "Found guilty, he might have proposed exile. He says he can’t live quietly somewhere else, because talking every day about goodness is the best thing a person can do, and the unexamined life isn’t worth living.",
+          "He ends without bitterness, telling his friends that no harm can come to a good person, in life or in death. Then he goes his way, he to die and they to live, and which is better, he says, only the god knows."
+        ],
+        "key": "Look at how you live while there’s time to change it.",
+        "try": "Take ten minutes tonight and write down one thing you’d do differently."
+      }
+    ],
+    "takeaways": [
+      "Admit what you don’t know.",
+      "Good questions have a price. Ask them anyway.",
+      "Care for your character before your reputation.",
+      "Right first, safe second.",
+      "Examine your life while you’re living it."
+    ]
+  },
+  {
+    "id": "the-republic",
+    "title": "The Republic",
+    "author": "Plato",
+    "year": -375,
+    "cat": "history",
+    "free": true,
+    "hook": "What is justice, and would you still choose it if nobody were looking?",
+    "about": "A conversation at a friend’s house after a festival turns into one of the most influential books ever written. Socrates is asked to prove that being just is better than being unjust, even when injustice pays. To answer, he builds an imaginary city in words. On the way come the ring that makes you invisible, the cave, the philosopher rulers, and a warning about how free cities fall to tyrants. Much of it is meant to be argued with.",
+    "forWho": [
+      "Readers who like big questions",
+      "Anyone interested in politics",
+      "People who have heard of the cave and want the rest"
+    ],
+    "ideas": [
+      {
+        "t": "The ring of Gyges",
+        "p": [
+          "A shepherd finds a ring that makes him invisible. He uses it to seduce the queen, kill the king and take the throne. Glaucon, who tells the story, says that anyone would do the same. We’re only good because we’re watched.",
+          "The whole book is an answer to him. Socrates has to show that justice is good for the person who has it, not only for how they look to others."
+        ],
+        "key": "Your character is what you’d do with the ring on.",
+        "try": "Notice one thing you do differently when nobody can see."
+      },
+      {
+        "t": "A city to read the soul by",
+        "p": [
+          "Justice in one person is hard to see, so Socrates looks for it written large, in a city. His has three groups: those who rule, those who defend and those who make and trade. It’s just when each does its own work well.",
+          "The soul has three parts too: reason, spirit and appetite. A just person is one in whom reason leads, spirit supports it, and the appetites are fed but don’t give the orders. Justice is a kind of inner health."
+        ],
+        "key": "Justice inside a person is each part doing its own work.",
+        "try": "The next time you’re torn, ask which part is speaking: reason, pride or appetite."
+      },
+      {
+        "t": "The cave",
+        "p": [
+          "Prisoners sit chained in a cave, watching shadows on a wall. They take the shadows for the world. One is freed, and the climb hurts. The daylight blinds him before he can see real things, and at last the sun.",
+          "When he goes back down to tell the others, his eyes are bad in the dark and they laugh at him. Plato’s picture is about education. It doesn’t pour sight into blind eyes. It turns the whole person round to face the light."
+        ],
+        "key": "Learning is turning round, and at first it hurts.",
+        "try": "Name one belief you took from a “wall”, and look for where it came from."
+      },
+      {
+        "t": "Who should rule?",
+        "p": [
+          "Imagine a ship where the sailors quarrel over the wheel, though none has learned to steer, and call the real navigator a useless stargazer. That is how Plato saw his city, the one that had put Socrates to death.",
+          "His cure is that philosophers should be rulers, and that they’d have to be made to, because the people best fitted for power are those who don’t want it. He gives women the same training and the same offices as men, which was startling for his time. Other parts, such as censored poets and shared children, have troubled readers ever since."
+        ],
+        "key": "Be careful of anyone who wants the wheel but hasn’t learned to steer.",
+        "try": "Before you next vote or choose a leader, ask what they know about steering."
+      },
+      {
+        "t": "How freedom turns into tyranny",
+        "p": [
+          "Plato describes how governments decay: honour gives way to money, the poor rise against the rich and a free city follows. Drunk on freedom, it stops listening to anyone, until people turn to a protector who promises to fix everything. He asks for a bodyguard, and the tyrant has arrived.",
+          "He then looks inside the tyrant, and finds the least free person of all: ruled by his own cravings, trusting nobody, and afraid. That is the final answer to the ring. The unjust man has won everything and lives in a prison."
+        ],
+        "key": "The tyrant is the least free person in the city.",
+        "try": "Find one craving that gives you orders, and say no to it once this week."
+      }
+    ],
+    "takeaways": [
+      "Act as if the ring weren’t on your finger.",
+      "Let reason lead, and feed the rest.",
+      "Education is turning towards the light.",
+      "Ask whether a leader can steer.",
+      "Whoever is ruled by cravings isn’t free."
+    ]
+  },
+  {
+    "id": "self-help",
+    "title": "Self-Help",
+    "author": "Samuel Smiles",
+    "year": 1859,
+    "cat": "habits",
+    "free": true,
+    "hook": "Character and steady work take ordinary people a very long way.",
+    "about": "In the 1840s a group of working men in Leeds started an evening school for themselves in a disused cholera hospital and asked Samuel Smiles, a doctor and journalist, to speak to them. His talks became a book that gave a whole kind of writing its name. It is full of short lives: potters, engineers, inventors and barbers’ sons who got somewhere by going on. It appeared in 1859, the same year as Darwin’s Origin of Species.",
+    "forWho": [
+      "Anyone starting with little",
+      "People who learn best from real lives",
+      "Readers curious where self-help began"
+    ],
+    "ideas": [
+      {
+        "t": "Help from within",
+        "p": [
+          "Smiles opens with the saying that heaven helps those who help themselves. Help from outside can weaken us, he argues, and help from within always makes us stronger.",
+          "He takes it further than one person. A nation is the sum of its people’s character, and no law can make the idle industrious or the wasteful careful. Today we’d add that some people start much further back. His own examples show it: most began very poor indeed."
+        ],
+        "key": "What you do for yourself makes you stronger.",
+        "try": "Pick one thing you’re waiting for someone to fix, and do the first part yourself."
+      },
+      {
+        "t": "Genius is mostly patience",
+        "p": [
+          "The great discoverers he describes weren’t flashes of lightning. They were stubborn. He collects sayings from people who credited their success to going on thinking about one thing long after others had stopped.",
+          "His favourite is Bernard Palissy, the French potter, who spent sixteen years looking for the secret of white enamel, and burned his own tables and shelves to keep the kiln hot when the wood ran out."
+        ],
+        "key": "Going on is a talent anyone can have.",
+        "try": "Return for half an hour to something you gave up on too early."
+      },
+      {
+        "t": "Look at what’s in front of you",
+        "p": [
+          "Many people had seen a weight swing on a cord. Galileo, watching a lamp sway in Pisa, thought about measuring time. Smiles believed that the difference was in the attention, not in the lamp.",
+          "The same goes for spare minutes. He tells of people who learned languages or wrote books in the gaps of a working day. Small amounts, saved every day, become something large."
+        ],
+        "key": "Chances are common. Noticing them is rare.",
+        "try": "Choose one daily gap of ten minutes and give it a single purpose for a week."
+      },
+      {
+        "t": "Money is a test of character",
+        "p": [
+          "Smiles doesn’t tell his readers to get rich. How we earn, save, spend and lend shows our honesty, generosity and self-denial, he says, and their opposites.",
+          "He wanted working people to save, because a little put by lets a person stand up straight and say no. But he was hard on misers, too, and says that riches prove nothing about a person’s worth."
+        ],
+        "key": "Savings buy independence, and that is their best use.",
+        "try": "Put a small sum aside this week and call it your freedom to say no."
+      },
+      {
+        "t": "Character is the real property",
+        "p": [
+          "The last chapter is about the true gentleman, and Smiles gives the name to anyone, rich or poor, who is honest, keeps their word and is gentle with those who are weaker.",
+          "Talent is admired, he says, and character is trusted. It’s made the way everything else in his book is made, by daily acts nobody sees."
+        ],
+        "key": "Skill gets you noticed. Character gets you trusted.",
+        "try": "Keep one small promise today that nobody would notice you breaking."
+      }
+    ],
+    "takeaways": [
+      "Start with what you can do yourself.",
+      "Patience does what talent can’t.",
+      "Notice what others walk past.",
+      "Save to be free, not to be rich.",
+      "Build character in small daily acts."
+    ]
+  },
+  {
+    "id": "24-hours-a-day",
+    "title": "How to Live on 24 Hours a Day",
+    "author": "Arnold Bennett",
+    "year": 1908,
+    "cat": "habits",
+    "free": true,
+    "hook": "You have all the time there is. It’s what you do with the evening that counts.",
+    "about": "Arnold Bennett wrote this small book for office workers who felt that their real life was slipping by between the train home and bed. He was a busy novelist and wrote with a grin, so it never lectures. His plan is modest: leave the job alone and claim a few hours a week for your own mind. More than a century later the office has changed, and the evening hasn’t.",
+    "forWho": [
+      "Anyone who says they have no time",
+      "People with a job that fills the day but not the mind",
+      "Readers who want advice in an hour"
+    ],
+    "ideas": [
+      {
+        "t": "The daily miracle",
+        "p": [
+          "You wake up, and your purse is magically filled with twenty-four hours. Nobody can steal them, nobody gets more or fewer, and you can’t spend tomorrow’s in advance.",
+          "Money can be earned again. Time can’t, and we never will have more of it. We already have, Bennett says, all the time there is. Waiting until things calm down is waiting for something that isn’t coming."
+        ],
+        "key": "Nobody has more hours than you do.",
+        "try": "Write down what you did with yesterday evening, hour by hour, without judging it."
+      },
+      {
+        "t": "A day within a day",
+        "p": [
+          "The typical worker, he says, treats the eight hours at work as “the day” and the other sixteen as a margin. Then a third of life is rushed through without love, and the rest is thrown away.",
+          "He asks you to turn it over. Think of the hours outside work as a day of their own, when you’re free, earning nothing and responsible only to yourself. The mind doesn’t need rest from use as arms and legs do. It mostly wants a change."
+        ],
+        "key": "The hours after work are a day of their own.",
+        "try": "Give this evening one plan of your own before you leave work."
+      },
+      {
+        "t": "Begin small, and leave room to fail",
+        "p": [
+          "Bennett’s chief warning is against enthusiasm. People promise too much, fail, and lose the self-respect they needed to go on. He would rather have a small success than a glorious failure.",
+          "He suggests an hour and a half on three evenings a week, with plenty of space around them for a late train or a visitor. It sounds too little. He says that it will change the feel of the whole week."
+        ],
+        "key": "A small plan you keep beats a grand one you don’t.",
+        "try": "Block three short slots this week, and guard them as you’d guard a dinner with friends."
+      },
+      {
+        "t": "Take hold of your own mind",
+        "p": [
+          "On the way to work, choose something to think about, and keep your mind on it from your own door to the office. It’ll run away within ten yards. Fetch it back by the scruff of the neck, again and again.",
+          "This was his exercise for concentration, and it costs nothing. He also asks for a few minutes each evening to look over the day, and to see how far what you did matched what you believe."
+        ],
+        "key": "Bring the mind back, and bring it back again.",
+        "try": "On your next walk, hold one thought, and count how many times you have to fetch it."
+      },
+      {
+        "t": "Interest is everywhere",
+        "p": [
+          "You needn’t like literature. Bennett suggests learning how an orchestra works, so that a concert stops being a pleasant noise, or finding out the causes behind your own ordinary trade. Nothing is dull once you see how it came about.",
+          "If you do read, choose something that makes you work, poetry above all, and stop to think about it. Give half of the ninety minutes to thinking, he says, or most of the evening is wasted."
+        ],
+        "key": "Curiosity turns any subject into an interesting one.",
+        "try": "Look up how one thing you use at work every day came to exist."
+      }
+    ],
+    "takeaways": [
+      "You already have all the time there is.",
+      "Treat your evenings as a day of their own.",
+      "Start with three short sessions a week.",
+      "Practise fetching your mind back.",
+      "Read less, and think about it more."
+    ]
+  },
+  {
+    "id": "franklin-autobiography",
+    "title": "The Autobiography of Benjamin Franklin",
+    "author": "Benjamin Franklin",
+    "year": 1791,
+    "cat": "habits",
+    "free": true,
+    "hook": "A printer’s apprentice builds himself, one habit at a time.",
+    "about": "Benjamin Franklin was the fifteenth of a candle-maker’s seventeen children and had two years of school. He became a printer, a writer, a scientist who drew electricity out of a storm cloud and one of the founders of the United States. He began these pages as a letter to his son and never finished them, so they stop before the Revolution. What they give you is the making of the man, told with humour and a good many confessions.",
+    "forWho": [
+      "Self-taught people",
+      "Anyone who keeps a habit tracker",
+      "Readers who like a life told in a friendly voice"
+    ],
+    "ideas": [
+      {
+        "t": "Teaching himself to write",
+        "p": [
+          "As an apprentice, young Franklin found some essays he admired in the Spectator magazine. He made short notes of each, put them away, and days later tried to write the essay again from the notes. Then he compared, and corrected his mistakes.",
+          "He turned some into verse and back to stretch his vocabulary, and he shuffled his notes to learn how to put thoughts in order. He did it before work, after work and on Sundays, and saved on food to buy books."
+        ],
+        "key": "Copy the best, compare, and correct yourself.",
+        "try": "Take a paragraph you admire, make notes, and rewrite it tomorrow without looking."
+      },
+      {
+        "t": "The club of leather aprons",
+        "p": [
+          "At twenty-one he started a club, the Junto, with a dozen tradesmen and clerks. Every Friday they discussed a question and asked each other what they had read, whom they had met and how they could help.",
+          "From that room came a lending library, a fire company and much else in Philadelphia. Franklin noticed that a plan went better when he gave the credit to “a number of friends” and kept himself out of sight. The credit came later anyway."
+        ],
+        "key": "Improve yourself in company, and give the credit away.",
+        "try": "Ask two friends to swap one good idea each, once a month."
+      },
+      {
+        "t": "Thirteen virtues, one at a time",
+        "p": [
+          "Franklin decided to become perfect, which he found harder than he’d expected. He listed thirteen virtues, among them temperance, order, industry, sincerity and humility, and drew a little chart to mark each day’s faults with a black spot.",
+          "He didn’t try them all at once. He gave a week to each, went through the list in thirteen weeks and began again. Order beat him all his life. He never reached perfection, he says, but he was a better and happier man for trying."
+        ],
+        "key": "Work on one virtue a week, not on all of them at once.",
+        "try": "Choose one quality for this week, and put a mark for each time you slip."
+      },
+      {
+        "t": "Winning people without arguing",
+        "p": [
+          "He used to love contradicting people, until a friend told him that nobody wanted to talk to him. So he dropped words like “certainly”, and began to say “it seems to me” or “I imagine”. Conversations grew pleasanter, and he was proved wrong with less pain.",
+          "When a rival in the assembly opposed him, Franklin asked to borrow a rare book from him and returned it with warm thanks. They became friends for life. Someone who has done you a kindness, he noted, is readier to do you another."
+        ],
+        "key": "Speak modestly, and let people help you.",
+        "try": "Ask someone you find difficult for one small favour, and thank them well."
+      },
+      {
+        "t": "Mistakes, called by their name",
+        "p": [
+          "Franklin was a printer, and calls his wrongs “errata”, the printer’s word for errors in a book. He ran away from his brother, spent money that he held for a friend, and neglected the woman he later married. He names each, and says where he later tried to put it right.",
+          "If he could live his life again he would take it, he says, asking only for an author’s right to correct the faults of the first edition in the second. Writing it down was the nearest he could come."
+        ],
+        "key": "Name your errors, and correct what you can.",
+        "try": "Write down one old mistake, and one thing you could still do about it."
+      }
+    ],
+    "takeaways": [
+      "Learn by copying, comparing and correcting.",
+      "Find a few people to grow with.",
+      "One virtue a week.",
+      "“It seems to me” opens more doors than “certainly”.",
+      "Correct your errata while you can."
+    ]
+  },
+  {
+    "id": "on-liberty",
+    "title": "On Liberty",
+    "author": "John Stuart Mill",
+    "year": 1859,
+    "cat": "history",
+    "free": true,
+    "hook": "Let people be, unless they harm someone else.",
+    "about": "John Stuart Mill planned this short book with his wife, Harriet Taylor Mill, and published it the year after her death, dedicated to her. It asks one question: how far may society control a person? Mill wasn’t only thinking of kings. He feared the pressure of neighbours, custom and public opinion just as much. Many of today’s arguments about free speech are still carried on in his words.",
+    "forWho": [
+      "Anyone who argues about free speech",
+      "People who feel pressed to fit in",
+      "Readers interested in politics and law"
+    ],
+    "ideas": [
+      {
+        "t": "The harm principle",
+        "p": [
+          "Mill’s rule is a simple one. The only good reason to force someone against their will is to prevent harm to others. Their own good, whether of body or mind, isn’t reason enough.",
+          "You may reason with them, plead with them or avoid them. You may not compel them. He makes exceptions for children, and admits that people argue over what counts as harm. The value of the rule is that it makes the one who wants to interfere do the explaining."
+        ],
+        "key": "Persuade as much as you like. Force only to prevent harm.",
+        "try": "Think of something you’d like to forbid, and ask who exactly is harmed by it."
+      },
+      {
+        "t": "The tyranny of the majority",
+        "p": [
+          "We watch for bad rulers, but the crowd can be harder to escape. Its disapproval gets into the details of life, Mill says, and enslaves the soul itself.",
+          "A law can be repealed. A raised eyebrow can’t. So he asks for protection against the prevailing opinion as well as against the police."
+        ],
+        "key": "Public opinion can be a tyrant too.",
+        "try": "Notice one thing you avoid only because of what people would say."
+      },
+      {
+        "t": "Why the wrong opinion must be heard",
+        "p": [
+          "If everyone in the world agreed but one, Mill says, they’d have no more right to silence that one than the one would have to silence them.",
+          "His reasons are practical. The silenced opinion may be true. It may be false but hold a part of the truth. And even if it’s wholly false, a truth that nobody challenges turns into a dead habit, repeated and no longer understood."
+        ],
+        "key": "Whoever knows only their own side knows little even of that.",
+        "try": "Write the best case for a view you disagree with, so well that its owner would sign it."
+      },
+      {
+        "t": "Experiments in living",
+        "p": [
+          "People aren’t machines built to a model, Mill wrote, but more like trees, which need to grow on all sides. Someone who lets the world choose their life needs no ability except imitation, as apes have.",
+          "Different ways of living are like experiments: society learns from them which work. An eccentric is useful even when mistaken, because custom needs someone to test it."
+        ],
+        "key": "Trying a different life is how everyone finds out what works.",
+        "try": "Do one thing this week your own way where you’d normally follow the crowd."
+      },
+      {
+        "t": "Where the line runs",
+        "p": [
+          "The last part tests the rule. A person drunk at home is their own business. A policeman drunk on duty isn’t, because others depend on him. We’re responsible for the harm we do, and sometimes for the help we fail to give.",
+          "He also thinks about the state. It should inform and encourage, and be slow to do for people what they could learn to do for themselves. A state that makes its people small, he warns, will find that nothing great can be done with small people."
+        ],
+        "key": "Freedom ends where a duty to others begins.",
+        "try": "Before helping someone, ask whether they’d rather learn to do it."
+      }
+    ],
+    "takeaways": [
+      "Force is only for preventing harm.",
+      "Watch public opinion as you’d watch a ruler.",
+      "Listen to the view you’re sure is wrong.",
+      "Grow in your own direction.",
+      "Your duties to others mark the edge of your freedom."
+    ]
+  },
+  {
+    "id": "rights-of-woman",
+    "title": "A Vindication of the Rights of Woman",
+    "author": "Mary Wollstonecraft",
+    "year": 1792,
+    "cat": "history",
+    "free": true,
+    "hook": "Teach women to think, and everyone will be freer.",
+    "about": "Mary Wollstonecraft had been a governess, had run a school and was living by her pen in London when France declared the rights of man and left women out. She wrote this answer in about six weeks. It is angry, funny in places and sometimes untidy, and it’s one of the first great books of feminism. Her argument is that women aren’t weaker in mind. They’re taught to be weak, and then blamed for it.",
+    "forWho": [
+      "Anyone interested in where equal rights began",
+      "Parents and teachers",
+      "Readers who enjoy a writer in a temper"
+    ],
+    "ideas": [
+      {
+        "t": "Reason has no sex",
+        "p": [
+          "What raises us above animals is reason, she begins, and what makes one person better than another is virtue. If women have souls and reason at all, they must have the same virtues as men, reached by the same road.",
+          "So the question isn’t whether women are charming. It’s whether they’re human beings. Everything else in the book follows from taking that seriously."
+        ],
+        "key": "One kind of mind, one kind of virtue, for everyone.",
+        "try": "Listen for “for a girl” or “for a boy” this week, and take the words out."
+      },
+      {
+        "t": "Weakness is taught",
+        "p": [
+          "Girls of her time were trained to please: to sing, dress, faint and hide what they knew. Then people pointed to the result as proof of what women were by nature. She compares them to soldiers, who are also taught manners before knowledge, and turn out just as fond of fashion.",
+          "She goes after Rousseau and the popular advice books by name. A bird kept in a cage, she says, has nothing to do but plume itself."
+        ],
+        "key": "Look at the training before you blame the nature.",
+        "try": "Think of something you’re “naturally” bad at, and ask whether anyone ever taught you."
+      },
+      {
+        "t": "Friendship lasts longer than passion",
+        "p": [
+          "She doesn’t attack marriage. She asks what it rests on. Passion cools, she says, and a wife who has learned only to be admired has nothing left when it does.",
+          "Friendship, built on respect, is what remains. A woman who can think makes a better companion and a better mother, and she can stand by herself if she’s widowed. She wanted women to have power over themselves, she says, and not over men."
+        ],
+        "key": "Respect outlives charm.",
+        "try": "Tell someone close to you what you respect about them, apart from what you love."
+      },
+      {
+        "t": "Work of their own",
+        "p": [
+          "Wollstonecraft had supported herself and her sisters, and knew how few doors were open. Women might study medicine as well as nursing, she suggests. They might run farms and shops, and she even hints that they should have representatives in government, and expects to be laughed at.",
+          "How many women waste away, she asks, who might have been doctors, or managed a business, and stood upright, supported by their own work?"
+        ],
+        "key": "Independence begins with being able to earn your own bread.",
+        "try": "Help one person, a girl if you can, take a step towards earning by her own skill."
+      },
+      {
+        "t": "School for everyone, together",
+        "p": [
+          "Her plan is a national system of day schools, where boys and girls, rich and poor, learn together, with plenty of time to run about. Children taught side by side would grow into adults who could be friends.",
+          "She sums up with justice for all sides. Tyrants of every kind like people who obey blindly, and whoever is kept from thinking will find sly ways to rule. Make women rational and free, she says, and they’ll quickly become good."
+        ],
+        "key": "People who learn together can live as equals.",
+        "try": "Share something you’re learning with someone who was never offered it."
+      }
+    ],
+    "takeaways": [
+      "Reason belongs to everyone.",
+      "Weakness is often taught.",
+      "Build on friendship and respect.",
+      "Being able to earn is a kind of freedom.",
+      "Teach boys and girls together."
+    ]
+  },
+  {
+    "id": "origin-of-species",
+    "title": "On the Origin of Species",
+    "author": "Charles Darwin",
+    "year": 1859,
+    "cat": "science",
+    "free": true,
+    "hook": "Small differences, enough time, and no two living things stay the same.",
+    "about": "Darwin came home from five years on the Beagle with a question, worked on it for twenty more, and published only when another naturalist, Alfred Russel Wallace, reached the same answer. The book sold out to the shops on its first day. It’s a patient argument, built from pigeons, barnacles, bees and beetles, that all living things are related and that nature, without a plan, has shaped them. Biology has stood on it ever since.",
+    "forWho": [
+      "Curious readers with no science behind them",
+      "Gardeners and animal breeders",
+      "Anyone who wants to see how a great argument is built"
+    ],
+    "ideas": [
+      {
+        "t": "Start with pigeons",
+        "p": [
+          "Darwin begins at home, with animals people breed. Pouters, fantails and tumblers look like different kinds of bird, and yet he shows they all come from the rock pigeon. Breeders chose tiny differences, again and again.",
+          "This does two things. It proves that living things vary and pass their differences on, and it gives him a picture. If people can do so much in a few centuries by choosing, what might nature do in millions of years?"
+        ],
+        "key": "Small choices, repeated, can change almost anything.",
+        "try": "Look closely at two plants or animals of the same kind, and find three differences."
+      },
+      {
+        "t": "The struggle for life",
+        "p": [
+          "Every living thing has more young than can survive. Darwin worked out that even elephants, the slowest breeders he knew, would fill the world if all of theirs lived. They don’t, so there’s a struggle for food, light and space.",
+          "He means the word broadly. A plant at the edge of a desert struggles against the drought. And the struggle is tangled: in one place he traces how the number of cats might decide the number of flowers, through the mice that destroy the nests of bumblebees."
+        ],
+        "key": "Everything that lives is tied to everything near it.",
+        "try": "Follow one chain near your home: what eats what, and what depends on it?"
+      },
+      {
+        "t": "Natural selection",
+        "p": [
+          "If some differences help even slightly, those who have them will leave more young, who’ll have them too. Useful differences add up and harmful ones disappear. That is natural selection. Nobody chooses, and nothing is aimed for.",
+          "It works silently and very slowly, Darwin says. We see nothing of it while it goes on, only the long result: the woodpecker’s beak, the seed’s feather, the colour of a moth on bark."
+        ],
+        "key": "Whatever helps, even a little, is kept and added to.",
+        "try": "Pick a feature of any animal, and ask what small advantage each step towards it might have given."
+      },
+      {
+        "t": "Facing the hard questions",
+        "p": [
+          "One reason to read him is his honesty. He gives a whole chapter to the difficulties. Where are the in-between forms? How could an eye arise? He says that the eye seems absurd at first, and then shows simpler eyes, in living creatures, that are each useful to their owner.",
+          "On the missing fossils, he describes the rocks as a history of the world with most of the pages torn out. He didn’t know how inheritance worked, and says so. Genetics filled that gap later, and it agreed with him."
+        ],
+        "key": "State the best argument against yourself first.",
+        "try": "Write down the strongest objection to something you believe, and answer it fairly."
+      },
+      {
+        "t": "One great tree",
+        "p": [
+          "Why do a hand, a bat’s wing and a porpoise’s paddle have the same bones? Why do island birds resemble those of the nearest coast? If each kind was made separately, it’s strange. If they’re cousins, it’s what you’d expect.",
+          "Darwin draws it as a tree, with living species as its green twigs and the lost ones as fallen branches. Of humans he says only that light will be thrown on their origin. He ends beside a tangled bank, full of plants, birds and worms, and finds grandeur in the thought that all of it came from so simple a beginning."
+        ],
+        "key": "Every living thing is a relation of yours.",
+        "try": "Find a patch of ground the size of a table, and count the kinds of life in it."
+      }
+    ],
+    "takeaways": [
+      "Small differences add up over time.",
+      "Everything alive is connected to its neighbours.",
+      "What helps is kept, without any plan.",
+      "Meet the best objections openly.",
+      "All life is one family tree."
+    ]
+  },
+  {
+    "id": "up-from-slavery",
+    "title": "Up from Slavery",
+    "author": "Booker T. Washington",
+    "year": 1901,
+    "cat": "people",
+    "free": true,
+    "hook": "From a cabin with a dirt floor to a school built brick by brick.",
+    "about": "Booker T. Washington was born in slavery in Virginia, and didn’t know the year or his father’s name. He was a boy when freedom was read out from the steps of the big house. This is his account of what came next: the salt furnace, the coal mine, a journey of five hundred miles to school, and Tuskegee, the school he built in Alabama with his students. Others of his time, W. E. B. Du Bois above all, thought he asked too little of white America, and the argument is worth knowing as you read.",
+    "forWho": [
+      "Teachers",
+      "Anyone building something from nothing",
+      "Readers of American history"
+    ],
+    "ideas": [
+      {
+        "t": "Hungry for a book",
+        "p": [
+          "As a child he carried his owner’s daughters’ books to the schoolhouse door, and thought that going in to study would be like entering paradise. After freedom he worked in a salt furnace from before dawn. The first thing he learned to read was the number painted on his stepfather’s barrels, 18.",
+          "His mother, who couldn’t read, somehow got him a spelling book. He fought for lessons at night, and then for a few hours at the day school. Whole communities, he remembers, old and young, were trying to go to school at once."
+        ],
+        "key": "Learning feels like paradise to someone kept from it.",
+        "try": "Give twenty minutes today to something you once wished you could learn."
+      },
+      {
+        "t": "The entrance exam was a broom",
+        "p": [
+          "He heard two miners talk about the Hampton Institute and set off with very little money, walking part of the way and sleeping under a wooden pavement in Richmond. He arrived dirty and hungry, and the head teacher wasn’t sure about him.",
+          "She asked him to sweep a room. He swept it three times and dusted it four. She ran her handkerchief over the woodwork, found nothing, and let him in. He calls it his college examination, and says he never passed a better one."
+        ],
+        "key": "Do the small job as if everything depended on it.",
+        "try": "Take the dullest task of your day and do it thoroughly."
+      },
+      {
+        "t": "Bricks",
+        "p": [
+          "When he came to Tuskegee in 1881 to open a school, there was no school: only a leaky shanty and an old church. The students put up the buildings themselves. Three times they tried to fire bricks, and three times the kiln failed.",
+          "He pawned his watch to pay for a fourth, and it worked. White neighbours who had doubted the school came to buy the bricks, because they were good. Making something others need, he believed, wins respect faster than arguing."
+        ],
+        "key": "Usefulness opens doors that argument can’t.",
+        "try": "Ask what you could make or do that your neighbours really need."
+      },
+      {
+        "t": "Refusing to hate",
+        "p": [
+          "He says that he wouldn’t let any man narrow and degrade his soul by making him hate him. He pitied people caught in race hatred, for he had seen that it hurt the one who hated most.",
+          "He measured success differently, too: not by the position someone has reached, but by the obstacles they’ve overcome on the way."
+        ],
+        "key": "Count the obstacles overcome, not only the height reached.",
+        "try": "Look at someone’s starting point before you judge where they are."
+      },
+      {
+        "t": "The speech, and the argument about it",
+        "p": [
+          "In Atlanta in 1895 he told a mixed audience to cast down their buckets where they were: to begin with the work and the neighbours at hand. He offered patience on social equality in return for education and work. The crowd cheered, and he became famous overnight.",
+          "Du Bois answered that rights aren’t won by giving them up for a while. Washington quietly paid for some court cases against segregation, which most people learned only later. Reading him today means holding both: what he built, and what he was asked to swallow in order to build it."
+        ],
+        "key": "Begin where you are, and don’t forget what you’re owed.",
+        "try": "Do one useful thing where you stand, and name one thing that still has to change."
+      }
+    ],
+    "takeaways": [
+      "Treat learning as a gift.",
+      "Do small jobs completely.",
+      "Make something people need.",
+      "Don’t let anyone teach you to hate.",
+      "Start where you are, and keep asking for what’s fair."
+    ]
+  }
+]

@@ -49,8 +49,8 @@ function KeyIdeasCard({ k, i = 3 }: { k: KeyIdeas; i?: number }) {
 const normTitle = (s: string) =>
   s
     .toLowerCase()
-    // “Walden, and On The Duty Of Civil Disobedience” is Walden.
-    .split(/[:,]/)[0]!
+    // “Walden, and On The Duty Of Civil Disobedience” is Walden, and the Analects have their series in brackets.
+    .split(/[:,(]| by means of /)[0]!
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
 

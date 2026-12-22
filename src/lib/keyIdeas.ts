@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 import calm from './keyideas/calm.json';
+import classics from './keyideas/classics.json';
 import habits from './keyideas/habits.json';
 import learning from './keyideas/learning.json';
 import meaning from './keyideas/meaning.json';
@@ -47,7 +48,7 @@ export const CATS: { id: CatId; label: string; icon: string }[] = [
   { id: 'science', label: 'Science and health', icon: 'science' },
 ];
 
-export const KEY_IDEAS: KeyIdeas[] = [habits, mind, learning, work, money, people, meaning, calm].flatMap((f) => f as KeyIdeas[]);
+export const KEY_IDEAS: KeyIdeas[] = [habits, mind, learning, work, money, people, meaning, calm, classics].flatMap((f) => f as KeyIdeas[]);
 
 export const keyIdeas = (id: string) => KEY_IDEAS.find((k) => k.id === id);
 
