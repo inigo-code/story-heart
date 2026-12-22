@@ -77,7 +77,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   - **Badges:** 40 path-traced objects in six families (the sixth is surprises) replace the laurel shields, which Inigo found unattractive. A page of
     their own (`badges`), titles, "Closest to you", three to wear. DESIGN.md has the why; `tools/badges/studio` draws them.
   - **Favourites:** books, authors, podcasts and a line, on You; from a book's page too. JavaScript only: goes with What's new 27.
-  - **Friends, waiting for the server: `supabase/friends3.sql`, NOT RUN.** Favourites and badges on a friend's page, books you've both read, comments
+  - **Friends, waiting for the server: `supabase/friends3.sql`, NOT RUN.** Favourites and badges on a friend's page, comments
     all of a reader's friends see, cheers, asks and people you may know (off until switched on). Until it's run the app hides all of it (`more` is
     null), so the update can go out first. Order: ask Inigo, publish the privacy page's new lines (`store/privacy-friends3.md`), run the file, then
     tell readers: "Friends can comment on each other's books, cheer a new badge, and see each other's favourites. You choose what they see."

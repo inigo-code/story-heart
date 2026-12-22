@@ -296,8 +296,8 @@ function BothRead({ items, f, short }: { items: ShelfItem[] | undefined; f: Frie
             accessibilityRole="button"
             accessibilityLabel={`${e.book.title}. You ${mine.rating ? `gave it ${mine.rating} stars` : 'read it'}, ${f.name} ${e.rating ? `gave it ${e.rating}` : 'read it'}`}
             scale={0.97}
-            style={{ width: 112, gap: 8 }}>
-            <RefCover b={e.book} width={96} />
+            style={{ width: 124, gap: 8 }}>
+            <RefCover b={e.book} width={124} />
             <View style={{ gap: 3 }}>
               {(
                 [
@@ -306,7 +306,7 @@ function BothRead({ items, f, short }: { items: ShelfItem[] | undefined; f: Frie
                 ] as const
               ).map(([who, stars], i) => (
                 <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <T v="small" color={C.ink2} numberOfLines={1} style={{ width: 42 }}>
+                  <T v="small" color={C.ink2} numberOfLines={1} style={{ flex: 1 }}>
                     {who}
                   </T>
                   {stars ? <Stars value={stars} size={11} color={C.flame} /> : <T v="small" color={C.mute}>Read</T>}
