@@ -73,11 +73,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
-- **Tamil in the comics' balloons: a sample page made, Inigo to choose (2026-12-22).** `reader/comicWords.js` (not used by the app yet) finds a page's
-  balloons and sets other words in their shape; the lettering looks right on Crack Comics 42. The words are the weak part: Firefox's English to Tamil
-  (versions 3.0 and 3.1 give the same lines as 1.0 and 2.0; the small 3.0 is the better on short lines, and the whole pack would be about 20 MB)
-  gets names and idioms wrong. Two ways: translate our own comics' balloons beforehand, checked, and ship the words with each issue (better Tamil,
-  no download); or the phone's own translator, for any comic. MiniFantasyTheater allows neither (its licence line forbids AI derivation).
+- **No translation in the comics reader (Inigo, 2026-12-22: "drop translations").** The free translator's Tamil was uneven. Don't offer it again; the trial's code was removed.
 - **Comics have their own reader (2026-12-22; What's new 31, sent 2026-12-22, commit `6ddfecb` pushed; groups: preview `accba6f9` (f2c7115f), production `a27b53d4` (be5afcf2), `f4363682` (b01c84d8), `ce83bc46` (f2c7115f); seen in all six).** Inigo: "Comics reader should have the features of popular comic reader apps
   that suit us. Pinch to zoom, etc., are expected options for reading comics, if possible with translation feature." `reader/comicPages.js` (`Pages`) draws a CBZ or CBT in place of foliate:
   pages follow the finger, pinch 1 to 5 times, double tap, pan with a glide, a drag at the edge turns; panel by panel (`reader/comicLook.js` finds the panels and the plain margins on a small grey
