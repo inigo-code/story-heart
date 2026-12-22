@@ -9,7 +9,10 @@ in: tools/library/comics-work/picks.json (git-ignored with the pictures; the cho
     a page. Ten strips to a book.
   * Old American comic books whose copyright wasn't renewed (checked against the renewals list at onlinebooks.library.upenn.edu),
     read from the Internet Archive a page at a time: OLD below, with the pages left out in picks.json under "ia" (adverts, the
-    scanner's own page, and strips that draw people as racist caricatures: Floogy the Fiji, Pen Miller, Dewey Drip).
+    scanner's own page, text pages; strips that draw people as racist caricatures: Floogy the Fiji, Pen Miller, Dewey Drip, Wun
+    Cloo, Abdul the Arab, Black X, some episodes of others; newspaper strips with a copyright of their own: Jane Arden, Ned
+    Brant, Off the Record, Rube Goldberg's Side Show, They're Still Talking; spy, war and drug stories). Whole issues are out
+    where the scan is blurred or too little is left: "skip" says which and why.
     comics-work/fetch_ia.py brings small copies to look over, faces.py the covers.
 
 Covers are made small for the app's own site, as the Archive takes some seconds to send one: ..\\Sites\\Story Heart\\covers, with
@@ -41,23 +44,28 @@ MFT_FACES = {1: ('003d', 230, 0, 1000), 2: ('012b', 200, 0, 1000), 3: ('024c', 1
 
 
 def mft_cover(n):
-    """The panel over a cream band with the series' name, as each strip signs itself."""
-    from PIL import Image, ImageDraw, ImageFont
+    from PIL import Image
     panel, x, y, w = MFT_FACES[n]
+    return banded(Image.open(WORK / 'mft' / f'en_{panel}_miniFantasyTheater.jpg').convert('RGB'), x, y, w, 'MiniFantasyTheater', n)
+
+
+def banded(im, x, y, w, name, n):
+    """A panel over a cream band with the series' name, as each MiniFantasyTheater strip signs itself."""
+    from PIL import Image, ImageDraw, ImageFont
     W, H = covers.WIDTH * 2, covers.WIDTH * 3
     band = round(H * 0.17)
-    im = Image.open(WORK / 'mft' / f'en_{panel}_miniFantasyTheater.jpg').convert('RGB')
     h = round(w * (H - band) / W)
-    assert x + w <= im.width and y + h <= 1280, (n, x + w, y + h)
+    assert x + w <= im.width and y + h <= im.height, (n, x + w, y + h)
     out = Image.new('RGB', (W, H), '#F4EAD9')
     out.paste(im.crop((x, y, x + w, y + h)).resize((W, H - band), Image.LANCZOS), (0, 0))
     d = ImageDraw.Draw(out)
     font = lambda name, size: ImageFont.truetype(str(ROOT / 'assets' / 'fonts' / name), size)  # noqa: E731
     size = 200
+    # The size the longest name fits in, for all.
     while d.textlength('MiniFantasyTheater', font=font(TITLE_FONT, size)) > W * 0.84:
         size -= 1
     mid = H - band
-    d.text((W / 2, mid + band * 0.37), 'MiniFantasyTheater', font=font(TITLE_FONT, size), fill='#1C1712', anchor='mm')
+    d.text((W / 2, mid + band * 0.37), name, font=font(TITLE_FONT, size), fill='#1C1712', anchor='mm')
     d.text((W / 2, mid + band * 0.75), f'{n}', font=font(TITLE_FONT, round(size * 0.9)), fill='#8A5A2B', anchor='mm')
     return out.resize((covers.WIDTH, H // 2), Image.LANCZOS)
 
@@ -89,13 +97,133 @@ def mft(picks):
     }
 
 
+# Little Nemo in Slumberland, a Sunday page at a time (comics-work/fetch_nemo.py), twelve to a book. It stops at the end of April
+# 1907: from May the story goes to a jungle drawn as racist caricature, and the Imp it brings along stays for years. The Sundays
+# left out before that have figures of the same kind. Each book's cover: its Sunday, and the panel's left edge, top and width.
+NEMO_OUT = {'1906-09-23', '1906-09-30', '1906-11-11', '1906-11-25'}
+NEMO = [
+    ('1906-01-21', 1190, 1290, 520, 'Nemo sets out for Slumberland, past polar bears, acrobats and very tall clowns, and always wakes up too soon.'),
+    ('1906-05-06', 270, 1575, 578, 'A bird as big as a house, fireworks above the clouds, and Nemo grown into a giant with a sword.'),
+    ('1906-10-14', 985, 1009, 640, 'A carriage in a dragon\'s mouth, a swim with the mermaids, and a balloon fired from a cannon.'),
+    ('1906-12-23', 470, 1640, 510, 'Flip gets into trouble, Santa Claus looks through his list, and the way leads into a palace of ice.'),
+    ('1907-02-17', 597, 1480, 560, 'A toboggan down the mountains, a ship full of pirates, and a whale that doesn\'t want to be caught.'),
+]
+
+
+def nemo_days():
+    days = sorted(f.stem for f in (WORK / 'nemo').glob('*.jpg') if '1906-01-14' <= f.stem <= '1907-04-28' and f.stem not in NEMO_OUT)
+    assert len(days) == 12 * len(NEMO), len(days)
+    return [days[i:i + 12] for i in range(0, len(days), 12)]
+
+
+def nemo():
+    issues = []
+    for n, (days, face) in enumerate(zip(nemo_days(), NEMO, strict=True), 1):
+        assert face[0] in days
+        pages = {'list': [f'https://commons.wikimedia.org/wiki/Special:FilePath/Little_Nemo_{d}.jpg?width=1280' for d in days]}
+        pack = WORK / 'packs' / f'littlenemo-{n}.cbz'
+        if PACKED:
+            pages |= {'cbz': pack.name, 'kb': pack.stat().st_size // 1024}
+        issues.append([n, f'Little Nemo in Slumberland {n}', days[0][:4], pages, face[4]])
+    return {
+        'id': 'nemo', 'name': 'Little Nemo in Slumberland', 'author': 'Winsor McCay',
+        'line': 'A boy\'s dreams, painted for the Sunday papers of 1906',
+        'about': 'Every night Nemo falls asleep and sets out for Slumberland, where the King\'s daughter is waiting to play with him, and every page ends in his own bed. Winsor McCay painted one big page for each Sunday\'s New York Herald, and comics have been learning from them ever since. Zoom in, or go panel by panel, to read the words. A few Sundays whose pictures have aged badly are left out.',
+        'source': 'Wikimedia Commons', 'licence': 'Public domain', **({'base': RELEASE} if PACKED else {}), 'issues': issues,
+    }
+
+
+def nemo_cover(n):
+    from PIL import Image
+    day, x, y, w, _ = NEMO[n - 1]
+    return banded(Image.open(WORK / 'nemo' / f'{day}.jpg').convert('RGB'), x, y, w, 'Little Nemo', n)
+
+
+# Mimi & Eunice, the strips picked by hand (picks.json, `mimi`), 26 to a book from the oldest on, each strip's panels one under the
+# other as a page (comics-work/pack_mimi.py). Each book's cover: a strip and its panel, whose plain colour goes on up to a cover's shape.
+MIMI = [
+    (1329, 2, 'Flowers from the sky, a swarm of worries, and how to become an artist.'),
+    (1432, 0, 'A tune that won\'t go away, and two friends who can\'t agree on how fast to run.'),
+    (1710, 2, 'Keep moving, or the feelings catch up.'),
+    (1906, 1, 'Theories, brands and other things that sounded better in somebody\'s head.'),
+    (2438, 2, 'Love, a very heavy balloon, and a good deal of pity.'),
+    (2654, 1, 'Focus on yourself, says the wall. Eunice has questions.'),
+]
+MIMI_EACH = 26
+# Three even panels with a painter's palette or a bag across the gutters, which hides them from mimi_panels().
+MIMI_THIRDS = {1357, 1374, 1452, 1469}
+
+
+def mimi_books():
+    ids = json.loads((WORK / 'picks.json').read_text(encoding='utf-8'))['mimi']
+    when = {x['id']: x['date'] for x in json.loads((WORK / 'mimi.json').read_text(encoding='utf-8'))}
+    ids = sorted(ids, key=lambda i: (when[i], i))
+    assert len(ids) == MIMI_EACH * len(MIMI), len(ids)
+    return [(when[ids[i]][:4], ids[i:i + MIMI_EACH]) for i in range(0, len(ids), MIMI_EACH)]
+
+
+def mimi_panels(i):
+    """A strip's panels: what stands between its white gutters (its maker's address is written up one of them)."""
+    from PIL import Image
+    im = Image.open(next((WORK / 'mimi').glob(f'{i}.*'))).convert('RGB')
+    if i in MIMI_THIRDS:
+        return [im.crop((im.width * k // 3, 0, im.width * (k + 1) // 3, im.height)) for k in range(3)]
+    # A gutter has no colour from top to bottom, even with black letters in it; a panel always has some.
+    px = im.resize((im.width, 60), Image.BOX).load()
+    white = [sum(max(px[x, y]) - min(px[x, y]) > 14 for y in range(60)) <= 1 for x in range(im.width)]
+    cuts, x = [0], 0
+    while x < im.width:
+        if white[x]:
+            a = x
+            while x < im.width and white[x]:
+                x += 1
+            if x - a >= im.width * 0.004 and a > im.width * 0.1 and x < im.width * 0.95:
+                cuts.append((a + x) // 2)
+        x += 1
+    cuts.append(im.width)
+    return [im.crop((a, 0, b, im.height)) for a, b in zip(cuts, cuts[1:])]
+
+
+def mimi():
+    issues = []
+    for n, ((year, ids), face) in enumerate(zip(mimi_books(), MIMI, strict=True), 1):
+        assert face[0] in ids, face
+        pack = WORK / 'packs' / f'mimieunice-{n}.cbz'
+        pages = {'count': len(ids), 'cbz': pack.name, 'kb': pack.stat().st_size // 1024}
+        issues.append([n, f'Mimi & Eunice {n}', year, pages, face[2]])
+    return {
+        'id': 'mimi', 'name': 'Mimi & Eunice', 'author': 'Nina Paley',
+        'line': 'Two small friends and one big argument, three panels at a time',
+        'about': 'Mimi has the long ears. Eunice has the short ones. Between them they get to the bottom of love, money, art, ownership and why nobody listens, and it never takes more than a few panels. By Nina Paley, for grown-ups. Story Heart has laid each strip out again for a phone, its panels one under the other.',
+        'source': 'mimiandeunice.com', 'licence': 'Creative Commons Attribution-ShareAlike 3.0', 'base': RELEASE, 'issues': issues,
+    }
+
+
+def mimi_cover(n):
+    from PIL import Image
+    i, k, _ = MIMI[n - 1]
+    p = mimi_panels(i)[k]
+    # Inside the panel's own edges.
+    p = p.crop((round(p.width * 0.055), round(p.height * 0.05), round(p.width * 0.93), round(p.height * 0.955)))
+    h = round(p.width * 1.245) + 2
+    out = Image.new('RGB', (p.width, h), p.getpixel((p.width // 2, 3)))
+    out.paste(p, (0, h - p.height))
+    return banded(out, 0, 0, p.width, 'Mimi & Eunice', n)
+
+
 # The old series: each issue's year, the line under it, and `w`, the width asked for when a scan is needlessly large.
 OLD = [
     {
-        'id': 'crack', 'key': 'CrackComics', 'name': 'Crack Comics', 'author': 'Alfred Andriola, Reed Crandall and others',
-        'line': 'Captain Triumph and his neighbours, from the 1940s',
-        'about': 'Lance Gallant lost his twin brother Michael. When he touches the birthmark on his wrist the two become one: Captain Triumph, strong, swift and able to fly. With him come Hack O\'Hara, a taxi driver who can\'t stay out of trouble, Beezy, and the tiny Inkie. An American comic book of the 1940s, with its adverts and a few strips that have aged badly left out.',
+        'id': 'crack', 'key': 'CrackComics', 'name': 'Crack Comics', 'author': 'Lou Fine, Reed Crandall and others',
+        'line': 'The Black Condor, the Clock and Captain Triumph, from the 1940s',
+        'about': 'The first issues belong to the Black Condor, who was raised by birds and learned to fly, and to the Clock, a gentleman in a mask who leaves his card. Later on they belong to Captain Triumph. Lance Gallant lost his twin brother Michael. When he touches the birthmark on his wrist the two become one: Captain Triumph, strong, swift and able to fly. With him come Hack O\'Hara, a taxi driver who can\'t stay out of trouble, Beezy, and the tiny Inkie. An American comic book of the 1940s, with its adverts and the strips that have aged badly left out.',
         'issues': {
+            1: (1940, 'An actor puts on a grey wig and goes after the man who took his daughter.'),
+            3: (1940, 'A ruby, a girl in danger, and a man who flies past the Empire State Building.'),
+            6: (1940, 'Men on kites bring lightning down on the city, and only the Black Condor can reach them.'),
+            9: (1941, 'A crook lives off families who are afraid of being sent away, until the Black Condor comes in through the skylight.'),
+            11: (1941, 'A senator is offered money to vote the wrong way, and says no.'),
+            14: (1941, 'Somebody is wearing the Black Condor\'s cape, and it isn\'t the Black Condor.'),
             41: (1946, 'A man, a ghost and a birthmark: how the twins fight as one.'),
             42: (1946, 'A gold mine that looks too good, and a brother who can see what others can\'t.'),
             43: (1946, 'A gangster who never says a word, and a whole city that obeys him.'),
@@ -118,9 +246,17 @@ OLD = [
     {
         # Out of every issue: Black X (his Indian servant), Lady Luck (first printed in a newspaper's own section, so its copyright isn't certain), Daffy, the text pages.
         'id': 'smash', 'key': 'SmashComics', 'name': 'Smash Comics', 'author': 'Jack Cole, Paul Gustavson and others',
-        'line': 'Midnight, the Jester and a talking monkey, from the 1940s',
-        'about': 'Dave Clark reads the news on the radio. When the news is bad he puts on a mask and becomes Midnight, with Gabby the talking monkey, Doc Wackey the inventor and Sniffer Snoop, the worst detective in town. The Jester, a young policeman in bells and stripes, laughs at crooks until they give up. An American comic book of the 1940s, funny and fast, with its adverts and a few strips that have aged badly left out.',
+        'line': 'A robot called Bozo, then Midnight and a talking monkey, from 1939 on',
+        'about': 'It starts with Hugh Hazzard, who climbs inside a robot called Bozo and flies off after crooks, and the Invisible Hood, whose cloak hides him from everybody. In the later issues Dave Clark reads the news on the radio. When the news is bad he puts on a mask and becomes Midnight, with Gabby the talking monkey, Doc Wackey the inventor and Sniffer Snoop, the worst detective in town. The Jester, a young policeman in bells and stripes, laughs at crooks until they give up. An American comic book from 1939 to 1949, funny and fast, with its adverts and the strips that have aged badly left out.',
         'issues': {
+            1: (1939, 'A robot is terrorising the city, until Hugh Hazzard finds out how to climb inside.'),
+            4: (1939, 'A lamp that kills, a bomb caught in mid-air, and a robot against a shark.'),
+            5: (1939, 'More for Bozo the Robot, the Invisible Hood and Archie O\'Toole, the king who plays the bagpipes.'),
+            6: (1940, 'A million-dollar emerald, and trucks of helium that never arrive.'),
+            7: (1940, 'Arsonists in fireproof suits, and a room with no floor.'),
+            8: (1940, 'The Voodoo Master wants a steel town for himself.'),
+            9: (1940, 'Pirates and quicksand on a treasure island, and buses that vanish with everyone aboard.'),
+            10: (1940, 'A diving bell, an octopus, and a giant bat over London.'),
             67: (1946, 'A murder with one witness, and she has moved in with Midnight.'),
             69: (1947, 'A parrot knows too much, and it won\'t stop talking.'),
             70: (1947, 'A killer runs into a school, and Midnight has to go back to class.'),
@@ -137,6 +273,23 @@ OLD = [
             82: (1949, 'A boy from the woods has written a song that everyone wants to steal.'),
             83: (1949, 'One question, fifty thousand dollars, and a quiz show full of crooks.'),
             84: (1949, 'A thief who calls himself Father Time.'),
+        },
+    },
+    {
+        # Out of every issue: Bob and Swab, some of Big Brother's neighbours; 43, 45, 51 and 52 whole.
+        'id': 'hit', 'key': 'HitComics', 'name': 'Hit Comics', 'author': 'Al McWilliams and others',
+        'line': 'Kid Eternity, who can call up anybody from history',
+        'about': 'A boy was taken into eternity by mistake, seventy-five years too soon. To make up for it he was sent back with one word, “Eternity”, and whoever he calls on comes to help: Davy Crockett, Louis Pasteur, even Bayard, the horse of the old legends. His keeper, Mr. Keeper, worries all the way. In the last issues Jeb Rivers takes over with his showboat on the Mississippi. An American comic book of the 1940s, with its adverts and the strips that have aged badly left out.',
+        'issues': {
+            46: (1947, 'Davy Crockett meets a guardian who isn\'t what he seems.'),
+            47: (1947, 'A man says he can make diamonds. Diamond Jim would like a look at them.'),
+            50: (1948, 'Martians send a green mould over the Earth, and Kid Eternity sends for Pasteur.'),
+            54: (1948, 'A ghost town, and a killer with a beam of light.'),
+            55: (1948, 'A brute of a man, a stolen load of bad medicine, and a masked swordsman.'),
+            56: (1949, 'A steeplechase to save the family home, on the best horse in history.'),
+            60: (1949, 'The mummy of Ra-Kut won\'t lie down.'),
+            61: (1949, 'Jeb Rivers and his showboat race to St. Louis.'),
+            64: (1950, 'Something in the swamp is luring people in.'),
         },
     },
 ]
@@ -182,18 +335,18 @@ def old_cover(series, n):
 
 def main():
     picks = json.loads((WORK / 'picks.json').read_text(encoding='utf-8'))
-    series = [mft(picks), *(old(s, picks) for s in OLD)]
+    series = [mft(picks), nemo(), mimi(), *(old(s, picks) for s in OLD)]
     body = ',\n'.join(json.dumps(s, ensure_ascii=False, separators=(',', ':')).replace("'", '’') for s in series)
     (LIB / 'comics.json').write_text(f'{{"made":"{date.today()}","series":[\n{body}\n]}}\n', encoding='utf-8', newline='\n')
     tones = {}
     for s in series:
         for i in s['issues']:
-            im = mft_cover(i[0]) if s['id'] == 'mft' else old_cover(s['id'], i[0])
+            im = mft_cover(i[0]) if s['id'] == 'mft' else nemo_cover(i[0]) if s['id'] == 'nemo' else mimi_cover(i[0]) if s['id'] == 'mimi' else old_cover(s['id'], i[0])
             im.save(covers.SITE / f'cx-{s["id"]}-{i[0]}.webp', quality=82, method=6)
             tones[f'cx-{s["id"]}-{i[0]}'] = covers.tone(im)
     (LIB / 'comicCovers.json').write_text(json.dumps(tones, indent=0) + '\n', encoding='utf-8', newline='\n')
     for s in series:
-        print(s['name'], len(s['issues']), 'books', [len(i[3]['list']) if 'list' in i[3] else i[3]['to'] + 1 - i[3]['from'] - len(i[3]['out']) for i in s['issues']])
+        print(s['name'], len(s['issues']), 'books', [len(i[3]['list']) if 'list' in i[3] else i[3]['count'] if 'count' in i[3] else i[3]['to'] + 1 - i[3]['from'] - len(i[3]['out']) for i in s['issues']])
 
 
 if __name__ == '__main__':

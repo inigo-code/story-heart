@@ -135,8 +135,15 @@ extension on). It also repairs reactions, which stopped with an error until it. 
    them the file: `npx eas-cli@latest env:set --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json
    --visibility secret --environment preview --environment production`.
 6. A new build, with its new runtime added to `..\Tools\expo\ota-apps.json`.
-7. Before that build goes out: the privacy page ("There's no push service and no device token" stops being true) and
-   Play's Data safety answers (device or other IDs, collected, for app functionality, not shared).
+7. Before that build goes out, the privacy page (its "Notes from friends" line says there is no push service) and Play's
+   Data safety answers (device or other IDs, collected, for app functionality, not shared). The new line for the page:
+
+   > **Notes from friends,** if you turn them on, arrive the moment a friend does something. For that your phone gets an
+   > address from Google's Firebase Cloud Messaging, kept with your account and used for nothing else; the note goes to it
+   > through Expo's push service. It says who did what, with the book's name and the start of a comment; keep book names
+   > off your lock screen, or App lock on, and it says only that there's something new. Turn the notes off, sign out or
+   > delete your account, and the address is deleted. A phone without Google's services asks your account
+   > every few hours instead.
 
 Until all of this is done nothing breaks: a phone that can't get a push address keeps asking every few hours.
 

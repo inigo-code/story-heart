@@ -1,10 +1,13 @@
 """Old American comic books from the Internet Archive: each issue's details, its scanned text, and small pictures of every
-page to look through. Three requests at a time, half a browser's; rerun it to carry on. Heroes first."""
+page to look through. Three requests at a time, half a browser's; rerun it to carry on. Heroes first.
+
+    python -I fetch_ia.py [CrackComics:1-9 ...]     only these, when named"""
 from concurrent.futures import ThreadPoolExecutor
-import json,urllib.request,time,os,re
+import json,urllib.request,time,os,re,sys
 UA={"User-Agent":"StoryHeart-catalogue/1.0 (reading app; a few requests at a time)"}
 W=os.path.dirname(os.path.abspath(__file__)); d=json.load(open(os.path.join(W,'ia-series.json'))); q=urllib.request.quote
 R=[('CrackComics',40,62),('SmashComics',62,85),('HitComics',38,65),('ForbiddenWorlds',35,115),('FeatureComics',97,144),('ModernComics',45,102),('ForbiddenWorlds',1,34)]
+if sys.argv[1:]: R=[(k,*map(int,r.split('-'))) for k,r in (x.split(':') for x in sys.argv[1:])]
 def get(u,tries=4):
     for a in range(tries):
         try: return urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=40).read()

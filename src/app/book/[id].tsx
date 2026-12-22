@@ -165,11 +165,13 @@ export default function BookPage() {
     listenTo(b, router).finally(() => setFetching(false));
   };
   const comic = !!b.pages || b.kind === 'Comic';
+  /** Pictures alone, with nothing to read aloud. */
+  const quiet = comic || !!b.wordless;
   const facts = [
     ['Language', b.lang === 'ta' ? 'Tamil' : 'English'],
     ['Pictures by', b.illustrator],
     ['Translated by', b.translator],
-    ['To read', b.level && LEVELS[b.level]],
+    ['To read', b.wordless ? 'No words, only pictures' : b.level && LEVELS[b.level]],
     ['Length', b.parts],
     ['Published', b.year],
     ['Kind', b.kind],
@@ -269,12 +271,12 @@ export default function BookPage() {
           {/* A book with nothing to read inside the app offers no Read (PLAN.md section 2). */}
           {canRead(b) ? <Button label={readLabel} icon={comic ? 'auto-stories' : 'menu-book'} style={big ? undefined : { flex: at > 0.005 ? 1.6 : 1.25 }} onPress={read} /> : null}
           {/* Pictures aren't read aloud. */}
-          {comic ? null : <Button kind="outline" label={fetching ? 'Getting it…' : 'Listen'} icon={b.audiobook ? 'headphones' : 'record-voice-over'} style={big ? undefined : { flex: 1 }} onPress={listen} />}
+          {quiet ? null : <Button kind="outline" label={fetching ? 'Getting it…' : 'Listen'} icon={b.audiobook ? 'headphones' : 'record-voice-over'} style={big ? undefined : { flex: 1 }} onPress={listen} />}
         </Rise>
         <Rise reveal i={5} style={{ marginHorizontal: GUTTER, marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <Icon name={comic ? 'menu-book' : b.audiobook ? 'headphones' : 'record-voice-over'} size={15} color={C.mute} />
+          <Icon name={quiet ? 'menu-book' : b.audiobook ? 'headphones' : 'record-voice-over'} size={15} color={C.mute} />
           <T v="meta" color={C.mute} style={{ flexShrink: 1 }}>
-            {comic ? [b.parts, b.source].filter(Boolean).join(' · ') : b.librivox ? `Listen: read by LibriVox volunteers, ${lengthLabel(b.librivox[1])}` : 'Listen: your phone’s own voice reads it to you'}
+            {quiet ? [b.parts, b.source].filter(Boolean).join(' · ') : b.librivox ? `Listen: read by LibriVox volunteers, ${lengthLabel(b.librivox[1])}` : 'Listen: your phone’s own voice reads it to you'}
           </T>
         </Rise>
 

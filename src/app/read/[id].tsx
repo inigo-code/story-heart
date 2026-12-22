@@ -656,7 +656,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
               <T v="meta" color={theme.mute} style={{ flex: 1 }}>
                 {page ? (toGo > 0 ? `${toGo} ${toGo === 1 ? 'page' : 'pages'} to go` : 'The last page') : (place?.fraction ?? 0) > 0.995 ? 'The last page' : place?.left?.total ? `About ${hours(readerMinutes(place.left.total))} left${article ? '' : ' in the book'}` : ' '}
               </T>
-              {!aloud.on && !comic ? (
+              {!aloud.on && !comic && !b.wordless ? (
                 <Tap
                   onPress={() => {
                     tick();

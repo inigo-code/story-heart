@@ -32,6 +32,8 @@ export type Book = {
   series?: string;
   /** How much there is to read on a picture book's page, 1 (a few words) to 4. */
   level?: 1 | 2 | 3 | 4;
+  /** A picture book told without words: nothing to read aloud. */
+  wordless?: boolean;
   lang: Lang;
   year?: string;
   /** How the book is divided, as its own pages say: "5 parts", "12 stories". */
@@ -695,10 +697,11 @@ function pepperCarrot() {
 // whose copyright wasn't renewed (read from the Internet Archive a page at a time), and newspaper comics and strips laid
 // out for a phone and kept with the picture books' files. Only issues looked through page by page are in it.
 // An issue: its number, its name on the shelf, year, and where it is: pages of the Archive's item (first, last, those left
-// out), or pictures by name under the series' `base`; one file there holds them all, when there is one, and comes first (bookFiles.ts, `fetchComic`). They carry the comics tag alone, or hundreds of issues would fill the
+// out), or pictures by name under the series' `base` (or by their whole address), or only a `count`, when they're in one file alone; one file there holds
+// them all, when there is one, and comes first (bookFiles.ts, `fetchComic`). They carry the comics tag alone, or hundreds of issues would fill the
 // shelves of books for fantasy and adventure.
 
-type CxPages = { item: string; from: number; to: number; out?: number[]; w?: number } | { list: string[] };
+type CxPages = { item: string; from: number; to: number; out?: number[]; w?: number } | { list: string[] } | { count: number };
 /** The same pages in one file as well, under the series' `base`: its name and its size in KB. */
 type CxFile = { cbz?: string; kb?: number };
 type CxIssue = [n: number, title: string, year: string, pages: CxPages & CxFile, about?: string];
@@ -714,12 +717,14 @@ function moreComics() {
     s.issues.map(([n, title, year, pages, about]): Book => {
       const id = `cx-${s.id}-${n}`;
       const urls =
-        'list' in pages
-          ? pages.list.map((p) => s.base + p)
+        'count' in pages
+          ? undefined
+          : 'list' in pages
+          ? pages.list.map((p) => (p.startsWith('http') ? p : s.base + p))
           : Array.from({ length: pages.to - pages.from + 1 }, (_, i) => pages.from + i)
               .filter((p) => !pages.out?.includes(p))
               .map((p) => `${IA_FILES}/${pages.item}/page/n${p}_w${pages.w ?? 1200}.jpg`);
-      const count = urls.length;
+      const count = 'count' in pages ? pages.count : urls!.length;
       return {
         id,
         title,
@@ -777,6 +782,8 @@ type PbData = { made: string; base: string; stories: Record<string, [level: 1 | 
 /** What a picture book's level says on its page. */
 export const LEVELS = { 1: 'A few words a page', 2: 'A line or two a page', 3: 'A short paragraph a page', 4: 'A longer story' } as const;
 
+const WORDLESS = new Set(['little-red-string']);
+
 let pbCache: { list: Book[]; byId: Map<string, Book> } | null = null;
 
 function pictureStories() {
@@ -798,6 +805,7 @@ function pictureStories() {
       year,
       parts: `${pages} pages`,
       level,
+      wordless: WORDLESS.has(slug) || undefined,
       about: lang === 'ta' && inTamil ? `${about} ${inTamil}` : about,
       kind: 'Picture book',
       source: 'Pratham Books’ StoryWeaver',
@@ -995,7 +1003,7 @@ export const COLLECTIONS: Collection[] = [
   { id: 'kalki', lang: 'ta', title: 'Kalki’s great novels', line: 'Cholas and Pallavas, and the years of freedom', books: ['ponniyin-selvan', 'sivagamiyin-sabatham', 'parthiban-kanavu', 'ft-7214', 'ft-13847', 'ft-13859', 'ft-8154', 'ft-7850', 'ft-7739'] },
   { id: 'listen', lang: 'en', title: 'Best to listen to', line: 'One good reader, start to finish', books: ['pg-74', 'treasure-island', 'pg-113', 'wind-in-the-willows', 'pg-108', 'pg-43', 'pg-62', 'pg-16389', 'pg-521'] },
   { id: 'love', lang: 'en', title: 'Love stories', line: 'Long looks and second chances', books: ['pg-105', 'pg-1513', 'pg-67979', 'pg-541', 'pg-107', 'pg-158', 'pg-1608', 'pg-468', 'pg-2002'] },
-  { id: 'whys', lang: 'en', title: 'Children’s big questions', line: 'Why the sky is blue, and what makes bees buzz', books: ['pb-en-sun-at-night', 'pb-en-bees-buzz', 'pb-en-sky-so-blue', 'pb-en-glow-like-fireflies', 'pb-en-thunder', 'pb-en-aeroplanes', 'pb-en-things-fall-up'] },
+  { id: 'whys', lang: 'en', title: 'Children’s big questions', line: 'Why the sky is blue and bees buzz', books: ['pb-en-sun-at-night', 'pb-en-bees-buzz', 'pb-en-sky-so-blue', 'pb-en-glow-like-fireflies', 'pb-en-thunder', 'pb-en-aeroplanes', 'pb-en-things-fall-up'] },
   { id: 'india', lang: 'en', title: 'Indian writers', line: 'Tagore, Gandhi, Kabir and more', books: ['gitanjali', 'pg-7166', 'pg-2518', 'pg-6519', 'pg-23245', 'pg-6524', 'pg-7452', 'pg-38488', 'pg-40461'] },
   { id: 'more-pictures', lang: 'en', title: 'Picture books to grow into', line: 'Butterflies, biryani and a first flight', books: ['pb-en-jadav', 'pb-en-rainbow-sambar', 'pb-en-butterfly-smile', 'pb-en-uma-versus-upma', 'pb-en-book-for-puchku', 'pb-en-poori-puff', 'pb-en-arya', 'pb-en-biryani', 'pb-en-muttajji'] },
   { id: 'tamil-novels', lang: 'ta', title: 'Tamil novels', line: 'With the very first, from 1879', books: ['ft-8528', 'ft-8540', 'ft-8866', 'ta-2360', 'ft-7713', 'ft-8360', 'ta-443294', 'ft-8552', 'ta-624342'] },
