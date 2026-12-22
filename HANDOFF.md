@@ -85,6 +85,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 - **A book that wouldn't open, once (2026-12-23; in What's new 34).** Pride and Prejudice said "This book didn't open" on the emulator though its file was whole; it never happened again in seven tries, so the cause isn't proven.
   The likely one, closed: when Android drops the page's process as a book opens, the old opening went on pouring into the new page (`run` in `read/[id].tsx`). A book that fails is now also tried once more on a
   fresh page before the message, and Try again always starts on a fresh page. Tested by killing the page's process at seven moments and with a cut-off file.
+- **Titles broken mid-word on designed covers, fixed:** `ems` in `ui/cover.tsx` uses the letters' real widths ("The Dhamm / apada"); it only ever makes a title smaller.
 - **Captions off the page, fixed:** Gutenberg gives pictures boxes of a fixed width (550 px); `reader/main.js` keeps them to the page.
 - **Home-screen widget (2026-12-23; in What's new 34, needs a build).** `src/widget/`: the book being read (cover, title, how far), the streak and Sudar, who sleeps when there's no
   book. One size, resized from 2 to 4 cells across; a tap opens the book. No book is named while App lock is on (checked in the code only). Settings has "Home-screen widget", which opens Android's own

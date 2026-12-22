@@ -76,12 +76,31 @@ function Spine() {
 // ("கண் / ணன்" on Kannan Pattu's cover, 2026-12-03).
 const EM = { latin: 0.6, tamil: 1.06, space: 0.22, caps: 0.69 };
 
+// Each Latin letter's own width in that face, in hundredths of an em, from ! to ~: the 0.60 is right for most words, but
+// one with two m's is wider, and broke in the middle ("The Dhamm / apada", 2026-12-23).
+// prettier-ignore
+const WIDTHS = [
+  29, 37, 63, 62, 98, 73, 19, 32, 32, 46, 52, 21, 34, 25, 36, 64, 34, 59, 60, 63, 60, 64, 51, 64,
+  64, 26, 24, 52, 52, 52, 42, 98, 69, 66, 67, 67, 60, 57, 70, 70, 28, 36, 67, 49, 90, 75, 70, 63,
+  70, 66, 63, 56, 69, 67, 97, 68, 64, 57, 32, 36, 32, 57, 54, 29, 58, 62, 56, 62, 57, 40, 59, 61,
+  27, 27, 58, 27, 92, 61, 60, 62, 62, 43, 54, 39, 61, 57, 85, 57, 58, 52, 34, 26, 34, 52,
+];
+
+/** A word's width in ems: never under the even guess, so only a word that would have broken makes its title smaller. */
+function ems(word: string, perChar: number) {
+  const even = word.length * perChar;
+  if (perChar !== EM.latin) return even;
+  let sum = 0;
+  for (const ch of word.normalize('NFD').replace(/[\u0300-\u036f]/g, '')) sum += WIDTHS[ch.charCodeAt(0) - 33] ?? 60;
+  return Math.max(even, sum / 100);
+}
+
 /** How many lines `text` takes at `size` in a box `width` wide, or Infinity if one word alone is too wide. */
 function lines(text: string, size: number, width: number, perChar: number) {
   let count = 1;
   let used = 0;
   for (const word of text.split(/\s+/).filter(Boolean)) {
-    const w = word.length * perChar * size;
+    const w = ems(word, perChar) * size;
     if (w > width) return Infinity;
     const next = used ? used + EM.space * size + w : w;
     if (next > width) {
