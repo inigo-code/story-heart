@@ -7,7 +7,7 @@ import { C, GUTTER, R } from '@/ui/theme';
 
 // The one place for where things come from and how they're kept: the other pages stay free of notes.
 const CREDITS: [IconName, string, string][] = [
-  ['menu-book', 'Free books', 'Every book in the library is free to read and keep: public domain, nationalised, or shared by its writer under Creative Commons. From Project Gutenberg, Standard Ebooks, Tamil Wikisource, FreeTamilEbooks.com, Pepper&Carrot and Pratham Books’ StoryWeaver. Each book’s page shows its source and licence.'],
+  ['menu-book', 'Free books', 'Every book in the library is free to read and keep: public domain, nationalised, or shared by its writer under Creative Commons. From Project Gutenberg, Standard Ebooks, Tamil Wikisource, FreeTamilEbooks.com, Pepper&Carrot, MiniFantasyTheater and Pratham Books’ StoryWeaver, and old American comics kept by the Internet Archive, whose copyright was never renewed. Each book’s page shows its source and licence.'],
   ['auto-stories', 'Picture books', 'Stories from Pratham Books’ StoryWeaver, shared under CC BY 4.0, set out again for the phone with covers made from their own pictures. Each book’s last page names everyone who made it.'],
   ['image', 'Painted covers', 'Many classics wear a famous painting: covers made by Standard Ebooks and given to the public domain. Each book’s page names its painting and, where known, its painter. Every other cover is designed by Story Heart.'],
   ['headphones', 'Free audiobooks', 'Read by LibriVox volunteers, public domain.'],

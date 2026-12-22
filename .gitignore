@@ -28,4 +28,7 @@ tools/dictionary/source/
 tools/library/freetamil-cache.json
 /tools/library/covers-work/
 /tools/library/picturebooks-work/
-/tools/library/comics-work/
+/tools/library/comics-work/*
+!/tools/library/comics-work/*.py
+!/tools/library/comics-work/picks.json
+!/tools/library/comics-work/ia-series.json

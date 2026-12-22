@@ -272,7 +272,7 @@ export default function BookPage() {
           {comic ? null : <Button kind="outline" label={fetching ? 'Getting it…' : 'Listen'} icon={b.audiobook ? 'headphones' : 'record-voice-over'} style={big ? undefined : { flex: 1 }} onPress={listen} />}
         </Rise>
         <Rise reveal i={5} style={{ marginHorizontal: GUTTER, marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <Icon name={b.audiobook ? 'headphones' : 'record-voice-over'} size={15} color={C.mute} />
+          <Icon name={comic ? 'menu-book' : b.audiobook ? 'headphones' : 'record-voice-over'} size={15} color={C.mute} />
           <T v="meta" color={C.mute} style={{ flexShrink: 1 }}>
             {comic ? [b.parts, b.source].filter(Boolean).join(' · ') : b.librivox ? `Listen: read by LibriVox volunteers, ${lengthLabel(b.librivox[1])}` : 'Listen: your phone’s own voice reads it to you'}
           </T>

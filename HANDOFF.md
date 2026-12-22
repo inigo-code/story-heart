@@ -74,15 +74,23 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 ## Open work
 
 - **No translation in the comics reader (Inigo, 2026-12-22: "drop translations").** The free translator's Tamil was uneven. Don't offer it again; the trial's code was removed.
+- **Superhero comics (2026-12-22; What's new 32, not sent):** 32 issues of the 1940s whose copyright wasn't renewed: Crack Comics
+  (Captain Triumph, 16) and Smash Comics (Midnight and the Jester, 16), in `comics.json` by `tools/library/make_comics.py` (`OLD`:
+  issues, years, a line each written from the stories themselves). Every page was looked at; what's left out of each issue is in
+  `tools/library/comics-work/picks.json` with why an issue was skipped. Rules: 1946 on (no wartime
+  issues), no racist strips (Floogy the Fiji, Dewey Drip, Black X's servant), no adverts, no Lady Luck (her stories may be a
+  newspaper's), no Superman, Batman, Captain Marvel, Blue Beetle, Daredevil, Black Terror; no heroes in the store listing.
+  `pack.py <series>` makes one .cbz an issue (1080 px WebP); upload them to the `picture-books` release, then
+  `make_comics.py --packed`. Without `--packed` an issue comes page by page from the Archive, in about 46 s.
+  Order to send: packs to GitHub, covers (`cx-crack-*`, `cx-smash-*`) and the privacy line to the site, then the update.
+  Next to look over: Hit, Feature, Modern Comics, Forbidden Worlds (`fetch_ia.py` carries on where it stopped).
+  Seen once in the emulator, by links only: three links in a few seconds while a heavy comic was opening left the reader on top of the
+  next page, then a blank page (“tile memory limits exceeded”). Tapping, Back while it opens and the next issue are all fine.
 - **Comics have their own reader (2026-12-22; What's new 31, sent 2026-12-22, commit `6ddfecb` pushed; groups: preview `accba6f9` (f2c7115f), production `a27b53d4` (be5afcf2), `f4363682` (b01c84d8), `ce83bc46` (f2c7115f); seen in all six).** Inigo: "Comics reader should have the features of popular comic reader apps
   that suit us. Pinch to zoom, etc., are expected options for reading comics, if possible with translation feature." `reader/comicPages.js` (`Pages`) draws a CBZ or CBT in place of foliate:
   pages follow the finger, pinch 1 to 5 times, double tap, pan with a glide, a drag at the edge turns; panel by panel (`reader/comicLook.js` finds the panels and the plain margins on a small grey
   copy; tried on 48 pages of old scans, 47 split rightly); two pages on a wide screen; `src/reader/comic.tsx` has the page grid, the place bar's preview, How it reads and the next issue. A comic asks
   how it was on the turn past its last page or as it closes, not over the last page. The gesture test page is in the session scratchpad (`rtest`), 36 checks.
-- **Translating comics on the phone works in a trial (2026-12-22), not built in yet.** Tesseract (Apache 2.0) reads the speech balloons (found first: light closed shapes with rows of letters) and
-  Firefox's own engine and English to Tamil model (Bergamot, MPL 2.0, open source) translate them, all inside the reader's page: nothing leaves the phone, no Google. About 25 to 40 MB to download once.
-  Clear scans read almost word for word; blurred ones don't, and must be left alone, never guessed. The Tamil is understandable, formal, sometimes wrong. Google's ML Kit was turned down: it
-  reports usage to Google. MiniFantasyTheater must not be offered (its author forbids AI versions).
 - **What's new 30 was sent 2026-12-22** (all three runtimes, both channels, checked on the update server), code pushed (`56b9973`), site published.
 - **The English library is 15,000 books, and 5,711 audiobooks (2026-12-22; What's new 30).** Inigo: "Improve the library count on every category and genre."
   `make_gutenberg.py` keeps every book already here, then the ancient wisdom books (by number, `ANCIENT`: The Art of War in Calthrop's 1908 version, as Giles

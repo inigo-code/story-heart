@@ -209,8 +209,8 @@ def make():
     SITE.mkdir(exist_ok=True)
     ours = ROOT / 'assets' / 'covers'
     for f in [*ours.glob('*.webp'), *SITE.glob('*.webp')]:
-        # The picture books' covers (make_picturebooks.py) and the Tamil books' (tamil, below) share the site's folder.
-        if not f.name.startswith(('pb-', 'ft-')):
+        # The picture books' covers (make_picturebooks.py), the comics' (make_comics.py) and the Tamil books' (tamil, below) share the site's folder.
+        if not f.name.startswith(('pb-', 'ft-', 'cx-')):
             f.unlink()
     rows, bundled, seen = {}, {}, {}
     for i, (k, painting, name) in sorted(kept.items()):

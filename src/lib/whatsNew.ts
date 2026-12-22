@@ -1,8 +1,9 @@
 // "What's new" after every update (Heart Apps rule): bump `id` and write its lines with each release or eas update.
 
 export const WHATS_NEW = {
-  id: 31,
+  id: 32,
   lines: [
+    'Superheroes are here: 32 American comic books from the 1940s, free to read. Captain Triumph is two brothers in one, and Midnight fights crime with a talking monkey. They’re in Library, under Comics.',
     'Comics have a reader of their own: pinch to zoom in, tap twice for a closer look, and pages that follow your finger.',
     'Panel by panel: each picture of a comic fills the screen in turn. It’s in the controls at the foot of the page.',
     'See every page of a comic at once and go to it by eye, and watch the pages go by as you drag the place bar.',

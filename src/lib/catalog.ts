@@ -698,7 +698,7 @@ function pepperCarrot() {
 // out), pictures by name under the series' `base`, or one comic file there. They carry the comics tag alone, or hundreds of issues would fill the
 // shelves of books for fantasy and adventure.
 
-type CxPages = { item: string; from: number; to: number; out?: number[] } | { list: string[] } | { cbz: string; n: number; kb: number };
+type CxPages = { item: string; from: number; to: number; out?: number[]; w?: number } | { list: string[] } | { cbz: string; n: number; kb: number };
 type CxIssue = [n: number, title: string, year: string, pages: CxPages, about?: string];
 type CxSeries = { id: string; name: string; author: string; line: string; about: string; source: string; licence: string; base?: string; issues: CxIssue[] };
 type CxData = { made: string; series: CxSeries[] };
@@ -717,7 +717,7 @@ function moreComics() {
           : 'item' in pages
             ? Array.from({ length: pages.to - pages.from + 1 }, (_, i) => pages.from + i)
                 .filter((p) => !pages.out?.includes(p))
-                .map((p) => `${IA_FILES}/${pages.item}/page/n${p}_w1200.jpg`)
+                .map((p) => `${IA_FILES}/${pages.item}/page/n${p}_w${pages.w ?? 1200}.jpg`)
             : undefined;
       const count = 'cbz' in pages ? pages.n : urls!.length;
       return {
@@ -727,7 +727,7 @@ function moreComics() {
         lang: 'en',
         year: year || undefined,
         parts: `${count} ${count === 1 ? 'page' : 'pages'}`,
-        about: about || s.about,
+        about: about ? `${about} ${s.about}` : s.about,
         kind: 'Comic',
         source: s.source,
         licence: s.licence,
