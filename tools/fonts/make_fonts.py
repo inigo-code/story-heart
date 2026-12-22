@@ -7,9 +7,6 @@ expo-font list: a font change needs a native build.
 """
 from pathlib import Path
 
-from fontTools.pens.recordingPen import DecomposingRecordingPen
-from fontTools.pens.transformPen import TransformPen
-from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
@@ -54,37 +51,12 @@ CUTS = {
     },
 }
 
-# Android cuts a long name to fit by the width of "…" in its own font (about 0.67 of the size), then draws ours: any wider
-# and the last dot is cut off, so a name ends in two. Ours is three of the font's own full stops within that width.
-ELLIPSIS = 0.655
-
-
-def narrow_ellipsis(font: TTFont) -> None:
-    cmap = font.getBestCmap()
-    if 0x2026 not in cmap or ord(".") not in cmap:
-        return
-    dots, stop, em = cmap[0x2026], cmap[ord(".")], font["head"].unitsPerEm
-    if font["hmtx"][dots][0] <= ELLIPSIS * em:
-        return
-    glyphs = font.getGlyphSet()
-    rec = DecomposingRecordingPen(glyphs)
-    glyphs[stop].draw(rec)
-    box = font["glyf"][stop]
-    step = ELLIPSIS * em / 3
-    pen = TTGlyphPen(None)
-    for i in range(3):
-        rec.replay(TransformPen(pen, (1, 0, 0, 1, round(step * (i + 0.5) - (box.xMin + box.xMax) / 2), 0)))
-    font["glyf"][dots] = pen.glyph()
-    font["hmtx"][dots] = (round(ELLIPSIS * em), round(step / 2 - (box.xMax - box.xMin) / 2))
-
-
 for src, cuts in CUTS.items():
     for name, axes in cuts.items():
-        font = TTFont(SRC / src, recalcTimestamp=False)
+        font = TTFont(SRC / src)
         pins = {a.axisTag: axes.get(a.axisTag, a.defaultValue) for a in font["fvar"].axes}
         static = instantiateVariableFont(font, pins, updateFontNames=False)
         assert "fvar" not in static, name
-        narrow_ellipsis(static)
         # Each file gets its own family name, which is how React Native finds it on Android.
         for rec in static["name"].names:
             if rec.nameID in (1, 4, 16):

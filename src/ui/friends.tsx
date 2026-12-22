@@ -1,3 +1,7 @@
+// Plain React in this file: it reads the friends' store while drawing (friendById, cheered, commentCount and the like),
+// and the React Compiler would keep the first answers, so a cheer or a count would change and the page wouldn't.
+'use no memo';
+
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';

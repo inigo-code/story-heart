@@ -42,6 +42,11 @@ type TProps = TextProps & { v?: TypeRole; color?: string; children?: ReactNode; 
 const JUSTIFY_FROM = 140;
 const justified = (text: string) => text.length >= JUSTIFY_FROM && PixelRatio.getFontScale() < 1.6;
 
+/** Android cuts a shortened line to fit a "…" it measures in its own font (0.67 of the size) and without the phone's text
+ * size, then draws ours, up to 1.0 wide and as large as the text: the last dot fell off the edge, or two of them. It takes
+ * that size from the outer text, so a line that may be shortened wears a larger size outside, and its true one inside. */
+const DOTS = 1.6;
+
 function plain(children: ReactNode): string {
   if (typeof children === 'string' || typeof children === 'number') return String(children);
   if (Array.isArray(children)) return children.map(plain).join('');
@@ -62,6 +67,8 @@ export function T({ v = 'body', color = C.ink, style, children, justify, ...rest
   const own = tamil ? StyleSheet.flatten(style) : undefined;
   const size = own?.fontSize ?? role.size;
   const line = Math.round(role.line * (tamil ? TAMIL_LEADING : 1));
+  const cut = Platform.OS === 'android' && !!rest.numberOfLines && !rest.adjustsFontSizeToFit;
+  const drawn = cut ? (StyleSheet.flatten(style)?.fontSize ?? role.size) : 0;
   const tall = own ? Math.max(own.lineHeight ?? line, Math.ceil(size * TAMIL_MIN)) : undefined;
   return (
     <Text
@@ -79,8 +86,9 @@ export function T({ v = 'body', color = C.ink, style, children, justify, ...rest
         (justify ?? v === 'read') && justified(text) ? { textAlign: 'justify', letterSpacing: 0 } : null,
         style,
         tall ? { lineHeight: tall } : null,
+        cut ? { fontSize: drawn * DOTS * PixelRatio.getFontScale() } : null,
       ]}>
-      {children}
+      {cut ? <Text style={{ fontSize: drawn }}>{children}</Text> : children}
     </Text>
   );
 }

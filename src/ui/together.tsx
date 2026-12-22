@@ -1,3 +1,7 @@
+// Plain React in this file: it reads the friends' store while drawing (friendById, cheered, commentCount and the like),
+// and the React Compiler would keep the first answers, so a cheer or a count would change and the page wouldn't.
+'use no memo';
+
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -279,7 +283,7 @@ export function AskCard({ a }: { a: Ask }) {
         </View>
       </View>
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Button small label="Yes, friends" icon="check" onPress={() => answer(true)} busy={busy} style={{ flex: 1 }} />
+        <Button small label="Yes" icon="check" onPress={() => answer(true)} busy={busy} style={{ flex: 1 }} />
         <Button small kind="outline" label="Not now" onPress={() => answer(false)} disabled={busy} style={{ flex: 1 }} />
       </View>
     </View>
@@ -376,7 +380,7 @@ export function NewsRow({ n, fresh, title }: { n: News; fresh: boolean; title: (
     <Tap onPress={open} disabled={!open} accessibilityRole="button" scale={0.99} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
       <View>
         <FriendFace f={f} size={36} />
-        {badge ? <T style={{ position: 'absolute', right: -6, bottom: -4, fontSize: 15, lineHeight: 19 }}>{badge}</T> : null}
+        {badge ? <T allowFontScaling={false} style={{ position: 'absolute', right: -6, bottom: -4, fontSize: 15, lineHeight: 19 }}>{badge}</T> : null}
       </View>
       <T v="meta" style={{ flex: 1 }} numberOfLines={2}>
         <T v="metaM">{f.name}</T>

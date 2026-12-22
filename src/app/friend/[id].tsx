@@ -1,3 +1,7 @@
+// Plain React in this file: it reads the friends' store while drawing (friendById, cheered, commentCount and the like),
+// and the React Compiler would keep the first answers, so a cheer or a count would change and the page wouldn't.
+'use no memo';
+
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -142,7 +146,7 @@ export default function FriendPage() {
             {about}
           </T>
         ) : null}
-        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 10, marginTop: 8 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, marginTop: 8 }}>
           {more ? <CheerButton id={f.id} about="hello" label="Say hello" done="Hello said" emoji="👋" /> : null}
           <Button small kind="outline" icon="send" label="Send a book" onPress={() => (tick(), router.push({ pathname: '/favourite', params: { kind: 'send', to: f.id } }))} />
         </View>

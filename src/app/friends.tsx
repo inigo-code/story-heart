@@ -1,3 +1,7 @@
+// Plain React in this file: it reads the friends' store while drawing (friendById, cheered, commentCount and the like),
+// and the React Compiler would keep the first answers, so a cheer or a count would change and the page wouldn't.
+'use no memo';
+
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, Share, TextInput, View } from 'react-native';
@@ -173,7 +177,7 @@ export default function Friends() {
         <T v="meta" color="rgba(255,255,255,0.7)">
           Share it with someone you read with. When they enter it, you’re friends, and each of you sees what the other shares.
         </T>
-        <View style={{ flexDirection: 'row', gap: 10 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
           <Button small kind="light" label="Share code" icon="ios-share" onPress={share} disabled={!code} />
           <Button small kind="glass" label="New code" icon="refresh" onPress={newCode} disabled={!code} />
         </View>

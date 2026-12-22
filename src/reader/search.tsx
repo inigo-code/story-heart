@@ -142,11 +142,11 @@ function HitRow({ hit, theme, onPress }: { hit: Hit; theme: ReaderTheme; onPress
   const tamil = hasTamil(text);
   return (
     <Tap onPress={onPress} accessibilityRole="button" accessibilityLabel={`Go to “${text.slice(0, 100)}”`} scale={0.99} style={{ paddingHorizontal: GUTTER, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.line }}>
-      <Text numberOfLines={3} style={{ fontFamily: fontFor(F.serif, text), fontSize: 16, lineHeight: Math.round(23 * (tamil ? TAMIL_LEADING : 1)), color: theme.mute }}>
+      <T numberOfLines={3} style={{ fontFamily: fontFor(F.serif, text), fontSize: 16, lineHeight: Math.round(23 * (tamil ? TAMIL_LEADING : 1)), color: theme.mute }}>
         {hit.pre}
         <Text style={{ fontFamily: fontFor(F.title, hit.match), color: theme.fg }}>{hit.match}</Text>
         {hit.post}
-      </Text>
+      </T>
     </Tap>
   );
 }

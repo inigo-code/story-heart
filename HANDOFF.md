@@ -85,7 +85,9 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   - **`supabase/sync2.sql`: Inigo said yes (2026-12-22), still NOT RUN.** It needs a sign-in to the
     Supabase account that holds Story Heart's project (the third one), then SQL Editor, paste, Run.
   - **Stuck page, fixed:** links from outside, tapped notes and shared pages wait until no page is moving (`settle.ts`, `app/+native-intent.ts`).
-  - **"…" ending in two dots, fixed in the fonts:** needs the next full build; an update over the air doesn't carry fonts.
+  - **"…" ending in two dots, fixed without new fonts:** Android's text view measures the "…" in its own font and without the phone's text size, from
+    the outer text's `fontSize`. `T` with `numberOfLines` now wears a larger size outside and its true size inside (`DOTS` in `ui/parts.tsx`). A bare
+    `Text` with `numberOfLines` doesn't have this: use `T`.
   - **Centred serif titles** could lose their last word (a friend's name did): they take the full width now.
 - **A full pass over the app (2026-12-22; committed locally, nothing sent, pushed or run on the server).** All of it is JavaScript, so it can go over
   the air as What's new 27, with the long-novels fix below.
@@ -99,9 +101,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   - **Looks:** serif titles lost their last word on Android (tight letter spacing: `title`, `section` and a quote's words are at 0 now); a slider moves only for a sideways drag or a tap; clock digits are right on the celebration, App lock and a zoomed PDF page
     (`LayerStatus`); notices stand above the mini player on the tabs; the shelf switch in the dark and at 200% text.
   - **Speed:** book lists load only in a quiet moment (`inQuiet` in `start.ts`), search keeps each book's text, page turns are saved less often.
-  - **Done since, for the next build:** a shortened name often ends in two dots ("Alice's Adventures i.."), most with large text. Android
-    measures the "…" in its own font (about 0.67 of the size) and Inter's is 0.86 to 1.0 wide, so the last dot is cut. Narrow U+2026 to about 0.66
-    in the cuts `tools/fonts/make_fonts.py` makes (Inter and Noto Tamil). The fonts are native, so touching them changes the runtime.
+  - **Fixed since (`DOTS` in `ui/parts.tsx`):** a shortened name ended in two dots.
   - **Fixed since (`settle.ts`):** a book's page (`entry`) stayed on top of everything and couldn't be closed. It took two outside links within a moment
     of each other (the reader left 0.3 s after a link opened it, then a link 0.5 s after a Back): react-native-screens 4.30.1 losing count
     mid-transition. Ordinary and hurried taps never did it (tried 11 ways). Try it again after the next library update.
