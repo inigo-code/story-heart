@@ -74,13 +74,14 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 ## Open work
 
 - **What's new 28 sent 2026-12-22** (preview and production, all three runtimes; pushed), with Inigo's yes, and the privacy page's reporting and
-  blocking lines published first. **Left: Inigo runs `supabase/friends4.sql` from the phone;** until then Report and Block don't show.
-- **Report and Block (2026-12-22; not run on the server).** What's new 28, all JavaScript. Google Play asks for both wherever
+  blocking lines published first. Inigo ran `supabase/friends4.sql` from the phone the same evening (checked signed
+  out: all there, all refuse), so Report and Block are on.
+- **Report and Block (2026-12-22; on).** What's new 28, all JavaScript. Google Play asks for both wherever
   readers' words reach people they don't know, which comments do.
   - **Where:** a comment's three dots, a reply (held down) and its page, a friend's review (the dots on its Comments page), a friend's page, an ask
     to be friends. Unblock at the foot of Friends, "Blocked people". `ui/safety.tsx`; `blockPerson`, `report`, `canReport` in `friends.ts`.
-  - **Server: `supabase/friends4.sql`, NOT RUN.** Block is both ways and never told: comments, people you may know, asks, codes, goals together.
-    A report keeps the server's own copy of the words (table `content_reports`; set `handled_at` when dealt with). Until it's run nothing shows.
+  - **Server: `supabase/friends4.sql`, run 2026-12-22.** Block is both ways and never told: comments, people you may know, asks, codes, goals together.
+    A report keeps the server's own copy of the words (table `content_reports`; set `handled_at` when dealt with).
   - **To be told of a report:** `reports_open()` answers a number to anyone. The daily keep-alive in the private `prompt-heart-backups` repo could
     ask it and fail when it isn't 0, so GitHub emails Inigo. Not done: ask first.
   - **Tested:** 23 checks of the SQL on this computer (`tools/server-test`), the app on the emulator with made-up people, 200% text. Not with two real
