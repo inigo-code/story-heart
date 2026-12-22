@@ -78,7 +78,7 @@ export default function Reminder() {
 
       <Rise i={2} style={{ marginTop: 24, paddingHorizontal: GUTTER, opacity: s.reminderOn ? 1 : 0.45 }}>
         {/* The next note, drawn as the phone shows one. */}
-        <View accessible accessibilityLabel={`${note.tomorrow ? 'Tomorrow' : 'Tonight'}’s note: ${note.title}. ${note.body}`} style={{ flexDirection: 'row', gap: 12, padding: 14, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line }}>
+        <View accessible accessibilityLabel={`${note.tomorrow ? 'Tomorrow' : 'Today'}’s note: ${note.title}. ${note.body}`} style={{ flexDirection: 'row', gap: 12, padding: 14, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line }}>
           <View style={{ width: 36, alignItems: 'center' }}>
             <Sudar size={36} mood="curious" still />
           </View>

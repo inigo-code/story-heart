@@ -17,6 +17,8 @@ export const PLAIN: Note[] = [
 ];
 
 const short = (t: string) => (t.length > 42 ? `${t.slice(0, 40).trimEnd()}…` : t);
+/** A title that ends with a mark of its own takes no question mark after it. */
+const asks = (t: string) => (/[!?.…]$/.test(t) ? t : `${t}?`);
 
 /** Sudar's own notes, for days the reader has been away: in his words, never a scolding. */
 const SUDAR: Note[] = [
@@ -65,12 +67,12 @@ export function noteFor(e: Entry, i: number, streak: number): Note {
     n = pick([
       { title: `Past halfway in ${t}`, body: `${p}% done. ${go} a little tonight${keep}.` },
       { title: `${t}, ${p}% done`, body: 'The best of a story is often in its second half. Keep going.' },
-      { title: `Where were you in ${t}?`, body: `More than half behind you. ${go} for ten minutes and see what happens next.` },
+      { title: `Where were you in ${asks(t)}`, body: `More than half behind you. ${go} for ten minutes and see what happens next.` },
     ]);
   else if (p >= 5)
     n = pick([
       { title: `${t}, ${p}% done`, body: `${heard ? 'An hour of listening' : 'A chapter a day'} gets you to the end sooner than you think.` },
-      { title: `Back to ${t}?`, body: `Pick up where you stopped${keep}.` },
+      { title: `Back to ${asks(t)}`, body: `Pick up where you stopped${keep}.` },
       { title: `${t} is waiting`, body: `${go} for ten minutes tonight. Every page brings the end nearer.` },
     ]);
   else

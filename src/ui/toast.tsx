@@ -1,8 +1,9 @@
+import { useSegments } from 'expo-router';
 import { useEffect, useSyncExternalStore } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Icon, T } from './parts';
+import { Icon, T, useMiniRoom } from './parts';
 import type { IconName } from './parts';
 import { C, R, TAB_BAR } from './theme';
 
@@ -44,6 +45,9 @@ export function ToastHost({ lift = TAB_BAR.height + TAB_BAR.gap }: { lift?: numb
     () => current,
   );
   const insets = useSafeAreaInsets();
+  // On the tabs the mini player stands on the tab bar: the message goes above it, not half over it.
+  const mini = useMiniRoom();
+  const onTabs = (useSegments() as string[])[0] === '(tabs)';
   useEffect(() => {
     if (!t || t.busy) return;
     const timer = setTimeout(() => clear(t.id), t.action ? 6000 : 2800);
@@ -51,7 +55,7 @@ export function ToastHost({ lift = TAB_BAR.height + TAB_BAR.gap }: { lift?: numb
   }, [t]);
   if (!t) return null;
   return (
-    <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, bottom: insets.bottom + 16 + lift }}>
+    <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, bottom: insets.bottom + 16 + lift + (onTabs ? mini : 0) }}>
       <View
         accessibilityLiveRegion="polite"
         style={{

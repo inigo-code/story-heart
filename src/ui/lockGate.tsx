@@ -10,7 +10,8 @@ import { settings, useSettings } from '@/lib/settings';
 
 import { Flame } from './flame';
 import { Button, T } from './parts';
-import { C, GUTTER } from './theme';
+import { LayerStatus } from './statusBar';
+import { C, DARK, GUTTER } from './theme';
 
 // App lock's screen: when it's on, Story Heart opens behind it and locks again after the chosen time away. Everything
 // keeps running underneath (a book being read aloud, an episode playing), so unlocking picks up where the reader was.
@@ -54,6 +55,7 @@ export function LockGate({ children }: { children: ReactNode }) {
     <>
       {children}
       <Modal visible={s.lockOn && locked} animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => {}}>
+        <LayerStatus look={DARK ? 'light' : 'dark'} />
         <LockScreen onUnlocked={() => setLocked(false)} />
       </Modal>
     </>

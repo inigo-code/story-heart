@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { useDiary } from '@/lib/diary';
 import { sizeLabel, useDownloads } from '@/lib/downloads';
+import { useEpisodes } from '@/lib/episodes';
 import { unseen, useFriends } from '@/lib/friends';
 import { useProfile } from '@/lib/profile';
 import { useProgress } from '@/lib/progress';
@@ -39,7 +40,9 @@ export default function Profile() {
   const me = useProfile();
   const friendState = useFriends();
   const fresh = sync.email ? unseen(friendState) : 0;
-  const downloaded = Object.keys(downloads.done).length;
+  const episodes = useEpisodes();
+  // Books and episodes, as the Downloads page adds them up.
+  const downloaded = downloads.total + episodes.total;
   // A new look restarts the app (its colours are set as it starts), once the menu has gone.
   const chooseLook = () =>
     openMenu(
@@ -132,7 +135,7 @@ export default function Profile() {
           <Row icon="library-add" title="Bring your books" sub="From Goodreads or StoryGraph" onPress={() => router.push('/import')} divider={false} />
           <Row icon="phone-android" title="Your books" sub="Books and audiobooks from this phone" onPress={() => router.push('/mine')} />
           <Row icon="dns" title="Net Library" sub="Your servers and catalogues" onPress={() => router.push('/sources')} />
-          <Row icon="download" title="Downloads and storage" value={downloaded ? sizeLabel(downloads.total) : undefined} onPress={() => router.push('/downloads')} />
+          <Row icon="download" title="Downloads and storage" value={downloaded ? sizeLabel(downloaded) : undefined} onPress={() => router.push('/downloads')} />
         </Group>
       </Rise>
 

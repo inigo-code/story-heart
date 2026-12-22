@@ -62,14 +62,19 @@ async function offline(word: string): Promise<Definition[]> {
   const defs: Definition[] = [];
   for (const [head, shows] of heads) {
     if (defs.length >= 2) break;
-    const rows = await db.getAllAsync<Row>(
+    let rows = await db.getAllAsync<Row>(
       'SELECT e.word, e.shown, e.pos, e.synset, s.def, s.ex FROM entry e JOIN synset s ON s.id = e.synset WHERE e.word = ? ORDER BY e.pos, e.rank',
       head,
     );
     // The word's own entry comes first, then its base form: "acknowledged" (adjective), then "acknowledge" (verb).
     if (!rows.length) continue;
     // A name or a symbol spelled the same comes after the word itself: "polish" before Polish, "may" before May.
-    if (word === w) rows.sort((a, b) => Number(!!a.shown && a.shown !== a.word) - Number(!!b.shown && b.shown !== b.word));
+    if (word === w) {
+      const other = (r: Row) => !!r.shown && r.shown !== r.word;
+      rows.sort((a, b) => Number(other(a)) - Number(other(b)));
+      // In the shortest words those are symbols ("be" and beryllium), left out when the word means something itself.
+      if (head.length < 3 && rows.some((r) => !other(r))) rows = rows.filter((r) => !other(r));
+    }
     const say = await db.getFirstAsync<{ ipa: string }>('SELECT ipa FROM say WHERE word = ?', head);
     const groups = new Map<string, Meaning>();
     for (const r of rows) {

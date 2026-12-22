@@ -293,7 +293,7 @@ automatically, and Tamil books. The sources were checked the same day, and what 
 | Statistics | Minutes, pages and speed per book, feeding the app's statistics (Premium: speed by book and year against year) |
 | Sync | Positions, highlights and bookmarks sync with the account; Kavita and Audiobookshelf get progress back |
 
-**Version 1.1:** Premium on sale; friends and the web version; Goodreads and StoryGraph CSV import.
+**Version 1.1:** Premium on sale; friends and the web version.
 
 **Later:** a "currently reading" widget (a Premium extra), barcode scanning, CHM and LIT, Jellyfin audiobooks, more
 Indian languages, syncing downloaded files between phones (each phone downloads its own copy; positions and progress
@@ -525,7 +525,7 @@ All of `Inigo's Playbook.md` section 0 applies. In particular:
 | GitHub and F-Droid builds | Don't sell Premium; signing in with a Premium account unlocks it |
 | Sign-in | Optional; the app works fully without an account (Premium needs one) |
 | Friends and the web version | Version 1.1 |
-| Goodreads and StoryGraph import | Version 1.1 |
+| Goodreads and StoryGraph import | Built 2026-12-22, goes out with What's new 27 |
 | Your own files and folders | Version 1 (milestone 7), through Android's file picker and folder access |
 | Own libraries | OPDS for all (Kavita, Ubooquity, Calibre-Web, Calibre, Komga); Kavita's and Audiobookshelf's APIs for progress; free |
 | Server sign-in details | Secure storage on the phone only; never synced or backed up |

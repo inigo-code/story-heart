@@ -73,6 +73,28 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **A full pass over the app (2026-12-22; committed locally, nothing sent, pushed or run on the server).** All of it is JavaScript, so it can go over
+  the air as What's new 27, with the long-novels fix below.
+  - **New:** Bring your books (`src/app/import.tsx`, `src/lib/importBooks.ts`, `importFile.ts`): Goodreads' and StoryGraph's CSV, with dates, stars and
+    reviews; a book that is free here is matched to the free one. Your shelves sort, have a find box from 15 books, and a move has Undo.
+  - **Sudar:** asks after the book being read, is proud on the day one is finished, and has its own notes among the reminders.
+  - **Logic put right:** a book finishes only when read to its end (not by a jump); a changed goal keeps past days; percent and pages agree; articles
+    show the same minutes in the list and when open; You and Downloads give the same storage; an article saved twice says so.
+  - **Reader:** sentences no longer end at "Mrs.", an initial or "No. 7" (`vendor/foliate-js/tts.js`, marked "Story Heart"); `src/lib/smallWords.ts`
+    holds the small words WordNet lacks ("he" was helium).
+  - **Looks:** serif titles lost their last word on Android (tight letter spacing: `title`, `section` and a quote's words are at 0 now); a slider moves only for a sideways drag or a tap; clock digits are right on the celebration, App lock and a zoomed PDF page
+    (`LayerStatus`); notices stand above the mini player on the tabs; the shelf switch in the dark and at 200% text.
+  - **Speed:** book lists load only in a quiet moment (`inQuiet` in `start.ts`), search keeps each book's text, page turns are saved less often.
+  - **For the next build (not over the air):** a shortened name often ends in two dots ("Alice's Adventures i.."), most with large text. Android
+    measures the "…" in its own font (about 0.67 of the size) and Inter's is 0.86 to 1.0 wide, so the last dot is cut. Narrow U+2026 to about 0.66
+    in the cuts `tools/fonts/make_fonts.py` makes (Inter and Noto Tamil). The fonts are native, so touching them changes the runtime.
+  - **Seen once, not fixed:** a book's page (`entry`) stayed on top of everything and couldn't be closed. It took two outside links within a moment
+    of each other (the reader left 0.3 s after a link opened it, then a link 0.5 s after a Back): react-native-screens 4.30.1 losing count
+    mid-transition. Ordinary and hurried taps never did it (tried 11 ways). Try it again after the next library update.
+  - **Server, NOT RUN: `supabase/sync2.sql`.** A phone whose clock is ahead blocks other phones' changes; this stops that. One function, no rows
+    changed. Ask Inigo, then paste it into the SQL Editor.
+  - **Tested on the emulator:** every page, the everyday actions, the finishing rule both ways, backup, the dark look, 200% text and Tamil. **Not
+    tested:** a real phone, signing in and sync, Friends between two accounts, the celebration's and App lock's clock colour on screen.
 - **1.0.3 tested, store pictures remade, one fault found and fixed (2026-12-22; nothing sent, pushed or put on Play).**
   - **The real 1.0.3 bundle** (split APKs made by bundletool, signed with the debug key) on the emulator: updates over an older copy and keeps the
     diary, a first install and the welcome, reader, volume keys, picture books, PDF, sharing a link, audiobook with its media controls, backup saved

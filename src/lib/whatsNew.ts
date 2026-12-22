@@ -8,6 +8,8 @@ export const WHATS_NEW = {
     'Moved a book to the wrong shelf? Tap Undo, and it goes back with its place, dates and stars.',
     'Sudar asks after the book you’re reading, is proud the day you finish one, and leaves its own notes among your reading reminders.',
     'Fixed: long Tamil novels such as Ponniyin Selvan stopped before they were all here. They now download to the end, and if the connection drops, Try again goes on from where it stopped.',
+    'Reading aloud no longer stops at “Mrs.” or at an initial, and looking up a small word such as “he” or “thou” says what it means.',
+    'Fixed: a book’s progress no longer moves when you scroll past it, long titles keep their last word, and search keeps up as you type.',
     'Books finish only when you’ve read to the end: jumping to the last page, or to a note at the back, no longer marks one as read.',
     'Changing your daily goal keeps the days you’ve already read, so your streak stays.',
     'Fixed: listening moves on with you between phones, a removed folder’s audiobooks leave Library, and half-finished downloads no longer take up room.',

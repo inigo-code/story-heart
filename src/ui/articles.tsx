@@ -75,7 +75,7 @@ export function ArticleRow({ a, onMore }: { a: Article; onMore?: (a: Article) =>
         </T>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
           {a.state === 'waiting' ? <ActivityIndicator size="small" color={C.mute} /> : a.state === 'failed' ? <Icon name="refresh" size={15} color={C.ink2} /> : a.readAt ? <Icon name="done" size={15} color={C.ink2} /> : null}
-          <T v="small" color={C.mute} numberOfLines={1} style={{ flexShrink: 1 }}>
+          <T v="small" color={C.mute} numberOfLines={2} style={{ flexShrink: 1 }}>
             {[what, `Saved ${savedOn(a.savedAt)}`].filter(Boolean).join(' · ')}
           </T>
         </View>
@@ -150,11 +150,11 @@ export function ItemRow({ it, feed }: { it: FeedItem; feed?: Feed }) {
 /** A followed site: its picture, its name, and how many of its articles are here (`n`). */
 export function FeedBadge({ f, n, on, onPress, onLongPress }: { f: Feed; n?: number; on?: boolean; onPress: () => void; onLongPress?: () => void }) {
   return (
-    <Tap onPress={onPress} onLongPress={onLongPress} accessibilityRole="button" accessibilityState={{ selected: !!on }} accessibilityLabel={n != null ? `${f.title}, ${n} ${n === 1 ? 'article' : 'articles'}` : f.title} scale={0.95} style={{ width: 72, alignItems: 'center', gap: 6 }}>
+    <Tap onPress={onPress} onLongPress={onLongPress} accessibilityRole="button" accessibilityState={{ selected: !!on }} accessibilityLabel={n != null ? `${f.title}, ${n} ${n === 1 ? 'article' : 'articles'}` : f.title} scale={0.95} style={{ width: 80, alignItems: 'center', gap: 6 }}>
       <View style={{ padding: 2, borderRadius: R.md + 2, borderWidth: 2, borderColor: on ? C.ink : 'transparent' }}>
         <Thumb uri={f.image} name={f.title} size={56} logo />
       </View>
-      <T v="small" numberOfLines={1} color={on ? C.ink : C.ink2} style={{ maxWidth: 72 }}>
+      <T v="small" numberOfLines={1} color={on ? C.ink : C.ink2} style={{ maxWidth: 80 }}>
         {f.title}
       </T>
       {n != null ? (
@@ -166,7 +166,6 @@ export function FeedBadge({ f, n, on, onPress, onLongPress }: { f: Feed; n?: num
   );
 }
 
-/** Library's way into Articles: what's waiting in Read later (newest first), or how to save a page. */
 /**
  * Home's "From your feeds": what's new from the sites the reader follows, after what waits in Read later, as cards to
  * open at once. Drawn only when there's something: nothing for a reader who has never saved a page or followed a site

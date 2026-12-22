@@ -615,6 +615,8 @@ const short = (t: string) => {
   const name = t.split(/[:;(]/)[0]!.trim() || t;
   return name.length > 26 ? `${name.slice(0, 24).trimEnd()}…` : name;
 };
+/** A title with a mark of its own at the end ("Wild Cat! Wild Cat!") takes no second one after it. */
+const ended = (t: string, mark: string) => (/[!?.…]$/.test(t) ? t : `${t}${mark}`);
 /** Minutes still to read today: with no goal a minute is enough. */
 const leftOf = (d: Day) => Math.max(1, Math.ceil((d.goal || 1) - d.minutes));
 
@@ -624,7 +626,7 @@ export function sudarLine(d: Day, name?: string, book?: Minding): { mood: Mood; 
   const { streak, minutes, done, daysRead = 0 } = d;
   const first = name?.trim().split(/\s+/)[0];
   const you = first ? `, ${first}` : '';
-  if (book?.finished && (done || minutes > 0 || streak > 0)) return { mood: 'proud', line: `You finished ${short(book.title)}! What shall we read next?` };
+  if (book?.finished && (done || minutes > 0 || streak > 0)) return { mood: 'proud', line: `You finished ${ended(short(book.title), '!')} What shall we read next?` };
   if (done) return { mood: 'glad', line: streak > 1 ? `Day ${streak}, done. See you tomorrow${you}.` : `Lit for today. See you tomorrow${you}.` };
   if (minutes > 0) {
     const left = leftOf(d);
@@ -645,7 +647,7 @@ export function sudarCheers(d: Day, best: number, tails = 1, book?: Minding): st
   const toTail = tails < 9 ? TAIL_AT[tails]! - daysRead : 0;
   const tail = tails >= 9 ? 'All nine tails, lit by your reading.' : `${toTail} more reading ${toTail === 1 ? 'day' : 'days'} and I grow a ${TAIL_WORD[tails]} tail.`;
   const p = book && !book.finished ? Math.floor(book.percent * 100) : 0;
-  const about = !book || book.finished ? [] : p >= 85 ? [`Only ${Math.max(1, 100 - p)}% of ${short(book.title)} left. I can’t look!`] : p >= 50 ? [`Past halfway in ${short(book.title)}. What happens next?`] : [`How is ${short(book.title)} coming along?`];
+  const about = !book || book.finished ? [] : p >= 85 ? [`Only ${Math.max(1, 100 - p)}% of ${short(book.title)} left. I can’t look!`] : p >= 50 ? [`Past halfway in ${ended(short(book.title), '.')} What happens next?`] : [`How is ${short(book.title)} coming along?`];
   if (done) return ['Today’s done. I’m glowing.', ...about, streak >= best && streak > 1 ? `${streak} days. Your best yet!` : `Tomorrow makes ${streak + 1}.`, tail, 'Every page keeps me warm.', 'One more chapter? I won’t tell.'];
   // Lit by today's first minutes, it no longer asks to be lit.
   if (streak <= 0 && minutes <= 0) return ['Read a while and I’ll light up again.', ...about, 'A page is enough to begin.', 'Listening counts too.', goal > 1 ? `${goal} minutes lights me up.` : 'One minute lights me up.'];

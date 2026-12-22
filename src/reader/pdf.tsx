@@ -22,7 +22,7 @@ import { useVolumeKeys } from '@/lib/volumeKeys';
 import { themeIdOf, themeOf } from '@/reader/look';
 import { openLog } from '@/ui/log';
 import { RoundButton, T } from '@/ui/parts';
-import { PageStatus } from '@/ui/statusBar';
+import { LayerStatus, PageStatus } from '@/ui/statusBar';
 import { GUTTER } from '@/ui/theme';
 
 // A PDF in the reader: its pages one under another, each drawn by the phone (src/lib/pdf.ts) as it comes into view.
@@ -248,6 +248,7 @@ export function PdfReader({ b }: { b: Book }) {
 
       <Modal visible={!!zoomed} animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setZoomed(null)}>
         <View style={{ flex: 1, backgroundColor: '#111' }}>
+          <LayerStatus look="light" />
           <ScrollView contentContainerStyle={{ paddingTop: insets.top + 64, paddingBottom: insets.bottom + 24 }}>
             <ScrollView horizontal contentContainerStyle={{ paddingHorizontal: 0 }}>
               <Pressable onPress={() => setZoomed(null)} accessibilityRole="button" accessibilityLabel="Back to the pages">

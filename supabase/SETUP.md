@@ -31,7 +31,9 @@ project, and the nightly backup's first run passed on 2026-12-03).
 - `entitlements`: Premium, for version 1.1; readers can read their own row and never write it.
 - `delete_my_account()`: the app's Delete account.
 
-Then a second query: paste all of [friends.sql](friends.sql), **Run** (also safe to run again). It makes Friends and
+Then [sync2.sql](sync2.sql), **Run**: a steadier sync when a phone's clock is wrong (written 2026-12-22, not run yet).
+
+Then another query: paste all of [friends.sql](friends.sql), **Run** (also safe to run again). It makes Friends and
 profile photos:
 
 - the `avatars` storage bucket (private; each reader writes only their own folder, and friends can read it);

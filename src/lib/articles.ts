@@ -7,6 +7,7 @@ import { keepText } from './bookFiles';
 import type { Book } from './catalog';
 import { addDownloaded, downloadedIds, isDownloaded, removeDownload } from './downloads';
 import { fetchIn, UA } from './net';
+import { readerMinutes } from './pace';
 import { hashOf } from './podcasts';
 import { storage } from './storage';
 import { syncable, touch } from './sync';
@@ -178,7 +179,9 @@ export function savedOn(at: number, now = new Date()): string {
 }
 
 /** Minutes to read, at an unhurried pace. */
-export const minutesOf = (a: Pick<Article, 'words'>) => (a.words ? Math.max(1, Math.round(a.words / 230)) : 0);
+// At the reader's own pace, and counted as the reader counts (1,600 letters a minute, about 267 words), so the list and
+// the open article agree: one said 13 minutes and the other 5.
+export const minutesOf = (a: Pick<Article, 'words'>) => (a.words ? Math.max(1, Math.round(readerMinutes(a.words / 267))) : 0);
 
 /** A picture as a data: address (the reader's page shows only what the phone hands it), or undefined past `max`. */
 async function dataUrl(url: string, max = 700_000): Promise<string | undefined> {
@@ -275,6 +278,9 @@ async function withPictures(html: string, base: string, have: Map<string, string
 }
 
 const inFlight = new Map<string, Promise<Article | undefined>>();
+
+/** Whether this page is in Read later already. */
+export const isSaved = (url: string) => !!articleById(idOf(url))?.saved;
 
 /** Save a page for later (or open one from a feed, `saved: false`). Resolves to its article, which holds `state` when
  * the page didn't come. A page saved before is not fetched again; saving it marks it for Read later. */

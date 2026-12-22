@@ -9,7 +9,7 @@ import { EntryTile, SHELF_ICON } from '@/ui/diary';
 import { openMenu } from '@/ui/menu';
 import { Rise, tick } from '@/ui/motion';
 import { Button, Empty, Icon, Page, RoundButton, T } from '@/ui/parts';
-import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
+import { C, DARK, F, GUTTER, R, inputFont } from '@/ui/theme';
 
 // Your shelves: the three shelves as tabs, each a grid of covers standing on planks, newest first or in the order the
 // reader chose. The rows are drawn as they scroll near, so a shelf of a thousand books opens at once.
@@ -43,7 +43,9 @@ const EMPTY: Record<Shelf, { title: string; line: string }> = {
 export default function ShelfPage() {
   const params = useLocalSearchParams<{ s?: Shelf }>();
   const router = useRouter();
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
+  // With large text the three names need the whole switch: the counts step aside (a screen reader still says them).
+  const big = fontScale >= 1.3;
   const { on } = useDiary();
   const [s, setS] = useState<Shelf>(params.s && SHELVES.some((x) => x.id === params.s) ? params.s : 'reading');
   const [order, setOrder] = useState<Order>(lastOrder);
@@ -104,11 +106,11 @@ export default function ShelfPage() {
               accessibilityRole="tab"
               accessibilityState={{ selected: sel }}
               accessibilityLabel={`${x.label}, ${n}`}
-              style={{ flex: 1, minHeight: 40, borderRadius: R.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: sel ? C.card : 'transparent' }}>
+              style={{ flex: 1, minHeight: 40, borderRadius: R.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: sel ? (DARK ? C.outline : C.card) : 'transparent' }}>
               <T v="control" color={sel ? C.ink : C.ink2} numberOfLines={1}>
                 {x.short}
               </T>
-              {n ? (
+              {n && !big ? (
                 <T v="small" color={sel ? C.flame : C.mute}>
                   {n}
                 </T>

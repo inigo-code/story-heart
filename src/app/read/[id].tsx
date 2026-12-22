@@ -500,7 +500,8 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
   const pct = page && scrub == null ? Math.round(((page.current + 1) / Math.max(1, page.total)) * 100) : Math.round((scrub ?? place?.fraction ?? positionOf(b.id)?.fraction ?? 0) * 100);
   const chapterShown = comic ? '' : place?.chapter;
   // Under half a minute left, the chapter is ending: say nothing rather than "1 min".
-  const inChapter = place?.left?.section ? readerMinutes(place.left.section) : 0;
+  const ahead = article ? place?.left?.total : place?.left?.section;
+  const inChapter = ahead ? readerMinutes(ahead) : 0;
   const left = inChapter >= 0.5 ? Math.max(1, Math.round(inChapter)) : null;
   const reading = phase === 'reading';
 
@@ -584,7 +585,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
             />
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <T v="meta" color={theme.mute} style={{ flex: 1 }}>
-                {page ? (page.total - page.current - 1 > 0 ? `${page.total - page.current - 1} ${page.total - page.current - 1 === 1 ? 'page' : 'pages'} to go` : 'The last page') : place?.left?.total ? `About ${hours(readerMinutes(place.left.total))} left${article ? '' : ' in the book'}` : ' '}
+                {page ? (page.total - page.current - 1 > 0 ? `${page.total - page.current - 1} ${page.total - page.current - 1 === 1 ? 'page' : 'pages'} to go` : 'The last page') : (place?.fraction ?? 0) > 0.995 ? 'The last page' : place?.left?.total ? `About ${hours(readerMinutes(place.left.total))} left${article ? '' : ' in the book'}` : ' '}
               </T>
               {!aloud.on && !comic ? (
                 <Tap
@@ -883,7 +884,7 @@ function DefineSheet({ word, found, theme }: { word: string; found: Answer | nul
         </T>
       </View>
     );
-  const sources = [...new Set(found.defs.map((d) => d.source))].map((s) => [SOURCES[s].name, SOURCES[s].licence].filter(Boolean).join(', '));
+  const sources = [...new Set(found.defs.map((d) => d.source))].filter((s) => s !== 'own').map((s) => `${SOURCES[s].name}, ${SOURCES[s].licence}`);
   return (
     <ScrollView contentContainerStyle={{ paddingHorizontal: GUTTER, paddingBottom: 8, gap: 22 }}>
       {found.defs.map((d, i) => (
@@ -905,9 +906,11 @@ function DefineSheet({ word, found, theme }: { word: string; found: Answer | nul
               ) : null}
               {m.senses.map((s, n) => (
                 <View key={n} style={{ flexDirection: 'row', gap: 10 }}>
-                  <T v="body" color={theme.mute} style={{ minWidth: 14 }}>
-                    {`${n + 1}`}
-                  </T>
+                  {m.senses.length > 1 ? (
+                    <T v="body" color={theme.mute} style={{ minWidth: 14 }}>
+                      {`${n + 1}`}
+                    </T>
+                  ) : null}
                   <View style={{ flex: 1, gap: 3 }}>
                     <T v="body" color={theme.fg}>
                       {s.def}
@@ -929,9 +932,11 @@ function DefineSheet({ word, found, theme }: { word: string; found: Answer | nul
           ))}
         </View>
       ))}
-      <T v="small" color={theme.mute}>
-        {`From ${sources.join(' and ')}`}
-      </T>
+      {sources.length ? (
+        <T v="small" color={theme.mute}>
+          {`From ${sources.join(' and ')}`}
+        </T>
+      ) : null}
     </ScrollView>
   );
 }

@@ -27,6 +27,7 @@ import { Flame } from './flame';
 import { Button, T } from './parts';
 import { LiveBadge } from './badge3d';
 import { Burst, Embers, RollNumber } from './streakFx';
+import { LayerStatus } from './statusBar';
 import { toast } from './toast';
 import { C, F, R } from './theme';
 
@@ -123,6 +124,7 @@ function Celebration({ streak, grew, onDone }: { streak: number; grew: number; o
 
   return (
     <View ref={card} collapsable={false} style={{ flex: 1, backgroundColor: NIGHT, paddingTop: insets.top + 10, paddingBottom: insets.bottom + 18 }}>
+      <LayerStatus look="light" />
       <Animated.View pointerEvents="none" style={[styles.lamp, lampStyle]}>
         <Svg width={720} height={720}>
           <Defs>
@@ -155,7 +157,7 @@ function Celebration({ streak, grew, onDone }: { streak: number; grew: number; o
             <RollNumber from={Math.max(0, streak - 1)} to={streak} delay={1100} height={62} style={{ fontFamily: F.display, fontSize: 56, lineHeight: 62, color: PAGE, letterSpacing: -1.5 }} />
           </View>
           <T v="bodyM" color="rgba(251,243,226,0.75)" style={{ fontSize: 16 }}>
-            {streak === 1 ? 'Your reading streak begins tonight' : 'of your reading streak'}
+            {streak === 1 ? now.getHours() < 17 ? 'Your reading streak begins today' : 'Your reading streak begins tonight' : 'of your reading streak'}
           </T>
           {grew ? (
             <View style={{ alignItems: 'center', marginTop: 18, gap: 4, paddingHorizontal: 24 }}>

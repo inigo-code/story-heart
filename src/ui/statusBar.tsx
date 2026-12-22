@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useSyncExternalStore } from 'react';
 
 import { DARK } from './theme';
 
@@ -25,6 +25,20 @@ const store = {
 /** The app's one status bar, at its root. */
 export function RootStatus() {
   return <StatusBar style={useSyncExternalStore(store.sub, store.get, store.get)} />;
+}
+
+/** The digits a full-screen layer over the pages needs while it is up (the celebration's night). */
+export function LayerStatus({ look }: { look: Look }) {
+  useEffect(() => {
+    const me = { look };
+    asked = [...asked, me];
+    changed();
+    return () => {
+      asked = asked.filter((a) => a !== me);
+      changed();
+    };
+  }, [look]);
+  return null;
 }
 
 /** The digits this page needs while it is on screen; the last one asked for holds (a layer over its page). */

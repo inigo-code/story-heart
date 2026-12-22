@@ -17,6 +17,7 @@ import {
   removeArticle,
   removeFeed,
   retryWaiting,
+  isSaved,
   saveArticle,
   tidyArticles,
   useArticles,
@@ -92,8 +93,9 @@ function AddLink({ feeds, done }: { feeds: boolean; done: () => void }) {
         setProblem('No feed was found there. Try the site’s home page, or its RSS address.');
       }
     } else {
+      const there = isSaved(url);
       void saveArticle(url);
-      toast('Saved to Read later', undefined, 'bookmark');
+      toast(there ? 'Already in Read later' : 'Saved to Read later', undefined, 'bookmark');
       done();
     }
     setBusy(false);
@@ -240,8 +242,8 @@ function Feeds() {
     <View style={{ marginTop: 18 }}>
       {feeds.length ? (
         <>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER - 4, gap: 6 }}>
-            <Tap onPress={() => setOnly(null)} accessibilityRole="button" accessibilityState={{ selected: !only }} accessibilityLabel={`All feeds, ${total} articles`} scale={0.95} style={{ width: 72, alignItems: 'center', gap: 6 }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER - 10, gap: 2 }}>
+            <Tap onPress={() => setOnly(null)} accessibilityRole="button" accessibilityState={{ selected: !only }} accessibilityLabel={`All feeds, ${total} articles`} scale={0.95} style={{ width: 80, alignItems: 'center', gap: 6 }}>
               <View style={{ padding: 2, borderRadius: R.md + 2, borderWidth: 2, borderColor: !only ? C.ink : 'transparent' }}>
                 <View style={{ width: 56, height: 56, borderRadius: R.sm, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' }}>
                   <Icon name="rss-feed" size={26} color={C.onInk} />

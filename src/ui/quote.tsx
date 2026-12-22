@@ -33,7 +33,7 @@ export function QuoteCard({ q, showBook = true }: { q: Quote; showBook?: boolean
       accessibilityLabel={`“${q.text}” ${q.book.title}${quotePlace(q.page) ? `, ${quotePlace(q.page)}` : ''}. Edit`}
       style={{ borderRadius: R.hero, backgroundColor: k.bg, overflow: 'hidden', transform: [{ rotate: `${n % 2 ? 0.8 : -0.8}deg` }] }}>
       <View pointerEvents="none" style={{ paddingHorizontal: 20, paddingTop: 18, paddingBottom: 16 }}>
-        <T style={{ fontFamily: fontFor(F.title, q.text), fontSize: size, lineHeight: Math.round(size * (tamil ? 1.7 : 1.28)), color: k.fg, letterSpacing: tamil ? 0 : -0.2 }} numberOfLines={12}>
+        <T style={{ fontFamily: fontFor(F.title, q.text), fontSize: size, lineHeight: Math.round(size * (tamil ? 1.7 : 1.28)), color: k.fg, letterSpacing: 0 }} numberOfLines={12}>
           {`“${q.text}”`}
         </T>
         {q.note ? (
