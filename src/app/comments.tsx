@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, TextInput, View } from 'react-native';
 
 import { useDiary } from '@/lib/diary';
-import { comment, commentsOn, deleteComment, friendById, keptShelf, useFriends } from '@/lib/friends';
+import { canReport, comment, commentsOn, deleteComment, friendById, keptShelf, useFriends } from '@/lib/friends';
 import type { Comment } from '@/lib/friends';
 import { useProfile } from '@/lib/profile';
 import { userId } from '@/lib/sync';
@@ -17,9 +17,10 @@ import { FriendFace, Reactions } from '@/ui/friends';
 import { Stars } from '@/ui/log';
 import { openMenu } from '@/ui/menu';
 import { Tap, tick } from '@/ui/motion';
-import { Button, Empty, Icon, Page, T } from '@/ui/parts';
+import { Button, Empty, Icon, Page, RoundButton, T } from '@/ui/parts';
 import { Shimmer } from '@/ui/podcast';
 import { RefCover } from '@/ui/refCover';
+import { safetyItems } from '@/ui/safety';
 import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 import { openRef } from '@/ui/together';
@@ -80,21 +81,31 @@ export default function Comments() {
     }
     setBusy(false);
   };
-  const remove = (c: Comment) =>
+  const safe = canReport();
+  // Yours to delete, and yours to take off your own book; anyone else's to report, or its writer to block.
+  const more = (c: Comment) =>
     openMenu(c.author === uid ? 'Your comment' : `${c.name}’s comment`, [
-      {
-        icon: 'delete-outline',
-        label: c.author === uid ? 'Delete it' : 'Remove it from your book',
-        onPress: () => {
-          const was = list;
-          setList((l) => (l ?? []).filter((x) => x.id !== c.id));
-          deleteComment(owner, entry, c.id).catch(() => (setList(was), offline()));
-        },
-      },
+      ...(c.author === uid || own
+        ? [
+            {
+              icon: 'delete-outline' as const,
+              label: c.author === uid ? 'Delete it' : 'Remove it from your book',
+              onPress: () => {
+                const was = list;
+                setList((l) => (l ?? []).filter((x) => x.id !== c.id));
+                deleteComment(owner, entry, c.id).catch(() => (setList(was), offline()));
+              },
+            },
+          ]
+        : []),
+      ...(c.author !== uid && safe
+        ? safetyItems({ person: c.author, kind: 'comment', ref: c.id }, c.name, { report: 'Report it', title: 'Report this comment' }, { reported: () => setList((l) => (l ?? []).filter((x) => x.id !== c.id)), blocked: () => setList((l) => (l ?? []).filter((x) => x.author !== c.author)) })
+        : []),
     ]);
+  const aboutReview = () => f && openMenu(`${f.name}’s review`, safetyItems({ person: f.id, kind: 'review', ref: entry }, f.name, { report: 'Report it', title: 'Report this review' }, { blocked: () => router.back() }));
 
   return (
-    <Page title="Comments" sub={own ? 'Your friends can read these and answer.' : `Everyone ${name} is friends with can read these.`}>
+    <Page title="Comments" actions={f && e?.review && safe ? <RoundButton name="more-horiz" label={`More, ${f.name}’s review`} onPress={aboutReview} /> : undefined} sub={own ? 'Your friends can read these and answer.' : `Everyone ${name} is friends with can read these.`}>
       {e ? (
         <View style={{ marginHorizontal: GUTTER, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, padding: 14, gap: 12 }}>
           <Tap onPress={() => openRef(router, e.book)} accessibilityRole="button" accessibilityLabel={`${e.book.title}, by ${e.book.authors}`} scale={0.99} style={{ flexDirection: 'row', gap: 14 }}>
@@ -143,7 +154,7 @@ export default function Comments() {
           list.map((c) => {
             const you = c.author === uid;
             const known = !you && friendById(c.author);
-            const can = you || own;
+            const can = you || own || safe;
             return (
               <View key={c.id} style={{ flexDirection: 'row', gap: 12 }}>
                 <Tap disabled={!known} onPress={() => router.push({ pathname: '/friend/[id]', params: { id: c.author } })} accessibilityRole="button" accessibilityLabel={c.name} scale={0.95}>
@@ -163,7 +174,7 @@ export default function Comments() {
                   </T>
                 </View>
                 {can ? (
-                  <Tap onPress={() => remove(c)} accessibilityRole="button" accessibilityLabel={`More, ${you ? 'your' : `${c.name}’s`} comment`} hitSlop={8} scale={0.9} style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}>
+                  <Tap onPress={() => more(c)} accessibilityRole="button" accessibilityLabel={`More, ${you ? 'your' : `${c.name}’s`} comment`} hitSlop={8} scale={0.9} style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}>
                     <Icon name="more-horiz" size={20} color={C.mute} />
                   </Tap>
                 ) : null}

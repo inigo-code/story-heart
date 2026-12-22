@@ -179,6 +179,13 @@ export default function YourBooks() {
           <Button kind="outline" label="Add a folder" icon="create-new-folder" style={{ flex: 1 }} onPress={folder} />
         </Rise>
       ) : null}
+      {phone ? (
+        <Rise i={1} style={{ paddingHorizontal: GUTTER, marginTop: 12 }}>
+          <T v="meta" color={C.ink2}>
+            For books in Google Drive, tap Add files, open the menu at the top left and choose Drive.
+          </T>
+        </Rise>
+      ) : null}
 
       <Rise i={2} style={{ marginTop: 22 }}>
         {/* Your servers and catalogues have their own page, the Net Library (in Library too); here, a way there. */}

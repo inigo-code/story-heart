@@ -106,6 +106,34 @@ export async function addServer(s: { kind: ServerKind; name: string; url: string
   return server;
 }
 
+/** Try a library with `check`, keeping it only if that works. One the reader already had (added again, perhaps while it
+ * was down) goes back as it was, with its password and name. */
+export async function tryServer(s: Parameters<typeof addServer>[0], check: (s: Server) => Promise<unknown>): Promise<Server> {
+  const url = tidyUrl(s.url);
+  const had = list.find((x) => x.kind === s.kind && x.url === url && (x.user ?? '') === (s.user?.trim() ?? ''));
+  const secret = had ? await secretOf(had.id) : '';
+  const added = await addServer(s);
+  try {
+    await check(added);
+    if (had?.label) renameServer(added.id, had.label);
+    return serverById(added.id) ?? added;
+  } catch (e) {
+    removeServer(added.id);
+    if (had) {
+      await keepSecret(had.id, secret);
+      save([...list, had]);
+      touch('server', had.id);
+    }
+    throw e;
+  }
+}
+
+/** The reader's name on a library that has begun to ask for one. */
+export function setUser(id: string, user: string) {
+  save(list.map((x) => (x.id === id ? { ...x, user: user.trim() || undefined } : x)));
+  touch('server', id);
+}
+
 export function removeServer(id: string) {
   void keepSecret(id, '');
   void keepSecret(`${id}.token`, '');
@@ -115,12 +143,15 @@ export function removeServer(id: string) {
 }
 
 /** Kavita's OPDS address holds its key (…/api/opds/<key>), and an address can hold a password (name:password@host):
- * what syncs is the address without them, so neither leaves the phone. */
-const KEYED = /^(https?:\/\/.+?\/api\/opds\/)[^/]+/i;
+ * what syncs is the address without them, so neither leaves the phone. A key is never plain words, as the shelves of
+ * another catalogue at that path are (Unglue.it's /api/opds/epub/). */
+export const KEYED = /^(https?:\/\/.+?\/api\/opds\/)(?![a-z_-]+(?:[/?#]|$))[^/?#]+/;
 export const shareable = (url: string) => url.replace(KEYED, '$1').replace(/^(https?:\/\/[^/@:]+):[^/@]*@/i, '$1@');
 
-/** A Kavita library that came from the account: its key stayed on the phone it was added on. */
-export const needsKey = (s: Server) => s.kind === 'opds' && /\/api\/opds\/?$/i.test(s.url);
+/** A Kavita library that came from the account: its key stayed on the phone it was added on. What tells it is the slash
+ * `shareable` leaves where the key was; an address added as it stands has none at its end (`tidyUrl`), so an open
+ * catalogue at the same path (Unglue.it's is /api/opds too) is never asked for a key. */
+export const needsKey = (s: Server) => s.kind === 'opds' && /\/api\/opds\/$/i.test(s.url);
 
 /** A library's password, typed again (on a new phone, or when the server asks): kept like the first one, and its old
  * sign-in token dropped so the next request signs in with it. For a Kavita library that came without its key, the key
@@ -145,7 +176,8 @@ export const servers = () => list;
 export function nameOf(s: Server): string {
   if (s.label) return s.label;
   const n = s.name.trim();
-  const address = !n || n === hostOf(s.url) || /^(https?:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?\/?$/i.test(n);
+  // Lower case all through: "Unglue.it" is a name, "unglue.it" an address.
+  const address = !n || n === hostOf(s.url) || (n === n.toLowerCase() && /^(https?:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?\/?$/i.test(n));
   if (!address) return n;
   return s.kind === 'abs' ? 'Audiobookshelf' : 'Your catalogue';
 }
@@ -239,11 +271,15 @@ export function hostOf(url: string) {
 export const base64 = (t: string) => btoa(String.fromCharCode(...new TextEncoder().encode(t)));
 
 /** The sign-in header for an OPDS server with a name and password (HTTP Basic, as OPDS servers ask). */
-export async function basicAuth(s: Server): Promise<Record<string, string>> {
-  if (!s.user) return {};
+/** What signs in to a library, for one address of it. A catalogue's links can lead to other sites, which mustn't be
+ * given the name and password: only the library's own host is. */
+export async function basicAuth(s: Server, url = s.url): Promise<Record<string, string>> {
+  if (!s.user || !sameHost(url, s.url)) return {};
   const pass = await secretOf(s.id);
   return { Authorization: `Basic ${base64(`${s.user}:${pass}`)}` };
 }
+
+const sameHost = (a: string, b: string) => hostOf(a).replace(/^.*@/, '').toLowerCase() === hostOf(b).replace(/^.*@/, '').toLowerCase() && (/^https:/i.test(a) || !/^https:/i.test(b));
 
 export function useServers() {
   return useSyncExternalStore(

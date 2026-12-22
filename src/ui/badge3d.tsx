@@ -32,12 +32,12 @@ import { toast } from './toast';
 // showing its back, a shine crosses it as it lands, it sways a little on its own, and it tilts under the finger with
 // the shine moving over it. With reduced motion it is simply there.
 
-/** A badge, still: in colour if won, else in clay. */
-export function Badge({ family, n, earned, size }: { family: Family; n: number; earned: boolean; size: number }) {
+/** A badge, still: in colour if won, else in clay. `dim`: its strength, on a ground that isn't the page. */
+export function Badge({ family, n, earned, size, dim }: { family: Family; n: number; earned: boolean; size: number; dim?: number }) {
   return (
     <Image
       source={earned ? BADGE_ART[family][n] : BADGE_CAST[family][n]}
-      style={{ width: size, height: size, opacity: earned ? 1 : CLAY }}
+      style={{ width: size, height: size, opacity: dim ?? (earned ? 1 : CLAY) }}
       contentFit="contain"
       accessible={false}
     />

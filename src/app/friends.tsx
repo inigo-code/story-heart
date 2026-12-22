@@ -20,6 +20,7 @@ import { syncFriendNotes } from '@/lib/friendNotes';
 import { allowReminders, openPhoneSettings } from '@/lib/reminder';
 import { setSettings, useSettings } from '@/lib/settings';
 import { AskCard, Circles, NewsRow, People, RecsRow, TogetherList } from '@/ui/together';
+import { openBlocked } from '@/ui/safety';
 import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
@@ -108,7 +109,7 @@ export default function Friends() {
       toast('You’re friends now.', undefined, 'group');
     } else
       setProblem(
-        r === 'none' ? 'No one has that code. Check it with your friend.' : r === 'own' ? 'That’s your own code. Share it with a friend instead.' : r === 'many' ? 'Too many tries. Wait an hour, then try again.' : 'That didn’t go through. Check your connection and try again.',
+        r === 'none' ? 'No one has that code. Check it with your friend.' : r === 'own' ? 'That’s your own code. Share it with a friend instead.' : r === 'blocked' ? 'You’ve blocked the person with that code. Unblock them at the foot of this page first.' : r === 'many' ? 'Too many tries. Wait an hour, then try again.' : 'That didn’t go through. Check your connection and try again.',
       );
   };
   const share = () => {
@@ -324,6 +325,17 @@ export default function Friends() {
             </View>
             <Toggle value={notes} onChange={turnNotes} label="Notes from friends" />
           </View>
+          {more?.blocks?.length ? (
+            <Tap onPress={() => (tick(), openBlocked(more.blocks ?? []))} accessibilityRole="button" scale={0.99} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 16, borderTopWidth: 1, borderTopColor: C.line }}>
+              <T v="bodyM" style={{ flex: 1 }}>
+                Blocked people
+              </T>
+              <T v="meta" color={C.ink2}>
+                {more.blocks.length}
+              </T>
+              <Icon name="chevron-right" size={20} color={C.mute} />
+            </Tap>
+          ) : null}
         </Group>
       </Rise>
     </Page>

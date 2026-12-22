@@ -73,6 +73,27 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **Report and Block (2026-12-22; committed locally, not sent, not run on the server).** What's new 28, all JavaScript. Google Play asks for both wherever
+  readers' words reach people they don't know, which comments do.
+  - **Where:** a comment's three dots, a reply (held down) and its page, a friend's review (the dots on its Comments page), a friend's page, an ask
+    to be friends. Unblock at the foot of Friends, "Blocked people". `ui/safety.tsx`; `blockPerson`, `report`, `canReport` in `friends.ts`.
+  - **Server: `supabase/friends4.sql`, NOT RUN.** Block is both ways and never told: comments, people you may know, asks, codes, goals together.
+    A report keeps the server's own copy of the words (table `content_reports`; set `handled_at` when dealt with). Until it's run nothing shows.
+  - **Order:** ask Inigo, publish `store/privacy-friends4.md`'s lines, run the file, send What's new 28 (its first four lines tell of friends3's).
+  - **To be told of a report:** `reports_open()` answers a number to anyone. The daily keep-alive in the private `prompt-heart-backups` repo could
+    ask it and fail when it isn't 0, so GitHub emails Inigo. Not done: ask first.
+  - **Tested:** 23 checks of the SQL on this computer (`tools/server-test`), the app on the emulator with made-up people, 200% text. Not with two real
+    accounts, nor on a phone.
+- **Settings page and badge case (2026-12-22; in What's new 28, not sent).** Inigo: "Why there is no separate settings page", and the badges were
+  "not displayed very well on the profile page" (three small ones overlapping in a row). `settings.tsx` took the account, goals, reminder, likes,
+  languages, look, privacy and updates off You. `BadgeCase` (`ui/badges.tsx`): dark in both looks, a lamp behind each badge won, dark wood, names,
+  the next to win. Friends' pages have it too.
+- **Net Library's wrong guesses (2026-12-22; in What's new 28, not sent).** Inigo's phone asked for "Kavita's key" at Unglue.it: its address ends in
+  `/api/opds`, as Kavita's does. Then, asked for similar bugs: `needsKey` goes by the slash `shareable` leaves; a key is told from a shelf's name
+  (`KEYED`); a library added again while it's down is no longer lost (`tryServer`); the name and password go only to the library's own host
+  (`basicAuth(s, url)`); "forbidden" isn't taken for a password; one that begins to ask for a name can be given one; books for sale or loan aren't
+  offered as free; a book in an unknown kind of file isn't shown as a folder; a web page isn't kept as a book; no connection isn't blamed on the
+  library. 23 checks on made-up servers pass. Your books says how to reach Google Drive (Add files, the menu, Drive): not tried with a real Drive.
 - **What's new 27 sent 2026-12-22** (commit `e45abee`, pushed; runtimes `be5afcf2`, `b01c84d8`, `f2c7115f`, preview and production). Not yet seen on a
   real phone.
 - **New badges, favourites, and friends who can say something (2026-12-22; sent in What's new 27, `friends3.sql` run the same evening).**
@@ -82,7 +103,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   - **2026-12-22, evening:** the privacy page's new lines are live (site commit `git log -1` in `..\Sites\Story Heart`), and Inigo ran
     `friends3.sql` from a phone ("Ran successfully"). Checked from here signed out: every function and table exists and refuses. Not tried between two
     real accounts, and no What's new line has told readers yet. **Before the Play production release:** comments
-    reach people who aren't friends, so Play's rules on content readers write need a way to report a comment and to block a person in the app (not built), and the
+    reach people who aren't friends, so Play's rules on content readers write need a way to report a comment and to block a person in the app (built, above), and the
     age-rating form's "users can interact" answer must be Yes (`store/play-console.md` drafted No; what was sent isn't known here).
   - **Friends, on since 2026-12-22: `supabase/friends3.sql`.** Favourites and badges on a friend's page, comments
     all of a reader's friends see, cheers, asks and people you may know (off until switched on). Until it's run the app hides all of it (`more` is

@@ -25,9 +25,11 @@ export async function fetchBook(id: string, url: string, onProgress?: (part: num
   });
   // An EPUB is a ZIP: anything else (a busy page, a sign-in wall) is not a book.
   const h = got.open();
-  const head = h.readBytesSync(2);
+  const head = h.readBytesSync(Math.min(got.size ?? 0, 256));
   h.close();
-  if (opts?.anyFormat ? (got.size ?? 0) < 512 : head[0] !== 0x50 || head[1] !== 0x4b) {
+  // A web page in a book's place (a sign-in, a "checking your browser"), from a server that says nothing is wrong.
+  const page = /^[^<]{0,8}<(!doctype html|html|head)/i.test(String.fromCharCode(...head).replace(/\s+/g, ' '));
+  if (opts?.anyFormat ? page || (got.size ?? 0) < 512 : head[0] !== 0x50 || head[1] !== 0x4b) {
     got.delete();
     throw new Error('not a book');
   }

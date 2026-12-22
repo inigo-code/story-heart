@@ -10,9 +10,10 @@ import { ActivityIndicator, Platform, TextInput, View } from 'react-native';
 import { items as absItems, keptItems, keptLibraries, libraries, playableOf, search as absSearch, tokenFor, type AbsItem, type AbsLibrary } from '@/lib/abs';
 import { lengthLabel } from '@/lib/librivox';
 import { addFromServer, mineFrom, useMyBooks } from '@/lib/mybooks';
+import { UA, fetchIn } from '@/lib/net';
 import { SignIn, feed, keptFeed, kavitaRef, searchTemplate, searchUrl, type OpdsEntry, type OpdsFeed } from '@/lib/opds';
 import { play } from '@/lib/player';
-import { basicAuth, hostOf, isHome, nameOf, nameServer, needsKey, removeServer, renameServer, serverById, setPassword, useServers, type Server } from '@/lib/servers';
+import { basicAuth, hostOf, isHome, nameOf, nameServer, needsKey, removeServer, renameServer, serverById, setPassword, setUser, useServers, type Server } from '@/lib/servers';
 import { askName, openMenu } from '@/ui/menu';
 import { Progress } from '@/ui/progress';
 import { Tap, tick } from '@/ui/motion';
@@ -66,6 +67,19 @@ const field = [{ minHeight: 48, borderRadius: R.pill, backgroundColor: C.band, p
  * it, and try again. */
 function askPassword(server: Server, onRetry: () => void) {
   const key = needsKey(server);
+  // One added without a name, which has begun to ask for one: the name first.
+  if (!key && !server.user && server.kind === 'opds')
+    return askName(
+      'Your name there',
+      '',
+      (n) => {
+        if (!n.trim()) return;
+        setUser(server.id, n);
+        setTimeout(() => askPassword({ ...server, user: n.trim() }, onRetry), 350);
+      },
+      'Name',
+      { sub: `The name you sign in to ${nameOf(server)} with.` },
+    );
   askName(
     key ? 'Kavita’s key' : 'Password',
     '',
@@ -204,6 +218,8 @@ function OpdsBook({ server, e, auth }: { server: Server; e: OpdsEntry; auth: Rec
   const [shut, setShut] = useState(false);
   useMyBooks();
   const f = e.files[0];
+  // The sign-in goes only to the library's own host.
+  const cover = e.cover && hostOf(e.cover) === hostOf(server.url) ? auth : undefined;
   const had = e.files.some((x) => !!mineFrom(x.href));
   const get = async () => {
     if (!f || part != null) return;
@@ -216,7 +232,7 @@ function OpdsBook({ server, e, auth }: { server: Server; e: OpdsEntry; auth: Rec
       r = await addFromServer(
         {
           url: file.href,
-          headers: auth,
+          headers: await basicAuth(server, file.href),
           name: `${e.title || 'book'}.${file.ext}`,
           title: e.title,
           author: e.author,
@@ -233,12 +249,13 @@ function OpdsBook({ server, e, auth }: { server: Server; e: OpdsEntry; auth: Rec
     if (r.already) toast('You already have this book, so your copy opens.', undefined, 'library-books');
     if (r.id) return router.push(`/read/${r.id}`);
     // A public catalogue that answers but whose book won't come: the book's library keeps it from apps.
-    if (!isHome(server.url) && !server.user) setShut(true);
+    // Only if the catalogue itself can be reached now: with no connection it's nobody's rule.
+    if (!isHome(server.url) && !server.user && (await fetchIn(server.url, { headers: UA }).then((x) => x.ok, () => false))) setShut(true);
     toast(r.why ?? 'It couldn’t download.', undefined, 'cloud-off');
   };
   return (
     <View style={{ flexDirection: 'row', gap: 14, paddingHorizontal: GUTTER, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: C.line }}>
-      {e.cover ? <Image source={{ uri: e.cover, headers: auth }} cachePolicy="memory-disk" recyclingKey={e.id} transition={120} style={{ width: 54, height: 80, borderRadius: R.sm, backgroundColor: C.band }} contentFit="cover" /> : <View style={{ width: 54, height: 80, borderRadius: R.sm, backgroundColor: C.band }} />}
+      {e.cover ? <Image source={{ uri: e.cover, headers: cover }} cachePolicy="memory-disk" recyclingKey={e.id} transition={120} style={{ width: 54, height: 80, borderRadius: R.sm, backgroundColor: C.band }} contentFit="cover" /> : <View style={{ width: 54, height: 80, borderRadius: R.sm, backgroundColor: C.band }} />}
       <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
         <T v="label" numberOfLines={2}>
           {e.title}

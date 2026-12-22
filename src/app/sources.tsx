@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, TextInput, View } from 'react-native';
 
 import { feed } from '@/lib/opds';
-import { addServer, hostOf, nameOf, removeServer, tidyUrl, useServers } from '@/lib/servers';
+import { tryServer, hostOf, nameOf, tidyUrl, useServers } from '@/lib/servers';
 import { SUGGESTED, readLink, removeList, useSourceLists, type Source } from '@/lib/sources';
 import { tick } from '@/ui/motion';
 import { Button, Icon, Page, Row, SectionHead, T, type IconName } from '@/ui/parts';
@@ -40,12 +40,10 @@ export default function Sources() {
     if (adding) return;
     tick();
     setAdding(src.url);
-    const s = await addServer({ kind: 'opds', name: src.name, url: src.url });
     try {
-      await feed(s);
+      const s = await tryServer({ kind: 'opds', name: src.name, url: src.url }, feed);
       toast(`${src.name} is in your Library`, { label: 'Open', run: () => open(s.id) }, 'library-add');
     } catch {
-      removeServer(s.id);
       toast('That catalogue didn’t answer. Try again in a while.', undefined, 'cloud-off');
     } finally {
       setAdding(null);
@@ -66,7 +64,7 @@ export default function Sources() {
       setLink('');
       await add({ name: hostOf(found.url), url: found.url, about: '' });
     } else {
-      setProblem(found.kind === 'offline' ? 'That address couldn’t be reached. Check it, and the connection.' : 'There’s no catalogue or source list at that address.');
+      setProblem(found.kind === 'private' ? 'That one asks for a name and password. Add it with Add your server, above.' : found.kind === 'offline' ? 'That address couldn’t be reached. Check it, and the connection.' : 'There’s no catalogue or source list at that address.');
     }
   };
 

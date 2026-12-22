@@ -8,13 +8,13 @@ import { ScrollView, View } from 'react-native';
 
 import { SHELVES, useDiary } from '@/lib/diary';
 import type { Shelf } from '@/lib/diary';
-import { friendById, friendQuotes, keptQuotes, listeningOf, percentOfFriend, profileOf, friendShelf, keptShelf, removeFriend, streakFor, useFriends, weekMinutes } from '@/lib/friends';
+import { canReport, friendById, friendQuotes, keptQuotes, listeningOf, percentOfFriend, profileOf, friendShelf, keptShelf, removeFriend, streakFor, useFriends, weekMinutes } from '@/lib/friends';
 import type { Friend, FriendQuote, ShelfItem } from '@/lib/friends';
 import { badgeOf, titleFor } from '@/lib/growth';
 import { ago } from '@/ui/articles';
 import { RefCover } from '@/ui/diary';
 import { Flame } from '@/ui/flame';
-import { BadgeShelf } from '@/ui/badges';
+import { BadgeCase } from '@/ui/badges';
 import { Favourites } from '@/ui/favs';
 import { CheerButton, CommentButton, FriendFace, Reactions, openFriendBook } from '@/ui/friends';
 import { quotePlace } from '@/ui/quote';
@@ -24,6 +24,7 @@ import { openMenu } from '@/ui/menu';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { Shimmer } from '@/ui/podcast';
 import { Button, Chip, Empty, Icon, Page, RoundButton, SectionHead, Settled, T } from '@/ui/parts';
+import { safetyItems } from '@/ui/safety';
 import { C, F, GUTTER, R, fontFor, hasTamil } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
@@ -109,6 +110,7 @@ export default function FriendPage() {
           }
         },
       },
+      ...(canReport() ? safetyItems({ person: f.id, kind: 'person' }, f.name, { report: `Report ${short}`, title: `Report ${f.name}` }, { blocked: () => router.back() }) : []),
     ]);
 
   const stats = [
@@ -174,8 +176,7 @@ export default function FriendPage() {
 
       {front.length ? (
         <Rise i={2} style={{ marginTop: 28 }}>
-          <SectionHead title="Badges" sub={`${won.length} won`} onPress={won.length > 3 ? () => router.push({ pathname: '/badges', params: { of: f.id } }) : undefined} />
-          <BadgeShelf badges={front} whose={short} friend={more ? f.id : undefined} style={{ marginTop: 14 }} />
+          <BadgeCase badges={front} count={won.length} whose={short} friend={more ? f.id : undefined} onAll={won.length > 3 ? () => router.push({ pathname: '/badges', params: { of: f.id } }) : undefined} />
         </Rise>
       ) : null}
 

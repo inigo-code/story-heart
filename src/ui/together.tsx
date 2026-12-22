@@ -8,7 +8,7 @@ import { ScrollView, View } from 'react-native';
 
 import { recall, remember, shelve, entry as diaryEntry, useDiary } from '@/lib/diary';
 import type { BookRef } from '@/lib/diary';
-import { answerAsk, answerCircle, askFriend, dismissRec, friendById, friendsNow, inviteToCircle, leaveCircle, percentOfFriend, setCircleGoal, weekSoFar } from '@/lib/friends';
+import { answerAsk, answerCircle, askFriend, canReport, dismissRec, friendById, friendsNow, inviteToCircle, leaveCircle, percentOfFriend, setCircleGoal, weekSoFar } from '@/lib/friends';
 import type { Ask, Circle, News, Person, Rec, Together } from '@/lib/friends';
 import { cheerFor } from '@/lib/growth';
 import { useProfile } from '@/lib/profile';
@@ -22,6 +22,7 @@ import { FriendFace } from './friends';
 import { openMenu } from './menu';
 import { Tap, tick } from './motion';
 import { Button, Icon, SectionHead, T } from './parts';
+import { safetyItems } from './safety';
 import { C, GUTTER, R, lift } from './theme';
 import { toast } from './toast';
 
@@ -281,6 +282,11 @@ export function AskCard({ a }: { a: Ask }) {
             {inCommon(a.common)}
           </T>
         </View>
+        {canReport() ? (
+          <Tap onPress={() => openMenu(a.name, safetyItems({ person: a.id, kind: 'person' }, a.name, { report: `Report ${first(a.name)}`, title: `Report ${a.name}` }))} accessibilityRole="button" accessibilityLabel={`More, ${a.name}`} hitSlop={8} scale={0.9} style={{ alignSelf: 'flex-start', width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="more-horiz" size={20} color={C.mute} />
+          </Tap>
+        ) : null}
       </View>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Button small label="Yes" icon="check" onPress={() => answer(true)} busy={busy} style={{ flex: 1 }} />

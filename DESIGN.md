@@ -79,7 +79,7 @@ Static cuts per weight (`tools/fonts/make_fonts.py`); never set `fontWeight`.
   or soft glass on a coloured page; the reader passes its page's own colours as `tone`), side gutter 22.
 - Tab bar: a floating ink pill with five equal places (Home, Library, Articles, Podcasts, Quotes), each an icon with its name
   under it. The open tab sits in an orange capsule, its filled icon and name in near-black; every tab keeps its place,
-  so nothing moves between tabs. No search in the bar: Library, Podcasts and Quotes each have their own. Profile and settings sit behind the round button at the top of Home.
+  so nothing moves between tabs. No search in the bar: Library, Podcasts and Quotes each have their own. You sits behind the round button at the top of Home, and Settings behind the gear at the top of You.
 - Corners (`R`): 6 thumbnails, 10 small tiles, 14 fields, 18 cards, 22 wide cards, 26 sheets, 36 a page's coloured panel;
   buttons, bars and rounds are pills.
 - Sections: serif head with a chevron when it opens more, an optional grey line under it; some sit on the soft band.
@@ -88,8 +88,8 @@ Static cuts per weight (`tools/fonts/make_fonts.py`); never set `fontWeight`.
   bands and quiet fills (search fields, chips, rails, icon wells), never a card: on the page it differed by about 7%
   and the cards read as faint (Inigo, 2026-12-18).
 - **Order on a page:** what there is to see comes first, the settings for it last (Downloads' new-episode settings
-  after the episodes; the goal's books before changing it; the streak's month before its badges; on You, Statistics,
-  Recap and Friends before the reading settings, and Updates beside About, not under Privacy).
+  after the episodes; the goal's books before changing it; the streak's month before its badges; on You nothing to
+  set at all: Settings is its own page, behind the gear and at the foot of You, 2026-12-22).
 - Covers in rows run off the right edge, each standing on a shelf plank. Nothing is drawn over a cover (real covers
   print their title anywhere): an audiobook shows headphones before the author's name under it.
 - Sliders: one `Track` (`src/ui/track.tsx`), an ink rail with a knob that glides to where it is let go; the progress
@@ -180,7 +180,8 @@ apps, build your own version of it and don't fail to be creative"). What is Stor
     never a grey ghost.
   - *Where they are:* on planks, three to a shelf, like the books (`BadgeShelf`). The Badges page (`badges`) opens with the
     reader's title (New reader to Legend of the library, by how many are won), then "Closest to you", then every family.
-    The streak page and You show the latest three and the next one. A tap picks a badge up (`openBadge`): it spins, tilts
+    The streak page shows the latest three and the next one. On a profile (yours or a friend's) they stand in a case
+    (`BadgeCase`): dark in both looks, a lamp behind each one won, dark wood under them, names below, never overlapping. A tap picks a badge up (`openBadge`): it spins, tilts
     under the finger, and says when it was won, or what's left. Up to three can be worn on the profile.
   - *Won once, kept:* the growing families are worked out from the diary, so a run that ends keeps what it won. A surprise is
     kept the day it's won (`src/lib/badges.ts`). Away from the streak they're shown as they're won, never over a book or

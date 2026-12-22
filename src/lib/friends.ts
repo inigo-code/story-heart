@@ -73,7 +73,12 @@ export type Comment = { id: string; author: string; name: string; photoPath: str
 export type CommentNews = { id: string; owner: string; entry: string; author: string; name: string; body: string; at: string; title: string | null };
 export type Ask = { id: string; name: string; common: number; at: string };
 export type Person = { id: string; name: string; common: number; asked: boolean };
-export type More = { profiles: Record<string, FriendProfile>; cheers: Cheer[]; sent: Cheer[]; comments: CommentNews[]; counts: { owner: string; entry: string; n: number }[]; asks: Ask[]; people: Person[] };
+/** Someone you've blocked. */
+export type Blocked = { id: string; name: string; at: string };
+/** What can be reported: someone's comment, reply or review (`ref`: which one), or the person. */
+export type Reported = { person: string; kind: 'comment' | 'reply' | 'review' | 'person'; ref?: string };
+/** `blocks`: missing until the server has friends4.sql, and Report and Block aren't offered. */
+export type More = { profiles: Record<string, FriendProfile>; cheers: Cheer[]; sent: Cheer[]; comments: CommentNews[]; counts: { owner: string; entry: string; n: number }[]; asks: Ask[]; people: Person[]; blocks?: Blocked[] };
 
 /** `more`: null until the server has friends3.sql, and everything that needs it stays off the screen. */
 type State = { friends: Friend[]; feed: FeedItem[]; toMe: ReactionToMe[]; extra: Extra; more: More | null; at: number; user: string | null };
@@ -196,10 +201,10 @@ export async function myCode(reset = false): Promise<string> {
 export const cleanCode = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, '');
 
 /** Add a friend by their code. What happened, in a word, for a plain line on screen. */
-export async function addByCode(code: string): Promise<'added' | 'none' | 'own' | 'many' | 'error'> {
+export async function addByCode(code: string): Promise<'added' | 'none' | 'own' | 'many' | 'blocked' | 'error'> {
   if (!supabase) return 'error';
   const { data, error } = await supabase.rpc('redeem_invite', { invite: cleanCode(code) });
-  if (error) return /too many/i.test(error.message) ? 'many' : /own code/i.test(error.message) ? 'own' : 'error';
+  if (error) return /too many/i.test(error.message) ? 'many' : /own code/i.test(error.message) ? 'own' : /blocked/i.test(error.message) ? 'blocked' : 'error';
   if (!data) return 'none';
   await refreshFriends().catch(() => {});
   return 'added';
@@ -209,17 +214,22 @@ export async function removeFriend(id: string) {
   if (!supabase) return;
   const { error } = await supabase.rpc('remove_friend', { friend: id });
   if (error) throw error;
+  save(without(id));
+  // Someone who shares other friends with you can turn up among people you may know again.
+  refreshFriends().catch(() => {});
+}
+
+/** What's kept, with nothing of this person in it. */
+function without(id: string): State {
   const x = state.extra;
-  save({
+  return {
     ...state,
     friends: state.friends.filter((f) => f.id !== id),
     feed: state.feed.filter((x) => x.user !== id),
     toMe: state.toMe.filter((x) => x.user !== id),
     extra: { ...x, recs: x.recs.filter((r) => r.from !== id), together: x.together.filter((t) => t.partner !== id), replies: x.replies.filter((r) => r.author !== id), quotes: x.quotes.filter((q) => q.user !== id), listening: x.listening.filter((l) => l.user !== id) },
-    more: state.more && { ...state.more, cheers: state.more.cheers.filter((c) => c.user !== id), comments: state.more.comments.filter((c) => c.owner !== id && c.author !== id) },
-  });
-  // Someone who shares other friends with you can turn up among people you may know again.
-  refreshFriends().catch(() => {});
+    more: state.more && { ...state.more, cheers: state.more.cheers.filter((c) => c.user !== id), comments: state.more.comments.filter((c) => c.owner !== id && c.author !== id), asks: state.more.asks.filter((a) => a.id !== id), people: state.more.people.filter((p) => p.id !== id) },
+  };
 }
 
 export type ShelfItem = { entry: FriendEntry; reactions: Reaction[] };
@@ -518,6 +528,31 @@ export async function answerAsk(id: string, accept: boolean) {
   await call('answer_ask', { person: id, accept });
   if (state.more) setMore({ asks: state.more.asks.filter((a) => a.id !== id) });
   if (accept) await refreshFriends().catch(() => {});
+}
+
+// ---------- Report and Block (supabase/friends4.sql) ----------
+
+/** Whether the server can take a report or a block yet. */
+export const canReport = () => !!state.more?.blocks;
+
+/** Block someone: no longer friends, and apart everywhere two people can meet. They aren't told. */
+export async function blockPerson(id: string, name: string) {
+  await call('block_person', { person: id });
+  const s = without(id);
+  save({ ...s, extra: { ...s.extra, circles: s.extra.circles.map((c) => ({ ...c, members: c.members.filter((m) => m.id !== id) })) }, more: s.more && { ...s.more, blocks: [{ id, name, at: new Date().toISOString() }, ...(s.more.blocks ?? []).filter((b) => b.id !== id)] } });
+  refreshFriends().catch(() => {});
+}
+
+export async function unblockPerson(id: string) {
+  await call('unblock_person', { person: id });
+  if (state.more?.blocks) setMore({ blocks: state.more.blocks.filter((b) => b.id !== id) });
+  refreshFriends().catch(() => {});
+}
+
+/** Report something: the server keeps its own copy of the words. A comment goes from what's new at once. */
+export async function report(what: Reported, reason: 'rude' | 'adult' | 'spam' | 'other') {
+  await call('report_content', { person: what.person, kind: what.kind, ref: what.ref ?? '', reason });
+  if (what.kind === 'comment' && state.more) setMore({ comments: state.more.comments.filter((c) => c.id !== what.ref) });
 }
 
 // ---------- What's new for you ----------

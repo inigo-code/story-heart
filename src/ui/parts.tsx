@@ -710,11 +710,14 @@ export function Row({
   onPress,
   divider = true,
   external,
+  on,
 }: {
   icon?: IconName;
   title: string;
   sub?: string;
   value?: string;
+  /** On or off: the row is a switch, and `onPress` turns it. */
+  on?: boolean;
   onPress?: () => void;
   divider?: boolean;
   external?: boolean;
@@ -724,7 +727,8 @@ export function Row({
     <Pressable
       onPress={onPress}
       disabled={!onPress}
-      accessibilityRole={external ? 'link' : onPress ? 'button' : undefined}
+      accessibilityRole={on !== undefined ? 'switch' : external ? 'link' : onPress ? 'button' : undefined}
+      accessibilityState={on !== undefined ? { checked: on } : undefined}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', minHeight: 56, paddingLeft: grouped ? 16 : GUTTER, backgroundColor: pressed ? C.press : 'transparent' })}>
       {icon ? <Icon name={icon} size={22} color={C.ink} /> : null}
       <View
@@ -753,7 +757,11 @@ export function Row({
             {value}
           </T>
         ) : null}
-        {onPress ? <Icon name={external ? 'open-in-new' : 'chevron-right'} size={external ? 18 : 22} color={C.mute} /> : null}
+        {on !== undefined ? (
+          <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+            <Toggle value={on} onChange={() => onPress?.()} label={title} />
+          </View>
+        ) : onPress ? <Icon name={external ? 'open-in-new' : 'chevron-right'} size={external ? 18 : 22} color={C.mute} /> : null}
       </View>
     </Pressable>
   );

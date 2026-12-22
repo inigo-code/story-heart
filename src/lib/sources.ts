@@ -75,7 +75,7 @@ function listOf(data: unknown, url: string): SourceList | null {
   return sources.length ? { url, name: clean(d.name, 80) || hostOf(url), sources, at: Date.now() } : null;
 }
 
-export type Found = { kind: 'list'; list: SourceList } | { kind: 'catalogue'; url: string } | { kind: 'none' } | { kind: 'offline' };
+export type Found = { kind: 'list'; list: SourceList } | { kind: 'catalogue'; url: string } | { kind: 'none' } | { kind: 'private' } | { kind: 'offline' };
 
 /** What an address the reader gave holds: a source list (kept), a catalogue, or neither. */
 export async function readLink(link: string): Promise<Found> {
@@ -86,6 +86,7 @@ export async function readLink(link: string): Promise<Found> {
   let body = '';
   try {
     const res = await fetch(url, { headers: { ...UA, Accept: 'application/json, application/atom+xml, application/xml;q=0.9, */*;q=0.5' }, signal: stop.signal });
+    if (res.status === 401) return { kind: 'private' };
     if (!res.ok) return { kind: 'none' };
     body = (await res.text()).slice(0, 2_000_000);
   } catch {

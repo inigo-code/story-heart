@@ -1,9 +1,12 @@
+// Plain React in this file: it reads the friends' store while drawing, and the React Compiler would keep the first answers.
+'use no memo';
+
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, TextInput, View } from 'react-native';
 
 import { useDiary } from '@/lib/diary';
-import { deleteReply, friendById, keptShelf, refreshFriends, reply, repliesOn, useFriends } from '@/lib/friends';
+import { canReport, deleteReply, friendById, keptShelf, refreshFriends, reply, repliesOn, useFriends } from '@/lib/friends';
 import type { Reply } from '@/lib/friends';
 import { useProfile } from '@/lib/profile';
 import { userId } from '@/lib/sync';
@@ -15,7 +18,8 @@ import { Stars } from '@/ui/log';
 import { openMenu } from '@/ui/menu';
 import { Tap, tick } from '@/ui/motion';
 import { Shimmer } from '@/ui/podcast';
-import { Button, Empty, Icon, Page, T } from '@/ui/parts';
+import { Button, Empty, Icon, Page, RoundButton, T } from '@/ui/parts';
+import { safetyItems } from '@/ui/safety';
 import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 import { openRef } from '@/ui/together';
@@ -91,8 +95,12 @@ export default function Thread() {
       },
     ]);
 
+  const safe = canReport();
+  const aboutReply = (r: Reply) => openMenu(`${f.name}’s reply`, safetyItems({ person: f.id, kind: 'reply', ref: r.id }, f.name, { report: 'Report it', title: 'Report this reply' }, { blocked: () => router.back() }));
+  const aboutThem = () => openMenu(f.name, safetyItems({ person: f.id, kind: 'person' }, f.name, { report: `Report ${f.name.split(' ')[0]}`, title: `Report ${f.name}` }, { blocked: () => router.back() }));
+
   return (
-    <Page title={owner === uid ? `${f.name} on your book` : `With ${f.name}`}>
+    <Page title={owner === uid ? `${f.name} on your book` : `With ${f.name}`} actions={safe ? <RoundButton name="more-horiz" label="More" onPress={aboutThem} /> : undefined}>
       {book ? (
         <Tap onPress={() => openRef(router, book)} accessibilityRole="button" accessibilityLabel={book.title} scale={0.99} style={{ marginHorizontal: GUTTER, flexDirection: 'row', gap: 14, padding: 12, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line }}>
           <RefCover b={book} width={52} />
@@ -127,7 +135,7 @@ export default function Thread() {
           list.map((r) => {
             const you = r.author === uid;
             return (
-              <Tap key={r.id} onLongPress={you ? () => takeBack(r) : undefined} disabled={!you} scale={0.99} accessibilityLabel={`${you ? 'You' : f.name}: ${r.body}`} style={{ flexDirection: you ? 'row-reverse' : 'row', alignItems: 'flex-end', gap: 8 }}>
+              <Tap key={r.id} onLongPress={you ? () => takeBack(r) : safe ? () => aboutReply(r) : undefined} disabled={!you && !safe} scale={0.99} accessibilityLabel={`${you ? 'You' : f.name}: ${r.body}`} style={{ flexDirection: you ? 'row-reverse' : 'row', alignItems: 'flex-end', gap: 8 }}>
                 {you ? <Avatar uri={me.photo} name={me.name || 'You'} size={28} /> : <FriendFace f={f} size={28} />}
                 <View style={{ maxWidth: '78%', borderRadius: R.card, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: you ? C.ink : C.band, gap: 2 }}>
                   <T v="body" color={you ? C.onInk : C.ink}>

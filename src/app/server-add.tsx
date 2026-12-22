@@ -4,7 +4,7 @@ import { View } from 'react-native';
 
 import { libraries, signIn } from '@/lib/abs';
 import { SignIn, feed } from '@/lib/opds';
-import { addServer, hostOf, isHome, removeServer, tidyUrl, unsafe, type ServerKind } from '@/lib/servers';
+import { hostOf, isHome, tidyUrl, tryServer, unsafe, type ServerKind } from '@/lib/servers';
 import { tick } from '@/ui/motion';
 import { Button, Chip, Field, Page, T, type FieldRef } from '@/ui/parts';
 import { C, GUTTER } from '@/ui/theme';
@@ -37,19 +37,19 @@ export default function AddLibrary() {
       setProblem('Plain http:// works only for servers on your home network. For one on the internet, use its https:// address.');
       return;
     }
-    const s = await addServer({ kind, name: name || hostOf(address), url: address, user, secret: pass });
     try {
-      if (kind === 'opds') await feed(s);
-      else {
-        if (!(await signIn(s.url, user, pass))) throw new SignIn();
-        if (!(await libraries(s)).length) throw new Error('no books');
-      }
+      const s = await tryServer({ kind, name: name || hostOf(address), url: address, user, secret: pass }, async (t) => {
+        if (kind === 'opds') return feed(t);
+        if (!(await signIn(t.url, user, pass))) throw new SignIn();
+        if (!(await libraries(t)).length) throw new Error('no books');
+      });
       router.replace({ pathname: '/server/[id]', params: { id: s.id } });
     } catch (e) {
-      removeServer(s.id);
       setProblem(
         e instanceof SignIn
-          ? 'The name or password wasn’t right.'
+          ? user.trim()
+            ? 'The name or password wasn’t right.'
+            : 'This library asks for a name and password. Fill them in below the address.'
           : kind === 'opds'
             ? 'No catalogue answered at that address. Check it’s the OPDS address (Kavita shows it in your user settings), and that the phone can reach the server.'
             : 'No Audiobookshelf answered there, or it has no book library. Check the address and that the phone can reach it.',

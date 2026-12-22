@@ -2,7 +2,7 @@ import { XMLParser } from 'fast-xml-parser';
 
 import { fetchIn, UA } from './net';
 import { hashOf } from './podcasts';
-import { basicAuth, keepList, keptList, type Server } from './servers';
+import { KEYED, basicAuth, keepList, keptList, type Server } from './servers';
 import { ENTITIES } from './xml';
 
 // OPDS catalogues (version 1, Atom): what Kavita, Calibre-Web, Calibre's content server, Komga, COPS and Ubooquity
@@ -85,8 +85,12 @@ const linksOf = (node: Record<string, unknown>, base: string): OpdsLink[] =>
 
 /** A page of the catalogue, and the address it came from (after any redirect, as its links are relative to that). */
 async function fetchPage(server: Server, url: string): Promise<{ body: string; at: string }> {
-  const res = await fetchIn(url, { headers: { ...UA, Accept: 'application/atom+xml, application/xml, text/xml, */*', ...(await basicAuth(server)) } });
-  if (res.status === 401 || res.status === 403) throw new SignIn();
+  const init = { headers: { ...UA, Accept: 'application/atom+xml, application/xml, text/xml, */*', ...(await basicAuth(server, url)) } };
+  let res = await fetchIn(url, init);
+  // Kept without its last slash, which a few servers insist on.
+  if (res.status === 404 && url === server.url && !/[/?#]$|\?/.test(url)) res = await fetchIn(`${url}/`, init);
+  // "Forbidden" from a library with no name to it is a site turning the app away, not one that wants a password.
+  if (res.status === 401 || (res.status === 403 && server.user)) throw new SignIn();
   if (!res.ok) throw new Error(`opds ${res.status}`);
   return { body: await res.text(), at: res.url || url };
 }
@@ -184,7 +188,11 @@ function entryOf(e: Record<string, unknown>, base: string): OpdsEntry {
   const links = linksOf(e, base);
   const files: OpdsEntry['files'] = [];
   let notYet: string | undefined;
-  for (const l of links.filter((x) => x.rel.startsWith('http://opds-spec.org/acquisition'))) {
+  const offers = links.filter((x) => x.rel.startsWith('http://opds-spec.org/acquisition'));
+  // Books here are free to open and keep: one its library sells, lends or gives a sample of isn't offered as one.
+  const free = offers.filter((x) => !/\/(buy|borrow|subscribe|sample|preview)$/.test(x.rel));
+  if (offers.length && !free.length) notYet = 'Its library lends or sells this one, so it doesn’t open here.';
+  for (const l of free) {
     const k = KINDS.findIndex((x) => x.type.test(l.type));
     if (k >= 0) files.push({ href: l.href, type: l.type, ext: KINDS[k]!.ext });
     else notYet = notYet ?? NOT_YET.find((x) => x.type.test(l.type))?.why;
@@ -199,7 +207,8 @@ function entryOf(e: Record<string, unknown>, base: string): OpdsEntry {
     author: authors.join(', '),
     summary: strip(text(e.summary) || text(e.content)).slice(0, 600),
     cover: cover?.href,
-    feed: files.length || notYet ? undefined : nav?.href,
+    // A book in no kind of file read here is still a book: its other links (its author, its page) aren't a shelf.
+    feed: offers.length ? undefined : nav?.href,
     files,
     notYet: files.length ? undefined : notYet,
   };
@@ -213,7 +222,7 @@ export const searchUrl = (template: string, q: string) => template.replace('{sea
 /** Kavita's OPDS address holds its API key: https://host/api/opds/<key>. */
 const KAVITA = /^(https?:\/\/.+?)\/api\/opds\/([^/]+)/i;
 
-export const isKavita = (url: string) => KAVITA.test(url);
+export const isKavita = (url: string) => KEYED.test(url);
 
 /** The series, volume and chapter in one of Kavita's download links. */
 export function kavitaRef(href: string): string | undefined {

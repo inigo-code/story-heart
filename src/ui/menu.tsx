@@ -1,5 +1,5 @@
 import { useState, useSyncExternalStore } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SheetBackdrop, SheetModal, SheetPressable, tick } from './motion';
@@ -10,14 +10,16 @@ import { C, F, GUTTER, R, inputFont } from './theme';
 // A page's More: a short sheet of what can be done with the thing on screen (a book, a show), opened from anywhere with
 // `openMenu`. Every line does something; a line that would only say "later" isn't added.
 
-export type MenuItem = { icon: IconName; label: string; onPress: () => void };
+/** No `icon` when the lines are answers to one question. */
+export type MenuItem = { icon?: IconName; label: string; onPress: () => void };
 
-let open: { title: string; items: MenuItem[] } | null = null;
+let open: { title: string; items: MenuItem[]; sub?: string } | null = null;
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((l) => l());
 
-export function openMenu(title: string, items: MenuItem[]) {
-  open = { title, items };
+/** `sub`: what choosing here would do, when the lines alone don't say it. */
+export function openMenu(title: string, items: MenuItem[], sub?: string) {
+  open = { title, items, sub };
   notify();
 }
 
@@ -29,6 +31,7 @@ function close() {
 /** Mounted once at the root. */
 export function MenuHost() {
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const m = useSyncExternalStore(
     (l) => {
       listeners.add(l);
@@ -43,26 +46,33 @@ export function MenuHost() {
         {m ? (
           <SheetPressable style={{ backgroundColor: C.page, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, paddingTop: 10, paddingBottom: insets.bottom + 14 }}>
             <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: R.pill, backgroundColor: C.line, marginBottom: 12 }} />
-            <T v="label" color={C.ink2} numberOfLines={1} style={{ paddingHorizontal: GUTTER, marginBottom: 6 }}>
+            <T v="label" color={m.sub ? C.ink : C.ink2} numberOfLines={m.sub ? 2 : 1} style={{ paddingHorizontal: GUTTER, marginBottom: m.sub ? 4 : 6 }}>
               {m.title}
             </T>
-            {m.items.map((it) => (
-              <Pressable
-                key={it.label}
-                onPress={() => {
-                  tick();
-                  close();
-                  // After the sheet has gone, so a page it opens or a sheet it asks for isn't under this one.
-                  setTimeout(it.onPress, 180);
-                }}
-                accessibilityRole="button"
-                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 56, paddingHorizontal: GUTTER, backgroundColor: pressed ? C.press : 'transparent' })}>
-                <Icon name={it.icon} size={24} color={C.ink} />
-                <T v="bodyM" style={{ flex: 1 }}>
-                  {it.label}
-                </T>
-              </Pressable>
-            ))}
+            {m.sub ? (
+              <T v="meta" color={C.ink2} style={{ paddingHorizontal: GUTTER, marginBottom: 10 }}>
+                {m.sub}
+              </T>
+            ) : null}
+            <ScrollView style={{ flexGrow: 0, maxHeight: Math.round(height * 0.6) }} bounces={false}>
+              {m.items.map((it, k) => (
+                <Pressable
+                  key={`${k}:${it.label}`}
+                  onPress={() => {
+                    tick();
+                    close();
+                    // After the sheet has gone, so a page it opens or a sheet it asks for isn't under this one.
+                    setTimeout(it.onPress, 180);
+                  }}
+                  accessibilityRole="button"
+                  style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 56, paddingHorizontal: GUTTER, backgroundColor: pressed ? C.press : 'transparent' })}>
+                  {it.icon ? <Icon name={it.icon} size={24} color={C.ink} /> : null}
+                  <T v="bodyM" style={{ flex: 1 }}>
+                    {it.label}
+                  </T>
+                </Pressable>
+              ))}
+            </ScrollView>
           </SheetPressable>
         ) : null}
       </SheetBackdrop>
