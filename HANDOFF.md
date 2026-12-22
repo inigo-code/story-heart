@@ -73,6 +73,15 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **Unglue.it is on by default (2026-12-22; What's new 29, NOT SENT).** Inigo: "Turn on Unglue.it by default." Every Net Library starts with it, new
+  readers' and old (`UNGLUE_IT`, `GIVEN` in `servers.ts`), put there once, so one taken off stays off, here and on the reader's other phones. It is
+  never asked for anything by itself (no daily count: it doesn't say one), only when opened or searched, and as it came it isn't sent to the account.
+  Search always offers "Search Unglue.it" last. In Net Library it shows under Free catalogues, not Your servers.
+  - **Tested:** 19 checks on made-up phones (new, own server, already added, taken off, another phone); on the emulator an update brought it back once,
+    it opened, came off, and stayed off after a restart. Dark look and 200% text not looked at again (no new parts, only words).
+  - **Before sending:** the privacy page needs a line, `store/privacy-unglue.md` (ask Inigo with the update).
+  - **For Inigo to know:** some of its books are CC NonCommercial. They come from Unglue.it's own catalogue, not from Story Heart, but it's now there
+    without the reader adding it, so it's nearer the line in START-HERE.md ("NonCommercial books: options", route 1).
 - **What's new 28 sent 2026-12-22** (preview and production, all three runtimes; pushed), with Inigo's yes, and the privacy page's reporting and
   blocking lines published first. Inigo ran `supabase/friends4.sql` from the phone the same evening (checked signed
   out: all there, all refuse), so Report and Block are on.
@@ -84,7 +93,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
     A report keeps the server's own copy of the words (table `content_reports`; set `handled_at` when dealt with).
   - **To be told of a report:** `story-heart-reports.yml` in the private `prompt-heart-backups` repo asks `reports_open()` every morning (about 09:11 IST)
     and fails on the job "A report is waiting" when it isn't 0, so GitHub emails Inigo, daily until `handled_at` is filled in. Added 2026-12-22; run
-    once for real (passed) and once as a test (its Run workflow has a test box).
+    once for real (passed) and once as a test, whose email arrived (its Run workflow has a test box).
   - **Tested:** 23 checks of the SQL on this computer (`tools/server-test`), the app on the emulator with made-up people, 200% text. Not with two real
     accounts, nor on a phone.
 - **Settings page and badge case (2026-12-22; What's new 28).** Inigo: "Why there is no separate settings page", and the badges were

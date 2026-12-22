@@ -11,6 +11,7 @@ import { findBooks } from '@/lib/booksearch';
 import { fromCatalog, remember } from '@/lib/diary';
 import type { BookRef } from '@/lib/diary';
 import { searchLibraries, type LibraryFound } from '@/lib/librarySearch';
+import { slowSearch } from '@/lib/opds';
 import { nameOf, useServers } from '@/lib/servers';
 import { BookCover } from '@/ui/books';
 import { RefCover, ShelfButton } from '@/ui/diary';
@@ -80,7 +81,7 @@ function useInLibraries(q: string) {
     };
   }, [term, servers]);
   if (term.length < 2 || !servers.length) return { loading: false, found: [] as LibraryFound[] };
-  return state?.term === term ? { loading: false, found: state.found } : { loading: true, found: [] as LibraryFound[] };
+  return state?.term === term ? { loading: false, found: state.found } : { loading: servers.some((s) => !slowSearch(s)), found: [] as LibraryFound[] };
 }
 
 /** How many of a library's books show here before its own page. */
@@ -271,7 +272,7 @@ export default function Search() {
                     <ActivityIndicator size="small" color={C.mute} />
                   </View>
                 ) : (
-                  <Head title="In your libraries" sub="From the catalogues and servers you added" />
+                  <Head title="In your libraries" sub="From your Net Library" />
                 )}
                 {mine.found.map((f) => (
                   <View key={f.server.id}>

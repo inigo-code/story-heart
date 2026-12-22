@@ -1,8 +1,9 @@
 // "What's new" after every update (Heart Apps rule): bump `id` and write its lines with each release or eas update.
 
 export const WHATS_NEW = {
-  id: 28,
+  id: 29,
   lines: [
+    'Unglue.it’s free ebooks are in your Net Library now, with a search box: novels, history, science and more. Don’t want it? Hold its card in Library to take it off.',
     'Friends can say more: comment on a book on a friend’s shelves, for all of their friends to read, or write to them alone. Yours to delete at any time.',
     'Cheer a friend’s new badge, or just say hello, from their page or from Friends.',
     'A friend’s page shows their favourites, their badges and the books you’ve both read, with both your stars. You choose what yours shows, in Your profile.',
@@ -16,7 +17,6 @@ export const WHATS_NEW = {
     'Your shelves can be sorted by title, author or stars, and a long shelf has a box to find a book in.',
     'Moved a book to the wrong shelf? Tap Undo, and it goes back with its place, dates and stars.',
     'Sudar asks after the book you’re reading, is proud the day you finish one, and leaves its own notes among your reading reminders.',
-    'Fixed: Unglue.it, in Net Library, asked for a key. It has none, opens straight away, and has a search box now.',
     'Net Library is safer: your name and password go only to your own library, never to a site it links to, and adding a library again while it’s down no longer loses it.',
     'Fixed: long Tamil novels such as Ponniyin Selvan stopped before they were all here. They now download to the end, and if the connection drops, Try again goes on from where it stopped.',
     'Reading aloud no longer stops at “Mrs.” or at an initial, and looking up a small word such as “he” or “thou” says what it means.',

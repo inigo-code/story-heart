@@ -10,7 +10,7 @@ import { refreshCounts } from '@/lib/serverCount';
 import { useSettings } from '@/lib/settings';
 import { audioPlayable, bookOf, isComic, rescanAudio, useMyBooks, type MyAudio } from '@/lib/mybooks';
 import { play } from '@/lib/player';
-import { hostOf, nameOf, removeServer, renameServer, useServers } from '@/lib/servers';
+import { hostOf, nameOf, ownServer, removeServer, renameServer, useServers } from '@/lib/servers';
 import type { Book } from '@/lib/catalog';
 import { BookCover, BookRow, BookTile, CollectionCard } from '@/ui/books';
 import { Cover, artFor, toneOf } from '@/ui/cover';
@@ -133,7 +133,7 @@ function NetLibrary() {
   }, [servers.length]);
   return (
     <Rise i={1} style={{ marginTop: 26 }}>
-      <SectionHead title="Net Library" sub={servers.length ? 'Your own servers and catalogues' : 'Your Calibre, Kavita, Komga or Audiobookshelf, and free catalogues'} />
+      <SectionHead title="Net Library" sub={servers.some(ownServer) ? 'Your own servers and catalogues' : 'Free catalogues, and your Calibre, Kavita, Komga or Audiobookshelf'} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 14, gap: 12 }}>
         {servers.map((sv) => (
           <Tap
@@ -147,7 +147,7 @@ function NetLibrary() {
               ]);
             }}
             accessibilityRole="button"
-            accessibilityLabel={`${nameOf(sv)}, ${sv.count ? `${sv.count} ${sv.kind === 'abs' ? 'titles' : 'books'}` : sv.kind === 'abs' ? 'audiobooks and podcasts' : 'books and comics'}`}
+            accessibilityLabel={`${nameOf(sv)}, ${sv.count ? `${sv.count} ${sv.kind === 'abs' ? 'titles' : 'books'}` : sv.kind === 'abs' ? 'audiobooks and podcasts' : ownServer(sv) ? 'books and comics' : 'free ebooks'}`}
             scale={0.97}
             style={styles.net}>
             <View style={styles.netIcon}>
@@ -158,7 +158,7 @@ function NetLibrary() {
                 {nameOf(sv)}
               </T>
               <T v="meta" color={C.ink2} numberOfLines={1}>
-                {sv.count ? `${sv.count.toLocaleString('en-IN')} ${sv.kind === 'abs' ? (sv.count === 1 ? 'title' : 'titles') : sv.count === 1 ? 'book' : 'books'}` : sv.kind === 'abs' ? 'Audiobooks, podcasts' : 'Books, comics'}
+                {sv.count ? `${sv.count.toLocaleString('en-IN')} ${sv.kind === 'abs' ? (sv.count === 1 ? 'title' : 'titles') : sv.count === 1 ? 'book' : 'books'}` : sv.kind === 'abs' ? 'Audiobooks, podcasts' : ownServer(sv) ? 'Books, comics' : 'Free ebooks'}
               </T>
             </View>
           </Tap>

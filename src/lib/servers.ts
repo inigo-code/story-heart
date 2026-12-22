@@ -16,6 +16,16 @@ export type ServerKind = 'opds' | 'abs';
 export type Server = { id: string; kind: ServerKind; name: string; url: string; user?: string; at: number; /** The reader's own name for it. */ label?: string; /** How many books it holds, and when that was counted. */ count?: number; countedAt?: number };
 
 const KEY = 'servers';
+
+/** The free catalogue every Net Library starts with. Put there once (`GIVEN`), so one taken off stays off, and never
+ * asked for anything until the reader opens or searches it. `at` 0: as it came, so it doesn't go to the account. */
+export const UNGLUE_IT = { name: 'Unglue.it', url: 'https://unglue.it/api/opds/' };
+const GIVEN = 'servers.given';
+const idOf = (kind: ServerKind, url: string, user = '') => `srv-${hashOf(`${kind}|${url}|${user}`)}`;
+const isUnglue = (s: Server) => s.kind === 'opds' && s.url === tidyUrl(UNGLUE_IT.url);
+/** Whether a library is one of the reader's own, not the one that came with Story Heart. */
+export const ownServer = (s: Server) => !isUnglue(s);
+
 let list: Server[] = load();
 const listeners = new Set<() => void>();
 /** Passwords read this session (the secure store is slow to ask each time). */
@@ -23,7 +33,13 @@ const secrets = new Map<string, string>();
 
 function load(): Server[] {
   try {
-    return JSON.parse(storage.getItemSync(KEY) ?? '[]') as Server[];
+    const kept = JSON.parse(storage.getItemSync(KEY) ?? '[]') as Server[];
+    if (storage.getItemSync(GIVEN)) return kept;
+    const url = tidyUrl(UNGLUE_IT.url);
+    const next: Server[] = kept.some(isUnglue) ? kept : [...kept, { id: idOf('opds', url), kind: 'opds', name: UNGLUE_IT.name, url, at: 0 }];
+    storage.setItemSync(KEY, JSON.stringify(next));
+    storage.setItemSync(GIVEN, '1');
+    return next;
   } catch {
     return [];
   }
@@ -98,7 +114,7 @@ export function tidyUrl(url: string) {
 
 export async function addServer(s: { kind: ServerKind; name: string; url: string; user?: string; secret?: string }): Promise<Server> {
   const url = tidyUrl(s.url);
-  const id = `srv-${hashOf(`${s.kind}|${url}|${s.user ?? ''}`)}`;
+  const id = idOf(s.kind, url, s.user);
   const server: Server = { id, kind: s.kind, name: s.name.trim() || hostOf(url), url, user: s.user?.trim() || undefined, at: Date.now() };
   await keepSecret(id, s.secret ?? '');
   save([...list.filter((x) => x.id !== id), server]);
@@ -232,7 +248,7 @@ syncable('server', {
     const next: Server = { ...had, id, kind: r.kind, name: String(r.name ?? ''), url, user: r.user || undefined, at: Number(r.at) || Date.now(), label: r.label || undefined };
     save(had ? list.map((x) => (x.id === id ? next : x)) : [...list, next]);
   },
-  all: () => Object.fromEntries(list.map((s) => [s.id, s.at])),
+  all: () => Object.fromEntries(list.filter((s) => s.at || s.label).map((s) => [s.id, s.at])),
 });
 
 /** A list from a server as it was last seen, kept with the app's data, so its page shows at once. */

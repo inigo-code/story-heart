@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, TextInput, View } from 'react-native';
 
 import { feed } from '@/lib/opds';
-import { tryServer, hostOf, nameOf, tidyUrl, useServers } from '@/lib/servers';
+import { tryServer, hostOf, nameOf, ownServer, tidyUrl, useServers } from '@/lib/servers';
 import { SUGGESTED, readLink, removeList, useSourceLists, type Source } from '@/lib/sources';
 import { tick } from '@/ui/motion';
 import { Button, Icon, Page, Row, SectionHead, T, type IconName } from '@/ui/parts';
@@ -25,6 +25,8 @@ const BUILT_IN: { icon: IconName; name: string; line: string }[] = [
 export default function Sources() {
   const router = useRouter();
   const servers = useServers();
+  // Unglue.it, there from the start, shows under Free catalogues.
+  const own = servers.filter(ownServer);
   const lists = useSourceLists();
   const [link, setLink] = useState('');
   const [reading, setReading] = useState(false);
@@ -74,7 +76,7 @@ export default function Sources() {
     return (
       <View key={src.url} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: GUTTER, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }}>
         <View style={{ flex: 1 }}>
-          <T v="bodyM">{src.name}</T>
+          <T v="bodyM">{there?.label ?? src.name}</T>
           {src.about ? (
             <T v="meta" color={C.ink2} style={{ marginTop: 2 }}>
               {src.about}
@@ -105,13 +107,13 @@ export default function Sources() {
     <Page title="Net Library">
       <SectionHead title="Your servers" sub="Komga, Kavita, Calibre-Web, Calibre and Audiobookshelf" style={{ marginTop: 8 }} />
       <View style={{ marginTop: 6 }}>
-        {servers.map((s, i) => (
+        {own.map((s, i) => (
           <Row key={s.id} icon={s.kind === 'abs' ? 'headphones' : 'dns'} title={nameOf(s)} sub={hostOf(s.url)} divider={i > 0} onPress={() => open(s.id)} />
         ))}
-        <Row icon="add" title="Add your server" sub="With its address, and a name and password if it asks" divider={servers.length > 0} onPress={() => router.push('/server-add')} />
+        <Row icon="add" title="Add your server" sub="With its address, and a name and password if it asks" divider={own.length > 0} onPress={() => router.push('/server-add')} />
       </View>
 
-      <SectionHead title="Free catalogues" sub="Add one and it sits in your Net Library, in Library." style={{ marginTop: 26 }} />
+      <SectionHead title="Free catalogues" sub="In your Net Library, in Library. Hold one there to take it off." style={{ marginTop: 26 }} />
       <View style={{ marginTop: 6 }}>{SUGGESTED.map(sourceRow)}</View>
 
       {lists.map((l) => (

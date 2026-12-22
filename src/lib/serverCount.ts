@@ -1,5 +1,5 @@
 import { bookCount as absCount } from './abs';
-import { bookCount as opdsCount } from './opds';
+import { bookCount as opdsCount, slowSearch } from './opds';
 import { servers, setCount } from './servers';
 
 // How many books each Net Library holds, for its card in Library: asked behind the page, one server at a time, at most
@@ -14,6 +14,8 @@ export async function refreshCounts() {
   busy = true;
   try {
     for (const s of servers()) {
+      // Unglue.it never says how many it holds, and every reader has it: it isn't asked.
+      if (slowSearch(s)) continue;
       if (s.countedAt && Date.now() - s.countedAt < DAY) continue;
       try {
         const n = s.kind === 'abs' ? await absCount(s) : await opdsCount(s);

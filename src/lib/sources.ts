@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 import { UA } from './net';
-import { hostOf, tidyUrl, unsafe } from './servers';
+import { UNGLUE_IT, hostOf, tidyUrl, unsafe } from './servers';
 import { storage } from './storage';
 
 // Sources: where Story Heart finds books, comics and audiobooks besides its own free library. The comic apps (Kotatsu,
@@ -18,7 +18,7 @@ export type SourceList = { url: string; name: string; sources: Source[]; at: num
 
 /** Free catalogues Story Heart suggests: open about what they are, and free to read. */
 export const SUGGESTED: Source[] = [
-  { name: 'Unglue.it', url: 'https://unglue.it/api/opds/', about: 'Free ebooks under open licences, most of them Creative Commons: novels, history, science and more.' },
+  { ...UNGLUE_IT, about: 'Free ebooks under open licences, most of them Creative Commons: novels, history, science and more.' },
 ];
 
 const KEY = 'source-lists';
