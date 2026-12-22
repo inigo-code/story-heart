@@ -82,7 +82,14 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   newspaper's), no Superman, Batman, Captain Marvel, Blue Beetle, Daredevil, Black Terror; no heroes in the store listing.
   `pack.py <series>` makes one .cbz an issue (1080 px WebP); upload them to the `picture-books` release, then
   `make_comics.py --packed`. Without `--packed` an issue comes page by page from the Archive, in about 46 s.
-  Order to send: packs to GitHub, covers (`cx-crack-*`, `cx-smash-*`) and the privacy line to the site, then the update.
+  Each issue has two homes: the one file on GitHub and its pages on the Archive. On 2026-12-22 every GitHub release file (ours, the
+  picture books and the 1.0.2 APK alike) went from 7 MB/s to 40 KB/s within minutes here, so `fetchComic` (bookFiles.ts) asks
+  GitHub first and, when it crawls for 6 s, the Archive too, and keeps whichever will be here sooner. The picture books and the
+  APK have no second home. The comic opener tells CBZ from CBT by its first bytes. The packs, covers and the privacy line are online.
+  Panel by panel was measured on all 1,058 packed pages (`reader/comicLook.js`): a cut with ink near both ends runs through a
+  panel's frame, so it's a balloon, not a gutter; panels are put in reading order after the cutting; a cover is one picture; a
+  mid-tone edge is art, not paper. Text pages still cut into paragraphs, and a few crowded or round-panelled pages cut oddly.
+  The gesture tests need the Browser pane showing: hidden, its animations stall and they fail.
   Next to look over: Hit, Feature, Modern Comics, Forbidden Worlds (`fetch_ia.py` carries on where it stopped).
   Seen once in the emulator, by links only: three links in a few seconds while a heavy comic was opening left the reader on top of the
   next page, then a blank page (“tile memory limits exceeded”). Tapping, Back while it opens and the next issue are all fine.

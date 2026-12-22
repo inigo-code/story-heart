@@ -114,7 +114,9 @@ export class Pages {
         for (let i = 0, j = 0; i < g.length; i++, j += 4) g[i] = (d[j] * 77 + d[j + 1] * 150 + d[j + 2] * 29) >> 8
         const trim = trimOf(g, w, h)
         if (this.how.trim) page.trim = trim
-        if (this.how.panels) page.panels = panelsOf(g, w, h, trim, this.how.dir === 'rtl')
+        // A comic book's cover is one picture, however its title and boxes happen to fall.
+        const cover = page.i === 0 && this.files.length > 8
+        if (this.how.panels) page.panels = cover ? [trim] : panelsOf(g, w, h, trim, this.how.dir === 'rtl')
     }
 
     /** Let go of the pages far from the one in view. */

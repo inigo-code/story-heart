@@ -81,7 +81,9 @@ const sliced = async (loader, files) => {
  * this book ({ dir, strip }), when they made one.
  */
 export async function openComic(file, name, chosen) {
-    const loader = /\.cbt$/i.test(name) ? await tarLoader(file) : await zipLoader(file)
+    // Told by its first bytes: a comic of the library comes as either, under one name.
+    const head = new Uint8Array(await file.slice(0, 2).arrayBuffer())
+    const loader = head[0] === 0x50 && head[1] === 0x4b ? await zipLoader(file) : await tarLoader(file)
     const files = pageNames(loader.entries.map((e) => e.filename))
     if (!files.length) throw new Error('No pages in this comic')
     const infoName = loader.entries.map((e) => e.filename).find((n) => /(^|\/)comicinfo\.xml$/i.test(n))

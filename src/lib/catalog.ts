@@ -695,11 +695,13 @@ function pepperCarrot() {
 // whose copyright wasn't renewed (read from the Internet Archive a page at a time), and newspaper comics and strips laid
 // out for a phone and kept with the picture books' files. Only issues looked through page by page are in it.
 // An issue: its number, its name on the shelf, year, and where it is: pages of the Archive's item (first, last, those left
-// out), pictures by name under the series' `base`, or one comic file there. They carry the comics tag alone, or hundreds of issues would fill the
+// out), or pictures by name under the series' `base`; one file there holds them all, when there is one, and comes first (bookFiles.ts, `fetchComic`). They carry the comics tag alone, or hundreds of issues would fill the
 // shelves of books for fantasy and adventure.
 
-type CxPages = { item: string; from: number; to: number; out?: number[]; w?: number } | { list: string[] } | { cbz: string; n: number; kb: number };
-type CxIssue = [n: number, title: string, year: string, pages: CxPages, about?: string];
+type CxPages = { item: string; from: number; to: number; out?: number[]; w?: number } | { list: string[] };
+/** The same pages in one file as well, under the series' `base`: its name and its size in KB. */
+type CxFile = { cbz?: string; kb?: number };
+type CxIssue = [n: number, title: string, year: string, pages: CxPages & CxFile, about?: string];
 type CxSeries = { id: string; name: string; author: string; line: string; about: string; source: string; licence: string; base?: string; issues: CxIssue[] };
 type CxData = { made: string; series: CxSeries[] };
 
@@ -714,12 +716,10 @@ function moreComics() {
       const urls =
         'list' in pages
           ? pages.list.map((p) => s.base + p)
-          : 'item' in pages
-            ? Array.from({ length: pages.to - pages.from + 1 }, (_, i) => pages.from + i)
-                .filter((p) => !pages.out?.includes(p))
-                .map((p) => `${IA_FILES}/${pages.item}/page/n${p}_w${pages.w ?? 1200}.jpg`)
-            : undefined;
-      const count = 'cbz' in pages ? pages.n : urls!.length;
+          : Array.from({ length: pages.to - pages.from + 1 }, (_, i) => pages.from + i)
+              .filter((p) => !pages.out?.includes(p))
+              .map((p) => `${IA_FILES}/${pages.item}/page/n${p}_w${pages.w ?? 1200}.jpg`);
+      const count = urls.length;
       return {
         id,
         title,
@@ -736,9 +736,9 @@ function moreComics() {
         art: artFor(id),
         cover: realCover(id),
         pages: urls,
-        epub: 'cbz' in pages ? s.base + pages.cbz : undefined,
-        size: 'cbz' in pages ? pages.kb : undefined,
-        file: `${id}.${'cbz' in pages ? 'cbz' : 'cbt'}`,
+        epub: pages.cbz ? s.base + pages.cbz : undefined,
+        size: pages.kb,
+        file: `${id}.cbt`,
       };
     }),
   );

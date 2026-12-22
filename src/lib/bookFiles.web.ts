@@ -32,6 +32,9 @@ export async function fetchPages(_id: string, _urls: string[], _onProgress?: (pa
   throw new Error('not a book');
 }
 
+/** A comic kept in two places comes from the first here (the pages' home doesn't allow another site to ask). */
+export const fetchComic = (id: string, url: string, _urls: string[], onProgress?: (part: number) => void) => fetchBook(id, url, onProgress);
+
 /** The cache can't be asked synchronously; the downloads list is trusted, and a missing book reads as null. */
 export const hasBook = (_id: string) => true;
 

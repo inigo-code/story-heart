@@ -39,6 +39,8 @@ export function trimOf(g, w, h) {
 
 // How far a gutter may lean across the page, in the small copy's pixels: scans are rarely quite straight.
 const LEANS = [0, 2, -2, 4, -4, 6, -6]
+// How near a line's end a panel's frame is looked for, as a part of the line.
+const FRAME = 0.09
 
 /**
  * The page's panels in reading order (`rtl` for manga), as parts of the page from 0 to 1. The page is cut along its empty
@@ -57,6 +59,8 @@ export function panelsOf(g, w, h, trim, rtl = false) {
     for (let y = y0; y < y1; y += 2) for (const x of [x0 + 1, x0 + 3, x1 - 2, x1 - 4]) ring.push(g[y * w + x])
     const paper = median(ring)
     if (ring.filter((v) => Math.abs(v - paper) < 30).length / ring.length < 0.5) return whole
+    // Paper is light, or black: a shade between is a picture to the edge (a sky, the sea).
+    if (paper > 45 && paper < 130) return whole
     // Faint or heavy printing splits better at another strength: the first that gives a page of panels, else the best.
     let best = whole
     for (const strength of [34, 22, 52]) {
@@ -67,32 +71,55 @@ export function panelsOf(g, w, h, trim, rtl = false) {
     // A piece still a third of the page may hold panels whose gutter something crosses (a balloon, a leaning line):
     // looked at again on its own, less strictly.
     const page = whole[0].w * whole[0].h
-    return best.flatMap((r) => {
+    const all = best.flatMap((r) => {
         if (best.length < 2 || r.w * r.h < page * 0.3) return [r]
         const box = { x0: Math.max(x0, Math.round(r.x * w)), y0: Math.max(y0, Math.round(r.y * h)), x1: Math.min(x1, Math.round((r.x + r.w) * w)), y1: Math.min(y1, Math.round((r.y + r.h) * h)) }
         for (const [strength, loose] of [[34, 0.09], [22, 0.09], [52, 0.09], [34, 0.15], [52, 0.15]]) {
             const found = cutPage(g, w, h, box, paper, strength, rtl, loose, page * w * h)
             if (found.length > 1) return found
         }
-        return [r]
+        // Rows held together by a dark scan's edges, taken for frames: cut after all, when what comes of it is panel sized.
+        const rows = r.w * r.h < page * 0.45 ? [] : cutPage(g, w, h, box, paper, 34, rtl, 0.035, page * w * h, false)
+        return rows.length > 1 && rows.every((q) => q.w * q.h > page * 0.09) ? rows : [r]
     })
+    return inOrder(all, rtl)
 }
 
-function cutPage(g, w, h, { x0, y0, x1, y1 }, paper, strength, rtl, loose = 0.035, page = (x1 - x0) * (y1 - y0)) {
+/** Panels as they're read: the first is one with nothing wholly above it, the leftmost (or rightmost, for manga) of those. */
+function inOrder(list, rtl) {
+    const left = [...list]
+    const out = []
+    while (left.length) {
+        const free = left.filter((a) => !left.some((b) => b !== a && b.y + b.h <= a.y + 0.04 && b.y < a.y))
+        const next = free.reduce((a, b) => ((rtl ? b.x + b.w > a.x + a.w : b.x < a.x) ? b : a), free[0] ?? left[0])
+        out.push(next)
+        left.splice(left.indexOf(next), 1)
+    }
+    return out
+}
+
+function cutPage(g, w, h, { x0, y0, x1, y1 }, paper, strength, rtl, loose = 0.035, page = (x1 - x0) * (y1 - y0), frames = true) {
     const ink = new Uint8Array(w * h)
     for (let i = 0; i < ink.length; i++) ink[i] = Math.abs(g[i] - paper) > strength ? 1 : 0
 
-    // How much of a line across (or down) a part is ink, along the lean that finds least.
+    // How much of a line across (or down) a part is ink, along the lean that finds least. A line with ink near both its ends
+    // runs through a panel's frame: a white balloon or caption inside it, not a gutter.
     const across = (r, y) => {
         let best = 1
         const n = r.x1 - r.x0
         for (const lean of LEANS) {
             const k = (lean * n) / w
+            const end = n * FRAME
             let c = 0
+            let ends = 0
             for (let x = r.x0; x < r.x1; x++) {
                 const yy = Math.round(y + k * ((x - r.x0) / n - 0.5))
-                if (yy >= r.y0 && yy < r.y1 && ink[yy * w + x] && ++c >= best * n) break
+                if (yy < r.y0 || yy >= r.y1 || !ink[yy * w + x]) continue
+                if (x - r.x0 < end) ends |= 1
+                else if (r.x1 - x <= end) ends |= 2
+                if (++c >= best * n) break
             }
+            if (frames && ends === 3) continue
             best = Math.min(best, c / n)
             if (!best) break
         }
@@ -103,11 +130,17 @@ function cutPage(g, w, h, { x0, y0, x1, y1 }, paper, strength, rtl, loose = 0.03
         const n = r.y1 - r.y0
         for (const lean of LEANS) {
             const k = (lean * n) / h
+            const end = n * FRAME
             let c = 0
+            let ends = 0
             for (let y = r.y0; y < r.y1; y++) {
                 const xx = Math.round(x + k * ((y - r.y0) / n - 0.5))
-                if (xx >= r.x0 && xx < r.x1 && ink[y * w + xx] && ++c >= best * n) break
+                if (xx < r.x0 || xx >= r.x1 || !ink[y * w + xx]) continue
+                if (y - r.y0 < end) ends |= 1
+                else if (r.y1 - y <= end) ends |= 2
+                if (++c >= best * n) break
             }
+            if (frames && ends === 3) continue
             best = Math.min(best, c / n)
             if (!best) break
         }

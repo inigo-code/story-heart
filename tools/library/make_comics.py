@@ -31,7 +31,7 @@ covers = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(covers)
 
 # With --packed, the old comics come from the app's own files on GitHub (comics-work/pack.py makes them; upload them first),
-# one file an issue: seconds, where the Archive takes most of a minute for its pages. Without it, from the Archive.
+# one file an issue, with the Archive's pages for when GitHub crawls (src/lib/bookFiles.ts, fetchComic). Without it, from the Archive alone.
 PACKED = '--packed' in sys.argv
 RELEASE = 'https://github.com/inigo-code/story-heart/releases/download/picture-books/'
 MFT = 'https://www.peppercarrot.com/0_sources/miniFantasyTheater/low-res/panels/'
@@ -159,7 +159,7 @@ def old(s, picks):
             pages['w'] = s['w'][n]
         pack = WORK / 'packs' / f'{s["key"].lower()}-{n}.cbz'
         if PACKED and pack.exists():
-            pages = {'cbz': pack.name, 'n': last + 1 - len(out), 'kb': pack.stat().st_size // 1024}
+            pages |= {'cbz': pack.name, 'kb': pack.stat().st_size // 1024}
         issues.append([n, f'{s["name"]} {n}', str(year), pages, about])
     return {
         **{k: s[k] for k in ('id', 'name', 'author', 'line', 'about')},
@@ -193,7 +193,7 @@ def main():
             tones[f'cx-{s["id"]}-{i[0]}'] = covers.tone(im)
     (LIB / 'comicCovers.json').write_text(json.dumps(tones, indent=0) + '\n', encoding='utf-8', newline='\n')
     for s in series:
-        print(s['name'], len(s['issues']), 'books', [i[3]['n'] if 'cbz' in i[3] else len(i[3]['list']) if 'list' in i[3] else i[3]['to'] + 1 - i[3]['from'] - len(i[3]['out']) for i in s['issues']])
+        print(s['name'], len(s['issues']), 'books', [len(i[3]['list']) if 'list' in i[3] else i[3]['to'] + 1 - i[3]['from'] - len(i[3]['out']) for i in s['issues']])
 
 
 if __name__ == '__main__':

@@ -15,12 +15,13 @@ const fileOf = (id: string) => new File(folder(), `${id}.epub`);
 
 /** Download a book to the phone. Resolves to its size in bytes; rejects when it can't (the caller says so plainly).
  * `anyFormat`: a book from the reader's own server may be MOBI or FB2, not only an EPUB (a ZIP). */
-export async function fetchBook(id: string, url: string, onProgress?: (part: number) => void, opts?: { headers?: Record<string, string>; anyFormat?: boolean }): Promise<number> {
+export async function fetchBook(id: string, url: string, onProgress?: (part: number) => void, opts?: { headers?: Record<string, string>; anyFormat?: boolean; signal?: AbortSignal }): Promise<number> {
   const part = new File(folder(), `${id}.part`);
   if (part.exists) part.delete();
   const got = await File.downloadFileAsync(url, part, {
     headers: { ...UA, ...opts?.headers },
     idempotent: true,
+    signal: opts?.signal,
     onProgress: ({ bytesWritten, totalBytes }) => totalBytes > 0 && onProgress?.(bytesWritten / totalBytes),
   });
   // An EPUB is a ZIP: anything else (a busy page, a sign-in wall) is not a book.
@@ -67,11 +68,11 @@ const PAGES_AT_ONCE = 4;
  * Download a comic's pages, a few at a time and written in order, into one comic file (a TAR of the images, which the reader opens as a
  * CBT). Resolves to its size in bytes; rejects when a page can't come or isn't a picture.
  */
-export async function fetchPages(id: string, urls: string[], onProgress?: (part: number) => void): Promise<number> {
+export async function fetchPages(id: string, urls: string[], onProgress?: (part: number) => void, signal?: AbortSignal): Promise<number> {
   const tmp = new Directory(folder(), `${id}.pages`);
   if (tmp.exists) tmp.delete();
   tmp.create({ intermediates: true, idempotent: true });
-  const part = new File(folder(), `${id}.part`);
+  const part = new File(folder(), `${id}.pages.part`);
   if (part.exists) part.delete();
   part.create();
   const out = part.open();
@@ -79,7 +80,11 @@ export async function fetchPages(id: string, urls: string[], onProgress?: (part:
     const ext = /\.png($|\?)/i.test(urls[i]!) ? 'png' : /\.webp($|\?)/i.test(urls[i]!) ? 'webp' : 'jpg';
     const page = new File(tmp, `p${String(i + 1).padStart(3, '0')}.${ext}`);
     // A busy source drops one now and then: asked for again once before the comic is given up.
-    return File.downloadFileAsync(urls[i]!, page, { headers: UA, idempotent: true }).catch(() => File.downloadFileAsync(urls[i]!, page, { headers: UA, idempotent: true }));
+    const get = () => File.downloadFileAsync(urls[i]!, page, { headers: UA, idempotent: true, signal });
+    return get().catch((e) => {
+      if (signal?.aborted) throw e;
+      return get();
+    });
   };
   const coming: Promise<File>[] = [];
   const more = () => {
@@ -92,6 +97,7 @@ export async function fetchPages(id: string, urls: string[], onProgress?: (part:
     for (let i = 0; i < urls.length; i++) {
       while (coming.length < Math.min(urls.length, i + PAGES_AT_ONCE)) more();
       const got = await coming[i]!;
+      if (signal?.aborted) throw new Error('stopped');
       const size = got.size ?? 0;
       const h = got.open();
       const data = h.readBytesSync(size);
@@ -119,6 +125,57 @@ export async function fetchPages(id: string, urls: string[], onProgress?: (part:
   if (f.exists) f.delete();
   part.moveSync(f);
   return f.size ?? 0;
+}
+
+/** A comic kept as one file is given this long to get going before its other home is asked too; then the one behind by this much is stopped. */
+const SLOW = 6000;
+const LEAD = 0.15;
+
+/**
+ * Download a comic kept in two places: as one file (`url`, quick on a good day and a crawl on a bad one), and page by page where it
+ * came from (`urls`). The one file is asked first; when it crawls the pages are asked as well, and the two race. Resolves to its size
+ * in bytes; rejects when neither can come.
+ */
+export async function fetchComic(id: string, url: string, urls: string[], onProgress?: (part: number) => void): Promise<number> {
+  const at = { file: 0, pages: 0 };
+  const stop = { file: new AbortController(), pages: new AbortController() };
+  const said = (who: 'file' | 'pages') => (p: number) => {
+    at[who] = p;
+    onProgress?.(Math.max(at.file, at.pages));
+  };
+  const askFile = (signal?: AbortSignal) => fetchBook(id, url, said('file'), { signal });
+  const askPages = (signal?: AbortSignal) => fetchPages(id, urls, said('pages'), signal);
+
+  const file = askFile(stop.file.signal);
+  const fileEnd = file.catch(() => null);
+  let slow: ReturnType<typeof setTimeout> | undefined;
+  const early = await Promise.race([fileEnd, new Promise<'slow'>((r) => (slow = setTimeout(() => r('slow'), SLOW)))]);
+  clearTimeout(slow);
+  if (typeof early === 'number') return early;
+  if (early === null) return askPages();
+  // On its way, and soon here.
+  if (at.file >= 0.25) return file.catch(() => askPages());
+
+  const pages = askPages(stop.pages.signal);
+  const pagesEnd = pages.catch(() => null);
+  const watch = setInterval(() => {
+    if (stop.file.signal.aborted || stop.pages.signal.aborted) return;
+    if (at.pages - at.file > LEAD) stop.file.abort();
+    else if (at.file - at.pages > LEAD) stop.pages.abort();
+  }, 1000);
+  try {
+    const won = (p: Promise<number | null>) => new Promise<number>((r) => void p.then((size) => size !== null && r(size)));
+    const first = await Promise.race([won(fileEnd), won(pagesEnd), Promise.all([fileEnd, pagesEnd]).then(() => null)]);
+    if (first !== null) return first;
+    // The one ahead failed after the other had been stopped: that one gets its chance after all.
+    if (stop.pages.signal.aborted) return await askPages();
+    if (stop.file.signal.aborted) return await askFile();
+    throw new Error('neither came');
+  } finally {
+    clearInterval(watch);
+    stop.file.abort();
+    stop.pages.abort();
+  }
 }
 
 export const hasBook = (id: string) => fileOf(id).exists;

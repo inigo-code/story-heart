@@ -140,7 +140,7 @@ function Head({ title, sub, top = 0 }: { title: string; sub: string; top?: numbe
 
 /** How a free book comes, at a glance: to read (or a comic to look at), and to listen to when it has a recording. */
 export function Formats({ b }: { b: Book }) {
-  const comic = !!b.pages;
+  const comic = !!b.pages || b.kind === 'Comic';
   return (
     <View style={{ flexDirection: 'row', gap: 6, marginTop: 6 }}>
       <Pill icon={comic ? 'auto-stories' : 'menu-book'} label={comic ? 'Comic' : 'Read'} />
