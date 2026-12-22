@@ -178,7 +178,7 @@ shelves (both built 2026-12-20, see HANDOFF.md's Open work); the rest isn't deci
 
 Where the content stands: 15,000 English books (`gutenberg.json`, the classics with painted covers, the rest with designed
 ones: `covers.ts`), 506 Tamil Wikisource and 377 FreeTamilEbooks books, 5,711
-LibriVox audiobooks, Pepper&Carrot (47) and MiniFantasyTheater (8 books of ten strips), 47 key-idea summaries over 8 themes
+LibriVox audiobooks, Pepper&Carrot (47), MiniFantasyTheater, Little Nemo, Mimi & Eunice and 55 superhero comics, 60 key-idea summaries over 8 themes
 (`src/lib/keyideas/*.json`), 20 Little libraries of 9 books each (`COLLECTIONS` in `catalog.ts`).
 
 1. **Original covers: done 2026-12-20** (HANDOFF.md). Standard Ebooks' paintings on the classics, on our own site, the best
@@ -202,7 +202,7 @@ Also suggested:
   icon would need.)
 - **A real-phone pass** (Open work 1): ten minutes on Inigo's phone settles Sudar's feel and the sheets.
 - **Reminders in Sudar's voice** (`src/lib/reminderNotes.ts`): "My flame's getting low…" rather than a plain nudge.
-- **A home-screen widget** with the streak and Sudar (on the Premium list; native work, so it rides a build).
+- **A home-screen widget (built 2026-12-23, waits for a new build)** with the streak and Sudar (on the Premium list; native work, so it rides a build).
 - **Premium in 1.1** (Open work 4), so the app earns for the charity.
 
 Suggested order: StoryWeaver, summaries, then store graphics and Play production; the phone
@@ -232,12 +232,12 @@ Good, with care:
 6. **Comics (Inigo, 2026-12-22: expand them, superheroes included, long series rather than single issues; under way: HANDOFF.md).** Pepper&Carrot is all there is of it (39 English, 8 Tamil).
    - **MiniFantasyTheater (done 2026-12-22)**, David Revoy's second comic: 83 short strips, CC BY-SA 4.0 (said on peppercarrot.com's licence page, with "AI
      derivation prohibited"), each panel its own 1280 px picture (`0_sources/miniFantasyTheater/low-res/panels/en_081a_...jpg`), so it suits a phone.
-   - **Little Nemo in Slumberland** (Winsor McCay, died 1934; public domain): Wikimedia Commons has 249 different Sundays of 1906 to 1911 at 1500 px
+   - **Little Nemo in Slumberland (60 Sundays done 2026-12-23; the rest have caricatures)** (Winsor McCay, died 1934; public domain): Wikimedia Commons has 249 different Sundays of 1906 to 1911 at 1500 px
      wide or more, about 218 MB, by year (`Category:Little Nemo in Slumberland, 1908`). Whole newspaper pages: beautiful, but the words need zoom,
      so cut them into rows or panels. Look at each: leave out those with racist caricatures (the Imp). 1905 and 1910's second half are missing.
    - **NASA's First Woman**, a modern graphic novel: issue 1 (44 pages, 81 MB) and 2 (52 pages, 96 MB) as PDFs on Commons, public domain (PD NASA); and
      the **Apollo 12 comic book** (46 pages). NASA's rule: nothing may suggest it endorses the app, and its logo isn't ours to use. Make them smaller.
-   - **Mimi & Eunice** (Nina Paley, CC BY-SA, said on mimiandeunice.com's About): 563 posts, three-panel strips 1800 px wide. For grown-ups, some on
+   - **Mimi & Eunice (156 strips done 2026-12-23)** (Nina Paley, CC BY-SA 3.0, said on mimiandeunice.com's About): 563 posts, three-panel strips 1800 px wide. For grown-ups, some on
      politics and religion: pick by hand, about 100 to 150.
    - **Krazy Kat** (George Herriman, died 1944; public domain): 48 pages on Commons, 1916 on, mixed quality; same cutting as Little Nemo.
    - **Superhero comics of the 1940s** (Inigo asked, 2026-12-22): many weren't renewed in the USA, so are free there, and India follows: the International

@@ -73,6 +73,27 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **What's new 34 is ready on this computer and NOT sent (2026-12-23).** Inigo: "complete all the pending works first, complete the app." To go out, in this order, each with Inigo's yes:
+  1. the new comic packs (`tools/library/comics-work/packs`, those `comics.json` names that the release lacks) and the 44 new picture-book files to the GitHub release `picture-books`;
+  2. their covers, from `..\Sites\Story Heart\covers` (publish_heartapps.py); 3. the code (push); 4. What's new 34 over the air;
+  5. a new build for Play's closed test, which alone brings the widget (it changes the fingerprint: add the new runtime to `..\Tools\expo\ota-apps.json`). `dist/storyheart-1.0.3.aab`
+  (versionCode 12) was never uploaded and is out of date: build again.
+- **Home-screen widget (2026-12-23; in What's new 34, needs a build).** `src/widget/`: the book being read (cover, title, how far), the streak and Sudar, who sleeps when there's no
+  book. One size, resized from 2 to 4 cells across; a tap opens the book. No book is named while App lock is on (checked in the code only). Settings has "Home-screen widget", which opens Android's own
+  add sheet; hidden in an app without the native half. The library's `flex` takes whole numbers only (a fraction becomes 0). Seen on the emulator in English and Tamil, at 1.5 times
+  the text size and empty. The Premium plan lists a widget among its extras: free until Premium is on sale, and Inigo's to decide then.
+- **Little Nemo and Mimi & Eunice (2026-12-23; in What's new 34).** Both made by `make_comics.py` (`NEMO`, `MIMI`) and packed by `comics-work/pack_nemo.py` and `pack_mimi.py`.
+  - **Little Nemo:** 60 Sundays, 14 January 1906 to 28 April 1907, 12 to a book, whole pages 1600 px wide (zoom or panel by panel to read the words). Left out for racist caricature:
+    7 January, 23 and 30 September, 11 and 25 November 1906, and everything from May 1907 on (the jungle story and the Imp, who stays for years). When GitHub is slow they come from Wikimedia Commons.
+  - **Mimi & Eunice:** 156 strips picked by hand, 26 to a book, each strip's panels one under the other. CC BY-SA 3.0 (said on the site's About page); she asks that whoever changes them says so, and each
+    book's page does. One home only (GitHub), like the picture books.
+- **55 superhero comics (2026-12-23; in What's new 34).** Crack 1, 3, 6, 9, 11, 14 and Smash 1, 4 to 10 (1939 to 1941) join, and Hit Comics (Kid Eternity: 46, 47, 50, 54 to 56, 60, 61, 64; 1947 to
+  1950, dates checked against two indexes). Skipped issues and pages, with why, are in `picks.json`; `setpick.py` writes an entry. Not started: Feature, Modern Comics, Forbidden Worlds (up to 115: from 1964
+  on American comics were renewed by law).
+- **13 summaries of free classics (2026-12-23; in What's new 34; Inigo hasn't reviewed them).** `src/lib/keyideas/classics.json`, 60 in all: Tao Te Ching, Bhagavad Gita, Dhammapada, Analects, Apology, Republic,
+  Self-Help, How to Live on 24 Hours a Day, Franklin, On Liberty, Rights of Woman, Origin of Species, Up from Slavery. Each leads to the whole book, free.
+- **22 more picture books, both languages, and four Little libraries (2026-12-22; in What's new 34).** 40 stories in 80 books. About 125 more Tamil pairs are listed in
+  `tools/library/picturebooks-work/match.txt`. The wordless one (`WORDLESS` in catalog.ts) offers no reading aloud.
 - **No translation in the comics reader (Inigo, 2026-12-22: "drop translations").** The free translator's Tamil was uneven. Don't offer it again; the trial's code was removed.
 - **Articles opens on Feeds (Inigo, 2026-12-22; What's new 33, sent the same day, commit `d6a3ec7`).** Each press of the tab, whichever half was open before; a page shared to the app still opens Read later.
 - **Superhero comics (2026-12-22; What's new 32, sent the same day, commit `3322f73`):** 32 issues of the 1940s whose copyright wasn't renewed: Crack Comics
@@ -95,7 +116,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   panel's frame, so it's a balloon, not a gutter; panels are put in reading order after the cutting; a cover is one picture; a
   mid-tone edge is art, not paper. Text pages still cut into paragraphs, and a few crowded or round-panelled pages cut oddly.
   The gesture tests need the Browser pane showing: hidden, its animations stall and they fail.
-  Next to look over: Inigo asked where nos. 1 to 10 are (2026-12-22). They're on the Archive (Smash 1 to 16; Crack 1 to 9, 11, 13 to 15;
+  Done since (above): Inigo asked where nos. 1 to 10 are (2026-12-22). They're on the Archive (Smash 1 to 16; Crack 1 to 9, 11, 13 to 15;
   1939 to 1941): Bozo the Robot, Black Condor, the Clock, Alias the Spider. Look for caricatures (a turbaned villain is on Crack 8's cover),
   and leave out Jane Arden and Ned Brant (newspaper strips, with a copyright of their own). The Archive's Smash 3 is a second copy of no. 4.
   Then: Hit, Feature, Modern Comics, Forbidden Worlds (`fetch_ia.py` carries on where it stopped).
