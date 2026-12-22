@@ -1,5 +1,5 @@
 -- Story Heart: friends' profiles, and being among friends (What's new 27). Paste into Supabase Dashboard -> SQL Editor
--- -> New query, then Run, after friends2.sql. Safe to run more than once. NOT RUN YET: ask Inigo first. The app works
+-- -> New query, then Run, after friends2.sql. Safe to run more than once. Run by Inigo on 2026-12-22. The app works
 -- without it: what's here simply doesn't show until it has run.
 --
 --   * Favourites (`favs:me`: books, authors, podcasts, a line) and badges (`badges:me`), each shown to friends unless
