@@ -1,4 +1,4 @@
-# Privacy page: Unglue.it (for What's new 29; not published)
+# Privacy page: Unglue.it (for What's new 29; published 2026-12-22)
 
 In `..\Sites\Story Heart\privacy.html`, the list of what's asked over the internet, after "Downloading a free book or audiobook":
 

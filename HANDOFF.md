@@ -73,14 +73,14 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
-- **Unglue.it is on by default (2026-12-22; What's new 29, NOT SENT).** Inigo: "Turn on Unglue.it by default." Every Net Library starts with it, new
+- **Unglue.it is on by default (2026-12-22; What's new 29, sent the same day to all three runtimes, with Inigo's yes).** Inigo: "Turn on Unglue.it by default." Every Net Library starts with it, new
   readers' and old (`UNGLUE_IT`, `GIVEN` in `servers.ts`), put there once, so one taken off stays off, here and on the reader's other phones. It is
   never asked for anything by itself (no daily count: it doesn't say one), only when opened or searched, and as it came it isn't sent to the account.
   Search always offers "Search Unglue.it" last. In Net Library it shows under Free catalogues, not Your servers.
   - **Tested:** 19 checks on made-up phones (new, own server, already added, taken off, another phone); on the emulator an update brought it back once,
     it opened, came off, and stayed off after a restart. Dark look and 200% text not looked at again (no new parts, only words).
-  - **Before sending:** the privacy page needs a line, `store/privacy-unglue.md` (ask Inigo with the update).
-  - **For Inigo to know:** some of its books are CC NonCommercial. They come from Unglue.it's own catalogue, not from Story Heart, but it's now there
+  - **Privacy page:** its line about Unglue.it published first (`store/privacy-unglue.md`).
+  - **Told Inigo, who said yes:** some of its books may be CC NonCommercial. They come from Unglue.it's own catalogue, not from Story Heart, but it's now there
     without the reader adding it, so it's nearer the line in START-HERE.md ("NonCommercial books: options", route 1).
 - **What's new 28 sent 2026-12-22** (preview and production, all three runtimes; pushed), with Inigo's yes, and the privacy page's reporting and
   blocking lines published first. Inigo ran `supabase/friends4.sql` from the phone the same evening (checked signed
