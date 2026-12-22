@@ -240,8 +240,16 @@ Good, with care:
    - **Mimi & Eunice** (Nina Paley, CC BY-SA, said on mimiandeunice.com's About): 563 posts, three-panel strips 1800 px wide. For grown-ups, some on
      politics and religion: pick by hand, about 100 to 150.
    - **Krazy Kat** (George Herriman, died 1944; public domain): 48 pages on Commons, 1916 on, mixed quality; same cutting as Little Nemo.
-   - Not taken: CISA's graphic novels (archived, American election politics); golden-age books such as Zip Comics and Joe Louis (free in the USA for want
-     of renewal, not clearly so in India); the Internet Archive's Tamil comics (Lion, Muthu, Rani: still in copyright). No openly licensed Tamil comic found.
+   - **Superhero comics of the 1940s** (Inigo asked, 2026-12-22): many weren't renewed in the USA, so are free there, and India follows: the International
+     Copyright Order 1999, paragraph 7, "The term of copyright in a work shall not exceed that which is enjoyed by it in its country of origin"
+     (copyright.gov.in). A few countries (Germany, by an old treaty with the USA) may not. Whole books on Wikimedia Commons and the Internet Archive, "PD US
+     not renewed": the Green Turtle in Blazing Comics (19 pages; Chu F. Hing), Amazing-Man (no. 5, 70 pages, and more), the Black Terror
+     (Exciting Comics, America's Best Comics: single pages on Commons, whole books to be found). Check each issue's renewal, and read every page first:
+     wartime issues often draw Japanese people as racist caricatures. Never those whose names or heroes are still a company's: Superman, Batman, Captain Marvel
+     (Whiz Comics), Blue Beetle (DC); Daredevil (Marvel); Steel Sterling, the Shield (Archie); Buck Rogers; Green Hornet. A hero's name stays out of
+     the store listing and icons.
+   - **The Junior Disease Detectives** (CDC, 60 pages, public domain): a modern one for young readers.
+   - Not taken: CISA's graphic novels (archived, American election politics); the Internet Archive's Tamil comics (Lion, Muthu, Rani: still in copyright). No openly licensed Tamil comic found.
    - Not settled: **Digital Comic Museum** and **Comic Book Plus** (no clear terms found on reusing their scans). Wuffle's site is gone.
 7. **Indian writers in English on Wikisource** (Tagore's translations, Sarojini Naidu, Toru Dutt; CC BY-SA
    transcriptions), where Gutenberg lacks them.
