@@ -82,8 +82,8 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
     null), so the update can go out first. Order: ask Inigo, publish the privacy page's new lines (`store/privacy-friends3.md`), run the file, then
     tell readers: "Friends can comment on each other's books, cheer a new badge, and see each other's favourites. You choose what they see."
     Tried only on this computer with made-up accounts (`node tools/server-test/run.mjs`, 18 checks), never between two real ones.
-  - **`supabase/sync2.sql`: Inigo said yes (2026-12-22), still NOT RUN.** It needs a sign-in to the
-    Supabase account that holds Story Heart's project (the third one), then SQL Editor, paste, Run.
+  - **`supabase/sync2.sql`: RUN by Inigo from a phone, 2026-12-22.** That is Inigo's word; the result wasn't seen here. To check it, in the SQL
+    Editor: `select prosrc like '%old.modified_at <= now_ms%' from pg_proc where proname = 'sync_lww';` answers true.
   - **Stuck page, fixed:** links from outside, tapped notes and shared pages wait until no page is moving (`settle.ts`, `app/+native-intent.ts`).
   - **"…" ending in two dots, fixed without new fonts:** Android's text view measures the "…" in its own font and without the phone's text size, from
     the outer text's `fontSize`. `T` with `numberOfLines` now wears a larger size outside and its true size inside (`DOTS` in `ui/parts.tsx`). A bare
@@ -105,7 +105,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   - **Fixed since (`settle.ts`):** a book's page (`entry`) stayed on top of everything and couldn't be closed. It took two outside links within a moment
     of each other (the reader left 0.3 s after a link opened it, then a link 0.5 s after a Back): react-native-screens 4.30.1 losing count
     mid-transition. Ordinary and hurried taps never did it (tried 11 ways). Try it again after the next library update.
-  - **Server, NOT RUN: `supabase/sync2.sql`.** A phone whose clock is ahead blocks other phones' changes; this stops that. One function, no rows
+  - **Server, run 2026-12-22: `supabase/sync2.sql`.** A phone whose clock is ahead blocks other phones' changes; this stops that. One function, no rows
     changed. Ask Inigo, then paste it into the SQL Editor.
   - **Tested on the emulator:** every page, the everyday actions, the finishing rule both ways, backup, the dark look, 200% text and Tamil. **Not
     tested:** a real phone, signing in and sync, Friends between two accounts, the celebration's and App lock's clock colour on screen.

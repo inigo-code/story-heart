@@ -31,7 +31,7 @@ project, and the nightly backup's first run passed on 2026-12-03).
 - `entitlements`: Premium, for version 1.1; readers can read their own row and never write it.
 - `delete_my_account()`: the app's Delete account.
 
-Then [sync2.sql](sync2.sql), **Run**: a steadier sync when a phone's clock is wrong (written 2026-12-22, not run yet).
+Then [sync2.sql](sync2.sql), **Run**: a steadier sync when a phone's clock is wrong (run 2026-12-22).
 
 Then [friends3.sql](friends3.sql), **Run**: favourites and badges on friends' pages, comments, cheers and people you may know (not run yet; the privacy page changes first, `store/privacy-friends3.md`).
 

@@ -150,7 +150,7 @@ GitHub release (`storyheart.apk`), update the F-Droid repo, then the sites.
 1. **Real-phone checks** never done on hardware: Sudar's feel, the relight, sheets rising, the 3D book's drag, friends
    with two accounts (`supabase/friends2.sql`), auto-download over real Wi-Fi, TalkBack on Sudar and badges.
 2. **What's new 27 is waiting to be sent:** the full pass of 2026-12-22 (Goodreads import, shelves, reader and display fixes) and the long Tamil novels'
-   download fix (HANDOFF.md, top of Open work). `supabase/sync2.sql` (Inigo said yes) and `supabase/friends3.sql` (ask first) wait to be run. It also belongs on phones that
+   download fix (HANDOFF.md, top of Open work). `supabase/sync2.sql` was run by Inigo on 2026-12-22; `supabase/friends3.sql` (ask first) waits to be run. It also belongs on phones that
    get 1.0.3 from Play, by the same update.
 3. **Play:** production access applied for 2026-12-21; when Google says yes, 1.0.3's bundle goes to production (ask Inigo first). The feature
    graphic and eight phone pictures were remade 2026-12-22 (`store/graphics`) and are not on Play yet.
