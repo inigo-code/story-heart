@@ -1,8 +1,9 @@
 // "What's new" after every update (Heart Apps rule): bump `id` and write its lines with each release or eas update.
 
 export const WHATS_NEW = {
-  id: 26,
+  id: 27,
   lines: [
+    'Fixed: long Tamil novels such as Ponniyin Selvan stopped before they were all here. They now download to the end, and if the connection drops, Try again goes on from where it stopped.',
     'Friends are on Home now: a row of the books they’ve finished, are reading or have sent you, with their stars. Tap one to see what they said and answer them. A button at the top opens Friends.',
     'Picture books turn without a wait: the next picture is ready before you get to it, and slides in with the page.',
     'Sudar’s flame sits on its crown, and its tail always shows, joined where it should be, on story cards and everywhere else.',

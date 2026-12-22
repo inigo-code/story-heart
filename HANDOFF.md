@@ -73,6 +73,20 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **1.0.3 tested, store pictures remade, one fault found and fixed (2026-12-22; nothing sent, pushed or put on Play).**
+  - **The real 1.0.3 bundle** (split APKs made by bundletool, signed with the debug key) on the emulator: updates over an older copy and keeps the
+    diary, a first install and the welcome, reader, volume keys, picture books, PDF, sharing a link, audiobook with its media controls, backup saved
+    and restored, the update address and channel. Not tested: a real phone, signing in, Friends with two accounts, Tamil read aloud, the dark
+    look and 200% text on this build.
+  - **The fault: long Tamil Wikisource novels could fail to download.** Ponniyin Selvan (295 chapters) stopped with "didn't send it just now". After
+    exactly 200 pages Wikisource answers 429 with `Retry-After` (16 s), so every book of over 200 chapters failed for everyone; `wikisource.ts` waited 1.5 and 3 s, gave up and lost every chapter. Now
+    every chapter waits as long as Wikisource asks (up to 60 s, eight times), and a try that fails keeps its chapters, so Try again goes on from
+    there. It is in 1.0.3 and every version since What's new 10. **Fixed in the code only: it needs What's new 27 over the air.**
+  - **Store pictures:** eight phone pictures and the feature graphic in `store/graphics` (see `store/listing.md`), drawn by `render.py`. To put
+    them on Play: `..\Tools\expo\play_listing_images.py`, after asking. The friends shots came from a test-only copy with made-up friends; never publish from it.
+  - **Seen, small, not changed:** on Friends, "Want to read" breaks over two lines on a card in Sent to you; in Library's Your books the shelf
+    board starts after the first (audiobook) tile.
+
 - **1.0.3 built on this PC and production applied for (2026-12-21).** Expo's free Android builds were used up until 1 January, so the Play
   bundle was made locally: a fresh short copy `C:\shp` (robocopy as above, `npm ci`, `npx expo prebuild -p android --clean --no-install`, the
   cmake lines in `settings.gradle`, and in `AndroidManifest.xml` the meta-data

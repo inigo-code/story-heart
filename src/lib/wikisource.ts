@@ -34,16 +34,47 @@ const justArrows = (s: string) => /^[\s\d←→]*$/.test(s);
 
 const wait = (ms: number) => new Promise((go) => setTimeout(go, ms));
 
-/** A page's HTML as Wikisource draws it. Busy answers are tried again, twice, a little later. */
+/** Wikisource lets an app read a few hundred pages, then answers "too many" (429) with how long to wait. A long novel is
+ * more than that (Ponniyin Selvan has 295 chapters), so every page asked for waits until then, and is asked for again. */
+let resumeAt = 0;
+/** How long to wait when it doesn't say, and at most, in seconds; and how many such waits before giving up. */
+const PAUSE = 15;
+const LONGEST = 60;
+const PAUSES = 8;
+
+/** Chapters already here from a try that didn't finish, so trying again goes on from where it stopped. */
+const kept = new Map<string, string>();
+
+/** A chapter's HTML, from a try before this one if it has it. */
+async function chapter(page: string): Promise<string> {
+  const had = kept.get(page);
+  if (had) return had;
+  const html = await parse(page);
+  kept.set(page, html);
+  return html;
+}
+
+/** A page's HTML as Wikisource draws it. A busy answer waits as long as Wikisource asks; a failed one is tried again,
+ * twice, a little later. */
 async function parse(page: string): Promise<string> {
   const q = { action: 'parse', page, prop: 'text', format: 'json', formatversion: '2', disableeditsection: '1', disablelimitreport: '1', redirects: '1', origin: '*' };
   const url = `${API}?${Object.entries(q)
     .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)
     .join('&')}`;
+  let pauses = 0;
   for (let tries = 0; ; tries++) {
+    while (resumeAt > Date.now()) await wait(resumeAt - Date.now());
     try {
       const r = await fetchIn(url, { headers: UA }, 30_000);
-      if ((r.status === 429 || r.status >= 500) && tries < 2) {
+      if (r.status === 429 && pauses < PAUSES) {
+        const asked = Number(r.headers.get('retry-after'));
+        const s = Math.min(LONGEST, asked > 0 ? asked + 1 : PAUSE);
+        resumeAt = Math.max(resumeAt, Date.now() + s * 1000);
+        pauses++;
+        tries--;
+        continue;
+      }
+      if (r.status >= 500 && tries < 2) {
         await wait(1500 * (tries + 1));
         continue;
       }
@@ -103,7 +134,7 @@ export async function wikisourceBook(page: string, about: { title: string; autho
       Array.from({ length: Math.min(AT_ONCE, list.length) }, async () => {
         while (next < list.length) {
           const i = next++;
-          got[i] = await parse(list[i]!.page);
+          got[i] = await chapter(list[i]!.page);
           done++;
           tell();
         }
@@ -134,6 +165,7 @@ export async function wikisourceBook(page: string, about: { title: string; autho
     });
   const text = (html: string) => words(html).length;
   if (text(main) + parts.reduce((n, p) => n + text(p.html), 0) < 200) throw new Error('not a book');
+  kept.clear();
   onProgress?.(1);
   const credits =
     '<h2>About this edition</h2>' +
