@@ -26,7 +26,7 @@ export type OpdsEntry = {
   notYet?: string;
 };
 
-export type OpdsFeed = { title: string; entries: OpdsEntry[]; next?: string; search?: string };
+export type OpdsFeed = { title: string; entries: OpdsEntry[]; next?: string; search?: string; /** The books are on this subject, as its search by title didn't answer. */ subject?: string };
 
 const xml = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@', textNodeName: '#text', removeNSPrefix: true, processEntities: ENTITIES, isArray: (n) => n === 'entry' || n === 'link' || n === 'author' || n === 'Url' });
 
@@ -106,7 +106,7 @@ export class SignIn extends Error {}
 export async function feed(server: Server, url = server.url): Promise<OpdsFeed> {
   // Addresses are kept without their last slash, but "https://…/opds" and "https://…/opds/" are different bases for
   // a relative link: the address the server answered from is the one that counts.
-  const page = await fetchPage(server, url);
+  const { page, subject } = await searched(server, url);
   const base = page.at;
   const doc = xml.parse(page.body) as { feed?: Record<string, unknown> };
   const f = doc.feed;
@@ -132,13 +132,43 @@ export async function feed(server: Server, url = server.url): Promise<OpdsFeed> 
       }
     }
   }
+  if (!search && slowSearch(server)) search = UNGLUE_SEARCH;
   if (search && search !== templates.get(server.id)) {
     templates.set(server.id, search);
     keepList(`${server.id}:search`, search);
   }
-  const got = { title: text(f.title).trim(), entries, next, search };
+  if (subject && !entries.length) throw new Busy();
+  const got: OpdsFeed = { title: text(f.title).trim(), entries, next, search, subject };
   keepList(`${server.id}:${hashOf(url)}`, got);
   return got;
+}
+
+// Unglue.it can be searched, but its catalogue doesn't say so: by title and author at /s.<words>/ (which often gives up,
+// "taking too long right now"), and by subject at /kw.<words>/ (which answers). Found by trying, 2026-12-22.
+const UNGLUE = /^https:\/\/(www\.)?unglue\.it\/api\/opds(\/|$)/i;
+const UNGLUE_SEARCH = 'https://unglue.it/api/opds/s.{searchTerms}/';
+
+/** A library whose search takes too long to ask at every pause in typing. */
+export const slowSearch = (server: Server) => server.kind === 'opds' && UNGLUE.test(server.url);
+
+/** Its search didn't answer, and nothing is filed under those words. */
+export class Busy extends Error {}
+
+/** A page of a catalogue; for a search of Unglue.it that gives up, its books on that subject instead. */
+async function searched(server: Server, url: string): Promise<{ page: { body: string; at: string }; subject?: string }> {
+  const words = UNGLUE.test(url) ? /\/api\/opds\/s\.([^/?]+)\//.exec(url)?.[1] : undefined;
+  if (!words) return { page: await fetchPage(server, url) };
+  const gaveUp = (e: unknown) => /^opds 5/.test((e as Error).message) || (e as Error).name === 'AbortError';
+  try {
+    return { page: await fetchPage(server, url) };
+  } catch (e) {
+    if (!gaveUp(e)) throw e;
+  }
+  try {
+    return { page: await fetchPage(server, `https://unglue.it/api/opds/kw.${words}/`), subject: decodeURIComponent(words) };
+  } catch (e) {
+    throw gaveUp(e) ? new Busy() : e;
+  }
 }
 
 /** How many books a catalogue holds, when it says so: its first page's count (OpenSearch's totalResults), else that of
@@ -175,7 +205,7 @@ export const keptFeed = (server: Server, url = server.url) => keptList<OpdsFeed>
 
 /** Each catalogue's search address, as its first page gives it: most offer search only there, but it searches all. */
 const templates = new Map<string, string>();
-const templateOf = (server: Server) => templates.get(server.id) ?? keptList<string>(`${server.id}:search`);
+const templateOf = (server: Server) => (slowSearch(server) ? UNGLUE_SEARCH : undefined) ?? templates.get(server.id) ?? keptList<string>(`${server.id}:search`);
 
 /** The address to search a catalogue with, from any of its pages (its first page is read once, if need be). */
 export async function searchTemplate(server: Server): Promise<string | undefined> {
@@ -215,7 +245,7 @@ function entryOf(e: Record<string, unknown>, base: string): OpdsEntry {
 }
 
 /** The address to search a catalogue for some words. */
-export const searchUrl = (template: string, q: string) => template.replace('{searchTerms}', encodeURIComponent(q)).replace(/\{[^}]+\?\}/g, '');
+export const searchUrl = (template: string, q: string) => template.replace('{searchTerms}', () => encodeURIComponent(/\?.*\{searchTerms/.test(template) ? q : q.replace(/[/\\?#]+/g, ' ').trim())).replace(/\{[^}]+\?\}/g, '');
 
 // ---------- Kavita: the place goes back ----------
 

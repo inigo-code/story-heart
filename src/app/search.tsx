@@ -275,10 +275,10 @@ export default function Search() {
                 )}
                 {mine.found.map((f) => (
                   <View key={f.server.id}>
-                    <Tap onPress={() => openLibrary(f)} accessibilityRole="button" accessibilityLabel={`${nameOf(f.server)}: ${f.hits.length} found. See them all`} scale={0.99} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingHorizontal: GUTTER }}>
+                    <Tap onPress={() => openLibrary(f)} accessibilityRole="button" accessibilityLabel={f.later ? `Search ${nameOf(f.server)}` : `${nameOf(f.server)}: ${f.hits.length} found. See them all`} scale={0.99} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingHorizontal: GUTTER }}>
                       <Icon name={f.server.kind === 'abs' ? 'headphones' : 'dns'} size={18} color={C.ink2} filled />
                       <T v="label" numberOfLines={1} style={{ flex: 1 }}>
-                        {nameOf(f.server)}
+                        {f.later ? `Search ${nameOf(f.server)}` : nameOf(f.server)}
                       </T>
                       <T v="meta" color={C.ink2}>
                         {f.hits.length > FROM_LIBRARY ? `See all ${f.hits.length}` : ''}
@@ -345,7 +345,7 @@ export default function Search() {
                 <ShelfButton b={b} />
               </TapCard>
             ))}
-            {!any.loading && !mine.loading && !found.length && !others.length && !mine.found.length ? (
+            {!any.loading && !mine.loading && !found.length && !others.length && !mine.found.some((f) => !f.later) ? (
               <View style={{ alignItems: 'center', paddingTop: 50, paddingHorizontal: GUTTER + 20, gap: 8 }}>
                 <Icon name={any.failed ? 'wifi-off' : 'search-off'} size={36} color={C.mute} />
                 <T v="label">{any.failed ? 'No connection' : 'No book by that name'}</T>

@@ -1,5 +1,5 @@
 import { libraries, search as absSearch, tokenFor } from './abs';
-import { feed, searchTemplate, searchUrl } from './opds';
+import { feed, searchTemplate, searchUrl, slowSearch } from './opds';
 import type { Server } from './servers';
 
 // Search in the reader's own libraries (Search's "In your libraries"): each catalogue through its own search, each
@@ -12,6 +12,8 @@ export type LibraryFound = {
   hits: LibraryHit[];
   /** Where its own search page opens: a catalogue's search address, or the words for an Audiobookshelf server. */
   href?: string;
+  /** Not asked: its search is slow, so it's offered, and asked when the reader opens it. */
+  later?: boolean;
 };
 
 const SLOW = 8000;
@@ -25,6 +27,7 @@ async function searchOne(s: Server, q: string): Promise<LibraryFound | null> {
     const t = await searchTemplate(s);
     if (!t) return null;
     const href = searchUrl(t, q);
+    if (slowSearch(s)) return { server: s, href, hits: [], later: true };
     const f = await feed(s, href);
     return {
       server: s,
@@ -41,8 +44,10 @@ async function searchOne(s: Server, q: string): Promise<LibraryFound | null> {
   };
 }
 
-/** What each library holds for some words: only libraries that found something, in the order they were added. */
+/** What each library holds for some words: only libraries that found something (and the slow ones, to
+ * be asked if the reader likes), in the order they were added, the slow ones last. */
 export async function searchLibraries(servers: Server[], q: string): Promise<LibraryFound[]> {
   const all = await Promise.all(servers.map((s) => inTime(searchOne(s, q))));
-  return all.filter((f): f is LibraryFound => !!f && f.hits.length > 0);
+  const found = all.filter((f): f is LibraryFound => !!f && (f.hits.length > 0 || !!f.later));
+  return [...found.filter((f) => !f.later), ...found.filter((f) => f.later)];
 }

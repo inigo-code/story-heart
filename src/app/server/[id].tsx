@@ -11,7 +11,7 @@ import { items as absItems, keptItems, keptLibraries, libraries, playableOf, sea
 import { lengthLabel } from '@/lib/librivox';
 import { addFromServer, mineFrom, useMyBooks } from '@/lib/mybooks';
 import { UA, fetchIn } from '@/lib/net';
-import { SignIn, feed, keptFeed, kavitaRef, searchTemplate, searchUrl, type OpdsEntry, type OpdsFeed } from '@/lib/opds';
+import { Busy, SignIn, feed, keptFeed, kavitaRef, searchTemplate, searchUrl, slowSearch, type OpdsEntry, type OpdsFeed } from '@/lib/opds';
 import { play } from '@/lib/player';
 import { basicAuth, hostOf, isHome, nameOf, nameServer, needsKey, removeServer, renameServer, serverById, setPassword, setUser, useServers, type Server } from '@/lib/servers';
 import { askName, openMenu } from '@/ui/menu';
@@ -92,16 +92,18 @@ function askPassword(server: Server, onRetry: () => void) {
   );
 }
 
-function Problem({ server, signIn, home, onRetry }: { server: Server; signIn?: boolean; home: boolean; onRetry: () => void }) {
+function Problem({ server, signIn, busy, home, onRetry }: { server: Server; signIn?: boolean; busy?: boolean; home: boolean; onRetry: () => void }) {
   const key = needsKey(server);
   return (
     <View style={{ marginHorizontal: GUTTER, marginTop: 12, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, borderRadius: R.card, padding: 18, gap: 6 }}>
-      <T v="label">{key ? 'It wants its key' : signIn ? 'It wants its password' : 'The library isn’t answering'}</T>
+      <T v="label">{key ? 'It wants its key' : signIn ? 'It wants its password' : busy ? 'Its search is busy' : 'The library isn’t answering'}</T>
       <T v="meta" color={C.ink2}>
         {key
           ? 'Kavita’s key stays on the phone it was added on. Copy it from Kavita (your settings, OPDS) and paste it here once.'
           : signIn
           ? 'Passwords stay on the phone they were typed on. Type it here once, and it stays on this phone too.'
+          : busy
+            ? `${nameOf(server)} took too long to look. Try again in a moment, or search for a subject, such as history.`
           : home
             ? 'Check that the phone can reach the server (at home, on its Wi-Fi), and try again.'
             : 'Check the connection and try again. If it still doesn’t answer, the catalogue may be down for a while.'}
@@ -121,7 +123,7 @@ function Catalogue({ server, href }: { server: Server; href?: string }) {
   const router = useRouter();
   // The page as last seen shows at once; it's asked for again behind it.
   const [page, setPage] = useState<OpdsFeed | null>(() => keptFeed(server, href ?? server.url) ?? null);
-  const [failed, setFailed] = useState<'' | 'down' | 'sign'>('');
+  const [failed, setFailed] = useState<'' | 'down' | 'sign' | 'busy'>('');
   const [tries, setTries] = useState(0);
   const [q, setQ] = useState('');
   const [more, setMore] = useState(false);
@@ -139,7 +141,7 @@ function Catalogue({ server, href }: { server: Server; href?: string }) {
         if (live) setPage(f);
       })
       // With a page kept, a server that doesn't answer leaves it shown.
-      .catch((e) => live && setPage((p) => (p && !(e instanceof SignIn) ? p : (setFailed(e instanceof SignIn ? 'sign' : 'down'), null))));
+      .catch((e) => live && setPage((p) => (p && !(e instanceof SignIn) ? p : (setFailed(e instanceof SignIn ? 'sign' : e instanceof Busy ? 'busy' : 'down'), null))));
     return () => {
       live = false;
     };
@@ -172,14 +174,19 @@ function Catalogue({ server, href }: { server: Server; href?: string }) {
     router.push({ pathname: '/server/[id]', params: { id: server.id, href: searchUrl(search, q.trim()), title: `“${q.trim()}”` } });
   };
 
-  if (failed) return <Problem server={server} signIn={failed === 'sign'} home={isHome(server.url)} onRetry={() => (setFailed(''), setTries((n) => n + 1))} />;
-  if (!page) return <Progress label={href ? 'Opening this shelf' : `Opening ${nameOf(server)}`} icon="dns" style={{ marginTop: 8 }} />;
+  if (failed) return <Problem server={server} signIn={failed === 'sign'} home={isHome(server.url)} busy={failed === 'busy'} onRetry={() => (setFailed(''), setTries((n) => n + 1))} />;
+  if (!page) return <Progress label={href && slowSearch(server) && /\/s\.[^/]+\/$/.test(href) ? `Searching ${nameOf(server)}. It can take a little while` : href ? 'Opening this shelf' : `Opening ${nameOf(server)}`} icon="dns" style={{ marginTop: 8 }} />;
   return (
     <View>
       {search ? (
         <View style={{ paddingHorizontal: GUTTER, marginBottom: 8 }}>
           <TextInput value={q} onChangeText={setQ} onSubmitEditing={find} placeholder="Search this library" placeholderTextColor={C.mute} returnKeyType="search" selectionColor={C.flame} accessibilityLabel="Search this library" style={[...field, inputFont(F.sans, 16, q)]} />
         </View>
+      ) : null}
+      {page.subject ? (
+        <T v="meta" color={C.ink2} style={{ paddingHorizontal: GUTTER, marginTop: 4, marginBottom: 8 }}>
+          {`Its search by title is busy just now, so these are its books on the subject “${page.subject}”.`}
+        </T>
       ) : null}
       {!page.entries.length ? (
         <T v="body" color={C.ink2} style={{ paddingHorizontal: GUTTER, marginTop: 10 }}>

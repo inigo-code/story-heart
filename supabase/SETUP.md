@@ -35,7 +35,7 @@ Then [sync2.sql](sync2.sql), **Run**: a steadier sync when a phone's clock is wr
 
 Then [friends3.sql](friends3.sql), **Run**: favourites and badges on friends' pages, comments, cheers and people you may know (run 2026-12-22).
 
-Then [friends4.sql](friends4.sql), **Run**: Report and Block (not run yet; the privacy page changes first, `store/privacy-friends4.md`). It replaces some of friends.sql's, friends2.sql's and friends3.sql's functions, so run it again after any of those.
+Then [friends4.sql](friends4.sql), **Run**: Report and Block (not run yet; the privacy page is ready, published 2026-12-22). It replaces some of friends.sql's, friends2.sql's and friends3.sql's functions, so run it again after any of those.
 
 Then another query: paste all of [friends.sql](friends.sql), **Run** (also safe to run again). It makes Friends and
 profile photos:
