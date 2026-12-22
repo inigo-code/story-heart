@@ -180,7 +180,7 @@ function Celebration({ streak, grew, onDone }: { streak: number; grew: number; o
           ) : next ? (
             <View style={{ alignItems: 'center', marginTop: 16, gap: 8, width: 220 }}>
               <T v="meta" color="rgba(251,243,226,0.7)">
-                {`${next.n - streak} ${next.n - streak === 1 ? 'day' : 'days'} to your ${next.name.toLowerCase()} badge`}
+                {`${next.n - streak} ${next.n - streak === 1 ? 'day' : 'days'} to your ${next.name} badge`}
               </T>
               <View style={{ alignSelf: 'stretch', height: 6, borderRadius: R.pill, backgroundColor: 'rgba(251,243,226,0.15)', overflow: 'hidden' }}>
                 <Progress part={streak / next.n} />

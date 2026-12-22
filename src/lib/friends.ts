@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 import type { BookRef, Shelf } from './diary';
+import { NO_FAVS, type Favs } from './favs';
 import { dayKey } from './progress';
 import { storage } from './storage';
 import { supabase } from './supabase';
@@ -8,7 +9,7 @@ import { keptUserId, userId } from './sync';
 
 // Friends (Watch Heart's way, supabase/friends.sql): each account has an invite code, and entering a friend's code makes
 // you friends both ways. Friends see each other's shelves, reviews and minutes, as each one shares them (profile.ts),
-// and can react to each other's books. Never quotes, places, podcasts or servers. What was seen last is kept on the
+// and can react to each other's books, comment, and cheer each other's badges. Never places, private feeds or servers. What was seen last is kept on the
 // phone and shown at once, then asked again behind.
 
 /** A book on a friend's shelves, as they share it. */
@@ -63,11 +64,23 @@ export type FriendQuote = { id: string; book: BookRef; text: string; page?: stri
 export type Listening = { user: string; title: string; show: string; image?: string; at: number };
 export type Extra = { recs: Rec[]; together: Together[]; circles: Circle[]; replies: Reply[]; quotes: { user: string; quote: FriendQuote }[]; listening: Listening[] };
 
-type State = { friends: Friend[]; feed: FeedItem[]; toMe: ReactionToMe[]; extra: Extra; at: number; user: string | null };
+/** What a friend shows on their profile, as they share it, and how many friends you have in common. */
+export type FriendProfile = { favs?: Favs; badges?: { won: Record<string, number>; worn: string[] }; common: number };
+/** A cheer: for a badge (`badge:books-10`), a streak, their favourites, or just hello. */
+export type Cheer = { user: string; about: string; at: string };
+/** A comment on a book, seen by all of its reader's friends. */
+export type Comment = { id: string; author: string; name: string; photoPath: string | null; body: string; at: string };
+export type CommentNews = { id: string; owner: string; entry: string; author: string; name: string; body: string; at: string; title: string | null };
+export type Ask = { id: string; name: string; common: number; at: string };
+export type Person = { id: string; name: string; common: number; asked: boolean };
+export type More = { profiles: Record<string, FriendProfile>; cheers: Cheer[]; sent: Cheer[]; comments: CommentNews[]; counts: { owner: string; entry: string; n: number }[]; asks: Ask[]; people: Person[] };
+
+/** `more`: null until the server has friends3.sql, and everything that needs it stays off the screen. */
+type State = { friends: Friend[]; feed: FeedItem[]; toMe: ReactionToMe[]; extra: Extra; more: More | null; at: number; user: string | null };
 
 const KEY = 'friends';
 const NONE: Extra = { recs: [], together: [], circles: [], replies: [], quotes: [], listening: [] };
-const EMPTY: State = { friends: [], feed: [], toMe: [], extra: NONE, at: 0, user: null };
+const EMPTY: State = { friends: [], feed: [], toMe: [], extra: NONE, more: null, at: 0, user: null };
 let state: State = load();
 const listeners = new Set<() => void>();
 
@@ -127,11 +140,12 @@ export function refreshFriends(): Promise<void> {
     // With the app closed (notes from friends), the sign-in hasn't been listened for yet: it's read from the phone.
     const user = userId() ?? (supabase ? (await supabase.auth.getSession()).data.session?.user.id : undefined) ?? null;
     if (!supabase || !user) return;
-    const [f, feed, toMe, extra] = await Promise.all([
+    const [f, feed, toMe, extra, more] = await Promise.all([
       supabase.rpc('my_friends'),
       supabase.rpc('friends_feed', { max_rows: 60 }),
       supabase.rpc('reactions_to_me', { max_rows: 40 }),
       supabase.rpc('friends_extra'),
+      supabase.rpc('friends_more'),
     ]);
     if (f.error) throw f.error;
     const friends = ((f.data ?? []) as FriendRow[]).map(
@@ -153,6 +167,8 @@ export function refreshFriends(): Promise<void> {
       toMe: toMe.error ? state.toMe : ((toMe.data ?? []) as { user_id: string; entry_id: string; emoji: string; at: string }[]).map((r) => ({ user: r.user_id, entryId: r.entry_id, emoji: r.emoji, at: r.at })),
       // Before the server has friends2.sql, nothing more (and what was kept stays).
       extra: extra.error || !extra.data ? (state.user === user ? state.extra : NONE) : { ...NONE, ...(extra.data as Partial<Extra>) },
+      // The same before friends3.sql.
+      more: more.error || !more.data ? (state.user === user ? state.more : null) : (more.data as More),
       at: Date.now(),
       user,
     });
@@ -200,7 +216,10 @@ export async function removeFriend(id: string) {
     feed: state.feed.filter((x) => x.user !== id),
     toMe: state.toMe.filter((x) => x.user !== id),
     extra: { ...x, recs: x.recs.filter((r) => r.from !== id), together: x.together.filter((t) => t.partner !== id), replies: x.replies.filter((r) => r.author !== id), quotes: x.quotes.filter((q) => q.user !== id), listening: x.listening.filter((l) => l.user !== id) },
+    more: state.more && { ...state.more, cheers: state.more.cheers.filter((c) => c.user !== id), comments: state.more.comments.filter((c) => c.owner !== id && c.author !== id) },
   });
+  // Someone who shares other friends with you can turn up among people you may know again.
+  refreshFriends().catch(() => {});
 }
 
 export type ShelfItem = { entry: FriendEntry; reactions: Reaction[] };
@@ -437,6 +456,70 @@ export async function friendQuotes(id: string): Promise<FriendQuote[]> {
 /** What a friend is listening to, when they share it. */
 export const listeningOf = (id: string) => extra().listening.find((l) => l.user === id);
 
+// ---------- Friends' profiles, comments, cheers and people you may know (supabase/friends3.sql) ----------
+
+const setMore = (patch: Partial<More>) => state.more && save({ ...state, more: { ...state.more, ...patch } });
+
+/** Their favourites and badges, as they share them (none before the server knows how to say). */
+export const profileOf = (id: string): FriendProfile => {
+  const p = state.more?.profiles[id];
+  return p ? { ...p, favs: p.favs && { ...NO_FAVS, ...p.favs } } : { common: 0 };
+};
+
+/** Whether you've cheered this already: a hello counts for a day, the rest for good. */
+export const cheered = (id: string, about: string) => !!state.more?.sent.some((c) => c.user === id && c.about === about && (about !== 'hello' || Date.now() - Date.parse(c.at) < 20 * 3600_000));
+
+/** Cheer a friend; it shows at once and comes back off if it can't be sent. */
+export async function cheer(id: string, about: string) {
+  const before = state.more?.sent ?? [];
+  setMore({ sent: [...before.filter((c) => c.user !== id || c.about !== about), { user: id, about, at: new Date().toISOString() }] });
+  try {
+    await call('cheer_friend', { friend: id, about });
+  } catch (e) {
+    setMore({ sent: before });
+    throw e;
+  }
+}
+
+export const commentCount = (owner: string, entry: string) => state.more?.counts.find((c) => c.owner === owner && c.entry === entry)?.n ?? 0;
+
+/** The comments on a book, the oldest first. */
+export async function commentsOn(owner: string, entry: string): Promise<Comment[]> {
+  const rows = (await call('comments_on', { owner, entry })) as { id: string; author: string; name: string; photo_path: string | null; body: string; at: string }[] | null;
+  const list = (rows ?? []).map((r) => ({ id: r.id, author: r.author, name: r.name, photoPath: r.photo_path ?? null, body: r.body, at: r.at }));
+  countIs(owner, entry, list.length);
+  return list;
+}
+
+function countIs(owner: string, entry: string, n: number) {
+  if (state.more && commentCount(owner, entry) !== n) setMore({ counts: [...state.more.counts.filter((c) => c.owner !== owner || c.entry !== entry), { owner, entry, n }] });
+}
+
+export async function comment(owner: string, entry: string, body: string): Promise<string> {
+  const id = (await call('comment_entry', { owner, entry, body })) as string;
+  countIs(owner, entry, commentCount(owner, entry) + 1);
+  return id;
+}
+
+export async function deleteComment(owner: string, entry: string, id: string) {
+  await call('delete_comment', { comment: id });
+  countIs(owner, entry, Math.max(0, commentCount(owner, entry) - 1));
+}
+
+/** Ask someone you may know to be friends ('friends' when they had already asked you). */
+export async function askFriend(id: string): Promise<'asked' | 'friends'> {
+  const r = (await call('ask_friend', { person: id })) as 'asked' | 'friends';
+  if (state.more) setMore({ people: r === 'friends' ? state.more.people.filter((p) => p.id !== id) : state.more.people.map((p) => (p.id === id ? { ...p, asked: true } : p)) });
+  if (r === 'friends') await refreshFriends().catch(() => {});
+  return r;
+}
+
+export async function answerAsk(id: string, accept: boolean) {
+  await call('answer_ask', { person: id, accept });
+  if (state.more) setMore({ asks: state.more.asks.filter((a) => a.id !== id) });
+  if (accept) await refreshFriends().catch(() => {});
+}
+
 // ---------- What's new for you ----------
 
 export type News =
@@ -444,7 +527,10 @@ export type News =
   | { kind: 'reply'; user: string; at: number; reply: Reply }
   | { kind: 'rec'; user: string; at: number; rec: Rec }
   | { kind: 'together'; user: string; at: number; together: Together }
-  | { kind: 'circle'; user: string; at: number; circle: Circle };
+  | { kind: 'circle'; user: string; at: number; circle: Circle }
+  | { kind: 'comment'; user: string; at: number; comment: CommentNews }
+  | { kind: 'cheer'; user: string; at: number; about: string }
+  | { kind: 'ask'; user: string; at: number; ask: Ask };
 
 /** Everything friends did for you, the latest first: reactions, replies, books sent, and asks to read or aim together. */
 export function newsOf(s: State): News[] {
@@ -455,15 +541,19 @@ export function newsOf(s: State): News[] {
     ...s.extra.recs.map((r): News => ({ kind: 'rec', user: r.from, at: t(r.at), rec: r })),
     ...s.extra.together.filter((x) => x.status === 'asked' && !x.askedByMe).map((x): News => ({ kind: 'together', user: x.partner, at: t(x.at), together: x })),
     ...s.extra.circles.filter((c) => c.status === 'asked' && c.asker).map((c): News => ({ kind: 'circle', user: c.asker!, at: Date.now(), circle: c })),
+    ...(s.more?.comments ?? []).map((c): News => ({ kind: 'comment', user: c.author, at: t(c.at), comment: c })),
+    ...(s.more?.cheers ?? []).map((c): News => ({ kind: 'cheer', user: c.user, at: t(c.at), about: c.about })),
+    ...(s.more?.asks ?? []).map((a): News => ({ kind: 'ask', user: a.id, at: t(a.at), ask: a })),
   ];
-  return out.filter((n) => s.friends.some((f) => f.id === n.user)).sort((a, b) => b.at - a.at);
+  // A comment can be a friend's friend's, and who asks to be friends isn't one yet: both come with their name.
+  return out.filter((n) => n.kind === 'comment' || n.kind === 'ask' || s.friends.some((f) => f.id === n.user)).sort((a, b) => b.at - a.at);
 }
 
 let seenAt = Number(storage.getItemSync('friendsSeen') ?? 0) || 0;
 
 /** How many of the news are new since Friends was last opened (asks waiting count until answered). */
 export function unseen(s: State): number {
-  return newsOf(s).filter((n) => n.kind === 'together' || n.kind === 'circle' || n.at > seenAt).length;
+  return newsOf(s).filter((n) => n.kind === 'together' || n.kind === 'circle' || n.kind === 'ask' || n.at > seenAt).length;
 }
 
 /** When Friends was last opened. */

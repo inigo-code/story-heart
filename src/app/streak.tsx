@@ -1,39 +1,31 @@
+import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown, FadeOut, ReduceMotion } from 'react-native-reanimated';
+import { Pressable, View } from 'react-native';
+import Animated, { FadeInDown, FadeOut, ReduceMotion } from 'react-native-reanimated';
 
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
-import { useDiary } from '@/lib/diary';
-import { WEEK_DAYS, daysThisWeek, longestWeeks, standing, weeksInRow, wonFor, type Family } from '@/lib/growth';
+import { useBadges } from '@/lib/badges';
+import { BADGE_COUNT, WEEK_DAYS, daysThisWeek, weeksInRow } from '@/lib/growth';
 import { counts, dayKey, useProgress, type MinuteKind } from '@/lib/progress';
 import { useSettings } from '@/lib/settings';
-import { finishedIn, longestRun } from '@/lib/stats';
+import { longestRun } from '@/lib/stats';
 import { artFor } from '@/ui/cover';
 import { Sudar, sudarCheers } from '@/ui/sudar';
-import { Rise, tick } from '@/ui/motion';
-import { Badge, openBadge } from '@/ui/badge3d';
+import { Rise } from '@/ui/motion';
+import { BadgeShelf, NextBadge } from '@/ui/badges';
 import { Embers, popIn, useCountUp } from '@/ui/streakFx';
-import { Icon, Page, T, type IconName } from '@/ui/parts';
+import { Icon, Page, SectionHead, T, type IconName } from '@/ui/parts';
 import { C, F, GUTTER, PLANK, R } from '@/ui/theme';
 
 // The streak page: Sudar and the run on the dark stage (DESIGN.md), this week and the weeks in a row, the week's
-// minutes, the badges in their five families, and a month as a bookcase. Each week is a shelf; each day read stands on it as a
+// minutes, a month as a bookcase, and the latest badges with the next one to win. Each week is a shelf; each day read stands on it as a
 // spine, taller for a longer read and coloured like a book; a missed day is only a gap. The streak is how many spines
 // stand in a row up to today.
 
 const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-
-/** The badge families as the page lists them, and how each one's next badge is reached. */
-const FAMILIES: { id: Family; title: string; toGo: (left: number, name: string) => string }[] = [
-  { id: 'days', title: 'Days in a row', toGo: (n, name) => `Read ${plural(n, 'more day', 'more days')} in a row for ${name}.` },
-  { id: 'weeks', title: 'Weeks in a row', toGo: (n, name) => `${plural(n, 'more week', 'more weeks')} of ${WEEK_DAYS} reading days for ${name}.` },
-  { id: 'books', title: 'Books finished', toGo: (n, name) => `Finish ${plural(n, 'more book', 'more books')} for ${name}.` },
-  { id: 'heard', title: 'Hours listened', toGo: (n, name) => `Listen ${plural(n, 'more hour', 'more hours')} for ${name}.` },
-  { id: 'quotes', title: 'Quotes kept', toGo: (n, name) => `Keep ${plural(n, 'more quote', 'more quotes')} for ${name}.` },
-];
 
 /** Minutes as the tiles show them: "45 m", "4 h 12 m". */
 function hours(min: number) {
@@ -42,6 +34,7 @@ function hours(min: number) {
 }
 
 export default function Streak() {
+  const router = useRouter();
   const { days, kinds, streak, today, done: doneToday, tails, daysRead } = useProgress();
   const shown = useCountUp(streak);
   const s = useSettings();
@@ -65,18 +58,7 @@ export default function Streak() {
   const best = longestRun(days);
   const weekRun = weeksInRow(days, now);
   const thisWeek = daysThisWeek(days, now);
-  const { all, quotes } = useDiary();
-  // Every family counts by the best ever done (a broken run keeps what it won); runs measure the next badge by the
-  // run going now.
-  const heard = Object.values(kinds).reduce((sum, k) => sum + (k.book ?? 0) + (k.podcast ?? 0), 0);
-  const have: Record<Family, { best: number; now: number }> = {
-    days: { best, now: streak },
-    weeks: { best: longestWeeks(days), now: weekRun },
-    books: { best: finishedIn(all, new Date(0), new Date(8.64e15)).length, now: -1 },
-    heard: { best: Math.floor(heard / 60), now: -1 },
-    quotes: { best: quotes.filter((q) => !q.bank).length, now: -1 },
-  };
-  const [open, setOpen] = useState<Family | null>('days');
+  const { latest, next, count } = useBadges();
   const weekLine =
     thisWeek >= WEEK_DAYS
       ? weekRun > 1
@@ -256,82 +238,11 @@ export default function Streak() {
       </Rise>
 
       <Rise reveal i={3} style={{ marginTop: 28 }}>
-        <View style={{ paddingHorizontal: GUTTER }}>
-          <T v="section">Badges</T>
-          <T v="meta" color={C.ink2} style={{ marginTop: 2 }}>
-            Each one is yours for good, even when a run ends.
-          </T>
-        </View>
-        <View style={{ marginTop: 10 }}>
-          {FAMILIES.map((f) => (
-            <BadgeRow key={f.id} f={f} best={have[f.id].best} now={have[f.id].now} open={open === f.id} onPress={() => setOpen(open === f.id ? null : f.id)} />
-          ))}
-        </View>
+        <SectionHead title="Badges" sub={count ? `${count} of ${BADGE_COUNT}, each yours for good` : 'Each one is yours for good, even when a run ends'} onPress={() => router.push('/badges')} />
+        {latest.length ? <BadgeShelf badges={latest.slice(0, 3)} style={{ marginTop: 14 }} /> : null}
+        {next[0] ? <NextBadge s={next[0]} style={{ marginHorizontal: GUTTER, marginTop: latest.length ? 18 : 14 }} /> : null}
       </Rise>
     </Page>
-  );
-}
-
-/** A badge family: its best medal, how far to the next, and, opened, every medal in it. */
-function BadgeRow({ f, best, now, open, onPress }: { f: (typeof FAMILIES)[number]; best: number; now: number; open: boolean; onPress: () => void }) {
-  const st = standing(f.id, best, now < 0 ? best : now);
-  const shown = st.top ?? st.tiers[0]!;
-  const line = st.next ? f.toGo(st.next.n - Math.max(0, st.now), st.next.name) : 'Every badge is yours.';
-  return (
-    <View>
-      <Pressable
-        onPress={() => {
-          tick();
-          onPress();
-        }}
-        accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
-        accessibilityLabel={`${f.title}: ${st.earned.length} of ${st.tiers.length} badges. ${line}`}
-        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: GUTTER, paddingVertical: 10, opacity: pressed ? 0.7 : 1 })}>
-        <Badge family={f.id} n={shown.n} earned={!!st.top} size={56} plain />
-        <View style={{ flex: 1 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-            <T v="bodyM" style={{ flex: 1 }}>
-              {f.title}
-            </T>
-            <T v="small" color={C.ink2}>{`${st.earned.length} of ${st.tiers.length}`}</T>
-          </View>
-          <T v="small" color={C.ink2} style={{ marginTop: 2 }}>
-            {line}
-          </T>
-          <View style={{ height: 4, borderRadius: R.pill, backgroundColor: C.band, overflow: 'hidden', marginTop: 8 }}>
-            <View style={{ width: `${Math.round(st.part * 100)}%`, height: 4, borderRadius: R.pill, backgroundColor: C.flame }} />
-          </View>
-        </View>
-        <Icon name={open ? 'expand-less' : 'expand-more'} size={20} color={C.mute} />
-      </Pressable>
-      {open ? (
-        <Animated.View entering={FadeIn.duration(180).reduceMotion(ReduceMotion.System)}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 14, paddingTop: 6, paddingBottom: 10 }}>
-            {st.tiers.map((m) => {
-              const earned = best >= m.n;
-              const isNext = m.n === st.next?.n;
-              return (
-                <Pressable
-                  key={m.n}
-                  onPress={() => {
-                    tick();
-                    openBadge({ family: f.id, n: m.n, name: m.name, earned, line: earned ? wonFor(f.id, m.n) : f.toGo(m.n - Math.max(0, st.now), m.name) });
-                  }}
-                  style={({ pressed }) => ({ width: 76, alignItems: 'center', gap: 6, transform: [{ scale: pressed ? 0.95 : 1 }] })}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${m.name}${earned ? ', earned' : isNext ? ', next' : ''}`}>
-                  <Badge family={f.id} n={m.n} earned={earned} size={68} />
-                  <T v="small" color={earned ? C.ink : C.mute} style={{ textAlign: 'center' }} numberOfLines={2}>
-                    {m.name}
-                  </T>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-        </Animated.View>
-      ) : null}
-    </View>
   );
 }
 

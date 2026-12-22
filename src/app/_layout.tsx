@@ -4,7 +4,7 @@
 
 import { useFonts } from 'expo-font';
 import { NavigationBar } from 'expo-navigation-bar';
-import { Stack, useRouter } from 'expo-router';
+import { Stack, usePathname, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { Platform, View } from 'react-native';
@@ -26,6 +26,7 @@ import { retryWaiting } from '@/lib/articles';
 import { startShareIntake } from '@/lib/shareIntake';
 import { startAutoDownload } from '@/lib/autoDownload';
 import { RootStatus } from '@/ui/statusBar';
+import { noteMove, settled } from '@/lib/settle';
 import { markShown, noteTouch, whenShown } from '@/lib/start';
 import { startTidy } from '@/lib/tidy';
 import { useSettings } from '@/lib/settings';
@@ -102,7 +103,7 @@ function ShareHost() {
       startShareIntake((url, saving) => {
         if (!url || !saving) return toast('There was no web address in what was shared.', undefined, 'link-off');
         toast('Saving to Read later…', undefined, 'bookmark');
-        setTimeout(() => router.navigate('/articles'), 250);
+        setTimeout(() => void settled().then(() => router.navigate('/articles')), 250);
         void saving.then((a) => {
           if (!a) return;
           toast(a.state === 'failed' ? 'The link is saved, but the site didn’t let Story Heart keep its page.' : a.state === 'waiting' ? 'Saved. Its page comes when you’re online.' : 'Saved to Read later', undefined, 'bookmark');
@@ -110,6 +111,13 @@ function ShareHost() {
       }),
     [router],
   );
+  return null;
+}
+
+/** Tells settle.ts each time a page opens or closes. */
+function Moves() {
+  const path = usePathname();
+  useEffect(noteMove, [path]);
   return null;
 }
 
@@ -160,6 +168,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <View style={{ flex: 1, backgroundColor: C.page }} onLayout={firstDrawn} onTouchStart={noteTouch}>
         <RootStatus />
+        <Moves />
         {/* The system's buttons sit on the page, with no grey scrim (enforceContrast is off in app.json). */}
         <NavigationBar style={DARK ? 'light' : 'dark'} />
         {!s.onboarded ? (

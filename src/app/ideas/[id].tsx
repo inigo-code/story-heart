@@ -83,7 +83,7 @@ function Overview({ k, onRead }: { k: KeyIdeas; onRead: () => void }) {
           <Cover width={150} title={k.title} author={k.author} art={art} />
         </Rise>
         <Rise i={1} style={{ alignItems: 'center', paddingHorizontal: GUTTER + 6, paddingTop: 22 }}>
-          <T v="title" color={C.white} accessibilityRole="header" style={{ textAlign: 'center' }}>
+          <T v="title" color={C.white} accessibilityRole="header" style={{ alignSelf: 'stretch', textAlign: 'center' }}>
             {k.title}
           </T>
           <T v="bodyM" color="rgba(255,255,255,0.88)" style={{ marginTop: 4, textAlign: 'center' }}>
@@ -469,7 +469,7 @@ function End({ k, tint, at, pages, onFree, onShelf, onDone }: { k: KeyIdeas; tin
       ) : (
         <View style={{ height: 90 }} />
       )}
-      <T v="title" style={{ textAlign: 'center' }}>
+      <T v="title" style={{ alignSelf: 'stretch', textAlign: 'center' }}>
         {ta ? 'படித்து முடித்தீர்கள்!' : 'You’ve got the key ideas'}
       </T>
       <T v="body" color={C.ink2} style={{ textAlign: 'center', marginTop: -8 }}>

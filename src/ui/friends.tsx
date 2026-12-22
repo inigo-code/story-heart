@@ -1,18 +1,20 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, View, useWindowDimensions } from 'react-native';
+import { ScrollView, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { book as findBook } from '@/lib/catalog';
-import { REACTIONS, dismissRec, repliesOn, unseen, togetherOn, answerTogether, askTogether, endTogether, friendsNow, percentOfFriend, recommend, bookFriends, freshen, refreshFriends, friendById, keptPhoto, photoUrl, picked, react, streakFor, useFriends } from '@/lib/friends';
-import type { Friend, FriendEntry, FriendQuote, Reaction, Rec, Reply, Together } from '@/lib/friends';
+import { REACTIONS, cheer, cheered, commentCount, dismissRec, repliesOn, unseen, togetherOn, answerTogether, askTogether, endTogether, friendsNow, percentOfFriend, recommend, bookFriends, freshen, refreshFriends, friendById, keptPhoto, photoUrl, picked, react, streakFor, useFriends } from '@/lib/friends';
+import type { Friend, FriendEntry, FriendProfile, FriendQuote, Reaction, Rec, Reply, Together } from '@/lib/friends';
 import { entry as diaryEntry, shelve, useDiary } from '@/lib/diary';
 import type { BookRef } from '@/lib/diary';
+import { badgeId, badgeOf, type Family } from '@/lib/growth';
 import { accountsOn, useSync, userId } from '@/lib/sync';
 
 import { ago } from './articles';
 import { Avatar } from './avatar';
+import { Badge, openBadge } from './badge3d';
 import { RefCover } from './diary';
 import { Stars } from './log';
 import { Rise, SHEET_OUT, SheetBackdrop, SheetModal, SheetPressable, Tap, tick } from './motion';
@@ -130,6 +132,60 @@ function PickEmoji({ emoji, on, onPress }: { emoji: string; on: boolean; onPress
   );
 }
 
+/** The comments on a book, with how many there are: the page all of its reader's friends share. Before the server has
+ * them, the private reply to a review stands in. */
+export function CommentButton({ owner, entryId, review, onLight = true, go = (to) => to() }: { owner: string; entryId: string; review?: boolean; onLight?: boolean; go?: (to: () => void) => void }) {
+  const router = useRouter();
+  const { more } = useFriends();
+  if (!more) return review ? <ReplyButton owner={owner} entryId={entryId} onLight={onLight} go={go} /> : null;
+  const n = commentCount(owner, entryId);
+  return (
+    <Tap
+      onPress={() => (tick(), go(() => router.push({ pathname: '/comments', params: { owner, entry: entryId } })))}
+      accessibilityRole="button"
+      accessibilityLabel={n ? `Comments, ${n}` : 'Comment'}
+      scale={0.92}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 5, height: 30, paddingHorizontal: 10, borderRadius: R.pill, backgroundColor: onLight ? C.band : C.card }}>
+      <Icon name="chat-bubble-outline" size={15} color={C.ink2} />
+      <T v="small" color={C.ink2}>
+        {n ? String(n) : 'Comment'}
+      </T>
+    </Tap>
+  );
+}
+
+/** One tap for a friend: their badge, their favourites, or a hello. Said once, it stays said. */
+export function CheerButton({ id, about, label = 'Cheer', done = 'Cheered', emoji = '👏', style }: { id: string; about: string; label?: string; done?: string; emoji?: string; style?: StyleProp<ViewStyle> }) {
+  useFriends();
+  const on = cheered(id, about);
+  const f = friendById(id);
+  const pop = useSharedValue(1);
+  const a = useAnimatedStyle(() => ({ transform: [{ scale: pop.get() }] }));
+  if (!f) return null;
+  const go = () => {
+    tick();
+    pop.set(withSequence(withTiming(1.5, { duration: 130 }), withSpring(1, { damping: 8, stiffness: 220, reduceMotion: ReduceMotion.System })));
+    cheer(id, about).catch(failed);
+  };
+  return (
+    <Tap
+      onPress={go}
+      disabled={on}
+      accessibilityRole="button"
+      accessibilityLabel={on ? done : label}
+      accessibilityState={{ disabled: on }}
+      scale={0.95}
+      style={[{ minHeight: 40, borderRadius: R.pill, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, backgroundColor: on ? C.band : C.flameSoft }, style]}>
+      <Animated.View style={a}>
+        <T style={{ fontSize: 16, lineHeight: 21 }}>{emoji}</T>
+      </Animated.View>
+      <T v="label" color={on ? C.ink2 : C.ink} style={{ fontSize: 14 }}>
+        {on ? done : label}
+      </T>
+    </Tap>
+  );
+}
+
 /** Write to a friend about their review: the thread only the two of you see. */
 export function ReplyButton({ owner, entryId, onLight = true, go = (to) => to() }: { owner: string; entryId: string; onLight?: boolean; /** How to leave for the thread: a sheet closes first. */ go?: (to: () => void) => void }) {
   const router = useRouter();
@@ -172,6 +228,8 @@ export function FriendsButton() {
 
 /** One thing a friend did with a book: read it, kept a line from it, or sent it to you. */
 type Lately = { key: string; user: string; book: BookRef; at: number; entry?: FriendEntry; reactions?: Reaction[]; line?: FriendQuote; rec?: Rec };
+/** A badge a friend won, among them. */
+type Won = { key: string; user: string; at: number; badge: { family: Family; n: number; name: string } };
 
 const firstName = (f: Friend) => f.name.split(' ')[0] || f.name;
 
@@ -226,6 +284,74 @@ function LatelyTile({ x, onPress }: { x: Lately; onPress: () => void }) {
 }
 
 const TILE = 104;
+const LATELY = 14 * 86_400_000;
+
+/** Friends' badges won in the last two weeks, the newest first; at most two a friend, so a first sync isn't a parade. */
+export function friendsWins(profiles: Record<string, FriendProfile> | undefined, max = 8): Won[] {
+  const out: Won[] = [];
+  for (const [user, p] of Object.entries(profiles ?? {})) {
+    if (!friendById(user)) continue;
+    const mine = Object.entries(p.badges?.won ?? {})
+      .filter(([, at]) => at > Date.now() - LATELY && at <= Date.now() + 86_400_000)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 2);
+    for (const [id, at] of mine) {
+      const badge = badgeOf(id);
+      if (badge) out.push({ key: `b:${user}:${id}`, user, at, badge });
+    }
+  }
+  return out.sort((a, b) => b.at - a.at).slice(0, max);
+}
+
+/** A friend's new badge on the Friends page, with a cheer to give. */
+export function WinRow({ w }: { w: Won }) {
+  const f = friendById(w.user);
+  if (!f) return null;
+  const { family, n, name } = w.badge;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      <Tap onPress={() => (tick(), openBadge({ family, n, name, whose: firstName(f), friend: f.id }))} accessibilityRole="button" accessibilityLabel={`${f.name} won ${name}`} scale={0.98} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Badge family={family} n={n} earned size={60} />
+        <View style={{ flex: 1, gap: 1 }}>
+          <T v="label" numberOfLines={1}>
+            {name}
+          </T>
+          <T v="meta" color={C.ink2} numberOfLines={1}>
+            {`${firstName(f)} · ${ago(w.at)}`}
+          </T>
+        </View>
+      </Tap>
+      <CheerButton id={f.id} about={`badge:${badgeId(family, n)}`} />
+    </View>
+  );
+}
+
+/** A badge in "Friends lately": the badge with the friend's face on it. */
+function WonTile({ x }: { x: Won }) {
+  const f = friendById(x.user);
+  if (!f) return null;
+  const { family, n, name } = x.badge;
+  return (
+    <Tap onPress={() => (tick(), openBadge({ family, n, name, whose: firstName(f), friend: f.id }))} accessibilityRole="button" accessibilityLabel={`${f.name} won ${name}`} scale={0.96} style={{ width: TILE }}>
+      {/* As tall as a cover, so every name in the row stands on one line. */}
+      <View style={{ marginBottom: 12, height: TILE * 1.5, justifyContent: 'flex-end' }}>
+        <Badge family={family} n={n} earned size={TILE} />
+        <View style={{ position: 'absolute', right: -5, bottom: -7, borderRadius: R.pill, borderWidth: 2, borderColor: C.page }}>
+          <FriendFace f={f} size={FACE} solid />
+        </View>
+      </View>
+      <T v="metaM" numberOfLines={1}>
+        {name}
+      </T>
+      <T v="meta" color={C.ink2} numberOfLines={1}>
+        {firstName(f)}
+      </T>
+      <T v="meta" color={C.mute} numberOfLines={1}>
+        Won a badge
+      </T>
+    </Tap>
+  );
+}
 
 /** Home's "Friends lately" (Watch Heart's row): books sent to you, then what friends read and the lines they kept, newest
  * first. A tap opens what they said of it. Nothing without friends; friends with nothing to show yet stand as faces. */
@@ -250,12 +376,13 @@ export function FriendsLately({ i = 0 }: { i?: number }) {
     .filter((x) => friends.some((f) => f.id === x.user))
     .sort((a, b) => (a.at === b.at ? 0 : b.at - a.at))
     .slice(0, 20);
+  const row: (Lately | Won)[] = [...items, ...friendsWins(s.more?.profiles, 5)].sort((a, b) => (a.at === b.at ? 0 : b.at - a.at)).slice(0, 20);
   return (
     <Rise i={i} style={{ marginBottom: 26 }}>
       <SectionHead title="Friends lately" onPress={() => router.push('/friends')} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 14, gap: 16 }}>
-        {items.length
-          ? items.map((x) => <LatelyTile key={x.key} x={x} onPress={() => (tick(), setOpen(x))} />)
+        {row.length
+          ? row.map((x) => ('badge' in x ? <WonTile key={x.key} x={x} /> : <LatelyTile key={x.key} x={x} onPress={() => (tick(), setOpen(x))} />))
           : friends.map((f) => {
               const streak = streakFor(f.days, f.daily);
               return (
@@ -350,7 +477,7 @@ function LatelySheet({ x, onClosed }: { x: Lately; onClosed: () => void }) {
                 <View style={{ flex: 1 }}>
                   <Reactions owner={x.user} entryId={e.id} list={x.reactions ?? []} />
                 </View>
-                {e.review ? <ReplyButton owner={x.user} entryId={e.id} go={(to) => close(to)} /> : null}
+                <CommentButton owner={x.user} entryId={e.id} review={!!e.review} go={(to) => close(to)} />
               </View>
             ) : null}
             <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -437,14 +564,21 @@ function pickFriend(title: string, done: (f: Friend) => void, skip: string[] = [
 
 /** Send a friend this book, with a line if you like. */
 export function sendToFriend(book: BookRef) {
-  pickFriend(`Send ${book.title} to`, (f) =>
-    askName(
-      `For ${first(f.name)}`,
-      '',
-      (note) => recommend(f.id, book, note).then(() => toast(`Sent to ${first(f.name)}.`, undefined, 'send'), failed),
-      'Why they’d like it',
-      { max: 300, lines: true, action: 'Send', icon: 'send', sub: 'A line is optional. They see it with the book.' },
-    ),
+  pickFriend(`Send ${book.title} to`, (f) => sendTo(f, book));
+}
+
+/** This book to this friend, once the line is written. */
+export function sendTo(f: Friend, book: BookRef, then?: () => void) {
+  askName(
+    `For ${first(f.name)}`,
+    '',
+    (note) =>
+      recommend(f.id, book, note).then(() => {
+        toast(`Sent to ${first(f.name)}.`, undefined, 'send');
+        then?.();
+      }, failed),
+    'Why they’d like it',
+    { max: 300, lines: true, action: 'Send', icon: 'send', sub: `${book.title}. A line is optional; they see it with the book.` },
   );
 }
 
@@ -587,5 +721,36 @@ export function ReviewReplies({ entryId }: { entryId: string }) {
         );
       })}
     </View>
+  );
+}
+
+/** On your own book's page: what friends say under it, when they have, or the way to say something first. */
+export function BookComments({ entryId }: { entryId: string }) {
+  const router = useRouter();
+  const s = useFriends();
+  const me = userId();
+  if (!me || !s.more || !s.friends.length) return null;
+  const n = commentCount(me, entryId);
+  const last = s.more.comments.find((c) => c.owner === me && c.entry === entryId);
+  // Nothing said yet: no row, so a page without comments stays as it was.
+  if (!n) return null;
+  return (
+    <Tap
+      onPress={() => (tick(), router.push({ pathname: '/comments', params: { owner: me, entry: entryId } }))}
+      accessibilityRole="button"
+      accessibilityLabel={`Comments, ${n}`}
+      scale={0.99}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 14, padding: 12, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line }}>
+      {last ? <FriendFace f={{ name: last.name, photoPath: friendById(last.author)?.photoPath ?? null }} size={32} /> : <Icon name="forum" size={22} color={C.ink2} />}
+      <View style={{ flex: 1, gap: 1 }}>
+        <T v="metaM">{n === 1 ? '1 comment' : `${n} comments`}</T>
+        {last ? (
+          <T v="meta" color={C.ink2} numberOfLines={2}>
+            {`${last.name.split(' ')[0]}: ${last.body}`}
+          </T>
+        ) : null}
+      </View>
+      <Icon name="chevron-right" size={20} color={C.mute} />
+    </Tap>
   );
 }

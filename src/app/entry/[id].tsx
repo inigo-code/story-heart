@@ -14,7 +14,8 @@ import { BookCover } from '@/ui/books';
 import { RefCover, SHELF_ICON, refTint, chooseShelf, shelfName } from '@/ui/diary';
 import { Stars, openLog, ratingWord } from '@/ui/log';
 import { Rise, Tap, tick } from '@/ui/motion';
-import { BookFriends, FriendButtons, ReviewReplies, TogetherCard } from '@/ui/friends';
+import { FavButton } from '@/ui/favs';
+import { BookComments, BookFriends, FriendButtons, ReviewReplies, TogetherCard } from '@/ui/friends';
 import { SummaryCard } from '@/ui/summary';
 import { QuoteCard } from '@/ui/quote';
 import { Button, Icon, RoundButton, SectionHead, T, useMiniRoom } from '@/ui/parts';
@@ -390,7 +391,7 @@ export default function EntryPage() {
           <RefCover b={b} width={150} />
         </Rise>
         <Rise i={1} style={{ alignItems: 'center', paddingHorizontal: GUTTER + 6, paddingTop: 22 }}>
-          <T v="title" color={C.white} accessibilityRole="header" style={{ textAlign: 'center' }}>
+          <T v="title" color={C.white} accessibilityRole="header" style={{ alignSelf: 'stretch', textAlign: 'center' }}>
             {b.title}
           </T>
           <T v="bodyM" color="rgba(255,255,255,0.9)" style={{ fontSize: 16, marginTop: 4, textAlign: 'center' }}>
@@ -404,6 +405,7 @@ export default function EntryPage() {
         <Rise i={2} style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, marginTop: 20, paddingHorizontal: GUTTER }}>
           <Button kind="light" small icon={e ? SHELF_ICON[e.shelf] : 'add'} label={e ? shelfName(e.shelf) : 'Put it on a shelf'} onPress={() => chooseShelf(b)} />
           {freeId ? <Button kind="glass" small icon="menu-book" label="Free to read here" onPress={() => router.push(`/book/${freeId}`)} /> : null}
+          {e && e.shelf !== 'want' ? <FavButton b={b} /> : null}
         </Rise>
         {b.source === 'hand' ? null : <SummaryCard title={b.title} author={b.authors} />}
 
@@ -435,6 +437,7 @@ export default function EntryPage() {
               ) : null}
 
               {e.shelf !== 'want' ? <Thoughts e={e} /> : null}
+              <BookComments entryId={e.id} />
               {e.review ? <ReviewReplies entryId={e.id} /> : null}
               <BookQuotes e={e} />
 

@@ -62,7 +62,7 @@ export default function ImportPage() {
       {added !== null ? (
         <Rise i={0} style={{ alignItems: 'center', paddingHorizontal: GUTTER, marginTop: 18, gap: 8 }}>
           <Sudar size={168} mood="glad" />
-          <T v="title" style={{ textAlign: 'center' }} accessibilityRole="header">
+          <T v="title" style={{ alignSelf: 'stretch', textAlign: 'center' }} accessibilityRole="header">
             {`${books(added)} brought home`}
           </T>
           <T v="body" color={C.ink2} style={{ textAlign: 'center' }}>

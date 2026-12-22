@@ -24,8 +24,8 @@ export default function CollectionPage() {
     <Page barTitle={c.title}>
       <Rise i={0} style={{ marginHorizontal: GUTTER, marginTop: 14, backgroundColor: C.band, borderRadius: R.hero, paddingTop: 26, paddingBottom: 22, alignItems: 'center', gap: 18 }}>
         <Stack ids={c.books} width={92} />
-        <View style={{ alignItems: 'center', gap: 4, paddingHorizontal: 20 }}>
-          <T v="title" accessibilityRole="header" style={{ textAlign: 'center' }}>
+        <View style={{ alignSelf: 'stretch', alignItems: 'center', gap: 4, paddingHorizontal: 20 }}>
+          <T v="title" accessibilityRole="header" style={{ alignSelf: 'stretch', textAlign: 'center' }}>
             {c.title}
           </T>
           <T v="body" color={C.ink2} style={{ textAlign: 'center' }}>

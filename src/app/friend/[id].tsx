@@ -1,32 +1,36 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
-import { SHELVES } from '@/lib/diary';
+import { SHELVES, useDiary } from '@/lib/diary';
 import type { Shelf } from '@/lib/diary';
-import { friendById, friendQuotes, keptQuotes, listeningOf, percentOfFriend, friendShelf, keptShelf, removeFriend, streakFor, useFriends, weekMinutes } from '@/lib/friends';
-import type { FriendQuote, ShelfItem } from '@/lib/friends';
+import { friendById, friendQuotes, keptQuotes, listeningOf, percentOfFriend, profileOf, friendShelf, keptShelf, removeFriend, streakFor, useFriends, weekMinutes } from '@/lib/friends';
+import type { Friend, FriendQuote, ShelfItem } from '@/lib/friends';
+import { badgeOf, titleFor } from '@/lib/growth';
 import { ago } from '@/ui/articles';
 import { RefCover } from '@/ui/diary';
 import { Flame } from '@/ui/flame';
-import { FriendFace, Reactions, ReplyButton, openFriendBook } from '@/ui/friends';
+import { BadgeShelf } from '@/ui/badges';
+import { Favourites } from '@/ui/favs';
+import { CheerButton, CommentButton, FriendFace, Reactions, openFriendBook } from '@/ui/friends';
 import { quotePlace } from '@/ui/quote';
 import { refTint } from '@/ui/refCover';
 import { Stars } from '@/ui/log';
 import { openMenu } from '@/ui/menu';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { Shimmer } from '@/ui/podcast';
-import { Button, Chip, Empty, Icon, Page, RoundButton, Settled, T } from '@/ui/parts';
+import { Button, Chip, Empty, Icon, Page, RoundButton, SectionHead, Settled, T } from '@/ui/parts';
 import { C, F, GUTTER, R, fontFor, hasTamil } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
-// A friend: their face and line, their streak, books this year and minutes this week, then their shelves (as they share
-// them), each book with its rating, review and reactions.
+// A friend: their face and line, what you can do for them, their streak, books this year and minutes this week, their
+// favourites and badges, the books you've both read, then their shelves (as they share them), each book with its rating,
+// review, reactions and comments.
 
 export default function FriendPage() {
   const { id, show } = useLocalSearchParams<{ id: string; show?: string }>();
   const router = useRouter();
-  useFriends();
+  const { more } = useFriends();
   const f = friendById(id);
   const [items, setItems] = useState<ShelfItem[] | undefined>(() => keptShelf(id));
   const [failed, setFailed] = useState(false);
@@ -74,6 +78,18 @@ export default function FriendPage() {
     .filter((x) => x.entry.shelf === open)
     .sort((a, b) => (open === 'read' ? (b.entry.finishedAt ?? 0) - (a.entry.finishedAt ?? 0) : b.entry.updatedAt - a.entry.updatedAt));
 
+  const p = profileOf(f.id);
+  const short = f.name.split(' ')[0] || f.name;
+  // Their badges, the ones they wear first, then the latest.
+  const won = Object.entries(p.badges?.won ?? {})
+    .sort((a, b) => b[1] - a[1])
+    .map(([b]) => b);
+  const worn = (p.badges?.worn ?? []).filter((b) => won.includes(b));
+  const front = [...worn, ...won.filter((b) => !worn.includes(b))].map(badgeOf).filter((b) => !!b).slice(0, 3);
+  const title = titleFor(won.length);
+  const since = new Date(f.since);
+  const about = [Number.isNaN(since.getTime()) ? null : `Friends since ${since.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}`, p.common ? `${p.common} ${p.common === 1 ? 'friend' : 'friends'} in common` : null].filter(Boolean).join(' · ');
+
   const menu = () =>
     openMenu(f.name, [
       {
@@ -101,9 +117,13 @@ export default function FriendPage() {
     <Page barTitle={f.name} actions={<RoundButton name="more-horiz" label="More" onPress={menu} />} onRefresh={() => friendShelf(id).then((r) => (setItems(r), setFailed(false)), () => setFailed(!items))}>
       <Rise i={0} style={{ alignItems: 'center', gap: 8, paddingHorizontal: GUTTER }}>
         <FriendFace f={f} size={104} ring={streak ? C.flame : undefined} />
-        <T v="title" style={{ textAlign: 'center', marginTop: 6 }}>
+        {/* The full width, centred: fitted to its words, Android can drop the last of them. */}
+        <T v="title" style={{ alignSelf: 'stretch', textAlign: 'center', marginTop: 6 }}>
           {f.name}
         </T>
+        {title ? (
+          <T style={{ fontFamily: F.italic, fontSize: 20, lineHeight: 26, letterSpacing: 0, color: C.flame, alignSelf: 'stretch', textAlign: 'center', marginTop: -4 }}>{title}</T>
+        ) : null}
         {f.bio ? (
           <T v="body" color={C.ink2} style={{ textAlign: 'center' }}>
             {f.bio}
@@ -117,9 +137,18 @@ export default function FriendPage() {
             </T>
           </View>
         ) : null}
+        {about ? (
+          <T v="small" color={C.mute} style={{ textAlign: 'center' }}>
+            {about}
+          </T>
+        ) : null}
+        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 10, marginTop: 8 }}>
+          {more ? <CheerButton id={f.id} about="hello" label="Say hello" done="Hello said" emoji="👋" /> : null}
+          <Button small kind="outline" icon="send" label="Send a book" onPress={() => (tick(), router.push({ pathname: '/favourite', params: { kind: 'send', to: f.id } }))} />
+        </View>
       </Rise>
 
-      <Rise i={1} style={{ flexDirection: 'row', gap: 10, paddingHorizontal: GUTTER, marginTop: 18 }}>
+      <Rise i={1} style={{ flexDirection: 'row', gap: 10, paddingHorizontal: GUTTER, marginTop: 20 }}>
         {stats.map((x) => (
           <View key={x.label} style={{ flex: 1, backgroundColor: x.flame && streak ? C.flameSoft : C.card, borderWidth: 1, borderColor: C.line, borderRadius: R.card, paddingVertical: 14, alignItems: 'center', gap: 2 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
@@ -133,7 +162,25 @@ export default function FriendPage() {
         ))}
       </Rise>
 
-      <Rise i={2} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: GUTTER, marginTop: 22 }}>
+      {p.favs ? (
+        <Rise i={2}>
+          <Favourites f={p.favs} of={short} style={{ marginTop: 28 }} />
+        </Rise>
+      ) : null}
+
+      {front.length ? (
+        <Rise i={2} style={{ marginTop: 28 }}>
+          <SectionHead title="Badges" sub={`${won.length} won`} onPress={won.length > 3 ? () => router.push({ pathname: '/badges', params: { of: f.id } }) : undefined} />
+          <BadgeShelf badges={front} whose={short} friend={more ? f.id : undefined} style={{ marginTop: 14 }} />
+        </Rise>
+      ) : null}
+
+      <BothRead items={items} f={f} short={short} />
+
+      <Rise i={2} style={{ marginTop: 28 }}>
+        <SectionHead title="Their shelves" />
+      </Rise>
+      <Rise i={2} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: GUTTER, marginTop: 12 }}>
         {SHELVES.map((s) => (
           <Chip key={s.id} label={items ? `${s.short} · ${counts[s.id]}` : s.short} on={open === s.id} onPress={() => (tick(), setShelf(s.id), setChosen(true))} />
         ))}
@@ -214,7 +261,7 @@ export default function FriendPage() {
                 <View style={{ flex: 1 }}>
                   <Reactions owner={f.id} entryId={e.id} list={reactions} />
                 </View>
-                {e.review ? <ReplyButton owner={f.id} entryId={e.id} /> : null}
+                <CommentButton owner={f.id} entryId={e.id} review={!!e.review} />
               </View>
             </View>
           ))
@@ -222,6 +269,50 @@ export default function FriendPage() {
       </View>
       </Settled>
     </Page>
+  );
+}
+
+/** The books you've both finished, with your stars and theirs: something to talk about. Nothing when there are none. */
+function BothRead({ items, f, short }: { items: ShelfItem[] | undefined; f: Friend; short: string }) {
+  const router = useRouter();
+  const { get } = useDiary();
+  const both = (items ?? []).flatMap(({ entry: e }) => {
+    const mine = e.shelf === 'read' ? get(e.book.key) : undefined;
+    return mine?.shelf === 'read' ? [{ e, mine }] : [];
+  });
+  if (!both.length) return null;
+  return (
+    <Rise i={2} style={{ marginTop: 28 }}>
+      <SectionHead title="You’ve both read" sub={both.length === 1 ? 'One book in common' : `${both.length} books in common`} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 14, gap: 16 }}>
+        {both.slice(0, 20).map(({ e, mine }) => (
+          <Tap
+            key={e.id}
+            onPress={() => router.push({ pathname: '/entry/[id]', params: { id: mine.id } })}
+            accessibilityRole="button"
+            accessibilityLabel={`${e.book.title}. You ${mine.rating ? `gave it ${mine.rating} stars` : 'read it'}, ${f.name} ${e.rating ? `gave it ${e.rating}` : 'read it'}`}
+            scale={0.97}
+            style={{ width: 112, gap: 8 }}>
+            <RefCover b={e.book} width={96} />
+            <View style={{ gap: 3 }}>
+              {(
+                [
+                  ['You', mine.rating],
+                  [short, e.rating],
+                ] as const
+              ).map(([who, stars], i) => (
+                <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <T v="small" color={C.ink2} numberOfLines={1} style={{ width: 42 }}>
+                    {who}
+                  </T>
+                  {stars ? <Stars value={stars} size={11} color={C.flame} /> : <T v="small" color={C.mute}>Read</T>}
+                </View>
+              ))}
+            </View>
+          </Tap>
+        ))}
+      </ScrollView>
+    </Rise>
   );
 }
 

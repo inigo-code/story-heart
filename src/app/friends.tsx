@@ -9,13 +9,13 @@ import { useProgress } from '@/lib/progress';
 import { accountsOn, useSync } from '@/lib/sync';
 import { Avatar } from '@/ui/avatar';
 import { Flame } from '@/ui/flame';
-import { FriendFace } from '@/ui/friends';
+import { FriendFace, WinRow, friendsWins } from '@/ui/friends';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { Button, Empty, Group, Icon, Later, Page, SectionHead, T, Toggle } from '@/ui/parts';
 import { syncFriendNotes } from '@/lib/friendNotes';
 import { allowReminders, openPhoneSettings } from '@/lib/reminder';
 import { setSettings, useSettings } from '@/lib/settings';
-import { Circles, NewsRow, RecsRow, TogetherList } from '@/ui/together';
+import { AskCard, Circles, NewsRow, People, RecsRow, TogetherList } from '@/ui/together';
 import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
@@ -29,7 +29,7 @@ export default function Friends() {
   const params = useLocalSearchParams<{ code?: string }>();
   const sync = useSync();
   const state = useFriends();
-  const { friends, at, extra } = state;
+  const { friends, at, extra, more } = state;
   // What's new is marked once, as the page opens; until it closes, what was new keeps its dot.
   const [seenBefore] = useState(lastSeen);
   useEffect(() => {
@@ -141,7 +141,8 @@ export default function Friends() {
   const top = Math.max(1, ...board.map((b) => b.minutes));
   const bookTitle = (id: string) => diary.all.find((e) => e.id === id)?.book.title;
   // Asks to read or aim together are answered where they're shown (the book's page, Goals together), so here only the rest.
-  const news = newsOf(state).filter((n) => n.kind !== 'circle');
+  const news = newsOf(state).filter((n) => n.kind !== 'circle' && n.kind !== 'ask');
+  const wins = friendsWins(more?.profiles, 6);
 
   return (
     <Page
@@ -170,7 +171,7 @@ export default function Friends() {
           </View>
         )}
         <T v="meta" color="rgba(255,255,255,0.7)">
-          Share it with someone you read with. When they enter it, you’re friends: you see each other’s shelves, and nothing more.
+          Share it with someone you read with. When they enter it, you’re friends, and each of you sees what the other shares.
         </T>
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Button small kind="light" label="Share code" icon="ios-share" onPress={share} disabled={!code} />
@@ -198,6 +199,14 @@ export default function Friends() {
         {problem ? <T v="meta">{problem}</T> : null}
       </Rise>
 
+      {more?.asks.length ? (
+        <Rise i={2} style={{ paddingHorizontal: GUTTER, marginTop: 24, gap: 12 }}>
+          {more.asks.map((a) => (
+            <AskCard key={a.id} a={a} />
+          ))}
+        </Rise>
+      ) : null}
+
       {news.length ? (
         <Rise i={2} style={{ marginTop: 28 }}>
           <SectionHead title="For you" />
@@ -210,6 +219,17 @@ export default function Friends() {
       ) : null}
 
       <RecsRow recs={extra.recs} />
+
+      {wins.length ? (
+        <Rise i={2} style={{ marginTop: 28 }}>
+          <SectionHead title="Cheer them on" sub="Badges your friends have just won" />
+          <View style={{ paddingHorizontal: GUTTER, marginTop: 10, gap: 6 }}>
+            {wins.map((w) => (
+              <WinRow key={w.key} w={w} />
+            ))}
+          </View>
+        </Rise>
+      ) : null}
 
       {board.length > 1 ? (
         <Rise i={2} style={{ marginTop: 28 }}>
@@ -287,6 +307,7 @@ export default function Friends() {
         )}
       </Rise>
 
+      {more ? <People list={more.people} /> : null}
 
       <Rise i={5} style={{ marginTop: 28 }}>
         <Group>

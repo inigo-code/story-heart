@@ -1,0 +1,95 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#999"><canvas id="c"></canvas><script>
+const HEAD=`#version 300 es
+precision highp float; precision highp int;
+uniform vec2 uRes; uniform int uFrame; uniform float uHalf,uLift; uniform mat3 uRot; uniform sampler2D uPrev; out vec4 o;
+uint seed; float rnd(){ seed=seed*747796405u+2891336453u; uint w=((seed>>((seed>>28u)+4u))^seed)*277803737u; return float((w>>22u)^w)/4294967296.; }
+mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+float rbox2(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return min(max(q.x,q.y),0.)+length(max(q,0.))-r;}
+float ext(float d,float z,float h,float r){vec2 w=vec2(d+r,abs(z)-h+r);return min(max(w.x,w.y),0.)+length(max(w,0.))-r;}
+// A card: corners rounded by r seen from the front, edges softened by e.
+float box(vec3 p,vec3 b,float r,float e){return ext(rbox2(p.xy,b.xy,r),p.z,b.z,min(e,b.z));}
+float cap(vec3 p,vec3 a,vec3 b,float r){vec3 pa=p-a,ba=b-a;return length(pa-ba*clamp(dot(pa,ba)/dot(ba,ba),0.,1.))-r;}
+float tor(vec3 p,float R,float r){return length(vec2(length(p.xz)-R,p.y))-r;}
+float rcyl(vec3 p,float r,float h,float e){vec2 w=vec2(length(p.xz)-r+e,abs(p.y)-h+e);return min(max(w.x,w.y),0.)+length(max(w,0.))-e;}
+float cone(vec3 p,float r2,float r1,float h){ h*=.5; vec2 q=vec2(length(p.xz),p.y),k1=vec2(r2,h),k2=vec2(r2-r1,2.*h); vec2 ca=vec2(q.x-min(q.x,(q.y<0.)?r1:r2),abs(q.y)-h); vec2 cb=q-k1+k2*clamp(dot(k1-q,k2)/dot(k2,k2),0.,1.); float s=(cb.x<0.&&ca.y<0.)?-1.:1.; return s*sqrt(min(dot(ca,ca),dot(cb,cb))); }
+float hexp(vec3 p,float r,float h,float e){vec2 q=abs(p.xz);const vec3 k=vec3(-.8660254,.5,.57735);q-=2.*min(dot(k.xy,q),0.)*k.xy;q-=vec2(clamp(q.x,-k.z*r,k.z*r),r);float d=length(q)*sign(q.y);vec2 w=vec2(d+e,abs(p.y)-h+e);return min(max(w.x,w.y),0.)+length(max(w,0.))-e;}
+float dot2(vec2 v){return dot(v,v);}
+float heart(vec2 p){p.x=abs(p.x);if(p.y+p.x>1.)return sqrt(dot2(p-vec2(.25,.75)))-.35355;return sqrt(min(dot2(p-vec2(0,1)),dot2(p-.5*max(p.x+p.y,0.))))*sign(p.x-p.y);}
+float spark(vec2 p,float s){p=abs(p);float S=s*1.12;return max(S-length(p-S),(p.x+p.y-s)*.7071)*.9;}
+float arcTube(vec3 p,float R,float a,float r){p.y=-p.y;p.x=abs(p.x);float t=clamp(atan(p.x,p.y),0.,a);return length(p-vec3(sin(t)*R,cos(t)*R,0))-r;}
+float ell(vec3 p,vec3 r){float k0=length(p/r),k1=length(p/(r*r));return k0*(k0-1.)/k1;}
+float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
+// A round cone standing at p: r1 at its foot, r2 at height h.
+float rc(vec3 p,float r1,float r2,float h){vec2 q=vec2(length(p.xz),p.y);float b=(r1-r2)/h,a=sqrt(1.-b*b),k=dot(q,vec2(-b,a));if(k<0.)return length(q)-r1;if(k>a*h)return length(q-vec2(0,h))-r2;return dot(q,vec2(a,b))-r1;}
+float star5(vec2 p,float r,float rf){const vec2 k1=vec2(.809016994375,-.587785252292),k2=vec2(-k1.x,k1.y);p.x=abs(p.x);p-=2.*max(dot(k1,p),0.)*k1;p-=2.*max(dot(k2,p),0.)*k2;p.x=abs(p.x);p.y-=r;vec2 ba=rf*vec2(-k1.y,k1.x)-vec2(0,1);float h=clamp(dot(p,ba)/dot(ba,ba),0.,r);return length(p-ba*h)*sign(p.y*ba.x-p.x*ba.y);}
+float hex2(vec2 p,float r){const vec3 k=vec3(-.8660254,.5,.57735);p=abs(p);p-=2.*min(dot(k.xy,p),0.)*k.xy;p-=vec2(clamp(p.x,-k.z*r,k.z*r),r);return length(p)*sign(p.y);}
+float fbox(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
+// Turn p into n copies round the y axis (or z), the first toward +x.
+vec3 roundY(vec3 p,float n){float a=6.2831853/n,t=atan(p.z,p.x);t=mod(t+a*.5,a)-a*.5;float r=length(p.xz);return vec3(r*cos(t),p.y,r*sin(t));}
+vec3 roundZ(vec3 p,float n){float a=6.2831853/n,t=atan(p.y,p.x);t=mod(t+a*.5,a)-a*.5;float r=length(p.xy);return vec3(r*cos(t),r*sin(t),p.z);}
+float D;int I; void add(float d,int m){if(d<D){D=d;I=m;}}
+// A solid flame standing at p, s tall-ish: the tongue leans, and its bright heart shows at the front.
+float tongue(vec3 q){q.x+=.10*sin(q.y*4.2-.6);return smin(rc(q-vec3(0,.02,0),.30,.03,.86),rc(q-vec3(.17,.06,0),.15,.02,.42),.10);}
+void flame(vec3 p,float s,int A,int B){vec3 q=p/s;add(tongue(q)*s*.8,A);vec3 k=(q-vec3(-.012,-.075,.150))/.60;k.x+=.10*sin(k.y*4.2-.6);add(rc(k,.30,.03,.70)*.60*s*.8,B);}
+`;
+const LOOP=`
+float map(vec3 p){ p=uRot*p; D=1e3; I=0; scene(p); return D; }
+vec3 nrm(vec3 p){vec2 e=vec2(.0012,0);return normalize(vec3(map(p+e.xyy)-map(p-e.xyy),map(p+e.yxy)-map(p-e.yxy),map(p+e.yyx)-map(p-e.yyx)));}
+bool hit(vec3 ro,vec3 rd,float tm,out float t){t=0.;for(int i=0;i<180;i++){vec3 p=ro+rd*t;float d=map(p);if(d<.0006)return true;t+=d*.82;if(t>tm)return false;}return false;}
+const vec3 L=normalize(vec3(-.55,.78,.72));
+vec3 tang(vec3 n,vec2 u){vec3 a=normalize(abs(n.y)<.9?cross(n,vec3(0,1,0)):cross(n,vec3(1,0,0)));vec3 b=cross(n,a);return a*u.x+b*u.y;}
+vec3 cosd(vec3 n){float r=sqrt(rnd()),a=6.2831853*rnd();vec2 u=r*vec2(cos(a),sin(a));return normalize(tang(n,u)+n*sqrt(max(0.,1.-r*r)));}
+vec3 keyd(){float r=sqrt(rnd())*.30,a=6.2831853*rnd();return normalize(L+tang(L,r*vec2(cos(a),sin(a))));}
+vec3 fill(vec3 d){ // a bright room: white above, warm paper below, a cool strip at the back right for the rim
+  vec3 c=mix(vec3(.46,.44,.42),vec3(.80,.82,.85),smoothstep(-.7,.8,d.y));
+  c+=vec3(.75,.85,.95)*smoothstep(.80,.97,dot(d,normalize(vec3(.92,.28,-.12)))); return c; }
+// What metal mirrors: a lit ceiling, a dark band at eye level and a warm floor, so its form reads.
+vec3 room(vec3 d){float y=d.y; vec3 c=mix(vec3(.62,.50,.40),vec3(.10,.08,.07),smoothstep(-.75,-.12,y)); c=mix(c,vec3(1.25,1.22,1.18),smoothstep(-.02,.42,y)); c=mix(c,vec3(.62,.64,.70),smoothstep(.62,.98,y)); c+=vec3(.7,.8,.95)*smoothstep(.80,.97,dot(d,normalize(vec3(.92,.10,.25)))); return c;}
+vec3 keyEnv(vec3 d){ return vec3(5.2,5.0,4.7)*smoothstep(.925,.955,dot(d,L)); }
+void main(){
+  seed=uint(gl_FragCoord.x)*1973u+uint(gl_FragCoord.y)*9277u+uint(uFrame)*26699u+1u; rnd();rnd();
+  vec2 uv=((gl_FragCoord.xy+vec2(rnd(),rnd()))*2.-uRes)/uRes.y*uHalf;
+  vec3 ro=vec3(0,0,9.),rd=normalize(vec3(uv,0.)-ro); vec4 acc=vec4(0);
+  float t; vec3 tp=vec3(1),col=vec3(0); bool first=true,spec=true,met=false; ro+=rd*6.5;
+  for(int b=0;b<5;b++){
+    if(!hit(ro,rd,b==0?6.:8.,t)){
+      if(first){ // the surface it stands on only shows the shadow
+        if(uLift<0.)break; float wz=-uLift; float tw=(wz-ro.z)/rd.z; vec3 q=ro+rd*tw; float s; vec3 kd=keyd(); float k=hit(q+vec3(0,0,.004),kd,8.,s)?0.:1.; vec3 ad=cosd(vec3(0,0,1)); float a=hit(q+vec3(0,0,.004),ad,1.6,s)?0.:1.;
+        float sh=1.-(.62*k+.38*a); vec2 e=abs(uv)/(uHalf*vec2(uRes.x/uRes.y,1.)); float f=1.-smoothstep(.55,.97,max(e.x,e.y)); sh*=.42*f; acc=vec4(vec3(.012,.015,.02)*sh,sh); break; }
+      col+=tp*((met?room(rd):fill(rd))+(spec?keyEnv(rd):vec3(0))); break; }
+    
+    vec3 p=ro+rd*t; map(p); int m=I; vec4 mt=mat_(m); vec3 n=nrm(p); if(dot(n,rd)>0.)n=-n; 
+    float F=mix(.04,.42,pow(1.-max(0.,-dot(n,rd)),5.)); float kind=floor(mt.w*.5); float g=mt.w-2.*kind;
+    if(kind>1.5){ col+=tp*mt.rgb*(b==0?g:1.35*g); } float ps=clamp(F*(.35+.65*g),0.,.9);
+    vec3 q=p+n*.004;
+    if(kind>.5&&kind<1.5){ // metal: every ray is its reflection, in its own colour
+      vec3 h=normalize(n+tang(n,vec2(rnd()-.5,rnd()-.5)*mix(.55,.08,g))); vec3 r=reflect(rd,h); if(dot(r,n)<0.)r=reflect(r,n); tp*=mix(mt.rgb,vec3(1),.6*pow(1.-max(0.,-dot(n,rd)),5.)); rd=r; spec=true; met=true; }
+    else if(rnd()<ps){ vec3 h=normalize(n+tang(n,vec2(rnd()-.5,rnd()-.5)*mix(.42,.05,g))); rd=reflect(rd,h); if(dot(rd,n)<0.)rd=reflect(rd,n); spec=true; }
+    else { met=false; tp*=mt.rgb; vec3 kd=keyd(); float s; float nl=dot(n,kd); if(nl>0.&&!hit(q,kd,6.,s))col+=tp*vec3(.80,.775,.74)*nl; rd=cosd(n); spec=false; }
+    if(first){first=false;acc.a=1.;} if(kind>1.5&&rnd()<.5)break; ro=q;
+  }
+  if(!first)acc.rgb=min(col,vec3(6.));
+  o=acc+(uFrame>0?texelFetch(uPrev,ivec2(gl_FragCoord.xy),0):vec4(0));
+}`;
+const OUT=`#version 300 es
+precision highp float; uniform sampler2D uPrev; uniform float uN; uniform ivec2 uSS; out vec4 o;
+vec3 tm(vec3 c){ // straight through the mids so the app's colours stay true, easing only into white
+  vec3 k=vec3(.72); vec3 x=max(c-k,0.); return min(c,k)+(1.-k)*(1.-exp(-x/(1.-k))); }
+void main(){ vec4 s=vec4(0); ivec2 p=ivec2(gl_FragCoord.xy)*uSS; for(int y=0;y<uSS.y;y++)for(int x=0;x<uSS.x;x++){vec4 a=texelFetch(uPrev,p+ivec2(x,y),0)/uN; if(a.a>0.){vec3 k=tm(a.rgb/a.a); if(a.a<.42)a.a=max(0.,a.a-.035)*1.09; a.rgb=k*a.a;} s+=a;} s/=float(uSS.x*uSS.y);
+  vec3 c=s.a>0.?s.rgb/s.a:vec3(0); c=mix(12.92*c,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c)); o=vec4(c,s.a); }`;
+const lin=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+const c=document.getElementById('c'); const gl=c.getContext('webgl2',{alpha:true,premultipliedAlpha:false,preserveDrawingBuffer:true}); gl.getExtension('EXT_color_buffer_float');
+const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
+const prog=f=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,`#version 300 es
+void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p};
+const out=prog(OUT); const cache={};
+const R=(x,y,z)=>{const r=a=>a*Math.PI/180,[a,b,g]=[r(x),r(y),r(z)],m=(A,B)=>A.map((_,i)=>A[0].map((_,j)=>A[i].reduce((s,v,k)=>s+v*B[k][j],0)));const X=[[1,0,0],[0,Math.cos(a),-Math.sin(a)],[0,Math.sin(a),Math.cos(a)]],Y=[[Math.cos(b),0,Math.sin(b)],[0,1,0],[-Math.sin(b),0,Math.cos(b)]],Z=[[Math.cos(g),-Math.sin(g),0],[Math.sin(g),Math.cos(g),0],[0,0,1]];return m(X,m(Y,Z)).flat()}; // object->world rows; as a column-major mat3 that's its inverse, which is what map() needs
+window.render=async(key,ob,mats,W,H,spp,turn=0)=>{
+  const names=Object.keys(mats); const SS=2; const w=W*SS,h=H*SS;
+  if(!cache[key]){const ids=names.map((n,i)=>`const int ${n}=${i};`).join('');const mt='vec4 mat_(int m){'+names.map((n,i)=>`if(m==${i})return vec4(${lin(mats[n][0]).map(v=>v.toFixed(5))},${(mats[n][1]+2*(mats[n][2]||0)).toFixed(3)});`).join('')+'return vec4(1);}';cache[key]=prog(HEAD+ids+mt+(ob.pre||'')+'void scene(vec3 p){'+ob.map+'}'+LOOP);}
+  const P=cache[key]; const tex=[0,1].map(()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA32F,w,h);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);return t}); const fb=gl.createFramebuffer();
+  const u=(p,n)=>gl.getUniformLocation(p,n); gl.useProgram(P); gl.uniform2f(u(P,'uRes'),w,h); gl.uniform1f(u(P,'uHalf'),ob.half||1.42); gl.uniform1f(u(P,'uLift'),ob.lift??.42); gl.uniformMatrix3fv(u(P,'uRot'),false,R(ob.rx||0,(ob.ry||0)+turn,ob.rz||0)); gl.viewport(0,0,w,h);
+  for(let i=0;i<spp;i++){gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex[i&1],0);gl.bindTexture(gl.TEXTURE_2D,tex[1-(i&1)]);gl.uniform1i(u(P,'uFrame'),i);gl.drawArrays(gl.TRIANGLES,0,3);if(i%8==7){gl.readPixels(0,0,1,1,gl.RGBA,gl.FLOAT,new Float32Array(4));await new Promise(r=>setTimeout(r,0));}}
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);c.width=W;c.height=H;gl.viewport(0,0,W,H);gl.useProgram(out);gl.bindTexture(gl.TEXTURE_2D,tex[(spp-1)&1]);gl.uniform1f(u(out,'uN'),spp);gl.uniform2i(u(out,'uSS'),SS,SS);gl.disable(gl.BLEND);gl.drawArrays(gl.TRIANGLES,0,3);const url=c.toDataURL('image/png');tex.forEach(t=>gl.deleteTexture(t));gl.deleteFramebuffer(fb);return url};
+window.gpu=()=>{const e=gl.getExtension('WEBGL_debug_renderer_info');return e&&gl.getParameter(e.UNMASKED_RENDERER_WEBGL)};
+</script>

@@ -6,6 +6,7 @@ import { AppState, Linking } from 'react-native';
 import { onDiary, readingNow } from './diary';
 import { onProgress, progressNow } from './progress';
 import { namesBook, planned, type Note } from './reminderNotes';
+import { settled } from './settle';
 import { settings } from './settings';
 
 // The reading reminder, off until the reader turns it on: one note a day at their time, made on the phone (no server
@@ -83,9 +84,10 @@ async function setNotes() {
 /** Open what a note was about: the book, or Friends. */
 function opened(r: Notifications.NotificationResponse | null) {
   const data = r?.notification.request.content.data as { entry?: string; to?: string } | undefined;
-  if (data?.entry) router.push({ pathname: '/entry/[id]', params: { id: data.entry } });
-  // A note from friends (friendNotes.ts).
-  else if (data?.to === 'friends') router.push('/friends');
+  const id = data?.entry;
+  // Once no page is moving, like a link from outside (settle.ts). `friends`: a note from friends (friendNotes.ts).
+  if (id) void settled().then(() => router.push({ pathname: '/entry/[id]', params: { id } }));
+  else if (data?.to === 'friends') void settled().then(() => router.push('/friends'));
 }
 
 /** At start (after the splash): set the notes, keep them current, and open a tapped note's book. */

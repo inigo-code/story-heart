@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { initials } from '@/lib/profile';
@@ -11,10 +12,12 @@ import { C, F, fontFor } from './theme';
 export function Avatar({ uri, name, size = 40, ring, solid }: { uri?: string | null; name?: string; size?: number; ring?: string; /** Initials on ink, to read over a cover. */ solid?: boolean }) {
   const letters = initials(name ?? '');
   const border = ring ? { borderWidth: Math.max(2, size / 22), borderColor: ring } : null;
-  if (uri)
+  // A photo that can't be had leaves the letters.
+  const [lost, setLost] = useState<string | null>(null);
+  if (uri && lost !== uri)
     return (
       <View style={[{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', backgroundColor: C.band }, border]}>
-        <Image source={{ uri }} style={{ flex: 1 }} contentFit="cover" transition={160} recyclingKey={uri} accessibilityIgnoresInvertColors />
+        <Image source={{ uri }} style={{ flex: 1 }} contentFit="cover" transition={160} recyclingKey={uri} onError={() => setLost(uri)} accessibilityIgnoresInvertColors />
       </View>
     );
   return (

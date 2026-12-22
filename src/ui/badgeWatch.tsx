@@ -1,77 +1,84 @@
-import { usePathname } from 'expo-router';
-import { useEffect, useMemo, useRef } from 'react';
+import { usePathname, useRouter } from 'expo-router';
+import { useEffect, useRef } from 'react';
 
-import { useDiary } from '@/lib/diary';
-import { BADGES, wonFor, type Family } from '@/lib/growth';
-import { useProgress } from '@/lib/progress';
-import { finishedIn } from '@/lib/stats';
+import { keepWon, useBadges } from '@/lib/badges';
+import { badgeOf, type Family } from '@/lib/growth';
 import { storage } from '@/lib/storage';
 
-import { openBadge } from './badge3d';
+import { badgeUp, openBadge } from './badge3d';
 import { isCelebrating } from './celebrate';
+import { toast } from './toast';
 
-// Badges won away from the streak (a book finished, an hour listened, a quote kept) are shown as they're won, as Watch
-// Heart's medals are after a log: the badge sheet comes up with the new badge spinning in. The streak's own badges
-// (days, weeks) are the celebration's. Never over a book being read or the player: it waits until the reader is back,
-// and until any celebration has gone. The first run on a phone only remembers what's already won.
+// Badges won away from the streak (a book finished, an hour listened, a quote kept, a surprise) are shown as they're
+// won: the badge sheet comes up with the new badge spinning in, one after another when several come at once. The
+// streak's own badges (days, weeks) are the celebration's. Never over a book being read or the player: they wait until
+// the reader is back, and until any celebration has gone. The first run on a phone only remembers what's already won,
+// and badges that arrive with a diary (from the account or from Goodreads) are told of in one line, not one by one.
 
 const KEY = 'badges:seen';
-const WATCHED: Family[] = ['books', 'heard', 'quotes'];
+const FRESH = 3 * 86400000;
 
-type Seen = Partial<Record<Family, number>>;
-
-function readSeen(): Seen | null {
+/** The ids already shown or told of. Before 2026-12-22 this held the highest of each family: those count as new. */
+function readSeen(): string[] | null {
   try {
     const raw = storage.getItemSync(KEY);
-    return raw ? (JSON.parse(raw) as Seen) : null;
+    const v: unknown = raw ? JSON.parse(raw) : null;
+    return Array.isArray(v) ? (v as string[]) : null;
   } catch {
     return null;
   }
 }
 
-/** The highest badge of each watched family that `counts` has reached (0 for none). */
-function tops(counts: Record<Family, number>) {
-  const out: Seen = {};
-  for (const f of WATCHED) out[f] = BADGES[f].filter((t) => counts[f] >= t.n).at(-1)?.n ?? 0;
-  return out;
-}
-
 /** Mounted once at the root. */
 export function BadgeWatch() {
-  const { all, quotes } = useDiary();
-  const { kinds } = useProgress();
+  const router = useRouter();
+  const { won } = useBadges();
   const path = usePathname();
-  const away = path.startsWith('/read/') || path === '/player';
-  const books = useMemo(() => finishedIn(all, new Date(0), new Date(8.64e15)).length, [all]);
-  const heard = useMemo(() => Math.floor(Object.values(kinds).reduce((sum, k) => sum + (k.book ?? 0) + (k.podcast ?? 0), 0) / 60), [kinds]);
-  // Lines kept from StoryLines don't count: the quotes badges are for lines found in books.
-  const found = useMemo(() => quotes.filter((q) => !q.bank).length, [quotes]);
-  // The newest badge still to be shown, kept outside React: it changes as counts change, and nothing here draws.
-  const waiting = useRef<{ family: Family; n: number } | null>(null);
+  const away = path.startsWith('/read/') || path === '/player' || path === '/welcome';
+  // Still to be shown, kept outside React: it changes as counts change, and nothing here draws.
+  const waiting = useRef<{ family: Family; n: number; name: string }[]>([]);
+  const arrived = useRef(0);
 
   useEffect(() => {
-    const now = tops({ books, heard, quotes: found } as Record<Family, number>);
+    keepWon(won);
     const seen = readSeen();
+    const ids = Object.keys(won);
+    const fresh = seen ? ids.filter((id) => !seen.includes(id)) : [];
+    if (seen && !fresh.length) return;
     try {
-      storage.setItemSync(KEY, JSON.stringify({ ...seen, ...Object.fromEntries(WATCHED.map((f) => [f, Math.max(now[f] ?? 0, seen?.[f] ?? 0)])) }));
-    } catch {}
-    if (!seen) return;
-    const won = WATCHED.find((f) => (now[f] ?? 0) > (seen[f] ?? 0));
-    if (won) waiting.current = { family: won, n: now[won]! };
-  }, [books, heard, found]);
+      storage.setItemSync(KEY, JSON.stringify([...new Set([...(seen ?? []), ...ids])]));
+    } catch {
+      // Shown again next time, at worst.
+    }
+    for (const id of fresh) {
+      const b = badgeOf(id);
+      if (!b || b.family === 'days' || b.family === 'weeks') continue;
+      // No time told (a first friend) means now.
+      if (!won[id] || Date.now() - won[id]! < FRESH) waiting.current.push(b);
+      else arrived.current++;
+    }
+    // A crowd of them came with a diary, whatever their dates.
+    if (waiting.current.length > 3) {
+      arrived.current += waiting.current.length;
+      waiting.current = [];
+    }
+  }, [won]);
 
   useEffect(() => {
     if (away) return;
     // A moment after the page is in place, and never over a celebration.
     const t = setInterval(() => {
-      const w = waiting.current;
-      if (!w || isCelebrating()) return;
-      waiting.current = null;
-      const tier = BADGES[w.family].find((x) => x.n === w.n)!;
-      openBadge({ family: w.family, n: w.n, name: tier.name, earned: true, fresh: true, line: wonFor(w.family, w.n) });
+      if (isCelebrating() || badgeUp()) return;
+      const b = waiting.current.shift();
+      if (b) return openBadge({ ...b, fresh: true });
+      const n = arrived.current;
+      if (!n) return;
+      arrived.current = 0;
+      toast(n === 1 ? 'A badge came with your diary.' : `${n} badges came with your diary.`, { label: 'See', run: () => router.push('/badges') }, 'auto-awesome');
     }, 900);
     return () => clearInterval(t);
-  }, [away]);
+  }, [away, router]);
 
   return null;
 }
+

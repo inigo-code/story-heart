@@ -2,6 +2,7 @@ import * as BackgroundTask from 'expo-background-task';
 import * as TaskManager from 'expo-task-manager';
 import { Platform } from 'react-native';
 
+import { cheerFor } from './growth';
 import { settings } from './settings';
 import { storage } from './storage';
 
@@ -44,6 +45,7 @@ export async function checkFriends(): Promise<void> {
   const news = newsOf(friendsState()).filter((n) => (n.kind === 'circle' ? !t.asks?.includes(n.circle.id) : n.at > since));
   if (!news.length) return;
   const name = (id: string) => friendsState().friends.find((f) => f.id === id)?.name.split(' ')[0] || 'A friend';
+  const who = (n: (typeof news)[number]) => (n.kind === 'comment' ? n.comment.name.split(' ')[0]! : n.kind === 'ask' ? n.ask.name : name(n.user));
   const line = (n: (typeof news)[number]): string => {
     switch (n.kind) {
       case 'react':
@@ -56,11 +58,17 @@ export async function checkFriends(): Promise<void> {
         return `${name(n.user)} asks you to read ${n.together.book.title} together`;
       case 'circle':
         return `${name(n.user)} asks you into ${n.circle.name}`;
+      case 'comment':
+        return `${who(n)} commented on ${n.comment.title ?? 'a book'}: “${n.comment.body.slice(0, 80)}”`;
+      case 'cheer':
+        return n.about === 'hello' ? `${name(n.user)} says hello` : `${name(n.user)} cheered ${cheerFor(n.about)}`;
+      case 'ask':
+        return `${n.ask.name} asks to be friends`;
     }
   };
   // The lock screen stays plain when the reader keeps it so (the reminder's choice, and always under App lock).
   const plain = !namesBook();
-  const title = news.length === 1 && !plain ? name(news[0]!.user) : 'From your friends';
+  const title = news.length === 1 && !plain ? who(news[0]!) : 'From your friends';
   const body = plain ? (news.length === 1 ? 'Something new from a friend.' : `${news.length} new things from your friends.`) : news.length === 1 ? line(news[0]!) : `${line(news[0]!)}, and ${news.length - 1} more.`;
   await Notifications.setNotificationChannelAsync(CHANNEL, { name: 'Notes from friends', importance: Notifications.AndroidImportance.DEFAULT });
   await Notifications.scheduleNotificationAsync({ content: { title, body, data: { to: 'friends' } }, trigger: { channelId: CHANNEL } });

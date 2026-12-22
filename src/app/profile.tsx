@@ -1,23 +1,27 @@
 import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 
+import { useBadges } from '@/lib/badges';
 import { useDiary } from '@/lib/diary';
 import { sizeLabel, useDownloads } from '@/lib/downloads';
 import { useEpisodes } from '@/lib/episodes';
 import { unseen, useFriends } from '@/lib/friends';
+import { BADGE_COUNT, badgeId, badgeOf, titleFor } from '@/lib/growth';
 import { useProfile } from '@/lib/profile';
 import { useProgress } from '@/lib/progress';
 import { setSettings, useSettings } from '@/lib/settings';
 import { timeLabel } from '@/lib/stats';
 import { accountsOn, useSync } from '@/lib/sync';
 import { Avatar } from '@/ui/avatar';
+import { Badge } from '@/ui/badge3d';
+import { MyFavourites } from '@/ui/favs';
 import { Rise, Tap } from '@/ui/motion';
 import { openMenu } from '@/ui/menu';
 import { restartApp, updatesOn } from '@/ui/updates';
 import { Button, Group, Icon, Page, Row, SectionHead, T } from '@/ui/parts';
 import { C, DARK, followPhone, GUTTER, R } from '@/ui/theme';
 
-// You: the reader's numbers, the account (optional), reading goals, downloads and settings, then About.
+// You: the reader's numbers, badges and favourites, the account (optional), reading goals, downloads and settings, then About.
 
 const APPEARANCES = [
   { id: 'system', label: 'Same as phone', icon: 'brightness-auto' },
@@ -66,6 +70,10 @@ export default function Profile() {
     { n: minutes.toLocaleString('en-IN'), label: minutes === 1 ? 'minute' : 'minutes' },
     { n: String(streak), label: 'day streak' },
   ];
+  // The badges worn on the profile, else the latest ones; before any is won, the first to win, in clay.
+  const badges = useBadges();
+  const worn = badges.worn.map((id) => badgeOf(id)!);
+  const showing = (worn.length ? worn : badges.latest.length ? badges.latest : [badges.list.books[0]!]).slice(0, 3);
   return (
     <Page title="You">
       <Rise i={0}>
@@ -98,7 +106,35 @@ export default function Profile() {
         ))}
       </Rise>
 
-      <Rise i={2} style={{ marginHorizontal: GUTTER, marginTop: 12, borderRadius: R.hero, backgroundColor: C.deep, padding: 20, gap: 14 }}>
+      <Rise i={1} style={{ marginTop: 12 }}>
+        <Tap
+          onPress={() => router.push('/badges')}
+          accessibilityRole="button"
+          accessibilityLabel={`Badges, ${badges.count} of ${BADGE_COUNT}`}
+          scale={0.98}
+          style={{ marginHorizontal: GUTTER, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, borderRadius: R.card, paddingVertical: 12, paddingLeft: 12, paddingRight: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ flexDirection: 'row' }}>
+            {showing.map((b, i) => (
+              <View key={badgeId(b.family, b.n)} style={{ marginLeft: i ? -14 : 0 }}>
+                <Badge family={b.family} n={b.n} earned={badges.count > 0} size={56} />
+              </View>
+            ))}
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <T v="label">{titleFor(badges.count) || 'Badges'}</T>
+            <T v="meta" color={C.ink2}>
+              {badges.count ? `${badges.count} of ${BADGE_COUNT} badges` : 'Your first is one book away'}
+            </T>
+          </View>
+          <Icon name="chevron-right" size={22} color={C.mute} />
+        </Tap>
+      </Rise>
+
+      <Rise i={2} style={{ marginTop: 26 }}>
+        <MyFavourites />
+      </Rise>
+
+      <Rise i={2} style={{ marginHorizontal: GUTTER, marginTop: 28, borderRadius: R.hero, backgroundColor: C.deep, padding: 20, gap: 14 }}>
         <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
           <View style={{ width: 48, height: 48, borderRadius: R.pill, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}>
             <Icon name={sync.email ? 'cloud-done' : 'lock'} size={22} color={C.white} filled />

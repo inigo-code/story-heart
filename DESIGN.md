@@ -168,26 +168,29 @@ apps, build your own version of it and don't fail to be creative"). What is Stor
   - *Weeks in a row:* a week (Monday to Sunday) counts once the daily goal is met on three of its days, and the run
     carries on through the open week as the streak does through today. It gives a reader who can't read every day a
     run of their own; the streak page says what this week still needs.
-  - *Badges,* in five families, each earned once by the best ever done, so a run that ends keeps what it won: days in
-    a row (3 to 1000, the flame), weeks in a row (2 to 52, two ticks), books finished (1 to 100, a book), hours
-    listened (1 to 100, headphones) and quotes kept (1 to 100, the quote mark). The streak page lists the families as
-    Duolingo lists its achievements: the best medal, how many of the family's badges, a line and a bar to the next;
-    a tap shows every medal in it. The celebration names the rarest thing the day brought: a tail, a streak badge, a
-    week badge, then a week that counts.
-  - *The badges are award shields in laurel wreaths* (2026-12-18). After metal medallions (rejected four times) and
-    flat badges with Sudar (sent as What's new 17), Inigo sent a stock image of silver, gold and bronze award shields
-    with a faceted star and laurels as the reference: "Make the badges like this." Drawn by `tools/badges/shield.py`
-    (SVG through `render.mjs`, resvg): a shield with a polished rim (light from the top left, a dark band across, as a
-    chrome bevel shows), a darker face with a sheen, a faceted emblem for each family where the reference has its star
-    (a flame of three tongues with a bright heart for days in a row, the star itself for weeks, an open book, headphones,
-    quote marks; the left facet lit, the right in shade), the number in Inter where the reference says "Award winner", a
-    laurel of paired leaves rising from a knot, each leaf lit on one side of its vein, and glints of light. The step is
-    the metal: bronze, silver, gold, fire (orange metal with a gold laurel and emblem) and night (blackened, with gold).
-    A badge not yet won is greyed, at 70%. Held in the badge sheet (a tap on the streak page) or won (the celebration;
-    books, hours and quotes as they're won) it moves as Watch Heart's medals do: it spins in showing its back (the app's
-    mark struck on the shield, the laurel turned), a shine crosses it as it lands, it sways, and it tilts under the
-    finger with the shine moving over it; a new one throws gold and flame dust.
-  - *Not yet:* the reference sheet's bandanas and capes. If they come, they come in the colour blocks.
+  - *Badges are things from a reader's world* (2026-12-22). Metal medallions (rejected four times), flat badges with
+    Sudar and laurel shields all came before; of the shields Inigo said "Badges are not attractive". What was dull was that
+    every badge was the same shape with another number on it. Now each of the 40 is its own small object, and a family
+    grows as Sudar does: a matchlight becomes a candle, a clay lamp, a lantern, up to a crown of flame (days in a row);
+    a sprout becomes a blossom tree (weeks); one book becomes a castle of books; headphones a gold record; a pencil a
+    treasure chest. The sixth family is surprises (`SPECIAL` in `growth.ts`): a two hour day, a first friend, a book read
+    again, books in two languages, ten reviews, 500 pages, five picture books, the year's goal.
+    Solid, glossy, softly lit from the top left on a coloured tile, in the app's own colours, path traced
+    (`tools/badges/studio`). One not yet won is the same object in plain clay, so it's a thing to look forward to and
+    never a grey ghost.
+  - *Where they are:* on planks, three to a shelf, like the books (`BadgeShelf`). The Badges page (`badges`) opens with the
+    reader's title (New reader to Legend of the library, by how many are won), then "Closest to you", then every family.
+    The streak page and You show the latest three and the next one. A tap picks a badge up (`openBadge`): it spins, tilts
+    under the finger, and says when it was won, or what's left. Up to three can be worn on the profile.
+  - *Won once, kept:* the growing families are worked out from the diary, so a run that ends keeps what it won. A surprise is
+    kept the day it's won (`src/lib/badges.ts`). Away from the streak they're shown as they're won, never over a book or
+    the player; a crowd arriving with a diary is told of in one line.
+- **Favourites** (`favs.ts`, `ui/favs.tsx`): four books, six authors, four podcasts and a line, chosen by hand and shown on You
+  and on a friend's page. Books stand on a plank, authors are round photos (letters without one), the line is a quote.
+- **Friends can say something** (needs `supabase/friends3.sql`; until it's on the server none of this is drawn):
+  comments on a book are for all of its reader's friends, and the page says who reads them; a private word keeps its own
+  page (`thread`). A cheer is one tap, said once. People you may know shows only friends of friends who switched "Can be
+  found" on, and a "Not now" is never told to the one who asked.
 - **Shelves are wood.** Covers stand on planks seen from the front: a lit top edge, the plank's face and a shadow under
   it (`PLANK`, `C.plankLip`, `C.plankShade`), in every row and grid of covers, the streak's bookcase and the empty
   diary; covers have a spine down their left edge.

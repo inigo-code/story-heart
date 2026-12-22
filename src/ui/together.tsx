@@ -1,10 +1,12 @@
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { recall, remember, shelve, entry as diaryEntry, useDiary } from '@/lib/diary';
 import type { BookRef } from '@/lib/diary';
-import { answerCircle, dismissRec, friendById, friendsNow, inviteToCircle, leaveCircle, percentOfFriend, setCircleGoal, weekSoFar } from '@/lib/friends';
-import type { Circle, News, Rec, Together } from '@/lib/friends';
+import { answerAsk, answerCircle, askFriend, dismissRec, friendById, friendsNow, inviteToCircle, leaveCircle, percentOfFriend, setCircleGoal, weekSoFar } from '@/lib/friends';
+import type { Ask, Circle, News, Person, Rec, Together } from '@/lib/friends';
+import { cheerFor } from '@/lib/growth';
 import { useProfile } from '@/lib/profile';
 import { useProgress } from '@/lib/progress';
 import { userId } from '@/lib/sync';
@@ -251,12 +253,80 @@ export function Circles({ list }: { list: Circle[] }) {
   );
 }
 
+// ---------- Asks to be friends, and people you may know ----------
+
+const inCommon = (n: number) => (n === 1 ? 'One friend in common' : `${n} friends in common`);
+
+/** Someone asks to be friends: yes or no. */
+export function AskCard({ a }: { a: Ask }) {
+  const [busy, setBusy] = useState(false);
+  const answer = (yes: boolean) => {
+    tick();
+    setBusy(true);
+    answerAsk(a.id, yes)
+      .then(() => (yes ? toast(`You and ${first(a.name)} are friends now.`, undefined, 'group') : undefined), failed)
+      .finally(() => setBusy(false));
+  };
+  return (
+    <View style={{ borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, padding: 14, gap: 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Avatar name={a.name} size={44} />
+        <View style={{ flex: 1, gap: 1 }}>
+          <T v="label" numberOfLines={2}>{`${a.name} asks to be friends`}</T>
+          <T v="meta" color={C.ink2}>
+            {inCommon(a.common)}
+          </T>
+        </View>
+      </View>
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <Button small label="Yes, friends" icon="check" onPress={() => answer(true)} busy={busy} style={{ flex: 1 }} />
+        <Button small kind="outline" label="Not now" onPress={() => answer(false)} disabled={busy} style={{ flex: 1 }} />
+      </View>
+    </View>
+  );
+}
+
+/** Friends of friends who said they can be found: ask one, and you're friends once they say yes. */
+export function People({ list }: { list: Person[] }) {
+  const [busy, setBusy] = useState<string | null>(null);
+  if (!list.length) return null;
+  const ask = (p: Person) => {
+    tick();
+    setBusy(p.id);
+    askFriend(p.id)
+      .then((r) => toast(r === 'friends' ? `You and ${first(p.name)} are friends now.` : `Asked ${first(p.name)}. You’ll be friends once they say yes.`, undefined, 'person-add-alt'), failed)
+      .finally(() => setBusy(null));
+  };
+  return (
+    <View style={{ marginTop: 28 }}>
+      <SectionHead title="People you may know" sub="Friends of your friends" />
+      <View style={{ paddingHorizontal: GUTTER, marginTop: 12, gap: 14 }}>
+        {list.map((p) => (
+          <View key={p.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <Avatar name={p.name} size={44} />
+            <View style={{ flex: 1, gap: 1 }}>
+              <T v="label" numberOfLines={1}>
+                {p.name}
+              </T>
+              <T v="meta" color={C.ink2}>
+                {inCommon(p.common)}
+              </T>
+            </View>
+            <Button small kind="outline" label={p.asked ? 'Asked' : 'Ask'} disabled={p.asked} busy={busy === p.id} onPress={() => ask(p)} />
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
 // ---------- For you ----------
 
 /** One thing a friend did for you. */
 export function NewsRow({ n, fresh, title }: { n: News; fresh: boolean; title: (entryId: string) => string | undefined }) {
   const router = useRouter();
-  const f = friendById(n.user);
+  // Who comments may be a friend's friend, and who asks isn't a friend yet: their name comes with it.
+  const f = friendById(n.user) ?? (n.kind === 'comment' ? { name: n.comment.name, photoPath: null } : n.kind === 'ask' ? { name: n.ask.name, photoPath: null } : undefined);
   if (!f) return null;
   let line: string;
   let open: (() => void) | undefined;
@@ -288,6 +358,19 @@ export function NewsRow({ n, fresh, title }: { n: News; fresh: boolean; title: (
     case 'circle':
       line = ` asks you into ${n.circle.name}, a goal together`;
       break;
+    case 'comment': {
+      const { owner, entry, body, title: t } = n.comment;
+      line = ` commented on ${t ?? 'a book'}: “${body}”`;
+      open = () => router.push({ pathname: '/comments', params: { owner, entry } });
+      break;
+    }
+    case 'cheer':
+      line = n.about === 'hello' ? ' says hello' : ` cheered ${cheerFor(n.about)}`;
+      badge = n.about === 'hello' ? '👋' : '👏';
+      open = () => (n.about.startsWith('badge:') ? router.push('/badges') : router.push({ pathname: '/friend/[id]', params: { id: n.user } }));
+      break;
+    case 'ask':
+      return null;
   }
   return (
     <Tap onPress={open} disabled={!open} accessibilityRole="button" scale={0.99} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>

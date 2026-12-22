@@ -66,52 +66,91 @@ export function longestWeeks(days: Record<string, number>) {
 }
 
 export type Tier = { n: number; name: string };
-export type Family = 'days' | 'weeks' | 'books' | 'heard' | 'quotes';
+export type Family = 'days' | 'weeks' | 'books' | 'heard' | 'quotes' | 'special';
 
-/** The badges, in five families. Each is earned once, by the best ever done: a broken run keeps what it won. */
+/** The badges, each an object of its own (tools/badges/studio). A family's objects tell one story as it grows: the lights
+ * to read by, a garden, a library, things that speak, a writer's desk. Each is earned once, by the best ever done: a
+ * broken run keeps what it won. The last family is the surprises, each won for one thing and numbered only to tell
+ * them apart. */
 export const BADGES: Record<Family, Tier[]> = {
   days: [
-    { n: 3, name: 'Three days' },
-    { n: 7, name: 'One week' },
-    { n: 14, name: 'Two weeks' },
-    { n: 30, name: 'One month' },
-    { n: 50, name: 'Fifty days' },
-    { n: 100, name: 'A hundred days' },
-    { n: 200, name: 'Two hundred days' },
-    { n: 365, name: 'A whole year' },
-    { n: 500, name: 'Five hundred days' },
-    { n: 1000, name: 'A thousand days' },
+    { n: 3, name: 'Matchlight' },
+    { n: 7, name: 'Candle' },
+    { n: 14, name: 'Clay lamp' },
+    { n: 30, name: 'Lantern' },
+    { n: 50, name: 'Campfire' },
+    { n: 100, name: 'Brass lamp' },
+    { n: 200, name: 'Lighthouse' },
+    { n: 365, name: 'Sun' },
+    { n: 500, name: 'Shooting star' },
+    { n: 1000, name: 'Crown of flame' },
   ],
   weeks: [
-    { n: 2, name: 'Two weeks running' },
-    { n: 4, name: 'Four weeks running' },
-    { n: 8, name: 'Eight weeks running' },
-    { n: 13, name: 'A season of weeks' },
-    { n: 26, name: 'Half a year of weeks' },
-    { n: 52, name: 'A year of weeks' },
+    { n: 2, name: 'Sprout' },
+    { n: 4, name: 'Tulip' },
+    { n: 8, name: 'Sunflower' },
+    { n: 13, name: 'Songbird tree' },
+    { n: 26, name: 'Orange tree' },
+    { n: 52, name: 'Blossom tree' },
   ],
   books: [
     { n: 1, name: 'First book' },
-    { n: 5, name: 'Five books' },
-    { n: 10, name: 'Ten books' },
-    { n: 25, name: 'Twenty-five books' },
-    { n: 50, name: 'Fifty books' },
-    { n: 100, name: 'A hundred books' },
+    { n: 5, name: 'Book stack' },
+    { n: 10, name: 'Bookshelf' },
+    { n: 25, name: 'Bookcase' },
+    { n: 50, name: 'Library' },
+    { n: 100, name: 'Castle of books' },
   ],
   heard: [
-    { n: 1, name: 'First hour' },
-    { n: 10, name: 'Ten hours' },
-    { n: 25, name: 'Twenty-five hours' },
-    { n: 50, name: 'Fifty hours' },
-    { n: 100, name: 'A hundred hours' },
+    { n: 1, name: 'Headphones' },
+    { n: 10, name: 'Radio' },
+    { n: 25, name: 'Gramophone' },
+    { n: 50, name: 'Microphone' },
+    { n: 100, name: 'Gold record' },
   ],
   quotes: [
-    { n: 1, name: 'First quote' },
-    { n: 10, name: 'Ten quotes' },
-    { n: 25, name: 'Twenty-five quotes' },
-    { n: 50, name: 'Fifty quotes' },
-    { n: 100, name: 'A hundred quotes' },
+    { n: 1, name: 'Pencil' },
+    { n: 10, name: 'Quill' },
+    { n: 25, name: 'Letter' },
+    { n: 50, name: 'Typewriter' },
+    { n: 100, name: 'Treasure chest' },
   ],
+  special: [
+    { n: 1, name: 'Long sitting' },
+    { n: 2, name: 'Good company' },
+    { n: 3, name: 'Old friend' },
+    { n: 4, name: 'Two tongues' },
+    { n: 5, name: 'Star critic' },
+    { n: 6, name: 'Doorstop' },
+    { n: 7, name: 'Lift-off' },
+    { n: 8, name: 'Summit' },
+  ],
+};
+
+export const FAMILY_IDS = Object.keys(BADGES) as Family[];
+/** Every badge there is. */
+export const BADGE_COUNT = FAMILY_IDS.reduce((n, f) => n + BADGES[f].length, 0);
+
+/** How each surprise is won, and what it was won for. */
+const SPECIAL: Record<number, [how: string, won: string]> = {
+  1: ['Read or listen for two hours in one day.', 'Two hours of reading in one day.'],
+  2: ['Add your first friend.', 'Your first friend on Story Heart.'],
+  3: ['Read a book again, to the end.', 'A book you came back to.'],
+  4: ['Finish books in two languages.', 'Books finished in two languages.'],
+  5: ['Write a review of ten books.', 'Ten books reviewed.'],
+  6: ['Finish a book of 500 pages or more.', 'A book of 500 pages or more, finished.'],
+  7: ['Finish five children’s picture books.', 'Five children’s picture books finished.'],
+  8: ['Reach your yearly goal.', 'Your yearly goal, reached.'],
+};
+
+/** Each family as a page names it. */
+export const FAMILY_NAME: Record<Family, string> = {
+  days: 'Days in a row',
+  weeks: 'Weeks in a row',
+  books: 'Books finished',
+  heard: 'Hours listened',
+  quotes: 'Quotes kept',
+  special: 'Surprises',
 };
 
 /** What a badge was won for, as its sheet says it. */
@@ -128,19 +167,65 @@ export function wonFor(family: Family, n: number) {
       return one ? 'Your first hour of listening.' : `${n} hours of listening.`;
     case 'quotes':
       return one ? 'Your first quote kept.' : `${n} quotes kept.`;
+    case 'special':
+      return SPECIAL[n]?.[1] ?? '';
   }
+}
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** What is still to do for a badge, `left` short of it. */
+export function toGo(family: Family, n: number, left: number) {
+  switch (family) {
+    case 'days':
+      return `Read ${plural(left, 'more day', 'more days')} in a row.`;
+    case 'weeks':
+      return `${plural(left, 'more week', 'more weeks')} of ${WEEK_DAYS} reading days.`;
+    case 'books':
+      return `Finish ${plural(left, 'more book', 'more books')}.`;
+    case 'heard':
+      return `Listen ${plural(left, 'more hour', 'more hours')}.`;
+    case 'quotes':
+      return `Keep ${plural(left, 'more quote', 'more quotes')}.`;
+    case 'special':
+      return SPECIAL[n]?.[0] ?? '';
+  }
+}
+
+/** A badge's own name for the stores and the account: `books-10`. */
+export const badgeId = (family: Family, n: number) => `${family}-${n}`;
+export function badgeOf(id: string): { family: Family; n: number; name: string } | null {
+  const [family, n] = id.split('-') as [Family, string];
+  const t = BADGES[family]?.find((x) => x.n === Number(n));
+  return t ? { family, ...t } : null;
+}
+
+/** What a friend cheered, after "cheered": your Candle badge, your 12 day streak, your favourites. */
+export function cheerFor(about: string) {
+  const [kind, id = ''] = about.split(':');
+  if (kind === 'badge') return `your ${badgeOf(id)?.name ?? 'new'} badge`;
+  if (kind === 'streak') return `your ${id} day streak`;
+  return kind === 'favs' ? 'your favourites' : 'you';
+}
+
+/** What a reader is called by how many badges they have. */
+const TITLES: [number, string][] = [
+  [36, 'Legend of the library'],
+  [28, 'Keeper of stories'],
+  [20, 'Lamplighter'],
+  [13, 'Bookworm'],
+  [7, 'Page turner'],
+  [3, 'Keen reader'],
+  [1, 'New reader'],
+];
+export const titleFor = (badges: number) => TITLES.find(([n]) => badges >= n)?.[1] ?? '';
+/** The next title and how many badges short of it, or null at the last. */
+export function nextTitle(badges: number) {
+  const t = TITLES.filter(([n]) => n > badges).at(-1);
+  return t ? { title: t[1], left: t[0] - badges } : null;
 }
 
 /** The streak badges (the days family), as the streak page and the celebration name them. */
 export const MILESTONES = BADGES.days;
 export const milestoneOf = (n: number) => MILESTONES.find((m) => m.n === n);
 export const nextMilestone = (n: number) => MILESTONES.find((m) => m.n > n);
-
-/** A family's standing: the badges earned by `best`, and the next one, measured by `now` (a run in progress, or the
- * same as `best` for counts that never fall). */
-export function standing(family: Family, best: number, now = best) {
-  const tiers = BADGES[family];
-  const earned = tiers.filter((t) => best >= t.n);
-  const next = tiers.find((t) => t.n > best);
-  return { tiers, earned, top: earned[earned.length - 1], next, now, part: next ? Math.min(1, Math.max(0, now) / next.n) : 1 };
-}

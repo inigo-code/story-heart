@@ -155,7 +155,7 @@ export default function ShowPage() {
               {s ? <Artwork show={s} size={200} /> : <Shimmer width={200} height={200} />}
             </Rise>
             <Rise i={1} style={{ alignItems: 'center', paddingHorizontal: GUTTER + 6, paddingTop: 20 }}>
-              <T v="title" color={C.white} style={{ textAlign: 'center' }}>
+              <T v="title" color={C.white} style={{ alignSelf: 'stretch', textAlign: 'center' }}>
                 {closed ? 'Not open to everyone' : (s?.title ?? (data === null ? 'No connection' : ' '))}
               </T>
               {closed ? (

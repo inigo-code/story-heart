@@ -16,34 +16,36 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { Family } from '@/lib/growth';
+import { WEAR, useBadges, wear } from '@/lib/badges';
+import { badgeId, toGo, wonFor, type Family } from '@/lib/growth';
 
-import { BADGE_ART, BADGE_BACK, BADGE_CAST, BADGE_GLINT, BADGE_PLAIN, BADGE_PLAIN_CAST } from './badgeArt';
+import { BADGE_ART, BADGE_BACK, BADGE_CAST, BADGE_GLINT } from './badgeArt';
+import { CheerButton } from './friends';
 import { SheetBackdrop, SheetModal, SheetPressable, tick } from './motion';
-import { T } from './parts';
-import { BLOCKS, C, GUTTER, R } from './theme';
+import { Button, T } from './parts';
+import { BLOCKS, C, DARK, GUTTER, R } from './theme';
+import { toast } from './toast';
 
-// The badges (2026-12-18), award shields in laurel wreaths after Inigo's reference, drawn by tools/badges/shield.py:
-// a bevelled metal shield with a darker face, a faceted emblem for each family (a flame for days in a row, a star for
-// weeks, an open book, headphones, quote marks), the number below it, a laurel lit on one side of each leaf's vein,
-// and glints. The step is the metal: bronze, silver, gold, fire, night. A badge not yet earned is greyed. Held in the
-// badge sheet or won in the celebration, a badge spins in showing its back, a shine crosses it as it lands, it sways a
-// little on its own, and it tilts under the finger with the shine moving over it. With reduced motion it is simply
-// there.
+// The badges (2026-12-22): each is an object of its own, modelled and lit in tools/badges/studio, standing out of an
+// enamelled plate whose shape is its family's and whose rim is its step's metal (copper, silver, gold, fire, night). A
+// badge not yet won is the same object in clay. Held in the badge sheet or won in the celebration, a badge spins in
+// showing its back, a shine crosses it as it lands, it sways a little on its own, and it tilts under the finger with
+// the shine moving over it. With reduced motion it is simply there.
 
-/** A badge, still: in colour if earned, else greyed. */
-/** `plain` for a row's small one: the emblem without the number, which can't be read that small (design review
- * FINDING-026); the row says the count beside it. */
-export function Badge({ family, n, earned, size, plain }: { family: Family; n: number; earned: boolean; size: number; plain?: boolean }) {
+/** A badge, still: in colour if won, else in clay. */
+export function Badge({ family, n, earned, size }: { family: Family; n: number; earned: boolean; size: number }) {
   return (
     <Image
-      source={plain ? (earned ? BADGE_PLAIN[family][n] : BADGE_PLAIN_CAST[family]) : earned ? BADGE_ART[family][n] : BADGE_CAST[family][n]}
-      style={{ width: size, height: size, opacity: earned ? 1 : 0.7 }}
+      source={earned ? BADGE_ART[family][n] : BADGE_CAST[family][n]}
+      style={{ width: size, height: size, opacity: earned ? 1 : CLAY }}
       contentFit="contain"
       accessible={false}
     />
   );
 }
+
+/** Clay sits back into the page: fainter on the dark one, where it would glare. */
+const CLAY = DARK ? 0.5 : 0.8;
 
 const TURNS = 1.5;
 const DUST = 18;
@@ -156,7 +158,7 @@ export function LiveBadge({ family, n, earned = true, size, fresh = false }: { f
             </Animated.View>
           ) : null}
           <Animated.View style={[StyleSheet.absoluteFill, { backfaceVisibility: 'hidden' }, front]}>
-            <Image source={art} style={[StyleSheet.absoluteFill, { opacity: earned ? 1 : 0.85 }]} contentFit="contain" />
+            <Image source={art} style={[StyleSheet.absoluteFill, { opacity: earned ? 1 : CLAY }]} contentFit="contain" />
             {earned ? (
               <Animated.View style={[StyleSheet.absoluteFill, flash]}>
                 <Image source={BADGE_GLINT[family]} style={StyleSheet.absoluteFill} contentFit="contain" />
@@ -175,9 +177,19 @@ export function LiveBadge({ family, n, earned = true, size, fresh = false }: { f
   );
 }
 
-// ---- the badge sheet: a badge held up to look at, from the streak page or when one is won away from the streak.
+// ---- the badge sheet: a badge held up to look at (the reader's own, or a friend's), or one just won.
 
-type Shown = { family: Family; n: number; name: string; earned: boolean; line: string; fresh?: boolean; key: number };
+type Shown = {
+  family: Family;
+  n: number;
+  name: string;
+  fresh?: boolean;
+  /** Whose it is, when it's a friend's: shown as theirs, with nothing to do but look. */
+  whose?: string;
+  /** That friend's id, to cheer them for it. */
+  friend?: string;
+  key: number;
+};
 let shown: Shown | null = null;
 let keys = 0;
 const listeners = new Set<() => void>();
@@ -187,6 +199,9 @@ export function openBadge(b: Omit<Shown, 'key'>) {
   shown = { ...b, key: ++keys };
   notify();
 }
+
+/** Whether a badge is held up now, so the next one won waits its turn. */
+export const badgeUp = () => !!shown;
 
 function close() {
   shown = null;
@@ -220,11 +235,22 @@ function Sheet({ b, bottom }: { b: Shown; bottom: number }) {
     const t = setTimeout(() => setReady(true), 220);
     return () => clearTimeout(t);
   }, []);
-  const size = 216;
+  const size = 232;
+  const { list, worn } = useBadges();
+  const id = badgeId(b.family, b.n);
+  const mine = list[b.family].find((s) => s.n === b.n);
+  const earned = !!b.whose || mine?.at !== undefined;
+  const on = worn.includes(id);
+  const line = earned ? wonFor(b.family, b.n) : toGo(b.family, b.n, mine?.left ?? b.n);
+  const when = !b.whose && mine?.at ? new Date(mine.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : null;
+  const toggle = () => {
+    tick();
+    wear(id, !on);
+    if (!on) toast(worn.length >= WEAR ? 'On your profile, in place of the first one.' : 'On your profile now.', undefined, 'person-outline');
+    close();
+  };
   return (
     <SheetPressable
-      accessible
-      accessibilityLabel={`${b.fresh ? 'New badge: ' : ''}${b.name}. ${b.line}`}
       style={{ backgroundColor: C.page, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, paddingTop: 10, paddingBottom: bottom + 28, paddingHorizontal: GUTTER, alignItems: 'center' }}>
       <View style={{ width: 40, height: 5, borderRadius: R.pill, backgroundColor: C.line, marginBottom: 18 }} />
       {b.fresh ? (
@@ -232,15 +258,27 @@ function Sheet({ b, bottom }: { b: Shown; bottom: number }) {
           New badge
         </T>
       ) : null}
-      <View style={{ width: size, height: size, marginVertical: 6 }}>{ready ? <LiveBadge family={b.family} n={b.n} earned={b.earned} size={size} fresh={b.fresh} /> : null}</View>
-      <View style={{ alignItems: 'center', marginTop: 14, gap: 6 }}>
-        <T v="title" style={{ textAlign: 'center' }}>
+      <View style={{ width: size, height: size, marginVertical: 6 }}>{ready ? <LiveBadge family={b.family} n={b.n} earned={earned} size={size} fresh={b.fresh} /> : null}</View>
+      <View style={{ alignSelf: 'stretch', alignItems: 'center', marginTop: 14, gap: 6 }}>
+        <T v="title" style={{ alignSelf: 'stretch', textAlign: 'center' }}>
           {b.name}
         </T>
         <T v="body" color={C.ink2} style={{ textAlign: 'center', maxWidth: 300 }}>
-          {b.line}
+          {b.whose ? `${b.whose}’s badge. ${line}` : line}
         </T>
+        {when ? (
+          <T v="meta" color={C.mute}>
+            {`Yours since ${when}`}
+          </T>
+        ) : null}
+        {!earned && mine && b.family !== 'special' ? (
+          <View style={{ width: 220, height: 6, borderRadius: R.pill, backgroundColor: C.band, overflow: 'hidden', marginTop: 8 }}>
+            <View style={{ width: `${Math.max(2, Math.round(mine.part * 100))}%`, height: 6, borderRadius: R.pill, backgroundColor: C.flame }} />
+          </View>
+        ) : null}
       </View>
+      {earned && !b.whose ? <Button kind={on ? 'outline' : 'fill'} label={on ? 'Take off your profile' : 'Wear on your profile'} onPress={toggle} style={{ alignSelf: 'stretch', marginTop: 22 }} /> : null}
+      {b.friend ? <CheerButton id={b.friend} about={`badge:${id}`} label={`Cheer ${b.whose}`} done={`${b.whose} will see your cheer`} style={{ alignSelf: 'stretch', marginTop: 22, minHeight: 52 }} /> : null}
     </SheetPressable>
   );
 }

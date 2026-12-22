@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Platform, TextInput, View } from 'react-native';
 
+import { useFriends } from '@/lib/friends';
 import { setPhoto, setProfile, useProfile } from '@/lib/profile';
 import type { Sharing } from '@/lib/profile';
 import { pickProfilePhoto } from '@/lib/profilePhoto';
@@ -20,10 +21,18 @@ const SHARES: { id: keyof Sharing; title: string; sub: string }[] = [
   { id: 'shelves', title: 'Your shelves', sub: 'The books you’re reading, have read and want to read, and your ratings' },
   { id: 'reviews', title: 'Your reviews', sub: 'What you wrote about a book' },
   { id: 'minutes', title: 'Minutes and streak', sub: 'How long you read and listen each day' },
+  { id: 'favourites', title: 'Your favourites', sub: 'Books, authors, podcasts and your line' },
+  { id: 'badges', title: 'Your badges', sub: 'The ones you’ve won, and the ones you wear' },
   { id: 'listening', title: 'What you’re listening to', sub: 'The podcast episode you played last, for three days' },
+  { id: 'findable', title: 'Friends of friends can find you', sub: 'They see your name and how many friends you share, and can ask to be friends' },
 ];
 
+/** What only friends3.sql can show: no switch for it before the server has it. */
+const LATER = ['favourites', 'badges', 'findable'];
+
 export default function ProfileEdit() {
+  const { more } = useFriends();
+  const shares = more ? SHARES : SHARES.filter((s) => !LATER.includes(s.id));
   const router = useRouter();
   const p = useProfile();
   const [name, setName] = useState(p.name);
@@ -106,9 +115,9 @@ export default function ProfileEdit() {
 
       {accountsOn ? (
         <Rise i={2} style={{ marginTop: 26 }}>
-          <SectionHead title="What friends see" sub="Only the friends you add, never anyone else. A quote goes only when you share it." />
+          <SectionHead title="What friends see" sub={more ? 'Each one only while it’s on. A quote goes only when you share it.' : 'Only the friends you add, never anyone else. A quote goes only when you share it.'} />
           <Group style={{ marginTop: 12 }}>
-            {SHARES.map((s, i) => (
+            {shares.map((s, i) => (
               <View key={s.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }}>
                 <View style={{ flex: 1, gap: 2 }}>
                   <T v="bodyM">{s.title}</T>
