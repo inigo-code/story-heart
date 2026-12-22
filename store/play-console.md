@@ -105,8 +105,8 @@ Category: **Reference, News, or Educational**.
   free library is classic literature (Project Gutenberg, Tamil Wikisource, LibriVox); some classics have mature
   themes, as any library does. Podcasts come from Apple's public charts and search, and the reader chooses what to
   play; the app makes none of its own.
-- Can users interact or exchange content with other users in the app? **No** (quotes and Recap pictures go out
-  through Android's share sheet only).
+- Can users interact or exchange content with other users in the app? **Yes** since Friends (reviews, replies, and
+  comments that friends of friends can read). This was drafted No before Friends; check what the form in Play says.
 - Does the app share the user's location? **No**. Digital purchases: **No** for 1.0 (**Yes** once Premium is on
   sale). Web browser or search engine: **No**.
 

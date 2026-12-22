@@ -79,6 +79,10 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   - **Badges:** 40 path-traced objects in six families (the sixth is surprises) replace the laurel shields, which Inigo found unattractive. A page of
     their own (`badges`), titles, "Closest to you", three to wear. DESIGN.md has the why; `tools/badges/studio` draws them.
   - **Favourites:** books, authors, podcasts and a line, on You; from a book's page too. JavaScript only: in What's new 27.
+  - **2026-12-22, evening:** the privacy page's new lines are live (site commit `git log -1` in `..\Sites\Story Heart`), and Inigo said yes to
+    `friends3.sql` and is running it from a phone; until they say it worked, treat it as not run. **Before the Play production release:** comments
+    reach people who aren't friends, so Play's rules on content readers write need a way to report a comment and to block a person in the app (not built), and the
+    age-rating form's "users can interact" answer must be Yes (`store/play-console.md` drafted No; what was sent isn't known here).
   - **Friends, waiting for the server: `supabase/friends3.sql`, NOT RUN.** Favourites and badges on a friend's page, comments
     all of a reader's friends see, cheers, asks and people you may know (off until switched on). Until it's run the app hides all of it (`more` is
     null), so the update can go out first. Order: ask Inigo, publish the privacy page's new lines (`store/privacy-friends3.md`), run the file, then
