@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { noteProgress } from '@/lib/articles';
 import { isZipBook, readBookBytes, readBookParts } from '@/lib/bookFiles';
 import { addBookmark, removeBookmark, useBookmarks, type Bookmark } from '@/lib/bookmarks';
-import { book as findBook, canRead, type Book } from '@/lib/catalog';
+import { book as findBook, canRead, comicSeries, type Book } from '@/lib/catalog';
 import { entry, fromCatalog, removeQuote, saveQuote, setProgress, shelve, useDiary, type Quote } from '@/lib/diary';
 import { canLookUp, lookUp, SOURCES, type Answer } from '@/lib/dictionary';
 import { download, isDownloaded, removeDownload, useDownloads, whyFailed, type Failure } from '@/lib/downloads';
@@ -22,21 +22,24 @@ import { reportPlace } from '@/lib/serverSync';
 import { notePage, readerMinutes } from '@/lib/pace';
 import { positionOf, savePosition, type ComicHow } from '@/lib/positions';
 import { isPlaying } from '@/lib/player';
+import { sharePicture } from '@/lib/shareImage';
 import { addMinutes } from '@/lib/progress';
 import { setSettings, useSettings } from '@/lib/settings';
 import { useMediaVolume, useVolumeKeys } from '@/lib/volumeKeys';
 import { cleanWord } from '@/lib/wiktionary';
 import { compareCfi, type Place, type ReaderHandle, type ReaderMessage, type TocItem } from '@/reader/bridge';
 import { AloudBar, useAloud } from '@/reader/aloud';
+import { ComicSheet, MarkPicture, NextIssue, PageGrid, ScrubPicture, comicPageOf, comicPlaceOf, makeThumbs, type Thumbs } from '@/reader/comic';
 import { readerFontCSS } from '@/reader/fonts';
 import { PdfReader } from '@/reader/pdf';
-import { HIGHLIGHTS, LEADINGS, SIZES, THEMES, chapterName, highlightColor, pageLook, themeIdOf, themeOf, type HighlightId, type ReaderLook, type ReaderTheme } from '@/reader/look';
+import { COMIC_LOOK, HIGHLIGHTS, LEADINGS, SIZES, THEMES, chapterName, highlightColor, pageLook, themeIdOf, themeOf, type ComicLook, type HighlightId, type ReaderLook, type ReaderTheme } from '@/reader/look';
 import { ReaderView } from '@/reader/ReaderView';
 import { SearchBar, SearchPanel, type BookSearch } from '@/reader/search';
 import { BookCover } from '@/ui/books';
 import { openLog } from '@/ui/log';
+import { openMenu } from '@/ui/menu';
 import { SheetBackdrop, SheetModal, SheetPressable, Tap, tick } from '@/ui/motion';
-import { Button, Icon, RoundButton, T, type IconName } from '@/ui/parts';
+import { Button, Icon, RoundButton, T } from '@/ui/parts';
 import { Track } from '@/ui/track';
 import { PageStatus } from '@/ui/statusBar';
 import { C, F, GUTTER, R, TAMIL_LEADING, fontFor, hasTamil } from '@/ui/theme';
@@ -66,7 +69,8 @@ export default function ReadPage() {
   if (!b) return <Redirect href="/" />;
   // PDFs have their own page viewer; every other kind of book opens in the reading engine.
   if (b.mine && /\.pdf$/i.test(b.file ?? '')) return <PdfReader b={b} />;
-  return <Reader b={b} at={at} startAloud={aloud === '1'} />;
+  // A key for each book: the next issue of a comic opens in the same place on the stack.
+  return <Reader key={b.id} b={b} at={at} startAloud={aloud === '1'} />;
 }
 
 /** `at`: a place to open at (a highlight's CFI, from Quotes) instead of where the reader left off. `startAloud`: read it
@@ -89,7 +93,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
   const [place, setPlace] = useState<Place | null>(null);
   const [toc, setToc] = useState<TocItem[]>([]);
   const [chrome, setChrome] = useState(false);
-  const [sheet, setSheet] = useState<null | 'contents' | 'look' | 'comic' | 'define'>(null);
+  const [sheet, setSheet] = useState<null | 'contents' | 'look' | 'comic' | 'define' | 'next'>(null);
   const [answer, setAnswer] = useState<{ word: string; found: Answer | null } | null>(null);
   const [picked, setPicked] = useState<{ text: string; cfi: string } | null>(null);
   const [scrub, setScrub] = useState<number | null>(null);
@@ -113,6 +117,14 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
   const [comic, setComic] = useState(false);
   /** How a comic reads: pages left to right or right to left, or one long strip (webtoons). */
   const [comicHow, setComicHow] = useState<ComicHow | null>(null);
+  const comicLook: ComicLook = { ...COMIC_LOOK, ...look.comic };
+  /** A comic's picture reaches over the lines at the top and the foot (it's zoomed in, or tall): they step aside. */
+  const [covered, setCovered] = useState(false);
+  const [thumbs] = useState<Thumbs>(makeThumbs);
+  useEffect(() => thumbs.from((pages) => view.current?.send({ cmd: 'thumbs', pages })), [thumbs]);
+  /** The issue after this one in its series. */
+  const series = b.series ? comicSeries([b.lang]).find((s) => s.id === b.series) : undefined;
+  const nextIssue = series?.issues[series.issues.findIndex((x) => x.id === b.id) + 1];
   /** Where the reader's pace was last measured from: foliate's minutes left, and when. */
   const anchor = useRef<{ total: number; at: number } | null>(null);
   // A pinch on the page: the type size it began at, and the size shown while the fingers move.
@@ -129,6 +141,17 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
   });
 
   const close = () => (router.canGoBack() ? router.back() : router.replace(`/book/${b.id}`));
+  const toAsk = () => entry(ref.key)?.shelf === 'read' && !positionOf(b.id)?.askedEnd && (place?.fraction ?? 0) >= 0.985;
+  const ask = () => {
+    savePosition(b.id, { askedEnd: true });
+    openLog(ref.key, true);
+  };
+  // A comic left on its last page (its own Close, or the phone's Back) is asked about then: asking the moment that page
+  // came would cover it.
+  const leave = useEffectEvent(() => {
+    if (comic && toAsk()) setTimeout(ask, 500);
+  });
+  useEffect(() => () => leave(), []);
 
   // Get the book onto the phone first, if it isn't yet.
   const settle = (ok: boolean) => {
@@ -191,11 +214,11 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
         if (!bytes) return setPhase('failed');
         const head = new Uint8Array(bytes, 0, Math.min(2, bytes.byteLength));
         const name = kind(head[0] === 0x50 && head[1] === 0x4b);
-        h.send({ cmd: 'open', name, bytes, cfi, meta, comic: pos?.comic });
+        h.send({ cmd: 'open', name, bytes, cfi, meta, comic: pos?.comic, comicLook });
       } else {
         const name = kind(isZipBook(b.id));
         await readBookParts(b.id, (p) => h.part(p));
-        h.send({ cmd: 'open', name, cfi, meta, comic: pos?.comic });
+        h.send({ cmd: 'open', name, cfi, meta, comic: pos?.comic, comicLook });
       }
     })().catch(() => setPhase('failed'));
     // The look is sent again whenever it changes (below); this runs once.
@@ -260,6 +283,44 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
     return () => clearInterval(t);
   }, [phase]);
 
+  /** `page`: a comic's page held, which two side by side or a strip may show beside the one in view. */
+  const toggleMark = (page?: number) => {
+    if (!place) return;
+    tick();
+    active.current = Date.now();
+    if (marked) {
+      removeBookmark(b.id, marked);
+      setMarked(null);
+      return toast('Bookmark removed', undefined, 'bookmark');
+    }
+    const cfi = page == null ? place.cfi : comicPlaceOf(page);
+    addBookmark(b.id, { cfi, fraction: page == null || !place.section ? place.fraction : (page + 1) / place.section.total, chapter: place.chapter || undefined, excerpt: place.excerpt || undefined });
+    setMarked(cfi);
+    toast('Bookmarked', undefined, 'bookmark');
+  };
+
+  /** Read the comic another way, from the page it's on; kept for this book (and synced with its place). */
+  const readAs = (how: ComicHow) => {
+    tick();
+    setComicHow(how);
+    savePosition(b.id, { comic: how });
+    if (how.strip) setCovered(false);
+    view.current?.send({ cmd: 'comic', dir: how.dir, strip: how.strip, look: comicLook });
+  };
+  /** Show every comic another way (its panels, margins, width, picture), kept for the next one too. */
+  const setComicLook = (patch: Partial<ComicLook>) => {
+    const next = { ...comicLook, ...patch };
+    setLook({ comic: next });
+    if (comicHow) view.current?.send({ cmd: 'comic', dir: comicHow.dir, strip: comicHow.strip, look: next });
+  };
+
+  const setLook = (patch: Partial<ReaderLook>) => {
+    tick();
+    // An article's pages-or-scroll is kept apart from books'.
+    const { flow, ...rest } = patch;
+    setSettings({ reader: { ...saved, ...rest, ...(flow ? (flowing ? { articleFlow: flow } : { flow }) : {}) } });
+  };
+
   const onMessage = (m: ReaderMessage) => {
     switch (m.type) {
       case 'ready':
@@ -317,6 +378,8 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
         if (p.fraction < 0.9 && positionOf(b.id)?.askedEnd) savePosition(b.id, { askedEnd: false });
         if (!atEnd || !readThere) return setProgress(ref.key, { percent: Math.min(0.99, p.fraction) });
         if (positionOf(b.id)?.askedEnd) return;
+        // A comic's last page is there to be read first: it asks on the turn past it, or as the book closes.
+        if (comic) return setProgress(ref.key, { percent: 1 });
         savePosition(b.id, { askedEnd: true });
         setProgress(ref.key, { percent: 1 });
         setTimeout(() => openLog(ref.key, true), 400);
@@ -342,11 +405,34 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
         return setMarked(m.cfi);
       case 'comic':
         return setComicHow({ dir: m.dir, strip: m.strip });
+      case 'thumb':
+        return thumbs.got(m.page, m);
+      case 'covered':
+        return setCovered(m.on);
+      case 'hold': {
+        tick();
+        active.current = Date.now();
+        return openMenu(`Page ${m.page + 1}`, [
+          { icon: 'ios-share', label: 'Share this page', onPress: () => view.current?.send({ cmd: 'picture', page: m.page, credit: [b.title, b.author].filter(Boolean).join(' · ') }) },
+          { icon: marked ? 'bookmark-remove' : 'bookmark-add', label: marked ? 'Remove the bookmark' : 'Bookmark this page', onPress: () => toggleMark(m.page) },
+          ...(comicHow?.strip ? [] : [{ icon: comicLook.panels ? ('auto-stories' as const) : ('apps' as const), label: comicLook.panels ? 'Read whole pages' : 'Read panel by panel', onPress: () => setComicLook({ panels: !comicLook.panels }) }]),
+        ]);
+      }
+      case 'picture':
+        return void sharePicture(m.uri, b.title).then((ok) => (ok ? null : toast('This phone can’t share pictures', undefined, 'image-not-supported')));
+      case 'end':
+        tick();
+        active.current = Date.now();
+        if (nextIssue) return setSheet('next');
+        if (toAsk()) return ask();
+        return setChrome(true);
       case 'tap':
         tick();
         active.current = Date.now();
         // A tap away from an open highlight closes it first.
         if (shown) return setShown(null);
+        // The place bar shows a comic's pages as it moves: made ready as the controls come.
+        if (comic && !chrome && place?.section) thumbs.want([place.section.current], place.section.total);
         return setChrome((c) => !c);
       case 'selection':
         if (m.text) setShown(null);
@@ -424,20 +510,6 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
     lookUp(word).then((found) => setAnswer((a) => (a?.word === word ? { word, found } : a)));
   };
 
-  const toggleMark = () => {
-    if (!place) return;
-    tick();
-    active.current = Date.now();
-    if (marked) {
-      removeBookmark(b.id, marked);
-      setMarked(null);
-      return toast('Bookmark removed', undefined, 'bookmark');
-    }
-    addBookmark(b.id, { cfi: place.cfi, fraction: place.fraction, chapter: place.chapter || undefined, excerpt: place.excerpt || undefined });
-    setMarked(place.cfi);
-    toast('Bookmarked', undefined, 'bookmark');
-  };
-
   const go = (target: string) => {
     setSheet(null);
     setChrome(false);
@@ -480,24 +552,15 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
     setFinding(true);
   };
 
-  /** Read the comic another way, from the page it's on; kept for this book (and synced with its place). */
-  const readAs = (how: ComicHow) => {
-    tick();
-    setComicHow(how);
-    savePosition(b.id, { comic: how });
-    view.current?.send({ cmd: 'comic', dir: how.dir, strip: how.strip });
-  };
-
-  const setLook = (patch: Partial<ReaderLook>) => {
-    tick();
-    // An article's pages-or-scroll is kept apart from books'.
-    const { flow, ...rest } = patch;
-    setSettings({ reader: { ...saved, ...rest, ...(flow ? (flowing ? { articleFlow: flow } : { flow }) : {}) } });
-  };
-
   // A comic goes by pages: its "chapters" are image files, whose names mean nothing to the reader.
   const page = comic && place?.section ? place.section : null;
-  const pct = page && scrub == null ? Math.round(((page.current + 1) / Math.max(1, page.total)) * 100) : Math.round((scrub ?? place?.fraction ?? positionOf(b.id)?.fraction ?? 0) * 100);
+  // Two pages side by side count to the second.
+  const upTo = page && place ? Math.max(page.current + 1, comicHow?.strip ? 0 : Math.round(place.fraction * page.total)) : 0;
+  const pageLine = page ? (upTo > page.current + 1 ? `Pages ${page.current + 1} and ${upTo} of ${page.total}` : `Page ${page.current + 1} of ${page.total}`) : '';
+  /** The comic's page under the finger on the place bar. */
+  const scrubPage = page && scrub != null ? Math.max(0, Math.min(page.total - 1, Math.ceil(scrub * page.total - 0.001) - 1)) : null;
+  const toGo = page ? page.total - (scrubPage != null ? scrubPage + 1 : upTo) : 0;
+  const pct = page && scrub == null ? Math.round((upTo / Math.max(1, page.total)) * 100) : Math.round((scrub ?? place?.fraction ?? positionOf(b.id)?.fraction ?? 0) * 100);
   const chapterShown = comic ? '' : place?.chapter;
   // Under half a minute left, the chapter is ending: say nothing rather than "1 min".
   const ahead = article ? place?.left?.total : place?.left?.section;
@@ -511,7 +574,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
       <View style={{ flex: 1, marginTop: insets.top, marginBottom: insets.bottom }}>
         <ReaderView ref={view} onMessage={onMessage} background={theme.bg} />
         {/* A strip fills the screen, as webtoon apps have it: its page and place show with the controls. */}
-        {reading && !comicHow?.strip ? (
+        {reading && !comicHow?.strip && !(comic && covered) ? (
           <>
             {/* Solid, so text scrolled under them (Scroll) never shows through the chapter's name or the time left. */}
             <View pointerEvents="none" style={[styles.quiet, { top: 0, height: MARGIN, backgroundColor: theme.bg }]}>
@@ -526,7 +589,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
             </View>
             <View pointerEvents="none" style={[styles.quiet, { bottom: 0, height: MARGIN, backgroundColor: theme.bg, justifyContent: 'space-between', flexDirection: 'row', paddingHorizontal: GUTTER + 2 }]}>
               <T v="small" color={theme.mute}>
-                {page ? `Page ${page.current + 1} of ${page.total}` : left ? (article ? `${left} min left` : `${left} min left in chapter`) : ''}
+                {page ? pageLine : left ? (article ? `${left} min left` : `${left} min left in chapter`) : ''}
               </T>
               <T v="small" color={theme.mute}>
                 {`${pct}%`}
@@ -546,14 +609,16 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
               <T v="label" color={theme.fg} numberOfLines={1}>
                 {b.roman ?? b.title}
               </T>
-              <T v="meta" color={theme.mute} numberOfLines={1}>
-                {b.authorRoman ?? b.author}
-              </T>
+              {(b.authorRoman ?? b.author) ? (
+                <T v="meta" color={theme.mute} numberOfLines={1}>
+                  {b.authorRoman ?? b.author}
+                </T>
+              ) : null}
             </View>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               {comic ? null : <RoundButton name="search" label="Search in this book" tone={{ bg: theme.bar, fg: theme.fg, line: theme.line }} onPress={openSearch} />}
-              <RoundButton name={marked ? 'bookmark' : 'bookmark-border'} filled={!!marked} label={marked ? 'Remove the bookmark' : 'Bookmark this page'} tone={{ bg: theme.bar, fg: theme.fg, line: theme.line }} onPress={toggleMark} />
-              <RoundButton name="format-list-bulleted" label="Contents and bookmarks" tone={{ bg: theme.bar, fg: theme.fg, line: theme.line }} onPress={() => setSheet('contents')} />
+              <RoundButton name={marked ? 'bookmark' : 'bookmark-border'} filled={!!marked} label={marked ? 'Remove the bookmark' : 'Bookmark this page'} tone={{ bg: theme.bar, fg: theme.fg, line: theme.line }} onPress={() => toggleMark()} />
+              <RoundButton name="format-list-bulleted" label={comic ? 'Pages and bookmarks' : 'Contents and bookmarks'} tone={{ bg: theme.bar, fg: theme.fg, line: theme.line }} onPress={() => setSheet('contents')} />
               {comicHow ? (
                 <RoundButton name="view-day" label="How it reads" tone={{ bg: theme.bar, fg: theme.fg, line: theme.line }} onPress={() => setSheet('comic')} />
               ) : (
@@ -564,7 +629,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
           <Animated.View entering={SlideInDown.duration(220).reduceMotion(RM)} exiting={SlideOutDown.duration(180).reduceMotion(RM)} style={[styles.bottom, { paddingBottom: insets.bottom + 14, backgroundColor: theme.bar, borderTopColor: theme.line }]}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
               <T v="metaM" color={theme.fg} numberOfLines={1} style={{ flex: 1 }}>
-                {(page ? `Page ${page.current + 1} of ${page.total}` : chapterShown) || ' '}
+                {(page ? (scrubPage != null ? `Page ${scrubPage + 1} of ${page.total}` : pageLine) : chapterShown) || ' '}
               </T>
               <T color={theme.fg} style={{ fontFamily: F.display, fontSize: 27, lineHeight: 30, letterSpacing: -0.5, marginLeft: 12 }}>
                 {`${pct}%`}
@@ -575,7 +640,11 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
               label="Place in the book"
               step={0.02}
               look={{ rail: theme.line, fill: C.flame, ring: theme.bar, thick: 4, knob: 20 }}
-              onMove={setScrub}
+              onMove={(v) => {
+                setScrub(v);
+                if (!page) return;
+                thumbs.want([Math.max(0, Math.min(page.total - 1, Math.ceil(v * page.total - 0.001) - 1))], page.total);
+              }}
               onDone={(v) => {
                 // The jump is shown at once; the page's own report of where it landed clears it.
                 setScrub(v);
@@ -585,7 +654,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
             />
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <T v="meta" color={theme.mute} style={{ flex: 1 }}>
-                {page ? (page.total - page.current - 1 > 0 ? `${page.total - page.current - 1} ${page.total - page.current - 1 === 1 ? 'page' : 'pages'} to go` : 'The last page') : (place?.fraction ?? 0) > 0.995 ? 'The last page' : place?.left?.total ? `About ${hours(readerMinutes(place.left.total))} left${article ? '' : ' in the book'}` : ' '}
+                {page ? (toGo > 0 ? `${toGo} ${toGo === 1 ? 'page' : 'pages'} to go` : 'The last page') : (place?.fraction ?? 0) > 0.995 ? 'The last page' : place?.left?.total ? `About ${hours(readerMinutes(place.left.total))} left${article ? '' : ' in the book'}` : ' '}
               </T>
               {!aloud.on && !comic ? (
                 <Tap
@@ -604,9 +673,30 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
                   </T>
                 </Tap>
               ) : null}
+              {comicHow && !comicHow.strip ? (
+                <Tap
+                  onPress={() => {
+                    setChrome(false);
+                    setComicLook({ panels: !comicLook.panels });
+                  }}
+                  accessibilityRole="button"
+                  scale={0.95}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 16, borderRadius: R.pill, backgroundColor: C.flame }}>
+                  <Icon name={comicLook.panels ? 'auto-stories' : 'apps'} size={18} color={C.onFlame} />
+                  <T v="control" color={C.onFlame}>
+                    {comicLook.panels ? 'Whole pages' : 'Panel by panel'}
+                  </T>
+                </Tap>
+              ) : null}
             </View>
           </Animated.View>
         </>
+      ) : null}
+
+      {reading && chrome && scrubPage != null ? (
+        <Animated.View pointerEvents="none" entering={FadeIn.duration(120).reduceMotion(RM)} exiting={FadeOut.duration(160).reduceMotion(RM)} style={{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom + 168, alignItems: 'center' }}>
+          <ScrubPicture thumbs={thumbs} page={scrubPage} theme={theme} />
+        </Animated.View>
       ) : null}
 
       {pinching != null ? (
@@ -668,11 +758,30 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
           <SheetPressable style={{ backgroundColor: theme.bar, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, maxHeight: '82%', paddingBottom: insets.bottom + 16 }}>
             <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: R.pill, backgroundColor: theme.line, marginTop: 10, marginBottom: 14 }} />
             {sheet === 'contents' ? (
-              <Contents toc={toc} marks={marks} highlights={highlights} theme={theme} current={place?.chapter} name={chapterName} onPick={go} onRemove={(cfi) => removeBookmark(b.id, cfi)} />
+              <Contents toc={toc} marks={marks} highlights={highlights} theme={theme} current={place?.chapter} comic={page ? { total: page.total, current: page.current, thumbs } : undefined} name={chapterName} onPick={go} onRemove={(cfi) => removeBookmark(b.id, cfi)} />
             ) : sheet === 'look' ? (
               <LookSheet look={look} theme={theme} setLook={setLook} turns={!pictures} />
             ) : sheet === 'comic' && comicHow ? (
-              <ComicSheet how={comicHow} look={look} theme={theme} setLook={setLook} onPick={readAs} />
+              <ComicSheet how={comicHow} look={look} theme={theme} setLook={setLook} onPick={readAs} onComic={setComicLook} Switch={PageSwitch} />
+            ) : sheet === 'next' && nextIssue && series ? (
+              <NextIssue
+                series={series}
+                next={nextIssue}
+                theme={theme}
+                onRead={() => {
+                  savePosition(b.id, { askedEnd: true });
+                  setSheet(null);
+                  router.replace(`/read/${nextIssue.id}`);
+                }}
+                onLog={
+                  toAsk()
+                    ? () => {
+                        setSheet(null);
+                        setTimeout(ask, 300);
+                      }
+                    : undefined
+                }
+              />
             ) : sheet === 'define' && answer ? (
               <DefineSheet word={answer.word} found={answer.found} theme={theme} />
             ) : null}
@@ -759,6 +868,7 @@ function Contents({
   highlights,
   theme,
   current,
+  comic,
   name,
   onPick,
   onRemove,
@@ -768,6 +878,8 @@ function Contents({
   highlights: Quote[];
   theme: ReaderTheme;
   current?: string;
+  /** A comic: its pages stand where a book's contents do, and nothing in it can be highlighted. */
+  comic?: { total: number; current: number; thumbs: Thumbs };
   name: (label: string) => string;
   onPick: (target: string) => void;
   onRemove: (cfi: string) => void;
@@ -779,11 +891,13 @@ function Contents({
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: 18, paddingHorizontal: GUTTER, marginBottom: 6 }} accessibilityRole="tablist">
         {(
           [
-            ['contents', 'Contents'],
+            ['contents', comic ? 'Pages' : 'Contents'],
             ['marks', marks.length ? `Bookmarks ${marks.length}` : 'Bookmarks'],
             ['highlights', highlights.length ? `Highlights ${highlights.length}` : 'Highlights'],
           ] as const
-        ).map(([id, label]) => (
+        )
+          .filter(([id]) => !comic || id !== 'highlights')
+          .map(([id, label]) => (
           <Tap key={id} onPress={() => setTab(id)} accessibilityRole="tab" accessibilityState={{ selected: tab === id }} scale={0.97} style={{ paddingVertical: 4 }}>
             <T v="section" color={tab === id ? theme.fg : theme.mute} style={{ fontSize: 20, lineHeight: 24 }}>
               {label}
@@ -791,7 +905,8 @@ function Contents({
           </Tap>
         ))}
       </ScrollView>
-      <ScrollView contentContainerStyle={{ paddingBottom: 8 }}>
+      {comic && tab === 'contents' ? <PageGrid thumbs={comic.thumbs} total={comic.total} current={comic.current} marked={new Set(marks.map((m) => comicPageOf(m.cfi)))} theme={theme} onPick={(p) => onPick(comicPlaceOf(p))} /> : null}
+      <ScrollView style={comic && tab === 'contents' ? { display: 'none' } : undefined} contentContainerStyle={{ paddingBottom: 8 }}>
         {tab === 'highlights' ? (
           highlights.length ? (
             [...highlights]
@@ -843,9 +958,10 @@ function Contents({
         ) : marks.length ? (
           marks.map((m) => (
             <View key={m.cfi} style={[row, { paddingLeft: GUTTER, paddingRight: 8 }]}>
-              <Tap onPress={() => onPick(m.cfi)} accessibilityRole="button" accessibilityLabel={`Go to the bookmark${m.chapter ? ` in ${m.chapter}` : ''}`} scale={0.99} style={{ flex: 1, gap: 4 }}>
+              <Tap onPress={() => onPick(m.cfi)} accessibilityRole="button" accessibilityLabel={`Go to the bookmark${m.chapter ? ` in ${m.chapter}` : ''}`} scale={0.99} style={comic ? { flex: 1, gap: 14, flexDirection: 'row', alignItems: 'center' } : { flex: 1, gap: 4 }}>
+                {comic ? <MarkPicture thumbs={comic.thumbs} page={comicPageOf(m.cfi)} theme={theme} /> : null}
                 <T v="label" color={theme.fg} numberOfLines={1}>
-                  {`${m.chapter ? `${m.chapter} · ` : ''}${Math.round(m.fraction * 100)}%`}
+                  {comic ? `Page ${comicPageOf(m.cfi) + 1}` : `${m.chapter ? `${m.chapter} · ` : ''}${Math.round(m.fraction * 100)}%`}
                 </T>
                 {m.excerpt ? (
                   <T color={theme.mute} numberOfLines={2} style={{ fontFamily: fontFor(F.serif, m.excerpt), fontSize: 15, lineHeight: Math.round(21 * (hasTamil(m.excerpt) ? TAMIL_LEADING : 1)) }}>
@@ -937,61 +1053,6 @@ function DefineSheet({ word, found, theme }: { word: string; found: Answer | nul
           {`From ${sources.join(' and ')}`}
         </T>
       ) : null}
-    </ScrollView>
-  );
-}
-
-const COMIC_WAYS: { how: ComicHow; name: string; line: string; icon: IconName }[] = [
-  { how: { dir: 'ltr', strip: false }, name: 'Pages', line: 'Left to right, as most comics read', icon: 'auto-stories' },
-  { how: { dir: 'rtl', strip: false }, name: 'Pages, right to left', line: 'As manga reads', icon: 'swap-horiz' },
-  { how: { dir: 'ltr', strip: true }, name: 'One long strip', line: 'Scrolled down, as webtoons and manhwa read', icon: 'view-day' },
-];
-
-/** How a comic reads, as the comic apps let you choose it, and the page's colour. */
-function ComicSheet({ how, look, theme, setLook, onPick }: { how: ComicHow; look: ReaderLook; theme: ReaderTheme; setLook: (p: Partial<ReaderLook>) => void; onPick: (h: ComicHow) => void }) {
-  return (
-    <ScrollView contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 12, paddingBottom: 8 }}>
-      <T v="section" color={theme.fg} accessibilityRole="header">
-        How it reads
-      </T>
-      {COMIC_WAYS.map((w) => {
-        const on = w.how.strip === how.strip && (w.how.strip || w.how.dir === how.dir);
-        return (
-          <Tap
-            key={w.name}
-            onPress={() => onPick(w.how)}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: on }}
-            scale={0.98}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 64, paddingHorizontal: 16, paddingVertical: 10, borderRadius: R.md, borderWidth: on ? 2 : StyleSheet.hairlineWidth * 2, borderColor: on ? theme.fg : theme.line }}>
-            <Icon name={w.icon} size={24} color={theme.fg} />
-            <View style={{ flex: 1 }}>
-              <T v="bodyM" color={theme.fg}>
-                {w.name}
-              </T>
-              <T v="small" color={theme.mute}>
-                {w.line}
-              </T>
-            </View>
-          </Tap>
-        );
-      })}
-      <T v="small" color={theme.mute}>
-        {how.strip ? 'Pinch, or tap twice, to zoom in. Tap the sides to move a screen.' : 'Turn pages with a tap on the sides, a swipe or the volume keys. A phone turned sideways shows two pages.'}
-      </T>
-      <View style={{ flexDirection: 'row', gap: 12, justifyContent: 'space-between', marginTop: 6 }}>
-        {THEMES.map((t) => {
-          const on = t.id === themeIdOf(look);
-          return (
-            <Tap key={t.id} onPress={() => setLook({ theme: t.id, themeSet: true })} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${t.name} page`} scale={0.94} style={{ alignItems: 'center', gap: 6, flex: 1 }}>
-              <View style={{ width: 44, height: 44, borderRadius: R.pill, backgroundColor: t.bg, borderWidth: on ? 3 : StyleSheet.hairlineWidth * 2, borderColor: on ? theme.fg : theme.line }} />
-              <T v="small" color={on ? theme.fg : theme.mute}>
-                {t.name}
-              </T>
-            </Tap>
-          );
-        })}
-      </View>
     </ScrollView>
   );
 }

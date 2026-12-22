@@ -3,7 +3,8 @@
 export type ReaderHandle = {
   /**
    * A command: fonts, look, open, go, fraction, next, prev, marks, highlights, search, clear-search, aloud (how:
-   * 'here' or 'resume'), aloud-mark, aloud-next, aloud-stop, deselect.
+   * 'here' or 'resume'), aloud-mark, aloud-next, aloud-stop, deselect; for a comic: comic (how it reads), thumbs (small
+   * pictures of `pages`), picture (`page`, to share).
    */
   send: (cmd: { cmd: string } & Record<string, unknown>) => void;
   /** A part of a large string (the book or the fonts), sent before the command that uses it. */
@@ -38,6 +39,13 @@ export type ReaderMessage =
   | { type: 'meta'; title: string; author: string; lang: string; cover: string | null }
   // `jumped`: reached from Contents, the place bar, a search result or a note's link, not by turning a page.
   | ({ type: 'relocate'; jumped?: boolean } & Place)
+  // A comic's small picture of a page, and a large one to share (data: addresses).
+  | { type: 'thumb'; page: number; uri: string; ratio: number }
+  | { type: 'picture'; page: number; uri: string; ratio: number }
+  // A comic's page held; a turn past its last page; its picture reaching over the lines at the top and the foot.
+  | { type: 'hold'; page: number }
+  | { type: 'end' }
+  | { type: 'covered'; on: boolean }
   | { type: 'marked'; cfi: string | null }
   | { type: 'tap' }
   /** Two fingers spreading or pinching on the page: how far, and whether they have lifted. */

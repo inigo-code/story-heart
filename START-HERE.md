@@ -21,7 +21,7 @@ one of Inigo's Heart Apps (Android, Expo). It belongs to Inigo's charity. Free, 
 - **Over the air:** everything since 1.0.2 went out as `eas update`s.
   Runtimes: 1.0.1 is `be5afcf2`, 1.0.2 is `b01c84d8`, 1.0.3 is `f2c7115f`. All are listed in `..\Tools\expo\ota-apps.json`. What's new 25
   (commit `b8b23ea`) went out on 2026-12-20; What's new 26 (commit `7c4aea3`) the same night; What's new 27
-  (commit `e45abee`) on 2026-12-22, and What's new 28 (commit `5addcff`) the same evening, and What's new 29 (commit `46a8878`) after it, to all three; the next update is What's new 30.
+  (commit `e45abee`) on 2026-12-22, and What's new 28 (commit `5addcff`) the same evening, and What's new 29 (commit `46a8878`) after it, to all three; and What's new 30 (commit `56b9973`) the same day; the next update is What's new 31.
 - **Working tree:** branch `main` at `inigo-code/story-heart` (public, all rights reserved, no licence: never call it
   open source). Another session may push to it too: `git pull --ff-only` before work, push after (when Inigo says so).
 

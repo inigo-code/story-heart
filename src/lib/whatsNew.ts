@@ -1,8 +1,13 @@
 // "What's new" after every update (Heart Apps rule): bump `id` and write its lines with each release or eas update.
 
 export const WHATS_NEW = {
-  id: 30,
+  id: 31,
   lines: [
+    'Comics have a reader of their own: pinch to zoom in, tap twice for a closer look, and pages that follow your finger.',
+    'Panel by panel: each picture of a comic fills the screen in turn. It’s in the controls at the foot of the page.',
+    'See every page of a comic at once and go to it by eye, and watch the pages go by as you drag the place bar.',
+    'Hold a comic’s page to share it or mark it. At the end of an issue, the next one is a tap away.',
+    'Old comics can be shown cleaner, softer for the evening, or in grey, with the blank margins trimmed.',
     'The free library is three times the size: 15,000 English books, with more in every kind, from mystery and science fiction to health and business. The Art of War, Tao Te Ching, the Bhagavad Gita and the Dhammapada are in.',
     '5,700 audiobooks to listen to, where there were 1,800.',
     'A new kind, Young adult: whole novels written for young readers.',

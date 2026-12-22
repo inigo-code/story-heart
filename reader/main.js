@@ -5,7 +5,8 @@
 import '../vendor/foliate-js/view.js'
 import { compare } from '../vendor/foliate-js/epubcfi.js'
 import { Overlayer } from '../vendor/foliate-js/overlayer.js'
-import { isComicName, openComic, pageCFI, pageOfCFI, Strip } from './comic.js'
+import { isComicName, openComic, pageCFI, pageOfCFI, pictureOf, Strip } from './comic.js'
+import { Pages, TONES } from './comicPages.js'
 import { isDocument, makeDocument } from './documents.js'
 
 /** @param {Record<string, unknown>} msg */
@@ -18,7 +19,7 @@ const post = (msg) => {
 
 /** @type {any} */
 let view = null
-/** The comic open (its pages, how it reads), and its strip when it's read as one. */
+/** The comic open (its pages, how it reads), and what shows it: its pages (Pages) or one long strip (Strip). */
 let comic = null
 let strip = null
 let look = null
@@ -589,34 +590,62 @@ const onStripPlace = ({ index, fraction, total }) => {
     post({ type: 'relocate', jumped: wasJump(), cfi, fraction, chapter: '', location: null, section: { current: index, total }, left: null, excerpt: '', marked: marks.includes(cfi) ? cfi : null })
 }
 
+/** How the reader likes every comic shown: { fit, trim, panels, two, tone }. */
+let comicLook = {}
+let thumbsWanted = []
+let thumbsBusy = false
+
 /** Show the open comic from page `index`: as a strip, or as pages (left to right or right to left). */
-const showComic = async (index, cfi) => {
-    if (comic.strip) {
-        view?.close()
-        view?.remove()
-        view = null
-        strip?.close()
-        strip = new Strip({ loader: comic.loader, files: comic.files, onPlace: onStripPlace, onTap: () => post({ type: 'tap' }) })
-        await strip.start(index)
-    } else {
-        await newView().open(comic.makeBook(comic.dir))
-        applyLook()
-        await view.init({ lastLocation: cfi || pageCFI(index), showTextStart: false })
+const showComic = async (index) => {
+    view?.close()
+    view?.remove()
+    view = null
+    strip?.close()
+    const told = {
+        loader: comic.loader,
+        files: comic.files,
+        onPlace: onStripPlace,
+        onTap: () => post({ type: 'tap' }),
+        onHold: (page) => post({ type: 'hold', page }),
+        onEnd: () => post({ type: 'end' }),
+        onCover: (on) => post({ type: 'covered', on }),
     }
+    strip = comic.strip ? new Strip(told) : new Pages({ ...told, how: { ...comicLook, dir: comic.dir }, inset: look?.margin ?? 40 })
+    strip.box.style.filter = TONES[comicLook.tone] ?? ''
+    await strip.start(index)
+}
+
+/** Small pictures of the pages asked for, one at a time. A new asking replaces what was still waiting. */
+const sendThumbs = async (list) => {
+    thumbsWanted = [...list]
+    if (thumbsBusy) return
+    thumbsBusy = true
+    while (comic && thumbsWanted.length) {
+        const page = thumbsWanted.shift()
+        try {
+            post({ type: 'thumb', page, ...(await pictureOf(comic.loader, comic.files[page], 260, 0.72)) })
+        } catch {
+            // A page that can't be drawn keeps its number.
+        }
+        // A breath between two, so a page turned meanwhile stays smooth.
+        await new Promise((r) => setTimeout(r, 8))
+    }
+    thumbsBusy = false
 }
 
 /** The page the comic is on now. */
-const comicPage = () => (strip ? strip.here().index : (view?.lastLocation?.section?.current ?? pageOfCFI(view?.lastLocation?.cfi) ?? 0))
+const comicPage = () => strip?.here().index ?? 0
 
-async function open({ name, bytes, cfi, meta, comic: chosen }) {
+async function open({ name, bytes, cfi, meta, comic: chosen, comicLook: liked }) {
     try {
         const file = new File([bytes ?? decode(parts.join(''))], name)
         parts = []
         comic = null
         let book
         if (isComicName(name)) {
+            comicLook = liked ?? {}
             comic = await openComic(file, name, chosen)
-            await showComic(pageOfCFI(cfi) ?? 0, cfi)
+            await showComic(pageOfCFI(cfi) ?? 0)
             book = comic.makeBook(comic.dir)
         } else {
             await newView().open(isDocument(name) ? await makeDocument(file) : file)
@@ -658,6 +687,7 @@ const receive = async (cmd) => {
                 look = cmd.look
                 document.documentElement.style.background = look.bg
                 document.body.style.background = look.bg // The page starts white; a comic shows it round its pages.
+                strip?.paint?.()
                 return applyLook()
             case 'open':
                 return await open(cmd)
@@ -677,11 +707,21 @@ const receive = async (cmd) => {
                 // The reader chose how this comic reads: from the page they're on.
                 if (!comic) return
                 const at = comicPage()
+                const was = comic.strip
                 if (cmd.dir === 'ltr' || cmd.dir === 'rtl') comic.dir = cmd.dir
                 if (typeof cmd.strip === 'boolean') comic.strip = cmd.strip
-                await showComic(at)
+                if (cmd.look) comicLook = cmd.look
+                if (was || comic.strip) {
+                    if (was !== comic.strip) await showComic(at)
+                } else await strip.change({ ...comicLook, dir: comic.dir })
+                strip.box.style.filter = TONES[comicLook.tone] ?? ''
                 return post({ type: 'comic', dir: comic.dir, strip: comic.strip })
             }
+            case 'thumbs':
+                return void sendThumbs(cmd.pages ?? [])
+            case 'picture':
+                if (!comic) return
+                return post({ type: 'picture', page: cmd.page, ...(await pictureOf(comic.loader, comic.files[cmd.page], 1600, 0.9, cmd.credit)) })
             case 'marks':
                 marks = cmd.marks ?? []
                 if (strip) {

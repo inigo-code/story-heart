@@ -1,6 +1,5 @@
 // Comics in the reader: CBZ (ZIP) and CBT (TAR) archives of page images, read the way the comic apps read them.
-// - Pages, one at a time (two side by side in landscape), left to right or right to left (manga), drawn by foliate's
-//   fixed layout.
+// - Pages, one at a time, left to right or right to left (manga), or panel by panel (comicPages.js).
 // - A strip: every page one under the next with no gaps, scrolled down, for webtoons and manhwa (their "pages" are
 //   tall slices of one long strip). Pinch or double-tap to zoom.
 // Which one a comic opens in is guessed from the file (ComicInfo.xml, the pages' shape) until the reader chooses.
@@ -120,11 +119,13 @@ export const pageOfCFI = (cfi) => {
  * go when far, so a chapter of a hundred tall images stays light. Pinch, or double-tap, zooms.
  */
 export class Strip {
-    constructor({ loader, files, onPlace, onTap }) {
+    constructor({ loader, files, onPlace, onTap, onHold, onEnd }) {
         this.loader = loader
         this.files = files
         this.onPlace = onPlace
         this.onTap = onTap
+        this.onHold = onHold
+        this.onEnd = onEnd
         this.zoom = 1
         this.urls = new Map()
         this.box = document.createElement('div')
@@ -239,6 +240,7 @@ export class Strip {
     }
 
     next() {
+        if (this.box.scrollTop + this.box.clientHeight >= this.box.scrollHeight - 2) return this.onEnd()
         this.box.scrollBy({ top: this.box.clientHeight * 0.85, behavior: 'smooth' })
     }
 
@@ -294,17 +296,24 @@ export class Strip {
         this.box.addEventListener('touchend', (e) => {
             if (e.touches.length < 2) pinch = null
         })
-        window.addEventListener('resize', () => {
+        this.onResize = () => {
             const { index, within } = this.here()
             this.layout()
             this.goTo(index, within)
-        })
+        }
+        window.addEventListener('resize', this.onResize)
     }
 
     /** One tap: the side thirds scroll a screen, the middle shows the controls. Two quick taps zoom in or back out. */
     taps() {
         let last = 0
         let single = 0
+        // A finger held on a page: Android says so with its own long press.
+        this.box.addEventListener('contextmenu', (e) => {
+            e.preventDefault()
+            const i = Number(e.target?.dataset?.i)
+            if (Number.isFinite(i)) this.onHold(i)
+        })
         this.box.addEventListener('click', (e) => {
             if (Date.now() - (this.pinched ?? 0) < 400) return
             const now = Date.now()
@@ -325,10 +334,37 @@ export class Strip {
     }
 
     close() {
+        window.removeEventListener('resize', this.onResize)
         this.near?.disconnect()
         this.far?.disconnect()
         for (const url of this.urls.values()) if (url) URL.revokeObjectURL(url)
         this.urls.clear()
         this.box.remove()
     }
+}
+
+/** A page as a small picture, for the grid of pages and the place bar; or a large one, to share. */
+export const pictureOf = async (loader, name, most, quality, credit) => {
+    const bmp = await createImageBitmap(await loader.loadBlob(name))
+    const k = Math.min(1, most / bmp.width)
+    const c = document.createElement('canvas')
+    c.width = Math.max(1, Math.round(bmp.width * k))
+    const h = Math.max(1, Math.round(bmp.height * k))
+    // A page that's shared says what it's from, on a line of its own under the picture.
+    const line = credit ? Math.round(c.width * 0.055) : 0
+    c.height = h + line
+    const x = c.getContext('2d')
+    x.imageSmoothingQuality = 'high'
+    x.drawImage(bmp, 0, 0, c.width, h)
+    if (line) {
+        x.fillStyle = '#fff'
+        x.fillRect(0, h, c.width, line)
+        x.fillStyle = '#1a1a1a'
+        x.font = `${Math.round(line * 0.46)}px sans-serif`
+        x.textAlign = 'center'
+        x.textBaseline = 'middle'
+        x.fillText(credit, c.width / 2, h + line / 2, c.width * 0.94)
+    }
+    bmp.close?.()
+    return { uri: c.toDataURL('image/jpeg', quality), ratio: c.width / c.height }
 }

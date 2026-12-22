@@ -53,7 +53,7 @@ Built like the other Heart Apps: Expo (SDK 58), React Native, Expo Router, EAS b
   `tools/dictionary/make_dictionary.py`), else `wiktionary.ts` (Tamil, and what WordNet lacks; `.web.ts`: Wiktionary only); `smallWords.ts` comes first (he, as, thou: words WordNet leaves out).
 - `src/reader/`: the reader. `page.ts` is generated (don't edit): `reader/main.js` and `vendor/foliate-js` bundled by
   `scripts/make-reader.mjs`. `ReaderView.tsx` (a WebView; `.web.tsx` an iframe), `bridge.ts` (the messages), `pdf.tsx` (PDFs, page by page as
-  pictures), `reader/comic.js` (CBZ and CBT: pages left to right or right to left, or a webtoon strip with zoom), `reader/documents.js` (text, Markdown, web pages, Word, OpenDocument and RTF made into books), `search.tsx` (search in the book), `aloud.tsx`
+  pictures), `reader/comic.js` (CBZ and CBT; a webtoon strip with zoom), `reader/comicPages.js` (a comic's pages: turned with the finger, pinched, two taps, panel by panel), `reader/comicLook.js` (finds a page's panels and blank margins), `comic.tsx` (the comic's page grid, How it reads, the place bar's preview, the next issue), `reader/documents.js` (text, Markdown, web pages, Word, OpenDocument and RTF made into books), `search.tsx` (search in the book), `aloud.tsx`
   (read aloud with the phone's voice, expo-speech), `look.ts`
   (themes, sizes), `fonts.ts` (the page's @font-face rules).
 - `vendor/foliate-js/`: the reading engine, MIT, copied from its author's GitHub at a pinned commit (see its README).

@@ -53,6 +53,22 @@ export const HIGHLIGHTS: { id: HighlightId; name: string; color: string }[] = [
 
 export const highlightColor = (id?: string) => (HIGHLIGHTS.find((h) => h.id === id) ?? HIGHLIGHTS[0]!).color;
 
+/** How the reader likes comics shown, whichever comic it is (its direction is kept with the comic). */
+export type ComicLook = {
+  /** The whole page on the screen, or a tall page at the screen's width, read down. */
+  fit: 'page' | 'width';
+  /** Blank paper round the page is cut away. */
+  trim: boolean;
+  /** Read panel by panel: each picture fills the screen in turn. */
+  panels: boolean;
+  /** Two pages side by side where the screen is wider than tall (a tablet, an open foldable). */
+  two: boolean;
+  /** As it was printed, its yellowed paper cleared, softened for the evening, or without its colours. */
+  tone: 'as' | 'clean' | 'soft' | 'grey';
+};
+
+export const COMIC_LOOK: ComicLook = { fit: 'page', trim: true, panels: false, two: true, tone: 'as' };
+
 export type ReaderLook = {
   theme: ThemeId;
   size: number;
@@ -71,6 +87,7 @@ export type ReaderLook = {
   aloudRate?: number;
   /** The reader picked the theme themselves (else the page follows the app: Paper by day, Night when it's dark). */
   themeSet?: boolean;
+  comic?: Partial<ComicLook>;
 };
 
 export const READER_LOOK: ReaderLook = { theme: 'paper', size: 18, family: 'serif', leading: 1.55, justify: false, flow: 'paginated', volumeKeys: true, highlight: 'yellow' };

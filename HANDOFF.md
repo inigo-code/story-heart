@@ -73,6 +73,16 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **Comics have their own reader (2026-12-22; What's new 31, NOT SENT, needs Inigo's yes).** Inigo: "Comics reader should have the features of popular comic reader apps
+  that suit us. Pinch to zoom, etc., are expected options for reading comics, if possible with translation feature." `reader/comicPages.js` (`Pages`) draws a CBZ or CBT in place of foliate:
+  pages follow the finger, pinch 1 to 5 times, double tap, pan with a glide, a drag at the edge turns; panel by panel (`reader/comicLook.js` finds the panels and the plain margins on a small grey
+  copy; tried on 48 pages of old scans, 47 split rightly); two pages on a wide screen; `src/reader/comic.tsx` has the page grid, the place bar's preview, How it reads and the next issue. A comic asks
+  how it was on the turn past its last page or as it closes, not over the last page. The gesture test page is in the session scratchpad (`rtest`), 36 checks.
+- **Translating comics on the phone works in a trial (2026-12-22), not built in yet.** Tesseract (Apache 2.0) reads the speech balloons (found first: light closed shapes with rows of letters) and
+  Firefox's own engine and English to Tamil model (Bergamot, MPL 2.0, open source) translate them, all inside the reader's page: nothing leaves the phone, no Google. About 25 to 40 MB to download once.
+  Clear scans read almost word for word; blurred ones don't, and must be left alone, never guessed. The Tamil is understandable, formal, sometimes wrong. Google's ML Kit was turned down: it
+  reports usage to Google. MiniFantasyTheater must not be offered (its author forbids AI versions).
+- **What's new 30 was sent 2026-12-22** (all three runtimes, both channels, checked on the update server), code pushed (`56b9973`), site published.
 - **The English library is 15,000 books, and 5,711 audiobooks (2026-12-22; What's new 30).** Inigo: "Improve the library count on every category and genre."
   `make_gutenberg.py` keeps every book already here, then the ancient wisdom books (by number, `ANCIENT`: The Art of War in Calthrop's 1908 version, as Giles
   died in 1958; Tao Te Ching, the Gita, the Dhammapada, the Upanishads, the Yoga Sutras, Chuang Tzu), those with a LibriVox recording, the thin genres to 800
@@ -91,7 +101,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   look through; every issue so far needed pages taken out, racist caricatures among them), Mimi & Eunice (picks in `picks.json`), and Little Nemo, cut into rows.
 - **News from friends at once: the server file and the phone's side are written, waiting for Firebase (2026-12-22).** `supabase/friends5.sql` isn't run; the steps are in
   `supabase/SETUP.md` section 8. It also repairs reactions to a friend's book, which stopped with an error on the server until it.
-- **Library's featured books are gone (2026-12-22; What's new 30, NOT SENT).** Inigo asked what the untitled open-book cards between Little libraries
+- **Library's featured books are gone (2026-12-22; What's new 30, sent the same day).** Inigo asked what the untitled open-book cards between Little libraries
   and Audiobooks were, and chose "Remove it" over a titled, daily-changing First lines. The six books are still in the library.
 - **Unglue.it is on by default (2026-12-22; What's new 29, sent the same day to all three runtimes, with Inigo's yes).** Inigo: "Turn on Unglue.it by default." Every Net Library starts with it, new
   readers' and old (`UNGLUE_IT`, `GIVEN` in `servers.ts`), put there once, so one taken off stays off, here and on the reader's other phones. It is
