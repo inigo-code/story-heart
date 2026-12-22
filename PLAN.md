@@ -111,7 +111,7 @@ had the app built in the direction drawn from it (`design/fresh/D.png`): Apple B
 onboarding, Blinkist's book of the day, Audible's plain player. Built: Newsreader, Inter, Bricolage Grotesque and DM
 Sans; designed paperback covers for books without art; a floating tab bar with search beside it (Home, Library,
 Podcasts, Quotes; You behind the profile button); Home with today's free book, picks, free audiobooks, collections and
-the daily reading; a library with sources, search, genre filters, featured books and shelves; a working search of the
+the daily reading; a library with sources, search, genre filters and shelves; a working search of the
 free books; book pages in the cover's colour; collection pages; Podcasts, Quotes, You and About. DESIGN.md is rewritten
 from it.
 

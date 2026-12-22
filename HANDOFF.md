@@ -73,6 +73,8 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **Library's featured books are gone (2026-12-22; What's new 30, NOT SENT).** Inigo asked what the untitled open-book cards between Little libraries
+  and Audiobooks were, and chose "Remove it" over a titled, daily-changing First lines. The six books are still in the library.
 - **Unglue.it is on by default (2026-12-22; What's new 29, sent the same day to all three runtimes, with Inigo's yes).** Inigo: "Turn on Unglue.it by default." Every Net Library starts with it, new
   readers' and old (`UNGLUE_IT`, `GIVEN` in `servers.ts`), put there once, so one taken off stays off, here and on the reader's other phones. It is
   never asked for anything by itself (no daily count: it doesn't say one), only when opened or searched, and as it came it isn't sent to the account.

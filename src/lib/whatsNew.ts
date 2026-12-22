@@ -1,8 +1,9 @@
 // "What's new" after every update (Heart Apps rule): bump `id` and write its lines with each release or eas update.
 
 export const WHATS_NEW = {
-  id: 29,
+  id: 30,
   lines: [
+    'Library is shorter: the six featured books that never changed are gone from the middle of it. You can still find and read them all.',
     'Unglue.it’s free ebooks are in your Net Library now, with a search box: novels, history, science and more. Don’t want it? Hold its card in Library to take it off.',
     'Friends can say more: comment on a book on a friend’s shelves, for all of their friends to read, or write to them alone. Yours to delete at any time.',
     'Cheer a friend’s new badge, or just say hello, from their page or from Friends.',

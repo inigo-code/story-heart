@@ -1,9 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
-import Animated, { interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
-import type { SharedValue } from 'react-native-reanimated';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { book as findBook, booksIn, collectionsIn, inLang, librariesWith, libraryCounts, todaysLibraries } from '@/lib/catalog';
 import { refreshCounts } from '@/lib/serverCount';
@@ -13,12 +10,12 @@ import { play } from '@/lib/player';
 import { hostOf, nameOf, ownServer, removeServer, renameServer, useServers } from '@/lib/servers';
 import type { Book } from '@/lib/catalog';
 import { BookCover, BookRow, BookTile, CollectionCard } from '@/ui/books';
-import { Cover, artFor, toneOf } from '@/ui/cover';
+import { Cover, artFor } from '@/ui/cover';
 import { askName, openMenu } from '@/ui/menu';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { SummaryShelf } from '@/ui/summary';
 import { Icon, Later, RoundButton, SectionHead, T, TabPage } from '@/ui/parts';
-import { C, F, GUTTER, PLANK, R, fontFor, hasTamil, lift } from '@/ui/theme';
+import { C, F, GUTTER, PLANK, R } from '@/ui/theme';
 
 // Library: every place books come from, one chip per source (the free library, this phone, the reader's own servers),
 // then the chosen source's books. Only the free library is live before milestone 7: the hand-picked books lead each
@@ -41,9 +38,6 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: 'ta', label: 'தமிழ்' },
 ];
 
-const PAPER = C.paper;
-const PAPER2 = C.paper2;
-
 const SHELVES: { title: string; tags: string[] }[] = [
   { title: 'Novels that last', tags: ['Literary fiction', 'Romance'] },
   { title: 'Comics', tags: ['Comics & graphic novels'] },
@@ -61,8 +55,6 @@ const SHELVES: { title: string; tags: string[] }[] = [
 
 /** How many books a shelf shows before "See all". */
 const ON_SHELF = 20;
-
-const FEATURED = ['pride-and-prejudice', 'meditations', 'ponniyin-selvan', 'frankenstein', 'sherlock-holmes', 'self-help'];
 
 /** Your books: the books and audiobooks the reader added from this phone (files, folders, their servers), newest
  * first, before the free library, as a reader's own shelf comes first in every reading app. */
@@ -201,7 +193,6 @@ export default function Library() {
     { n: counts.comics.n, label: 'Comics', ids: counts.comics.ids, tags: ['Comics & graphic novels'] },
   ];
   const half = (useWindowDimensions().width - GUTTER * 2 - 10) / 2;
-  const featured = FEATURED.map((id) => shown.find((b) => b.id === id)).filter(Boolean) as Book[];
   // With Audiobooks chosen every shelf is audiobooks, so their own row steps aside.
   const listen = filter === 'audio' ? [] : shown.filter((b) => b.audiobook);
   // Six Little libraries a day, or those that hold most of the kind chosen; the page of all of them is behind the head.
@@ -276,13 +267,6 @@ export default function Library() {
         </Rise>
       ) : null}
 
-      {featured.length ? (
-        <Rise i={1} style={{ marginTop: 26 }} key={`f-${filter}`}>
-          <Featured books={featured} />
-        </Rise>
-      ) : null}
-
-
       {listen.length ? (
         <Later height={320}>
           <Rise i={3} style={{ marginTop: 26 }}>
@@ -344,90 +328,6 @@ function PartCard({ n, label, ids, width, onPress }: { n: number; label: string;
         ))}
       </View>
     </Tap>
-  );
-}
-
-/** Featured books as wide cards in their own colour that page sideways; the cards beside the centre one sit back. */
-function Featured({ books }: { books: Book[] }) {
-  const { width } = useWindowDimensions();
-  const [page, setPage] = useState(0);
-  const card = width - GUTTER * 2;
-  const step = card + 12;
-  const x = useSharedValue(0);
-  const onScroll = useAnimatedScrollHandler((e) => {
-    x.set(e.contentOffset.x);
-  });
-  return (
-    <View style={{ gap: 14 }}>
-      <Animated.ScrollView
-        horizontal
-        snapToInterval={step}
-        decelerationRate="fast"
-        showsHorizontalScrollIndicator={false}
-        onScroll={onScroll}
-        onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / step))}
-        scrollEventThrottle={16}
-        contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 12 }}>
-        {books.map((b, i) => (
-          <FeaturedCard key={b.id} b={b} i={i} x={x} step={step} card={card} />
-        ))}
-      </Animated.ScrollView>
-      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }} importantForAccessibility="no-hide-descendants">
-        {books.map((b, i) => (
-          <View key={b.id} style={{ width: i === page ? 18 : 6, height: 6, borderRadius: R.pill, backgroundColor: i === page ? C.ink : C.line }} />
-        ))}
-      </View>
-    </View>
-  );
-}
-
-function FeaturedCard({ b, i, x, step, card }: { b: Book; i: number; x: SharedValue<number>; step: number; card: number }) {
-  const router = useRouter();
-  const tamil = hasTamil(b.title);
-  const a = useAnimatedStyle(() => {
-    const d = Math.abs(x.get() / step - i);
-    return { transform: [{ scale: interpolate(d, [0, 1], [1, 0.92], 'clamp') }], opacity: interpolate(d, [0, 1], [1, 0.75], 'clamp') };
-  });
-  return (
-    <Animated.View style={a}>
-      <Tap
-        scale={0.985}
-        onPress={() => router.push(`/book/${b.id}`)}
-        accessibilityRole="button"
-        accessibilityLabel={`${b.roman ?? b.title}, ${b.authorRoman ?? b.author}. ${b.about}`}
-        style={[{ width: card, minHeight: 250, borderRadius: R.md, backgroundColor: PAPER, flexDirection: 'row', overflow: 'hidden', borderTopWidth: 6, borderTopColor: toneOf(b.art, b.cover).bg }, lift]}>
-        {/* An open book: the cover on the left page, the first line set on the right, a soft gutter between. */}
-        <View style={{ width: card * 0.44, alignItems: 'center', justifyContent: 'center', backgroundColor: PAPER2 }}>
-          <BookCover b={b} width={Math.min(108, card * 0.32)} />
-        </View>
-        <View pointerEvents="none" style={{ position: 'absolute', left: card * 0.44 - 14, top: 0, bottom: 0, width: 28 }}>
-          <Svg width={28} height={250}>
-            <Defs>
-              <LinearGradient id={`gutter${i}`} x1="0" y1="0" x2="1" y2="0">
-                <Stop offset="0" stopColor="#000" stopOpacity={0} />
-                <Stop offset="0.5" stopColor="#000" stopOpacity={0.12} />
-                <Stop offset="1" stopColor="#000" stopOpacity={0} />
-              </LinearGradient>
-            </Defs>
-            <Rect width={28} height={250} fill={`url(#gutter${i})`} />
-          </Svg>
-        </View>
-        <View style={{ flex: 1, paddingVertical: 18, paddingLeft: 20, paddingRight: 18 }}>
-          <T
-            numberOfLines={5}
-            style={{ fontFamily: fontFor(F.italic, b.firstLine ?? b.about), fontSize: tamil || (b.firstLine ?? b.about).length > 90 ? 15 : 18, lineHeight: tamil ? 26 : 24, color: C.ink }}>
-            {b.firstLine ? `“${b.firstLine}”` : b.about}
-          </T>
-          <View style={{ flex: 1 }} />
-          <T v="label" numberOfLines={2} style={{ fontSize: 14, fontFamily: fontFor(F.sansBold, b.title) }}>
-            {b.title}
-          </T>
-          <T v="meta" color={C.ink2} numberOfLines={1}>
-            {`${b.authorRoman ?? b.author} · ${b.kind}`}
-          </T>
-        </View>
-      </Tap>
-    </Animated.View>
   );
 }
 

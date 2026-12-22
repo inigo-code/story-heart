@@ -97,7 +97,7 @@ Static cuts per weight (`tools/fonts/make_fonts.py`); never set `fontWeight`.
 - Text never sits in a fixed height: chips, pills, fields, rows and cards take `minHeight`, so they grow with the
   phone's text size up to 200% (Tamil included). Only the tab bar (icons
   and names) and the player's tool names hold their size, as their places can't grow.
-- Hero cards: today's free book and the library's featured books are wide cards in the book's colour, the cover tipped
+- Hero cards: today's free book is a wide card in the book's colour, the cover tipped
   or standing on the right, a white "Read free" pill and a glass listen button.
 - Collections: white cards with the books stacked on the right (Apple Books' "More to Explore").
 - Icons: Solar (480 Design), Linear at rest and Bold when chosen or filled, each in one tone. (The Duotone sets were
