@@ -74,7 +74,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 ## Open work
 
 - **No translation in the comics reader (Inigo, 2026-12-22: "drop translations").** The free translator's Tamil was uneven. Don't offer it again; the trial's code was removed.
-- **Articles opens on Feeds (Inigo, 2026-12-22, in What's new 33).** Each press of the tab, whichever half was open before; a page shared to the app still opens Read later.
+- **Articles opens on Feeds (Inigo, 2026-12-22; What's new 33, sent the same day, commit `d6a3ec7`).** Each press of the tab, whichever half was open before; a page shared to the app still opens Read later.
 - **Superhero comics (2026-12-22; What's new 32, sent the same day, commit `3322f73`):** 32 issues of the 1940s whose copyright wasn't renewed: Crack Comics
   (Captain Triumph, 16) and Smash Comics (Midnight and the Jester, 16), in `comics.json` by `tools/library/make_comics.py` (`OLD`:
   issues, years, a line each written from the stories themselves). Every page was looked at; what's left out of each issue is in
