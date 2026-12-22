@@ -229,8 +229,14 @@ Best fits, in the order suggested:
 
 Good, with care:
 
-6. **Public-domain comics:** golden-age comics from **Comic Book Plus** and the **Digital Comic Museum**, and *Little
-   Nemo* from Wikimedia Commons (the comic reader takes CBZ). Check each site's terms on reuse of its scans.
+6. **Comics (checked 2026-12-22, when Inigo asked to expand them; not started).** Today's 47 are all Pepper&Carrot (39 English, 8 Tamil: all there are).
+   - **MiniFantasyTheater**, David Revoy's second comic: 83 short strips, CC BY-SA 4.0 (said on peppercarrot.com's licence page, with "AI
+     derivation prohibited"), each panel its own 1280 px picture (`0_sources/miniFantasyTheater/low-res/panels/en_081a_...jpg`), so it suits a phone.
+   - **Little Nemo in Slumberland** (Winsor McCay, died 1934; public domain): Wikimedia Commons has 249 different Sundays of 1906 to 1911 at 1500 px
+     wide or more, about 218 MB, by year (`Category:Little Nemo in Slumberland, 1908`). Whole newspaper pages: beautiful, but the words need zoom,
+     so cut them into rows or panels. Look at each: leave out those with racist caricatures (the Imp). 1905 and 1910's second half are missing.
+   - **Krazy Kat** (George Herriman, died 1944): 48 pages on Commons, mixed quality; later.
+   - Not settled: **Digital Comic Museum** and **Comic Book Plus** (no clear terms found on reusing their scans). Wuffle's site is gone.
 7. **Indian writers in English on Wikisource** (Tagore's translations, Sarojini Naidu, Toru Dutt; CC BY-SA
    transcriptions), where Gutenberg lacks them.
 8. **The Conversation** as a suggested feed in Articles (CC BY-ND: whole articles, unchanged).
