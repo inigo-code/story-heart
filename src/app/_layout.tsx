@@ -103,7 +103,7 @@ function ShareHost() {
       startShareIntake((url, saving) => {
         if (!url || !saving) return toast('There was no web address in what was shared.', undefined, 'link-off');
         toast('Saving to Read later…', undefined, 'bookmark');
-        setTimeout(() => void settled().then(() => router.navigate('/articles')), 250);
+        setTimeout(() => void settled().then(() => router.navigate({ pathname: '/articles', params: { tab: 'later', at: String(Date.now()) } })), 250);
         void saving.then((a) => {
           if (!a) return;
           toast(a.state === 'failed' ? 'The link is saved, but the site didn’t let Story Heart keep its page.' : a.state === 'waiting' ? 'Saved. Its page comes when you’re online.' : 'Saved to Read later', undefined, 'bookmark');

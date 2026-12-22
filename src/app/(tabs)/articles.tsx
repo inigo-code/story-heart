@@ -31,18 +31,19 @@ import { Button, Chip, Empty, Icon, RoundButton, TabPage, SectionHead, T, Later 
 import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
-// Articles, as Instapaper and Feedly have them: Read later (pages shared from the browser or saved by link, each with
-// the date and time it was saved, unread first) and Feeds (the newest from the sites followed, popular sites to follow
-// by topic). Every article opens in the reader, only the article, and stays on the phone.
+// Articles, as Feedly and Instapaper have them: Feeds first (the newest from the sites followed, popular sites to follow
+// by topic), and Read later (pages shared from the browser or saved by link, each with the date and time it was saved,
+// unread first). Every article opens in the reader, only the article, and stays on the phone.
 
-type Tab = 'later' | 'feeds';
+type Tab = 'feeds' | 'later';
 
 export default function Articles() {
-  // A tab now: a link to it (Home's From your feeds, a page shared to the app) may ask for Read later or Feeds while it
-  // is already open, so the choice asked for wins until the reader picks again.
-  const { tab: t } = useLocalSearchParams<{ tab?: string }>();
-  const asked: Tab = t === 'feeds' ? 'feeds' : 'later';
-  const [own, setOwn] = useState<{ t?: string; tab: Tab }>({ t, tab: asked });
+  // Pressed in the tab bar it opens on Feeds; a page shared to the app asks for Read later. Each asking has its own time
+  // (`at`), so it wins even where the same was asked before, until the reader picks again.
+  const { tab: want, at } = useLocalSearchParams<{ tab?: string; at?: string }>();
+  const t = `${want ?? ''} ${at ?? ''}`;
+  const asked: Tab = want === 'later' ? 'later' : 'feeds';
+  const [own, setOwn] = useState<{ t: string; tab: Tab }>({ t, tab: asked });
   const tab = own.t === t ? own.tab : asked;
   const setTab = (x: Tab) => setOwn({ t, tab: x });
   const [adding, setAdding] = useState(false);
@@ -65,8 +66,8 @@ export default function Articles() {
         />
       }>
       <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: GUTTER, marginTop: 4 }}>
-        <Chip label="Read later" icon="bookmark-border" on={tab === 'later'} onPress={() => setTab('later')} />
         <Chip label="Feeds" icon="rss-feed" on={tab === 'feeds'} onPress={() => setTab('feeds')} />
+        <Chip label="Read later" icon="bookmark-border" on={tab === 'later'} onPress={() => setTab('later')} />
       </View>
       {adding ? <AddLink feeds={tab === 'feeds'} done={() => setAdding(false)} /> : null}
       {tab === 'later' ? <Later onAdd={() => setAdding(true)} /> : <Feeds />}

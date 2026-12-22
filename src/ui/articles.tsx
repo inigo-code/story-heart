@@ -228,7 +228,7 @@ export function FromYourFeeds({ i = 1 }: { i?: number }) {
         sub={[later.length ? `${list.filter((a) => a.saved && !a.readAt).length} saved to read` : '', fresh.length ? `New from ${feeds.length === 1 ? feeds[0]!.title : `${feeds.length} sites`}` : ''].filter(Boolean).join(' · ')}
         onPress={() => {
           tick();
-          router.push({ pathname: '/articles', params: fresh.length && !later.length ? { tab: 'feeds' } : {} });
+          router.push({ pathname: '/articles', params: { tab: fresh.length ? 'feeds' : 'later', at: String(Date.now()) } });
         }}
       />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 14, gap: 12 }}>

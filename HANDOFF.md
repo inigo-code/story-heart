@@ -74,6 +74,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 ## Open work
 
 - **No translation in the comics reader (Inigo, 2026-12-22: "drop translations").** The free translator's Tamil was uneven. Don't offer it again; the trial's code was removed.
+- **Articles opens on Feeds (Inigo, 2026-12-22, in What's new 33).** Each press of the tab, whichever half was open before; a page shared to the app still opens Read later.
 - **Superhero comics (2026-12-22; What's new 32, sent the same day, commit `3322f73`):** 32 issues of the 1940s whose copyright wasn't renewed: Crack Comics
   (Captain Triumph, 16) and Smash Comics (Midnight and the Jester, 16), in `comics.json` by `tools/library/make_comics.py` (`OLD`:
   issues, years, a line each written from the stories themselves). Every page was looked at; what's left out of each issue is in
@@ -82,6 +83,10 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   newspaper's), no Superman, Batman, Captain Marvel, Blue Beetle, Daredevil, Black Terror; no heroes in the store listing.
   `pack.py <series>` makes one .cbz an issue (1080 px WebP); upload them to the `picture-books` release, then
   `make_comics.py --packed`. Without `--packed` an issue comes page by page from the Archive, in about 46 s.
+  A GitHub website for them was made and tried the same evening (heartapps/story-heart-comics, Inigo's yes) and is NOT used: GitHub's
+  websites crawl just as its releases do (25 KB/s, while Cloudflare gave 14 MB/s at the same moment). Each connection is held back on
+  its own: 8 pieces at once were about ten times as fast with curl, but Android's HTTP/2 puts them all on one connection, so an
+  over-the-air update can't use it; a build with a native downloader could, and would help the picture books and the APK too.
   Each issue has two homes: the one file on GitHub and its pages on the Archive. On 2026-12-22 every GitHub release file (ours, the
   picture books and the 1.0.2 APK alike) went from 7 MB/s to 40 KB/s within minutes here, so `fetchComic` (bookFiles.ts) asks
   GitHub first and, when it crawls for 6 s, the Archive too, and keeps whichever will be here sooner. The picture books and the
@@ -90,7 +95,10 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   panel's frame, so it's a balloon, not a gutter; panels are put in reading order after the cutting; a cover is one picture; a
   mid-tone edge is art, not paper. Text pages still cut into paragraphs, and a few crowded or round-panelled pages cut oddly.
   The gesture tests need the Browser pane showing: hidden, its animations stall and they fail.
-  Next to look over: Hit, Feature, Modern Comics, Forbidden Worlds (`fetch_ia.py` carries on where it stopped).
+  Next to look over: Inigo asked where nos. 1 to 10 are (2026-12-22). They're on the Archive (Smash 1 to 16; Crack 1 to 9, 11, 13 to 15;
+  1939 to 1941): Bozo the Robot, Black Condor, the Clock, Alias the Spider. Look for caricatures (a turbaned villain is on Crack 8's cover),
+  and leave out Jane Arden and Ned Brant (newspaper strips, with a copyright of their own). The Archive's Smash 3 is a second copy of no. 4.
+  Then: Hit, Feature, Modern Comics, Forbidden Worlds (`fetch_ia.py` carries on where it stopped).
   Seen once in the emulator, by links only: three links in a few seconds while a heavy comic was opening left the reader on top of the
   next page, then a blank page (“tile memory limits exceeded”). Tapping, Back while it opens and the next issue are all fine.
 - **Comics have their own reader (2026-12-22; What's new 31, sent 2026-12-22, commit `6ddfecb` pushed; groups: preview `accba6f9` (f2c7115f), production `a27b53d4` (be5afcf2), `f4363682` (b01c84d8), `ce83bc46` (f2c7115f); seen in all six).** Inigo: "Comics reader should have the features of popular comic reader apps

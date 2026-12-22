@@ -148,7 +148,9 @@ function TabBar({ state, navigateToTab }: BarProps) {
                 onPress={() => {
                   if (on) return;
                   tick();
-                  navigateToTab(r.key);
+                  // Articles opens on Feeds each time it's pressed, whichever half was open before.
+                  if (r.name === 'articles') router.navigate({ pathname: '/articles', params: { at: String(Date.now()) } });
+                  else navigateToTab(r.key);
                 }}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: on }}
