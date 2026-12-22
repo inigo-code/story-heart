@@ -3,6 +3,7 @@
 // WordNet lacks, go to Wiktionary (src/lib/wiktionary.ts).
 import * as SQLite from 'expo-sqlite';
 
+import { smallWord } from './smallWords';
 import { cleanWord, isTamil, wiktionary, type Answer, type Definition, type Meaning } from './wiktionary';
 
 export { canLookUp, SOURCES, type Answer, type Definition } from './wiktionary';
@@ -67,6 +68,8 @@ async function offline(word: string): Promise<Definition[]> {
     );
     // The word's own entry comes first, then its base form: "acknowledged" (adjective), then "acknowledge" (verb).
     if (!rows.length) continue;
+    // A name or a symbol spelled the same comes after the word itself: "polish" before Polish, "may" before May.
+    if (word === w) rows.sort((a, b) => Number(!!a.shown && a.shown !== a.word) - Number(!!b.shown && b.shown !== b.word));
     const say = await db.getFirstAsync<{ ipa: string }>('SELECT ipa FROM say WHERE word = ?', head);
     const groups = new Map<string, Meaning>();
     for (const r of rows) {
@@ -96,11 +99,16 @@ export async function lookUp(text: string): Promise<Answer> {
   const word = cleanWord(text);
   if (!word) return { defs: [] };
   if (!isTamil(word)) {
+    // "he", "as", "thou": what the small word means comes first, then anything else it can be ("may" the month).
+    const small = smallWord(word);
+    const own: Definition[] = small ? [{ word: word.toLowerCase(), meanings: [{ pos: small.pos, senses: [{ def: small.def }] }], source: 'own' }] : [];
+    if (small?.alone) return { defs: own };
     try {
       const defs = await offline(word);
-      if (defs.length) return { defs };
+      if (defs.length || own.length) return { defs: [...own, ...defs].slice(0, 2) };
     } catch {
       // The built-in dictionary couldn't open: Wiktionary may still answer.
+      if (own.length) return { defs: own };
     }
   }
   return wiktionary(word);

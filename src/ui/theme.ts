@@ -212,8 +212,10 @@ export function inputFont(family: string, size: number, value: string, line?: nu
  * 23, 27, 32, 40, 48, 56 (`npm run lint` says when one isn't). */
 export const TYPE = {
   display: { family: F.display, size: 40, line: 43, tracking: -0.8 },
-  title: { family: F.title, size: 27, line: 32, tracking: -0.2 },
-  section: { family: F.title, size: 23, line: 28, tracking: -0.15 },
+  // The serif titles keep their natural spacing: drawn tighter, Android measures them a hair short and drops the last
+  // word ("My Test Book" stood as "My Test", "The Monk" as "The").
+  title: { family: F.title, size: 27, line: 32, tracking: 0 },
+  section: { family: F.title, size: 23, line: 28, tracking: 0 },
   cardTitle: { family: F.sansBold, size: 16, line: 21, tracking: -0.1 },
   read: { family: F.serif, size: 18, line: 29, tracking: 0 },
   body: { family: F.sans, size: 15, line: 22, tracking: -0.1 },

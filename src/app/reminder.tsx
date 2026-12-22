@@ -50,7 +50,7 @@ export default function Reminder() {
     <Page title="Reading reminder">
       <Rise i={0}>
         <T v="body" color={C.ink2} style={{ paddingHorizontal: GUTTER }}>
-          One note a day at your time, about the book you’re reading, to help you finish it. None on a day you’ve already read.
+          One note a day at your time, about the book you’re reading, to help you finish it. None on a day you’ve already read, and fewer if you’re away for a while.
         </T>
       </Rise>
 

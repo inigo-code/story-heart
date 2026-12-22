@@ -68,7 +68,7 @@ export function RecCard({ r, width = 280 }: { r: Rec; width?: number }) {
         </T>
       ) : null}
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Button small label="Want to read" icon="bookmark-add" onPress={want} style={{ flex: 1 }} />
+        <Button small label="Want to read" onPress={want} style={{ flex: 1 }} />
         <Button small kind="outline" label="Not for me" onPress={() => (tick(), dismissRec(r.id))} />
       </View>
     </View>

@@ -7,7 +7,7 @@ import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
 
-import { allItems, articleOfItem, minutesOf, openItem, retryArticle, saveArticle, useArticles, whenSaved, type Article, type Feed, type FeedItem } from '@/lib/articles';
+import { allItems, articleOfItem, minutesOf, openItem, retryArticle, saveArticle, useArticles, savedOn, type Article, type Feed, type FeedItem } from '@/lib/articles';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { Icon, SectionHead, T, useRefresh } from '@/ui/parts';
 import { C, GUTTER, R, hasTamil } from '@/ui/theme';
@@ -24,7 +24,7 @@ export function ago(at: number) {
   const h = Math.round(m / 60);
   if (h < 24) return `${h}h ago`;
   const d = Math.round(h / 24);
-  return d < 7 ? `${d}d ago` : new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  return d < 7 ? `${d}d ago` : new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: new Date(at).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
 }
 
 /** Open an article in the reader, or, when its page hasn't come, try again and say so. */
@@ -76,7 +76,7 @@ export function ArticleRow({ a, onMore }: { a: Article; onMore?: (a: Article) =>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
           {a.state === 'waiting' ? <ActivityIndicator size="small" color={C.mute} /> : a.state === 'failed' ? <Icon name="refresh" size={15} color={C.ink2} /> : a.readAt ? <Icon name="done" size={15} color={C.ink2} /> : null}
           <T v="small" color={C.mute} numberOfLines={1} style={{ flexShrink: 1 }}>
-            {[what, `Saved ${whenSaved(a.savedAt)}`].filter(Boolean).join(' · ')}
+            {[what, `Saved ${savedOn(a.savedAt)}`].filter(Boolean).join(' · ')}
           </T>
         </View>
         {!a.readAt && a.progress && a.progress > 0.02 ? (

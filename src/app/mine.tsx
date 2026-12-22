@@ -165,7 +165,7 @@ export default function YourBooks() {
         onRemove={() => {
           tick();
           removeFolder(l.folder.uri);
-          toast('Folder taken off. Its books you opened stay.', undefined, 'folder-off');
+          toast('Folder taken off. Books you opened from it stay.', undefined, 'folder-off');
         }}
       />
     );

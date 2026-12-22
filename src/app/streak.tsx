@@ -42,7 +42,7 @@ function hours(min: number) {
 }
 
 export default function Streak() {
-  const { days, kinds, streak, today, tails, daysRead } = useProgress();
+  const { days, kinds, streak, today, done: doneToday, tails, daysRead } = useProgress();
   const shown = useCountUp(streak);
   const s = useSettings();
   const [offset, setOffset] = useState(0);
@@ -60,8 +60,7 @@ export default function Streak() {
   const weeks = Array.from({ length: cells.length / 7 }, (_, w) => cells.slice(w * 7, w * 7 + 7));
   const goal = s.dailyMinutes || 15;
   // With no daily goal any reading counts, so what's left to do is a minute, not the quarter hour the shelf is drawn by.
-  const need = s.dailyMinutes || 1;
-  const doneToday = counts(today, dayKey(now));
+  const left = Math.max(1, Math.ceil((s.dailyMinutes || 1) - today));
   const readThisMonth = cells.filter((d) => d && counts(days[dayKey(d)] ?? 0, dayKey(d))).length;
   const best = longestRun(days);
   const weekRun = weeksInRow(days, now);
@@ -109,7 +108,7 @@ export default function Streak() {
   ];
 
   // What Sudar says at each tap, one line after another (the lists differ in length: a fixed count gave an empty bubble).
-  const cheers = sudarCheers(streak, today, goal, best, tails, daysRead);
+  const cheers = sudarCheers({ streak, minutes: today, goal: s.dailyMinutes, done: doneToday, daysRead }, best, tails);
 
   return (
     // Its hero leads, so its name shows only in the bar that comes in on scrolling (design review FINDING-023).
@@ -145,8 +144,8 @@ export default function Streak() {
           {streak
             ? doneToday
               ? 'Today’s spine is on the shelf. See you tomorrow.'
-              : `Read ${Math.max(1, Math.ceil(need - today))} more ${Math.ceil(need - today) > 1 ? 'minutes' : 'minute'} to add today’s spine.`
-            : `Read ${need > 1 ? `${need} minutes` : 'for a minute'}, and your first spine goes on the shelf.`}
+              : `Read ${left} more ${left > 1 ? 'minutes' : 'minute'} to add today’s spine.`
+            : `Read ${today > 0 ? `${left} more ${left > 1 ? 'minutes' : 'minute'}` : left > 1 ? `${left} minutes` : 'for a minute'}, and ${daysRead > 0 ? 'today’s' : 'your first'} spine goes on the shelf.`}
         </T>
         <View style={{ flexDirection: 'row', alignSelf: 'stretch', justifyContent: 'space-between', marginTop: 20 }} accessible accessibilityLabel={`This week: ${week.filter((d) => d.on).length} of 7 days read`}>
           {week.map((d, i) => (

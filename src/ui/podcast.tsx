@@ -191,6 +191,8 @@ function ago(at: number) {
     : new Date(at).toLocaleDateString('en-IN', {
         day: 'numeric',
         month: 'short',
+        // Another year's says so: last year's "23 Dec" read as tomorrow's.
+        year: new Date(at).getFullYear() === new Date().getFullYear() ? undefined : 'numeric',
       });
 }
 

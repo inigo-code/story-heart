@@ -525,7 +525,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
             </View>
             <View pointerEvents="none" style={[styles.quiet, { bottom: 0, height: MARGIN, backgroundColor: theme.bg, justifyContent: 'space-between', flexDirection: 'row', paddingHorizontal: GUTTER + 2 }]}>
               <T v="small" color={theme.mute}>
-                {page ? `Page ${page.current + 1} of ${page.total}` : left ? `${left} min left in chapter` : ''}
+                {page ? `Page ${page.current + 1} of ${page.total}` : left ? (article ? `${left} min left` : `${left} min left in chapter`) : ''}
               </T>
               <T v="small" color={theme.mute}>
                 {`${pct}%`}
@@ -584,7 +584,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
             />
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <T v="meta" color={theme.mute} style={{ flex: 1 }}>
-                {page ? (page.total - page.current - 1 > 0 ? `${page.total - page.current - 1} ${page.total - page.current - 1 === 1 ? 'page' : 'pages'} to go` : 'The last page') : place?.left?.total ? `About ${hours(readerMinutes(place.left.total))} left in the book` : ' '}
+                {page ? (page.total - page.current - 1 > 0 ? `${page.total - page.current - 1} ${page.total - page.current - 1 === 1 ? 'page' : 'pages'} to go` : 'The last page') : place?.left?.total ? `About ${hours(readerMinutes(place.left.total))} left${article ? '' : ' in the book'}` : ' '}
               </T>
               {!aloud.on && !comic ? (
                 <Tap
@@ -883,7 +883,7 @@ function DefineSheet({ word, found, theme }: { word: string; found: Answer | nul
         </T>
       </View>
     );
-  const sources = [...new Set(found.defs.map((d) => d.source))].map((s) => `${SOURCES[s].name}, ${SOURCES[s].licence}`);
+  const sources = [...new Set(found.defs.map((d) => d.source))].map((s) => [SOURCES[s].name, SOURCES[s].licence].filter(Boolean).join(', '));
   return (
     <ScrollView contentContainerStyle={{ paddingHorizontal: GUTTER, paddingBottom: 8, gap: 22 }}>
       {found.defs.map((d, i) => (

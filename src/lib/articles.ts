@@ -161,11 +161,20 @@ const absolute = (href: string | undefined, base: string) => {
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-/** "5 Dec 2026, 2:32 pm", the way the lists and the article's top line say when it was saved. */
+/** "5 Dec 2026, 2:32 pm", the way the article's own top line says when it was saved. */
 export function whenSaved(at: number): string {
   const d = new Date(at);
   const h = d.getHours();
   return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}, ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`;
+}
+
+/** The day it was saved, for a list: "today", "yesterday", "5 Dec", with the year only when it's another. */
+export function savedOn(at: number, now = new Date()): string {
+  const d = new Date(at);
+  const days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 86_400_000);
+  if (days === 0) return 'today';
+  if (days === 1) return 'yesterday';
+  return `${d.getDate()} ${MONTHS[d.getMonth()]}${d.getFullYear() === now.getFullYear() ? '' : ` ${d.getFullYear()}`}`;
 }
 
 /** Minutes to read, at an unhurried pace. */

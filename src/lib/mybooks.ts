@@ -549,8 +549,11 @@ const folderName = (d: Directory) => {
 /** A folder's name as a person says it: the phone gives a chosen folder as "primary:Audiobooks" or a path. */
 export const folderTitle = (name: string) => name.replace(/^.*[:/]/, '').trim() || 'A folder';
 
+/** Take a folder off. Its audiobooks play from it and aren't looked for any more, so they go from the lists with it;
+ * books opened from it were copied in, and stay. */
 export function removeFolder(uri: string) {
-  set({ ...state, folders: state.folders.filter((f) => f.uri !== uri) });
+  const audio = Object.fromEntries(Object.entries(state.audio).filter(([, a]) => a.folder !== uri));
+  set({ ...state, folders: state.folders.filter((f) => f.uri !== uri), audio });
 }
 
 /** The books in a folder and the folders inside it (three deep), the ones already added marked with their id. */

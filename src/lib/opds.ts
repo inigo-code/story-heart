@@ -249,11 +249,14 @@ export async function kavitaProgress(server: Server, ref: string, page: number) 
     let libraryId = libraryOf.get(`${t.base}/${seriesId}`);
     if (libraryId == null) {
       const s = await fetchIn(`${t.base}/api/Series/${seriesId}`, { headers: auth });
+      if (s.status === 401) kavitaTokens.delete(t.base);
       if (!s.ok) return;
       libraryId = ((await s.json()) as { libraryId?: number }).libraryId ?? 0;
       libraryOf.set(`${t.base}/${seriesId}`, libraryId);
     }
-    await fetchIn(`${t.base}/api/Reader/progress`, { method: 'POST', headers: auth, body: JSON.stringify({ seriesId, volumeId, chapterId, libraryId, pageNum: page }) });
+    const sent = await fetchIn(`${t.base}/api/Reader/progress`, { method: 'POST', headers: auth, body: JSON.stringify({ seriesId, volumeId, chapterId, libraryId, pageNum: page }) });
+    // Its sign-in runs out after some days: a new one is asked for with the next page.
+    if (sent.status === 401) kavitaTokens.delete(t.base);
   } catch {
     // Kept on the phone; sent again with the next page turned.
   }

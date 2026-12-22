@@ -21,6 +21,28 @@ const getAlphabet = el => {
     return x ? x : el.parentElement ? getAlphabet(el.parentElement) : null
 }
 
+// Story Heart: a sentence doesn't end at "Mrs." or at an initial. Intl.Segmenter knows no short forms, so the voice
+// stopped after each: "you must know, Mrs. | Long says". Such a piece is joined to the one after it. "etc." and the
+// like do end sentences, so they join only what goes on in small letters.
+const SHORT = /(?:^|[\s("'“‘—–-])(?:(?:Mr|Mrs|Ms|Messrs|Mme|Mlle|Dr|St|Prof|Rev|Hon|Capt|Col|Gen|Lt|Maj|Sgt|Fr|Gov|Pres|Sen|Rep|Mt|vs|viz|cf|i\.e|e\.g)\.|[A-HJ-Z]\.\s?(?:[A-Z]\.\s?)*)\s*$/
+// "No. 7" goes on; the answer "No." doesn't.
+const NUMBERED = /(?:^|\s)(?:[Nn]os?|[Vv]ols?|[Cc]h|[Ff]igs?|pp?)\.\s*$/
+const whole = function* (segments, granularity) {
+    if (granularity !== 'sentence') return yield* segments
+    let held = null
+    for (const { index, segment } of segments) {
+        const goesOn = held && (SHORT.test(held.segment)
+            || NUMBERED.test(held.segment) && /^\s*[\dIVXLC]+\b/.test(segment)
+            || /(?:etc|Jr|Sr|Esq|Co|Ltd|Inc|a\.m|p\.m)\.\s*$/.test(held.segment) && /^[^A-Z]*[a-z]/.test(segment))
+        if (goesOn) held.segment += segment
+        else {
+            if (held) yield held
+            held = { index, segment }
+        }
+    }
+    if (held) yield held
+}
+
 const getSegmenter = (lang = 'en', granularity = 'word') => {
     const segmenter = new Intl.Segmenter(lang, { granularity })
     const granularityIsWord = granularity === 'word'
@@ -29,7 +51,7 @@ const getSegmenter = (lang = 'en', granularity = 'word') => {
         let name = 0
         let strIndex = -1
         let sum = 0
-        for (const { index, segment, isWordLike } of segmenter.segment(str)) {
+        for (const { index, segment, isWordLike } of whole(segmenter.segment(str), granularity)) {
             if (granularityIsWord && !isWordLike) continue
             while (sum <= index) sum += strs[++strIndex].length
             const startIndex = strIndex

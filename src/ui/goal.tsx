@@ -38,7 +38,7 @@ export function Ring({ done, goal, size = 40, stroke = 3.5, children }: { done: 
 }
 
 /** The streak and today's ring, for the top of Home. A long press plays the celebration in development builds. */
-export function DayBadges({ streak, minutes, goal, onPress, onLongPress }: { streak: number; minutes: number; goal: number; onPress?: () => void; onLongPress?: () => void }) {
+export function DayBadges({ streak, minutes, goal, done, onPress, onLongPress }: { streak: number; minutes: number; /** 0 when any reading counts. */ goal: number; done: boolean; onPress?: () => void; onLongPress?: () => void }) {
   // When the streak grows while Home is open (the day's goal just met), the flame jumps and throws sparks.
   const was = useRef(streak);
   const [won, setWon] = useState(0);
@@ -56,20 +56,20 @@ export function DayBadges({ streak, minutes, goal, onPress, onLongPress }: { str
       onPress={onPress}
       onLongPress={onLongPress}
       accessibilityRole="button"
-      accessibilityLabel={`${streak} day streak. ${Math.round(minutes)} of ${goal} minutes today`}
+      accessibilityLabel={`${streak} day streak. ${goal ? `${Math.round(minutes)} of ${goal}` : Math.round(minutes)} minutes today`}
       scale={0.94}
       style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40, borderRadius: R.pill, backgroundColor: C.card, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: C.line, paddingLeft: 9, paddingRight: 4, gap: 6 }}>
       <View style={{ alignItems: 'center', justifyContent: 'center' }}>
         {won ? <Burst key={won} size={46} /> : null}
         <Animated.View style={popStyle}>
-          <Flame size={20} lit={streak > 0} flicker={streak > 0 && minutes >= goal} />
+          <Flame size={20} lit={streak > 0} flicker={streak > 0 && done} />
         </Animated.View>
       </View>
       <T v="control">
         {streak}
       </T>
       <View style={{ width: StyleSheet.hairlineWidth * 2, height: 20, backgroundColor: C.line, marginHorizontal: 2 }} />
-      <Ring done={minutes} goal={goal} size={32} stroke={3.2}>
+      <Ring done={done ? goal || 1 : minutes} goal={goal || 1} size={32} stroke={3.2}>
         <T v="small" style={{ lineHeight: 12 }} allowFontScaling={false}>
           {Math.round(minutes)}
         </T>

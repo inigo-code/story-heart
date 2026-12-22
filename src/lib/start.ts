@@ -37,3 +37,16 @@ export function noteTouch() {
 
 /** Whether the reader has left the screen alone for `ms`: work that would hold the phone up waits for that. */
 export const idleFor = (ms: number) => Date.now() - lastTouch >= ms;
+
+/** Runs each of `jobs` in turn, one at a time, from `after` ms on, each only once the screen has been left alone for
+ * `rest` ms: work that holds the phone up for a moment, and that nobody has asked for yet. Returns a cancel. */
+export function inQuiet(jobs: (() => unknown)[], after: number, rest = 1500): () => void {
+  const left = [...jobs];
+  let t: ReturnType<typeof setTimeout>;
+  const next = () => {
+    if (idleFor(rest)) left.shift()?.();
+    if (left.length) t = setTimeout(next, 700);
+  };
+  t = setTimeout(next, after);
+  return () => clearTimeout(t);
+}

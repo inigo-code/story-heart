@@ -215,6 +215,8 @@ export function useProgress() {
     days: m.days,
     kinds: m.kinds,
     today,
+    /** Today counts already: by today's goal, or the goal it was met under. */
+    done: counts(today, dayKey()),
     streak: streakOf(m.days),
     total: Object.values(m.days).reduce((a, b) => a + b, 0),
     daysRead,

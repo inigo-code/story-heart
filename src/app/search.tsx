@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -23,18 +23,21 @@ import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
 // print, from Open Library and Google Books, to put on a shelf; and, for a book no one lists, Add by hand. Before
 // typing, the kinds of book to browse.
 
-function matches(b: Book, q: string) {
-  const hay = [b.title, b.roman, b.inEnglish, b.author, b.authorRoman, b.illustrator, b.translator, b.kind, b.audiobook ? 'audiobooks' : '', ...b.tags].filter(Boolean).join(' ').toLowerCase();
-  return q
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean)
-    .every((w) => hay.includes(w));
+// What a book is found by, made once: made again for five thousand books at every letter, it held the keyboard up.
+const hays = new Map<string, string>();
+function hayOf(b: Book) {
+  let hay = hays.get(b.id);
+  if (hay === undefined) {
+    hay = [b.title, b.roman, b.inEnglish, b.author, b.authorRoman, b.illustrator, b.translator, b.kind, b.audiobook ? 'audiobooks' : '', ...b.tags].filter(Boolean).join(' ').toLowerCase();
+    hays.set(b.id, hay);
+  }
+  return hay;
 }
 
 /** The free books matching `q`. A story in both languages comes once: in English, or in Tamil when only that matches. */
 function searchBooks(langs: readonly Lang[], q: string) {
-  const hits = allBooks().filter((b) => langs.includes(b.lang) && matches(b, q));
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hits = allBooks().filter((b) => langs.includes(b.lang) && words.every((w) => hayOf(b).includes(w)));
   const ids = new Set(hits.filter((b) => b.other && b.lang === 'en').map((b) => b.id));
   return hits.filter((b) => !(b.lang === 'ta' && b.other && ids.has(b.other)));
 }
@@ -162,7 +165,9 @@ export default function Search() {
   const [all, setAll] = useState(false);
   // In the reader's languages: with Tamil books off, the free library is searched in English only.
   const { langs } = useSettings();
-  const every = useMemo(() => (q.trim() ? searchBooks(langs, q) : []), [q, langs]);
+  // The letters show at once; the list follows a moment behind while they're typed quickly.
+  const settled = useDeferredValue(q);
+  const every = useMemo(() => (settled.trim() ? searchBooks(langs, settled) : []), [settled, langs]);
   // The free library can match hundreds (a kind of book); the first ones show, then the rest on a tap.
   const found = all ? every : every.slice(0, SHOWN);
   const any = useFound(q);

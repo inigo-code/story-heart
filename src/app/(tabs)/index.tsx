@@ -17,7 +17,7 @@ import { Avatar } from '@/ui/avatar';
 import { BookCover, BookRow, CollectionCard } from '@/ui/books';
 import { tintOf } from '@/ui/cover';
 import { ContinueCard, RefCover, SHELF_ICON } from '@/ui/diary';
-import { Sudar, sudarCheers, sudarLine } from '@/ui/sudar';
+import { Sudar, sudarCheers, sudarLine, type Minding } from '@/ui/sudar';
 import { DayBadges, Ring } from '@/ui/goal';
 import { listenTo } from '@/ui/listen';
 import { Rise, Tap, tick } from '@/ui/motion';
@@ -35,8 +35,6 @@ import { C, DARK, F, GUTTER, PLANK, R, fontFor, hasTamil, lift } from '@/ui/them
 // picks from what the reader likes, free audiobooks, key ideas and little libraries. An empty diary asks what they're
 // reading in place of the shelves.
 
-const YEAR = new Date().getFullYear();
-
 /** Good morning, afternoon or evening, by name when the reader has given one and the line has room for it (`room` in
  * letters): a greeting cut short ("Good evening, An…") is worse than one without the name, or none in very large text. */
 function greeting(name: string, room: number) {
@@ -50,16 +48,22 @@ function greeting(name: string, room: number) {
 export default function Home() {
   const router = useRouter();
   const s = useSettings();
-  const { today: minutes, streak, days } = useProgress();
+  const { today: minutes, streak, days, done } = useProgress();
   const mine = picksFor(s.langs, s.interests);
   const today = todaysPick(mine, s.interests) ?? BOOKS[0]!;
   const picks = mine.filter((b) => b.id !== today.id).slice(0, 10);
   const listen = mine.filter((b) => b.audiobook && b.id !== today.id).slice(0, 10);
   const collections = todaysLibraries(s.langs, 1);
   const diary = useDiary();
-  const reading = diary.on('reading');
+  // The newest ten: a diary brought from Goodreads can have dozens on the go, and each card is a big cover to draw. The
+  // rest are on the shelf, a tap below.
+  const reading = diary.on('reading').slice(0, 10);
+  const year = new Date().getFullYear();
+  // What Sudar asks after: a book finished today, else the one being read.
+  const ended = diary.on('read').find((e) => e.finishedAt && dayKey(new Date(e.finishedAt)) === dayKey());
+  const minding = ended ? { title: ended.book.title, percent: 1, finished: true } : reading[0] ? { title: reading[0].book.title, percent: reading[0].percent } : undefined;
   const upNext = diary.on('want').slice(0, 12);
-  const finished = finishedIn(diary.all, new Date(YEAR, 0, 1), new Date(YEAR + 1, 0, 1)).length;
+  const finished = finishedIn(diary.all, new Date(year, 0, 1), new Date(year + 1, 0, 1)).length;
   const { width, fontScale } = useWindowDimensions();
   const me = useProfile();
   // What's left of the line beside the streak, Friends and the photo, in letters of about 7.4 at the phone's own text size.
@@ -72,7 +76,7 @@ export default function Home() {
       sub={greeting(me.name, room)}
       actions={
         <>
-          <DayBadges streak={streak} minutes={minutes} goal={s.dailyMinutes || 15} onPress={() => router.push('/streak')} onLongPress={previewCelebration} />
+          <DayBadges streak={streak} minutes={minutes} goal={s.dailyMinutes} done={done} onPress={() => router.push('/streak')} onLongPress={previewCelebration} />
           <FriendsButton />
           {me.photo || me.name ? (
             <Tap onPress={() => router.push('/profile')} accessibilityRole="button" accessibilityLabel="You" hitSlop={4} scale={0.92}>
@@ -98,7 +102,7 @@ export default function Home() {
         </Rise>
       ) : null}
 
-      <StreakCard streak={streak} minutes={minutes} goal={s.dailyMinutes || 15} name={me.name} days={days} book={reading[0]} />
+      <StreakCard streak={streak} minutes={minutes} goal={s.dailyMinutes} done={done} name={me.name} days={days} book={reading[0]} minding={minding} />
 
       <YourShelves finished={finished} goal={s.goal} empty={!diary.all.length} />
 
@@ -184,14 +188,14 @@ export default function Home() {
 /** Whether Home's streak card has had its moment since the app opened. */
 const streakShown = { done: false };
 
-function StreakCard({ streak, minutes, goal, name, days, book }: { streak: number; minutes: number; goal: number; name: string; days: Record<string, number>; book?: DiaryEntry }) {
+function StreakCard({ streak, minutes, goal, done, name, days, book, minding }: { streak: number; minutes: number; goal: number; done: boolean; name: string; days: Record<string, number>; book?: DiaryEntry; minding?: Minding }) {
   const router = useRouter();
   const { tails, daysRead } = useProgress();
-  const said = sudarLine(streak, minutes, goal, name, daysRead);
+  const said = sudarLine({ streak, minutes, goal, done, daysRead }, name, minding);
   const { mood } = said;
   // Tapped, Sudar answers shyly (sudar.tsx `boop`) and says something else to keep the reader going, a new line at each tap.
   const [taps, setTaps] = useState(0);
-  const cheers = sudarCheers(streak, minutes, goal, longestRun(days), tails, daysRead);
+  const cheers = sudarCheers({ streak, minutes, goal, done, daysRead }, longestRun(days), tails, minding);
   const line = taps ? cheers[(taps - 1) % cheers.length]! : said.line;
   // This week, Monday first, as the streak page has it (design review FINDING-025).
   const now = new Date();
@@ -200,7 +204,7 @@ function StreakCard({ streak, minutes, goal, name, days, book }: { streak: numbe
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - todayAt + i);
     return { day: d.toLocaleDateString('en-GB', { weekday: 'narrow' }), m: i <= todayAt ? (days[dayKey(d)] ?? 0) : 0, today: i === todayAt, ahead: i > todayAt };
   });
-  const most = Math.max(goal, ...week.map((w) => w.m));
+  const most = Math.max(goal || 15, ...week.map((w) => w.m));
   // The first time Home shows after the app opens, the number counts up and the week's bars grow; after that they're
   // simply there (Home is opened many times a day).
   const [first] = useState(() => !streakShown.done);
@@ -336,7 +340,7 @@ function YourShelves({ finished, goal, empty }: { finished: number; goal: number
           <Icon name="flag" size={22} color={C.flame} />
         )}
         <View style={{ flex: 1 }}>
-          <T v="bodyM">{goal ? `${finished} of ${goal} books in ${YEAR}` : `Set a goal for ${YEAR}`}</T>
+          <T v="bodyM">{goal ? `${finished} of ${goal} books in ${new Date().getFullYear()}` : `Set a goal for ${new Date().getFullYear()}`}</T>
           <T v="small" color={C.ink2}>
             {goal ? (finished >= goal ? 'Goal reached. Well read!' : `${goal - finished} to go this year`) : 'How many books will you read this year?'}
           </T>
@@ -371,7 +375,10 @@ function StartDiary() {
             Put any book on your shelves, free or not, and keep your place.
           </T>
         </View>
-        <Button small label="Add a book" icon="add" style={{ alignSelf: 'flex-start' }} onPress={() => router.push('/search')} />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <Button small label="Add a book" icon="add" onPress={() => router.push('/search')} />
+          <Button small kind="outline" label="From Goodreads" onPress={() => router.push('/import')} />
+        </View>
       </View>
     </View>
   );

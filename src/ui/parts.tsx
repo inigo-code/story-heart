@@ -74,7 +74,9 @@ export function T({ v = 'body', color = C.ink, style, children, justify, ...rest
           letterSpacing: tamil ? 0 : role.tracking,
           color,
         },
-        (justify ?? v === 'read') && justified(text) ? { textAlign: 'justify' } : null,
+        // At its natural spacing: evened out with its letters drawn tighter, Android runs each line a little past the edge
+        // and cuts its last letter.
+        (justify ?? v === 'read') && justified(text) ? { textAlign: 'justify', letterSpacing: 0 } : null,
         style,
         tall ? { lineHeight: tall } : null,
       ]}>

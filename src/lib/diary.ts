@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 import type { Book } from './catalog';
 import { saveNow, saveSoon } from './saveSoon';
 import { storage } from './storage';
-import { syncable, touch } from './sync';
+import { syncable, touch, touchAll } from './sync';
 
 // The diary: every book the reader keeps, on one of three shelves (want to read, reading, read), with progress, dates,
 // a rating and review, earlier readings, and the quotes kept from it. It lives on the phone in one stored value (SQLite
@@ -135,6 +135,25 @@ export const percentOf = (part: number) => (part >= 1 ? 100 : part > 0 ? Math.mi
 
 export const entry = (key: string): Entry | undefined => state.entries[key];
 
+/** Every book in the diary (outside React). */
+export const everyEntry = (): Entry[] => Object.values(state.entries);
+
+/** Put many books in at once (brought from another app): one save, however many. Returns an undo. */
+export function addEntries(list: Entry[]): () => void {
+  const fresh = list.filter((e) => !state.entries[e.id]);
+  if (!fresh.length) return () => {};
+  save({ ...state, entries: { ...state.entries, ...Object.fromEntries(fresh.map((e) => [e.id, e])) } });
+  touchAll('entry', fresh.map((e) => e.id));
+  return () => {
+    // Only what's still as it came: a book opened or rated since is the reader's own now.
+    const back = fresh.filter((e) => state.entries[e.id] === e).map((e) => e.id);
+    const rest = { ...state.entries };
+    for (const id of back) delete rest[id];
+    save({ ...state, entries: rest });
+    touchAll('entry', back);
+  };
+}
+
 /** The books on Reading now, the one touched last first (outside React: the reminder). */
 export const readingNow = (): Entry[] =>
   Object.values(state.entries)
@@ -185,12 +204,18 @@ export function shelve(book: BookRef, shelf: Shelf) {
   return e;
 }
 
+/** Put a book back as it was before it moved between shelves (the shelf sheet's Undo). */
+export function putBack(was: Entry) {
+  put({ ...was, updatedAt: Date.now() });
+}
+
 /** Progress by page (when the book has a page count) or by percent; reaching the end finishes the book. */
 export function setProgress(id: string, p: { page?: number; percent?: number; heard?: number }) {
   const e = state.entries[id];
   if (!e) return;
   const pages = e.book.pages;
-  const page = p.page !== undefined ? Math.max(0, pages ? Math.min(pages, p.page) : p.page) : e.page;
+  // Told only how far (the reader, the player), a book counted by its pages has its page follow.
+  const page = p.page !== undefined ? Math.max(0, pages ? Math.min(pages, p.page) : p.page) : pages && p.percent !== undefined ? Math.round(Math.max(0, Math.min(1, p.percent)) * pages) : e.page;
   const percent = p.percent !== undefined ? Math.max(0, Math.min(1, p.percent)) : pages && page !== undefined ? page / pages : e.percent;
   const finishes = percent >= 1 && e.shelf !== 'read';
   // The same place told again (a page the web view drew twice) is no change: nothing to save, sync or draw.

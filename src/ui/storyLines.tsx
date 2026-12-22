@@ -401,8 +401,8 @@ const MARK = require('../../assets/icon.png');
 export function useReaderLines(): { mine: StoryLine[]; mood: LineMood } {
   const { all } = useDiary();
   const s = useSettings();
-  const { streak, today: minutes, daysRead } = useProgress();
-  return { mine: readerLines(all, lineLangs(s)), mood: lineMood({ streak, today: minutes, goal: s.dailyMinutes || 15, daysRead }) };
+  const { streak, done, daysRead } = useProgress();
+  return { mine: readerLines(all, lineLangs(s)), mood: lineMood({ streak, done, daysRead }) };
 }
 
 /** Every line in the reader's languages (Tamil lines can be turned off in You). */

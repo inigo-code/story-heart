@@ -129,7 +129,8 @@ export default function Profile() {
       <Rise i={3} style={{ marginTop: 26 }}>
         <SectionHead title="Library" />
         <Group style={{ marginTop: 12 }}>
-          <Row icon="phone-android" title="Your books" sub="Books and audiobooks from this phone" onPress={() => router.push('/mine')} divider={false} />
+          <Row icon="library-add" title="Bring your books" sub="From Goodreads or StoryGraph" onPress={() => router.push('/import')} divider={false} />
+          <Row icon="phone-android" title="Your books" sub="Books and audiobooks from this phone" onPress={() => router.push('/mine')} />
           <Row icon="dns" title="Net Library" sub="Your servers and catalogues" onPress={() => router.push('/sources')} />
           <Row icon="download" title="Downloads and storage" value={downloaded ? sizeLabel(downloads.total) : undefined} onPress={() => router.push('/downloads')} />
         </Group>

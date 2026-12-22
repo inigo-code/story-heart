@@ -148,8 +148,8 @@ const MOOD_SHELVES: Record<LineMood, StoryShelf[]> = {
   new: ['classic', 'books', 'love', 'life', 'dreams'],
 };
 
-export function lineMood(p: { streak: number; today: number; goal: number; daysRead: number }): LineMood {
-  if (p.today >= p.goal) return 'met';
+export function lineMood(p: { streak: number; done: boolean; daysRead: number }): LineMood {
+  if (p.done) return 'met';
   if (p.streak <= 0) return p.daysRead > 0 ? 'out' : 'new';
   return 'waiting';
 }

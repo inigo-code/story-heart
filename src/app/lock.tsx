@@ -48,8 +48,8 @@ export default function Lock() {
     <Page title="App lock">
       <Rise i={0}>
         <T v="body" color={C.ink2} style={{ paddingHorizontal: GUTTER }}>
-          Story Heart opens with your fingerprint, face or screen lock, so your diary stays yours on a shared phone. The
-          reading reminder never names a book either way.
+          Story Heart opens with your fingerprint, face or screen lock, so your diary stays yours on a shared phone. While
+          it’s on, reminders and notes don’t name your books.
         </T>
       </Rise>
       <Rise i={1} style={{ marginTop: 20 }}>

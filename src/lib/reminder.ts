@@ -1,11 +1,11 @@
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 import { router } from 'expo-router';
-import { Linking } from 'react-native';
+import { AppState, Linking } from 'react-native';
 
 import { onDiary, readingNow } from './diary';
 import { onProgress, progressNow } from './progress';
-import { PLAIN, namesBook, noteFor } from './reminderNotes';
+import { namesBook, planned, type Note } from './reminderNotes';
 import { settings } from './settings';
 
 // The reading reminder, off until the reader turns it on: one note a day at their time, made on the phone (no server
@@ -32,6 +32,8 @@ export async function allowReminders(): Promise<'yes' | 'no' | 'blocked'> {
 export const openPhoneSettings = () => Linking.openSettings();
 
 let running: Promise<void> = Promise.resolve();
+/** What was last set, so the same two weeks aren't taken down and put up again. */
+let last = '';
 
 /** Set the next two weeks' notes from the settings and the diary: none when off. Never throws; one at a time. */
 export function syncReminder(): Promise<void> {
@@ -41,14 +43,15 @@ export function syncReminder(): Promise<void> {
 
 async function setNotes() {
   try {
-    await Notifications.cancelAllScheduledNotificationsAsync();
     const s = settings();
-    if (!s.reminderOn) return;
-    if (!(await Notifications.getPermissionsAsync()).granted) return;
-    await Notifications.setNotificationChannelAsync(CHANNEL, { name: 'Reading reminder', importance: AndroidImportance.DEFAULT });
+    if (!s.reminderOn || !(await Notifications.getPermissionsAsync()).granted) {
+      last = '';
+      return void (await Notifications.cancelAllScheduledNotificationsAsync());
+    }
     const book = namesBook() ? readingNow()[0] : undefined;
     const { streak, done } = progressNow();
     const now = new Date();
+    const plan: { at: Date; note: Note }[] = [];
     for (let i = 0; i < DAYS; i++) {
       const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, Math.floor(s.reminderMinutes / 60), s.reminderMinutes % 60);
       if (at.getTime() <= now.getTime() + 60_000) continue;
@@ -58,12 +61,20 @@ async function setNotes() {
       // The streak is named only where it's known: today (unread, so it runs to yesterday), and tomorrow when today is
       // done. The notes are set again as soon as the reader reads, so later days catch up then.
       const run = i === 0 || (i === 1 && done) ? streak : 0;
-      const note = book ? noteFor(book, day, run) : PLAIN[day % PLAIN.length]!;
+      const note = planned(i, day, run, book);
+      if (note) plan.push({ at, note });
+    }
+    const mark = JSON.stringify(plan);
+    if (mark === last) return;
+    await Notifications.setNotificationChannelAsync(CHANNEL, { name: 'Reading reminder', importance: AndroidImportance.DEFAULT });
+    await Notifications.cancelAllScheduledNotificationsAsync();
+    last = '';
+    for (const { at, note } of plan)
       await Notifications.scheduleNotificationAsync({
         content: { title: note.title, body: note.body, data: note.book ? { entry: note.book } : {} },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL },
       });
-    }
+    last = mark;
   } catch {
     // The reminder is a nicety: the app carries on without it.
   }
@@ -81,13 +92,19 @@ function opened(r: Notifications.NotificationResponse | null) {
 export function startReminder() {
   syncReminder();
   let timer: ReturnType<typeof setTimeout> | null = null;
+  const go = () => {
+    if (timer) clearTimeout(timer);
+    timer = null;
+    if (settings().reminderOn) void syncReminder();
+  };
+  // While a book is read its place moves with every page: the notes follow once it rests, or as the app is left.
   const later = () => {
     if (timer) clearTimeout(timer);
-    timer = setTimeout(() => {
-      timer = null;
-      if (settings().reminderOn) syncReminder();
-    }, 3000);
+    timer = setTimeout(go, 20_000);
   };
+  const away = AppState.addEventListener('change', (st) => {
+    if (st !== 'active' && timer) go();
+  });
   const offDiary = onDiary(later);
   const offProgress = onProgress(later);
   const tap = Notifications.addNotificationResponseReceivedListener(opened);
@@ -101,6 +118,7 @@ export function startReminder() {
     offDiary();
     offProgress();
     tap.remove();
+    away.remove();
     if (timer) clearTimeout(timer);
   };
 }

@@ -18,7 +18,7 @@ import { askName, openMenu } from '@/ui/menu';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { SummaryShelf } from '@/ui/summary';
 import { Icon, Later, RoundButton, SectionHead, T, TabPage } from '@/ui/parts';
-import { C, F, GUTTER, R, fontFor, hasTamil, lift } from '@/ui/theme';
+import { C, F, GUTTER, PLANK, R, fontFor, hasTamil, lift } from '@/ui/theme';
 
 // Library: every place books come from, one chip per source (the free library, this phone, the reader's own servers),
 // then the chosen source's books. Only the free library is live before milestone 7: the hand-picked books lead each
@@ -98,6 +98,8 @@ function YourShelf() {
           ) : 'audio' in it && it.audio ? (
             <Tap key={it.audio.id} onPress={() => listen(it.audio!)} accessibilityRole="button" accessibilityLabel={`${it.audio.title}, your audiobook. Play`} style={{ width: 108 }}>
               <Cover width={108} title={it.audio.title} author={it.audio.author} uri={it.audio.cover} art={artFor(it.audio.title)} />
+              {/* The same plank as the books beside it, one shelf all along. */}
+              <View style={{ ...PLANK, marginLeft: -8, marginRight: -8 }} />
               <View style={{ marginTop: 6 }}>
                 <T v="metaM" numberOfLines={2}>
                   {it.audio.title}

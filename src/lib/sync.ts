@@ -125,6 +125,15 @@ export function touch(kind: Kind, id: string) {
   if (session && !timer) later(Math.max(2500, 30_000 - (Date.now() - lastRun)));
 }
 
+/** Many records changed at once (books brought from another app): noted with one save. */
+export function touchAll(kind: Kind, ids: string[]) {
+  if (applying || !ids.length) return;
+  const now = Date.now();
+  for (const id of ids) meta.pending[`${kind}|${id}`] = now;
+  saveMeta();
+  if (session && !timer) later(2500);
+}
+
 let lastRun = 0;
 
 function later(ms: number) {

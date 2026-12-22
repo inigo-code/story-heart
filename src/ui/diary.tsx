@@ -9,7 +9,7 @@ import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withDelay, wi
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { book as findBook, canRead } from '@/lib/catalog';
-import { SHELVES, entry, percentOf, remove, shelve, useDiary } from '@/lib/diary';
+import { SHELVES, entry, percentOf, putBack, remove, shelve, useDiary } from '@/lib/diary';
 import type { BookRef, Entry, Shelf } from '@/lib/diary';
 
 import { openLog } from './log';
@@ -103,10 +103,15 @@ function Sheet({ b }: { b: BookRef }) {
   const pick = (s: Shelf) => {
     tick();
     const was = e?.shelf;
+    // Already there: the sheet just closes.
+    if (was === s) return void setTimeout(close, 160);
+    const before = e;
     shelve(b, s);
     setTimeout(close, 260);
-    if (s === 'read' && was !== 'read') setTimeout(() => openLog(b.key, true), 520);
-    toast(was ? `Moved to ${shelfName(s)}` : `On ${shelfName(s)}`, { label: 'Open', run: () => router.push({ pathname: '/entry/[id]', params: { id: b.key } }) }, SHELF_ICON[s]);
+    if (s === 'read') setTimeout(() => openLog(b.key, true), 520);
+    // A book moved by a slip goes back with its place, dates and stars as they were.
+    if (before) toast(`Moved to ${shelfName(s)}`, { label: 'Undo', run: () => putBack(before) }, SHELF_ICON[s]);
+    else toast(`On ${shelfName(s)}`, { label: 'Open', run: () => router.push({ pathname: '/entry/[id]', params: { id: b.key } }) }, SHELF_ICON[s]);
   };
   return (
     <SheetPressable style={{ backgroundColor: C.page, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, paddingTop: 10, paddingBottom: insets.bottom + 22 }}>

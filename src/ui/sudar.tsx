@@ -29,13 +29,22 @@ import { BLOCKS, C, DARK } from './theme';
 export type Place = 'home' | 'streak' | 'celebrate';
 const PLACES: Place[] = ['home', 'streak', 'celebrate'];
 const OUT_KEY = 'sudar-out';
+/** Read from the phone once: it's asked for every time Sudar is drawn. */
+let owed: Place[] | null = null;
 function owedPlaces(): Place[] {
+  if (owed) return owed;
   try {
     const v = JSON.parse(storage.getItemSync(OUT_KEY) ?? '[]') as unknown;
-    return Array.isArray(v) ? (v as Place[]) : [];
+    owed = Array.isArray(v) ? (v as Place[]) : [];
   } catch {
-    return [];
+    owed = [];
   }
+  return owed;
+}
+function setOwed(to: Place[]) {
+  if (owed && owed.length === to.length && to.every((p) => owed!.includes(p))) return;
+  owed = to;
+  storage.setItemSync(OUT_KEY, JSON.stringify(to));
 }
 /** Whether `place` still owes the reader a relight (`_seen` only makes a fresh reading after one is played). */
 function owes(place: Place, _seen: number) {
@@ -287,7 +296,7 @@ export function Sudar({ size = 64, mood = 'glad', tails, lit = true, still = fal
   const OUT = Easing.bezier(0.23, 1, 0.32, 1);
   // Seen out here: every place owes a relight.
   useEffect(() => {
-    if (place && mood === 'out') storage.setItemSync(OUT_KEY, JSON.stringify(PLACES));
+    if (place && mood === 'out') setOwed(PLACES);
   }, [place, mood]);
   // The relight: the smoke for a breath, an ember glowing up in it, and then at once the flame, bursting up and settling
   // with a flare, the body springing from a crouch, sparks and a tick. Then this place is paid.
@@ -306,7 +315,7 @@ export function Sudar({ size = 64, mood = 'glad', tails, lit = true, still = fal
     sparks.set(withDelay(IGNITE, withTiming(1, { duration: 1000, easing: Easing.out(Easing.cubic) })));
     const a = setTimeout(tick, IGNITE);
     const b = setTimeout(() => {
-      storage.setItemSync(OUT_KEY, JSON.stringify(owedPlaces().filter((p) => p !== place)));
+      setOwed(owedPlaces().filter((p) => p !== place));
       setSeen((n) => n + 1);
     }, IGNITE + 1300);
     return () => {
@@ -596,14 +605,29 @@ function Spark({ t, size, s, at }: { t: SharedValue<number>; size: number; s: (t
   return <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: at.x - r, top: at.y - r, width: r * 2, height: r * 2, borderRadius: r, backgroundColor: s.c }, st]} />;
 }
 
-/** What Sudar says on Home, by the day's reading and the streak (which counts today once its goal is met). A streak
- * that has gone out shows its smoke; a reader who hasn't begun finds it asleep. */
-export function sudarLine(streak: number, minutes: number, goal: number, name?: string, daysRead = 0): { mood: Mood; line: string } {
+/** The day as Sudar sees it: the streak (which counts today once it's done), today's minutes, the goal (0 when any
+ * reading counts) and whether today is done. */
+export type Day = { streak: number; minutes: number; goal: number; done: boolean; daysRead?: number };
+/** The book on the reader's mind: the one being read, or one finished today. */
+export type Minding = { title: string; percent: number; finished?: boolean };
+
+const short = (t: string) => {
+  const name = t.split(/[:;(]/)[0]!.trim() || t;
+  return name.length > 26 ? `${name.slice(0, 24).trimEnd()}…` : name;
+};
+/** Minutes still to read today: with no goal a minute is enough. */
+const leftOf = (d: Day) => Math.max(1, Math.ceil((d.goal || 1) - d.minutes));
+
+/** What Sudar says on Home, by the day's reading and the streak. A streak that has gone out shows its smoke; a reader
+ * who hasn't begun finds it asleep; a book finished today makes it proud. */
+export function sudarLine(d: Day, name?: string, book?: Minding): { mood: Mood; line: string } {
+  const { streak, minutes, done, daysRead = 0 } = d;
   const first = name?.trim().split(/\s+/)[0];
   const you = first ? `, ${first}` : '';
-  if (minutes >= goal) return { mood: 'glad', line: streak > 1 ? `Day ${streak}, done. See you tomorrow${you}.` : `Lit for today. See you tomorrow${you}.` };
+  if (book?.finished && (done || minutes > 0 || streak > 0)) return { mood: 'proud', line: `You finished ${short(book.title)}! What shall we read next?` };
+  if (done) return { mood: 'glad', line: streak > 1 ? `Day ${streak}, done. See you tomorrow${you}.` : `Lit for today. See you tomorrow${you}.` };
   if (minutes > 0) {
-    const left = Math.max(1, Math.ceil(goal - minutes));
+    const left = leftOf(d);
     return { mood: 'curious', line: `${left} more ${left === 1 ? 'minute' : 'minutes'} and today counts.` };
   }
   if (streak <= 0) return daysRead > 0 ? { mood: 'out', line: 'My flame went out. Read a while and light it again?' } : { mood: 'asleep', line: 'Read or listen for a while, and I’ll light up.' };
@@ -613,15 +637,17 @@ export function sudarLine(streak: number, minutes: number, goal: number, name?: 
 }
 
 /** What Sudar says when it's tapped: a few short lines for the moment (one line in its bubble), one after another at
- * each tap. */
-export function sudarCheers(streak: number, minutes: number, goal: number, best: number, tails = 1, daysRead = 0): string[] {
-  const left = Math.max(1, Math.ceil(goal - minutes));
+ * each tap. With `book` (Home, where a line has more room) it asks after the book being read, too. */
+export function sudarCheers(d: Day, best: number, tails = 1, book?: Minding): string[] {
+  const { streak, minutes, goal, done, daysRead = 0 } = d;
+  const left = leftOf(d);
   // How far the next tail is, in reading days (growth.ts).
   const toTail = tails < 9 ? TAIL_AT[tails]! - daysRead : 0;
   const tail = tails >= 9 ? 'All nine tails, lit by your reading.' : `${toTail} more reading ${toTail === 1 ? 'day' : 'days'} and I grow a ${TAIL_WORD[tails]} tail.`;
-  if (minutes >= goal)
-    return ['Today’s done. I’m glowing.', streak >= best && streak > 1 ? `${streak} days. Your best yet!` : `Tomorrow makes ${streak + 1}.`, tail, 'Every page keeps me warm.', 'One more chapter? I won’t tell.'];
+  const p = book && !book.finished ? Math.floor(book.percent * 100) : 0;
+  const about = !book || book.finished ? [] : p >= 85 ? [`Only ${Math.max(1, 100 - p)}% of ${short(book.title)} left. I can’t look!`] : p >= 50 ? [`Past halfway in ${short(book.title)}. What happens next?`] : [`How is ${short(book.title)} coming along?`];
+  if (done) return ['Today’s done. I’m glowing.', ...about, streak >= best && streak > 1 ? `${streak} days. Your best yet!` : `Tomorrow makes ${streak + 1}.`, tail, 'Every page keeps me warm.', 'One more chapter? I won’t tell.'];
   // Lit by today's first minutes, it no longer asks to be lit.
-  if (streak <= 0 && minutes <= 0) return ['Read a while and I’ll light up again.', 'A page is enough to begin.', 'Listening counts too.', `${goal} minutes lights me up.`];
-  return [`${left} ${left === 1 ? 'minute' : 'minutes'} to go today.`, tail, 'Listening counts too.', best > streak ? `Your best is ${best} days. Beat it?` : 'Your longest run yet. Keep it lit.', 'A page or two is all it takes.'];
+  if (streak <= 0 && minutes <= 0) return ['Read a while and I’ll light up again.', ...about, 'A page is enough to begin.', 'Listening counts too.', goal > 1 ? `${goal} minutes lights me up.` : 'One minute lights me up.'];
+  return [`${left} ${left === 1 ? 'minute' : 'minutes'} to go today.`, ...about, tail, 'Listening counts too.', best > streak ? `Your best is ${best} days. Beat it?` : 'Your longest run yet. Keep it lit.', 'A page or two is all it takes.'];
 }

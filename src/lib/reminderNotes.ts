@@ -18,6 +18,33 @@ export const PLAIN: Note[] = [
 
 const short = (t: string) => (t.length > 42 ? `${t.slice(0, 40).trimEnd()}…` : t);
 
+/** Sudar's own notes, for days the reader has been away: in his words, never a scolding. */
+const SUDAR: Note[] = [
+  { title: 'Sudar kept your place', body: 'It’s been a few days. One page is enough to begin again.' },
+  { title: 'A small flame is waiting', body: 'Read or listen for a minute, and Sudar lights up.' },
+  { title: 'Sudar is listening for pages', body: 'Your story is right where you left it.' },
+];
+/** Tonight, with a run to keep and nothing read yet. */
+const LOW: ((n: number) => Note)[] = [
+  (n) => ({ title: 'Sudar’s flame is getting low', body: `${n} days in a row so far. A few pages keep it lit.` }),
+  (n) => ({ title: `Day ${n + 1} is a page away`, body: 'Sudar is up and waiting. Read a little tonight.' }),
+];
+
+/** The note for `ahead` days from now, or none: a book's own notes at first, Sudar's every third evening and when a run
+ * is at stake, and after a week away only every third day, so a phone left alone isn't pestered. */
+export function planned(ahead: number, day: number, run: number, book: Entry | undefined): Note | null {
+  const note = noteOf(ahead, day, run, book);
+  // A reminder set for the morning or the afternoon speaks of today, not tonight.
+  return note && settings().reminderMinutes < 17 * 60 ? { ...note, body: note.body.replace(/\btonight\b/g, 'today') } : note;
+}
+function noteOf(ahead: number, day: number, run: number, book: Entry | undefined): Note | null {
+  if (ahead > 6 && ahead % 3 !== 0) return null;
+  const with_ = (n: Note): Note => (book ? { ...n, book: book.id } : n);
+  if (ahead >= 3 && ahead % 3 === 0) return with_(SUDAR[(ahead / 3 - 1) % SUDAR.length]!);
+  if (run >= 3 && day % 3 === 0) return with_(LOW[(day / 3) % LOW.length]!(run));
+  return book ? noteFor(book, day, run) : PLAIN[day % PLAIN.length]!;
+}
+
 /** Day `i`'s note for a book being read: how far along, and a nudge to the end that changes with how near it is. */
 export function noteFor(e: Entry, i: number, streak: number): Note {
   const t = short(e.book.title);
@@ -62,6 +89,5 @@ export function nextNote(minutes: number): Note & { tomorrow: boolean } {
   const tomorrow = done || now.getHours() * 60 + now.getMinutes() >= minutes;
   const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (tomorrow ? 1 : 0)).getDate();
   const book = namesBook() ? readingNow()[0] : undefined;
-  const note = book ? noteFor(book, day, !tomorrow || done ? streak : 0) : PLAIN[day % PLAIN.length]!;
-  return { ...note, tomorrow };
+  return { ...planned(tomorrow ? 1 : 0, day, !tomorrow || done ? streak : 0, book)!, tomorrow };
 }

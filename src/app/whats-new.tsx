@@ -7,13 +7,13 @@ import { Rise, tick } from '@/ui/motion';
 import { Button, Page, T } from '@/ui/parts';
 import { C, GUTTER, R } from '@/ui/theme';
 
-// What's new in this version (from About), newest first: the lines are written in the order they were made, so the
-// latest are last in the list. The first few show; the rest open with Show all.
+// What's new in this version (from About), in the order the sheet after an update tells it: what matters most first. The
+// first few show; the rest open with Show all.
 
 const FIRST = 10;
 
 export default function WhatsNew() {
-  const lines = [...WHATS_NEW.lines].reverse();
+  const lines = WHATS_NEW.lines;
   const [all, setAll] = useState(lines.length <= FIRST + 2);
   const shown = all ? lines : lines.slice(0, FIRST);
   return (

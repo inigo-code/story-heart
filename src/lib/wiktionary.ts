@@ -3,13 +3,14 @@
 
 export type Sense = { def: string; ex?: string; also?: string[] };
 export type Meaning = { pos: string; senses: Sense[] };
-export type Definition = { word: string; say?: string; meanings: Meaning[]; source: 'wordnet' | 'wiktionary' };
+export type Definition = { word: string; say?: string; meanings: Meaning[]; source: 'wordnet' | 'wiktionary' | 'own' };
 /** What a look-up found: definitions, nothing, or no answer because the phone is offline. */
 export type Answer = { defs: Definition[]; offline?: boolean };
 
 export const SOURCES = {
   wordnet: { name: 'Open English WordNet', licence: 'CC BY 4.0' },
   wiktionary: { name: 'Wiktionary', licence: 'CC BY-SA 4.0' },
+  own: { name: 'Story Heart', licence: '' },
 } as const;
 
 const TAMIL = /[஀-௿]/;

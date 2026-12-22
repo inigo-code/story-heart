@@ -4,6 +4,7 @@ import { artFor } from '@/ui/cover';
 import { articleBook } from './articles';
 import { realCover } from './covers';
 import { mineBook } from './mybooks';
+import { inQuiet } from './start';
 
 // A first, hand-picked shelf of the free library: real public-domain and nationalised books for every kind of reader,
 // with Tamil books as one shelf among them. Each is out of copyright in India as well as where it was written. Milestones 3 and 4 replace this with the catalogue built by script (PLAN.md section 5), and
@@ -716,8 +717,8 @@ export const canRead = (b: Book) => !!(b.epub || b.pages?.length || b.mine);
  * visit to the Library or search doesn't wait for them (about 0.15 s each on an emulator, more on a slow phone) and
  * the start never does. */
 export function warmLibrary(): () => void {
-  const ts = [setTimeout(gutenberg, 8000), setTimeout(tamil, 10000), setTimeout(freeTamil, 12000)];
-  return () => ts.forEach(clearTimeout);
+  // Never under a moving finger: read while a page scrolls, each is a hitch the reader feels.
+  return inQuiet([gutenberg, tamil, freeTamil], 6000);
 }
 
 // One library book found by its id without building its whole library, for the covers, the Continue card and the

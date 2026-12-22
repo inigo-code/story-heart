@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, ReduceMotion, cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming, type SharedValue } from 'react-native-reanimated';
 
 import { EASE_OUT } from './motion';
@@ -67,25 +67,36 @@ export function Track({
     fill.set(last.current);
     onMove(last.current);
   };
+  const letGo = () => {
+    setActive(false);
+    onDone(last.current);
+  };
+  const from = useRef({ x: 0, y: 0 });
   const bar = useAnimatedStyle(() => ({ transform: [{ translateX: -(1 - fill.get()) * wide.get() }] }));
   const barBack = useAnimatedStyle(() => ({ transform: [{ translateX: (1 - fill.get()) * wide.get() }] }));
   const knob = useAnimatedStyle(() => ({ transform: [{ translateX: fill.get() * wide.get() }] }));
   const { rail, thick, knob: k } = look;
   return (
     <View
-      onStartShouldSetResponder={() => true}
-      onMoveShouldSetResponder={() => true}
+      // A finger going sideways takes the bar, and from then on the page can't scroll away under it (the grant's `true`).
+      // One going up or down is the page's: a scroll that began on the bar moved the book to wherever it touched.
+      onStartShouldSetResponderCapture={(e) => {
+        from.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY };
+        return false;
+      }}
+      onMoveShouldSetResponderCapture={(e) => {
+        const dx = Math.abs(e.nativeEvent.pageX - from.current.x);
+        return dx > 5 && dx > Math.abs(e.nativeEvent.pageY - from.current.y);
+      }}
       onResponderTerminationRequest={() => false}
       onResponderGrant={(e) => {
         setActive(true);
         move(e.nativeEvent.locationX);
+        return true;
       }}
       onResponderMove={(e) => move(e.nativeEvent.locationX)}
-      onResponderRelease={() => {
-        setActive(false);
-        onDone(last.current);
-      }}
-      onResponderTerminate={() => setActive(false)}
+      onResponderRelease={letGo}
+      onResponderTerminate={letGo}
       onLayout={(e) => {
         width.current = e.nativeEvent.layout.width || 1;
         wide.set(e.nativeEvent.layout.width);
@@ -98,6 +109,15 @@ export function Track({
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => onDone(Math.max(0, Math.min(1, value + (e.nativeEvent.actionName === 'increment' ? step : -step))))}
       style={{ height: look.wave ? 56 : 44, justifyContent: 'center' }}>
+      {/* A tap goes there, as the finger lifts. */}
+      <View
+        style={StyleSheet.absoluteFill}
+        onStartShouldSetResponder={() => true}
+        onResponderRelease={(e) => {
+          move(e.nativeEvent.locationX);
+          onDone(last.current);
+        }}
+      />
       {look.wave ? (
         <View pointerEvents="none" style={{ height: 44 }}>
           <Wave w={w} color={rail} />
