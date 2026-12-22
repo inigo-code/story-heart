@@ -243,11 +243,21 @@ Good, with care:
    - **Superhero comics of the 1940s** (Inigo asked, 2026-12-22): many weren't renewed in the USA, so are free there, and India follows: the International
      Copyright Order 1999, paragraph 7, "The term of copyright in a work shall not exceed that which is enjoyed by it in its country of origin"
      (copyright.gov.in). A few countries (Germany, by an old treaty with the USA) may not. Whole books on Wikimedia Commons and the Internet Archive, "PD US
-     not renewed": the Green Turtle in Blazing Comics (19 pages; Chu F. Hing), Amazing-Man (no. 5, 70 pages, and more), the Black Terror
-     (Exciting Comics, America's Best Comics: single pages on Commons, whole books to be found). Check each issue's renewal, and read every page first:
+     not renewed": the Green Turtle in Blazing Comics (19 pages; Chu F. Hing), Amazing-Man (no. 5, 70 pages, and more; not in the
+     renewals list, so unconfirmed). Not the Black Terror: Exciting Comics and America's Best Comics were renewed, as were Startling Comics and the Fighting
+     Yank. Check each issue's renewal, and read every page first:
      wartime issues often draw Japanese people as racist caricatures. Never those whose names or heroes are still a company's: Superman, Batman, Captain Marvel
      (Whiz Comics), Blue Beetle (DC); Daredevil (Marvel); Steel Sterling, the Shield (Archie); Buck Rogers; Green Hornet. A hero's name stays out of
      the store listing and icons.
+   - **Long series** (Inigo wants many issues, not single ones, 2026-12-22). On the Internet Archive, and with no renewals found in the University of
+     Pennsylvania's list (onlinebooks.library.upenn.edu/cce/firstperiod.html). Different issues held, and those from 1946 on (issue numbers used as
+     the cut-off, not each date checked): Forbidden Worlds 82 / 82 (1951 on, spooky and fantasy), Feature Comics 109 / 46, Modern Comics 55 / 54, Smash Comics
+     82 / 24, Crack Comics 54 / 21, Hit Comics 44 / 15: 426 / 242 in all. The last five are Quality Comics; DC later took over heroes in them
+     (Blackhawk, Doll Man, Kid Eternity), so decide on the names first. Crime Does Not Pay (56) is also unrenewed but too violent. Police, Target,
+     Blue Bolt, Adventures into the Unknown, Cat-Man, Space Adventures: many issues held, but not in that list, so unconfirmed. Fiction House
+     (Planet, Jungle, Jumbo, Wings, Fight) is unrenewed, but few scans turned up there. The uploaders' "CC BY" labels prove nothing.
+     Pages come singly, so nothing needs hosting: https://archive.org/download/<id>/page/n<number>_w1200.jpg, about 0.5 MB each; 12 pages took 22 s, four
+     at a time. No issue has been read through yet: look over every page before it goes in.
    - **The Junior Disease Detectives** (CDC, 60 pages, public domain): a modern one for young readers.
    - Not taken: CISA's graphic novels (archived, American election politics); the Internet Archive's Tamil comics (Lion, Muthu, Rani: still in copyright). No openly licensed Tamil comic found.
    - Not settled: **Digital Comic Museum** and **Comic Book Plus** (no clear terms found on reusing their scans). Wuffle's site is gone.
