@@ -259,6 +259,14 @@ Good, with care:
      Pages come singly, so nothing needs hosting: https://archive.org/download/<id>/page/n<number>_w1200.jpg, about 0.5 MB each; 12 pages took 22 s, four
      at a time. No issue has been read through yet: look over every page before it goes in.
    - **The Junior Disease Detectives** (CDC, 60 pages, public domain): a modern one for young readers.
+7. **A bigger English library** (Inigo, 2026-12-22: "Improve the library count on every category and genre", and wisdom books such as The Art of War
+   and Tao Te Ching). Measured with make_gutenberg.py's own rules on Gutenberg's pg_catalog.csv: about 29,700 more books pass. Self-help 54 now, 164 more;
+   Business 63, 191; Psychology 70, 204; Health 82, 528; True crime 5, 31; Horror 83, 109; Science fiction 90, 211. The list weighs about 306 KB per 1,000
+   books, so 15,000 is 4.6 MB (1.5 MB to send): time it on a phone. Needs `rdf-files.tar.bz2` again (127 MB, gutenberg.pglaf.org) for
+   downloads, summaries and EPUB sizes. LibriVox: about 4,300 of the new ones have a recording (1,815 books do now).
+   - Wisdom books missing: The Art of War (the two in the library are Jomini's and Oman's). Lionel Giles died in 1958, so his is in copyright in the EU and UK
+     to the end of 2028: take E. F. Calthrop's of 1908, "The Book of War" (pg 44024). Tao Teh King (Legge, pg 216), Dhammapada (Müller, 2017), The Song
+     Celestial, the Gita (Arnold, 2388), The Upanishads (Paramananda, 3283), Yoga Sutras (Johnston, 2526), Chuang Tzu (H. A. Giles, 59709).
    - Not taken: CISA's graphic novels (archived, American election politics); the Internet Archive's Tamil comics (Lion, Muthu, Rani: still in copyright). No openly licensed Tamil comic found.
    - Not settled: **Digital Comic Museum** and **Comic Book Plus** (no clear terms found on reusing their scans). Wuffle's site is gone.
 7. **Indian writers in English on Wikisource** (Tagore's translations, Sarojini Naidu, Toru Dutt; CC BY-SA
