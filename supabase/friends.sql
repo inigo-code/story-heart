@@ -346,7 +346,7 @@ begin
     raise exception 'too many';
   end if;
   insert into public.entry_reactions (owner, entry_id, user_id, emoji) values (owner, entry, uid, emoji)
-    on conflict (owner, entry_id, user_id) do update set emoji = excluded.emoji, created_at = now();
+    on conflict on constraint entry_reactions_pkey do update set emoji = excluded.emoji, created_at = now();
   return emoji;
 end;
 $$;

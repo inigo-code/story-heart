@@ -3,6 +3,7 @@ import * as TaskManager from 'expo-task-manager';
 import { Platform } from 'react-native';
 
 import { cheerFor } from './growth';
+import { pushed, syncPush } from './push';
 import { settings } from './settings';
 import { storage } from './storage';
 
@@ -10,6 +11,7 @@ import { storage } from './storage';
 // the phone asks the account what friends did (the same question the Friends page asks) and, when something is new,
 // shows one note, at most one a day. Made on the phone like the reading reminder: no push server, no tokens, nothing
 // new leaves the phone. Android chooses when it runs (WorkManager), so a note can come hours after the friend acted.
+// Where the phone has a push address the server tells it at once instead (push.ts), and this check has nothing to do.
 // The task is defined from index.ts, so Android can run it with the app closed; what it needs loads only when it runs.
 
 export const FRIEND_TASK = 'story-heart-friend-notes';
@@ -35,7 +37,8 @@ function told(): Told {
 
 /** Ask what friends did, and show one note when something is new. Never throws. */
 export async function checkFriends(): Promise<void> {
-  if (!settings().friendNotes) return;
+  // A phone the server tells at once (push.ts) has nothing to ask.
+  if (!settings().friendNotes || pushed()) return;
   const t = told();
   if (t.day === today()) return;
   const [{ refreshFriends, newsOf, friendsState, lastSeen }, Notifications, { entry }, { namesBook }] = await Promise.all([import('./friends'), import('expo-notifications'), import('./diary'), import('./reminderNotes')]);
@@ -93,8 +96,9 @@ export function defineFriendTask() {
 }
 
 /** Ask Android to run the check every few hours while the notes are on and the reader is signed in; else stop it. */
-export async function syncFriendNotes(signedIn: boolean) {
+export async function syncFriendNotes(signedIn: boolean, onPush?: (now: boolean) => void) {
   if (Platform.OS === 'web') return;
+  void syncPush(signedIn).then(() => onPush?.(pushed()));
   try {
     const on = settings().friendNotes && signedIn;
     const registered = await TaskManager.isTaskRegisteredAsync(FRIEND_TASK);

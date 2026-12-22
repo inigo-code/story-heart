@@ -205,7 +205,9 @@ function freeCopyOf(b: BookRef): Book | undefined {
   if (b.freeId || !b.authors) return undefined;
   const t = norm(b.title.split(':')[0]!);
   const who = surname(b.authors);
-  return allBooks().find((x) => norm(x.title.split(':')[0]!) === t && [x.author, x.authorRoman ?? ''].some((a) => a && surname(a) === who));
+  // The first word as it stands comes first: tidying every title of a library of thousands took too long.
+  const first = t.split(' ')[0]!;
+  return allBooks().find((x) => x.title.toLowerCase().includes(first) && norm(x.title.split(':')[0]!) === t && [x.author, x.authorRoman ?? ''].some((a) => a && surname(a) === who));
 }
 
 /** Free books here by the same author, first in "More by". */
@@ -213,7 +215,7 @@ function freeByAuthor(b: BookRef, not?: string): Book[] {
   const who = surname(b.authors);
   if (!who || who.length < 3) return [];
   return allBooks()
-    .filter((x) => x.id !== not && [x.author, x.authorRoman ?? ''].some((a) => a && surname(a) === who && norm(a).split(' ')[0] === norm(b.authors.split(',')[0]!).split(' ')[0]))
+    .filter((x) => x.id !== not && [x.author, x.authorRoman ?? ''].some((a) => a && a.toLowerCase().includes(who) && surname(a) === who && norm(a).split(' ')[0] === norm(b.authors.split(',')[0]!).split(' ')[0]))
     .slice(0, 8);
 }
 

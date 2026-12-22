@@ -17,6 +17,7 @@ import { FriendFace, WinRow, friendsWins } from '@/ui/friends';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { Button, Empty, Group, Icon, Later, Page, SectionHead, T, Toggle } from '@/ui/parts';
 import { syncFriendNotes } from '@/lib/friendNotes';
+import { pushed } from '@/lib/push';
 import { allowReminders, openPhoneSettings } from '@/lib/reminder';
 import { setSettings, useSettings } from '@/lib/settings';
 import { AskCard, Circles, NewsRow, People, RecsRow, TogetherList } from '@/ui/together';
@@ -51,6 +52,7 @@ export default function Friends() {
   const [unreached, setUnreached] = useState(false);
   const signedIn = !!sync.email;
   const notes = useSettings().friendNotes;
+  const [atOnce, setAtOnce] = useState(pushed);
   // An invite link can arrive while this page is open, or before the reader has signed in (kept until they have).
   const [lastCode, setLastCode] = useState(params.code);
   if (params.code !== lastCode) {
@@ -94,7 +96,7 @@ export default function Friends() {
       if (ok !== 'yes') return;
     }
     setSettings({ friendNotes: on });
-    void syncFriendNotes(on);
+    void syncFriendNotes(on, setAtOnce);
   };
   const add = async () => {
     const c = cleanCode(typed);
@@ -320,7 +322,9 @@ export default function Friends() {
             <View style={{ flex: 1, gap: 2 }}>
               <T v="bodyM">Notes from friends</T>
               <T v="meta" color={C.ink2}>
-                At most one a day, when a friend sends you a book, replies, reacts or asks you to read with them. It may come a few hours later.
+                {notes && atOnce
+                  ? 'The moment a friend comments, replies, reacts, cheers, sends you a book or asks you to read with them.'
+                  : 'At most one a day, when a friend sends you a book, replies, reacts or asks you to read with them. It may come a few hours later.'}
               </T>
             </View>
             <Toggle value={notes} onChange={turnNotes} label="Notes from friends" />

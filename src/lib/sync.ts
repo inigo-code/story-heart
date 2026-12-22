@@ -315,6 +315,8 @@ export async function signOut(remove = false): Promise<string | null> {
     await syncNow();
     if (status.state === 'error' || Object.keys(meta.pending).length) return 'Some changes haven’t reached your account yet. Connect to the internet and try again.';
   }
+  // While the server still knows who's asking: friends' news stops coming to this phone.
+  await (await import('./push')).dropPush();
   await supabase.auth.signOut().catch(() => {});
   meta = { ...meta, pending: {}, lastPulledAt: null, user: null, premium: false };
   saveMeta();

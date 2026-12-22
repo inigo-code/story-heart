@@ -58,7 +58,8 @@ const normTitle = (s: string) =>
 function freeCopy(s: { title: string; author: string }): string | undefined {
   const t = normTitle(s.title);
   const who = s.author.toLowerCase().split(' ').pop() ?? '';
-  return allBooks().find((b) => normTitle(b.roman ?? b.title) === t && (b.authorRoman ?? b.author).toLowerCase().includes(who))?.id;
+  const first = t.split(' ')[0]!;
+  return allBooks().find((b) => (b.roman ?? b.title).toLowerCase().includes(first) && normTitle(b.roman ?? b.title) === t && (b.authorRoman ?? b.author).toLowerCase().includes(who))?.id;
 }
 
 /** The Summaries shelf: popular books' key ideas in a few minutes each, the ones begun first (Headway's library). */

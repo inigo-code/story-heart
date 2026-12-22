@@ -83,8 +83,14 @@ async function setNotes() {
 
 /** Open what a note was about: the book, or Friends. */
 function opened(r: Notifications.NotificationResponse | null) {
-  const data = r?.notification.request.content.data as { entry?: string; to?: string } | undefined;
-  const id = data?.entry;
+  const data = r?.notification.request.content.data as { entry?: string; to?: string; page?: string; owner?: string; friend?: string } | undefined;
+  // News sent by the server (push.ts) names the page it's on: a book's comments, or the thread under a review.
+  if (data?.to === 'friends' && data.owner && data.entry && (data.page === 'comments' || (data.page === 'thread' && data.friend))) {
+    const { owner, entry, friend = '' } = data;
+    if (data.page === 'comments') return void settled().then(() => router.push({ pathname: '/comments', params: { owner, entry } }));
+    return void settled().then(() => router.push({ pathname: '/thread', params: { owner, entry, friend } }));
+  }
+  const id = data?.to === 'friends' ? undefined : data?.entry;
   // Once no page is moving, like a link from outside (settle.ts). `friends`: a note from friends (friendNotes.ts).
   if (id) void settled().then(() => router.push({ pathname: '/entry/[id]', params: { id } }));
   else if (data?.to === 'friends') void settled().then(() => router.push('/friends'));
@@ -110,6 +116,10 @@ export function startReminder() {
   const offDiary = onDiary(later);
   const offProgress = onProgress(later);
   const tap = Notifications.addNotificationResponseReceivedListener(opened);
+  // A friend's news while the app is open: the dot on Friends lights at once, and nothing slides over the page.
+  const came = Notifications.addNotificationReceivedListener((n) => {
+    if ((n.request.content.data as { to?: string } | undefined)?.to === 'friends') void import('./friends').then((f) => f.refreshFriends()).catch(() => {});
+  });
   Notifications.getLastNotificationResponseAsync()
     .then((r) => {
       opened(r);
@@ -120,6 +130,7 @@ export function startReminder() {
     offDiary();
     offProgress();
     tap.remove();
+    came.remove();
     away.remove();
     if (timer) clearTimeout(timer);
   };

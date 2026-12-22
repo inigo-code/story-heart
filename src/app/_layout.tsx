@@ -216,6 +216,8 @@ export default function RootLayout() {
  * the sign-in's changes redraw nothing else. */
 function FriendNotesKeeper() {
   const signedIn = !!useSync().email;
-  useEffect(() => whenShown(() => void syncFriendNotes(signedIn), 1500), [signedIn]);
+  // The lock screen's choices too: a phone that keeps names off it is sent none (push.ts).
+  const { reminderBook, lockOn } = useSettings();
+  useEffect(() => whenShown(() => void syncFriendNotes(signedIn), 1500), [signedIn, reminderBook, lockOn]);
   return null;
 }
