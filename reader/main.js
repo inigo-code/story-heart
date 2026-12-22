@@ -365,10 +365,20 @@ const markOnPage = (detail) => {
     }) ?? null
 }
 
+// The next place shown was jumped to (Contents, the place bar, a search result, a note's link), not turned to: the app
+// doesn't take a jump into the notes at the back for having read the book.
+let jumped = false
+const wasJump = () => {
+    const was = jumped
+    jumped = false
+    return was
+}
+
 const onRelocate = ({ detail }) => {
     lastDetail = detail
     post({
         type: 'relocate',
+        jumped: wasJump(),
         cfi: detail.cfi,
         fraction: detail.fraction ?? 0,
         chapter: detail.tocItem?.label?.trim() ?? '',
@@ -566,6 +576,7 @@ const newView = () => {
         highlightTapAt = Date.now()
         post({ type: 'highlight', cfi: value })
     })
+    view.addEventListener('link', () => { jumped = true })
     // Everything stays in the app: links out of the book go nowhere.
     view.addEventListener('external-link', (e) => e.preventDefault())
     return view
@@ -575,7 +586,7 @@ const newView = () => {
 const onStripPlace = ({ index, fraction, total }) => {
     const cfi = pageCFI(index)
     lastDetail = null
-    post({ type: 'relocate', cfi, fraction, chapter: '', location: null, section: { current: index, total }, left: null, excerpt: '', marked: marks.includes(cfi) ? cfi : null })
+    post({ type: 'relocate', jumped: wasJump(), cfi, fraction, chapter: '', location: null, section: { current: index, total }, left: null, excerpt: '', marked: marks.includes(cfi) ? cfi : null })
 }
 
 /** Show the open comic from page `index`: as a strip, or as pages (left to right or right to left). */
@@ -651,9 +662,11 @@ const receive = async (cmd) => {
             case 'open':
                 return await open(cmd)
             case 'go':
+                jumped = true
                 if (strip) return strip.goTo(pageOfCFI(cmd.target) ?? Math.max(0, comic.files.indexOf(cmd.target)))
                 return await view?.goTo(cmd.target)
             case 'fraction':
+                jumped = true
                 if (strip) return strip.goToFraction(cmd.value)
                 return await view?.goToFraction(cmd.value)
             case 'next':

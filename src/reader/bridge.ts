@@ -36,7 +36,8 @@ export type ReaderMessage =
   | { type: 'comic'; dir: 'ltr' | 'rtl'; strip: boolean }
   // What one of the reader's own books says about itself (asked for with `meta` on open).
   | { type: 'meta'; title: string; author: string; lang: string; cover: string | null }
-  | ({ type: 'relocate' } & Place)
+  // `jumped`: reached from Contents, the place bar, a search result or a note's link, not by turning a page.
+  | ({ type: 'relocate'; jumped?: boolean } & Place)
   | { type: 'marked'; cfi: string | null }
   | { type: 'tap' }
   /** Two fingers spreading or pinching on the page: how far, and whether they have lifted. */

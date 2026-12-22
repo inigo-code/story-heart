@@ -3,9 +3,9 @@ import { useSyncExternalStore } from 'react';
 
 import { artFor } from '@/ui/cover';
 
-import { dropBook, keepText } from './bookFiles';
+import { keepText } from './bookFiles';
 import type { Book } from './catalog';
-import { addDownloaded, isDownloaded, removeDownload } from './downloads';
+import { addDownloaded, downloadedIds, isDownloaded, removeDownload } from './downloads';
 import { fetchIn, UA } from './net';
 import { hashOf } from './podcasts';
 import { storage } from './storage';
@@ -129,10 +129,12 @@ const hostOf = (url: string) => {
 };
 
 const ENT: Record<string, string> = { amp: '&', quot: '"', apos: '’', '#39': '’', lt: '<', gt: '>', nbsp: ' ', ndash: '–', mdash: '—', hellip: '…', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”' };
+/** A numbered letter; one that names no letter is dropped (it used to stop the whole feed from being read). */
+const letter = (n: number) => (n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : '');
 export const unescape = (s: string) =>
   s
-    .replace(/&#(\d+);/g, (_, d: string) => String.fromCodePoint(Number(d)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, x: string) => String.fromCodePoint(parseInt(x, 16)))
+    .replace(/&#(\d+);/g, (_, d: string) => letter(Number(d)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, x: string) => letter(parseInt(x, 16)))
     .replace(/&([a-z0-9#]+);/gi, (all, e: string) => ENT[e.toLowerCase()] ?? all)
     .replace(/\s+/g, ' ')
     .trim();
@@ -374,7 +376,25 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').repl
 
 /** Fetch the pages that didn't come (saved with no connection). Quietly; the list shows them as they arrive. */
 export function retryWaiting(): Promise<unknown> {
-  return Promise.all(state.list.filter((a) => a.state === 'waiting' && !inFlight.has(a.id)).map((a) => saveArticle(a.url, { saved: a.saved })));
+  return fetchBehind(state.list.filter((a) => a.state === 'waiting' && !inFlight.has(a.id)).map((a) => a.id));
+}
+
+// Pages fetched behind (a new phone's first sync can bring a hundred): two at a time, as each brings its pictures too.
+const behind: string[] = [];
+let lanes: Promise<unknown> | null = null;
+function fetchBehind(ids: string[]): Promise<unknown> {
+  for (const id of ids) if (!behind.includes(id)) behind.push(id);
+  const lane = async () => {
+    for (let id = behind.shift(); id; id = behind.shift()) {
+      const a = articleById(id);
+      if (a?.state === 'waiting') await saveArticle(a.url, { saved: a.saved }).catch(() => undefined);
+    }
+  };
+  lanes ??= Promise.all([lane(), lane()]).finally(() => {
+    lanes = null;
+    if (behind.length) void fetchBehind([]);
+  });
+  return lanes;
 }
 
 /** Try a page again that the site wouldn't give. */
@@ -388,19 +408,24 @@ export function setSaved(id: string, saved: boolean) {
 
 export function markRead(id: string, read = true) {
   update(id, { readAt: read ? Date.now() : undefined, ...(read ? { progress: 1 } : { progress: 0 }) });
-  touch('article', id);
+  touchSaved(id);
 }
+
+/** Only Read later goes to the account: an article merely opened from a feed stays on this phone, unsaid. */
+const touchSaved = (id: string) => {
+  if (articleById(id)?.saved) touch('article', id);
+};
 
 export function noteProgress(id: string, fraction: number) {
   const a = articleById(id);
   if (!a) return;
   if (fraction >= 0.97 && !a.readAt) {
     update(id, { progress: 1, readAt: Date.now() });
-    return touch('article', id);
+    return touchSaved(id);
   }
   if (Math.abs((a.progress ?? 0) - fraction) >= 0.02) {
     update(id, { progress: Math.min(1, fraction) });
-    touch('article', id);
+    touchSaved(id);
   }
 }
 
@@ -410,14 +435,14 @@ export function removeArticle(id: string): () => void {
   const at = state.list.findIndex((x) => x.id === id);
   if (!a) return () => {};
   set({ ...state, list: state.list.filter((x) => x.id !== id) });
-  touch('article', id);
+  if (a.saved) touch('article', id);
   const t = setTimeout(() => removeDownload(id), 6500);
   return () => {
     clearTimeout(t);
     const list = [...state.list];
     list.splice(Math.min(at, list.length), 0, a);
     set({ ...state, list });
-    touch('article', id);
+    touchSaved(id);
   };
 }
 
@@ -425,9 +450,9 @@ export function removeArticle(id: string): () => void {
 export function tidyArticles() {
   const now = Date.now();
   const gone = state.list.filter((a) => !a.saved && now - a.savedAt > WEEK);
-  if (!gone.length) return;
-  for (const a of gone) dropBook(a.id);
-  set({ ...state, list: state.list.filter((a) => !gone.includes(a)) });
+  if (gone.length) set({ ...state, list: state.list.filter((a) => !gone.includes(a)) });
+  // Their pages go with them, and any page whose article has gone (the app closed in its moment for Undo).
+  for (const id of downloadedIds()) if (id.startsWith('ar-') && !articleById(id)) removeDownload(id);
 }
 
 /** An article as the reader's Book: its own page, never downloaded again. */
@@ -736,7 +761,7 @@ syncable('article', {
     if (here) return update(id, { ...r, saved: true });
     // Saved on another phone: listed at once, its page fetched here (as a link saved with no connection is).
     set({ ...state, list: [{ ...r, id, saved: true, state: 'waiting' as const }, ...state.list].sort((a, b) => b.savedAt - a.savedAt) });
-    setTimeout(() => void saveArticle(r.url, { saved: true }), 0);
+    setTimeout(() => void fetchBehind([id]), 0);
   },
   all: () => Object.fromEntries(state.list.filter((a) => a.saved).map((a) => [a.id, Math.max(a.savedAt, a.readAt ?? 0)])),
 });

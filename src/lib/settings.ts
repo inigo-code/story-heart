@@ -122,6 +122,12 @@ syncable('prefs', {
   all: () => ({ reading: 1 }),
 });
 
+/** Called after a setting changes. */
+export function onSettings(f: () => void) {
+  listeners.add(f);
+  return () => void listeners.delete(f);
+}
+
 export function useSettings(): Settings {
   return useSyncExternalStore(
     (l) => {

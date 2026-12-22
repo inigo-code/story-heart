@@ -110,6 +110,7 @@ export function removeServer(id: string) {
   void keepSecret(id, '');
   void keepSecret(`${id}.token`, '');
   save(list.filter((x) => x.id !== id));
+  dropLists(id);
   touch('server', id);
 }
 
@@ -216,6 +217,17 @@ export function keepList(key: string, v: unknown) {
     storage.setItemSync(`srvlist:${key}`, JSON.stringify(v));
   } catch {
     // Asked for again next time.
+  }
+}
+
+/** A library’s lists as last seen go when it does. */
+type Keys = { getAllKeysSync?: () => string[]; removeItemSync: (k: string) => unknown };
+function dropLists(id: string) {
+  try {
+    const s = storage as unknown as Keys;
+    for (const k of s.getAllKeysSync?.() ?? []) if (k.startsWith(`srvlist:${id}:`)) s.removeItemSync(k);
+  } catch {
+    // Left; nothing shows them.
   }
 }
 

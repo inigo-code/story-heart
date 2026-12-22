@@ -21,6 +21,7 @@ import { mine, noteOpened, saveCover } from '@/lib/mybooks';
 import { reportPlace } from '@/lib/serverSync';
 import { notePage, readerMinutes } from '@/lib/pace';
 import { positionOf, savePosition, type ComicHow } from '@/lib/positions';
+import { isPlaying } from '@/lib/player';
 import { addMinutes } from '@/lib/progress';
 import { setSettings, useSettings } from '@/lib/settings';
 import { useMediaVolume, useVolumeKeys } from '@/lib/volumeKeys';
@@ -120,6 +121,8 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
   const busy = useDownloads().busy(b.id);
   const active = useRef(0);
   const started = useRef(false);
+  /** Pages turned since the last jump, or since the book opened. */
+  const turned = useRef(0);
   // Read aloud keeps the reader awake and counting minutes, like turning pages does.
   const aloud = useAloud(view, b.lang, () => {
     active.current = Date.now();
@@ -245,6 +248,8 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
   useEffect(() => {
     const t = setInterval(() => {
       if (phase !== 'reading' || AppState.currentState !== 'active' || Date.now() - active.current > IDLE) return;
+      // Something playing counts the same minutes itself: reading along to an audiobook is one minute, not two.
+      if (isPlaying()) return;
       carrySeconds += 5;
       if (carrySeconds >= 60) {
         const m = Math.floor(carrySeconds / 60);
@@ -280,6 +285,9 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
         if (p.cfi !== place?.cfi) setShown(null);
         setPlace(p);
         setScrub(null);
+        // Pages turned since the last jump (the same place told again is neither).
+        if (m.jumped) turned.current = 0;
+        else if (p.cfi !== place?.cfi) turned.current += 1;
         setMarked(m.marked ?? null);
         active.current = Date.now();
         // The reader's pace: how far foliate's estimate of time left moved down while they read. Steps under two
@@ -302,7 +310,12 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
         // The last page, or the last pages of notes and colophon after the story, finish the book. A short document is
         // only a few locations long, so there only its real last page counts (`fraction` is where the page ends).
         const atEnd = p.fraction >= 0.985 || (!!p.location && p.location.total >= 40 && p.location.next >= p.location.total - 1);
-        if (!atEnd) return setProgress(ref.key, { percent: Math.min(0.99, p.fraction) });
+        // Jumped to the back (a note's link, the last line of Contents) isn't reading to the end: that takes the book's
+        // very last page, or a few pages turned from where the jump landed.
+        const readThere = turned.current >= 3 || (turned.current > 0 && p.fraction >= 0.999);
+        // Far from the end again, a book once asked about may ask when it's really finished.
+        if (p.fraction < 0.9 && positionOf(b.id)?.askedEnd) savePosition(b.id, { askedEnd: false });
+        if (!atEnd || !readThere) return setProgress(ref.key, { percent: Math.min(0.99, p.fraction) });
         if (positionOf(b.id)?.askedEnd) return;
         savePosition(b.id, { askedEnd: true });
         setProgress(ref.key, { percent: 1 });

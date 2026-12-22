@@ -2,6 +2,7 @@ import * as Updates from 'expo-updates';
 import { useEffect, useState } from 'react';
 import { AppState, DevSettings, Modal, Pressable, View } from 'react-native';
 
+import { flushSaves } from '@/lib/saveSoon';
 import { useSettings } from '@/lib/settings';
 
 import { Button, T } from './parts';
@@ -14,6 +15,7 @@ export const updatesOn = Updates.isEnabled && !__DEV__;
 
 /** Start the app again at once (a new look). Without expo-updates (a development build) React Native reloads it. */
 export function restartApp() {
+  flushSaves();
   Updates.reloadAsync().catch(() => {
     try {
       DevSettings.reload();
@@ -61,6 +63,7 @@ export function UpdatePrompt() {
             disabled={restarting}
             onPress={() => {
               setRestarting(true);
+              flushSaves();
               Updates.reloadAsync().catch(() => setRestarting(false));
             }}
             style={{ marginTop: 6 }}

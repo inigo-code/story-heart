@@ -4,6 +4,7 @@ import * as Notifications from 'expo-notifications';
 import * as SecureStore from 'expo-secure-store';
 
 import { stop } from './player';
+import { dropSaves } from './saveSoon';
 import { servers } from './servers';
 import { storage } from './storage';
 
@@ -46,6 +47,7 @@ export async function wipePhone(): Promise<void> {
   } catch {
     // As above.
   }
+  dropSaves();
   storage.clearSync();
   await reloadAppAsync('Signed out and removed');
 }

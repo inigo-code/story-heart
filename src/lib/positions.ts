@@ -1,3 +1,4 @@
+import { saveNow, saveSoon } from './saveSoon';
 import { storage } from './storage';
 import { syncable, touch } from './sync';
 
@@ -26,16 +27,8 @@ export const positionOf = (id: string): Position | undefined => all[id];
 export function savePosition(id: string, p: Partial<Position>) {
   const old = all[id];
   all = { ...all, [id]: { ...(old ?? { cfi: '', fraction: 0 }), ...p, at: Date.now() } };
-  write();
+  saveSoon(KEY, () => JSON.stringify(all));
   touch('position', id);
-}
-
-function write() {
-  try {
-    storage.setItemSync(KEY, JSON.stringify(all));
-  } catch {
-    // Kept for this session.
-  }
 }
 
 syncable('position', {
@@ -45,7 +38,7 @@ syncable('position', {
     if (data) rest[id] = data as Position;
     else delete rest[id];
     all = rest;
-    write();
+    saveNow(KEY, JSON.stringify(all));
   },
   all: () => Object.fromEntries(Object.entries(all).map(([id, p]) => [id, p.at])),
 });

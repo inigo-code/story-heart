@@ -79,7 +79,7 @@ export function numbersFor(p: Period, days: Record<string, number>, kinds: Recor
     byKind.book += row.book;
     byKind.podcast += row.podcast;
     if (total > 0) daysActive++;
-    if (counts(total)) {
+    if (counts(total, key)) {
       daysCounted++;
       run++;
       bestRun = Math.max(bestRun, run);
@@ -125,7 +125,7 @@ export function hoursLabel(m: number) {
 /** The longest run of counted days ever. */
 export function longestRun(days: Record<string, number>) {
   const keys = Object.keys(days)
-    .filter((k) => counts(days[k] ?? 0))
+    .filter((k) => counts(days[k] ?? 0, k))
     .sort();
   let best = 0;
   let run = 0;

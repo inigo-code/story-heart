@@ -59,7 +59,10 @@ export default function Streak() {
   });
   const weeks = Array.from({ length: cells.length / 7 }, (_, w) => cells.slice(w * 7, w * 7 + 7));
   const goal = s.dailyMinutes || 15;
-  const readThisMonth = cells.filter((d) => d && counts(days[dayKey(d)] ?? 0)).length;
+  // With no daily goal any reading counts, so what's left to do is a minute, not the quarter hour the shelf is drawn by.
+  const need = s.dailyMinutes || 1;
+  const doneToday = counts(today, dayKey(now));
+  const readThisMonth = cells.filter((d) => d && counts(days[dayKey(d)] ?? 0, dayKey(d))).length;
   const best = longestRun(days);
   const weekRun = weeksInRow(days, now);
   const thisWeek = daysThisWeek(days, now);
@@ -88,7 +91,7 @@ export default function Streak() {
   const week = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
     const k = dayKey(d);
-    return { on: counts(days[k] ?? 0), today: k === dayKey(now), past: d < now && k !== dayKey(now) };
+    return { on: counts(days[k] ?? 0, k), today: k === dayKey(now), past: d < now && k !== dayKey(now) };
   });
   const weekOf = (pick: (k: Partial<Record<MinuteKind, number>>, total: number) => number) =>
     week.reduce((sum, _, i) => {
@@ -125,8 +128,8 @@ export default function Streak() {
               <Circle cx={130} cy={130} r={130} fill="url(#glow)" />
             </Svg>
           ) : null}
-          {streak > 0 ? <Embers width={240} height={204} count={counts(today) ? 14 : 7} loops={4} /> : null}
-          <Sudar size={184} mood={!streak ? (today > 0 ? 'curious' : daysRead > 0 ? 'out' : 'asleep') : counts(today) ? 'glad' : 'waiting'} tails={tails} place="streak" onPress={() => setTaps((n) => n + 1)} a11y="Sudar. Tap for a word of cheer" />
+          {streak > 0 ? <Embers width={240} height={204} count={doneToday ? 14 : 7} loops={4} /> : null}
+          <Sudar size={184} mood={!streak ? (today > 0 ? 'curious' : daysRead > 0 ? 'out' : 'asleep') : doneToday ? 'glad' : 'waiting'} tails={tails} place="streak" onPress={() => setTaps((n) => n + 1)} a11y="Sudar. Tap for a word of cheer" />
           {taps ? <Says key={taps} line={cheers[(taps - 1) % cheers.length]!} /> : null}
         </View>
         <T accessibilityRole="header" style={{ fontFamily: F.display, fontSize: 104, lineHeight: 110, letterSpacing: -3, color: C.cream, marginTop: 10 }}>
@@ -140,10 +143,10 @@ export default function Streak() {
         </T>
         <T v="body" color={C.cream2} style={{ marginTop: 8, textAlign: 'center' }}>
           {streak
-            ? counts(today)
+            ? doneToday
               ? 'Today’s spine is on the shelf. See you tomorrow.'
-              : `Read ${Math.max(1, Math.ceil(goal - today))} more minutes to add today’s spine.`
-            : `Read ${goal} minutes, and your first spine goes on the shelf.`}
+              : `Read ${Math.max(1, Math.ceil(need - today))} more ${Math.ceil(need - today) > 1 ? 'minutes' : 'minute'} to add today’s spine.`
+            : `Read ${need > 1 ? `${need} minutes` : 'for a minute'}, and your first spine goes on the shelf.`}
         </T>
         <View style={{ flexDirection: 'row', alignSelf: 'stretch', justifyContent: 'space-between', marginTop: 20 }} accessible accessibilityLabel={`This week: ${week.filter((d) => d.on).length} of 7 days read`}>
           {week.map((d, i) => (
@@ -220,7 +223,7 @@ export default function Streak() {
               <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 70 }}>
                 {week.map((d, i) => {
                   const m = d ? (days[dayKey(d)] ?? 0) : 0;
-                  const on = !!d && counts(m);
+                  const on = !!d && counts(m, dayKey(d));
                   const art = artFor(d ? dayKey(d) : `x${i}`);
                   const h = 34 + Math.min(36, (m / goal) * 18);
                   return (

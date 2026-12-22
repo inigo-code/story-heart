@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 import type { Book } from './catalog';
+import { saveNow, saveSoon } from './saveSoon';
 import { storage } from './storage';
 import { syncable, touch } from './sync';
 
@@ -48,6 +49,8 @@ export type Entry = {
   review?: string;
   /** Earlier finished readings, newest first, when the book is read again. */
   past?: Reading[];
+  /** How far it was before it was finished, so a book put back from Read by a slip picks up there. */
+  was?: number;
   updatedAt: number;
 };
 
@@ -87,18 +90,17 @@ function load(): State {
   }
 }
 
-function save(next: State) {
+/** `soon`: a page turned or a minute heard, which can wait a moment for the next (saveSoon.ts). */
+function save(next: State, soon = false) {
   state = next;
-  try {
-    storage.setItemSync(KEY, JSON.stringify(state));
-  } catch {
-    // The diary still holds for this session.
-  }
+  const make = () => JSON.stringify(state);
+  if (soon) saveSoon(KEY, make);
+  else saveNow(KEY, make());
   listeners.forEach((l) => l());
 }
 
-function put(e: Entry) {
-  save({ ...state, entries: { ...state.entries, [e.id]: e } });
+function put(e: Entry, soon = false) {
+  save({ ...state, entries: { ...state.entries, [e.id]: e } }, soon);
   touch('entry', e.id);
 }
 
@@ -165,7 +167,14 @@ export function shelve(book: BookRef, shelf: Shelf) {
   e.shelf = shelf;
   e.updatedAt = now;
   if (shelf === 'reading' && !e.startedAt) e.startedAt = now;
+  // Back from Read: where it was before it was finished, not still at 100%. Wanted again, it waits at the start.
+  if (old?.shelf === 'read' && shelf !== 'read') {
+    e.percent = shelf === 'reading' ? Math.min(0.99, old.was ?? 0) : 0;
+    e.page = e.book.pages ? Math.round(e.percent * e.book.pages) : undefined;
+    e.was = undefined;
+  }
   if (shelf === 'read') {
+    if (old && old.shelf !== 'read' && old.percent < 1) e.was = old.percent;
     e.finishedAt = e.finishedAt ?? now;
     e.startedAt = e.startedAt ?? now;
     e.percent = 1;
@@ -183,9 +192,14 @@ export function setProgress(id: string, p: { page?: number; percent?: number; he
   const pages = e.book.pages;
   const page = p.page !== undefined ? Math.max(0, pages ? Math.min(pages, p.page) : p.page) : e.page;
   const percent = p.percent !== undefined ? Math.max(0, Math.min(1, p.percent)) : pages && page !== undefined ? page / pages : e.percent;
-  const next: Entry = { ...e, page, percent, heard: p.heard ?? e.heard, updatedAt: Date.now(), shelf: e.shelf === 'want' && percent > 0 ? 'reading' : e.shelf, startedAt: e.startedAt ?? Date.now() };
-  put(next);
-  if (percent >= 1 && e.shelf !== 'read') shelve(next.book, 'read');
+  const finishes = percent >= 1 && e.shelf !== 'read';
+  // The same place told again (a page the web view drew twice) is no change: nothing to save, sync or draw.
+  if (!finishes && page === e.page && percent === e.percent && (p.heard ?? e.heard) === e.heard) return;
+  const started = e.startedAt ?? (percent > 0 ? Date.now() : undefined);
+  const next: Entry = { ...e, page, percent, heard: p.heard ?? e.heard, updatedAt: Date.now(), shelf: e.shelf === 'want' && percent > 0 ? 'reading' : e.shelf, startedAt: started };
+  if (finishes && e.percent < 1) next.was = e.percent;
+  put(next, !finishes);
+  if (finishes) shelve(next.book, 'read');
 }
 
 /** Take a book off the shelves. Returns an undo. */
@@ -215,7 +229,7 @@ export function readAgain(id: string) {
   if (!e) return;
   const done: Reading = { startedAt: e.startedAt, finishedAt: e.finishedAt, rating: e.rating, review: e.review };
   const now = Date.now();
-  put({ ...e, past: [done, ...(e.past ?? [])], shelf: 'reading', percent: 0, heard: undefined, page: e.book.pages ? 0 : undefined, startedAt: now, finishedAt: undefined, rating: undefined, review: undefined, updatedAt: now });
+  put({ ...e, past: [done, ...(e.past ?? [])], shelf: 'reading', percent: 0, was: undefined, heard: undefined, page: e.book.pages ? 0 : undefined, startedAt: now, finishedAt: undefined, rating: undefined, review: undefined, updatedAt: now });
 }
 
 // ---- Quotes ----
@@ -253,15 +267,34 @@ export function useDiary() {
     () => state,
     () => state,
   );
+  return viewOf(s);
+}
+
+/** The diary as the pages read it, sorted once for each change: many pieces of a page ask at the same time. */
+type View = {
+  all: Entry[];
+  on: (shelf: Shelf) => Entry[];
+  get: (key: string) => Entry | undefined;
+  quotes: Quote[];
+  quotesOf: (key: string) => Quote[];
+  quote: (id: string) => Quote | undefined;
+};
+let viewed: { of: State; view: View } | null = null;
+function viewOf(s: State): View {
+  if (viewed?.of !== s) viewed = { of: s, view: makeView(s) };
+  return viewed.view;
+}
+function makeView(s: State): View {
   const all = Object.values(s.entries).sort((a, b) => b.updatedAt - a.updatedAt);
-  const quotes = Object.values(s.quotes).sort((a, b) => b.createdAt - a.createdAt);
+  // Quotes move far less often than progress: the same list stays while they do.
+  const quotes = viewed?.of.quotes === s.quotes ? viewed.view.quotes : Object.values(s.quotes).sort((a, b) => b.createdAt - a.createdAt);
   return {
     all,
-    on: (shelf: Shelf) => all.filter((e) => e.shelf === shelf),
-    get: (key: string) => s.entries[key],
+    on: (shelf) => all.filter((e) => e.shelf === shelf),
+    get: (key) => s.entries[key],
     quotes,
-    quotesOf: (key: string) => quotes.filter((q) => q.bookKey === key),
-    quote: (id: string) => s.quotes[id],
+    quotesOf: (key) => quotes.filter((q) => q.bookKey === key),
+    quote: (id) => s.quotes[id],
   };
 }
 

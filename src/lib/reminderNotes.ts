@@ -1,4 +1,4 @@
-import { readingNow, type Entry } from './diary';
+import { percentOf, readingNow, type Entry } from './diary';
 import { nowPlaying } from './player';
 import { progressNow } from './progress';
 import { settings } from './settings';
@@ -21,7 +21,7 @@ const short = (t: string) => (t.length > 42 ? `${t.slice(0, 40).trimEnd()}…` :
 /** Day `i`'s note for a book being read: how far along, and a nudge to the end that changes with how near it is. */
 export function noteFor(e: Entry, i: number, streak: number): Note {
   const t = short(e.book.title);
-  const p = Math.max(0, Math.min(99, Math.round(e.percent)));
+  const p = Math.min(99, percentOf(e.percent));
   const np = nowPlaying();
   const heard = !!np && np.kind === 'audiobook' && np.book?.key === e.book.key;
   const go = heard ? 'Listen' : 'Read';

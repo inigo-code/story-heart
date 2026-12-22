@@ -44,6 +44,9 @@ function set(next: State, persist = false) {
   listeners.forEach((l) => l());
 }
 
+/** Every book on the phone, by id, outside React. */
+export const downloadedIds = () => Object.keys(state.done);
+
 /** Whether a book is on the phone (its file checked, so a cleared app folder doesn't fool it). */
 export const isDownloaded = (id: string) => !!state.done[id] && hasBook(id);
 

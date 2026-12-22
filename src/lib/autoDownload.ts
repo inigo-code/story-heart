@@ -109,7 +109,9 @@ async function run() {
   await checkFollowed();
   const shows = await Promise.all(following().map((id) => showLater(id).catch(() => null)));
   const wanted = shows.flatMap((g) => (g ? g.episodes.filter((e) => e.date >= since && e.audio && !heardOf(e).done).slice(0, s.autoPerShow) : [])).sort((a, b) => b.date - a.date);
-  tidy(s.autoPerShow, new Set(wanted.map(episodeKey)));
+  // A show that didn't answer says nothing of its newest: its episodes stay.
+  const answered = new Set(shows.flatMap((g, i) => (g ? [following()[i]!] : [])));
+  tidy(s.autoPerShow, new Set(wanted.map(episodeKey)), answered);
 
   const room = s.autoRoomMB * MB;
   const done = episodesDone();
@@ -143,7 +145,7 @@ async function run() {
 }
 
 /** Episodes that came by themselves and are done with: heard, or no longer among their show's newest (`wanted`). */
-function tidy(perShow: number, wanted?: Set<string>) {
+function tidy(perShow: number, wanted?: Set<string>, answered?: Set<string>) {
   const done = episodesDone();
   for (const key of Object.keys(mine)) {
     const d = done[key];
@@ -153,7 +155,7 @@ function tidy(perShow: number, wanted?: Set<string>) {
       continue;
     }
     if (busyWith(key)) continue;
-    if (heardOf(d.ep).done || perShow === 0 || (wanted && !wanted.has(key))) drop(key);
+    if (heardOf(d.ep).done || perShow === 0 || (wanted && !wanted.has(key) && answered?.has(d.ep.showId))) drop(key);
   }
   keep();
 }

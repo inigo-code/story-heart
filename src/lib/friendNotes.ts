@@ -16,7 +16,8 @@ const CHANNEL = 'friends';
 const KEY = 'friendNotesTold';
 const EVERY = 4 * 60; // minutes
 
-type Told = { at: number; day: string };
+/** `asks`: the goals together already told of. An ask waits until it's answered, so its time can't say it's new. */
+type Told = { at: number; day: string; asks?: string[] };
 
 const today = () => {
   const d = new Date();
@@ -40,7 +41,7 @@ export async function checkFriends(): Promise<void> {
   if (!(await Notifications.getPermissionsAsync()).granted) return;
   await refreshFriends();
   const since = Math.max(t.at, lastSeen());
-  const news = newsOf(friendsState()).filter((n) => n.at > since);
+  const news = newsOf(friendsState()).filter((n) => (n.kind === 'circle' ? !t.asks?.includes(n.circle.id) : n.at > since));
   if (!news.length) return;
   const name = (id: string) => friendsState().friends.find((f) => f.id === id)?.name.split(' ')[0] || 'A friend';
   const line = (n: (typeof news)[number]): string => {
@@ -64,7 +65,7 @@ export async function checkFriends(): Promise<void> {
   await Notifications.setNotificationChannelAsync(CHANNEL, { name: 'Notes from friends', importance: Notifications.AndroidImportance.DEFAULT });
   await Notifications.scheduleNotificationAsync({ content: { title, body, data: { to: 'friends' } }, trigger: { channelId: CHANNEL } });
   try {
-    storage.setItemSync(KEY, JSON.stringify({ at: Math.max(...news.map((n) => n.at)), day: today() } satisfies Told));
+    storage.setItemSync(KEY, JSON.stringify({ at: Math.max(since, ...news.filter((n) => n.kind !== 'circle').map((n) => n.at)), day: today(), asks: friendsState().extra.circles.filter((c) => c.status === 'asked').map((c) => c.id) } satisfies Told));
   } catch {
     // Told again next time.
   }

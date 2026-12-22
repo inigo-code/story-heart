@@ -1,6 +1,7 @@
 import { Directory, File, Paths } from 'expo-file-system';
 import { Platform } from 'react-native';
 
+import { episodesDone } from './episodes';
 import { storage } from './storage';
 
 // Housekeeping, a little after each start: answers kept from the web (book details, summaries, podcast lists, feeds)
@@ -89,6 +90,28 @@ function tidyCacheFiles(days = 3) {
   }
 }
 
+/** Downloads cut off by the app closing leave half a file behind, and one removed in the moment its list was being
+ * saved leaves a whole one: an episode can be 100 MB nobody can see. Those over a day old go. */
+function tidyHalves() {
+  if (Platform.OS === 'web') return;
+  const cutoff = Date.now() - DAY;
+  const known = new Set(Object.values(episodesDone()).map((d) => d.name));
+  for (const name of ['books', 'episodes']) {
+    try {
+      const dir = new Directory(Paths.document, name);
+      if (!dir.exists) continue;
+      for (const item of dir.list()) {
+        const half = /\.(part|pages)$/.test(item.name);
+        if (!half && (name !== 'episodes' || known.has(item.name))) continue;
+        const when = item instanceof File ? (item.info().modificationTime ?? Date.now()) : 0;
+        if (when < cutoff) item.delete();
+      }
+    } catch {
+      // In use, or gone already; next time.
+    }
+  }
+}
+
 /** Once, a little after the app opens. */
 let started = false;
 export function startTidy() {
@@ -97,5 +120,6 @@ export function startTidy() {
   setTimeout(() => {
     tidyKept().catch(() => {});
     tidyCacheFiles();
+    tidyHalves();
   }, 25_000);
 }

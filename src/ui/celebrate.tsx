@@ -106,7 +106,7 @@ function Celebration({ streak, grew, onDone }: { streak: number; grew: number; o
     const d = new Date(now);
     d.setDate(now.getDate() - (weekday - i));
     const m = days[dayKey(d)] ?? 0;
-    return { read: i === weekday || (i < weekday && counts(m)), minutes: m };
+    return { read: i === weekday || (i < weekday && counts(m, dayKey(d))), minutes: m };
   });
 
   // What today brought, the rarest first: a new tail for Sudar, a streak badge, a week badge, a week that counts.

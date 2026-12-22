@@ -2,6 +2,7 @@ import type { Session } from '@supabase/supabase-js';
 import { useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 
+import { saveNow, saveSoon } from './saveSoon';
 import { storage } from './storage';
 import { supabase } from './supabase';
 
@@ -76,13 +77,7 @@ function load(): Meta {
   return fresh;
 }
 
-function saveMeta() {
-  try {
-    storage.setItemSync(KEY, JSON.stringify(meta));
-  } catch {
-    // Kept for this session; the next change saves it again.
-  }
-}
+const saveMeta = () => saveNow(KEY, JSON.stringify(meta));
 
 /** This phone's own id (random, made on first launch; it names nothing about the phone). */
 export const deviceId = () => meta.device;
@@ -120,8 +115,12 @@ let timer: ReturnType<typeof setTimeout> | null = null;
 /** A record changed on this phone: send it soon (when signed in). */
 export function touch(kind: Kind, id: string) {
   if (applying) return;
-  meta.pending[`${kind}|${id}`] = Date.now();
-  saveMeta();
+  const key = `${kind}|${id}`;
+  // A record already waiting only moves its time on, which can wait too; a newly changed one is noted at once.
+  const waiting = key in meta.pending;
+  meta.pending[key] = Date.now();
+  if (waiting) saveSoon(KEY, () => JSON.stringify(meta));
+  else saveMeta();
   // A burst of changes (a page turned, a minute played) goes up together, at most twice a minute.
   if (session && !timer) later(Math.max(2500, 30_000 - (Date.now() - lastRun)));
 }

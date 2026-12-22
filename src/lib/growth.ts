@@ -21,7 +21,7 @@ export function weekOf(d: Date) {
 function perWeek(days: Record<string, number>) {
   const out = new Map<string, number>();
   for (const [k, m] of Object.entries(days)) {
-    if (!counts(m)) continue;
+    if (!counts(m, k)) continue;
     const w = weekOf(new Date(`${k}T12:00:00`));
     out.set(w, (out.get(w) ?? 0) + 1);
   }

@@ -107,12 +107,29 @@ const shared = (key: string) => {
 syncable('place', {
   read: (key) => saved.places[key],
   apply: (key, data) => {
+    const was = saved.places[key];
     if (data) saved.places[key] = data as Kept;
     else delete saved.places[key];
-    persist();
+    persistSoon();
+    const now = saved.places[key];
+    // Heard further on another phone: what waits paused in the mini player here picks up from there. (Left alone, Play
+    // went on from this phone's old place and then sent that back as the newest.)
+    const moved = !!was?.done !== !!now?.done || was?.index !== now?.index || Math.abs((was?.time ?? 0) - (now?.time ?? 0)) > 4;
+    if (!moved) return;
+    if (key === state.item?.key && !state.playing) movePaused(now);
+    marksSoon();
   },
   all: () => Object.fromEntries(Object.entries(saved.places).filter(([k]) => !k.startsWith('abs:')).map(([k, p]) => [k, p.at])),
 });
+
+/** The lists saying "Heard" and "20 min left" redraw once after a sync brings many places, not once for each. */
+let marking: ReturnType<typeof setTimeout> | null = null;
+function marksSoon() {
+  marking ??= setTimeout(() => {
+    marking = null;
+    set({ marks: state.marks + 1 });
+  }, 50);
+}
 
 // Everything heard is one record (places, Up next with its episodes' notes): written whole at each pause, skip and
 // change, but while something plays at most every half minute, and at once when the app goes behind another (Android
@@ -298,7 +315,18 @@ function metadata() {
   return { title: item.tracks.length > 1 && part ? part.title : item.title, artist: item.tracks.length > 1 ? item.title : item.by, albumTitle: item.by, artworkUrl: item.art };
 }
 
+/** Where an item's parts are now: an episode downloaded since it was queued plays from the phone, and one whose
+ * download was removed streams again (episodes.ts knows). */
+let renew: (item: Playable) => Playable = (item) => item;
+export function renewWith(f: (item: Playable) => Playable) {
+  renew = f;
+}
+
 function load_(index: number, time: number, play: boolean) {
+  if (state.item) {
+    const now = renew(state.item);
+    if (now !== state.item) state = { ...state, item: now };
+  }
   const item = state.item;
   const p = ensurePlayer();
   if (!item) return;
@@ -651,6 +679,8 @@ function setQueue(queue: Playable[]) {
 
 /** Up next as it is. */
 export const upNext = () => state.queue;
+/** Whether something is playing (its minutes are being counted), read outside React. */
+export const isPlaying = () => state.playing && !state.buffering;
 /** What's in the player now, read outside React. */
 export const nowPlaying = () => state.item;
 

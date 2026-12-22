@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 import { dropEpisode, episodeUri, fetchEpisode, hasEpisode, nameFor } from './episodeFiles';
 import type { Playable } from './player';
-import { placeOf, places, play, queueAdd } from './player';
+import { isQueued, nowPlaying, placeOf, places, play, queueAdd, renewWith } from './player';
 import { hashOf, type Episode } from './podcasts';
 import { storage } from './storage';
 import { touch } from './sync';
@@ -56,6 +56,15 @@ export function episodePlayable(ep: Episode): Playable {
   return { key, kind: 'episode', title: ep.title, by: ep.show, art: ep.image, showId: ep.showId, about: ep.about, date: ep.date, tracks: [{ url, title: ep.title, secs: ep.minutes * 60 }] };
 }
 
+// An episode keeps the address it had when it was queued or last played: from the phone or from its show, as it is now.
+renewWith((item) => {
+  if (item.kind !== 'episode') return item;
+  const ep = state.done[item.key]?.ep ?? started[item.key];
+  if (!ep?.audio) return item;
+  const url = episodePlayable(ep).tracks[0]!.url;
+  return url === item.tracks[0]?.url ? item : { ...item, tracks: [{ ...item.tracks[0]!, url }] };
+});
+
 // ---------- Episodes begun, for Continue listening (their details, as a place keeps only a key) ----------
 
 const STARTED = 'pod:started';
@@ -88,7 +97,9 @@ function remember(ep: Episode) {
   const keys = Object.keys(started);
   if (keys.length > 50) {
     const at = places();
-    keys.sort((a, b) => (at[b]?.at ?? 0) - (at[a]?.at ?? 0));
+    // What's playing or waiting in Up next stays, begun or not.
+    const when = (k: string) => (k === key || isQueued(k) || nowPlaying()?.key === k ? Infinity : (at[k]?.at ?? 0));
+    keys.sort((a, b) => (when(a) === when(b) ? 0 : when(b) - when(a)));
     started = Object.fromEntries(keys.slice(0, 50).map((k) => [k, started[k]!]));
   }
   try {

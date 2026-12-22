@@ -87,7 +87,7 @@ export function Week({ days }: { days: Record<string, number> }) {
   const read = DAYS.map((_, i) => {
     const d = new Date(now);
     d.setDate(now.getDate() - (today - i));
-    return i <= today && counts(days[dayKey(d)] ?? 0);
+    return i <= today && counts(days[dayKey(d)] ?? 0, dayKey(d));
   });
   const n = read.filter(Boolean).length;
   return (

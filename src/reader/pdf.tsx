@@ -14,6 +14,7 @@ import { entry, fromCatalog, setProgress, shelve } from '@/lib/diary';
 import { keepCoverFile, noteOpened } from '@/lib/mybooks';
 import { pdfPages, pdfProblem } from '@/lib/pdf';
 import { positionOf, savePosition } from '@/lib/positions';
+import { isPlaying } from '@/lib/player';
 import { addMinutes } from '@/lib/progress';
 import { useSettings } from '@/lib/settings';
 import { reportPlace } from '@/lib/serverSync';
@@ -49,6 +50,7 @@ export function PdfReader({ b }: { b: Book }) {
   const list = useRef<FlatList<number>>(null);
   /** When the reader last moved the pages (set as the PDF opens). */
   const active = useRef(0);
+  const lastPage = useRef<number | null>(null);
   const asked = useRef(new Set<number>());
   const pixels = Math.min(2048, Math.round(width * PixelRatio.get()));
 
@@ -110,6 +112,8 @@ export function PdfReader({ b }: { b: Book }) {
   const onPage = useCallback(
     (page: number) => {
       if (!doc) return;
+      const from = lastPage.current;
+      lastPage.current = page;
       setCurrent(page);
       active.current = Date.now();
       const fraction = (page + 1) / doc.pages;
@@ -117,7 +121,9 @@ export function PdfReader({ b }: { b: Book }) {
       if (b.mine) reportPlace(b.id, page);
       const e = entry(ref.key);
       if (!e || e.shelf !== 'reading') return;
-      if (page < doc.pages - 1) return setProgress(ref.key, { percent: Math.min(0.99, fraction) });
+      // The last page, come to by turning or scrolling there; dragging the place bar to the end isn't reading to it.
+      const leapt = from !== null && page - from > 5;
+      if (page < doc.pages - 1 || leapt) return setProgress(ref.key, { percent: Math.min(0.99, fraction) });
       if (positionOf(b.id)?.askedEnd) return;
       savePosition(b.id, { askedEnd: true });
       setProgress(ref.key, { percent: 1 });
@@ -145,7 +151,7 @@ export function PdfReader({ b }: { b: Book }) {
   // Minutes read, as in the reader: five-second steps while the pages move, added a minute at a time.
   useEffect(() => {
     const t = setInterval(() => {
-      if (!doc || AppState.currentState !== 'active' || Date.now() - active.current > IDLE) return;
+      if (!doc || AppState.currentState !== 'active' || Date.now() - active.current > IDLE || isPlaying()) return;
       carrySeconds += 5;
       if (carrySeconds >= 60) {
         const m = Math.floor(carrySeconds / 60);
