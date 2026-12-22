@@ -12,6 +12,7 @@ export const WHATS_NEW = {
     '22 more picture books, each in English and Tamil, and four Little libraries to find them by.',
     'Key ideas of 13 classics you can go on to read here in full, free, from the Tao Te Ching and the Bhagavad Gita to Self-Help and Up from Slavery.',
     'Articles opens on your feeds, with Read later beside them.',
+    'Fixed: opening a book whose page was already open underneath could leave the app blank, and some books’ picture captions ran off the page.',
     'Superheroes are here: 55 American comic books from 1939 to 1950, free to read. A robot called Bozo, Captain Triumph, who is two brothers in one, and Kid Eternity, who can call up anybody from history. They’re in Library, under Comics.',
     'Comics have a reader of their own: pinch to zoom in, tap twice for a closer look, and pages that follow your finger.',
     'Panel by panel: each picture of a comic fills the screen in turn. It’s in the controls at the foot of the page.',

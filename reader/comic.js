@@ -88,6 +88,15 @@ export async function openComic(file, name, chosen) {
     if (!files.length) throw new Error('No pages in this comic')
     const infoName = loader.entries.map((e) => e.filename).find((n) => /(^|\/)comicinfo\.xml$/i.test(n))
     const info = infoName ? String((await loader.loadText(infoName)) ?? '') : ''
+    // A comic of the library may carry its panels, found and looked over beforehand (tools/library/comics-work/nemo_panels.py):
+    // a page's file name, and each panel's left, top, width and height as parts of the page.
+    if (loader.entries.some((e) => e.filename === 'panels.json')) {
+        try {
+            loader.panels = JSON.parse(await loader.loadText('panels.json'))
+        } catch {
+            // Found on the phone, then.
+        }
+    }
     // ComicInfo.xml says a manga reads right to left, and sometimes that it's a webtoon.
     const manga = /<Manga>\s*YesAndRightToLeft\s*<\/Manga>/i.test(info)
     // So do a webtoon's genre and file name; else its pages show it. Read the way its kind reads: a webtoon scrolled down.

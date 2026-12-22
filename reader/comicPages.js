@@ -116,7 +116,9 @@ export class Pages {
         if (this.how.trim) page.trim = trim
         // A comic book's cover is one picture, however its title and boxes happen to fall.
         const cover = page.i === 0 && this.files.length > 8
-        if (this.how.panels) page.panels = cover ? [trim] : panelsOf(g, w, h, trim, this.how.dir === 'rtl')
+        const known = this.loader.panels?.[this.files[page.i]]
+        if (this.how.panels && Array.isArray(known) && known.length > 1) page.panels = known.map(([px, py, pw, ph]) => ({ x: px, y: py, w: pw, h: ph }))
+        else if (this.how.panels) page.panels = cover ? [trim] : panelsOf(g, w, h, trim, this.how.dir === 'rtl')
     }
 
     /** Let go of the pages far from the one in view. */

@@ -12,6 +12,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { startAbsSync } from '@/lib/abs';
+import { pileRouter } from '@/lib/pile';
 import { startReminder } from '@/lib/reminder';
 import { startSync, useSync } from '@/lib/sync';
 import { syncFriendNotes } from '@/lib/friendNotes';
@@ -123,7 +124,7 @@ function Moves() {
 }
 
 /** A page opened again with the same book or shelf, by a second tap before the first had slid in, is the one page:
- * tapping fast never stacks copies of it. */
+ * tapping fast never stacks copies of it. One lower in the pile is pile.ts's to answer. */
 const once = (name: string, params: object) => `${name}:${JSON.stringify(params)}`;
 
 export default function RootLayout() {
@@ -180,7 +181,7 @@ export default function RootLayout() {
                 Back slides it away (Android's own crossfade shows both pages at once, half see-through). Only the
                 reader (which fades in over its book), searches (a layer over what you were on) and the player (rising
                 from the mini player) differ. Reduce motion makes them all a fade. */}
-            <Stack screenOptions={{ headerShown: false, freezeOnBlur: true, contentStyle: { backgroundColor: C.page }, animation: reduced ? 'fade' : 'ios_from_right' }}>
+            <Stack UNSTABLE_router={pileRouter} screenOptions={{ headerShown: false, freezeOnBlur: true, contentStyle: { backgroundColor: C.page }, animation: reduced ? 'fade' : 'ios_from_right' }}>
               <Stack.Screen name="(tabs)" />
               <Stack.Screen name="search" options={{ animation: 'fade' }} />
               <Stack.Screen name="podcast-search" options={{ animation: 'fade' }} />

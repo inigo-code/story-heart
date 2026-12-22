@@ -98,6 +98,8 @@ ol, ul { padding-inline-start: 2.4em !important; }
 .poem { margin-inline-start: min(1.5em, 24px) !important; margin-inline-end: 0 !important; }
 [align="center"] { text-align: center; }
 a:link, a:visited { color: inherit !important; text-decoration-color: ${l.accent}; }
+/* Gutenberg gives many pictures a box of a fixed width, wider than a phone: their captions ran off the page. */
+:is(div, p, figure, span, table, blockquote)[style*="width"] { max-width: 100% !important; }
 img, svg { ${l.dark ? 'filter: brightness(0.86);' : ''} }
 /* A picture book's page (tools/library/make_picturebooks.py): the picture and its words stand together in the screen's
    height, a little above the middle, at any type size; what doesn't fit runs on to the next page. */

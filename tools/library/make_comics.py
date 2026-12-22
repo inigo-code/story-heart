@@ -144,12 +144,14 @@ def nemo_cover(n):
 MIMI = [
     (1329, 2, 'Flowers from the sky, a swarm of worries, and how to become an artist.'),
     (1432, 0, 'A tune that won\'t go away, and two friends who can\'t agree on how fast to run.'),
-    (1710, 2, 'Keep moving, or the feelings catch up.'),
+    (1710, 0, 'Keep moving, or the feelings catch up.'),
     (1906, 1, 'Theories, brands and other things that sounded better in somebody\'s head.'),
     (2438, 2, 'Love, a very heavy balloon, and a good deal of pity.'),
     (2654, 1, 'Focus on yourself, says the wall. Eunice has questions.'),
 ]
 MIMI_EACH = 26
+# Covers whose balloon hangs from the top of the panel, and is left off.
+MIMI_QUIET = {3}
 # Three even panels with a painter's palette or a bag across the gutters, which hides them from mimi_panels().
 MIMI_THIRDS = {1357, 1374, 1452, 1469}
 
@@ -163,25 +165,36 @@ def mimi_books():
 
 
 def mimi_panels(i):
-    """A strip's panels: what stands between its white gutters (its maker's address is written up one of them)."""
+    """A strip's panels, each with where its own colour starts and ends: what stands between the strip's white gutters.
+    A gutter goes with the panel before it, as its maker's address is written up one of them."""
     from PIL import Image
     im = Image.open(next((WORK / 'mimi').glob(f'{i}.*'))).convert('RGB')
-    if i in MIMI_THIRDS:
-        return [im.crop((im.width * k // 3, 0, im.width * (k + 1) // 3, im.height)) for k in range(3)]
+    w = im.width
     # A gutter has no colour from top to bottom, even with black letters in it; a panel always has some.
-    px = im.resize((im.width, 60), Image.BOX).load()
-    white = [sum(max(px[x, y]) - min(px[x, y]) > 14 for y in range(60)) <= 1 for x in range(im.width)]
-    cuts, x = [0], 0
-    while x < im.width:
-        if white[x]:
-            a = x
-            while x < im.width and white[x]:
-                x += 1
-            if x - a >= im.width * 0.004 and a > im.width * 0.1 and x < im.width * 0.95:
-                cuts.append((a + x) // 2)
-        x += 1
-    cuts.append(im.width)
-    return [im.crop((a, 0, b, im.height)) for a, b in zip(cuts, cuts[1:])]
+    px = im.resize((w, 60), Image.BOX).load()
+    white = [sum(max(px[x, y]) - min(px[x, y]) > 14 for y in range(60)) <= 1 for x in range(w)]
+    if i in MIMI_THIRDS:
+        cuts = [0, round(w * 0.338), round(w * 0.6713), w]
+    else:
+        cuts, x = [0], 0
+        while x < w:
+            if white[x]:
+                a = x
+                while x < w and white[x]:
+                    x += 1
+                if x - a >= w * 0.004 and a > w * 0.1 and x < w * 0.95:
+                    cuts.append(x - round(w * 0.001))
+            x += 1
+        cuts.append(w)
+    out = []
+    for a, b in zip(cuts, cuts[1:]):
+        if i in MIMI_THIRDS:
+            left, right = (a + round(w * 0.001) if a else round(w * 0.0055)), (b - round(w * 0.0105) if b < w else round(w * 0.994))
+        else:
+            inked = [x for x in range(a, b) if not white[x]]
+            left, right = inked[0], inked[-1] + 1
+        out.append((im.crop((a, 0, b, im.height)), left - a, right - a))
+    return out
 
 
 def mimi():
@@ -200,15 +213,42 @@ def mimi():
 
 
 def mimi_cover(n):
-    from PIL import Image
+    """One panel on its own flat colour, everybody whole and in the middle, standing on the band."""
+    import numpy as np
+    from PIL import Image, ImageDraw
     i, k, _ = MIMI[n - 1]
-    p = mimi_panels(i)[k]
-    # Inside the panel's own edges.
-    p = p.crop((round(p.width * 0.055), round(p.height * 0.05), round(p.width * 0.93), round(p.height * 0.955)))
-    h = round(p.width * 1.245) + 2
-    out = Image.new('RGB', (p.width, h), p.getpixel((p.width // 2, 3)))
-    out.paste(p, (0, h - p.height))
-    return banded(out, 0, 0, p.width, 'Mimi & Eunice', n)
+    p, left, right = mimi_panels(i)[k]
+    a = np.asarray(p.convert('RGB')).astype(float)
+    mid = a[round(p.height * 0.1):round(p.height * 0.5), left + 20:right - 20]
+    ground = np.median(mid.reshape(-1, 3), axis=0)
+    # The panel's own edges, found by its colour. The first book's figures stand a hair over theirs: there the white
+    # paper takes the panel's colour and the ink stays.
+    ys, xs = np.nonzero(np.abs(a - ground).max(axis=2) < 12)
+    top, bottom, lo, hi = ys.min() + 3, ys.max() - 2, xs.min() + 3, xs.max() - 2
+    over = round(p.width * 0.012) if n == 1 else 0
+    for side in (slice(max(0, lo - over), lo), slice(hi, hi + over)):
+        a[:, side] = ground * (a[:, side].min(axis=2, keepdims=True) / (ground.min() * 0.8)).clip(0, 1)
+    a = a[top:bottom, max(0, lo - over):hi + over]
+    if n in MIMI_QUIET:
+        # Words that hang from the top of the panel would be cut by the taller cover: the balloon goes.
+        m = Image.fromarray(((np.abs(a - ground).max(axis=2) > 6) * 255).astype('uint8')).convert('L')
+        for x in range(0, m.width, 2):
+            if m.getpixel((x, 0)) == 255:
+                ImageDraw.floodfill(m, (x, 0), 128)
+        balloon = np.asarray(m) == 128
+        # And all inside it: the letters.
+        for y in range(balloon.shape[0]):
+            on = np.nonzero(balloon[y])[0]
+            if len(on):
+                a[y, max(0, on.min() - 2):on.max() + 3] = ground
+    ink = np.nonzero((np.abs(a - ground).max(axis=2) > 40).sum(axis=0) > 2)[0]
+    first, last = ink.min(), ink.max() + 1
+    p = Image.fromarray(a.clip(0, 255).astype('uint8'))
+    w = max(round((last - first) * 1.14), round(p.width * 0.72))
+    h = round(w * 1.245) + 2
+    out = Image.new('RGB', (w, h), tuple(int(v) for v in ground))
+    out.paste(p.crop((first, 0, last, p.height)), ((w - (last - first)) // 2, h - p.height))
+    return banded(out, 0, 0, w, 'Mimi & Eunice', n)
 
 
 # The old series: each issue's year, the line under it, and `w`, the width asked for when a scan is needlessly large.

@@ -78,11 +78,21 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   2. their covers, from `..\Sites\Story Heart\covers` (publish_heartapps.py); 3. the code (push); 4. What's new 34 over the air;
   5. a new build for Play's closed test, which alone brings the widget (it changes the fingerprint: add the new runtime to `..\Tools\expo\ota-apps.json`). `dist/storyheart-1.0.3.aab`
   (versionCode 12) was never uploaded and is out of date: build again.
+- **Blank app, fixed (2026-12-23; in What's new 34; the fault is in every version out so far).** Opening a page that was already lower in the pile (book 1, book 2, book 1 again) made the router pull it out of the
+  middle and put it on top. Android's side sometimes couldn't re-attach it ("addViewAt: cannot insert view"), and React Native shut down to a white page. `src/lib/pile.ts`, given to the root Stack as
+  `UNSTABLE_router`, never lifts a page: a book, diary or shelf page opens as a new one, and the reader and the player go back down to the one already open. `node tools/pile-test.mts` checks it against the real
+  router; check it again after every Expo Router update, since the prop's name says it may go.
+- **A book that wouldn't open, once (2026-12-23; in What's new 34).** Pride and Prejudice said "This book didn't open" on the emulator though its file was whole; it never happened again in seven tries, so the cause isn't proven.
+  The likely one, closed: when Android drops the page's process as a book opens, the old opening went on pouring into the new page (`run` in `read/[id].tsx`). A book that fails is now also tried once more on a
+  fresh page before the message, and Try again always starts on a fresh page. Tested by killing the page's process at seven moments and with a cut-off file.
+- **Captions off the page, fixed:** Gutenberg gives pictures boxes of a fixed width (550 px); `reader/main.js` keeps them to the page.
 - **Home-screen widget (2026-12-23; in What's new 34, needs a build).** `src/widget/`: the book being read (cover, title, how far), the streak and Sudar, who sleeps when there's no
   book. One size, resized from 2 to 4 cells across; a tap opens the book. No book is named while App lock is on (checked in the code only). Settings has "Home-screen widget", which opens Android's own
   add sheet; hidden in an app without the native half. The library's `flex` takes whole numbers only (a fraction becomes 0). Seen on the emulator in English and Tamil, at 1.5 times
   the text size and empty. The Premium plan lists a widget among its extras: free until Premium is on sale, and Inigo's to decide then.
 - **Little Nemo and Mimi & Eunice (2026-12-23; in What's new 34).** Both made by `make_comics.py` (`NEMO`, `MIMI`) and packed by `comics-work/pack_nemo.py` and `pack_mimi.py`.
+  - **Panels in the file:** the gaps between Nemo's panels are too thin for the phone to find in its small copy of a page, so `comics-work/nemo_panels.py` finds them here at full size (hand layouts in `ROWS` and
+    `BOXES`; every page checked by eye) and each book carries a `panels.json` (file name to boxes), which the reader (`reader/comic.js`, `comicPages.js`) takes before looking for itself.
   - **Little Nemo:** 60 Sundays, 14 January 1906 to 28 April 1907, 12 to a book, whole pages 1600 px wide (zoom or panel by panel to read the words). Left out for racist caricature:
     7 January, 23 and 30 September, 11 and 25 November 1906, and everything from May 1907 on (the jungle story and the Imp, who stays for years). When GitHub is slow they come from Wikimedia Commons.
   - **Mimi & Eunice:** 156 strips picked by hand, 26 to a book, each strip's panels one under the other. CC BY-SA 3.0 (said on the site's About page); she asks that whoever changes them says so, and each
@@ -115,7 +125,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   Panel by panel was measured on all 1,058 packed pages (`reader/comicLook.js`): a cut with ink near both ends runs through a
   panel's frame, so it's a balloon, not a gutter; panels are put in reading order after the cutting; a cover is one picture; a
   mid-tone edge is art, not paper. Text pages still cut into paragraphs, and a few crowded or round-panelled pages cut oddly.
-  The gesture tests need the Browser pane showing: hidden, its animations stall and they fail.
+  The gesture tests: run them in a headless Chrome of their own. The Browser pane is slowed to one timer a second whenever the Claude window is covered, and then 14 of the 36 fail for no fault of the reader.
   Done since (above): Inigo asked where nos. 1 to 10 are (2026-12-22). They're on the Archive (Smash 1 to 16; Crack 1 to 9, 11, 13 to 15;
   1939 to 1941): Bozo the Robot, Black Condor, the Clock, Alias the Spider. Look for caricatures (a turbaned villain is on Crack 8's cover),
   and leave out Jane Arden and Ned Brant (newspaper strips, with a copyright of their own). The Archive's Smash 3 is a second copy of no. 4.

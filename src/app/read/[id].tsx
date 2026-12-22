@@ -133,6 +133,10 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
   const busy = useDownloads().busy(b.id);
   const active = useRef(0);
   const started = useRef(false);
+  /** Which opening is on: one overtaken by a fresh page stops, so its book never pours into the new page. */
+  const run = useRef(0);
+  /** A book that won't open is tried once more on a fresh page before anything is said. */
+  const triedAgain = useRef(false);
   /** Pages turned since the last jump, or since the book opened. */
   const turned = useRef(0);
   // Read aloud keeps the reader awake and counting minutes, like turning pages does.
@@ -165,9 +169,16 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
   }, [b]);
   // A fresh page opens the book again, at the reader's place.
   const reopen = () => {
+    run.current++;
     started.current = false;
     setPageReady(false);
     setPhase('opening');
+  };
+  const failed = () => {
+    if (triedAgain.current) return setPhase('failed');
+    triedAgain.current = true;
+    reopen();
+    view.current?.reload();
   };
   const retry = () => {
     // The reader's own file is the only copy: never removed to try again, only opened again on a fresh page.
@@ -180,8 +191,9 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
     // A book that came down but wouldn't open is fetched again.
     if (phase === 'failed') {
       removeDownload(b.id);
-      started.current = false;
       setFileReady(false);
+      reopen();
+      view.current?.reload();
     }
     setPhase('getting');
     download(b).then(settle);
@@ -192,8 +204,11 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
     const h = view.current;
     if (!pageReady || !fileReady || !h || started.current) return;
     started.current = true;
+    const turn = ++run.current;
+    const on = () => run.current === turn;
     (async () => {
       const css = await readerFontCSS();
+      if (!on()) return;
       if (Platform.OS === 'web') h.send({ cmd: 'fonts', css });
       else {
         for (let i = 0; i < css.length; i += 512 * 1024) h.part(css.slice(i, i + 512 * 1024));
@@ -217,10 +232,11 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
         h.send({ cmd: 'open', name, bytes, cfi, meta, comic: pos?.comic, comicLook });
       } else {
         const name = kind(isZipBook(b.id));
-        await readBookParts(b.id, (p) => h.part(p));
+        await readBookParts(b.id, (p) => on() && h.part(p));
+        if (!on()) return;
         h.send({ cmd: 'open', name, cfi, meta, comic: pos?.comic, comicLook });
       }
-    })().catch(() => setPhase('failed'));
+    })().catch(() => on() && failed());
     // The look is sent again whenever it changes (below); this runs once.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pageReady, fileReady, b.id]);
@@ -328,6 +344,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
       case 'gone':
         return reopen();
       case 'opened': {
+        triedAgain.current = false;
         setToc(m.toc);
         setComic(!!m.comic);
         setComicHow(m.comicDir ? { dir: m.comicDir === 'rtl' ? 'rtl' : 'ltr', strip: !!m.comicStrip } : null);
@@ -463,7 +480,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
       case 'aloud-end':
         return aloud.onPage(m);
       case 'error':
-        if (m.what === 'open') setPhase('failed');
+        if (m.what === 'open') failed();
         if (m.what.startsWith('aloud')) aloud.stop();
         if (m.what === 'search') setSearch((s) => (s ? { ...s, done: true } : s));
         return;
