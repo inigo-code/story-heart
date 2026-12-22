@@ -235,7 +235,13 @@ Good, with care:
    - **Little Nemo in Slumberland** (Winsor McCay, died 1934; public domain): Wikimedia Commons has 249 different Sundays of 1906 to 1911 at 1500 px
      wide or more, about 218 MB, by year (`Category:Little Nemo in Slumberland, 1908`). Whole newspaper pages: beautiful, but the words need zoom,
      so cut them into rows or panels. Look at each: leave out those with racist caricatures (the Imp). 1905 and 1910's second half are missing.
-   - **Krazy Kat** (George Herriman, died 1944): 48 pages on Commons, mixed quality; later.
+   - **NASA's First Woman**, a modern graphic novel: issue 1 (44 pages, 81 MB) and 2 (52 pages, 96 MB) as PDFs on Commons, public domain (PD NASA); and
+     the **Apollo 12 comic book** (46 pages). NASA's rule: nothing may suggest it endorses the app, and its logo isn't ours to use. Make them smaller.
+   - **Mimi & Eunice** (Nina Paley, CC BY-SA, said on mimiandeunice.com's About): 563 posts, three-panel strips 1800 px wide. For grown-ups, some on
+     politics and religion: pick by hand, about 100 to 150.
+   - **Krazy Kat** (George Herriman, died 1944; public domain): 48 pages on Commons, 1916 on, mixed quality; same cutting as Little Nemo.
+   - Not taken: CISA's graphic novels (archived, American election politics); golden-age books such as Zip Comics and Joe Louis (free in the USA for want
+     of renewal, not clearly so in India); the Internet Archive's Tamil comics (Lion, Muthu, Rani: still in copyright). No openly licensed Tamil comic found.
    - Not settled: **Digital Comic Museum** and **Comic Book Plus** (no clear terms found on reusing their scans). Wuffle's site is gone.
 7. **Indian writers in English on Wikisource** (Tagore's translations, Sarojini Naidu, Toru Dutt; CC BY-SA
    transcriptions), where Gutenberg lacks them.
