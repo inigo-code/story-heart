@@ -227,7 +227,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   Download to credentials.json); `credentials.json` and `credentials/` stay out of git. Checked: one signer, the upload key `04b94ca6…8c29883f`,
   four ABIs, all four local modules in the dex, the production channel header, What's new 26 inside and no made-up friends. Runtime
   `f2c7115f` (in `assets/fingerprint`), added to `ota-apps.json` for preview and production. Play notes: `..\Tools\expo\play-notes\story-heart-1.0.3.txt`.
-  Production access was applied for at 19:22 with Inigo's OK (answers in store/play-console.md section 6); Google emails the result.
+  Production access was applied for at 19:22 with Inigo's OK (answers in store/play-console.md section 6); Google emails the result. **Answer 2026-12-22: 14 more days of testing, apply again from 2027-01-05** (why, and what to do differently: the same section).
 
 - **Sent 2026-12-20 (What's new 26, `7c4aea3`; production groups 41b1100f and de944521): Friends on Home, quick picture books, Sudar put right.**
   - **Friends on Home** (Inigo: "just like in watch heart"): a Friends icon at the top with how many are new (`FriendsButton`), and one row of

@@ -152,7 +152,7 @@ GitHub release (`storyheart.apk`), update the F-Droid repo, then the sites.
    with two accounts (`supabase/friends2.sql`), auto-download over real Wi-Fi, TalkBack on Sudar and badges.
 2. **Friends' comments, cheers, badges and favourites are on** since `supabase/friends3.sql` was run on 2026-12-22 (privacy page published before it).
    Not yet tried between two real accounts. Report and Block are built (What's new 28) and on since Inigo ran `supabase/friends4.sql` on 2026-12-22. They were needed before Play production (HANDOFF.md, top of Open work). `supabase/sync2.sql` was run by Inigo on 2026-12-22.
-3. **Play:** production access applied for 2026-12-21; when Google says yes, 1.0.3's bundle goes to production (ask Inigo first). The feature
+3. **Play:** production access applied for 2026-12-21; on 2026-12-22 Google asked for 14 more days of testing (apply again from 2027-01-05, `store/play-console.md` section 6); when Google says yes, 1.0.3's bundle goes to production (ask Inigo first). The feature
    graphic and eight phone pictures were remade 2026-12-22 (`store/graphics`) and are not on Play yet.
 4. **Premium in 1.1:** Inigo's plan is in `..\Premium plan.md` (one-time, monthly and yearly, patron badges, RevenueCat,
    Play only). It overrides PLAN.md's older Premium lines.

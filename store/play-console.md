@@ -70,6 +70,15 @@ older students reading English or Tamil, and parents reading with children; valu
 installs in year one: 0 to 10K; changes: covers, picture books, Little libraries, friends on Home, Tamil at large text; readiness:
 14 days of daily use, every screen checked in both looks, both languages, small phones and 200% text.
 
+**Answer, 2026-12-22 at 22:31: more testing needed.** Google's email gives "possible reasons", not one certain reason: testers not engaged,
+or feedback not gathered and acted on through updates. 14 more days with 12 testers from the review: apply again from 2027-01-05, 22:31, at the
+earliest. Weak spots of the first try: only two versions went through Play's test (7, then 10 on 2026-12-10), as everything since went over the
+air, which Play may not count; testers' use and feedback were written from our notes, not from testers; installs were 10 to 13 a day, on the edge of 12.
+For the second try (Google's guidance, support answer 14151465): a new version through Play's closed test about weekly; testers use many parts of
+the app and send private feedback on its Play page (Monitor and improve > Ratings and reviews > Testing feedback) or by email; keep each
+tester's words, date and what was changed in a list; well over 12 active; the answers then name real feedback and the version that fixed it.
+Never write tester feedback or use from our own notes again.
+
 ### 7. Production release
 
 Test and release → **Production** → countries → Create new release → **Add from library** → notes → **Start
