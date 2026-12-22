@@ -82,8 +82,9 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
     to be friends. Unblock at the foot of Friends, "Blocked people". `ui/safety.tsx`; `blockPerson`, `report`, `canReport` in `friends.ts`.
   - **Server: `supabase/friends4.sql`, run 2026-12-22.** Block is both ways and never told: comments, people you may know, asks, codes, goals together.
     A report keeps the server's own copy of the words (table `content_reports`; set `handled_at` when dealt with).
-  - **To be told of a report:** `reports_open()` answers a number to anyone. The daily keep-alive in the private `prompt-heart-backups` repo could
-    ask it and fail when it isn't 0, so GitHub emails Inigo. Not done: ask first.
+  - **To be told of a report:** `story-heart-reports.yml` in the private `prompt-heart-backups` repo asks `reports_open()` every morning (about 09:11 IST)
+    and fails on the job "A report is waiting" when it isn't 0, so GitHub emails Inigo, daily until `handled_at` is filled in. Added 2026-12-22; run
+    once for real (passed) and once as a test (its Run workflow has a test box).
   - **Tested:** 23 checks of the SQL on this computer (`tools/server-test`), the app on the emulator with made-up people, 200% text. Not with two real
     accounts, nor on a phone.
 - **Settings page and badge case (2026-12-22; What's new 28).** Inigo: "Why there is no separate settings page", and the badges were
