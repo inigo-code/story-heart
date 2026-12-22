@@ -1,3 +1,4 @@
+import { libraryReady } from '@/lib/catalog';
 import { idleFor, whenShown } from '@/lib/start';
 import { useRouter } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
@@ -110,7 +111,8 @@ function TabBar({ state, navigateToTab }: BarProps) {
     let t: ReturnType<typeof setTimeout> | undefined;
     const next = () => {
       t = setTimeout(() => {
-        if (!idleFor(2500)) return next();
+        // Library waits for its books, made a part at a time (warmLibrary): drawn before, it made them all at once.
+        if (!idleFor(2500) || (left[i] === '/library' && !libraryReady())) return next();
         try {
           router.prefetch(left[i]!);
         } catch {

@@ -8,7 +8,11 @@ main site (Gutenberg's robot policy), for example:
 
 into a folder of its own, then run from the project folder:
 
-    python -I tools/library/make_gutenberg.py <path to rdf-files.tar.bz2>
+    python -I tools/library/make_gutenberg.py <path to rdf-files.tar.bz2> <recordings.json>
+
+The records are read once (some minutes) into a .records.json beside the archive, so changing a rule and running again
+takes seconds. recordings.json is LibriVox's list, saved by make_librivox.py --save (run that first, then this, then
+make_librivox.py again to match the new books).
 
 A book is offered only when everything about it is clear:
   - English text, "Public domain in the USA." in its record, and an EPUB 3 to read in the app;
@@ -17,7 +21,13 @@ A book is offered only when everything about it is clear:
     Someone with no death year counts only when born long enough ago (BORN_BY). "Anonymous" counts only beside a
     named, dated person (which dates the edition); "Various" (magazines, collections) never does;
   - not a reference work, a report, erotica or an index, and no slur in its title.
-Editions of one book (the same title give or take a leading article, by the same author) keep the most downloaded. The TOP most downloaded are kept, most downloaded first.
+Editions of one book (the same title give or take a leading article, by the same author) keep the most downloaded.
+ANCIENT lists, by number, the old classics the rules would drop only because their author has no dates in the catalogue
+(Laozi, Sun Tzu) or isn't named (the Gita): everyone since is still checked.
+
+Which are kept, up to TOP, most downloaded first: every book already in the library (a reader's diary may hold it), then
+the ANCIENT ones, those with a LibriVox recording, the thin genres' (THIN) up to FLOOR each, and the most downloaded of
+the rest. A volume out of a set (ODD_VOLUME) comes in only if it's already here.
 
 The app downloads each book from the mirror too (src/lib/catalog.ts pgEpub): Gutenberg's terms keep apps off
 www.gutenberg.org's book files.
@@ -40,7 +50,22 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 OUT = os.path.join(ROOT, 'src', 'lib', 'gutenberg.json')
 
-TOP = 5000
+TOP = 15000
+# Genres with few books take their most downloaded up to FLOOR before the rest are filled by downloads alone.
+FLOOR = 800
+# number: who wrote it, as a reader knows them.
+ANCIENT = {
+    44024: 'Sun Tzu',
+    216: 'Laozi',
+    2017: 'The Buddha',
+    2388: 'Vyasa',
+    3283: 'Anonymous',
+    2526: 'Patanjali',
+    59709: 'Zhuangzi',
+}
+# The names readers look for them by, where Gutenberg's title is another.
+ANCIENT_TITLES = {44024: 'The Art of War', 216: 'Tao Te Ching', 2017: 'The Dhammapada', 2388: 'The Bhagavad Gita', 59709: 'Chuang Tzu'}
+ODD_VOLUME = re.compile(r'\b(vol(ume|\.)?|part|book|tome|no\.|number|issue|series)\s*\.?\s*([0-9]+|[ivxl]+\b)', re.I)
 YEAR = datetime.date.today().year
 # Copyright runs to the end of the 70th year after death (EU); India's 60 years end sooner.
 CUTOFF = YEAR - 71
@@ -49,6 +74,8 @@ BORN_BY = CUTOFF - 110
 ABOUT_MAX = 300
 # Above this the illustrated EPUB is too much to download for a phone; the text-only one is used instead.
 IMAGES_MAX_KB = 8 * 1024
+# A text this long (its EPUB without pictures) is a whole novel.
+YOUNG_ADULT_KB = 160
 SMALL_WORDS = {'a', 'an', 'the', 'and', 'but', 'or', 'nor', 'for', 'of', 'on', 'in', 'at', 'to', 'by', 'with', 'from', 'as', 'into', 'upon', 'vs'}
 RANKS = {'Emperor', 'Empress', 'King', 'Queen', 'Pope', 'Earl', 'Duke', 'Duchess', 'Baron', 'Baroness', 'Viscount', 'Marquis', 'Count', 'Countess', 'Prince', 'Princess', 'Bishop', 'Archbishop', 'Cardinal'}
 ABBREVIATIONS =re.compile(r'(\b(Mr|Mrs|Ms|Dr|St|Mt|Jr|Sr|Capt|Col|Gen|Lt|Rev|Prof|Hon|Gov|Sgt|vs|No|Vol|ca)|\b[A-Z])\.$')
@@ -66,8 +93,10 @@ TAGS = [
     'Literary fiction', 'Mystery & thriller', 'Romance', 'Science fiction', 'Fantasy', 'Horror', 'Historical fiction',
     'Adventure', 'Classics', 'Short stories', 'Poetry', 'Children’s', 'Self-help', 'Business & money',
     'Biography & memoir', 'History', 'Science & nature', 'Psychology', 'Philosophy', 'Spirituality & religion',
-    'Health & wellness', 'True crime', 'Travel', 'Politics & society',
+    'Health & wellness', 'True crime', 'Travel', 'Politics & society', 'Young adult',
 ]
+
+THIN = ('Self-help', 'Business & money', 'Psychology', 'Health & wellness', 'True crime', 'Horror', 'Science fiction', 'Fantasy', 'Politics & society', 'Young adult')
 
 LEAVE_OUT_CATEGORIES = {
     'Category: Encyclopedias/Dictionaries/Reference',
@@ -77,6 +106,23 @@ LEAVE_OUT_CATEGORIES = {
 }
 # Slurs that some old titles carry; such a book isn't offered.
 SLURS = re.compile(r'\b(nigger|niggers|nigga|coon|coons|darkey|darkeys|darky|jap|japs|chink|chinks|savages?)\b', re.I)
+
+# Never offered, though free (2026-12-22): works that preach hatred of a people, or argue for slavery or for breeding and
+# sterilising people; and old medical and legal writing on suicide and sex, wrong and harmful as advice. Books that answer
+# them (Chesterton on eugenics, Bernstein on the Protocols, Douglass on lynching) stay.
+NEVER = {
+    37539,  # The International Jew
+    26240, 54765, 48089, 49648, 50898,  # The Clansman, The Leopard's Spots, The Fall of a Nation, Red Rock, Paul Rundel (the Ku Klux Klan as heroes)
+    68185, 60145, 37408,  # The Passing of the Great Race, The Conquest of a Continent, The Rising Tide of Color
+    61063, 25277, 35481, 47422, 11490, 70834,  # for slavery, or for its ideas of race
+    904,  # Her Father's Daughter (against the Japanese)
+    61729,  # Sex and Character
+    35244, 42913, 47976, 16254,  # for eugenics
+    5734,  # Life in the Grey Nunnery (a hoax against Catholics)
+    58766, 50907, 27752, 57459, 61621, 65003, 66693, 67557, 68077,
+}
+NEVER_SUBJECTS = re.compile(r'^(Slavery -- Justification|White supremacy|Suicide( --|$)|Masturbation|Sexually transmitted diseases)', re.I)
+ANSWERS = {19200}  # books against such things, whatever their headings
 
 
 def text(el, path):
@@ -196,7 +242,7 @@ def kind_of(cats, subjects):
     return 'Non-fiction'
 
 
-def tags_of(cats, shelves, subjects):
+def tags_of(cats, shelves, subjects, text_kb=0):
     subj = ' | '.join(subjects).lower()
     shelf = ' | '.join(shelves).lower()
     has = lambda *names: any(c in cats for c in names)  # noqa: E731
@@ -224,8 +270,6 @@ def tags_of(cats, shelves, subjects):
         out.add('Poetry')
     if has('Category: Children & Young Adult Reading') or 'juvenile' in subj or "children's" in subj:
         out.add('Children’s')
-    if any(w in subj for w in ('success', 'conduct of life', 'self-actualization', 'self-realization', 'new thought', 'self-culture')):
-        out.add('Self-help')
     if has('Category: Business/Management', 'Category: Economics'):
         out.add('Business & money')
     # 'Autobiographical fiction' is a novel, not a memoir.
@@ -244,12 +288,38 @@ def tags_of(cats, shelves, subjects):
         out.add('Spirituality & religion')
     if has('Category: Health & Medicine', 'Category: Nutrition'):
         out.add('Health & wellness')
-    if 'trials (murder)' in subj or 'murder -- case studies' in subj or 'criminals -- biography' in subj:
-        out.add('True crime')
     if has('Category: Travel Writing') or 'description and travel' in subj:
         out.add('Travel')
     if has('Category: Politics', 'Category: Sociology'):
         out.add('Politics & society')
+    if not fiction:
+        # The subjects name these more often than Gutenberg's categories do: by a heading's main part ("Character", never
+        # "Lear, King (Legendary character)"), or by its last ("Women -- Conduct of life"). Plays and verse aren't these.
+        made_up = has('Category: Plays/Films/Dramas', 'Category: Poetry') or 'drama' in subj
+        heads = [] if made_up else [h.lower() for h in subjects if not re.search(r'poetry|drama|romances|in literature|legends|juvenile literature', h, re.I)]
+        first = lambda rule: any(re.match(rule, h) for h in heads)  # noqa: E731
+        last = lambda rule: any(re.search(r' -- (' + rule + r')( -- .*)?$', h) for h in heads)  # noqa: E731
+        if first(r'(business|success in business|finance|money|banks and banking|sales|selling|advertising|accounting|investments|saving and|thrift|capitalists|commerce)\b'):
+            out.add('Business & money')
+        if first(r'((\w+ )?psychology|dreams|memory|hypnotism|mind and body|mental healing|attention|emotions)\b') or last('psychology|psychological aspects'):
+            out.add('Psychology')
+        if first(r'((\w+ )?hygiene|(public |mental )?health(?! resorts)|diet|exercise|physical (fitness|education)|nutrition|nursing|sleep|vegetarian\w*|beauty, personal)\b(?!s)') or last('(mental )?health and hygiene|care and hygiene|nutrition|health aspects'):
+            out.add('Health & wellness')
+        if first(r'(crime|criminals|murder|murderers|trials \((murder|witchcraft|treason)\)|trials --|trials$|swindlers|outlaws|brigands|pirates|poisoning|executions|prisons --|prisons$|detectives|police)') and not has('Category: Religion/Spirituality'):
+            out.add('True crime')
+        if first(r'(conduct of life|new thought|success|self-(culture|actualization|realization|control|reliance|esteem|confidence)|happiness|character( --|$)|etiquette|mental discipline|friendship|contentment|time management|maxims|courtesy|courage|ambition)\b') and 'children’s' not in {t.lower() for t in out} or last('conduct of life'):
+            out.add('Self-help')
+    else:
+        out.discard('True crime')
+        if any(w in subj for w in ('interplanetary', 'time travel', 'utopias', 'dystopia', 'mars (planet)', 'moon -- fiction', 'end of the world', 'extraterrestrial')):
+            out.add('Science fiction')
+        if any(w in subj for w in ('fairies', 'magic --', 'imaginary places', 'wizards', 'dragons', 'arthurian romances')):
+            out.add('Fantasy')
+        if 'juvenile fiction' not in subj and any(w in subj for w in ('supernatural', 'vampires', 'occult fiction', 'paranormal fiction', 'haunted', 'werewolves', 'monsters')):
+            out.add('Horror')
+        # A whole novel written for the young (not a picture book or a first reader): Henty, Alger, Alcott.
+        if 'juvenile fiction' in subj and text_kb >= YOUNG_ADULT_KB:
+            out.add('Young adult')
     if fiction:
         # Novels about success or conduct are not self-help books.
         out.discard('Self-help')
@@ -282,6 +352,18 @@ def about_of(summary):
     return out or sentences[0][: ABOUT_MAX - 1].rsplit(' ', 1)[0] + '…'
 
 
+def records(path):
+    """What the rules need from each English text's record, kept beside the archive after the first reading."""
+    kept = path + '.records.json'
+    if not os.path.exists(kept):
+        rows = [x for x in map(record_of, read(path)) if x]
+        with open(kept + '.part', 'w', encoding='utf-8') as f:
+            json.dump(rows, f, ensure_ascii=False)
+        os.replace(kept + '.part', kept)
+    with open(kept, encoding='utf-8') as f:
+        return json.load(f)
+
+
 def read(path):
     with tarfile.open(path, 'r|bz2') as tar:
         for member in tar:
@@ -294,30 +376,52 @@ def read(path):
                 continue
 
 
-def book_of(root):
+def record_of(root):
     ebook = root.find('pgterms:ebook', NS)
     if ebook is None:
-        return None, 'no record'
+        return None
     number = int(re.sub(r'\D', '', ebook.get(RDF + 'about', '')) or 0)
     if values(ebook, 'dcterms:type/rdf:Description/rdf:value') != ['Text']:
-        return None, 'not text'
+        return None
     if values(ebook, 'dcterms:language/rdf:Description/rdf:value') != ['en']:
-        return None, 'not English'
-    if not text(ebook, 'dcterms:rights').startswith('Public domain in the USA'):
-        return None, 'copyright in the US'
-    title = text(ebook, 'dcterms:title')
-    if not title or title.startswith('Index of') or SLURS.search(title):
-        return None, 'title'
-    shelves = values(ebook, 'pgterms:bookshelf/rdf:Description/rdf:value')
-    cats = {s for s in shelves if s.startswith('Category:')}
-    if cats & LEAVE_OUT_CATEGORIES:
-        return None, 'kind left out'
+        return None
     sizes = {}
     for f in ebook.findall('dcterms:hasFormat/pgterms:file', NS):
         about = f.get(RDF + 'about', '')
         for fmt in ('epub3.images', 'epub.noimages'):
             if about.endswith(f'/ebooks/{number}.{fmt}'):
                 sizes[fmt] = round(int(text(f, 'dcterms:extent') or 0) / 1024)
+    people = []
+    for child in ebook:
+        agent = child.find('pgterms:agent', NS)
+        if agent is not None:
+            role = 'author' if child.tag.endswith('}creator') else 'translator' if child.tag == '{%s}trl' % MARCREL else 'other'
+            people.append([role, *person_ok(agent)])
+    return {
+        'n': number,
+        'title': text(ebook, 'dcterms:title'),
+        'rights': text(ebook, 'dcterms:rights'),
+        'shelves': values(ebook, 'pgterms:bookshelf/rdf:Description/rdf:value'),
+        'subjects': values(ebook, 'dcterms:subject/rdf:Description/rdf:value'),
+        'sizes': sizes,
+        'people': people,
+        'summary': text(ebook, 'pgterms:marc520'),
+        'downloads': int(text(ebook, 'pgterms:downloads') or 0),
+    }
+
+
+def book_of(rec):
+    number, title, sizes = rec['n'], rec['title'], rec['sizes']
+    if not rec['rights'].startswith('Public domain in the USA'):
+        return None, 'copyright in the US'
+    if not title or title.startswith('Index of') or SLURS.search(title):
+        return None, 'title'
+    if number in NEVER or (number not in ANSWERS and not is_fiction(rec['subjects']) and any(NEVER_SUBJECTS.search(x) for x in rec['subjects'])):
+        return None, 'never offered'
+    shelves = rec['shelves']
+    cats = {s for s in shelves if s.startswith('Category:')}
+    if cats & LEAVE_OUT_CATEGORIES:
+        return None, 'kind left out'
     if sizes.get('epub3.images') and sizes['epub3.images'] <= IMAGES_MAX_KB:
         kb, plain = sizes['epub3.images'], 0
     elif sizes.get('epub.noimages'):
@@ -326,59 +430,83 @@ def book_of(root):
         return None, 'no EPUB'
 
     authors, translators, dated, anonymous = [], [], False, False
-    for child in ebook:
-        agent = child.find('pgterms:agent', NS)
-        if agent is None:
+    for role, name, ok, has_date in rec['people']:
+        if number in ANCIENT and role == 'author' and not has_date:
             continue
-        name, ok, has_date = person_ok(agent)
         if ok is False:
             return None, 'a person in copyright or undated'
         if ok is None:
             anonymous = True
         dated = dated or has_date
-        if child.tag.endswith('}creator') and ok:
+        if role == 'author' and ok:
             authors.append(display_name(name))
-        elif child.tag == '{%s}trl' % MARCREL and ok:
+        elif role == 'translator' and ok:
             translators.append(display_name(name))
     # Nobody dated (only "Anonymous", or no one at all): the edition's age can't be told.
     if not dated:
         return None, 'undated'
+    if number in ANCIENT:
+        authors = [ANCIENT[number]]
     if not authors:
         authors = ['Anonymous'] if anonymous else []
     if not authors:
         return None, 'no author'
 
-    subjects = values(ebook, 'dcterms:subject/rdf:Description/rdf:value')
+    subjects = rec['subjects']
     author = authors[0] if len(authors) == 1 else f'{authors[0]} and {authors[1]}' if len(authors) == 2 else f'{authors[0]} and others'
     return {
         'n': number,
-        'title': short_title(title),
+        'title': ANCIENT_TITLES.get(number) or short_title(title),
+        'odd': bool(ODD_VOLUME.search(title)),
         'author': author,
         'translator': ', '.join(translators[:2]),
         'kind': kind_of(cats, subjects),
-        'tags': tags_of(cats, shelves, subjects),
-        'about': about_of(text(ebook, 'pgterms:marc520')),
+        'tags': tags_of(cats, shelves, subjects, sizes.get('epub.noimages') or 0),
+        'about': about_of(rec['summary']),
         'kb': kb,
         'plain': plain,
-        'downloads': int(text(ebook, 'pgterms:downloads') or 0),
+        'downloads': rec['downloads'],
     }, 'kept'
 
 
+def choose(books, here, heard):
+    kept = {b['n'] for b in books if b['n'] in here or b['n'] in ANCIENT}
+    whole = [b for b in books if not b['odd']]
+    kept |= {b['n'] for b in whole if b['n'] in heard}
+    for t in THIN:
+        i = TAGS.index(t)
+        have = sum(1 for b in books if b['n'] in kept and i in b['tags'])
+        kept |= {b['n'] for b in [b for b in whole if i in b['tags'] and b['n'] not in kept][: max(0, FLOOR - have)]}
+    for b in whole:
+        if len(kept) >= TOP:
+            break
+        if b['tags']:
+            kept.add(b['n'])
+    return [b for b in books if b['n'] in kept]
+
+
 def main() -> None:
-    if len(sys.argv) < 2 or not os.path.exists(sys.argv[1]):
-        sys.exit('Give the path to rdf-files.tar.bz2, downloaded from a Gutenberg mirror (see the top of this file).')
+    if len(sys.argv) < 3 or not all(os.path.exists(p) for p in sys.argv[1:3]):
+        sys.exit('Give the paths to rdf-files.tar.bz2, downloaded from a Gutenberg mirror, and to recordings.json (see the top of this file).')
     counts: dict[str, int] = {}
     best: dict[tuple[str, str], dict] = {}
-    for root in read(sys.argv[1]):
-        b, why = book_of(root)
+    with open(OUT, encoding='utf-8') as f:
+        here = {row[0] for row in json.load(f)['books']}
+    with open(sys.argv[2], encoding='utf-8') as f:
+        heard = {int(m.group(1)) for r in json.load(f) if r.get('language') == 'English' and int(r.get('totaltimesecs') or 0) >= 600
+                 and (m := re.search(r'gutenberg\.(?:org|net)/(?:etext|ebooks|files)/(\d+)', r.get('url_text_source') or ''))}
+    for rec in records(sys.argv[1]):
+        b, why = book_of(rec)
         counts[why] = counts.get(why, 0) + 1
         if not b:
             continue
         # Editions of one book: the same title, give or take a leading article, by the same author.
         key = (re.sub(r'[^a-z0-9]', '', re.sub(r'^(the|a|an)\s+', '', b['title'].lower())), b['author'].lower())
-        if key not in best or b['downloads'] > best[key]['downloads']:
+        # An edition already in the library stays, then the one with a recording, then the most downloaded.
+        rank = lambda x: (x['n'] in here, x['n'] in ANCIENT, x['n'] in heard, x['downloads'])  # noqa: E731
+        if key not in best or rank(b) > rank(best[key]):
             best[key] = b
-    books = sorted(best.values(), key=lambda b: -b['downloads'])[:TOP]
+    books = choose(sorted(best.values(), key=lambda b: -b['downloads']), here, heard)
     out = {
         'made': datetime.date.today().isoformat(),
         'cutoff': CUTOFF,

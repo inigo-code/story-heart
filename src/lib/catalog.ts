@@ -28,6 +28,8 @@ export type Book = {
   other?: string;
   /** Who drew a picture book's pictures. */
   illustrator?: string;
+  /** The comic it's an issue of (COMIC_SERIES in `comicSeries`): issues stand together behind one cover. */
+  series?: string;
   /** How much there is to read on a picture book's page, 1 (a few words) to 4. */
   level?: 1 | 2 | 3 | 4;
   lang: Lang;
@@ -485,13 +487,40 @@ function pgBook(data: GutenbergData, [n, title, author, translator, kind, tags, 
   };
 }
 
-function gutenberg() {
-  if (gutenbergCache) return gutenbergCache;
+// The last name of a row's first author, without the regular expressions of sameBook, which fifteen thousand rows feel.
+function lastName(author: string) {
+  const and = author.indexOf(' and ');
+  const first = and < 0 ? author : author.slice(0, and);
+  return first.slice(first.lastIndexOf(' ') + 1).toLowerCase();
+}
+
+// Made a part at a time in quiet moments (warmLibrary); whoever needs it before then has the rest made at once.
+const PARTS = 6;
+let made: { next: number; list: Book[]; byId: Map<string, Book>; names: Set<string>; picked: Set<string> } | null = null;
+
+function gutenbergPart(parts = 1) {
+  if (gutenbergCache) return;
   const data = require('./gutenberg.json') as GutenbergData;
-  const picked = new Set(BOOKS.map((b) => sameBook(b.title, b.author)));
-  const list = data.books.filter((r) => !picked.has(sameBook(r[1], r[2]))).map((r) => pgBook(data, r));
-  gutenbergCache = { list, byId: new Map(list.map((b) => [b.id, b])) };
-  return gutenbergCache;
+  made ??= { next: 0, list: [], byId: new Map(), names: new Set(BOOKS.map((b) => lastName(b.author))), picked: new Set(BOOKS.map((b) => sameBook(b.title, b.author))) };
+  const from = made.next;
+  const end = Math.min(data.books.length, from + Math.ceil(data.books.length / PARTS) * parts);
+  for (let i = from; i < end; i++) {
+    const row = data.books[i]!;
+    if (made.names.has(lastName(row[2])) && made.picked.has(sameBook(row[1], row[2]))) continue;
+    const b = pgBook(data, row);
+    made.list.push(b);
+    made.byId.set(b.id, b);
+  }
+  made.next = end;
+  if (end === data.books.length) {
+    gutenbergCache = { list: made.list, byId: made.byId };
+    made = null;
+  }
+}
+
+function gutenberg() {
+  if (!gutenbergCache) gutenbergPart(PARTS);
+  return gutenbergCache!;
 }
 
 // The Tamil library: Tamil Wikisource's proofread nationalised books, built by tools/library/make_tamil.py into
@@ -650,6 +679,7 @@ function pepperCarrot() {
         source: 'Pepper&Carrot',
         licence: `CC BY 4.0, by David Revoy${lang === 'en' ? '' : `, translated by ${by}`}, www.peppercarrot.com`,
         tags: ['Comics & graphic novels', 'Fantasy'],
+        series: `pc-${lang}`,
         art: artFor(id),
         cover: base + ep.cover,
         pages: ep.pages.map((p) => base + p),
@@ -661,8 +691,81 @@ function pepperCarrot() {
   return pcCache;
 }
 
-/** The free comics, English episodes first. */
-export const comicBooks = (): Book[] => pepperCarrot().list;
+// The other free comics, series by series, built by tools/library/make_comics.py into comics.json: old American comic books
+// whose copyright wasn't renewed (read from the Internet Archive a page at a time), and newspaper comics and strips laid
+// out for a phone and kept with the picture books' files. Only issues looked through page by page are in it.
+// An issue: its number, its name on the shelf, year, and where it is: pages of the Archive's item (first, last, those left
+// out), pictures by name under the series' `base`, or one comic file there. They carry the comics tag alone, or hundreds of issues would fill the
+// shelves of books for fantasy and adventure.
+
+type CxPages = { item: string; from: number; to: number; out?: number[] } | { list: string[] } | { cbz: string; n: number; kb: number };
+type CxIssue = [n: number, title: string, year: string, pages: CxPages, about?: string];
+type CxSeries = { id: string; name: string; author: string; line: string; about: string; source: string; licence: string; base?: string; issues: CxIssue[] };
+type CxData = { made: string; series: CxSeries[] };
+
+let cxCache: { list: Book[]; byId: Map<string, Book> } | null = null;
+
+function moreComics() {
+  if (cxCache) return cxCache;
+  const data = require('./comics.json') as CxData;
+  const list = data.series.flatMap((s) =>
+    s.issues.map(([n, title, year, pages, about]): Book => {
+      const id = `cx-${s.id}-${n}`;
+      const urls =
+        'list' in pages
+          ? pages.list.map((p) => s.base + p)
+          : 'item' in pages
+            ? Array.from({ length: pages.to - pages.from + 1 }, (_, i) => pages.from + i)
+                .filter((p) => !pages.out?.includes(p))
+                .map((p) => `${IA_FILES}/${pages.item}/page/n${p}_w1200.jpg`)
+            : undefined;
+      const count = 'cbz' in pages ? pages.n : urls!.length;
+      return {
+        id,
+        title,
+        author: s.author,
+        lang: 'en',
+        year: year || undefined,
+        parts: `${count} ${count === 1 ? 'page' : 'pages'}`,
+        about: about || s.about,
+        kind: 'Comic',
+        source: s.source,
+        licence: s.licence,
+        tags: ['Comics & graphic novels'],
+        series: s.id,
+        art: artFor(id),
+        cover: realCover(id),
+        pages: urls,
+        epub: 'cbz' in pages ? s.base + pages.cbz : undefined,
+        size: 'cbz' in pages ? pages.kb : undefined,
+        file: `${id}.${'cbz' in pages ? 'cbz' : 'cbt'}`,
+      };
+    }),
+  );
+  cxCache = { list, byId: new Map(list.map((b) => [b.id, b])) };
+  return cxCache;
+}
+
+/** The free comics, Pepper&Carrot's English episodes first. */
+export const comicBooks = (): Book[] => [...pepperCarrot().list, ...moreComics().list];
+
+export type Series = { id: string; name: string; line: string; lang: Lang; issues: Book[] };
+let seriesCache: Series[] | null = null;
+
+/** The comics by series, each with its issues in order. */
+export function comicSeries(langs: readonly Lang[]): Series[] {
+  seriesCache ??= (() => {
+    const named = new Map((require('./comics.json') as CxData).series.map((s) => [s.id, s]));
+    const out = new Map<string, Series>();
+    for (const b of comicBooks()) {
+      const id = b.series!;
+      if (!out.has(id)) out.set(id, { id, name: named.get(id)?.name ?? (b.lang === 'ta' ? 'Pepper&Carrot in Tamil' : 'Pepper&Carrot'), line: named.get(id)?.line ?? 'A young witch and her cat', lang: b.lang, issues: [] });
+      out.get(id)!.issues.push(b);
+    }
+    return [...out.values()];
+  })();
+  return seriesCache.filter((s) => langs.includes(s.lang));
+}
 
 // The picture books: children's stories from Pratham Books' StoryWeaver in English and Tamil, CC BY 4.0, laid out again
 // for a phone by tools/library/make_picturebooks.py, which also makes picturebooks.json and their covers (covers.ts).
@@ -718,17 +821,80 @@ export const canRead = (b: Book) => !!(b.epub || b.pages?.length || b.mine);
  * the start never does. */
 export function warmLibrary(): () => void {
   // Never under a moving finger: read while a page scrolls, each is a hitch the reader feels.
-  return inQuiet([gutenberg, tamil, freeTamil], 6000);
+  // Then what each book is found by, a tenth at a time, so Search's first letter doesn't wait for fifteen thousand.
+  const TENTHS = 10;
+  const words = Array.from({ length: TENTHS }, (_, i) => () => {
+    const all = allBooks();
+    for (let n = Math.floor((all.length * i) / TENTHS), end = Math.floor((all.length * (i + 1)) / TENTHS); n < end; n++) hayOf(all[n]!);
+  });
+  return inQuiet([...Array.from({ length: PARTS }, () => () => gutenbergPart()), tamil, freeTamil, ...words], 3000);
+}
+
+/** The English and Tamil libraries are made: Library can be drawn without holding the phone up. */
+export const libraryReady = () => !!(gutenbergCache && tamilCache && ftCache);
+
+/** Small letters, without accents or curly apostrophes: "bronte" finds Brontë, and "alice's" Alice’s. */
+export function plainText(s: string): string {
+  const t = s.toLowerCase().replace(/[‘’]/g, "'");
+  return /[\u00c0-\u024f]/.test(t) ? t.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : t;
+}
+
+/** A title or a search as its words alone, without the article it begins with. */
+export const wordsAlone = (s: string) => plainText(s).replace(/'/g, '').replace(/[\s.,:;!?"“”()\[\]&/–—-]+/g, ' ').trim().replace(/^(?:the|an?) (?=.)/, '');
+
+// What a book is found by in Search, made once: made again for every book at every letter, it held the keyboard up.
+const hays = new Map<string, string>();
+// Its titles, its writers (each with a space after), and its kinds, as wordsAlone.
+const heads = new Map<string, { titles: string[]; names: string[]; kinds: string }>();
+const kindWords = new Map<string, string>();
+const kindOf = (t: string) => kindWords.get(t) ?? (kindWords.set(t, wordsAlone(t)), kindWords.get(t)!);
+export function hayOf(b: Book): string {
+  let hay = hays.get(b.id);
+  if (hay === undefined) {
+    heads.set(b.id, {
+      titles: [b.title, b.roman, b.inEnglish].filter(Boolean).map((t) => wordsAlone(t!)),
+      names: [...b.author.split(' and '), b.authorRoman].filter(Boolean).map((a) => ` ${wordsAlone(a!)} `),
+      kinds: ` ${[...b.tags, b.kind ?? '', b.audiobook ? 'audiobooks' : ''].map(kindOf).join(' ')} `,
+    });
+    hay = [b.title, b.roman, b.inEnglish, b.author, b.authorRoman, b.illustrator, b.translator, b.kind, b.audiobook ? 'audiobooks' : '', ...b.tags].filter(Boolean).join(' ');
+    // It begins with a space, so a space before what's typed means the start of a word.
+    hay = ` ${plainText(hay)}`;
+    hays.set(b.id, hay);
+  }
+  return hay;
+}
+
+/** How near a book found is to what was typed, 0 the nearest: its title; its writer's name or last name, its kind,
+ * or a title that begins with those words (the most read of them first); a title that has them, one with a word begun so;
+ * a writer's name begun so; each word begun somewhere; and last the letters inside other words ("art" in "started"). `q` is the search's `wordsAlone`,
+ * `words` its words as typed (`plainText`). */
+export function nearness(b: Book, q: string, words: readonly string[]): number {
+  const hay = hayOf(b);
+  if (!q) return 0;
+  const { titles, names, kinds } = heads.get(b.id)!;
+  if (titles.includes(q)) return 0;
+  const whole = ` ${q} `;
+  // One or two letters are the start of something, not a writer's initials.
+  if (q.length > 2 && q !== 'the' && (names.some((a) => a.endsWith(whole)) || kinds.includes(whole))) return 1;
+  let near = 9;
+  for (const t of titles) {
+    const n = t.startsWith(`${q} `) ? 1 : q.length > 2 && ` ${t} `.includes(whole) ? 3 : t.startsWith(q) ? 4 : ` ${t}`.includes(` ${q}`) ? 5 : 9;
+    if (n < near) near = n;
+  }
+  if (near < 9) return near;
+  if (names.some((a) => a.includes(` ${q}`))) return 6;
+  return words.every((w) => hay.includes(` ${w}`)) ? 7 : 8;
 }
 
 // One library book found by its id without building its whole library, for the covers, the Continue card and the
-// player at start (a diary of a few books shouldn't wait for five thousand).
+// player at start (a diary of a few books shouldn't wait for fifteen thousand).
 const oneBook = new Map<string, Book | undefined>();
 
 function libraryBook(id: string): Book | undefined {
-  const lib = id.startsWith('pg-') ? gutenbergCache : id.startsWith('ta-') ? tamilCache : id.startsWith('ft-') ? ftCache : id.startsWith('pc-') ? pcCache : id.startsWith('pb-') ? pbCache : undefined;
+  const lib = id.startsWith('pg-') ? gutenbergCache : id.startsWith('ta-') ? tamilCache : id.startsWith('ft-') ? ftCache : id.startsWith('pc-') ? pcCache : id.startsWith('cx-') ? cxCache : id.startsWith('pb-') ? pbCache : undefined;
   if (lib) return lib.byId.get(id);
   if (id.startsWith('pc-')) return pepperCarrot().byId.get(id);
+  if (id.startsWith('cx-')) return moreComics().byId.get(id);
   if (id.startsWith('pb-')) return pictureStories().byId.get(id);
   if (oneBook.has(id)) return oneBook.get(id);
   const n = Number(id.slice(3));
@@ -752,7 +918,7 @@ function libraryBook(id: string): Book | undefined {
 
 /** A free book's designed cover, without loading its library: a library book's is drawn from its id. */
 export function freeArt(id: string): CoverArt | undefined {
-  if (/^(pg|ta|ft|pc|pb)-/.test(id)) return artFor(id);
+  if (/^(pg|ta|ft|pc|pb|cx)-/.test(id)) return artFor(id);
   return book(id)?.art;
 }
 
@@ -764,7 +930,7 @@ export const gutenbergBooks = (): Book[] => gutenberg().list;
 // Every free book, made once: the lists are fixed for the app's life, and Library, Search and the shelves ask for it at
 // each draw (a new array of thousands each time).
 let everyBook: Book[] | null = null;
-export const allBooks = (): Book[] => (everyBook ??= [...BOOKS, ...pepperCarrot().list, ...gutenberg().list, ...tamil().list, ...freeTamil().list, ...pictureStories().list]);
+export const allBooks = (): Book[] => (everyBook ??= [...BOOKS, ...comicBooks(), ...gutenberg().list, ...tamil().list, ...freeTamil().list, ...pictureStories().list]);
 
 let inLangs: { key: string; list: Book[] } | null = null;
 /** The free library in the reader's languages: with Tamil books turned off (You → Languages) it is English only. A story
@@ -833,6 +999,7 @@ export const COLLECTIONS: Collection[] = [
   { id: 'strange', lang: 'en', title: 'Strange and wonderful', line: 'Monsters, time travel, Wonderland', books: ['frankenstein', 'time-machine', 'alice', 'pg-43', 'pg-345', 'pg-36', 'pg-5230', 'pg-174', 'pg-829'] },
   { id: 'poems', lang: 'en', title: 'Poems to keep', line: 'To learn a line of, and carry about', books: ['pg-246', 'pg-1322', 'pg-13650', 'pg-12242', 'pg-1934', 'pg-151', 'pg-1280', 'pg-1041', 'pg-16950'] },
   { id: 'wisdom', lang: 'en', title: 'Words to live by', line: 'Self-help, old and older', books: ['meditations', 'as-a-man-thinketh', 'self-help', 'thirukkural', 'pg-45109', 'pg-58585', 'pg-205', 'pg-2944', 'pg-10661'] },
+  { id: 'ancients', lang: 'en', title: 'Ancient wisdom', line: 'India, China and Greece, two thousand years on', books: ['pg-2388', 'pg-216', 'pg-44024', 'pg-2017', 'pg-45109', 'pg-3283', 'pg-59709', 'pg-2526', 'meditations'] },
   { id: 'tamil-poems', lang: 'ta', title: 'Tamil poetry', line: 'Valluvar, Ilango, Bharati and Bharathidasan', books: ['kannan-pattu', 'thirukkural', 'silappathikaram', 'ft-8041', 'ta-958', 'ft-8066', 'ta-1562', 'ta-3537', 'ta-405627'] },
   { id: 'lives', lang: 'en', title: 'True lives', line: 'Told by those who lived them', books: ['pg-148', 'pg-5199', 'pg-23', 'pg-45631', 'pg-1325', 'pg-2010', 'pg-10376', 'pg-2376', 'pg-3177'] },
   { id: 'tamil-classics', lang: 'ta', title: 'Tamil classics', line: 'From the Sangam poets to Abirami Pattar', books: ['ta-645', 'ta-552588', 'ft-8661', 'ta-433842', 'ta-538399', 'ta-546622', 'ft-6446', 'ta-538332', 'ft-7429'] },
@@ -842,6 +1009,9 @@ export const COLLECTIONS: Collection[] = [
  * Home draws them without loading thousands of books for a few covers. Keep it in step with COLLECTIONS. */
 const FACES: Record<string, [string, string]> = {
   'pg-7256': ['The Gift of the Magi', 'O. Henry'],
+  'pg-2388': ['The Bhagavad Gita', 'Vyasa'],
+  'pg-216': ['Tao Te Ching', 'Laozi'],
+  'pg-44024': ['The Art of War', 'Sun Tzu'],
   'pg-11757': ['The Velveteen Rabbit', 'Margery Williams Bianco'],
   'pg-1080': ['A Modest Proposal', 'Jonathan Swift'],
   'pg-7166': ['The Home and the World', 'Rabindranath Tagore'],

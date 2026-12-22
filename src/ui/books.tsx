@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring, type SharedValue } from 'react-native-reanimated';
 
-import type { Book, Collection, CoverBook } from '@/lib/catalog';
+import type { Book, Collection, CoverBook, Series } from '@/lib/catalog';
 import { book as findBook, facesOf, heardIn } from '@/lib/catalog';
 
 import { Cover } from './cover';
@@ -36,7 +36,7 @@ export function BookTile({ b, width = 118, titled }: { b: Book; width?: number; 
       <View style={styles.plank} />
       {titled ? (
         <T v="metaM" numberOfLines={2} style={styles.title}>
-          {b.title}
+          {atCapitals(b.title)}
         </T>
       ) : null}
       {titled ? (
@@ -46,6 +46,44 @@ export function BookTile({ b, width = 118, titled }: { b: Book; width?: number; 
           {b.authorRoman ?? b.author}
         </T>
       ) : null}
+    </Pressable>
+  );
+}
+
+/** A name of joined words may turn at its capitals (MiniFantasy|Theater), not in the middle of one. */
+export const atCapitals = (name: string) => name.replace(/([a-z]{3})(?=[A-Z][a-z]{3})/g, '$1\u200b');
+
+/** A comic's series on the shelf: its first issue's cover, with the next two behind it, and how many there are. Opens
+ * all of its issues. */
+export function SeriesTile({ s, width = 118 }: { s: Series; width?: number }) {
+  const router = useRouter();
+  const n = s.issues.length;
+  // The covers behind show a sliver each, so the front one is that much narrower and all three fill the tile.
+  const step = Math.round(width * 0.05);
+  const w = width - step * 2;
+  return (
+    <Pressable
+      onPress={() => (n === 1 ? router.push(`/book/${s.issues[0]!.id}`) : router.push({ pathname: '/kind/[tag]', params: { tag: `series:${s.id}`, title: s.name } }))}
+      accessibilityRole="button"
+      accessibilityLabel={`${s.name}, ${n} ${n === 1 ? 'comic' : 'comics'}`}
+      style={({ pressed }) => [{ width }, pressed ? styles.pressed : null]}>
+      <View style={{ height: width * 1.5, justifyContent: 'flex-end' }}>
+        {s.issues
+          .slice(0, 3)
+          .map((b, i) => (
+            <View key={b.id} style={{ position: 'absolute', left: i * step, bottom: 0 }}>
+              <BookCover b={b} width={w - i * 3} flat={i > 0} />
+            </View>
+          ))
+          .reverse()}
+      </View>
+      <View style={styles.plank} />
+      <T v="metaM" numberOfLines={2} style={styles.title}>
+        {atCapitals(s.name)}
+      </T>
+      <T v="meta" color={C.ink2} numberOfLines={1}>
+        {`${n} ${n === 1 ? 'comic' : 'comics'}`}
+      </T>
     </Pressable>
   );
 }

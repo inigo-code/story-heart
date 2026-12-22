@@ -22,7 +22,7 @@ Your reading diary
 • Quotes: type a line from a paper book, or highlight it in the reader in five colours with a note
 
 A free library
-• 5,000 English classics, chosen from Project Gutenberg's most read
+• 15,000 English classics, chosen from Project Gutenberg's most read
 • Over 500 Tamil books that Tamil Nadu made free, proofread by Tamil Wikisource's volunteers
 • Hand-picked shelves, and a first line from a book each day to guess
 • Every book shows where it comes from and its licence
@@ -36,7 +36,7 @@ A reader made for long reading
 • Turn pages with the volume keys
 
 Listen
-• 1,800 free audiobooks read by LibriVox volunteers
+• 5,700 free audiobooks read by LibriVox volunteers
 • Any book read aloud in your phone's own voice, a sentence lit at a time, in English or Tamil
 • Podcasts: the charts, search, follow shows, see new episodes first, download for the road, or add a show by its link
 • One player with the screen off, lock-screen controls, your speed and a sleep timer
@@ -82,4 +82,4 @@ Story Heart is free, with an optional Premium later; no book is ever behind it. 
 
 ## Release notes for the first production release (500 max)
 
-Story Heart is here: a diary for everything you read and listen to. Keep your shelves, places, reviews and quotes; read 5,000 English classics and 500 Tamil books free; listen to 1,800 LibriVox audiobooks, any book in your phone's voice, and podcasts; open your own EPUB, PDF, Kindle, Word and comic files and your home libraries. A goal, a streak, statistics and a Recap to share. No ads, no tracking, no account needed.
+Story Heart is here: a diary for everything you read and listen to. Keep your shelves, places, reviews and quotes; read 15,000 English classics and 500 Tamil books free; listen to 5,700 LibriVox audiobooks, any book in your phone's voice, and podcasts; open your own EPUB, PDF, Kindle, Word and comic files and your home libraries. A goal, a streak, statistics and a Recap to share. No ads, no tracking, no account needed.

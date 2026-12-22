@@ -60,8 +60,11 @@ function tarHeader(name: string, size: number): Uint8Array {
   return h;
 }
 
+/** How many of a comic's pages come at once: the Internet Archive takes two seconds to answer for each. */
+const PAGES_AT_ONCE = 4;
+
 /**
- * Download a comic's pages, one after another, into one comic file (a TAR of the images, which the reader opens as a
+ * Download a comic's pages, a few at a time and written in order, into one comic file (a TAR of the images, which the reader opens as a
  * CBT). Resolves to its size in bytes; rejects when a page can't come or isn't a picture.
  */
 export async function fetchPages(id: string, urls: string[], onProgress?: (part: number) => void): Promise<number> {
@@ -72,11 +75,23 @@ export async function fetchPages(id: string, urls: string[], onProgress?: (part:
   if (part.exists) part.delete();
   part.create();
   const out = part.open();
+  const ask = async (i: number) => {
+    const ext = /\.png($|\?)/i.test(urls[i]!) ? 'png' : /\.webp($|\?)/i.test(urls[i]!) ? 'webp' : 'jpg';
+    const page = new File(tmp, `p${String(i + 1).padStart(3, '0')}.${ext}`);
+    // A busy source drops one now and then: asked for again once before the comic is given up.
+    return File.downloadFileAsync(urls[i]!, page, { headers: UA, idempotent: true }).catch(() => File.downloadFileAsync(urls[i]!, page, { headers: UA, idempotent: true }));
+  };
+  const coming: Promise<File>[] = [];
+  const more = () => {
+    const p = ask(coming.length);
+    // Waited for below, in order; one that fails before its turn mustn't count as unheard.
+    p.catch(() => {});
+    coming.push(p);
+  };
   try {
     for (let i = 0; i < urls.length; i++) {
-      const ext = /\.png($|\?)/i.test(urls[i]!) ? 'png' : /\.webp($|\?)/i.test(urls[i]!) ? 'webp' : 'jpg';
-      const page = new File(tmp, `p${String(i + 1).padStart(3, '0')}.${ext}`);
-      const got = await File.downloadFileAsync(urls[i]!, page, { headers: UA, idempotent: true });
+      while (coming.length < Math.min(urls.length, i + PAGES_AT_ONCE)) more();
+      const got = await coming[i]!;
       const size = got.size ?? 0;
       const h = got.open();
       const data = h.readBytesSync(size);
@@ -84,7 +99,7 @@ export async function fetchPages(id: string, urls: string[], onProgress?: (part:
       got.delete();
       // A picture starts JPEG's FF D8, PNG's 89 50 or WebP's RIFF: anything else (a busy page) is not a comic.
       if (size < 512 || !((data[0] === 0xff && data[1] === 0xd8) || (data[0] === 0x89 && data[1] === 0x50) || (data[0] === 0x52 && data[1] === 0x49))) throw new Error('not a book');
-      out.writeBytesSync(tarHeader(page.name, size));
+      out.writeBytesSync(tarHeader(got.name, size));
       out.writeBytesSync(data);
       if (size % 512) out.writeBytesSync(new Uint8Array(512 - (size % 512)));
       onProgress?.((i + 1) / urls.length);
@@ -96,6 +111,8 @@ export async function fetchPages(id: string, urls: string[], onProgress?: (part:
     if (part.exists) part.delete();
     throw e;
   } finally {
+    // Those still coming after a failure land first, or they'd be written into a folder that has gone.
+    await Promise.allSettled(coming);
     if (tmp.exists) tmp.delete();
   }
   const f = fileOf(id);

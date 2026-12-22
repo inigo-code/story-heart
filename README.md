@@ -31,7 +31,7 @@ English and Tamil books, audiobooks and podcasts, all read and heard in the app.
     </td>
     <td width="33%" valign="top">
       <h4>🏛️ A free library</h4>
-      5,000 English classics chosen from Project Gutenberg's most read, and over 500 Tamil books made free by Tamil Nadu and proofread by Tamil Wikisource. Every book shows its source and licence.
+      15,000 English classics chosen from Project Gutenberg's most read, and over 500 Tamil books made free by Tamil Nadu and proofread by Tamil Wikisource. Every book shows its source and licence.
     </td>
     <td width="33%" valign="top">
       <h4>🌙 A reader for long reading</h4>
@@ -41,7 +41,7 @@ English and Tamil books, audiobooks and podcasts, all read and heard in the app.
   <tr>
     <td valign="top">
       <h4>🎧 Listen</h4>
-      1,800 LibriVox audiobooks, any book read aloud in your phone's own voice, and podcasts from the charts or any feed. One player with lock-screen controls, your speed and a sleep timer.
+      5,700 LibriVox audiobooks, any book read aloud in your phone's own voice, and podcasts from the charts or any feed. One player with lock-screen controls, your speed and a sleep timer.
     </td>
     <td valign="top">
       <h4>✒️ Quotes and look-up</h4>

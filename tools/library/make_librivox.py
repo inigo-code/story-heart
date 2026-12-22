@@ -1,6 +1,9 @@
 """Match the free library's books to LibriVox's recordings: src/lib/librivox.json.
 
-    python -I tools/library/make_librivox.py
+    python -I tools/library/make_librivox.py [recordings.json]
+    python -I tools/library/make_librivox.py --save recordings.json   # only LibriVox's own list, for make_gutenberg.py
+
+With a saved list it isn't asked for again.
 
 LibriVox volunteers record public-domain books, and their recordings are public domain too. Its API lists every
 finished recording with the text it was read from; this keeps the ones read from a book Story Heart offers:
@@ -72,6 +75,9 @@ def hand_picked():
 
 def main():
     sys.stdout.reconfigure(encoding='utf-8')
+    if sys.argv[1:2] == ['--save']:
+        Path(sys.argv[2]).write_text(json.dumps(fetch_all()), encoding='utf-8')
+        return
     pg = {row[0] for row in json.loads((ROOT / 'src' / 'lib' / 'gutenberg.json').read_text(encoding='utf-8'))['books']}
     picked = hand_picked()
     by_key = {key(t, a): i for i, t, a in picked}
@@ -86,11 +92,11 @@ def main():
         if k not in best or score < best[k][0]:
             best[k] = (score, [int(rec['id']), secs, n])
 
-    recs = fetch_all()
+    recs = json.loads(Path(sys.argv[1]).read_text(encoding='utf-8')) if len(sys.argv) > 1 else fetch_all()
     for r in recs:
         if (r.get('language') or '') != 'English':
             continue
-        m = re.search(r'gutenberg\.org/(?:etext|ebooks|files)/(\d+)', r.get('url_text_source') or '')
+        m = re.search(r'gutenberg\.(?:org|net)/(?:etext|ebooks|files)/(\d+)', r.get('url_text_source') or '')
         if m and int(m.group(1)) in pg:
             offer(f'pg:{m.group(1)}', r)
         last = ((r.get('authors') or [{}])[0].get('last_name') or '')

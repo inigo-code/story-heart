@@ -2,14 +2,14 @@ import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
-import { book as findBook, booksIn, collectionsIn, inLang, librariesWith, libraryCounts, todaysLibraries } from '@/lib/catalog';
+import { book as findBook, booksIn, comicSeries, collectionsIn, inLang, librariesWith, libraryCounts, todaysLibraries } from '@/lib/catalog';
 import { refreshCounts } from '@/lib/serverCount';
 import { useSettings } from '@/lib/settings';
 import { audioPlayable, bookOf, isComic, rescanAudio, useMyBooks, type MyAudio } from '@/lib/mybooks';
 import { play } from '@/lib/player';
 import { hostOf, nameOf, ownServer, removeServer, renameServer, useServers } from '@/lib/servers';
 import type { Book } from '@/lib/catalog';
-import { BookCover, BookRow, BookTile, CollectionCard } from '@/ui/books';
+import { BookCover, BookRow, SeriesTile, BookTile, CollectionCard } from '@/ui/books';
 import { Cover, artFor } from '@/ui/cover';
 import { askName, openMenu } from '@/ui/menu';
 import { Rise, Tap, tick } from '@/ui/motion';
@@ -292,6 +292,22 @@ export default function Library() {
       {(rest ? SHELVES : []).map((sh, i) => {
         const books = shown.filter((b) => b.tags.some((t) => sh.tags.includes(t)));
         if (!books.length) return null;
+        // Comics stand by their series: one of eighty issues would fill the shelf.
+        if (sh.title === 'Comics') {
+          const series = comicSeries(langs).filter((s) => books.some((b) => b.series === s.id));
+          return (
+            <Later key={sh.title} height={290}>
+              <Rise i={5 + i} style={{ marginTop: 26 }}>
+                <SectionHead title={sh.title} sub={`${books.length.toLocaleString('en-IN')} in ${series.length} series`} onPress={() => seeAll(sh.tags, sh.title)} />
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 14, paddingBottom: 6, gap: 16 }}>
+                  {series.map((s) => (
+                    <SeriesTile key={s.id} s={s} width={108} />
+                  ))}
+                </ScrollView>
+              </Rise>
+            </Later>
+          );
+        }
         // The picture books' page also has them in Tamil.
         const more = books.length > ON_SHELF || sh.tags.includes('Picture books');
         return (

@@ -73,6 +73,24 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **The English library is 15,000 books, and 5,711 audiobooks (2026-12-22; What's new 30).** Inigo: "Improve the library count on every category and genre."
+  `make_gutenberg.py` keeps every book already here, then the ancient wisdom books (by number, `ANCIENT`: The Art of War in Calthrop's 1908 version, as Giles
+  died in 1958; Tao Te Ching, the Gita, the Dhammapada, the Upanishads, the Yoga Sutras, Chuang Tzu), those with a LibriVox recording, the thin genres to 800
+  each, then the most downloaded. Every genre grew (Self-help 54 to 211, True crime 5 to 134, Health 82 to 586), and Young adult, which had none, has 800.
+  The genre rules read each subject's main heading now: looser ones had put Hamlet in Self-help and prisoners of war in True crime.
+  **`NEVER` holds 41 works that aren't offered**: those preaching hatred of a people, or for slavery or eugenics, and old medical writing on suicide and sex.
+  Five were in the library before (The International Jew, The Clansman, The Passing of the Great Race, The Rising Tide of Color, Sex and Character); a
+  reader who shelved one keeps it in the diary, without a Read button. It needs `rdf-files.tar.bz2` (127 MB) and LibriVox's list (`make_librivox.py --save`).
+  A twentieth Little library, Ancient wisdom.
+  Speed: the English library is made in six parts in quiet moments (`gutenbergPart`, 15 to 55 ms each on the emulator; at once it was 300 to 550 ms), and Library is
+  drawn ahead only once they're in (`libraryReady`). Search ranks what it finds (`nearness` in catalog.ts: title, author or kind, words begun, letters inside) and ignores accents.
+- **Comics stand by series (2026-12-22; What's new 30).** `comics.json`, built by `tools/library/make_comics.py` from picks made by eye (the pictures and picks are in the
+  git-ignored `tools/library/comics-work`, the only copy). Library's Comics shelf and page show one tile a series (`SeriesTile`, `comicSeries`), which opens its
+  issues in order (`kind/series:<id>`); an issue's page leads to the ones after it; Search shows a series once unless a number is typed. Pages download four at a time.
+  First in: MiniFantasyTheater, 82 strips in 8 books (strip 35 left out). Next: superhero comics from the Internet Archive (`fetch_ia.py` brings each issue's pages to
+  look through; every issue so far needed pages taken out, racist caricatures among them), Mimi & Eunice (picks in `picks.json`), and Little Nemo, cut into rows.
+- **News from friends at once: the server file and the phone's side are written, waiting for Firebase (2026-12-22).** `supabase/friends5.sql` isn't run; the steps are in
+  `supabase/SETUP.md` section 8. It also repairs reactions to a friend's book, which stopped with an error on the server until it.
 - **Library's featured books are gone (2026-12-22; What's new 30, NOT SENT).** Inigo asked what the untitled open-book cards between Little libraries
   and Audiobooks were, and chose "Remove it" over a titled, daily-changing First lines. The six books are still in the library.
 - **Unglue.it is on by default (2026-12-22; What's new 29, sent the same day to all three runtimes, with Inigo's yes).** Inigo: "Turn on Unglue.it by default." Every Net Library starts with it, new

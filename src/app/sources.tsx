@@ -14,7 +14,7 @@ import { toast } from '@/ui/toast';
 // reader's own servers, and any catalogue or source list by its address. A source is a catalogue (OPDS), never code.
 
 const BUILT_IN: { icon: IconName; name: string; line: string }[] = [
-  { icon: 'auto-stories', name: 'Project Gutenberg', line: '5,000 English classics, public domain' },
+  { icon: 'auto-stories', name: 'Project Gutenberg', line: '15,000 English classics, public domain' },
   { icon: 'translate', name: 'Tamil Wikisource', line: 'Tamil books Tamil Nadu made free, proofread by volunteers' },
   { icon: 'menu-book', name: 'FreeTamilEbooks.com', line: 'New Tamil writing, shared by its writers under Creative Commons' },
   { icon: 'headphones', name: 'LibriVox', line: 'Free audiobooks read by volunteers' },

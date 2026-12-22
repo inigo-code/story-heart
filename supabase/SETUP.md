@@ -116,6 +116,29 @@ Google Play needs a web page that explains how to delete an account, besides Del
 → Delete account). Add one to Story Heart's site: what is deleted (the account and every synced record), what stays (the
 diary on the phone), and that the reader can also email the support address to have it deleted.
 
+## 8. News from friends at once (push) - not done yet
+
+[friends5.sql](friends5.sql) does the server's part: when a friend reacts, comments, replies, cheers, sends a book or asks
+for something, it sends the reader's phones a notification through Expo's push service, using `pg_net` (it turns that
+extension on). It also repairs reactions, which stopped with an error until it. Its checks are in
+`tools/server-test/run.mjs`. The phone's part needs Firebase Cloud Messaging, once (Inigo):
+
+1. **SQL Editor → New query**, paste all of `friends5.sql`, **Run**.
+2. [console.firebase.google.com](https://console.firebase.google.com) → **Add project** (`story-heart`, Analytics off).
+3. **Add app → Android**, package `com.inigocode.storyheart`. Download `google-services.json` into the Story Heart folder
+   (`.gitignore` keeps it out of this public repo). Skip the console's "Add Firebase SDK" step.
+4. **Project settings → Service accounts → Generate new private key**. That file is secret: never commit it. Run
+   `npx eas-cli@latest credentials`, Android, production, **Google Service Account → Manage your Google Service Account Key
+   for Push Notifications (FCM V1)**, upload it, then delete the file.
+5. Add an `app.config.js` like Watch Heart's (it adds the file to the build when it's there), and for builds on EAS give
+   them the file: `npx eas-cli@latest env:set --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json
+   --visibility secret --environment preview --environment production`.
+6. A new build, with its new runtime added to `..\Tools\expo\ota-apps.json`.
+7. Before that build goes out: the privacy page ("There's no push service and no device token" stops being true) and
+   Play's Data safety answers (device or other IDs, collected, for app functionality, not shared).
+
+Until all of this is done nothing breaks: a phone that can't get a push address keeps asking every few hours.
+
 ## How sync works
 
 - A change on the phone marks its record; the marked records go up a few seconds later (at most twice a minute), and

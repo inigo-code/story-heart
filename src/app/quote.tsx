@@ -7,6 +7,7 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { book as findBook } from '@/lib/catalog';
 import { entry, removeQuote, saveQuote, useDiary } from '@/lib/diary';
 import { shareView } from '@/lib/shareImage';
 import type { BookRef } from '@/lib/diary';
@@ -240,7 +241,7 @@ export default function QuotePage() {
                 </View>
               </View>
               {/* Opened from the reader, the book is just behind. */}
-              {old.book.freeId && params.from !== 'reader' ? (
+              {old.book.freeId && findBook(old.book.freeId) && params.from !== 'reader' ? (
                 <Button
                   label="Read it in the book"
                   icon="auto-stories"

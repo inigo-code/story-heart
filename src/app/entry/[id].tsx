@@ -6,7 +6,7 @@ import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSequence,
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { bookInfo, keptInfo, type BookInfo } from '@/lib/bookinfo';
-import { allBooks } from '@/lib/catalog';
+import { allBooks, book as freeBook } from '@/lib/catalog';
 import type { Book } from '@/lib/catalog';
 import { percentOf, readAgain, recall, remember, remove, setProgress, shelve, useDiary } from '@/lib/diary';
 import type { BookRef, Entry } from '@/lib/diary';
@@ -375,7 +375,8 @@ export default function EntryPage() {
   if (!b) return <Redirect href="/" />;
   const bg = refTint(b);
   // A book found in search that the free library also has can be read here, not only tracked.
-  const freeId = b.freeId ?? freeCopyOf(b)?.id;
+  // (Its own free copy may have left the library since.)
+  const freeId = b.freeId && freeBook(b.freeId) ? b.freeId : freeCopyOf(b)?.id;
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const dates = e
     ? ([

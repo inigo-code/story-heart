@@ -3,15 +3,17 @@ import { useDeferredValue, useMemo, useState } from 'react';
 import { FlatList, ScrollView, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { booksIn, inLang, picksFor } from '@/lib/catalog';
+import { booksIn, comicSeries, inLang, picksFor } from '@/lib/catalog';
+import type { Book, Series } from '@/lib/catalog';
 import { useSettings } from '@/lib/settings';
-import { BookTile } from '@/ui/books';
+import { BookTile, SeriesTile, atCapitals } from '@/ui/books';
 import { tick } from '@/ui/motion';
 import { Chip, RoundButton, Segmented, T, useMiniRoom, useSettled } from '@/ui/parts';
 import { C, GUTTER } from '@/ui/theme';
 
 // One shelf of the free library in full ("See all" from a Library shelf): every book of its kinds, the hand-picked
 // ones first, then the English library's most read. Thousands at most, so a list that draws only what is on screen.
+// Comics are shown by their series; "series:nemo" is one of them, its issues in order.
 // The tag "audio" is every free audiobook, "*" the English library's most read, and "picks" Home's Chosen for you in
 // full: the hand-picked books in the reader's languages, what they like first.
 
@@ -19,7 +21,7 @@ const COLUMNS = 3;
 /** Rows drawn while the page slides in: about a screenful under its title. */
 const FIRST_ROWS = 3;
 /** A to Z the way a reader expects (case and accents aside), made once: comparing with `localeCompare` made a
- * collator for every pair, and sorting five thousand titles took the phone a second. */
+ * collator for every pair, and sorting thousands of titles took the phone a second. */
 const byTitle = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
 const GAP = 12;
 
@@ -36,7 +38,10 @@ export default function KindPage() {
   const audio = tags.includes('audio');
   const pictures = tags.includes('Picture books');
   const { langs, interests } = useSettings();
-  const shelf = useMemo(() => (tags.includes('picks') ? picksFor(langs, interests) : tags.includes('ta') ? inLang(booksIn(langs), 'ta') : booksIn(langs).filter((b) => (audio ? !!b.audiobook : tags.includes('*') ? b.lang === 'en' && b.id.startsWith('pg-') : b.tags.some((t) => tags.includes(t))))), [tags, audio, langs, interests]);
+  // Comics stand by their series, each opening on its own issues ("series:nemo").
+  const series = useMemo(() => (tags.includes('Comics & graphic novels') ? comicSeries(langs) : null), [tags, langs]);
+  const one = useMemo(() => (tag?.startsWith('series:') ? comicSeries(['en', 'ta']).find((s) => s.id === tag.slice(7)) : undefined), [tag]);
+  const shelf = useMemo(() => (one ? one.issues : tags.includes('picks') ? picksFor(langs, interests) : tags.includes('ta') ? inLang(booksIn(langs), 'ta') : booksIn(langs).filter((b) => (audio ? !!b.audiobook : tags.includes('*') ? b.lang === 'en' && b.id.startsWith('pg-') : b.tags.some((t) => tags.includes(t))))), [one, tags, audio, langs, interests]);
   // Narrowing a shelf, as the audiobook apps have it: by kind of book, language, and in order of most read, A to Z, or
   // (audiobooks) shortest first.
   const [genre, setGenre] = useState<string | null>(null);
@@ -48,7 +53,7 @@ export default function KindPage() {
     return [...n].filter(([, c]) => c >= 3 && c < shelf.length).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([t]) => t);
   }, [shelf, tags]);
   const both = useMemo(() => langs.includes('ta') && (shelf.some((b) => b.other) || shelf.some((b) => b.lang === 'ta')) && shelf.some((b) => b.lang !== 'ta'), [shelf, langs]);
-  // The choices light at once; the shelf follows a moment later, so a tap never waits for five thousand books.
+  // The choices light at once; the shelf follows a moment later, so a tap never waits for thousands of books.
   const want = useDeferredValue({ genre, lang, order });
   const books = useMemo(() => {
     const list = (want.lang === 'all' ? shelf : inLang(shelf, want.lang)).filter((b) => !want.genre || b.tags.includes(want.genre));
@@ -59,7 +64,7 @@ export default function KindPage() {
   }, [shelf, want, pictures]);
   // While the page slides in only its first rows are drawn; the rest come once it has stopped.
   const settled = useSettled();
-  const data = settled ? books : books.slice(0, FIRST_ROWS * COLUMNS);
+  const data: (Book | Series)[] = series ?? (settled ? books : books.slice(0, FIRST_ROWS * COLUMNS));
   const ORDERS: { id: typeof order; label: string }[] = [
     // The picture books stand by how much there is to read.
     { id: 'popular', label: pictures ? 'Easiest first' : 'Most read' },
@@ -90,9 +95,14 @@ export default function KindPage() {
               <RoundButton name="arrow-back" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/library'))} />
             </View>
             <T v="display" accessibilityRole="header" style={{ paddingHorizontal: GUTTER, marginTop: 14 }}>
-              {title ?? tags.map((t) => NAMES[t] ?? t.charAt(0).toUpperCase() + t.slice(1)).join(', ')}
+              {(title ? atCapitals(title) : one && atCapitals(one.name)) ?? tags.map((t) => NAMES[t] ?? t.charAt(0).toUpperCase() + t.slice(1)).join(', ')}
             </T>
-            {genres.length ? (
+            {one ? (
+              <T v="body" color={C.ink2} style={{ paddingHorizontal: GUTTER, marginTop: 6 }}>
+                {one.line}
+              </T>
+            ) : null}
+            {genres.length && !series && !one ? (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 8, paddingTop: 14 }}>
                 <Chip label="All" on={!genre} onPress={() => (tick(), setGenre(null))} />
                 {genres.map((g) => (
@@ -101,6 +111,7 @@ export default function KindPage() {
               </ScrollView>
             ) : null}
             {/* Sort and language as real buttons (they were plain words, easy to miss), in a band each. */}
+            {series || one ? null : (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: GUTTER, marginTop: 14 }}>
               <Segmented label="Order" options={ORDERS} value={order} onChange={setOrder} />
               {both ? (
@@ -117,12 +128,13 @@ export default function KindPage() {
                 />
               ) : null}
             </View>
+            )}
             <T v="meta" color={C.ink2} style={{ paddingHorizontal: GUTTER, marginTop: 10 }}>
-              {books.length ? `${books.length.toLocaleString('en-IN')} free ${audio ? (books.length === 1 ? 'audiobook' : 'audiobooks') : books.length === 1 ? 'book' : 'books'}` : (shelf.length ? 'Nothing here with these choices.' : 'No books on this shelf yet.')}
+              {series ? `${books.length.toLocaleString('en-IN')} free comics in ${series.length} series` : one ? `${books.length.toLocaleString('en-IN')} free ${books.length === 1 ? 'comic' : 'comics'}, in order` : books.length ? `${books.length.toLocaleString('en-IN')} free ${audio ? (books.length === 1 ? 'audiobook' : 'audiobooks') : books.length === 1 ? 'book' : 'books'}` : (shelf.length ? 'Nothing here with these choices.' : 'No books on this shelf yet.')}
             </T>
           </View>
         }
-        renderItem={({ item }) => <BookTile b={item} width={tile} titled />}
+        renderItem={({ item }) => ('issues' in item ? <SeriesTile s={item} width={tile} /> : <BookTile b={item} width={tile} titled />)}
       />
       {/* The status bar's strip stays solid over the scrolling shelf (DESIGN.md). */}
       <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: C.page }} />

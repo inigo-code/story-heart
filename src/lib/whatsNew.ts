@@ -3,6 +3,12 @@
 export const WHATS_NEW = {
   id: 30,
   lines: [
+    'The free library is three times the size: 15,000 English books, with more in every kind, from mystery and science fiction to health and business. The Art of War, Tao Te Ching, the Bhagavad Gita and the Dhammapada are in.',
+    '5,700 audiobooks to listen to, where there were 1,800.',
+    'A new kind, Young adult: whole novels written for young readers.',
+    'MiniFantasyTheater, eight books of short, painted comics with dragons, witches and a parrot who is always sure. Comics stand by series now, so the next one is a tap away.',
+    'Search puts the closest book first: a title, then its author’s own books. It no longer minds accents, so bronte finds Brontë.',
+    'Ancient wisdom, a new Little library: India, China and Greece, two thousand years on.',
     'Library is shorter: the six featured books that never changed are gone from the middle of it. You can still find and read them all.',
     'Unglue.it’s free ebooks are in your Net Library now, with a search box: novels, history, science and more. Don’t want it? Hold its card in Library to take it off.',
     'Friends can say more: comment on a book on a friend’s shelves, for all of their friends to read, or write to them alone. Yours to delete at any time.',

@@ -176,10 +176,10 @@ Inigo asked what the app needs next: original covers, more summaries, more free 
 books in Little libraries. These were the suggestions, with the numbers as they stood. **Inigo chose covers, then
 shelves (both built 2026-12-20, see HANDOFF.md's Open work); the rest isn't decided: ask which to start.**
 
-Where the content stands: 5,000 English books (`gutenberg.json`, the classics with painted covers, the rest with designed
-ones: `covers.ts`), 506 Tamil Wikisource and 377 FreeTamilEbooks books, 1,815
-LibriVox audiobooks, Pepper&Carrot (4 entries, the only comic), 47 key-idea summaries over 8 themes
-(`src/lib/keyideas/*.json`), 19 Little libraries of 9 books each (`COLLECTIONS` in `catalog.ts`).
+Where the content stands: 15,000 English books (`gutenberg.json`, the classics with painted covers, the rest with designed
+ones: `covers.ts`), 506 Tamil Wikisource and 377 FreeTamilEbooks books, 5,711
+LibriVox audiobooks, Pepper&Carrot (47) and MiniFantasyTheater (8 books of ten strips), 47 key-idea summaries over 8 themes
+(`src/lib/keyideas/*.json`), 20 Little libraries of 9 books each (`COLLECTIONS` in `catalog.ts`).
 
 1. **Original covers: done 2026-12-20** (HANDOFF.md). Standard Ebooks' paintings on the classics, on our own site, the best
    known in the app. LibriVox's own covers were looked at and turned down (homemade, square, every style); an audiobook
@@ -229,8 +229,8 @@ Best fits, in the order suggested:
 
 Good, with care:
 
-6. **Comics (checked 2026-12-22, when Inigo asked to expand them; not started).** Today's 47 are all Pepper&Carrot (39 English, 8 Tamil: all there are).
-   - **MiniFantasyTheater**, David Revoy's second comic: 83 short strips, CC BY-SA 4.0 (said on peppercarrot.com's licence page, with "AI
+6. **Comics (Inigo, 2026-12-22: expand them, superheroes included, long series rather than single issues; under way: HANDOFF.md).** Pepper&Carrot is all there is of it (39 English, 8 Tamil).
+   - **MiniFantasyTheater (done 2026-12-22)**, David Revoy's second comic: 83 short strips, CC BY-SA 4.0 (said on peppercarrot.com's licence page, with "AI
      derivation prohibited"), each panel its own 1280 px picture (`0_sources/miniFantasyTheater/low-res/panels/en_081a_...jpg`), so it suits a phone.
    - **Little Nemo in Slumberland** (Winsor McCay, died 1934; public domain): Wikimedia Commons has 249 different Sundays of 1906 to 1911 at 1500 px
      wide or more, about 218 MB, by year (`Category:Little Nemo in Slumberland, 1908`). Whole newspaper pages: beautiful, but the words need zoom,
@@ -264,16 +264,7 @@ Good, with care:
 7. **Indian writers in English on Wikisource** (Tagore's translations, Sarojini Naidu, Toru Dutt; CC BY-SA
    transcriptions), where Gutenberg lacks them.
 8. **The Conversation** as a suggested feed in Articles (CC BY-ND: whole articles, unchanged).
-9. **A bigger English library** (Inigo, 2026-12-22: "Improve the library count on every category and genre", and wisdom books such as The Art of War
-   and Tao Te Ching). Measured with make_gutenberg.py's own rules on Gutenberg's pg_catalog.csv: about 29,700 more books pass. Self-help 54 now, 164 more;
-   Business 63, 191; Psychology 70, 204; Health 82, 528; True crime 5, 31; Horror 83, 109; Science fiction 90, 211. The list weighs about 306 KB per 1,000
-   books, so 15,000 is 4.6 MB (1.5 MB to send): time it on a phone. Needs `rdf-files.tar.bz2` again (127 MB, gutenberg.pglaf.org) for
-   downloads, summaries and EPUB sizes. LibriVox: about 4,300 of the new ones have a recording (1,815 books do now).
-   - Wisdom books missing: The Art of War (the two in the library are Jomini's and Oman's). Lionel Giles died in 1958, so his is in copyright in the EU and UK
-     to the end of 2028: take E. F. Calthrop's of 1908, "The Book of War" (pg 44024). Tao Teh King (Legge, pg 216), Dhammapada (Müller, 2017), The Song
-     Celestial, the Gita (Arnold, 2388), The Upanishads (Paramananda, 3283), Yoga Sutras (Johnston, 2526), Chuang Tzu (H. A. Giles, 59709).
-     The builder drops all of these today: their ancient authors have no dates, or none is named. Allow them by hand, by number, only where every
-     modern person (translator, editor, introduction) is dated and died by the cutoff; check Calthrop's own dates first.
+9. **A bigger English library: done 2026-12-22** (HANDOFF.md): 15,000 books. About 19,000 more pass the same rules (`TOP` in make_gutenberg.py), if ever wanted.
 
 Leave out: anything NonCommercial while it's undecided (xkcd, MIT OpenCourseWare, many LibreTexts and open-access
 academic books), the Internet Archive's and Open Library's lending (copyrighted books), and sites of scans with no

@@ -9,7 +9,7 @@ import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring } 
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { LEVELS, allBooks, booksIn, canRead, book as findBook } from '@/lib/catalog';
+import { LEVELS, allBooks, comicSeries, booksIn, canRead, book as findBook } from '@/lib/catalog';
 import { coverCredit } from '@/lib/covers';
 import { settings } from '@/lib/settings';
 import { SHELVES, fromCatalog, shelve, useDiary } from '@/lib/diary';
@@ -129,6 +129,10 @@ export default function BookPage() {
           .sort((x, y) => near(x) - near(y))
           .slice(0, 8)
       : booksIn(langs).filter((x) => x.id !== b.id && x.tags.some((t) => b.tags.includes(t) && t !== 'Classics')).slice(0, 8);
+  // An issue of a comic: the ones after it (from the first again at the end), and all of them a tap away.
+  const series = b.series ? comicSeries([b.lang]).find((s) => s.id === b.series) : undefined;
+  const place = series?.issues.findIndex((x) => x.id === b.id) ?? -1;
+  const issues = series && series.issues.length > 1 ? [...series.issues.slice(place + 1), ...series.issues.slice(0, place)].slice(0, 12) : null;
   const here = downloads.done[b.id];
   const getting = downloads.busy(b.id);
   const at = positionOf(b.id)?.fraction ?? 0;
@@ -334,7 +338,14 @@ export default function BookPage() {
             ))}
           </View>
 
-          {alike.length ? (
+          {issues && series ? (
+            <Settled height={240}>
+              <View style={{ marginTop: 28 }}>
+                <SectionHead title={`More of ${series.name}`} sub={`${series.issues.length} in all`} onPress={() => router.push({ pathname: '/kind/[tag]', params: { tag: `series:${series.id}`, title: series.name } })} />
+                <BookRow books={issues} width={108} titled />
+              </View>
+            </Settled>
+          ) : alike.length ? (
             <Settled height={240}>
               <View style={{ marginTop: 28 }}>
                 <SectionHead title={more.length ? `More by ${by}` : 'You may also like'} />
