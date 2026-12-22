@@ -143,11 +143,11 @@ def picture(doc, page):
     return best
 
 
-def paragraphs(ls, right):
+def paragraphs(ls, right, verse=False):
     """Lines into paragraphs. A gap starts a new one; inside one, a line that stopped early though the next word would have
     fitted was broken on purpose, and stays broken (a line break), as in a list, if a sentence ended there. Any other break
-    mid-sentence only came from the page's width."""
-    if len(ls) > 4:
+    mid-sentence only came from the page's width. (`verse`: every line that could have gone on is a line of a poem.)"""
+    if len(ls) > 4 and not verse:
         right = min(right, max(ln[2] - ln[1] for ln in ls) + 4)
     out = []
     gaps = [(ln[0] - prev[0]) / ln[3] for prev, ln in zip(ls, ls[1:])]
@@ -164,7 +164,7 @@ def paragraphs(ls, right):
             ended = re.search(r"[.!?…:;)\"”’'*]$|\.\.\.$", words(prev))
             # The end of a speech and who said it stay on one line: "…” said Ammachi", "…” என்றார்".
             goes_on = re.match(r"[a-z]|என்[றபக]|புலம்பி|கிசுகிசு|மெல்ல", words(ln))
-            if fits and not goes_on and (ended or re.match(r"(\d+[.)]|-|–) ", words(ln))):
+            if fits and verse or fits and not goes_on and (ended or re.match(r"(\d+[.)]|-|–) ", words(ln))):
                 out[-1].append(["\n", False, False])
             else:
                 # A word cut at its own hyphen goes back together.
@@ -226,7 +226,7 @@ def read(only):
     (WORK / "read").mkdir(exist_ok=True)
     for id_, slug, lang, p, o in books(only):
         doc = pymupdf.open(WORK / "pdf" / f"{o['f']}.pdf")
-        ends = [i for i, pg in enumerate(doc) if "This book was made possible by" in pg.get_text()]
+        ends = [i for i, pg in enumerate(doc) if i and re.search("This book was made possible by|Story Attribution|Illustration Attributions", pg.get_text())]
         first = ends[0]
         cover = lines(doc, doc[0], id_)
         credit = credit_text(doc, first)
@@ -241,12 +241,19 @@ def read(only):
             right = 762
             if pic and pic[1].width < 560:
                 right = 235 if pic[1].width > 450 else 365
-            alt = re.search(rf"Page {n + 1}: (.*?), by [^:]*?©", credit)
-            pages.append({"pic": pic[0] if pic else None, "alt": alt[1].strip() if alt else "", "paras": paragraphs(ls, right)})
+            if n + 1 in p.get("drop", {}).get(lang, []):
+                continue
+            verse = p.get("verse") and pic is not None
+            if verse:
+                right = 525
+            # (Now and then a letter slipped past the comma: "a bal,l by Reshu Singh".)
+            alt = re.search(rf"Page {n + 1}: (.*?), ?(\w?) ?by [^:]*?©", credit)
+            pages.append({"pic": pic[0] if pic else None, "alt": (alt[1] + alt[2]).strip() if alt else "", "paras": paragraphs(ls, right, verse)})
         # A picture repeated over several pages (long words, in Tamil) is one page here, as is a page of words alone.
         joined = []
         for q in pages:
-            if joined and (q["pic"] is None or q["pic"] == joined[-1]["pic"]):
+            # (A poem's notes after it are a page of their own.)
+            if joined and (q["pic"] == joined[-1]["pic"] or q["pic"] is None and not p.get("verse")):
                 joined[-1]["paras"] += q["paras"]
             else:
                 joined.append(q)
@@ -288,6 +295,7 @@ def quotes(s):
     """Straight marks into the curled ones the app sets everywhere, and closing ones that stand where one should open."""
     s = s.replace("‘‘", "“").replace("’’", "”").replace("''", '"')
     s = re.sub(r"(^|\s)”(?=\S)", r"\1“", s)
+    s = re.sub(rf"(^|[\s(])’(?=[{TA}])", r"\1‘", s)
     s = re.sub(r"(^|[\s(\[—–-])\"(?=\S)", r"\1“", s)
     s = s.replace('"', "”")
     s = re.sub(r"(^|[\s(\[“])'(?=\S)", r"\1‘", s)
@@ -296,13 +304,15 @@ def quotes(s):
 
 def mended(b, fixes):
     """The book with picturebooks.json's corrections made; each must be found, so none goes stale unseen. A ¶ in a correction
-    starts a new paragraph, a \n a new line."""
+    starts a new paragraph, a \n a new line; a third value keeps it to that page."""
     b["about"] = cleaned(b["about"])
     for q in b["pages"]:
         q["paras"] = [p for p in (tidy([[cleaned(t, n == len(p) - 1), i, b_] for n, (t, i, b_) in enumerate(p)]) for p in q["paras"]) if p]
-    for old, new in fixes:
+    for old, new, *only in fixes:
         hits = 0
-        for q in b["pages"]:
+        for n, q in enumerate(b["pages"]):
+            if only and n + 2 != only[0]:
+                continue
             paras = []
             for para in q["paras"]:
                 cut = [[]]
@@ -351,7 +361,9 @@ def plain(para):
 def loaded(id_):
     lang, slug = id_.split("-", 2)[1:]
     b = json.loads((WORK / "read" / f"{id_}.json").read_text("utf-8"))
-    return mended(b, PICKS["books"][slug].get("fix", {}).get(lang, []))
+    p = PICKS["books"][slug]
+    b["title"] = re.sub(r"\s+", " ", p.get("title", {}).get(lang, b["title"]))
+    return mended(b, p.get("fix", {}).get(lang, []))
 
 
 def text(args):
@@ -492,7 +504,7 @@ def shown(q, lang, level):
     for para in q["paras"]:
         t = "".join(r[0] for r in para)
         # A heading: bold, short, and not a sound ("KRRR!"), a speech or a numbered line, unless it opens a page of several paragraphs.
-        opens = para is q["paras"][0] and len(q["paras"]) > 1 and len(t) > 15
+        opens = para is q["paras"][0] and len(q["paras"]) > 1 and len(t) > 13
         heading = all(r[2] for r in para) and len(t) < 90 and not re.match(r"[\d“]", t) and (opens or (level > 2 and not re.search(r"[.!”]$", t.strip()))) and len(q["paras"]) > 1
         # The bilingual book gives the English first: here the Tamil leads, with the English under it.
         if lang == "ta" and not re.search(r"[\u0b80-\u0bff]", t) and re.search(r"[a-z]", t) and any(re.search(r"[\u0b80-\u0bff]", "".join(r[0] for r in p)) for p in q["paras"]):
@@ -565,9 +577,12 @@ def laid(b, doc, p):
     out, held = [], []
     pages = b["pages"]
     for n, q in enumerate(pages):
+        if q["pic"] is None:
+            out.append({**q, "im": None, "most": 1})
+            continue
         im = rgb(doc, q["pic"])
         flat, white = bare(im)
-        after = next((x for x in pages[n + 1 :] if not (x["paras"] and bare(rgb(doc, x["pic"]))[0] > 0.96)), None)
+        after = next((x for x in pages[n + 1 :] if x["pic"] is not None and not (x["paras"] and bare(rgb(doc, x["pic"]))[0] > 0.96)), None)
         joins = after is not None and not after["paras"]
         if q["paras"] and ((flat > 0.96 and not white) or (flat > 0.96 and joins) or n + 1 in p.get("join", [])):
             if joins:
@@ -575,7 +590,9 @@ def laid(b, doc, p):
             else:
                 out.append({**q, "im": None, "most": 1})
             continue
-        im, most = trimmed(im)
+        # `crop`: a page that's mostly bare paper keeps only the strip with the drawing (by its number in the made book; top and bottom).
+        cut = p.get("crop", {}).get(str(len(out) + 1))
+        im, most = (im.crop((0, round(im.height * cut[0]), im.width, round(im.height * cut[1]))), 1) if cut else trimmed(im)
         out.append({**q, "im": im, "most": most, "paras": held + q["paras"]})
         held = []
     assert not held

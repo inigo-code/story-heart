@@ -799,6 +799,1082 @@
     "support": "Oracle Giving Initiative"
    },
    "about": "Nobody knows how old great-grandmother is. Putta and Putti work it out from her memories, and walk through India’s history on the way."
+  },
+  "chuskit": {
+   "en": "Chuskit Goes to School!",
+   "ta": "சுஸ்கித்பள்ளிக்குச் செல்கிறாள்!",
+   "about": "Chuskit is nine and has never been to school, because her wheelchair can’t cross the stream. Then Abdul has an idea, and the whole school picks up stones and planks.",
+   "fix": {
+    "en": [
+     [
+      "from the Stobdan her younger brother, or",
+      "from Stobdan, her younger brother, or"
+     ],
+     [
+      "to school everyday and",
+      "to school every day and"
+     ],
+     [
+      "window everyday and",
+      "window every day and"
+     ],
+     [
+      "back everyday.",
+      "back every day."
+     ],
+     [
+      "flowed near by",
+      "flowed nearby"
+     ],
+     [
+      "the wheel-chair and",
+      "the wheelchair and"
+     ],
+     [
+      "any direction-forward, left, right and even backward - by",
+      "any direction – forward, left, right and even backward – by"
+     ],
+     [
+      "to workout",
+      "to work out"
+     ],
+     [
+      "Father Ama-ley",
+      "Father\nAma-ley"
+     ],
+     [
+      "Mother Meme-ley",
+      "Mother\nMeme-ley"
+     ],
+     [
+      "Grandfather Amchi",
+      "Grandfather\nAmchi"
+     ],
+     [
+      "monastery Gur-gur",
+      "monastery\nGur-gur"
+     ]
+    ],
+    "ta": [
+     [
+      "முழுமையாகக் காய்த்துக் குலுங்கியது",
+      "முழுமையாகப் பூத்துக் குலுங்கின"
+     ],
+     [
+      "பல மாதங்கள் இருந்தது",
+      "பல மாதங்கள் இருந்தன"
+     ],
+     [
+      "’அம்சி(வைத்தியர்)யிடமும்",
+      "‘அம்சி’யிடமும் (வைத்தியர்)"
+     ],
+     [
+      "நகர்த்தமுடியும். (கைகளால் சக்கரங்களை நகர்த்துவதன் மூலம்).",
+      "நகர்த்தமுடியும் (கைகளால் சக்கரங்களை நகர்த்துவதன் மூலம்)."
+     ],
+     [
+      "மேமே- லே(தாத்தா)வுடன்",
+      "மேமே-லே(தாத்தா)வுடன்"
+     ],
+     [
+      "காரியம் ”",
+      "காரியம்”"
+     ],
+     [
+      "புரிகிறதா? என்றாள்",
+      "புரிகிறதா?” என்றாள்"
+     ],
+     [
+      "அபா-லே அப்பா அம்சி -",
+      "அபா-லே: அப்பா\nஅம்சி:"
+     ],
+     [
+      "அமா-லே அம்மா அஸாங்-லே",
+      "அமா-லே: அம்மா\nஅஸாங்-லே:"
+     ],
+     [
+      "மேமே-லே தாத்தா கோன்பா-",
+      "மேமே-லே: தாத்தா\nகோன்பா:"
+     ],
+     [
+      "செய்யப் படும் வெண்ணைத்",
+      "செய்யப்படும் வெண்ணெய்த்"
+     ],
+     [
+      "வெண்ணை,",
+      "வெண்ணெய்,"
+     ],
+     [
+      "இந்த கதையில்",
+      "இந்தக் கதையில்"
+     ]
+    ]
+   },
+   "title": {
+    "ta": "சுஸ்கித் பள்ளிக்குச் செல்கிறாள்!"
+   },
+   "cover": {
+    "x": 150,
+    "w": 640,
+    "bg": "#A92F2A",
+    "fg": "#FFF1DC"
+   }
+  },
+  "bat-in-sambar": {
+   "en": "Amma, There is a Bat in My Sambar!",
+   "ta": "அம்மா! என் சாம்பாரில் வௌவால்!",
+   "about": "A bat lands in Suppi’s sambar and flaps all round the kitchen. Amma knows just how to send her home. With what to do if a bat visits you.",
+   "fix": {
+    "en": [
+     [
+      "\"Suppi, relax\"",
+      "\"Suppi, relax,\""
+     ]
+    ],
+    "ta": [
+     [
+      "சரிதான்(அவர்",
+      "சரிதான் (அவர்"
+     ]
+    ]
+   },
+   "thanks": {
+    "art": "Amitabh Kumar"
+   },
+   "cover": {
+    "x": 445,
+    "w": 625,
+    "bg": "#1F2F66",
+    "fg": "#FFE9B0"
+   }
+  },
+  "koels-song": {
+   "en": "The Koel’s Song",
+   "ta": "குயில் பாட்டு",
+   "about": "On his grandfather’s farm Raju meets a koel who knows his name, and learns why nobody in the city ever hears her sing.",
+   "fix": {
+    "en": [
+     [
+      "go “kuhoo, kuhoo” the",
+      "go ‘kuhoo, kuhoo’ the"
+     ]
+    ],
+    "ta": [
+     [
+      "கூ.. .. கூ.. .. கூ.. ..அருகிலுள்ள",
+      "கூ... கூ... கூ... அருகிலுள்ள"
+     ],
+     [
+      "குஹூ.. .. குஹூ.. .. ராஜூ... ..",
+      "குஹூ... குஹூ... ராஜு..."
+     ],
+     [
+      "குயிலே!.. என்",
+      "குயிலே! என்"
+     ],
+     [
+      "குஹ..குஹ..என்று பாடுவோம்” குயில் தொடர்ந்து",
+      "குஹூ... குஹூ... என்று பாடுவோம்” என்று தொடர்ந்து"
+     ],
+     [
+      "உங்கள்பாட்டைக்",
+      "உங்கள் பாட்டைக்"
+     ],
+     [
+      "எங்கள் குயில்கள் இனம்",
+      "எங்கள் குயில் இனம்"
+     ],
+     [
+      "ஆனால்.. ..ஆனால்.. ..இவ்வளவு",
+      "ஆனால்... ஆனால்... இவ்வளவு"
+     ],
+     [
+      "ராஜூ..",
+      "ராஜு..."
+     ],
+     [
+      "பொறுமையில்லை.”",
+      "பொறுமையில்லை."
+     ],
+     [
+      "முட்டைகளை இடுகிறாள்.",
+      "முட்டைகளை இடுகிறாள்.”"
+     ],
+     [
+      "அவைகளுக்கும் இரை",
+      "அதற்கும் இரை"
+     ],
+     [
+      "குயில் குஞ்சு வளர்ந்து, கூவத்",
+      "“குயில் குஞ்சு வளர்ந்து, கூவத்"
+     ],
+     [
+      "குஹ .. குஹ. குஹ.",
+      "குஹூ... குஹூ... குஹூ..."
+     ]
+    ]
+   },
+   "drop": {
+    "en": [
+     23,
+     24
+    ],
+    "ta": [
+     23,
+     24
+    ]
+   },
+   "thanks": {
+    "note": "Two pages to colour in, at the end of the printed book, are left out here."
+   },
+   "cover": {
+    "x": 395,
+    "w": 633,
+    "bg": "#3B479A",
+    "fg": "#FFF6DC"
+   }
+  },
+  "amma-back": {
+   "en": "When Will Amma Be Back?",
+   "ta": "அம்மா எப்போது திரும்பி வருவார்?",
+   "about": "Amma will be home at nine. Tick tock! Roja fills the day with Appa, Thaatha, Paati and her sister, hour by hour.",
+   "fix": {
+    "ta": [
+     [
+      "ஆனால் அது எத்தனை மணிக்கு",
+      "“ஆனால் அது எத்தனை மணிக்கு"
+     ],
+     [
+      "கத்திரிக்காய்",
+      "கத்தரிக்காய்"
+     ],
+     [
+      "ஜாலி தான், அம்மா!”",
+      "ஜாலி தான், அம்மா!"
+     ]
+    ]
+   },
+   "thanks": {
+    "support": "Oracle",
+    "editor": "Karthika Gopalakrishnan",
+    "art": "Kaveri Gopalakrishnan"
+   },
+   "cover": {
+    "x": 255,
+    "w": 620,
+    "bg": "#9ED8D2",
+    "fg": "#7A1F45",
+    "plain": true
+   }
+  },
+  "glow-like-fireflies": {
+   "en": "Why Can't We Glow Like Fireflies?",
+   "ta": "மின்மினிபோல் நம்மால் ஏன் ஒளிர  முடியவில்லை?",
+   "about": "How a firefly makes its light, why the grown ones flash at each other, and what the young ones use theirs for.",
+   "fix": {
+    "en": [
+     [
+      "glowing-this is",
+      "glowing – this is"
+     ],
+     [
+      "Fireflies maybe tiny",
+      "Fireflies may be tiny"
+     ],
+     [
+      "different colors",
+      "different colours"
+     ]
+    ],
+    "ta": [
+     [
+      "நட்ச்சத்திரங்களைப்",
+      "நட்சத்திரங்களைப்"
+     ],
+     [
+      "பூச்சிகள்களைப்போல்",
+      "பூச்சிகளைப்போல்"
+     ],
+     [
+      "விசேச உணவு",
+      "விசேஷ உணவு"
+     ],
+     [
+      "இதைதான் நாம்",
+      "இதைத்தான் நாம்"
+     ],
+     [
+      "மேற்பட்ட மின்மினிப் பூச்சிகள் உள்ளன",
+      "மேற்பட்ட வகை மின்மினிப் பூச்சிகள் உள்ளன"
+     ],
+     [
+      "அசைவ பிரியர்கள்",
+      "அசைவப் பிரியர்கள்"
+     ],
+     [
+      "இருக்கலாம்.,",
+      "இருக்கலாம்,"
+     ]
+    ]
+   },
+   "thanks": {
+    "support": "Oracle Giving Initiative"
+   },
+   "title": {
+    "ta": "மின்மினிபோல் நம்மால் ஏன் ஒளிர முடியவில்லை?"
+   },
+   "cover": {
+    "x": 200,
+    "w": 610,
+    "bg": "#000000",
+    "fg": "#FFDB2B",
+    "plain": true
+   }
+  },
+  "sky-so-blue": {
+   "en": "Sister, Sister Why is the Sky So Blue?",
+   "ta": "அக்கா! அக்கா! வானம் ஏன் நீலமாய் உள்ளது?",
+   "verse": true,
+   "about": "Is the sky an upside-down sea, or somebody’s washing hung out to dry? Little brother has his ideas, and his sister has read some books. With an experiment to try.",
+   "fix": {
+    "en": [
+     [
+      "The blue, blue light's",
+      "The blue, blue light"
+     ],
+     [
+      "all the colors of",
+      "all the colours of"
+     ],
+     [
+      "water A little milk A torch",
+      "water\nA little milk\nA torch"
+     ],
+     [
+      "FIND OUT MORE!",
+      "",
+      20
+     ],
+     [
+      "Why is the sky blue?",
+      "¶Why is the sky blue?¶",
+      20
+     ]
+    ],
+    "ta": [
+     [
+      "எனக்குப் புரியலை?",
+      "எனக்குப் புரியலை!"
+     ],
+     [
+      "மூதாட்டிரொம்ப",
+      "மூதாட்டி ரொம்ப"
+     ],
+     [
+      "சொல்திறேன்",
+      "சொல்கிறேன்"
+     ],
+     [
+      "சூரியஒளிபடும் போது",
+      "சூரிய ஒளி படும் போது"
+     ],
+     [
+      "நிறங்களானசிவப்பு",
+      "நிறங்களான சிவப்பு"
+     ],
+     [
+      "இவைஅனைத்தும்",
+      "இவை அனைத்தும்"
+     ],
+     [
+      "வெண்மை ஒளி, சூரிய",
+      "வெண்மை ஒளி. சூரிய"
+     ],
+     [
+      "நம்கண்களை",
+      "நம் கண்களை"
+     ],
+     [
+      "உண்மையில்வெவ்வேறு",
+      "உண்மையில் வெவ்வேறு"
+     ],
+     [
+      "நிறமும்வாயுமண்டல",
+      "நிறமும் வாயுமண்டல"
+     ],
+     [
+      "அலைநீளம்கொண்ட",
+      "அலைநீளம் கொண்ட"
+     ],
+     [
+      "அளவேஅலை நீளம்",
+      "அளவே அலைநீளம்"
+     ],
+     [
+      "எல்லாபாதங்களிலும்",
+      "எல்லாப் பாகங்களிலும்"
+     ],
+     [
+      "சிதறடிக்கப் படுவதால் வானம்நீல",
+      "சிதறடிக்கப்படுவதால் வானம் நீல"
+     ],
+     [
+      "ஒளியைசெலுத்துங்கள்",
+      "ஒளியைச் செலுத்துங்கள்"
+     ],
+     [
+      "ஒளியைபாய்ச்சுங்கள்",
+      "ஒளியைப் பாய்ச்சுங்கள்"
+     ],
+     [
+      "ஒளிதெரியும் இன்னும்",
+      "ஒளி தெரியும். இன்னும்"
+     ],
+     [
+      "கொஞ்சமாகபாலை",
+      "கொஞ்சமாகப் பாலை"
+     ],
+     [
+      "எண்ணிக்கைஅதிகமாகிறது",
+      "எண்ணிக்கை அதிகமாகிறது"
+     ],
+     [
+      "சிதறடிப்பதால்நாம்",
+      "சிதறடிப்பதால் நாம்"
+     ],
+     [
+      "உள்ளநீலஒளி",
+      "உள்ள நீல ஒளி"
+     ],
+     [
+      "அதிகமாத",
+      "அதிகமாகச்"
+     ],
+     [
+      "மேலும் தெரிந்து கொள்ளுங்கள்!",
+      "",
+      20
+     ],
+     [
+      "வானம் ஏன் நீல நிறம்?",
+      "¶வானம் ஏன் நீல நிறம்?",
+      20
+     ]
+    ]
+   },
+   "title": {
+    "en": "Sister, Sister, Why is the Sky So Blue?"
+   },
+   "cover": {
+    "x": 0,
+    "w": 1073,
+    "bg": "#2656A6",
+    "fg": "#FFF3C4"
+   }
+  },
+  "thunder": {
+   "en": "Sister, Sister, Where Does Thunder Come From?",
+   "ta": "அக்கா! அக்கா! இடி எங்கிருந்து  வருது?",
+   "verse": true,
+   "about": "A giant in a rage? Bikers racing in the rain? Little brother guesses where thunder comes from, and his sister tells him what the books say. With an experiment to try.",
+   "fix": {
+    "en": [
+     [
+      "Sister, sister I wonder",
+      "Sister, sister, I wonder"
+     ],
+     [
+      "(Let me tell you If I had thrown a tantrum like that Mother would",
+      "(Let me tell you\nIf I had thrown a tantrum like that\nMother would"
+     ],
+     [
+      "A balloon A piece of wool or silk A wall",
+      "A balloon\nA piece of wool or silk\nA wall"
+     ]
+    ],
+    "ta": [
+     [
+      "கால் ௨றையில்",
+      "கால் உறையில்"
+     ],
+     [
+      "நான்அக்கா",
+      "நான் அக்கா"
+     ],
+     [
+      "மறைத்துக்கொள்வார்கள் உன்னைப்",
+      "மறைத்துக்கொள்வார்கள்!\nஉன்னைப்"
+     ],
+     [
+      "நன்மைச் சுற்றியுள்ள",
+      "நம்மைச் சுற்றியுள்ள"
+     ],
+     [
+      "துகள்களானஅணுக்களால் உருவாக்கப்பட்டது",
+      "துகள்களான அணுக்களால் உருவாக்கப்பட்டவை"
+     ],
+     [
+      "நடுநிலையில்(neutral)",
+      "நடுநிலையில் (neutral)"
+     ],
+     [
+      "அயனிகள்(ions)",
+      "அயனிகள் (ions)"
+     ],
+     [
+      "காற்றின் விரைந்த, அதிர்வெடி",
+      "காற்றின் இந்த விரைந்த அதிர்வெடிதான் நாம் இடி என்று கேட்கும் ஒலி அலைகளை உண்டாக்குகிறது."
+     ],
+     [
+      "பட்டு/ கம்பளி துணியால்",
+      "பட்டு அல்லது கம்பளி துணியால்"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 0,
+    "w": 1073,
+    "bg": "#0B6E72",
+    "fg": "#F2FFFD"
+   }
+  },
+  "sun-at-night": {
+   "en": "Sister, Sister, Where Does the Sun Go at Night?",
+   "ta": "இரவில் சூரியன்  எங்கே போகிறது?",
+   "verse": true,
+   "about": "Is the sun swallowed by a demon, or does it slip into the sea to light up the mermaids’ parties? A sister and brother find out. With an experiment to try.",
+   "fix": {
+    "en": [
+     [
+      "That’s were I",
+      "That’s where I"
+     ],
+     [
+      "aren’t I sister?",
+      "aren’t I, sister?"
+     ],
+     [
+      "ball A big torch Some felt pens A friend",
+      "ball\nA big torch\nSome felt pens\nA friend"
+     ]
+    ],
+    "ta": [
+     [
+      "என்க்குப்",
+      "எனக்குப்"
+     ],
+     [
+      "நீல நிற சூரியனுக்கு",
+      "நீல நிற வானத்துக்கு"
+     ],
+     [
+      "வர்ராரு",
+      "வர்றாரு"
+     ],
+     [
+      "ஒசையின்றி",
+      "ஓசையின்றி"
+     ],
+     [
+      "கடலில் ஆழத்தை",
+      "கடலின் ஆழத்தை"
+     ],
+     [
+      "தகதக வென்று",
+      "தகதகவென்று"
+     ],
+     [
+      "சுற்றது, சுற்றது",
+      "சுத்துது, சுத்துது"
+     ],
+     [
+      "இன்னும் எட்டு மற்ற கிரகங்களும்",
+      "இன்னும் ஏழு கிரகங்களும்"
+     ],
+     [
+      "வேண்டும?",
+      "வேண்டுமா?"
+     ],
+     [
+      "எனிமையான",
+      "எளிமையான"
+     ],
+     [
+      "இப்பொழுது பந்தை டார்ச் விளக்குதான் சூரியன் என்று கற்பனை செய்து கொள்ளுங்கள்.",
+      "இப்பொழுது இந்தியா சூரியனைப் பார்த்தபடி இருக்குமாறு பந்தை டார்ச் ஒளியில் பிடியுங்கள்."
+     ],
+     [
+      "விலகிச்செல்ல செல்ல",
+      "விலகிச் செல்லச் செல்ல"
+     ]
+    ]
+   },
+   "title": {
+    "ta": "இரவில் சூரியன் எங்கே போகிறது?"
+   },
+   "cover": {
+    "x": 0,
+    "w": 1073,
+    "bg": "#22306A",
+    "fg": "#FFD94A"
+   }
+  },
+  "things-fall-up": {
+   "en": "Sister, Sister, Why Don’t Things Fall Up?",
+   "ta": "அக்கா! அக்கா! ஏன் பொருட்கள் மேலேயே நிற்பதில்லை?",
+   "verse": true,
+   "about": "Long ago, says little brother, things did fall up, and the sky got very untidy. His sister knows another story, about a very big ball and an apple. With an experiment to try.",
+   "fix": {
+    "en": [
+     [
+      "bands A small rubber ball A length",
+      "bands\nA small rubber ball\nA length"
+     ]
+    ],
+    "ta": [
+     [
+      "இழுக்கிறன",
+      "இழுக்கின்றன"
+     ],
+     [
+      "விழுகிறன",
+      "விழுகின்றன"
+     ],
+     [
+      "நினைக்கறே",
+      "நினைக்கிறே"
+     ],
+     [
+      "ஒரு சாபம் அன்று முதல்",
+      "ஒரு சாபம்.\nஅன்று முதல்"
+     ],
+     [
+      "விஷயம் இதற்குமுன்னே",
+      "விஷயம்!\nஇதற்கு முன்னே"
+     ],
+     [
+      "பந்கை",
+      "பந்தை"
+     ],
+     [
+      "தொலைகாட்சி",
+      "தொலைக்காட்சி"
+     ],
+     [
+      "கயிறு செய்முறை:",
+      "கயிறு¶செய்முறை:"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 0,
+    "w": 1073,
+    "bg": "#1F6E99",
+    "fg": "#FFF7CF"
+   }
+  },
+  "aeroplanes": {
+   "en": "How Do Aeroplanes Fly?",
+   "ta": "விமானங்கள் பறப்பது  எப்படி?",
+   "about": "Sarla would rather watch an eagle than the blackboard, and her new teacher sends her to the library. What she finds out about wings, engines, runways and pilots.",
+   "fix": {
+    "en": [
+     [
+      "first Indian women pilot",
+      "first Indian woman pilot"
+     ],
+     [
+      "\nٴ",
+      ""
+     ]
+    ],
+    "ta": [
+     [
+      "விமான ஒட்டுநர்",
+      "விமான ஓட்டுநர்"
+     ],
+     [
+      "வெப்ப வாயுகள்",
+      "வெப்ப வாயுக்கள்"
+     ]
+    ]
+   },
+   "thanks": {
+    "support": "Oracle Giving Initiative"
+   },
+   "title": {
+    "ta": "விமானங்கள் பறப்பது எப்படி?"
+   },
+   "cover": {
+    "x": 440,
+    "w": 630,
+    "bg": "#1C4E80",
+    "fg": "#EAFBFF"
+   }
+  },
+  "daddys-mo": {
+   "en": "Daddy's Mo",
+   "ta": "அப்பாவின் மீசை",
+   "about": "Anu loves her father’s moustache best of all. She combs it, she guards it, and she knows just what everyone else’s moustache would suit.",
+   "fix": {
+    "ta": [
+     [
+      "கொஞ்சம் இடது பக்கம் கொஞ்சம்",
+      "“கொஞ்சம் இடது பக்கம்... கொஞ்சம்"
+     ],
+     [
+      "ஒழுங்குப் படுத்திக்கொள்வார்",
+      "ஒழுங்குபடுத்திக்கொள்வார்"
+     ],
+     [
+      "அப்பா நல்ல சட்டையும் தலைப்பாகையும் போட்டுக்கொண்டு, ஒரு உயரமான குதிரையில் சவாரி செய்து, இடுப்புப்பட்டியில் வாள் எடுத்துக்கொண்டு சென்றால் எவ்வளவு அற்புதமாக இருப்பார் என்று நினைத்தாள் அனு. மூக்குக்கண்ணாடி போட்டுக்கொண்ட படைவீரர் மாதிரி...",
+      "அப்பா குளித்துவிட்டு வந்ததும், அனு ஒரு சின்னச் சீப்பை எடுத்து அவரது மீசையை அழகாக வாரிவிடுவாள். பிறகு மீசையின் இரு முனைகளையும் விரல் நுனிகளால் பிடித்து முறுக்கிவிடுவாள்! அப்போது அப்பாவின் மீசை விறைப்பாகவும் கம்பீரமாகவும் இருக்கும்.\n“முடிந்தது, அப்பா! இனி இதைக் கலைத்துவிடாதீர்கள், சரியா?” என்று கண்டிப்பாகச் சொல்வாள்.",
+      4
+     ],
+     [
+      "உயரமானக் கருப்புத்",
+      "உயரமான கருப்புத்"
+     ],
+     [
+      "அவரது வாய் மேகம் பின்னால்",
+      "அவரது வாய் மேகத்தின் பின்னால்"
+     ],
+     [
+      "வளர வில்லை",
+      "வளரவில்லை"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 433,
+    "w": 640,
+    "bg": "#D9D4BA",
+    "fg": "#2A211B",
+    "plain": true
+   }
+  },
+  "absent-minded-ajja": {
+   "en": "Absent-minded Ajja",
+   "ta": "அஜ்ஜாவின் ஞாபகமறதி",
+   "about": "In and out, above and below, over and under: Ajja turns the whole house upside down before his walk, and Sujju is the one who sees what he’s lost.",
+   "fix": {
+    "ta": [
+     [
+      "பார்தார்",
+      "பார்த்தார்"
+     ],
+     [
+      " விரைகிறார்.",
+      " விரைகிறார்?"
+     ]
+    ]
+   },
+   "thanks": {
+    "editor": "Maegan Dobson Sippy"
+   },
+   "cover": {
+    "x": 235,
+    "w": 630,
+    "bg": "#16324A",
+    "fg": "#FFB469"
+   }
+  },
+  "laundry-day": {
+   "en": "Laundry Day",
+   "ta": "சலவை நாள்",
+   "about": "It’s Mary’s favourite time of day. All down the street the neighbours wash their clothes, and every line has a story hanging on it.",
+   "thanks": {
+    "art": "Amitabh Kumar"
+   },
+   "cover": {
+    "x": 215,
+    "w": 600,
+    "bg": "#F39A1E",
+    "fg": "#14284B"
+   }
+  },
+  "little-red-string": {
+   "en": "The Little Red String",
+   "ta": "சின்ன சிவப்பு நூல்",
+   "about": "A story in pictures with no words at all: Nani has finished a little red cap, and there’s some string left over to play with.",
+   "thanks": {
+    "editor": "Shinibali Mitra Saigal"
+   },
+   "cover": {
+    "x": 0,
+    "w": 1073,
+    "bg": "#B3121D",
+    "fg": "#FFF1E0"
+   }
+  },
+  "ant-mung-bean": {
+   "en": "The Ant and the Green Mung Bean",
+   "ta": "எறும்பும் பச்சைப்பயறும்",
+   "about": "The bean is bigger than the ant, and home is very far away, past a river, a broom, a sleeping dog and a hungry chick.",
+   "fix": {
+    "en": [
+     [
+      "Get to know the different kinds of pulses by",
+      "¶Get to know the different kinds of pulses by"
+     ]
+    ],
+    "ta": [
+     [
+      "உங்கள் நண்பர்களோடு சேர்ந்து இந்த",
+      "¶உங்கள் நண்பர்களோடு சேர்ந்து இந்த"
+     ],
+     [
+      "உணவைத் தேடி சென்றது",
+      "உணவைத் தேடிச் சென்றது"
+     ]
+    ]
+   },
+   "thanks": {
+    "support": "Mahle Behr India Pvt. Ltd."
+   },
+   "cover": {
+    "x": 350,
+    "w": 723,
+    "bg": "#4F6E22",
+    "fg": "#FFF6D8"
+   },
+   "crop": {
+    "3": [
+     0,
+     0.45
+    ],
+    "7": [
+     0.55,
+     1
+    ]
+   }
+  },
+  "grandmas-glasses": {
+   "en": "Grandma’s Glasses",
+   "ta": "பாட்டியின் மூக்கு கண்ணாடி",
+   "about": "Without her glasses Nani can’t look for her glasses. So Richa turns detective and follows everything Nani did today.",
+   "fix": {
+    "en": [
+     [
+      "grandmother Masi:",
+      "grandmother\nMasi:"
+     ]
+    ],
+    "ta": [
+     [
+      "தேனீர்",
+      "தேநீர்"
+     ],
+     [
+      "நூலுக்குள், இருந்தது",
+      "நூலுக்குள் இருந்தது"
+     ]
+    ]
+   },
+   "thanks": {
+    "support": "HDFC Asset Management Company Limited"
+   },
+   "cover": {
+    "x": 90,
+    "w": 780,
+    "bg": "#8C1D18",
+    "fg": "#FFE7B8"
+   }
+  },
+  "wiggly-tooth": {
+   "en": "The Very Wiggly Tooth",
+   "ta": "புனுவின் ஆடும் பல்",
+   "about": "Bunu’s first loose tooth just won’t come out. She tries string, she tries her sister, and then her mother tells her about the mouse.",
+   "fix": {
+    "ta": [
+     [
+      "பல்லைத் கொடுக்கச்",
+      "பல்லைக் கொடுக்கச்"
+     ]
+    ]
+   },
+   "thanks": {
+    "editor": "Mathangi Subramanian"
+   },
+   "cover": {
+    "x": 410,
+    "w": 620,
+    "bg": "#AE1F29",
+    "fg": "#FFF2DC"
+   }
+  },
+  "tiger-is-here": {
+   "en": "Watch Out! The Tiger is Here!",
+   "ta": "புலி வருகிறது! பார்!",
+   "about": "Khau! Awooo! Oow! The whole forest calls out when a tiger is about, which is not much fun for a hungry tiger.",
+   "fix": {
+    "ta": [
+     [
+      "மந்தி(languar)",
+      "மந்தி (langur)"
+     ],
+     [
+      "ஆடு(Barking Deer)",
+      "ஆடு (barking deer)"
+     ],
+     [
+      "ஆ..வ்..!க்ஆவ்..!",
+      "ஆ..வ்..! க்ஆவ்..!"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 320,
+    "w": 690,
+    "bg": "#20351A",
+    "fg": "#F7E27A"
+   }
+  },
+  "bounce": {
+   "en": "Bounce!",
+   "ta": "எம்பிக் குதித்த பந்து!",
+   "about": "Kayal’s ball bounces past one drain cleaner, two tea sellers, three guards and on up to ten. Will anybody catch it?",
+   "thanks": {
+    "editor": "Shinibali Mitra Saigal",
+    "art": "Somesh Kumar"
+   },
+   "cover": {
+    "x": 335,
+    "w": 640,
+    "bg": "#5B3FA0",
+    "fg": "#FFE9D8"
+   }
+  },
+  "umbrella-for-druvi": {
+   "en": "An Umbrella for Druvi",
+   "ta": "துருவிக்கு ஒரு குடை",
+   "about": "It’s starting to rain, and a dragonfly mustn’t get her wings wet. Druvi tries leaf after leaf to find an umbrella. With facts about dragonflies that cross an ocean.",
+   "fix": {
+    "ta": [
+     [
+      "16, ௦௦௦",
+      "16,000"
+     ],
+     [
+      "தட்டான்’\n(wandering Glider)",
+      "தட்டான்’ (Wandering Glider)"
+     ]
+    ]
+   },
+   "thanks": {
+    "editor": "Shinibali Mitra Saigal",
+    "art": "Amitabh Kumar"
+   },
+   "cover": {
+    "x": 270,
+    "w": 600,
+    "bg": "#2C6B3A",
+    "fg": "#F6FBEA"
+   }
+  },
+  "kalpanas-cycle": {
+   "en": "Kalpana's Cycle",
+   "ta": "கல்பனாவின் மிதிவண்டி",
+   "about": "Dummm! Kalpana falls off the bicycle again, and the boys laugh again. But she has seen a picture of Venus Williams, and she isn’t giving up.",
+   "fix": {
+    "ta": [
+     [
+      "கவனமாக் இருக்கணும்",
+      "கவனமா இருக்கணும்"
+     ],
+     [
+      "'எப்படி?\"",
+      "“எப்படி?”"
+     ],
+     [
+      "சிகப்பு நிற",
+      "சிவப்பு நிற"
+     ]
+    ]
+   },
+   "thanks": {
+    "support": "Oracle",
+    "art": "Kaveri Gopalakrishnan"
+   },
+   "cover": {
+    "x": 15,
+    "w": 710,
+    "bg": "#B92F27",
+    "fg": "#FFF3E2"
+   },
+   "crop": {
+    "6": [
+     0.66,
+     1
+    ],
+    "11": [
+     0,
+     0.24
+    ],
+    "13": [
+     0.66,
+     1
+    ]
+   }
+  },
+  "bees-buzz": {
+   "en": "Why Do Bees Buzz?",
+   "ta": "தேனீக்கள் ஏன் ரீங்கரிகின்றன?",
+   "about": "What a bee is up to when it buzzes, why flowers need it to, and how it dances to tell its friends the way.",
+   "fix": {
+    "en": [
+     [
+      "a younger bees’ brain",
+      "a younger bee’s brain"
+     ]
+    ],
+    "ta": [
+     [
+      "தேனீக்கள், – - வண்டுகள் குறிப்பாக, துளை வண்டுகள்,",
+      "தேனீக்கள், குறிப்பாகத் துளை வண்டுகள்,"
+     ],
+     [
+      "கொண்டு சேர்கின்றன",
+      "கொண்டு சேர்க்கின்றன"
+     ],
+     [
+      "(காட்ஃபாதர்)\nஎனலாம்",
+      "(காட்ஃபாதர்) எனலாம்"
+     ],
+     [
+      "ஆனால் தேனீக்களால் முடியும்.",
+      "ஆனால் ஒரு தேனீ மூச்சு விடுவதை நம்மால் கேட்க முடியும்."
+     ],
+     [
+      " கெஃபைன், இவைகளை சிறந்த வேலையாட்களாக மாற்றினாலும். போதையடையவும் செய்கிறது.",
+      ""
+     ],
+     [
+      "காட்டி. அவர்கள்",
+      "காட்டி, அவர்கள்"
+     ],
+     [
+      "பெட்டிகளை, கொண்டு",
+      "பெட்டிகளைக் கொண்டு"
+     ],
+     [
+      "அவற்றினிருந்து",
+      "அவற்றிலிருந்து"
+     ]
+    ]
+   },
+   "thanks": {
+    "support": "Oracle Giving Initiative"
+   },
+   "title": {
+    "ta": "தேனீக்கள் ஏன் ரீங்கரிக்கின்றன?"
+   },
+   "cover": {
+    "x": 160,
+    "w": 630,
+    "bg": "#4A2560",
+    "fg": "#FFD24A"
+   }
   }
  }
 }

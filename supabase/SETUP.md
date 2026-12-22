@@ -130,7 +130,8 @@ extension on). It also repairs reactions, which stopped with an error until it. 
 4. **Project settings → Service accounts → Generate new private key**. That file is secret: never commit it. Run
    `npx eas-cli@latest credentials`, Android, production, **Google Service Account → Manage your Google Service Account Key
    for Push Notifications (FCM V1)**, upload it, then delete the file.
-5. Add an `app.config.js` like Watch Heart's (it adds the file to the build when it's there), and for builds on EAS give
+5. `app.config.js` puts the file in the build when it's there (and lets the permission push needs back in);
+   for builds on EAS give
    them the file: `npx eas-cli@latest env:set --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json
    --visibility secret --environment preview --environment production`.
 6. A new build, with its new runtime added to `..\Tools\expo\ota-apps.json`.
