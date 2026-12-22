@@ -73,10 +73,12 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
-- **New badges, favourites, and friends who can say something (2026-12-22; committed locally, nothing sent, pushed or run on the server).**
+- **What's new 27 sent 2026-12-22** (commit `e45abee`, pushed; runtimes `be5afcf2`, `b01c84d8`, `f2c7115f`, preview and production). Not yet seen on a
+  real phone.
+- **New badges, favourites, and friends who can say something (2026-12-22; sent in What's new 27, `friends3.sql` not run).**
   - **Badges:** 40 path-traced objects in six families (the sixth is surprises) replace the laurel shields, which Inigo found unattractive. A page of
     their own (`badges`), titles, "Closest to you", three to wear. DESIGN.md has the why; `tools/badges/studio` draws them.
-  - **Favourites:** books, authors, podcasts and a line, on You; from a book's page too. JavaScript only: goes with What's new 27.
+  - **Favourites:** books, authors, podcasts and a line, on You; from a book's page too. JavaScript only: in What's new 27.
   - **Friends, waiting for the server: `supabase/friends3.sql`, NOT RUN.** Favourites and badges on a friend's page, comments
     all of a reader's friends see, cheers, asks and people you may know (off until switched on). Until it's run the app hides all of it (`more` is
     null), so the update can go out first. Order: ask Inigo, publish the privacy page's new lines (`store/privacy-friends3.md`), run the file, then
@@ -89,8 +91,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
     the outer text's `fontSize`. `T` with `numberOfLines` now wears a larger size outside and its true size inside (`DOTS` in `ui/parts.tsx`). A bare
     `Text` with `numberOfLines` doesn't have this: use `T`.
   - **Centred serif titles** could lose their last word (a friend's name did): they take the full width now.
-- **A full pass over the app (2026-12-22; committed locally, nothing sent, pushed or run on the server).** All of it is JavaScript, so it can go over
-  the air as What's new 27, with the long-novels fix below.
+- **A full pass over the app (2026-12-22; sent in What's new 27, with the long-novels fix below).** All of it is JavaScript.
   - **New:** Bring your books (`src/app/import.tsx`, `src/lib/importBooks.ts`, `importFile.ts`): Goodreads' and StoryGraph's CSV, with dates, stars and
     reviews; a book that is free here is matched to the free one. Your shelves sort, have a find box from 15 books, and a move has Undo.
   - **Sudar:** asks after the book being read, is proud on the day one is finished, and has its own notes among the reminders.
@@ -109,7 +110,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
     changed. Ask Inigo, then paste it into the SQL Editor.
   - **Tested on the emulator:** every page, the everyday actions, the finishing rule both ways, backup, the dark look, 200% text and Tamil. **Not
     tested:** a real phone, signing in and sync, Friends between two accounts, the celebration's and App lock's clock colour on screen.
-- **1.0.3 tested, store pictures remade, one fault found and fixed (2026-12-22; nothing sent, pushed or put on Play).**
+- **1.0.3 tested, store pictures remade, one fault found and fixed (2026-12-22; the fix sent in What's new 27, nothing put on Play).**
   - **The real 1.0.3 bundle** (split APKs made by bundletool, signed with the debug key) on the emulator: updates over an older copy and keeps the
     diary, a first install and the welcome, reader, volume keys, picture books, PDF, sharing a link, audiobook with its media controls, backup saved
     and restored, the update address and channel. Not tested: a real phone, signing in, Friends with two accounts, Tamil read aloud, the dark
@@ -117,7 +118,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   - **The fault: long Tamil Wikisource novels could fail to download.** Ponniyin Selvan (295 chapters) stopped with "didn't send it just now". After
     exactly 200 pages Wikisource answers 429 with `Retry-After` (16 s), so every book of over 200 chapters failed for everyone; `wikisource.ts` waited 1.5 and 3 s, gave up and lost every chapter. Now
     every chapter waits as long as Wikisource asks (up to 60 s, eight times), and a try that fails keeps its chapters, so Try again goes on from
-    there. It is in 1.0.3 and every version since What's new 10. **Fixed in the code only: it needs What's new 27 over the air.**
+    there. It is in 1.0.3 and every version since What's new 10. **Fixed by What's new 27 over the air.**
   - **Store pictures:** eight phone pictures and the feature graphic in `store/graphics` (see `store/listing.md`), drawn by `render.py`. To put
     them on Play: `..\Tools\expo\play_listing_images.py`, after asking. The friends shots came from a test-only copy with made-up friends; never publish from it.
   - **Seen, small, not changed:** on Friends, "Want to read" breaks over two lines on a card in Sent to you; in Library's Your books the shelf

@@ -20,7 +20,8 @@ one of Inigo's Heart Apps (Android, Expo). It belongs to Inigo's charity. Free, 
   applied for on 2026-12-21 (Google reviews in about seven days); no 1.0.3 APK for GitHub or F-Droid yet.
 - **Over the air:** everything since 1.0.2 went out as `eas update`s.
   Runtimes: 1.0.1 is `be5afcf2`, 1.0.2 is `b01c84d8`, 1.0.3 is `f2c7115f`. All are listed in `..\Tools\expo\ota-apps.json`. What's new 25
-  (commit `b8b23ea`) went out on 2026-12-20; What's new 26 (commit `7c4aea3`) the same night; the next update is What's new 27.
+  (commit `b8b23ea`) went out on 2026-12-20; What's new 26 (commit `7c4aea3`) the same night; What's new 27
+  (commit `e45abee`) on 2026-12-22, to all three; the next update is What's new 28.
 - **Working tree:** branch `main` at `inigo-code/story-heart` (public, all rights reserved, no licence: never call it
   open source). Another session may push to it too: `git pull --ff-only` before work, push after (when Inigo says so).
 
@@ -149,9 +150,8 @@ GitHub release (`storyheart.apk`), update the F-Droid repo, then the sites.
 
 1. **Real-phone checks** never done on hardware: Sudar's feel, the relight, sheets rising, the 3D book's drag, friends
    with two accounts (`supabase/friends2.sql`), auto-download over real Wi-Fi, TalkBack on Sudar and badges.
-2. **What's new 27 is waiting to be sent:** the full pass of 2026-12-22 (Goodreads import, shelves, reader and display fixes) and the long Tamil novels'
-   download fix (HANDOFF.md, top of Open work). `supabase/sync2.sql` was run by Inigo on 2026-12-22; `supabase/friends3.sql` (ask first) waits to be run. It also belongs on phones that
-   get 1.0.3 from Play, by the same update.
+2. **Friends' comments, cheers, badges and favourites are in the app but hidden** until `supabase/friends3.sql` is run: ask first, and publish the
+   privacy page's new lines (`store/privacy-friends3.md`) before it (HANDOFF.md, top of Open work). `supabase/sync2.sql` was run by Inigo on 2026-12-22.
 3. **Play:** production access applied for 2026-12-21; when Google says yes, 1.0.3's bundle goes to production (ask Inigo first). The feature
    graphic and eight phone pictures were remade 2026-12-22 (`store/graphics`) and are not on Play yet.
 4. **Premium in 1.1:** Inigo's plan is in `..\Premium plan.md` (one-time, monthly and yearly, patron badges, RevenueCat,
