@@ -3,8 +3,7 @@
 A draft for Inigo to read (playbook gate 10). Paste into Play Console → Grow users → Store presence → Main store
 listing. Default language: **English (India), en-IN**. Release notes go between `<en-IN>` and `</en-IN>`.
 
-**On Play (read 2026-12-23):** the feature graphic and the eight phone pictures below were sent for review that day. The full description's numbers (15,000 classics, 5,700 audiobooks) were sent for review the same day, with Inigo's yes; the words on Play are otherwise the same as these. Play also warns that “free” in the short
-description can keep an app out of its promotions. Not changed: ask Inigo.
+**On Play (read 2026-12-23):** the feature graphic and the eight phone pictures below were sent for review that day. The full description's numbers (15,000 classics, 5,700 audiobooks) were sent for review the same day, with Inigo's yes; the words on Play are otherwise the same as these. The short description lost its “free” the same day, also with Inigo's yes: Play warns that a price word there can keep an app out of its promotions.
 The upload key may not change the store page (403): use Play Console in Chrome.
 
 ## App name (30 max)
@@ -13,7 +12,7 @@ Story Heart
 
 ## Short description (80 max; one sentence, no full stop, not repeating the feature graphic)
 
-A diary for everything you read and hear, with free books, audiobooks, podcasts
+A diary for everything you read and hear, with books, audiobooks and podcasts
 
 ## Full description (4000 max)
 
