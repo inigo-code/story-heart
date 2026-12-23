@@ -251,6 +251,37 @@ def mimi_cover(n):
     return banded(out, 0, 0, w, 'Mimi & Eunice', n)
 
 
+# NASA's First Woman (comics-work/pack_nasa.py). NASA's own work is free for everyone, but its badge and name may not look like its blessing: the
+# covers are panels from the story, without the badge. "Not for sale", say the comics: never behind Premium. Each: pages, the page of the pack the
+# cover is on, its left edge, top and width, and the line.
+NASA = [
+    (2021, 42, 7, 120, 805, 500, 'Callie grew up in her father\'s garage. Now she\'s on the Moon, with a robot who talks too much and a storm on its way from the Sun.'),
+    (2023, 50, 35, 800, 1400, 640, 'Stuck halfway down a tunnel on the Moon. Then, years later, a telescope to build, falling rocks, and somebody new to lead the way.'),
+]
+
+
+def nasa():
+    issues = []
+    for n, (year, count, *_, line) in enumerate(NASA, 1):
+        pack = WORK / 'packs' / f'firstwoman-{n}.cbz'
+        issues.append([n, f'First Woman {n}', str(year), {'count': count, 'cbz': pack.name, 'kb': pack.stat().st_size // 1024}, line])
+    return {
+        'id': 'firstwoman', 'name': 'First Woman', 'author': 'Brad Gann, Steven List and Brent Donoho',
+        'line': 'The first woman on the Moon, and her robot',
+        'about': 'Callie Rodriguez is the first woman to walk on the Moon, and RT is the robot who won\'t stop doing his film announcer\'s voice. Two full-length comics made by NASA with the people who plan the real journeys. Callie is made up. The spacesuits, rovers and tunnels aren\'t. Drawn with Kaitlin Reid.',
+        'source': 'NASA', 'licence': 'Free for everyone, made by NASA', 'base': RELEASE, 'issues': issues,
+    }
+
+
+def nasa_cover(n):
+    import io
+    import zipfile
+    from PIL import Image
+    _, _, page, x, y, w, _ = NASA[n - 1]
+    im = Image.open(io.BytesIO(zipfile.ZipFile(WORK / 'packs' / f'firstwoman-{n}.cbz').read(f'{page:03d}.webp')))
+    return banded(im.convert('RGB'), x, y, w, 'First Woman', n)
+
+
 # The old series: each issue's year, the line under it, and `w`, the width asked for when a scan is needlessly large.
 OLD = [
     {
@@ -375,13 +406,13 @@ def old_cover(series, n):
 
 def main():
     picks = json.loads((WORK / 'picks.json').read_text(encoding='utf-8'))
-    series = [mft(picks), nemo(), mimi(), *(old(s, picks) for s in OLD)]
+    series = [mft(picks), nasa(), nemo(), mimi(), *(old(s, picks) for s in OLD)]
     body = ',\n'.join(json.dumps(s, ensure_ascii=False, separators=(',', ':')).replace("'", '’') for s in series)
     (LIB / 'comics.json').write_text(f'{{"made":"{date.today()}","series":[\n{body}\n]}}\n', encoding='utf-8', newline='\n')
     tones = {}
     for s in series:
         for i in s['issues']:
-            im = mft_cover(i[0]) if s['id'] == 'mft' else nemo_cover(i[0]) if s['id'] == 'nemo' else mimi_cover(i[0]) if s['id'] == 'mimi' else old_cover(s['id'], i[0])
+            im = mft_cover(i[0]) if s['id'] == 'mft' else nemo_cover(i[0]) if s['id'] == 'nemo' else mimi_cover(i[0]) if s['id'] == 'mimi' else nasa_cover(i[0]) if s['id'] == 'firstwoman' else old_cover(s['id'], i[0])
             im.save(covers.SITE / f'cx-{s["id"]}-{i[0]}.webp', quality=82, method=6)
             tones[f'cx-{s["id"]}-{i[0]}'] = covers.tone(im)
     (LIB / 'comicCovers.json').write_text(json.dumps(tones, indent=0) + '\n', encoding='utf-8', newline='\n')
