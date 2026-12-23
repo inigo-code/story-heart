@@ -73,6 +73,8 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **A thank-you scene for every purchase (2026-12-23, Inigo: "purchase celebration and animations for all types"), built, not sent.** `src/ui/purchase.tsx`: Monthly (moon), Yearly (tree), Once (sealed book), Supporter (clay lamp), Patron (five flames), Grand Patron (great lamp), chai. Shown by Premium's and Support's `onBought`. In the web preview's console: `celebratePurchase('chai')`.
+  Goes out with What's new 40, before Premium goes on sale. Checked in a browser in both looks, at 360 by 640 and with motion turned down. Seen playing on the emulator too, and all at 200% text (the emulator found two titles losing their last word: a tight title must run across the page). The emulator's copy is a test build that plays all seven by itself and takes no updates: put a normal build over it before the next over-the-air test. Not tried yet: a real purchase.
 - **What's new 38 sent 2026-12-23 with Inigo's yes (commit `c6a6d5c`, pushed; all five runtimes, both channels, checked on the update server): 58 more picture books in English and Tamil.** The next update is 39. Their 116 files are on the GitHub release `picture-books` (391 files now, all 300 books checked by SHA-256)
   and all 300 covers are live on the site (Sites\Story Heart, "Covers of 58 more picture books"). The order for a next batch: files, covers, check both, push, then the update.
   Which 58: `picturebooks-work/new5b.txt`. 150 stories now, 300 books. Left out: six chapter books, Badshahi Park (a king hangs himself), and "3... 2... 1... Blast-off!" (no Tamil edition). One Summer Afternoon is a sad one (a baby crane dies) and its summary says so.

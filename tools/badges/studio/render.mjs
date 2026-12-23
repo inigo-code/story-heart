@@ -1,8 +1,8 @@
-// node render.mjs <out folder> [names] [size] [samples] [turns]   Renders the badges in Chrome on the graphics card (path traced; nothing to install).
+// node render.mjs <out folder> [names] [size] [samples] [turns] [set]   Renders the badges in Chrome on the graphics card (path traced; nothing to install).
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawn } from 'node:child_process'; import { fileURLToPath, pathToFileURL } from 'node:url';
-import { BACKS, OBJECTS, MATS, scene } from './badges.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
-const [out, names = 'all', size = '384', spp = '160', turns = '0'] = process.argv.slice(2);
+const [out, names = 'all', size = '384', spp = '160', turns = '0', set = 'badges.mjs'] = process.argv.slice(2);
+const { BACKS, OBJECTS, MATS, scene } = await import(`./${set}`);
 const CH = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(fs.existsSync);
 const port = 9700 + Math.floor(Math.random() * 200); const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'ph3d-'));
 const ch = spawn(CH, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, '--no-first-run', '--ignore-gpu-blocklist', '--use-angle=d3d11', '--force_high_performance_gpu', pathToFileURL(path.join(here, 'studio.html')).href], { stdio: 'ignore' });

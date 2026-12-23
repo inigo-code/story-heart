@@ -271,6 +271,12 @@ The signatures:
 - **Today's first line is a book face down:** its back, a question mark where the title will be; Reveal turns it over
   in 3D, lifted a little at the turn as a hand turns a book.
 - **Sudar answers a touch** (see the signatures above).
+- **A purchase is thanked with a small scene** (`ui/purchase.tsx`), on the lamplit night in either look, one for each
+  thing sold: Monthly, a moon that waxes to full; Yearly, a tree through its seasons; Once, a gold heart sealed on a
+  book; Supporter, a clay lamp lit by Sudar's spark; Patron, a brass lamp's five flames, one by one; Grand Patron, all
+  fifteen of the great lamp in a cascade, with gold falling; a chai, poured, its steam a heart. The page's light grows
+  with the scene, the words come after it, and the button is there from the start. The objects are the badges' family,
+  from the same studio. With motion turned down each shows its finished picture at once.
 
 ## Don't
 

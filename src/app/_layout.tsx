@@ -32,6 +32,7 @@ import { markShown, noteTouch, whenShown } from '@/lib/start';
 import { startTidy } from '@/lib/tidy';
 import { useSettings } from '@/lib/settings';
 import { CelebrationHost } from '@/ui/celebrate';
+import { PurchaseHost } from '@/ui/purchase';
 import { ShelfSheetHost } from '@/ui/diary';
 import { LogSheetHost, openLog } from '@/ui/log';
 import { ICON_FONTS } from '@/ui/icons';
@@ -210,6 +211,7 @@ export default function RootLayout() {
             <WhatsNew />
             <UpdatePrompt />
             <CelebrationHost />
+            <PurchaseHost />
           </LockGate>
         )}
         <ToastHost />

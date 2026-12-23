@@ -27,7 +27,7 @@ float fbox(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min
 // Turn p into n copies round the y axis (or z), the first toward +x.
 vec3 roundY(vec3 p,float n){float a=6.2831853/n,t=atan(p.z,p.x);t=mod(t+a*.5,a)-a*.5;float r=length(p.xz);return vec3(r*cos(t),p.y,r*sin(t));}
 vec3 roundZ(vec3 p,float n){float a=6.2831853/n,t=atan(p.y,p.x);t=mod(t+a*.5,a)-a*.5;float r=length(p.xy);return vec3(r*cos(t),r*sin(t),p.z);}
-float D;int I; void add(float d,int m){if(d<D){D=d;I=m;}}
+float D;int I;int B=0; void add(float d,int m){if(d<D){D=d;I=m;}}
 // A solid flame standing at p, s tall-ish: the tongue leans, and its bright heart shows at the front.
 float tongue(vec3 q){q.x+=.10*sin(q.y*4.2-.6);return smin(rc(q-vec3(0,.02,0),.30,.03,.86),rc(q-vec3(.17,.06,0),.15,.02,.42),.10);}
 void flame(vec3 p,float s,int A,int B){vec3 q=p/s;add(tongue(q)*s*.8,A);vec3 k=(q-vec3(-.012,-.075,.150))/.60;k.x+=.10*sin(k.y*4.2-.6);add(rc(k,.30,.03,.70)*.60*s*.8,B);}
@@ -51,7 +51,7 @@ void main(){
   vec2 uv=((gl_FragCoord.xy+vec2(rnd(),rnd()))*2.-uRes)/uRes.y*uHalf;
   vec3 ro=vec3(0,0,9.),rd=normalize(vec3(uv,0.)-ro); vec4 acc=vec4(0);
   float t; vec3 tp=vec3(1),col=vec3(0); bool first=true,spec=true,met=false; ro+=rd*6.5;
-  for(int b=0;b<5;b++){
+  for(int b=0;b<5;b++){ B=b;
     if(!hit(ro,rd,b==0?6.:8.,t)){
       if(first){ // the surface it stands on only shows the shadow
         if(uLift<0.)break; float wz=-uLift; float tw=(wz-ro.z)/rd.z; vec3 q=ro+rd*tw; float s; vec3 kd=keyd(); float k=hit(q+vec3(0,0,.004),kd,8.,s)?0.:1.; vec3 ad=cosd(vec3(0,0,1)); float a=hit(q+vec3(0,0,.004),ad,1.6,s)?0.:1.;

@@ -5,6 +5,7 @@ import { useExtraAccess } from '@/lib/extras';
 import { PremiumScreen, usePremiumState } from '@/lib/premium';
 import { PREMIUM_EXTRAS, PREMIUM_UI } from '@/lib/premiumSetup';
 import { Page } from '@/ui/parts';
+import { celebratePurchase } from '@/ui/purchase';
 
 // Story Heart Premium: the Heart Apps' shared page in this app's look. It draws its own title. Where nothing is on sale
 // there is no way here, and a link that comes anyway goes Home.
@@ -16,7 +17,7 @@ export default function Premium() {
   return (
     <Page barTitle="Premium">
       <View style={{ marginTop: -6 }}>
-        <PremiumScreen ui={PREMIUM_UI} appName="Story Heart" extras={PREMIUM_EXTRAS} />
+        <PremiumScreen ui={PREMIUM_UI} appName="Story Heart" extras={PREMIUM_EXTRAS} onBought={celebratePurchase} />
       </View>
     </Page>
   );
