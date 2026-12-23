@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
 import type { ComponentRef, RefObject } from 'react';
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { Quote } from '@/lib/diary';
 
+import { Mark } from './mark';
 import { TapCard } from './motion';
 import { T } from './parts';
 import { RefCover } from './refCover';
@@ -75,7 +76,6 @@ function faded(hex: string, a: number) {
   return `rgba(${(v >> 16) & 255},${(v >> 8) & 255},${v & 255},${a})`;
 }
 
-const MARK = require('../../assets/icon.png');
 
 /** A kept quote as a story picture (9 by 16), to share: the quote's own colour block, as in Quotes, with a big quote
  * mark, the line in the display serif (as big as it can be for its length), the book's cover and name, and Story
@@ -119,7 +119,7 @@ export function QuoteStory({ q, view }: { q: Quote; view: RefObject<ComponentRef
         </View>
         <View style={{ height: 1.5, backgroundColor: faded(k.fg, 0.22), marginTop: 22, marginBottom: 14 }} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <Image source={MARK} style={{ width: 22, height: 22, borderRadius: R.xs }} />
+          <Mark size={22} />
           <T v="small" allowFontScaling={false} color={quiet} style={{ fontFamily: F.sansBold }}>
             Kept in Story Heart
           </T>

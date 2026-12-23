@@ -8,7 +8,7 @@ import { AppState, Modal, Platform, View } from 'react-native';
 import { authenticate, lockSupport, type AuthResult } from '@/lib/lock';
 import { settings, useSettings } from '@/lib/settings';
 
-import { Flame } from './flame';
+import { Mark } from './mark';
 import { Button, T } from './parts';
 import { LayerStatus } from './statusBar';
 import { C, DARK, GUTTER } from './theme';
@@ -92,7 +92,7 @@ function LockScreen({ onUnlocked }: { onUnlocked: () => void }) {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.page, alignItems: 'center', justifyContent: 'center', paddingHorizontal: GUTTER, gap: 18 }}>
-      <Flame size={96} />
+      <Mark size={92} />
       <View style={{ alignItems: 'center', gap: 6 }}>
         <T v="title" accessibilityRole="header">
           Story Heart is locked

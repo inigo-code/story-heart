@@ -37,7 +37,7 @@ export function BadgeShelf({ badges, whose, friend, style }: { badges: (Pick<Sta
       <View style={[PLANK, { marginTop: -3 }]} />
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 7 }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
         {[0, 1, 2].map((i) => (
-          <T key={i} v="small" color={badges[i] && (whose || badges[i].at !== undefined) ? C.ink : C.mute} numberOfLines={2} style={{ flex: 1, textAlign: 'center' }}>
+          <T key={i} v="small" color={badges[i] && (whose || badges[i].at !== undefined) ? C.ink : C.mute} numberOfLines={2} maxFontSizeMultiplier={1.5} style={{ flex: 1, textAlign: 'center' }}>
             {badges[i]?.name ?? ''}
           </T>
         ))}
@@ -110,7 +110,7 @@ export function BadgeCase({ badges, count, next, whose, friend, onAll }: { badge
         <View style={[CASE_PLANK, { borderRadius: 0, marginTop: -7 }]} />
         <View style={{ flexDirection: 'row', paddingHorizontal: 12, gap: 8, marginTop: 9 }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
           {[0, 1, 2].map((i) => (
-            <T key={i} v="small" color={badges[i] && (whose || badges[i].at !== undefined) ? C.cream : C.cream2} numberOfLines={2} style={{ flex: 1, textAlign: 'center' }}>
+            <T key={i} v="small" color={badges[i] && (whose || badges[i].at !== undefined) ? C.cream : C.cream2} numberOfLines={2} maxFontSizeMultiplier={1.5} style={{ flex: 1, textAlign: 'center' }}>
               {badges[i]?.name ?? ''}
             </T>
           ))}

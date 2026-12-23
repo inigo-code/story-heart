@@ -6,7 +6,7 @@ import type { Entry } from '@/lib/diary';
 import { counts, dayKey } from '@/lib/progress';
 import { daysOf, hoursLabel, type Numbers, type Period } from '@/lib/stats';
 
-import { Flame } from './flame';
+import { Mark } from './mark';
 import { T } from './parts';
 import { RefCover, refTint } from './refCover';
 import { Sudar } from './sudar';
@@ -58,10 +58,10 @@ function Say({ u, size, line, font = F.sansSemi, color, track, lines, style, chi
   );
 }
 
-function Brand({ u, color = WHITE, soft = SOFT, right, lit = true }: { u: Look['u']; color?: string; soft?: string; right?: string; lit?: boolean }) {
+function Brand({ u, color = WHITE, soft = SOFT, right }: { u: Look['u']; color?: string; soft?: string; right?: string }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: u(8) }}>
-      <Flame size={u(22)} lit={lit} />
+      <Mark size={u(25)} />
       <Say u={u} size={14} line={18} font={F.sansBold} color={color}>
         Story Heart
       </Say>
@@ -104,7 +104,7 @@ function CoverLook({ d, u }: Look) {
   const word = d.p.span;
   return (
     <View style={{ flex: 1, backgroundColor: lead ? refTint(lead.book) : C.deep, padding: u(26), justifyContent: 'space-between' }}>
-      <Brand u={u} right={mineOf(d.p)} lit={!d.quiet} />
+      <Brand u={u} right={mineOf(d.p)} />
       <View>
         <Say u={u} size={14} line={18} color={SOFT}>
           {d.now ? `${d.p.label}, so far` : d.p.label}
@@ -131,7 +131,7 @@ function CoverLook({ d, u }: Look) {
         </View>
       ) : (
         <View style={{ alignItems: 'center', height: u(150), justifyContent: 'center' }}>
-          <Flame size={u(110)} lit={false} />
+          <Sudar still={u(1) < 0.4} size={u(150)} mood="asleep" />
         </View>
       )}
       <Facts u={u} facts={d.facts} color={WHITE} soft={SOFT} />
@@ -292,6 +292,7 @@ function CalendarLook({ d, u }: Look) {
             })}
           </View>
         )}
+        {d.facts.length ? (
         <View style={{ flexDirection: 'row', borderTopWidth: u(1.5), borderTopColor: INK, paddingTop: u(12) }}>
           {d.facts.slice(0, 3).map((f, k) => (
             <View key={f.label} style={{ flex: 1, paddingLeft: k ? u(10) : 0 }}>
@@ -304,6 +305,7 @@ function CalendarLook({ d, u }: Look) {
             </View>
           ))}
         </View>
+        ) : null}
       </View>
     </View>
   );
@@ -341,11 +343,6 @@ function TicketLook({ d, u }: Look) {
       <View style={{ width: u(284), marginTop: u(26), transform: [{ rotate: '-3deg' }] }}>
         <View style={{ position: 'absolute', left: u(5), right: u(-5), top: u(9), bottom: u(-9), borderRadius: u(16), backgroundColor: 'rgba(58,36,110,0.26)' }} />
         <View style={{ backgroundColor: PAPER, borderRadius: u(16), overflow: 'hidden' }}>
-          <View style={{ backgroundColor: INK, paddingVertical: u(11), alignItems: 'center' }}>
-            <Say u={u} size={13} line={17} font={F.sansBold} color={PAPER}>
-              Admit one reader
-            </Say>
-          </View>
           <View style={{ padding: u(20), paddingBottom: u(16) }}>
             <Say u={u} size={d.p.span === 'year' ? 64 : 44} line={d.p.span === 'year' ? 68 : 48} font={F.display} color={INK} track={-1} lines={1}>
               {nameOf(d.p)}
@@ -353,6 +350,7 @@ function TicketLook({ d, u }: Look) {
             <Say u={u} size={18} line={24} font={F.italic} color="#C2410C">
               {d.p.span === 'month' ? `${yearOf(d.p)}${d.now ? ', so far' : ''}` : d.now ? 'the year so far' : 'the whole year'}
             </Say>
+            {d.quiet ? null : (
             <View style={{ flexDirection: 'row', marginTop: u(14), borderTopWidth: u(1), borderBottomWidth: u(1), borderColor: '#DCCDB4', paddingVertical: u(11) }}>
               {cells.map((c, k) => (
                 <View key={c.label} style={{ flex: 1, borderLeftWidth: k ? u(1) : 0, borderLeftColor: '#DCCDB4', paddingLeft: k ? u(12) : 0 }}>
@@ -365,6 +363,7 @@ function TicketLook({ d, u }: Look) {
                 </View>
               ))}
             </View>
+            )}
             {lead ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: u(14), marginTop: u(16) }}>
                 <RefCover b={lead.book} width={u(62)} />
@@ -432,11 +431,17 @@ function PosterLook({ d, u }: Look) {
         </Say>
       </View>
       <View style={{ position: 'absolute', left: 0, right: 0, top: u(size > 200 ? 112 : 142), alignItems: 'center' }}>
-        <Say u={u} size={size} line={size * 1.04} font={F.cover} color={INK} track={-size * 0.045}>
-          {big}
-        </Say>
+        {d.quiet ? (
+          <View style={{ height: u(236), justifyContent: 'center' }}>
+            <Sudar still={u(1) < 0.4} size={u(190)} mood="asleep" />
+          </View>
+        ) : (
+          <Say u={u} size={size} line={size * 1.04} font={F.cover} color={INK} track={-size * 0.045}>
+            {big}
+          </Say>
+        )}
         <Say u={u} size={23} line={28} font={F.cover} color={INK} track={-0.3} style={{ marginTop: u(size > 200 ? -20 : -6) }}>
-          {`${what} with stories`}
+          {d.quiet ? `A quiet ${d.p.span}` : `${what} with stories`}
         </Say>
       </View>
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: u(54), alignItems: 'center' }}>
@@ -562,7 +567,7 @@ function SkyLook({ d, u }: Look) {
         <Sudar still={u(1) < 0.4} size={u(96)} mood={d.quiet ? 'asleep' : 'curious'} />
       </View>
       <View style={{ padding: u(26) }}>
-        <Brand u={u} right={mineOf(d.p)} lit={!d.quiet} />
+        <Brand u={u} right={mineOf(d.p)} />
         <Say u={u} size={15} line={20} color={SOFT} style={{ marginTop: u(16) }}>
           {d.now ? `${d.p.label}, so far` : d.p.label}
         </Say>

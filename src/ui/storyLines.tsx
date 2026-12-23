@@ -1,7 +1,7 @@
 import { usePathname, useRouter } from 'expo-router';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { ComponentRef, RefObject } from 'react';
-import { Image, Platform, Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { removeQuote, saveQuote, useDiary } from '@/lib/diary';
@@ -14,6 +14,7 @@ import { asQuote, keptId, lineBook, lineMood, lineOfTheDay, lineSource, pickLine
 import type { LineMood, StoryLine } from '@/lib/storyLines';
 import { WHATS_NEW } from '@/lib/whatsNew';
 
+import { Mark } from './mark';
 import { SHEET_OUT, SheetBackdrop, SheetModal, SheetPressable, Tap, TapCard, tick } from './motion';
 import { Button, Chip, Icon, SectionHead, T } from './parts';
 import type { IconName } from './parts';
@@ -380,7 +381,7 @@ export function LineStory({ l, view, shown, look }: { l: StoryLine; view?: RefOb
         </View>
         <View style={{ ...plankOf(t), marginHorizontal: -18 }} />
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, paddingTop: 12, paddingBottom: 16 }}>
-          <Image source={MARK} style={{ width: 18, height: 18, borderRadius: R.xs }} />
+          <Mark size={18} />
           <T v="small" allowFontScaling={false} color={t.ink2} style={{ fontFamily: F.sansBold }}>
             StoryLines, in Story Heart
           </T>
@@ -396,7 +397,6 @@ export function LineStory({ l, view, shown, look }: { l: StoryLine; view?: RefOb
   );
 }
 
-const MARK = require('../../assets/icon.png');
 
 // ---------- Lines for this reader ----------
 
