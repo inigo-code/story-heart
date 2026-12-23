@@ -74,7 +74,8 @@ installs in year one: 0 to 10K; changes: covers, picture books, Little libraries
 or feedback not gathered and acted on through updates. 14 more days with 12 testers from the review: apply again from 2027-01-05, 22:31, at the
 earliest. Weak spots of the first try: only two versions went through Play's test (7, then 10 on 2026-12-10), as everything since went over the
 air, which Play may not count; testers' use and feedback were written from our notes, not from testers; installs were 10 to 13 a day, on the edge of 12.
-Versions put on the closed test since the refusal: 1.0.3 (versionCode 12) on 2026-12-23.
+Versions put on the closed test since the refusal: 1.0.3 (versionCode 12) on 2026-12-23. 1.0.4 (versionCode 13) is on the internal track since the same day, for the closed test around 30 December
+(`play_upload.py story-heart --promote 13 --track alpha --notes play-notes/story-heart-1.0.4.txt` in `..\Tools\expo`).
 
 For the second try (Google's guidance, support answer 14151465): a new version through Play's closed test about weekly; testers use many parts of
 the app and send private feedback on its Play page (Monitor and improve > Ratings and reviews > Testing feedback) or by email; keep each
@@ -117,9 +118,9 @@ Category: **Reference, News, or Educational**.
   themes, as any library does. Podcasts come from Apple's public charts and search, and the reader chooses what to
   play; the app makes none of its own.
 - Can users interact or exchange content with other users in the app? **Yes** since Friends (reviews, replies, and
-  comments that friends of friends can read). This was drafted No before Friends; check what the form in Play says.
+  comments that friends of friends can read). Play's form says so (read 2026-12-23).
 - Does the app share the user's location? **No**. Digital purchases: **No** for 1.0 (**Yes** once Premium is on
-  sale). Web browser or search engine: **No**.
+  sale: change it then, and add Financial info → Purchase history to Data safety). Web browser or search engine: **No**.
 
 Expected rating: Everyone or Teen, depending on how Play weighs the podcast catalogue.
 

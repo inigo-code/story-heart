@@ -147,6 +147,14 @@ extension on). It also repairs reactions, which stopped with an error until it. 
 
 Until all of this is done nothing breaks: a phone that can't get a push address keeps asking every few hours.
 
+## 9. Premium (not done yet; each step with Inigo's yes)
+
+1. Run `supabase/premium.sql` in the SQL editor (tested on this computer: `node tools/server-test/run.mjs`).
+2. Deploy `supabase/functions/revenuecat-webhook` with JWT verification off: it checks its own password, and answers 503 until that is set.
+3. In RevenueCat (project `2214b9e5`) > Integrations > Webhooks, make "Supabase entitlements": `https://fnklfdbvxwcnfhulvezh.supabase.co/functions/v1/revenuecat-webhook`, production and sandbox, Authorization left empty.
+4. Inigo runs `powershell -ExecutionPolicy Bypass -File supabase\premium-keys.ps1`, which sets the password in both places. In RevenueCat press **Edit** beside the box before pasting; Send Test Event should give 200.
+5. Only when Premium goes on sale: the same script with `-SwitchOn`. From then on every update shows Premium in copies from Play.
+
 ## How sync works
 
 - A change on the phone marks its record; the marked records go up a few seconds later (at most twice a minute), and

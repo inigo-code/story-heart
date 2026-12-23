@@ -153,8 +153,8 @@ GitHub release (`storyheart.apk`), update the F-Droid repo, then the sites.
 2. **Friends' comments, cheers, badges and favourites are on** since `supabase/friends3.sql` was run on 2026-12-22 (privacy page published before it).
    Not yet tried between two real accounts. Report and Block are built (What's new 28) and on since Inigo ran `supabase/friends4.sql` on 2026-12-22. They were needed before Play production (HANDOFF.md, top of Open work). `supabase/sync2.sql` was run by Inigo on 2026-12-22.
 3. **Play:** production access applied for 2026-12-21; on 2026-12-22 Google asked for 14 more days of testing (apply again from 2027-01-05, `store/play-console.md` section 6); when Google says yes, 1.0.3's bundle goes to production (ask Inigo first). The feature
-   graphic and eight phone pictures were remade 2026-12-22 (`store/graphics`) and are not on Play yet.
-4. **Premium in 1.1:** Inigo's plan is in `..\Premium plan.md` (one-time, monthly and yearly, patron badges, RevenueCat,
+   graphic and eight phone pictures (`store/graphics`) were sent to Play for review 2026-12-23.
+4. **Premium:** built, its products made in Play and RevenueCat 2026-12-23, hidden in the app; the server step is left (HANDOFF.md, top of Open work). Inigo's plan is in `..\Premium plan.md` (one-time, monthly and yearly, patron badges, RevenueCat,
    Play only). It overrides PLAN.md's older Premium lines.
 5. **More free sources** (the list under "Free sources to add" below), and a way for NonCommercial books.
 6. **Instant notes from friends:** done 2026-12-23, in the 1.0.4 build (HANDOFF.md; `supabase/SETUP.md` section 8). `friendNotes.ts` stays for phones with no push address.
@@ -172,7 +172,7 @@ shelves (both built 2026-12-20, see HANDOFF.md's Open work); the rest isn't deci
 Where the content stands: 15,000 English books (`gutenberg.json`, the classics with painted covers, the rest with designed
 ones: `covers.ts`), 506 Tamil Wikisource and 377 FreeTamilEbooks books, 5,711
 LibriVox audiobooks, Pepper&Carrot (47), MiniFantasyTheater, Little Nemo, Mimi & Eunice and 55 superhero comics, 60 key-idea summaries over 8 themes
-(`src/lib/keyideas/*.json`), 20 Little libraries of 9 books each (`COLLECTIONS` in `catalog.ts`).
+(`src/lib/keyideas/*.json`), 38 Little libraries of up to 9 books each (`COLLECTIONS` in `catalog.ts`).
 
 1. **Original covers: done 2026-12-20** (HANDOFF.md). Standard Ebooks' paintings on the classics, on our own site, the best
    known in the app. LibriVox's own covers were looked at and turned down (homemade, square, every style); an audiobook

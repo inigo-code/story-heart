@@ -3,6 +3,9 @@
 A draft for Inigo to read (playbook gate 10). Paste into Play Console → Grow users → Store presence → Main store
 listing. Default language: **English (India), en-IN**. Release notes go between `<en-IN>` and `</en-IN>`.
 
+**On Play (read 2026-12-23):** the feature graphic and the eight phone pictures below were sent for review that day. The words there are older than these: 5,000 classics and 1,800 audiobooks. Play also warns that “free” in the short
+description can keep an app out of its promotions. Not changed: ask Inigo.
+
 ## App name (30 max)
 
 Story Heart

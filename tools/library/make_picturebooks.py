@@ -243,7 +243,7 @@ def read(only):
                 right = 235 if pic[1].width > 450 else 365
             if n + 1 in p.get("drop", {}).get(lang, []):
                 continue
-            verse = p.get("verse") and pic is not None
+            verse = p.get("verse") in (True, lang) and pic is not None
             if verse:
                 right = 525
             # (Now and then a letter slipped past the comma: "a bal,l by Reshu Singh".)
@@ -253,7 +253,7 @@ def read(only):
         joined = []
         for q in pages:
             # (A poem's notes after it are a page of their own.)
-            if joined and (q["pic"] == joined[-1]["pic"] or q["pic"] is None and not p.get("verse")):
+            if joined and (q["pic"] == joined[-1]["pic"] or q["pic"] is None and not p.get("verse") in (True, lang)):
                 joined[-1]["paras"] += q["paras"]
             else:
                 joined.append(q)
@@ -428,11 +428,12 @@ def covers(only):
         h = round(im.height * k)
         top = H - h
         ta = lang == "ta"
-        by = " & ".join(dict.fromkeys([b["author"], b["illustrator"]]))
+        drew = [w for w in b["illustrator"].split(", ") if w not in b["author"].split(", ")]
+        by = " & ".join(w for w in (b["author"], ", ".join(drew)) if w)
         panel = "" if c.get("plain") else f'<svg width="{W}" height="{top + 46}"><path d="M0 0H{W}V{top + 8}Q{W * 0.55} {top + 62} 0 {top + 22}Z" fill="{c["bg"]}"/></svg>'
         tiles.append(f"""<div class="c" style="left:{n % 6 * W}px;top:{n // 6 * H}px;background:{c['bg']}">
 <div class="a" style="top:{top}px;height:{h}px;background:url('{art.as_uri()}') {-c['x'] * k}px 0/{im.width * k}px auto;{'mix-blend-mode:multiply;' if c.get('tint') else ''}{'-webkit-mask:linear-gradient(transparent,#000 12px);' if c.get('plain') else ''}"></div>{panel}
-<div class="t {lang}" data-room="{top - 46}" style="color:{c['fg']}"><h1 lang="{lang}">{html.escape(b['title'], quote=False)}</h1><p>{html.escape(by, quote=False)}</p></div></div>""")
+<div class="t {lang}" data-room="{top - 46}" style="color:{c['fg']}"><h1 lang="{lang}">{whole(html.escape(b['title'], quote=False))}</h1><p>{html.escape(by, quote=False)}</p></div></div>""")
     page = WORK / "covers.html"
     page.write_text(f"""<!doctype html><meta charset="utf-8"><style>
 {font('Title', 'Bricolage-Cover.ttf')}{font('Title Ta', 'NotoSansTamil-ExtraBold.ttf')}{font('By', 'DMSans-Cover.ttf')}
@@ -629,6 +630,8 @@ def ending(b, lang, slug, p):
     if th.get("note"):
         more.append(esc(th["note"]))
     changed = "Story Heart set it out again for the phone, with the words larger, the pictures smaller in size and a few misprints put right."
+    if lang in p.get("finished", []):  # a sentence or more missing from the publisher's own file
+        changed += " Where words were missing from this edition, Story Heart filled them in" + (" from the English." if lang == "ta" else ".")
     return (
         f'<div class="words"><h2>{say["about"]}</h2><p>{"<br/>".join(rows)}</p>'
         f'<p lang="en">{" ".join(more)}</p>'

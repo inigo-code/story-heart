@@ -5,8 +5,10 @@ import { hasWidget } from '@/widget/widgets';
 import { canPush } from './push';
 
 export const WHATS_NEW = {
-  id: 37,
+  id: 38,
   lines: [
+    '58 more picture books, each in English and Tamil: a lion who takes a day off from the zoo, a giant who won’t fight, a tour of the world’s toilets. Six new Little libraries help you find them.',
+    'Three small corrections in the key ideas of the classics.',
     'Faces for over 5,000 writers, from Robert Greene and Colleen Hoover to Kalki and Jeyamohan, there as soon as you search for a favourite author.',
     'Let friends see your liked books, if you like: turn on Your liked books in Your profile, under What friends see. It’s off until you do.',
     // The same for news at once, which came with the build after it (push.ts).
@@ -20,7 +22,7 @@ export const WHATS_NEW = {
     'Clear, a typeface made to be easy to read by the Braille Institute, for tired eyes. It’s in the reader, under Type and page.',
     'Little Nemo in Slumberland: 60 Sunday pages from 1906 and 1907, a boy’s dreams painted as big as a newspaper. Go panel by panel to read the words.',
     'Mimi & Eunice: 156 short strips by Nina Paley about love, art, money and arguing, laid out for a phone.',
-    '74 more picture books, each in English and Tamil: Miss Laya’s hungry motorbike, a crab’s first day at the beach, a year of seasons with Meenu. Twelve Little libraries help you find them.',
+    '74 picture books, each in English and Tamil: Miss Laya’s hungry motorbike, a crab’s first day at the beach, a year of seasons with Meenu. Twelve Little libraries help you find them.',
     'The First Funnies: Krazy Kat, Buster Brown, Bringing Up Father and the Rarebit Fiend, 150 pages from the first years of newspaper comics.',
     'First Woman: two graphic novels from NASA, about an astronaut called Callie, her robot and their work on the Moon.',
     '19 issues of Feature Comics, with Doll Man, who can shrink to the size of a doll and still win.',
