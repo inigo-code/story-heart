@@ -73,6 +73,11 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **Like button and Liked books (Inigo asked, 2026-12-23; in 1.0.4).** A heart at the top of every book's page and diary page (`ui/likes.tsx`), `/liked` (from You, Library, and first on Your lists). Any number, private, synced a book at a time (`lib/likes.ts`, kind `like`), in
+  the backup. The heart now only ever means a like: Favourites, the four on the profile, wear the crown (`castle` in the icon set). Friends don't see likes, and likes don't yet steer the picks on Home.
+- **Recap, from Inigo's screenshots (2026-12-23; in 1.0.4).** A quiet month was white words on a cream card in the dark look: now a warm dark card with Sudar asleep, in every look. The old flame logo is gone: the app signs with `ui/mark.tsx` (Recap, lock screen, shared lines).
+  "Admit one reader" is off the ticket.
+- **Building 1.0.4 (`C:\shp`).** APK first with `expo-channel-name` set to `preview` in the prebuilt manifest, ARM only (`:app:assembleRelease`), then `production` and `:app:bundleRelease`; both have runtime `cc65938e`. bundletool needs `--aapt2=<SDK build-tools>\aapt2.exe` now ("Could not extract aapt2").
 - **1.0.4 (versionCode 13): what's in it (2026-12-23, What's new 35).** Instant news from friends; a new You page (`ui/readerCard.tsx`); lists; writers' photos from Wikipedia and faster covers; the Clear typeface; 52 more picture books (92 stories, 184 books); the
   first newspaper funnies, First Woman, Feature Comics; sign-in on a new phone much faster; and Premium's pages and extras, all hidden until it is on sale. New native parts since 1.0.3: `react-native-purchases`, `expo-print`, Firebase messaging.
 - **Premium is built and hidden (2026-12-23).** Without `EXPO_PUBLIC_REVENUECAT_KEY` in a Play build, nothing of it shows anywhere. Built: Premium's page and Support page, statistics in full, five more Recap pictures, Reader+ (six pages, four typefaces), the quotes as a book,
