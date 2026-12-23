@@ -6,7 +6,7 @@
   <a href="../../releases/latest/download/storyheart.apk"><img alt="Download APK" src="https://img.shields.io/badge/Download-Android%20APK-F2843A?style=for-the-badge&logo=android&logoColor=white&labelColor=111111"></a>
   <a href="https://heartapps.github.io/story-heart/fdroid.html"><img alt="Get it with F-Droid" src="https://img.shields.io/badge/F--Droid-Add%20the%20repo-1976D2?style=for-the-badge&logo=fdroid&logoColor=white&labelColor=111111"></a>
   <a href="https://heartapps.github.io/story-heart/"><img alt="Website" src="https://img.shields.io/badge/Website-Story%20Heart-6B6B70?style=for-the-badge&logo=githubpages&logoColor=white&labelColor=111111"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-1.0.0-F2843A?style=for-the-badge&labelColor=111111">
+  <img alt="Version" src="https://img.shields.io/badge/version-1.0.4-F2843A?style=for-the-badge&labelColor=111111">
   <img alt="Expo SDK 58" src="https://img.shields.io/badge/Expo-SDK%2058-000020?style=for-the-badge&logo=expo&logoColor=white">
   <img alt="React Native" src="https://img.shields.io/badge/React%20Native-0.88-61DAFB?style=for-the-badge&logo=react&logoColor=black">
   <img alt="No ads" src="https://img.shields.io/badge/Ads-none-3E56AD?style=for-the-badge&labelColor=111111">
