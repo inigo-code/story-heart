@@ -23,17 +23,18 @@ import { openRef } from './together';
 const GAP = 14;
 const LESS = 64;
 
-/** The book's More: put it among the favourites, or take it off. */
+/** Favourites wear the crown (`castle` in the icon set); the heart is a like (likes.tsx).
+ * The book's More: put it among the favourites, or take it off. */
 export function favItem(b: BookRef): MenuItem {
   const on = favs().books.some((x) => x.key === b.key);
   return on
-    ? { icon: 'favorite', label: 'Take off your favourites', onPress: () => (removeFav('books', b.key), toast('Off your favourites.', { label: 'Undo', run: () => addFav('books', b) }, 'favorite-border')) }
+    ? { icon: 'castle', label: 'Take off your favourites', onPress: () => (removeFav('books', b.key), toast('Off your favourites.', { label: 'Undo', run: () => addFav('books', b) }, 'castle')) }
     : {
-        icon: 'favorite-border',
+        icon: 'castle',
         label: 'Make it a favourite',
         onPress: () => {
-          if (addFav('books', slim(b))) return toast('Among your favourites, on your profile.', undefined, 'favorite');
-          openMenu(`${MOST.books} favourites already. Replace which?`, favs().books.map((x) => ({ icon: 'favorite' as const, label: x.title, onPress: () => (addFav('books', slim(b), x.key), toast('Among your favourites.', undefined, 'favorite')) })));
+          if (addFav('books', slim(b))) return toast('Among your favourites, on your profile.', undefined, 'castle');
+          openMenu(`${MOST.books} favourites already. Replace which?`, favs().books.map((x) => ({ icon: 'castle' as const, label: x.title, onPress: () => (addFav('books', slim(b), x.key), toast('Among your favourites.', undefined, 'castle')) })));
         },
       };
 }
@@ -41,7 +42,7 @@ export function favItem(b: BookRef): MenuItem {
 /** On a book's page in the diary, over its colour: a favourite, or not. */
 export function FavButton({ b }: { b: BookRef }) {
   const on = useFavs().books.some((x) => x.key === b.key);
-  return <Button kind={on ? 'light' : 'glass'} small icon={on ? 'favorite' : 'favorite-border'} label={on ? 'A favourite' : 'Favourite'} onPress={() => (tick(), favItem(b).onPress())} />;
+  return <Button kind={on ? 'light' : 'glass'} small icon="castle" label={on ? 'A favourite' : 'Favourite'} onPress={() => (tick(), favItem(b).onPress())} />;
 }
 
 /** A book as a favourite keeps it. */
@@ -63,7 +64,7 @@ export function Favourites({ f, of, style }: { f: Favs; of?: string; style?: Sty
       { icon: 'arrow-forward', label: openLabel, onPress: open },
       ...(first ? [] : [{ icon: 'keyboard-arrow-up' as const, label: 'Put it first', onPress: () => firstFav(kind, id) }]),
       { icon: 'swap-horiz', label: 'Choose another', onPress: () => pick(kind, id) },
-      { icon: 'favorite-border', label: 'Take it off', onPress: () => removeFav(kind, id) },
+      { icon: 'castle', label: 'Take it off', onPress: () => removeFav(kind, id) },
     ], sub);
   };
   const missing: { kind: FavKind | 'line'; label: string }[] = mine
@@ -142,7 +143,7 @@ export function Favourites({ f, of, style }: { f: Favs; of?: string; style?: Sty
               ? (tick(),
                 openMenu('Your favourite line', [
                   { icon: 'swap-horiz', label: 'Choose another', onPress: () => router.push({ pathname: '/favourite', params: { kind: 'line' } }) },
-                  { icon: 'favorite-border', label: 'Take it off', onPress: () => setFavLine(null) },
+                  { icon: 'castle', label: 'Take it off', onPress: () => setFavLine(null) },
                 ]))
               : undefined
           }

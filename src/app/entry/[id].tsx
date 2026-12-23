@@ -15,6 +15,7 @@ import { RefCover, SHELF_ICON, refTint, chooseShelf, shelfName } from '@/ui/diar
 import { Stars, openLog, ratingWord } from '@/ui/log';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { FavButton } from '@/ui/favs';
+import { LikeButton } from '@/ui/likes';
 import { BookComments, BookFriends, FriendButtons, ReviewReplies, TogetherCard } from '@/ui/friends';
 import { SummaryCard } from '@/ui/summary';
 import { QuoteCard } from '@/ui/quote';
@@ -510,19 +511,22 @@ export default function EntryPage() {
       <View pointerEvents="none" style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: insets.bottom, backgroundColor: C.page }} />
       <View pointerEvents="box-none" style={{ position: 'absolute', top: insets.top + 8, left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between' }}>
         <RoundButton name="close" label="Close" glass onPress={back} />
-        {e ? (
-          <RoundButton
-            name="delete"
-            label="Take it off my shelves"
-            glass
-            onPress={() => {
-              tick();
-              const undo = remove(e.id);
-              toast('Taken off your shelves', { label: 'Undo', run: undo }, 'delete');
-              back();
-            }}
-          />
-        ) : null}
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <LikeButton b={b} glass />
+          {e ? (
+            <RoundButton
+              name="delete"
+              label="Take it off my shelves"
+              glass
+              onPress={() => {
+                tick();
+                const undo = remove(e.id);
+                toast('Taken off your shelves', { label: 'Undo', run: undo }, 'delete');
+                back();
+              }}
+            />
+          ) : null}
+        </View>
       </View>
     </View>
   );

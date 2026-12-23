@@ -85,15 +85,16 @@ export function ListsLine({ b, onPress }: { b: BookRef; onPress: () => void }) {
   );
 }
 
-/** A list as a colour block, like a Little library's: its first covers in a fan, its name and how many books. */
-export function ListCard({ l, i, onPress }: { l: BookList; i: number; onPress: () => void }) {
+/** A list as a colour block, like a Little library's: its first covers in a fan, its name and how many books (`n` when
+ * only the first few are given). */
+export function ListCard({ l, n: count = l.books.length, i, onPress }: { l: Pick<BookList, 'name' | 'books'>; n?: number; i: number; onPress: () => void }) {
   const k = BLOCKS[(i + 3) % BLOCKS.length]!;
   const faces = l.books.slice(0, 3);
   return (
     <Tap
       onPress={() => (tick(), onPress())}
       accessibilityRole="button"
-      accessibilityLabel={`${l.name}. ${countOf(l.books.length)}`}
+      accessibilityLabel={`${l.name}. ${countOf(count)}`}
       scale={0.98}
       style={{ minHeight: 116, marginHorizontal: GUTTER, borderRadius: R.hero, backgroundColor: k.bg, flexDirection: 'row', alignItems: 'center', paddingLeft: 14, paddingRight: 18, paddingVertical: 12, gap: 14, overflow: 'hidden' }}>
       {faces.length ? (
@@ -114,7 +115,7 @@ export function ListCard({ l, i, onPress }: { l: BookList; i: number; onPress: (
           {l.name}
         </T>
         <T v="small" color={k.fg} style={{ fontFamily: F.sansBold }}>
-          {l.books.length ? countOf(l.books.length) : 'Nothing on it yet'}
+          {count ? countOf(count) : 'Nothing on it yet'}
         </T>
       </View>
     </Tap>

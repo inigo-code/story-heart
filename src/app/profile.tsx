@@ -7,6 +7,7 @@ import { sizeLabel, useDownloads } from '@/lib/downloads';
 import { useEpisodes } from '@/lib/episodes';
 import { unseen, useFriends } from '@/lib/friends';
 import { badgeId } from '@/lib/growth';
+import { useLikes } from '@/lib/likes';
 import { useLists } from '@/lib/lists';
 import { useProfile } from '@/lib/profile';
 import { dayKey, useProgress } from '@/lib/progress';
@@ -32,6 +33,7 @@ export default function Profile() {
   const diary = useDiary();
   const downloads = useDownloads();
   const lists = useLists();
+  const liked = useLikes().length;
   const me = useProfile();
   const friendState = useFriends();
   const fresh = sync.email ? unseen(friendState) : 0;
@@ -114,7 +116,8 @@ export default function Profile() {
       <Rise i={3} style={{ marginTop: 26 }}>
         <SectionHead title="Library" />
         <Group style={{ marginTop: 12 }}>
-          <Row icon="library-add" title="Bring your books" sub="From Goodreads or StoryGraph" onPress={() => router.push('/import')} divider={false} />
+          <Row icon="favorite-border" title="Liked books" sub={liked ? undefined : 'A heart on any book’s page'} value={liked ? liked.toLocaleString('en-IN') : undefined} onPress={() => router.push('/liked')} divider={false} />
+          <Row icon="library-add" title="Bring your books" sub="From Goodreads or StoryGraph" onPress={() => router.push('/import')} />
           <Row icon="phone-android" title="Your books" sub="Books and audiobooks from this phone" onPress={() => router.push('/mine')} />
           <Row icon="dns" title="Net Library" sub="Your servers and catalogues" onPress={() => router.push('/sources')} />
           <Row icon="download" title="Downloads and storage" value={downloaded ? sizeLabel(downloaded) : undefined} onPress={() => router.push('/downloads')} />

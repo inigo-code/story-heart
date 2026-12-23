@@ -83,7 +83,7 @@ export default function Favourite() {
   const done = () => (router.canGoBack() ? router.back() : router.replace('/profile'));
   const put = (k: FavKind, x: BookRef | FavAuthor | { id: string; title: string; author?: string; image?: string }) => {
     tick();
-    if (!addFav(k, x as never, p.at)) return toast(`Your ${MOST[k]} places are full. Take one off first.`, undefined, 'favorite-border');
+    if (!addFav(k, x as never, p.at)) return toast(`Your ${MOST[k]} places are full. Take one off first.`, undefined, 'castle');
     done();
   };
   const putAuthor = (a: FoundAuthor) => {
@@ -232,7 +232,7 @@ function Line({ face, title, sub, on, list, onPress }: { face: React.ReactNode; 
           {sub}
         </T>
       </View>
-      {list ? <Icon name={on ? 'check-circle' : 'add-circle-outline'} size={24} color={on ? C.flame : C.mute} filled={on} /> : on ? <Icon name="favorite" size={22} color={C.flame} filled /> : null}
+      {list ? <Icon name={on ? 'check-circle' : 'add-circle-outline'} size={24} color={on ? C.flame : C.mute} filled={on} /> : on ? <Icon name="castle" size={22} color={C.flame} filled /> : null}
     </Tap>
   );
 }

@@ -4,6 +4,7 @@ import * as S from '../../src/lib/sync';
 import * as PO from '../../src/lib/positions';
 import * as BM from '../../src/lib/bookmarks';
 import * as PR from '../../src/lib/progress';
+import * as L from '../../src/lib/likes';
 const g = globalThis as any; let bad = 0;
 const is = (w: string, ok: boolean, more: unknown = '') => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', w, more); };
 const kv = () => JSON.parse(g.__kv.get('diary') ?? '{"entries":{}}');
@@ -25,4 +26,12 @@ g.__writes = 0; D.setProgress('k9', { percent: 1 }); D.shelve({ key: 'zz', title
 // the connection drops at the second page: what came stays, the place reached doesn't move
 const was = JSON.parse(g.__kv.get('sync')).lastPulledAt; g.__rows = Array.from({ length: 1500 }, (_, i) => ({ kind: 'entry', id: `n${i}`, data: { id: `n${i}`, shelf: 'want', percent: 0, updatedAt: 1, book: { key: `n${i}` } }, modified_at: 9, removed: false, server_updated_at: new Date(mine + 2e6 + i).toISOString() })); g.__fail = 1000;
 await S.syncNow(); is('a dropped connection keeps the old place', JSON.parse(g.__kv.get('sync')).lastPulledAt === was); g.__fail = 0; await S.syncNow(); is('and the next sync brings the rest', Object.keys(kv().entries).filter((k) => k.startsWith('n')).length === 1500);
+// hearts: one given here and one on another phone both stay, one taken back elsewhere goes, and they are kept
+const later = (n: number) => new Date(mine + 9e6 + n).toISOString(); const kept = () => Object.keys(JSON.parse(g.__kv.get('likes') ?? '{}')).sort().join();
+g.__pushed.length = 0; const bk = (key: string) => ({ key, title: key, authors: 'A', source: 'free' }) as any; L.like(bk('free:pg1')); L.like(bk('ol:/works/2')); L.like(bk('free:pg1'));
+g.__rows = [{ kind: 'prefs', id: 'like:free:pg3', data: { book: bk('free:pg3'), at: 5 }, modified_at: 5, removed: false, server_updated_at: later(1) }];
+await S.syncNow(); is('hearts from two phones join', kept() === 'free:pg1,free:pg3,ol:/works/2', kept());
+is('a heart is sent under its book', g.__pushed.some((r: any) => r.kind === 'prefs' && r.id === 'like:free:pg1' && !r.removed), g.__pushed.map((r: any) => r.id).join());
+g.__rows = [{ kind: 'prefs', id: 'like:free:pg3', data: {}, modified_at: Date.now() + 9, removed: true, server_updated_at: later(2) }]; await S.syncNow(); is('one taken back elsewhere goes', kept() === 'free:pg1,ol:/works/2', kept());
+g.__pushed.length = 0; g.__rows = []; const undo = L.unlike('free:pg1'); is('taken back here', kept() === 'ol:/works/2'); await S.syncNow(); is('and told to the account', g.__pushed.some((r: any) => r.id === 'like:free:pg1' && r.removed)); undo(); is('undo gives it again', kept() === 'free:pg1,ol:/works/2');
 console.log(bad ? `${bad} FAILED` : 'all passed'); process.exit(bad ? 1 : 0);

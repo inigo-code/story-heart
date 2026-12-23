@@ -130,6 +130,8 @@ apps, build your own version of it and don't fail to be creative"). What is Stor
   near-black (`scripts/make-icons.mjs`, chosen 2026-12-04). The splash shows it in a dark round on the page's own
   colour (`#FBF6EE` by day, `#15110D` at night).
 - **The story flame** was the first icon; it stays the streak's flame everywhere.
+  It never stands for the app: a Recap, a shared line and the lock screen carry the mark's own small tile (`ui/mark.tsx`).
+  A Recap of a quiet month is a warm dark card with Sudar asleep in both looks, never an unlit grey flame.
 - **Sudar** (`src/ui/sudar.tsx`) is Story Heart's companion, as Duolingo has its owl: since 2026-12-18 a nine-tailed
   fox kit of flame named சுடர், the flame of a lamp, for reading by lamplight in Tamil and English alike. It was Ember
   before, the flame with a face (2026-12-05), then a fox in code and in 3D, which Inigo found amateurish and not cute;

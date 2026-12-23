@@ -21,6 +21,7 @@ import { Book3D } from '@/ui/book3d';
 import { tintOf, toneOf } from '@/ui/cover';
 import { SHELF_ICON, chooseShelf } from '@/ui/diary';
 import { listenTo } from '@/ui/listen';
+import { LikeButton } from '@/ui/likes';
 import { chooseList } from '@/ui/lists';
 import { openMenu, type MenuItem } from '@/ui/menu';
 import { Grow, Rise, Tap, tick } from '@/ui/motion';
@@ -367,6 +368,7 @@ export default function BookPage() {
       <View pointerEvents="box-none" style={{ position: 'absolute', top: insets.top + 8, left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between' }}>
         <RoundButton name="arrow-back" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         <View style={{ flexDirection: 'row', gap: 8 }}>
+          <LikeButton b={ref} />
           {/* Save: the first tap puts it on Want to read (the ribbon drops), later ones choose its shelf. */}
           <RoundButton name={e ? SHELF_ICON[e.shelf] : 'bookmark-add'} label={e ? `On ${SHELVES.find((x) => x.id === e.shelf)!.short}. Change its shelf` : 'Save to Want to read'} filled={!!e} color={e ? C.flame : undefined} onPress={save} />
           <RoundButton name="more-horiz" label="More" onPress={moreMenu} />

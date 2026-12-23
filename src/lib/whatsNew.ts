@@ -12,6 +12,7 @@ export const WHATS_NEW = {
     // An app from before the widget gets the rest over the air, and hears of it with its next version.
     ...(hasWidget() ? ['A widget for your home screen: the book you’re reading, how far you are, and Sudar keeping your streak warm. Tap it to read on. Add it from Settings.'] : []),
     'A new You page: a card in the colours of the book you’re reading, with your year’s goal on it, and your statistics, Recap, lists and friends a tap away.',
+    'A heart on every book’s page: tap it to like the book, as many as you please. They wait for you in Liked books, on You.',
     'Lists: gather books under a name of your own, such as Rainy evenings or For Amma. They’re on You, and a book joins one from its own page.',
     'Writers have their faces: choosing a favourite author shows their photo almost at once, and book covers in search come faster.',
     'Clear, a typeface made to be easy to read by the Braille Institute, for tired eyes. It’s in the reader, under Type and page.',

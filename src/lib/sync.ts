@@ -15,7 +15,7 @@ import { supabase } from './supabase';
 // followed, and where each Summary was left. The reader's Net Libraries too: each one's name, address and user name,
 // never its password. Book and audio files, the servers' passwords and the app's settings never leave the phone.
 
-export type Kind = 'entry' | 'quote' | 'position' | 'bookmarks' | 'place' | 'day' | 'prefs' | 'show' | 'episode' | 'queue' | 'profile' | 'article' | 'feed' | 'ideas' | 'server' | 'badges' | 'favs' | 'list';
+export type Kind = 'entry' | 'quote' | 'position' | 'bookmarks' | 'place' | 'day' | 'prefs' | 'show' | 'episode' | 'queue' | 'profile' | 'article' | 'feed' | 'ideas' | 'server' | 'badges' | 'favs' | 'list' | 'like';
 
 /** The kinds the server's table names (supabase/schema.sql checks them). Later kinds ride in 'prefs' as
  * `kind:id`, so a new kind needs no change on the server. */

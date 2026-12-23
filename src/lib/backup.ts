@@ -12,7 +12,7 @@ import { deviceId } from './sync';
 // the reader's own servers and their passwords, nor this phone's sync state.
 
 /** What a backup holds: the stores, by their kv-store keys. */
-const KEYS = ['diary', 'progress', 'positions', 'bookmarks', 'listening', 'pace', 'pod:following', 'pod:followedAt', 'pod:started', 'pod:known', 'articles', 'keyideas', 'profile', 'badges:seen', 'badges', 'favs', 'lists', 'settings'];
+const KEYS = ['diary', 'progress', 'positions', 'bookmarks', 'listening', 'pace', 'pod:following', 'pod:followedAt', 'pod:started', 'pod:known', 'articles', 'keyideas', 'profile', 'badges:seen', 'badges', 'favs', 'lists', 'likes', 'settings'];
 
 /** Settings that belong to this phone, not to the diary. */
 const PHONE_ONLY = ['lockOn', 'lockAfter', 'reminderOn', 'seenWhatsNew', 'opened', 'updateCheck'];
