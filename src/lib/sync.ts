@@ -2,7 +2,7 @@ import type { Session } from '@supabase/supabase-js';
 import { useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 
-import { saveNow, saveSoon } from './saveSoon';
+import { flushSaves, gather, saveNow, saveSoon } from './saveSoon';
 import { storage } from './storage';
 import { supabase } from './supabase';
 
@@ -181,29 +181,33 @@ async function pull(user: string) {
     const { data, error } = await q.order('server_updated_at').order('kind').order('id').range(from, from + PAGE - 1);
     if (error) throw error;
     const rows = data as Row[];
-    for (const r of rows) {
-      if (r.server_updated_at && (!newest || Date.parse(r.server_updated_at) > Date.parse(newest))) newest = r.server_updated_at;
-      const [kind, id] = unstored(r.kind, r.id);
-      const key = `${kind}|${id}`;
-      const mine = meta.pending[key];
-      // A newer change here wins; it goes up with the next push.
-      if (mine && mine >= Number(r.modified_at)) continue;
-      delete meta.pending[key];
-      const src = sources.get(kind);
-      if (!src) continue;
-      applying = true;
-      try {
-        src.apply(id, r.removed ? null : r.data);
-      } catch {
-        // One odd row never stops the rest.
-      } finally {
-        applying = false;
-      }
-    }
+    gather(() => rows.forEach(take));
     if (rows.length < PAGE) break;
   }
+  // On the phone before the place reached is: an app closed in between asks for them again.
+  flushSaves();
   meta.lastPulledAt = newest;
   saveMeta();
+
+  function take(r: Row) {
+    if (r.server_updated_at && (!newest || Date.parse(r.server_updated_at) > Date.parse(newest))) newest = r.server_updated_at;
+    const [kind, id] = unstored(r.kind, r.id);
+    const key = `${kind}|${id}`;
+    const mine = meta.pending[key];
+    // A newer change here wins; it goes up with the next push.
+    if (mine && mine >= Number(r.modified_at)) return;
+    delete meta.pending[key];
+    const src = sources.get(kind);
+    if (!src) return;
+    applying = true;
+    try {
+      src.apply(id, r.removed ? null : r.data);
+    } catch {
+      // One odd row never stops the rest.
+    } finally {
+      applying = false;
+    }
+  }
 }
 
 /** Premium, written only by the server (nothing is for sale in version 1; the flag is ready for 1.1). */

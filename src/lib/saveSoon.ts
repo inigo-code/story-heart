@@ -18,11 +18,26 @@ export function saveSoon(key: string, make: () => string) {
   timer ??= setTimeout(flushSaves, WAIT);
 }
 
+let gathering = false;
+
+/** Many records taken in at once (a sync's): the stores they land in are each written once, by the `flushSaves` that
+ * follows. Written per record, a diary of 2,000 books was saved whole 2,000 times as a new phone signed in: about half
+ * a minute with the app frozen (measured 2026-12-23). */
+export function gather(work: () => void) {
+  gathering = true;
+  try {
+    work();
+  } finally {
+    gathering = false;
+  }
+}
+
 /** Write it now, in place of anything waiting for the same key. */
-export function saveNow(key: string, value: string) {
+export function saveNow(key: string, value: string | (() => string)) {
+  if (gathering) return saveSoon(key, typeof value === 'string' ? () => value : value);
   waiting.delete(key);
   try {
-    storage.setItemSync(key, value);
+    storage.setItemSync(key, typeof value === 'string' ? value : value());
   } catch {
     // Kept for this session; the next change saves it again.
   }

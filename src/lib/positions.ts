@@ -38,7 +38,7 @@ syncable('position', {
     if (data) rest[id] = data as Position;
     else delete rest[id];
     all = rest;
-    saveNow(KEY, JSON.stringify(all));
+    saveNow(KEY, () => JSON.stringify(all));
   },
   all: () => Object.fromEntries(Object.entries(all).map(([id, p]) => [id, p.at])),
 });

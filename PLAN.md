@@ -379,7 +379,9 @@ Milestone 1 keeps the diary (`books` and `reads`: shelf, dates, page and percent
 `gb:`, `me:`). Milestone 2 adds ratings, reviews, earlier readings and
 quotes to the same value. It moves to these tables, with a one-time copy, at milestone 9, before sync (decided at
 milestone 2: one value is quick at a diary's size, and keeps the web preview working); the keys carry over as client
-ids.
+ids. **Measured 2026-12-23 and dropped:** on the emulator a diary of 2,000 books opens in 22 ms from one value and 31 ms from a table; a change saves in 18 ms against 7 ms, and
+page turns already wait and join up (`saveSoon.ts`). What was slow was a new phone signing in, which saved the whole diary once per record; it now saves each store
+once per page of a sync (`gather`, `tools/sync-test`).
 
 In Supabase (after sign-in): the same tables keyed to the user, except `downloads`, plus `entitlements` (Premium,
 written only by the server). Row-level security on every table, so each person sees only their own rows. Friends'

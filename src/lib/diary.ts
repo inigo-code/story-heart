@@ -95,7 +95,7 @@ function save(next: State, soon = false) {
   state = next;
   const make = () => JSON.stringify(state);
   if (soon) saveSoon(KEY, make);
-  else saveNow(KEY, make());
+  else saveNow(KEY, make);
   listeners.forEach((l) => l());
 }
 

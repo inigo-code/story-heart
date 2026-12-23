@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 import { onSettings, settings } from './settings';
+import { saveNow } from './saveSoon';
 import { storage } from './storage';
 import { deviceId, syncable, touch } from './sync';
 
@@ -44,11 +45,7 @@ function load(): Progress {
 
 function save(next: Progress) {
   value = next;
-  try {
-    storage.setItemSync(KEY, JSON.stringify(value));
-  } catch {
-    // Progress that can't be saved still holds for this session.
-  }
+  saveNow(KEY, () => JSON.stringify(value));
   listeners.forEach((l) => l());
 }
 

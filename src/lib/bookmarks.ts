@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
+import { saveNow } from './saveSoon';
 import { storage } from './storage';
 import { syncable, touch } from './sync';
 
@@ -31,11 +32,7 @@ function load(): Record<string, Bookmark[]> {
 
 function save(next: Record<string, Bookmark[]>) {
   all = next;
-  try {
-    storage.setItemSync(KEY, JSON.stringify(all));
-  } catch {
-    // Kept for this session.
-  }
+  saveNow(KEY, () => JSON.stringify(all));
   listeners.forEach((l) => l());
 }
 
