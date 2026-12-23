@@ -15,8 +15,8 @@ one of Inigo's Heart Apps (Android, Expo). It belongs to Inigo's charity. Free, 
 ## Where it stands (2026-12-21)
 
 - **Version:** 1.0.3 (versionCode 12) is the latest native build: a Play bundle made on this PC on 2026-12-21 (Expo's
-  free builds ran out until 1 January), `dist\storyheart-1.0.3.aab`, runtime `f2c7115f`. 1.0.2 (versionCode 11) is on GitHub
-  (`v1.0.2`) and its own F-Droid repo; Play's closed test (track `alpha`) has versionCode 10. Production access was
+  free builds ran out until 1 January), `dist\storyheart-1.0.3.aab`, runtime `38e6635c`. 1.0.2 (versionCode 11) is on GitHub
+  (`v1.0.2`) and its own F-Droid repo; Play's closed test (track `alpha`) has 1.0.3, versionCode 12, since 2026-12-23. Production access was
   applied for on 2026-12-21 (Google reviews in about seven days); no 1.0.3 APK for GitHub or F-Droid yet.
 - **Over the air:** everything since 1.0.2 went out as `eas update`s.
   Runtimes: 1.0.1 is `be5afcf2`, 1.0.2 is `b01c84d8`, 1.0.3 is `38e6635c` (the first 1.0.3, `f2c7115f`, was never given to anyone). All are listed in `..\Tools\expo\ota-apps.json`. What's new 25
