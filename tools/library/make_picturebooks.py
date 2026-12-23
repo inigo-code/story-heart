@@ -280,6 +280,7 @@ def cleaned(s, last=True):
     """Slips found all over the files: no space after a full stop or comma, one before it, one inside a quotation mark, and a
     word cut at its hyphen. (`last`: nothing follows in the paragraph, so a mark at the end closes.)"""
     s = re.sub(r"\s+([.,!?])(?!\.)", r"\1", s)
+    s = re.sub(rf"(?<=[{TA}]) :(?=\s|$)", ":", s)
     s = re.sub(r"(\.\.) +([!?])", r"\1\2", s)
     s = re.sub(rf"([{TA}]{{4}}[.!?]|(?<=[^\s“\"])\.\.\.)(?=[{TA}“])", r"\1 ", s)
     s = re.sub(r"([a-z]{2}[.!?])(?=[A-Z])", r"\1 ", s)
@@ -287,6 +288,7 @@ def cleaned(s, last=True):
     s = re.sub(rf"([.!?,][”\"])(?=[A-Za-z{TA}])", r"\1 ", s)
     s = re.sub(r"([a-z0-9])- (?=[a-z])", r"\1-", s)
     s = re.sub(r"\s*--\s*", " – ", s)
+    s = re.sub(r"^- (?=\S)", "• ", s)
     s = re.sub(r"“\s+", "“", s)
     return re.sub(r"([.!?,…*]) +[”\"](?=\s|$)" if last else r"([.!?,…*]) +[”\"](?=\s\S)", r"\1”", s)
 
@@ -343,6 +345,11 @@ def mended(b, fixes):
             else:
                 for run in para:
                     run[0] = quotes(run[0])
+            # A space typed after a mark that opens, within a run or where one ends.
+            for i, run in enumerate(para):
+                run[0] = re.sub(r"([“‘])\s+(?=\S)", r"\1", run[0])
+                if i and re.search(r"[“‘]\s*$", para[i - 1][0]):
+                    para[i - 1][0], run[0] = para[i - 1][0].rstrip(), run[0].lstrip()
         q["paras"] = [tidy(p) for p in q["paras"]]
         # An opening quotation mark set apart from its words goes back to them.
         for i in range(len(q["paras"]) - 2, -1, -1):
@@ -363,6 +370,7 @@ def loaded(id_):
     b = json.loads((WORK / "read" / f"{id_}.json").read_text("utf-8"))
     p = PICKS["books"][slug]
     b["title"] = re.sub(r"\s+", " ", p.get("title", {}).get(lang, b["title"]))
+    b.update(p.get("who", {}))
     return mended(b, p.get("fix", {}).get(lang, []))
 
 
@@ -414,6 +422,8 @@ def covers(only):
         if not art.exists():
             rgb(pymupdf.open(WORK / "pdf" / f"{o['f']}.pdf"), b["cover"]).save(art)
         im = Image.open(art)
+        if c.get("cut"):  # a ragged or empty strip at the picture's foot
+            im = im.crop((0, 0, im.width, im.height - c["cut"]))
         k = W / c["w"]
         h = round(im.height * k)
         top = H - h
@@ -421,7 +431,7 @@ def covers(only):
         by = " & ".join(dict.fromkeys([b["author"], b["illustrator"]]))
         panel = "" if c.get("plain") else f'<svg width="{W}" height="{top + 46}"><path d="M0 0H{W}V{top + 8}Q{W * 0.55} {top + 62} 0 {top + 22}Z" fill="{c["bg"]}"/></svg>'
         tiles.append(f"""<div class="c" style="left:{n % 6 * W}px;top:{n // 6 * H}px;background:{c['bg']}">
-<div class="a" style="top:{top}px;height:{h}px;background:url('{art.as_uri()}') {-c['x'] * k}px 0/{im.width * k}px {h}px;{'mix-blend-mode:multiply;' if c.get('tint') else ''}{'-webkit-mask:linear-gradient(transparent,#000 12px);' if c.get('plain') else ''}"></div>{panel}
+<div class="a" style="top:{top}px;height:{h}px;background:url('{art.as_uri()}') {-c['x'] * k}px 0/{im.width * k}px auto;{'mix-blend-mode:multiply;' if c.get('tint') else ''}{'-webkit-mask:linear-gradient(transparent,#000 12px);' if c.get('plain') else ''}"></div>{panel}
 <div class="t {lang}" data-room="{top - 46}" style="color:{c['fg']}"><h1 lang="{lang}">{html.escape(b['title'], quote=False)}</h1><p>{html.escape(by, quote=False)}</p></div></div>""")
     page = WORK / "covers.html"
     page.write_text(f"""<!doctype html><meta charset="utf-8"><style>

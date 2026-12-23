@@ -1875,6 +1875,2493 @@
     "bg": "#4A2560",
     "fg": "#FFD24A"
    }
+  },
+  "sonas-nose": {
+   "en": "Sona’s Very Smart Nose",
+   "ta": "சோனாவின் மிகச் சுட்டியான மூக்கு",
+   "fix": {
+    "ta": [
+     [
+      "ஐஸ்க்கு",
+      "ஐஸுக்கு"
+     ],
+     [
+      "கவனமாக பார்",
+      "கவனமாகப் பார்"
+     ],
+     [
+      "நாவல் பழ சுவை",
+      "நாவல் பழச் சுவை"
+     ],
+     [
+      "புளிப்பு சுவையை",
+      "புளிப்புச் சுவையை"
+     ],
+     [
+      "மாதுளம் பழ குச்சி",
+      "மாதுளம்பழக் குச்சி"
+     ],
+     [
+      "ஐஸ்!” என்று சொன்னாள் சோனா",
+      "ஐஸ்!” என்று சொன்னாள்"
+     ],
+     [
+      "பாத்திரத்திற்கு சென்றார்",
+      "பாத்திரத்திற்குச் சென்றார்"
+     ],
+     [
+      "மூக்கை சுளுக்கி கொண்டாள்",
+      "மூக்கைப் பொத்திக் கொண்டாள்"
+     ],
+     [
+      "நான், இப்போழுது",
+      "நான் இப்பொழுது"
+     ],
+     [
+      "இப்போழுது நல்ல",
+      "இப்பொழுது நல்ல"
+     ],
+     [
+      "திரவத்தை கலக்கி",
+      "திரவத்தைக் கலக்கி"
+     ],
+     [
+      "எதோ எரிகின்றது",
+      "ஏதோ எரிகின்றது"
+     ],
+     [
+      "எதுவோ தீய்க்கின்றது",
+      "ஏதோ தீய்கின்றது"
+     ],
+     [
+      "ஐஸ்ஸை",
+      "ஐஸை"
+     ],
+     [
+      "சோனாவிற்கு கொடுத்தார்",
+      "சோனாவிற்குக் கொடுத்தார்"
+     ],
+     [
+      "தட்டி கொடுத்து",
+      "தட்டிக் கொடுத்து,"
+     ],
+     [
+      "மிக சுட்டி",
+      "மிகச் சுட்டி"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 330,
+    "w": 600,
+    "bg": "#C9252F",
+    "fg": "#FFF3D6"
+   },
+   "about": "Sona watches her uncle cook syrups for his ice-candies, and her nose tells her which flavour is which. It also tells her when something is burning."
+  },
+  "who-ate-all-that-up": {
+   "en": "Who Ate All That Up?",
+   "ta": "அவை எல்லாம் யார் சாப்பிட்டது?",
+   "fix": {
+    "en": [
+     [
+      "their food, Who",
+      "their food,\nWho"
+     ],
+     [
+      "on the ground, Who",
+      "on the ground,\nWho"
+     ],
+     [
+      "wild boar.",
+      "wild boar.\n",
+      12
+     ]
+    ]
+   },
+   "verse": true,
+   "cover": {
+    "x": 0,
+    "w": 640,
+    "bg": "#EADFC3",
+    "fg": "#3A2A1C",
+    "plain": true
+   },
+   "about": "Leopards leave scraps, elephants leave dung, trees drop leaves. A walk through the forest to meet everyone who cleans up, and one wild boar who is always hungry."
+  },
+  "you-cant-find-me": {
+   "en": "You Can't Find Me!",
+   "ta": "கண்டுபிடி பார்ப்போம்!",
+   "fix": {
+    "en": [
+     [
+      "You found me",
+      "You found me ",
+      21
+     ],
+     [
+      "A GAIN",
+      "AGAIN"
+     ]
+    ],
+    "ta": [
+     [
+      "(1)ஆறு",
+      "(1) ஆறு"
+     ],
+     [
+      "புடவை(3)",
+      "புடவை (3)"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 200,
+    "w": 680,
+    "bg": "#0F5A94",
+    "fg": "#FFE27A"
+   },
+   "about": "Mia says nobody will ever find her in the market. Look for her on every page, and for the things on her mother’s shopping list too. The answers are at the back."
+  },
+  "aimans-school-bag": {
+   "en": "Aiman’s School Bag",
+   "ta": "அய்மனுடைய பை",
+   "fix": {
+    "en": [
+     [
+      "note books",
+      "notebooks"
+     ]
+    ],
+    "ta": [
+     [
+      "பள்ளிக்கு கிளம்புவாள்",
+      "பள்ளிக்குக் கிளம்புவாள்"
+     ],
+     [
+      "அவளை கவனிப்பேன்",
+      "அவளைக் கவனிப்பேன்"
+     ],
+     [
+      "பள்ளிக்கு செல்வாள்",
+      "பள்ளிக்குச் செல்வாள்"
+     ],
+     [
+      "பள்ளிப்பைகளை சந்திப்பேன்",
+      "பள்ளிப்பைகளைச் சந்திப்பேன்"
+     ],
+     [
+      "கம-கமவென்று",
+      "கமகமவென்று"
+     ],
+     [
+      "அய்மான்",
+      "அய்மன்"
+     ],
+     [
+      "எப்போழுதும்",
+      "எப்பொழுதும்"
+     ],
+     [
+      "ஓடும்போழுது",
+      "ஓடும்பொழுது"
+     ],
+     [
+      "யாரவது",
+      "யாராவது"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 273,
+    "w": 800,
+    "bg": "#0E8C62",
+    "fg": "#FFF2D2"
+   },
+   "about": "A school day told by the school bag: the ride on the bus, the other bags, the long wait at lunch, and how heavy it gets as Aiman grows up."
+  },
+  "keyas-day-at-the-beach": {
+   "en": "Keya’s Day at the Beach",
+   "ta": "கடற்கரையில் கேயாவின் முதல் நாள்",
+   "fix": {
+    "ta": [
+     [
+      "பதிலுக்கு கையாட்டி",
+      "பதிலுக்குக் கையாட்டி"
+     ],
+     [
+      "வண்ணான்",
+      "சலவைக்கார"
+     ],
+     [
+      "காஸ்ட்(cast)",
+      "காஸ்ட் (cast)"
+     ],
+     [
+      "நண்டுக் கூட்டம்",
+      "நண்டுக் கூட்டம்¶"
+     ],
+     [
+      "நண்டுகள் - Soldier",
+      "நண்டுகள் – Soldier"
+     ],
+     [
+      "நண்டுகள் - Fiddler crabs",
+      "நண்டுகள் – Fiddler Crabs"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 330,
+    "w": 600,
+    "bg": "#F9CFAE",
+    "fg": "#7A2A1D",
+    "plain": true
+   },
+   "about": "Keya the soldier crab comes out of her burrow for the very first time and meets a ghost crab, a fiddler crab and some hungry moon crabs. With crab facts, and crabs to find."
+  },
+  "rakshas-sweetie-man": {
+   "en": "Who is Afraid of the Rakshas Sweetie-Man?",
+   "ta": "மிட்டாய்க் கடை முரடன்",
+   "fix": {
+    "ta": [
+     [
+      "கடையிருந்து",
+      "கடையிலிருந்து"
+     ],
+     [
+      "கடுமையாக சொன்னான்",
+      "கடுமையாகச் சொன்னான்"
+     ],
+     [
+      "கடை“போன்ற",
+      "கடை” போன்ற"
+     ],
+     [
+      "மாட்டோம்”, என்று",
+      "மாட்டோம்,” என்று"
+     ],
+     [
+      "வைத்து சென்று",
+      "வைத்துச் சென்று"
+     ],
+     [
+      "நாய்குட்டிகளும்",
+      "நாய்க்குட்டிகளும்"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 270,
+    "w": 640,
+    "bg": "#0F8F86",
+    "fg": "#FFF0C4"
+   },
+   "about": "He is huge, he is hairy, and the twins are sure he eats puppies. Then all six of their puppies run straight into his shop."
+  },
+  "scratch": {
+   "en": "Scratch! Scratch! Scratch!",
+   "ta": "அரிப்பு! அரிப்பு! அரிப்பு!",
+   "fix": {
+    "en": [
+     [
+      "snakesand",
+      "snakes and"
+     ]
+    ],
+    "ta": [
+     [
+      "தூக்கி பார்த்தாள்",
+      "தூக்கிப் பார்த்தாள்"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 0,
+    "w": 620,
+    "bg": "#2F7FB4",
+    "fg": "#FFF4DC"
+   },
+   "about": "Manu counts as she hops, and counts the itchy bumps when chickenpox comes. The hard part is not scratching. A counting story, up to ten and back again."
+  },
+  "cloud-of-trash": {
+   "en": "A Cloud of Trash",
+   "ta": "குப்பை மேகம்",
+   "fix": {
+    "en": [
+     [
+      "packets, Broken",
+      "packets,\nBroken"
+     ],
+     [
+      "shavings, Twisted",
+      "shavings,\nTwisted"
+     ],
+     [
+      "bags, All",
+      "bags,\nAll"
+     ]
+    ],
+    "ta": [
+     [
+      "கேட்டாள் சீக்கு.",
+      "கேட்டாள் சீக்கூ."
+     ],
+     [
+      "சீக்கு சிரித்தாள்",
+      "சீக்கூ சிரித்தாள்"
+     ],
+     [
+      "மிகவும்சோகமானாள்,",
+      "மிகவும் சோகமானாள்."
+     ],
+     [
+      "மிக சந்தோஷமான",
+      "மிகச் சந்தோஷமான"
+     ],
+     [
+      "அதனை போட்டு",
+      "அதனைப் போட்டு"
+     ],
+     [
+      "தொட்டியை கண்டபின்",
+      "தொட்டியைக் கண்டபின்"
+     ],
+     [
+      "தோலை போட",
+      "தோலைப் போட"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 60,
+    "w": 680,
+    "bg": "#4A4B2B",
+    "fg": "#F7E9B8"
+   },
+   "about": "Cheekoo never listened about the banana peels. Now a smelly cloud of rubbish hangs over her head, and it follows her everywhere. With ways to keep your own street clean."
+  },
+  "look-up": {
+   "en": "Look Up!",
+   "ta": "அண்ணாந்து பார்! அற்புதம் காண்!",
+   "fix": {
+    "ta": [
+     [
+      "அதன்நடுவே",
+      "அதன் நடுவே"
+     ],
+     [
+      "அதை சுற்றி",
+      "அதைச் சுற்றி"
+     ]
+    ]
+   },
+   "verse": true,
+   "cover": {
+    "x": 480,
+    "w": 593,
+    "bg": "#14607A",
+    "fg": "#F3FAE8"
+   },
+   "about": "Birds, kites, planes, street lights and planets, each in a rhyme and a picture full of patterns. In every one, something is different. Can you see it?"
+  },
+  "i-spy": {
+   "en": "I Spy!",
+   "ta": "கண்ணாமூச்சி ரே ரே!",
+   "fix": {
+    "en": [
+     [
+      "Mamma's saree",
+      "Mama's saree"
+     ],
+     [
+      " BEST friends - Aman",
+      " BEST friends – Aman"
+     ],
+     [
+      "and Shaan - were",
+      "and Shaan – were"
+     ],
+     [
+      ") -",
+      ") − "
+     ]
+    ],
+    "ta": [
+     [
+      "சிரிப்பாய்\"",
+      "சிரிப்பாய்!\""
+     ],
+     [
+      "ஜுட்",
+      "ஜூட்"
+     ],
+     [
+      "ஜுடை",
+      "ஜூடை"
+     ],
+     [
+      "கண்டு பிடித்து",
+      "கண்டுபிடித்து"
+     ],
+     [
+      "ஜோயாவை கண்டு",
+      "ஜோயாவைக் கண்டு"
+     ],
+     [
+      "பவ்!பவ்!பவ்!",
+      "பவ்! பவ்! பவ்!"
+     ],
+     [
+      "மணி நேரம் வரைக்",
+      "மணி நேரம் வரை"
+     ],
+     [
+      "பின்புற தோட்டத்திற்கு",
+      "பின்புறத் தோட்டத்திற்கு"
+     ],
+     [
+      "ஓடிச்சென்றாள் \"மரியா",
+      "ஓடிச்சென்றாள். \"மரியா"
+     ],
+     [
+      "ஹர்ப்ரீத் இளித்தாள்",
+      "ஹர்ப்ரீத் களுக்கென்று சிரித்தாள்"
+     ],
+     [
+      ") -",
+      ") − "
+     ]
+    ]
+   },
+   "cover": {
+    "x": 270,
+    "w": 600,
+    "bg": "#2C3566",
+    "fg": "#FBE8B8"
+   },
+   "about": "It is Sania’s sixth birthday, and nine friends are hiding all over the house. Count down with her as she finds them, bee and all. With some easy taking away to try."
+  },
+  "sniffles": {
+   "en": "Sniffles",
+   "ta": "சுர் சுர்",
+   "fix": {
+    "ta": [
+     [
+      "தெரி◌்கிறதே",
+      "தெரிகிறதே"
+     ],
+     [
+      "விளையாடினாய் பூஜா",
+      "விளையாடினாய், பூஜா"
+     ],
+     [
+      "பகிர்ந்துகொள்ளாதீர்கள்",
+      "பகிர்ந்துகொள்ளாதீர்கள்."
+     ]
+    ]
+   },
+   "cover": {
+    "x": 0,
+    "w": 720,
+    "bg": "#2C5A92",
+    "fg": "#E9F7F6"
+   },
+   "about": "Divya has a cold on the day of the football final, and she plays, and she shakes hands with everyone. Guess what happens next. With how to keep a cold from spreading.",
+   "who": {
+    "author": "Sunando Chakraborty"
+   }
+  },
+  "did-you-hear": {
+   "en": "Did You Hear?",
+   "ta": "பறவைகள் பேசும்",
+   "fix": {
+    "en": [
+     [
+      "saying, But",
+      "saying,\nbut"
+     ]
+    ],
+    "ta": [
+     [
+      "சீகார்ப் பூங்குருவி மகிழ்",
+      "\nசீகார்ப் பூங்குருவி மகிழ்"
+     ],
+     [
+      "செம்மார்புக் குக்குறுப்பான் உலோ",
+      "\nசெம்மார்புக் குக்குறுப்பான் உலோ"
+     ],
+     [
+      "ஹுஹு ஹு ஹு",
+      "ஹு ஹு ஹு ஹு"
+     ],
+     [
+      "இது யாருடைய",
+      "\nஇது யாருடைய"
+     ],
+     [
+      "kite சீகார்ப்",
+      "kite\nசீகார்ப்"
+     ],
+     [
+      "thrush தவிட்டு புறா",
+      "thrush\nசின்ன தவிட்டுப் புறா"
+     ],
+     [
+      "dove செம்மார்புக்",
+      "dove\nசெம்மார்புக்"
+     ],
+     [
+      "barbet துடுப்புவால்",
+      "barbet\nதுடுப்புவால்"
+     ],
+     [
+      "கண்டு பிடிக்க",
+      "கண்டுபிடிக்க"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 5,
+    "w": 508,
+    "bg": "#F2CDB4",
+    "fg": "#3B1F1C",
+    "plain": true
+   },
+   "about": "Six birds and the sounds they make, from a kite that wails like a baby to a drongo that copies all the others. Best read very loudly."
+  },
+  "stick-your-tongue-out": {
+   "en": "Stick Your Tongue Out!",
+   "ta": "நாக்கை  நீட்டு! பார்க்கலாம்!",
+   "fix": {
+    "en": [
+     [
+      "Blue tongue Black",
+      "Blue tongue\nBlack"
+     ],
+     [
+      "Long tongue Strong",
+      "Long tongue\nStrong"
+     ],
+     [
+      "Spiky tongue Sticky",
+      "Spiky tongue\nSticky"
+     ],
+     [
+      "Rough tongue Smooth",
+      "Rough tongue\nSmooth"
+     ],
+     [
+      "Forked tongue Fast",
+      "Forked tongue\nFast"
+     ],
+     [
+      "Heavy tongue Hairy",
+      "Heavy tongue\nHairy"
+     ],
+     [
+      "ants - its favorite",
+      "ants – its favourite"
+     ],
+     [
+      "its favorite food",
+      "its favourite food"
+     ]
+    ],
+    "ta": [
+     [
+      "நாக்கு கரு",
+      "நாக்கு\nகரு"
+     ],
+     [
+      "நாக்கு வீர",
+      "நாக்கு\nவீர"
+     ],
+     [
+      "நாக்கு பசை",
+      "நாக்கு\nபசை"
+     ],
+     [
+      "நாக்கு வழுவழு",
+      "நாக்கு\nவழுவழு"
+     ],
+     [
+      "நாக்கு வேகமான",
+      "நாக்கு\nவேகமான"
+     ],
+     [
+      "நாக்கு முடியுள்ள",
+      "நாக்கு\nமுடியுள்ள"
+     ],
+     [
+      "தோல் எரிவிலிருந்து",
+      "தோல் எரிச்சலிலிருந்து"
+     ],
+     [
+      "(Pangolin)",
+      " (Pangolin)"
+     ],
+     [
+      "கைக்கத்திரளி",
+      "சாலமாண்டர்"
+     ],
+     [
+      "(salamander)",
+      " (Salamander)"
+     ],
+     [
+      "கட்டியாகப் பிடித்து",
+      "கெட்டியாகப் பிடித்து"
+     ],
+     [
+      "ஈக்களை பிடித்துண்கிறது",
+      "ஈக்களைப் பிடித்துண்கிறது"
+     ],
+     [
+      "(Chameleon)",
+      " (Chameleon)"
+     ],
+     [
+      "மிக பெரிய",
+      "மிகப் பெரிய"
+     ],
+     [
+      "கூனிப்பொடிகளையும்(krill)",
+      "கூனிப்பொடிகளையும் (krill)"
+     ],
+     [
+      "செந்நாரையின்",
+      "பூநாரையின்"
+     ],
+     [
+      "(Flamingo) நுண் காம்பு மிகை நாக்கு",
+      " (Flamingo) முடியுள்ள நாக்கு"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 0,
+    "w": 570,
+    "bg": "#7A1E2B",
+    "fg": "#FFD36B"
+   },
+   "about": "Blue tongues, spiky tongues, sticky tongues, hairy tongues: twelve animals show you theirs. With what each one uses its tongue for."
+  },
+  "where-am-i": {
+   "en": "Where Am I?",
+   "ta": "நான் எங்கே இருக்கிறேன்? கண்டுபிடி!",
+   "fix": {
+    "ta": [
+     [
+      "மிகமிக நீளமானது",
+      "மிகமிக நீளமானவை"
+     ],
+     [
+      "விதவிதமான படிவங்கள்",
+      "விதவிதமான வடிவங்கள்"
+     ],
+     [
+      "உனக்கு தெரிந்து",
+      "உனக்குத் தெரிந்து"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 190,
+    "w": 640,
+    "bg": "#2C4A17",
+    "fg": "#E8F5B5"
+   },
+   "about": "A lizard on bark, a spider in a flower, a grasshopper like a leaf. Real photographs of animals that hide in plain sight, and it takes a sharp eye to find them."
+  },
+  "kheer-full-moon": {
+   "en": "Kheer on a Full Moon Night",
+   "ta": "பௌர்ணமியும் பாயசமும்",
+   "fix": {
+    "en": [
+     [
+      "What a fun!",
+      "What fun!"
+     ]
+    ],
+    "ta": [
+     [
+      "மாங்காய் மரத்திலிருந்து",
+      "மாமரத்திலிருந்து"
+     ],
+     [
+      "மிருதங்கம்வாசிக்க",
+      "மிருதங்கம் வாசிக்க"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 0,
+    "w": 1073,
+    "bg": "#1B2D8E",
+    "fg": "#FFF6D2"
+   },
+   "about": "Meenu’s autumn: mango-leaf toranams, a night awake under the full moon with hot kheer, dolls on steps for Navaratri, and Deepavali on the way."
+  },
+  "peacocks-and-pakodas": {
+   "en": "Peacocks and Pakodas!",
+   "ta": "மழை நேரத்துப் பக்கோடா!",
+   "fix": {
+    "ta": [
+     [
+      "காலத்துக்குப்பிறகு",
+      "காலத்துக்குப் பிறகு"
+     ],
+     [
+      "சுனரியா’ வாம்",
+      "சுனரியா’வாம்"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 0,
+    "w": 1040,
+    "bg": "#3C6E1E",
+    "fg": "#FFF4C2"
+   },
+   "about": "The monsoon has come to Meenu’s house. She watches the rain fill the drums, hears songs that call the clouds, and eats pakodas hot from the kitchen."
+  },
+  "everything-looks-new": {
+   "en": "Everything looks new!",
+   "ta": "எல்லாம்  புதிது!",
+   "fix": {
+    "ta": [
+     [
+      "தண்ணீர்முழுவதும்",
+      "தண்ணீர் முழுவதும்"
+     ],
+     [
+      "நனையவேண்டியதில்லை,",
+      "நனையவேண்டியதில்லை."
+     ],
+     [
+      "நாள்முழுக்க",
+      "நாள் முழுக்க"
+     ]
+    ]
+   },
+   "title": {
+    "en": "Everything Looks New!"
+   },
+   "cover": {
+    "x": 0,
+    "w": 1073,
+    "bg": "#F7E600",
+    "fg": "#1D4A1E",
+    "plain": true
+   },
+   "about": "It is the first day of spring. Meenu and her grandfather plant a mango sapling, the garden fills with flowers, and then it is Holi."
+  },
+  "lassi-ice-cream-falooda": {
+   "en": "Lassi, Ice-cream or Falooda?",
+   "ta": "லஸ்ஸியா,  ஐஸ்க்ரீமா,  ஃபலூடாவா?",
+   "fix": {
+    "ta": [
+     [
+      "செல்லபோகிறார்",
+      "செல்லப்போகிறார்"
+     ],
+     [
+      "குளிராகதான்",
+      "குளிராகத்தான்"
+     ],
+     [
+      "அது \"மலைமீது உள்ளது!\"",
+      "அது மலைமீது உள்ளது!"
+     ],
+     [
+      "ஃபர்ஹனின்",
+      "ஃபர்ஹானின்"
+     ],
+     [
+      "மாம்பழங்களும் வருகிறதே",
+      "மாம்பழங்களும் வருகின்றனவே"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 0,
+    "w": 1073,
+    "bg": "#A81E22",
+    "fg": "#FFEFCB"
+   },
+   "about": "Summer with Meenu: a train to the hills, raw mango panna, three new year’s days, and a little tree that needs watering twice a day."
+  },
+  "hot-tea-warm-rugs": {
+   "en": "Hot Tea and Warm Rugs",
+   "ta": "சூடான டீ! கதகதப்பான கம்பளங்கள்!",
+   "fix": {
+    "ta": [
+     [
+      "நானும் ரோகன் ஜோஷும்",
+      "நான் ரொட்டியும் ரோகன் ஜோஷும்"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 0,
+    "w": 1073,
+    "bg": "#A3202C",
+    "fg": "#FFF1C9"
+   },
+   "about": "Winter is for hot things. Meenu goes to the groundnut fair in Bengaluru and hears how her friends keep warm, from snowy Shimla to sandy Jaisalmer."
+  },
+  "hundred-thirty-seventh-leg": {
+   "en": "The Hundred and Thirty-Seventh Leg",
+   "ta": "நூற்று முப்பத்தேழாவது கால்!",
+   "fix": {
+    "en": [
+     [
+      "Take care now, little",
+      "“Take care now, little"
+     ]
+    ],
+    "ta": [
+     [
+      "ஆ யிரம்",
+      "ஆயிரம்"
+     ],
+     [
+      "சிலந்தி, ஆனால், “இத்தனை",
+      "சிலந்தி. “ஆனால், இத்தனை"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 40,
+    "w": 640,
+    "bg": "#FBEBB8",
+    "fg": "#7C1D16",
+    "plain": true
+   },
+   "about": "A millipede has hurt her leg and everyone is too busy to help. A kind spider stops, but he can only count to eight. Which leg is it?"
+  },
+  "what-if": {
+   "en": "What If?",
+   "ta": "ஒருவேளை…",
+   "fix": {
+    "en": [
+     [
+      "my teeth? Think",
+      "my teeth?\nThink"
+     ],
+     [
+      "in my hand, And",
+      "in my hand,\nAnd"
+     ]
+    ],
+    "ta": [
+     [
+      "ஒருவேளை…. நான்",
+      "ஒருவேளை… நான்"
+     ]
+    ]
+   },
+   "verse": true,
+   "cover": {
+    "x": 290,
+    "w": 510,
+    "bg": "#1E5A66",
+    "fg": "#F8F3C4"
+   },
+   "about": "Shyam brushes his teeth with his eyes shut, and his mind wanders. What if his neck were ten times as long, or his legs as tall as trees? A story in rhyme."
+  },
+  "mouse-in-the-house": {
+   "en": "Mouse in the House",
+   "ta": "எலியைப் பிடிப்பது யார்?",
+   "fix": {
+    "ta": [
+     [
+      "பூனையை பார்த்தது",
+      "பூனையைப் பார்த்தது"
+     ],
+     [
+      "பாட்டியை பார்த்தது",
+      "பாட்டியைப் பார்த்தது"
+     ],
+     [
+      "குழந்தையை பார்த்தது",
+      "குழந்தையைப் பார்த்தது"
+     ],
+     [
+      "..பின்னாலேயே",
+      "...பின்னாலேயே"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 0,
+    "w": 620,
+    "bg": "#E0246B",
+    "fg": "#FFFFFF"
+   },
+   "about": "One small mouse, and the whole family is up on the furniture or under the bed. Then the noise wakes the baby."
+  },
+  "pottering-pig": {
+   "en": "The Pottering Pig",
+   "ta": "குறும்புப்பன்றி லலிதா",
+   "fix": {
+    "en": [
+     [
+      "jugs Cracked",
+      "jugs,\nCracked"
+     ],
+     [
+      "teapots Everywhere",
+      "teapots\nEverywhere"
+     ]
+    ],
+    "ta": [
+     [
+      "ஓடஓட",
+      "ஓட ஓட"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 250,
+    "w": 600,
+    "bg": "#FFFFFF",
+    "fg": "#9E1C28",
+    "plain": true
+   },
+   "about": "Lalita the pig digs up the garden and chews up the newspaper, but never touches the potter’s pots. So when he finds them smashed, who did it? With a real Lalita behind the story."
+  },
+  "naughty-top": {
+   "en": "Pambaram, the Naughty Top",
+   "ta": "குறும்புக்கார பம்பரம்",
+   "fix": {
+    "en": [
+     [
+      "found Bala Anna",
+      "found, Bala Anna"
+     ],
+     [
+      "the village painter was",
+      "the village painter, was"
+     ],
+     [
+      "in Tamil Anna",
+      "in Tamil\nAnna"
+     ],
+     [
+      "in Tamil Chitappa",
+      "in Tamil\nChitappa"
+     ],
+     [
+      "in Tamil Paati",
+      "in Tamil\nPaati"
+     ]
+    ],
+    "ta": [
+     [
+      "பாலு அண்ணா",
+      "பாலா அண்ணா"
+     ],
+     [
+      "கண்டு பிடிச்சி இருக்கேன்னு",
+      "கண்டுபிடிச்சிருக்கேன்னு"
+     ],
+     [
+      "காதுகளை கூர்தீட்டி",
+      "காதுகளைக் கூர்தீட்டி"
+     ],
+     [
+      "விட்டார்கள்!’என",
+      "விட்டார்கள்!’ என"
+     ],
+     [
+      "பம்பரத்தை பார்த்த",
+      "பம்பரத்தைப் பார்த்த"
+     ],
+     [
+      "கையைக்காட்டு",
+      "கையைக் காட்டு"
+     ],
+     [
+      "ஹி!ஹி!ஹி!",
+      "ஹி! ஹி! ஹி!"
+     ],
+     [
+      "ஹா!ஹா! ஹா!",
+      "ஹா! ஹா! ஹா!"
+     ],
+     [
+      "அந்த பம்பரம்",
+      "அந்தப் பம்பரம்"
+     ],
+     [
+      "கணநேரத்தில மறைந்து போனது,",
+      "கணநேரத்தில் மறைந்து போனது."
+     ],
+     [
+      "மாவுஅரைக்கும்",
+      "மாவு அரைக்கும்"
+     ],
+     [
+      "கப் போர்டுக்கு",
+      "அலமாரிக்கு"
+     ],
+     [
+      "பம்பரத்துக்கு ப்பதிலாக",
+      "பம்பரத்துக்குப் பதிலாக"
+     ],
+     [
+      "வாசலைக்கடந்து",
+      "வாசலைக் கடந்து"
+     ],
+     [
+      "குறும்புகாரப்",
+      "குறும்புக்காரப்"
+     ]
+    ]
+   },
+   "title": {
+    "ta": "குறும்புக்காரப் பம்பரம்"
+   },
+   "cover": {
+    "x": 300,
+    "w": 600,
+    "bg": "#4B66A9",
+    "fg": "#FFE08A",
+    "plain": true
+   },
+   "about": "Bala and Priya find an old wooden top. It starts to spin, and it won’t stop: over the clock, through the kitchen, past the hens and out on to the road."
+  },
+  "gobys-best-friend": {
+   "en": "Goby's Noisy Best Friend",
+   "ta": "கோபியின் உயிர் காத்த டுப்பி",
+   "fix": {
+    "en": [
+     [
+      "Spot the Pairs",
+      "Spot the Pairs¶"
+     ],
+     [
+      "Storks and bees",
+      "Storks and bees¶"
+     ],
+     [
+      "Cattle egrets and cows",
+      "Cattle egrets and cows¶"
+     ],
+     [
+      "Hermit crabs and snails",
+      "Hermit crabs and snails¶"
+     ],
+     [
+      "Spotted deer and langur monkeys",
+      "Spotted deer and langur monkeys¶"
+     ]
+    ],
+    "ta": [
+     [
+      "டுப்பியின் பார்வைக் குறைவால்",
+      "டுப்பி, பார்வைக் குறைவால்"
+     ],
+     [
+      "தொலைந்து போவாள்",
+      "தொலைந்து போவாள்."
+     ],
+     [
+      "கவலைப் படாதீர்கள்",
+      "கவலைப்படாதீர்கள்"
+     ],
+     [
+      "அந்த சத்தத்தைத்",
+      "அந்தச் சத்தத்தைத்"
+     ],
+     [
+      "இணைகளைக் கண்டுபிடியுங்கள்",
+      "இணைகளைக் கண்டுபிடியுங்கள்¶"
+     ],
+     [
+      "பார்க்கலாம்! 1.",
+      "பார்க்கலாம்!¶1."
+     ],
+     [
+      "உண்ணி கொக்கு",
+      "உண்ணிக் கொக்கு"
+     ],
+     [
+      "மேலழும்பிக்",
+      "மேலெழும்பிக்"
+     ],
+     [
+      "நாரைகளும் தேனீக்களும்",
+      "நாரைகளும் தேனீக்களும்¶"
+     ],
+     [
+      "கொக்குகளும்",
+      "கொக்குகளும்¶"
+     ],
+     [
+      "நத்தைகளும் சாமியார் நண்டுகளும்",
+      "நத்தைகளும் சாமியார் நண்டுகளும்¶"
+     ],
+     [
+      "மந்திகளும் புள்ளி மான்களும்",
+      "மந்திகளும் புள்ளி மான்களும்¶"
+     ],
+     [
+      "இலைகளை பறித்து",
+      "இலைகளைப் பறித்து"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 280,
+    "w": 560,
+    "bg": "#123F7C",
+    "fg": "#FFE3B8"
+   },
+   "about": "Goby has sharp eyes and Snap has loud claws, and they share a burrow at the bottom of the sea. One day Goby wants some quiet. With more animals who help each other."
+  },
+  "i-can-help": {
+   "en": "I Can Help!",
+   "ta": "என்னால் உதவ முடியும்!",
+   "fix": {
+    "ta": [
+     [
+      "I am a big girl. I can help other people.",
+      ""
+     ],
+     [
+      "After school, I like to feed my brother. He loves it.",
+      ""
+     ],
+     [
+      "When I have a holiday, I help my mother to get ready to go to the office.",
+      ""
+     ],
+     [
+      "In the evening, I help my father in his shop.",
+      ""
+     ],
+     [
+      "But sometimes my mother says, “Please, do not help me!”",
+      ""
+     ],
+     [
+      "And sometimes my father says, “Thank you, but please do not help me today.”",
+      ""
+     ],
+     [
+      "Sometimes they both tell me to sit in one place. I like to read a book then!",
+      ""
+     ],
+     [
+      "I like to help my grandmother. She tells me stories.",
+      ""
+     ],
+     [
+      "My brother is still small. He cannot help at all.",
+      ""
+     ],
+     [
+      "But I am a big girl.",
+      ""
+     ],
+     [
+      "I can help other people.",
+      "",
+      12
+     ]
+    ]
+   },
+   "cover": {
+    "x": 250,
+    "w": 575,
+    "bg": "#E6287F",
+    "fg": "#FFF6D8"
+   },
+   "about": "A big girl helps her brother, her mother, her father and her grandmother. Sometimes they would like her to help a little less."
+  },
+  "eyads-pigeons": {
+   "en": "Eyad's Pigeons",
+   "ta": "இயாதின் புறாக்கள்",
+   "fix": {
+    "en": [
+     [
+      "to leave, I ask",
+      "to leave. I ask"
+     ],
+     [
+      "A note about pigeons",
+      "A note about pigeons¶"
+     ]
+    ],
+    "ta": [
+     [
+      "மெதுவாக பாடுவதை",
+      "மெதுவாகப் பாடுவதை"
+     ],
+     [
+      "அந்த புறாக்கள்",
+      "அந்தப் புறாக்கள்"
+     ],
+     [
+      "கொள்வாய்.” என்று",
+      "கொள்வாய்,” என்று"
+     ],
+     [
+      "ஓலையை சேர்ப்பித்து",
+      "ஓலையைச் சேர்ப்பித்து"
+     ],
+     [
+      "இந்த சேவைக்காக",
+      "இந்தச் சேவைக்காக"
+     ],
+     [
+      "ஒரு குறிப்பு:",
+      "ஒரு குறிப்பு¶"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 250,
+    "w": 600,
+    "bg": "#1E6C86",
+    "fg": "#F4FBF4"
+   },
+   "about": "Every morning Eyad and his grandfather listen to the pigeons on the balcony. He wants to keep one, and he wants to know why he can’t fly. With facts about pigeons."
+  },
+  "neema-eating": {
+   "en": "What's Neema Eating Today?",
+   "ta": "நீமா இன்று என்ன சாப்பிடுகிறாள்?",
+   "fix": {
+    "en": [
+     [
+      "summer, The days",
+      "summer,\nthe days"
+     ],
+     [
+      "and long, And",
+      "and long,\nand"
+     ],
+     [
+      "and red. Slippery",
+      "and red.\nSlippery"
+     ],
+     [
+      "red coats, Green",
+      "red coats,\ngreen"
+     ],
+     [
+      "watermelons, Juicy",
+      "watermelons,\njuicy"
+     ],
+     [
+      "in the mouth, Oho",
+      "in the mouth.\nOho"
+     ],
+     [
+      "monsoon, The dark",
+      "monsoon,\nthe dark"
+     ],
+     [
+      "roll in, And",
+      "roll in,\nand"
+     ],
+     [
+      "and purple. Fresh",
+      "and purple.\nFresh"
+     ],
+     [
+      "limes, Pineapples",
+      "limes,\npineapples"
+     ],
+     [
+      "heads, Purple",
+      "heads,\npurple"
+     ],
+     [
+      "jamuns, Oho",
+      "jamuns.\nOho"
+     ],
+     [
+      "winter, And the",
+      "winter,\nand the"
+     ],
+     [
+      "shorter.",
+      "shorter,"
+     ],
+     [
+      "And it’s cold",
+      "and it’s cold"
+     ],
+     [
+      "vegetables. Beetroot",
+      "vegetables.\nBeetroot"
+     ],
+     [
+      "sun, Plump",
+      "sun,\nplump"
+     ],
+     [
+      "now, Oho",
+      "now.\nOho"
+     ],
+     [
+      "loves to eat, But",
+      "loves to eat,\nbut"
+     ],
+     [
+      "May to June ",
+      "May to June¶"
+     ],
+     [
+      " : January",
+      ": January",
+      12
+     ],
+     [
+      " : April",
+      ": April",
+      13
+     ],
+     [
+      " : June",
+      ": June",
+      14
+     ],
+     [
+      " : July-August",
+      ": July to August"
+     ],
+     [
+      "May to July",
+      "May to July¶",
+      14
+     ],
+     [
+      "October-February",
+      "October to February"
+     ]
+    ],
+    "ta": [
+     [
+      "கடித்து கடித்து",
+      "கடித்துக் கடித்து"
+     ],
+     [
+      "ஏற்றது - மஞ்சள்",
+      "ஏற்றது – மஞ்சள்"
+     ],
+     [
+      "சாத்துக்குடி பழங்கள்",
+      "சாத்துக்குடிப் பழங்கள்"
+     ],
+     [
+      "சீத்தாப்பழம்",
+      "சீதாப்பழம்"
+     ],
+     [
+      "நீமாவிற்கு சாப்பிடப்",
+      "நீமாவிற்குச் சாப்பிடப்"
+     ],
+     [
+      "அவளுக்கு பருவத்துக்கு",
+      "அவளுக்குப் பருவத்துக்கு"
+     ],
+     [
+      "உள்ளன - இளவேனில்",
+      "உள்ளன – இளவேனில்"
+     ],
+     [
+      "இந்த பருவ கால",
+      "இந்தப் பருவ கால"
+     ],
+     [
+      "எந்த பழங்கள்",
+      "எந்தப் பழங்கள்"
+     ],
+     [
+      "ச ப்போட்டா",
+      "சப்போட்டா"
+     ],
+     [
+      "அக்டோபர் - ஜனவரி ",
+      "அக்டோபர் - ஜனவரி¶",
+      13
+     ],
+     [
+      "மே - ஜூன் ",
+      "மே - ஜூன்¶",
+      14
+     ]
+    ]
+   },
+   "cover": {
+    "x": 180,
+    "w": 720,
+    "bg": "#2E7A2C",
+    "fg": "#FFF3C6"
+   },
+   "about": "Mangoes in summer, corn in the rains, custard apples in winter: Neema eats her way through the year. With a calendar of what is in season when."
+  },
+  "gullis-box": {
+   "en": "Gulli's Box of Things",
+   "ta": "குல்லியின் சாமான் பெட்டி",
+   "fix": {
+    "ta": [
+     [
+      "வாசிக்கற கண்ணாடி",
+      "“வாசிக்கற கண்ணாடி"
+     ],
+     [
+      "முடியாது, \"என்றார்",
+      "முடியாது,” என்றார்"
+     ],
+     [
+      "கவலைப் படாதீங்க, தாத்தா",
+      "“கவலைப்படாதீங்க, தாத்தா"
+     ],
+     [
+      "நன்றாக பெரியதாக",
+      "நன்றாகப் பெரியதாக"
+     ],
+     [
+      "இந்த பையில் இருந்து எண்ணை",
+      "இந்தப் பையில் இருந்து எண்ணெய்"
+     ],
+     [
+      "இந்த போத்தலின்",
+      "இந்தப் போத்தலின்"
+     ],
+     [
+      "இந்த தடவை",
+      "இந்தத் தடவை"
+     ],
+     [
+      "பரந்த வாய் புனல்",
+      "பரந்த வாய்ப் புனல்"
+     ],
+     [
+      "நீங்கள் இந்த அசையும்",
+      "“நீங்கள் இந்த அசையும்"
+     ],
+     [
+      "பொருட்களும் கிடைத்துவிட்டது",
+      "பொருட்களும் கிடைத்துவிட்டன"
+     ],
+     [
+      "நீ கெட்டிக்காரன்",
+      "“நீ கெட்டிக்காரன்"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 230,
+    "w": 590,
+    "bg": "#1F4F6E",
+    "fg": "#FFEFC2"
+   },
+   "about": "Gulli keeps odd things in a little brown box. When Grandpa, Mangal Chacha and Grandma each have a problem, something in it turns out to be just right."
+  },
+  "louses-new-house": {
+   "en": "The Louse's New House",
+   "ta": "பேனின் புதிய வீடு",
+   "fix": {
+    "ta": [
+     [
+      "மிக சந்தோஷமாய்",
+      "மிகச் சந்தோஷமாய்"
+     ],
+     [
+      "வீட்டிற்கு போகப்போகிறேன்",
+      "வீட்டிற்குப் போகப்போகிறேன்"
+     ],
+     [
+      "முத்தமிட்டப் போது",
+      "முத்தமிட்டபோது"
+     ],
+     [
+      "அந்த புத்திசாலிப்பேன்",
+      "அந்தப் புத்திசாலிப் பேன்"
+     ],
+     [
+      "தலையை சொறிந்து",
+      "தலையைச் சொறிந்து"
+     ],
+     [
+      "உச்சந்தலையை சென்றடைந்தது",
+      "உச்சந்தலையைச் சென்றடைந்தது"
+     ],
+     [
+      "மிக்க அதிர்ச்சி",
+      "மிகுந்த அதிர்ச்சி"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 270,
+    "w": 560,
+    "bg": "#3A1C18",
+    "fg": "#FBD9CF",
+    "cut": 30
+   },
+   "about": "A louse is tired of living on a girl’s head and dreams of the King’s. Hop by hop it makes its way to the palace, where a surprise is waiting."
+  },
+  "taras-treetop": {
+   "en": "Tara's Treetop Adventure",
+   "ta": "மரஉச்சியில் தாராவின் சாகசம்",
+   "fix": {
+    "ta": [
+     [
+      "இளித்துக்கொண்டிருந்த",
+      "சிரித்துக்கொண்டிருந்த"
+     ],
+     [
+      "எனக்கு தின்பதற்கு",
+      "எனக்குத் தின்பதற்கு"
+     ],
+     [
+      "விமானஓட்டி",
+      "விமான ஓட்டி"
+     ],
+     [
+      "வீட்டில் விட்டார்.",
+      "வீட்டில் விட்டார்.”"
+     ],
+     [
+      "அதனால்தான் நான்",
+      "“அதனால்தான் நான்"
+     ],
+     [
+      "கட்டுக்கதைகளை சொல்வதை",
+      "கட்டுக்கதைகளைச் சொல்வதை"
+     ]
+    ]
+   },
+   "title": {
+    "ta": "மர உச்சியில் தாராவின் சாகசம்"
+   },
+   "cover": {
+    "x": 400,
+    "w": 600,
+    "bg": "#142A30",
+    "fg": "#F7DE92"
+   },
+   "about": "Tara is late home, and she has a good reason: a tree as high as the sky, squirrels that giggle, and a purple plane. Her mother doesn’t believe a word."
+  },
+  "miss-laya-big-box": {
+   "en": "Miss Laya's Fantastic Motorbike Carries a Big Box",
+   "ta": "லயா டீச்சரின் அற்புத மோட்டர் பைக் கொண்டு சென்ற பெரிய பெட்டி",
+   "fix": {
+    "en": [
+     [
+      "six times times",
+      "six times"
+     ],
+     [
+      "2,1 start",
+      "2, 1, start"
+     ]
+    ],
+    "ta": [
+     [
+      "எண்களை பின்னோக்கி சொல்ல",
+      "எண்களைப் பின்னோக்கிச் சொல்ல"
+     ],
+     [
+      "பிட்டுவுக்கு கட்டுப்",
+      "பிட்டுவுக்குக் கட்டுப்"
+     ],
+     [
+      "அழுவதற்கு மறந்து விட்டிருந்தான்",
+      "அழவே மறந்துவிட்டான்"
+     ],
+     [
+      "நான்கு,”",
+      "நான்கு,"
+     ],
+     [
+      "– கிளம்பு!",
+      "– கிளம்பு!”"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 280,
+    "w": 560,
+    "bg": "#155B34",
+    "fg": "#FFE36A"
+   },
+   "about": "Biddu has hurt his knee, so Miss Laya takes him for a ride and gives him a big box to hold. He is so busy wondering what is in it that he forgets to cry."
+  },
+  "food-monster": {
+   "en": "Food Monster",
+   "ta": "உணவு அரக்கன்",
+   "fix": {},
+   "cover": {
+    "x": 410,
+    "w": 600,
+    "bg": "#3C2A6B",
+    "fg": "#FFE9B5"
+   },
+   "about": "A roti is a circle, a barfi is a square, a chakli is a spiral. Shapes made out of things to eat, until they all get together on one plate.",
+   "who": {
+    "illustrator": "Aindri Chakraborty"
+   }
+  },
+  "best-foot-forward": {
+   "en": "Best Foot Forward",
+   "ta": "அடியெடுத்து வைக்க சிறந்த கால்",
+   "fix": {
+    "en": [
+     [
+      "beautiful, boot",
+      "beautiful boot"
+     ],
+     [
+      "now that it is done Mr",
+      "now that it is done,\nMr"
+     ]
+    ],
+    "ta": [
+     [
+      "காலணியை(பூட்ஸ்)",
+      "காலணியை (பூட்ஸ்)"
+     ],
+     [
+      "எவ்வளவு ஒரு மடத்தனமான",
+      "“என்ன ஒரு மடத்தனமான"
+     ],
+     [
+      "ரகசியமாக சொல்லிய",
+      "ரகசியமாகச் சொல்லிய"
+     ],
+     [
+      "இதுதான்.” என்று",
+      "இதுதான்,” என்று"
+     ],
+     [
+      "கிசிகிசுப்பான",
+      "கிசுகிசுப்பான"
+     ],
+     [
+      "அத்தனைக் காலணி",
+      "அத்தனை காலணி"
+     ],
+     [
+      "குச்சிப்பூச்சி",
+      "குச்சிப் பூச்சி"
+     ],
+     [
+      "விஷயங்களை தினமும்",
+      "விஷயங்களைத் தினமும்"
+     ],
+     [
+      "தடுமாற்றம்(Centipede",
+      "தடுமாற்றம் (Centipede"
+     ]
+    ]
+   },
+   "title": {
+    "ta": "அடியெடுத்து வைக்கச் சிறந்த கால்"
+   },
+   "cover": {
+    "x": 330,
+    "w": 640,
+    "bg": "#C54A17",
+    "fg": "#FFF6DC"
+   },
+   "about": "Mr. Centipede has forty-two feet, twenty-one pairs of boots, and no idea how to answer a simple question: which foot goes first?"
+  },
+  "cheenus-gift": {
+   "en": "Cheenu's Gift",
+   "ta": "சீனுவிற்குக்  கிடைத்தப் பரிசு",
+   "fix": {
+    "ta": [
+     [
+      "பேபெருவாலா, காயிதாலு*!\" பேப்பெர் காயிதாலு!\"",
+      "“பேபெருவாலா, காயிதாலு*! பேப்பெர் காயிதாலு!”"
+     ],
+     [
+      "ஒருவனுக்குதான்",
+      "ஒருவனுக்குத்தான்"
+     ],
+     [
+      "முகம்நிறைந்த",
+      "முகம் நிறைந்த"
+     ],
+     [
+      "உரக்க சப்தமிட்டனர்",
+      "உரக்கச் சப்தமிட்டனர்"
+     ],
+     [
+      "அதிசயித்தில்",
+      "அதிசயத்தில்"
+     ],
+     [
+      "புத்தங்களை",
+      "புத்தகங்களை"
+     ]
+    ]
+   },
+   "title": {
+    "ta": "சீனுவிற்குக் கிடைத்த பரிசு"
+   },
+   "cover": {
+    "x": 400,
+    "w": 600,
+    "bg": "#7B3A1B",
+    "fg": "#FFEDC8"
+   },
+   "about": "After school Cheenu goes round with his father’s cart, collecting old newspapers and bottles. Among the things from the fifth floor is a book he can’t stop looking at."
+  },
+  "miss-laya-hungry": {
+   "en": "Miss Laya's Fantastic Motorbike is Hungry!",
+   "ta": "லயா டீச்சரின் அற்புத மோட்டர் பைக்கிற்கு பசி!",
+   "fix": {
+    "en": [
+     [
+      "9-8- 7-6- 5-4- 3-2- 1-start",
+      "9-8-7-6-5-4-3-2-1-start"
+     ]
+    ],
+    "ta": [
+     [
+      "பள்ளி‘யில்",
+      "பள்ளி’யில்"
+     ],
+     [
+      "மெதுவாக கிளம்ப",
+      "மெதுவாகக் கிளம்ப"
+     ],
+     [
+      "கிளம்பு!’",
+      "கிளம்பு!”"
+     ],
+     [
+      "மடக், மடக், மடக்",
+      "\nமடக், மடக், மடக்"
+     ]
+    ]
+   },
+   "title": {
+    "en": "Miss Laya’s Fantastic Motorbike Is Hungry!"
+   },
+   "cover": {
+    "x": 280,
+    "w": 560,
+    "bg": "#1479B8",
+    "fg": "#FFE36A"
+   },
+   "about": "Miss Laya’s motorbike will hardly start. It is hungry, but not for eggs or biscuits or petrol. So where does a fantastic motorbike go to eat?"
+  },
+  "miss-laya-fruits": {
+   "en": "Miss Laya's Fantastic Motorbike Does Not Like Fruits!",
+   "ta": "லயா டீச்சரின் அற்புத மோட்டர் பைக்கிற்கு பழங்களைப் பிடிக்கவில்லை!",
+   "fix": {
+    "en": [
+     [
+      "six times times",
+      "six times"
+     ],
+     [
+      "9,8,7,6,5,4,3,2,1 start",
+      "9, 8, 7, 6, 5, 4, 3, 2, 1, start"
+     ]
+    ],
+    "ta": [
+     [
+      "எண்களை பின்னோக்கி சொல்ல",
+      "எண்களைப் பின்னோக்கிச் சொல்ல"
+     ],
+     [
+      "பினனோக்கி சொல்ல",
+      "பின்னோக்கிச் சொல்ல"
+     ],
+     [
+      "எண்களை பின்னோ",
+      "எண்களைப் பின்னோ"
+     ],
+     [
+      "ஒன்று-கிளம்பு",
+      "ஒன்று – கிளம்பு"
+     ],
+     [
+      "கொட்டி சாப்பிட்டார்",
+      "கொட்டிச் சாப்பிட்டார்"
+     ],
+     [
+      "பைக்கை குத்த",
+      "பைக்கைக் குத்த"
+     ],
+     [
+      "அற்புத மோட்டார்",
+      "அற்புத மோட்டர்"
+     ],
+     [
+      "தொடங்கினார் —",
+      "தொடங்கினார் — "
+     ]
+    ]
+   },
+   "title": {
+    "ta": "லயா டீச்சரின் அற்புத மோட்டர் பைக்கிற்குப் பழங்களைப் பிடிக்கவில்லை!"
+   },
+   "cover": {
+    "x": 250,
+    "w": 580,
+    "bg": "#0A6FAE",
+    "fg": "#FFDC4A"
+   },
+   "about": "Miss Laya helps a farmer take her crop to the market. The motorbike likes the roses very much. The next sack has something in it that pokes."
+  },
+  "miss-laya-starts": {
+   "en": "Miss Laya Starts Her Fantastic Motorbike",
+   "ta": "லயா டீச்சரின் அற்புத மோட்டர் பைக்கின் ஓட்டம்",
+   "fix": {
+    "en": [
+     [
+      "2, 1 start",
+      "2, 1, start"
+     ],
+     [
+      "1-2- 3-4-oho",
+      "1-2-3-4-oho"
+     ],
+     [
+      "9-8- 7-6- 5-4- 3-2- 1-start",
+      "9-8-7-6-5-4-3-2-1-start"
+     ]
+    ],
+    "ta": [
+     [
+      "எண்களை பின்னோக்கி சொல்ல",
+      "எண்களைப் பின்னோக்கிச் சொல்ல"
+     ],
+     [
+      "பள்ளி’ யின்",
+      "பள்ளி’யின்"
+     ],
+     [
+      "சுட்கி பின்னோக்கி சொல்ல",
+      "சுட்கி பின்னோக்கிச் சொல்ல"
+     ],
+     [
+      "நிறுத்தி விட்டது",
+      "நிறுத்தி விட்டாள்"
+     ],
+     [
+      "மிக்க நன்றி லயா",
+      "மிக்க நன்றி, லயா"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 220,
+    "w": 640,
+    "bg": "#C52C62",
+    "fg": "#FFF1B8"
+   },
+   "about": "Three jumps, six claps, count back from nine, and Miss Laya’s motorbike roars off to help a farmer whose dog has stopped barking. The first of the Miss Laya stories."
+  },
+  "its-play-time": {
+   "en": "It's Play Time",
+   "ta": "இது நாடக நேரம்!",
+   "fix": {
+    "en": [
+     [
+      "instead,” said Rani",
+      "instead,” says Rani"
+     ]
+    ],
+    "ta": [
+     [
+      "வால்களை பொருத்தி",
+      "வால்களைப் பொருத்தி"
+     ],
+     [
+      "உன்னை சாப்பிட",
+      "உன்னைச் சாப்பிட"
+     ],
+     [
+      "பாருங்கள் - நான்",
+      "பாருங்கள் – நான்"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 25,
+    "w": 1020,
+    "bg": "#C21F2B",
+    "fg": "#FFF0D0",
+    "cut": 20
+   },
+   "about": "The tails are being fixed, the lines are being learnt, a dancer has tripped on a spear, and the Rajah’s moustache is coming off. The play starts in a minute."
+  },
+  "not-now": {
+   "en": "Not Now, Not Now!",
+   "ta": "இப்பொழுது இல்லை, இப்பொழுது இல்லை!",
+   "fix": {
+    "ta": [
+     [
+      "லட்டுக்களை சாப்பிட",
+      "லட்டுக்களைச் சாப்பிட"
+     ],
+     [
+      "தூக்கத்திற்கு பிறகு",
+      "தூக்கத்திற்குப் பிறகு"
+     ],
+     [
+      "இந்த புதிய",
+      "இந்தப் புதிய"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 0,
+    "w": 1073,
+    "bg": "#C3174E",
+    "fg": "#FFEAF2"
+   },
+   "about": "Not the laddoos, not the new clothes, not the box. Why do big people always say wait? In the morning there is an answer."
+  },
+  "brushing-is-no-fun": {
+   "en": "Brushing is No Fun!",
+   "ta": "என்ன, பல் தேய்க்கணுமா?",
+   "fix": {
+    "en": [
+     [
+      "a day - morning",
+      "a day – morning"
+     ],
+     [
+      "have won! Germs",
+      "have won!\nGerms"
+     ],
+     [
+      "is so fine. Naughty",
+      "is so fine.\nNaughty"
+     ],
+     [
+      "your things, The house",
+      "your things,\nthe house"
+     ],
+     [
+      "my things That is",
+      "my things.\nThat is"
+     ],
+     [
+      "every way I feel",
+      "every way.\nI feel"
+     ]
+    ],
+    "ta": [
+     [
+      "ரோஹன் உனக்கொரு",
+      "ரோஹன், உனக்கொரு"
+     ],
+     [
+      "சாப்பிடுவதற்குமுன்னால்",
+      "சாப்பிடுவதற்கு முன்னால்"
+     ],
+     [
+      "வீடு திரும்பினார்கள்,",
+      "வீடு திரும்பினார்கள்."
+     ],
+     [
+      "தண்ணிரீல்",
+      "தண்ணீரில்"
+     ],
+     [
+      "நீங்கள் எப்படி?\"",
+      "நீங்கள் எப்படி?"
+     ],
+     [
+      "போகும் என கிருமிகள்",
+      "போகும் எனக்\nகிருமிகள்"
+     ],
+     [
+      "குளித்தால் போதும் கிருமிகள்",
+      "குளித்தால் போதும்\nகிருமிகள்"
+     ],
+     [
+      "குறைவற்ற செல்வம், இன்றும்",
+      "குறைவற்ற செல்வம்,\nஇன்றும்"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 170,
+    "w": 600,
+    "bg": "#FFFFFF",
+    "fg": "#B51F28",
+    "plain": true
+   },
+   "about": "Rohan’s dog never brushes his teeth, so why should he? His sister knows about germs, and she knows a secret that makes washing go faster."
+  },
+  "janice-chinatown": {
+   "en": "Janice Goes to Chinatown",
+   "ta": "சைனா டவுனில் ஜேனிஸ்",
+   "fix": {
+    "en": [
+     [
+      "gulmohar flowers” says Janice, “My",
+      "gulmohar flowers,” says Janice. “My"
+     ]
+    ],
+    "ta": [
+     [
+      "லியுபாட்டி",
+      "லியு பாட்டி"
+     ],
+     [
+      "டவுன் ’",
+      "டவுன்’"
+     ],
+     [
+      "இந்த கருப்புக்",
+      "இந்தக் கருப்புக்"
+     ],
+     [
+      "கருப்பு காது",
+      "கருப்புக் காது"
+     ],
+     [
+      "வீட்டுக்கு திரும்பி",
+      "வீட்டுக்குத் திரும்பி"
+     ],
+     [
+      "பிடிக்கும்.” என்றாள்",
+      "பிடிக்கும்,” என்றாள்"
+     ],
+     [
+      "ஸ்ரூ... ப்! ’",
+      "ஸ்ரூ...ப்!’"
+     ],
+     [
+      "உள்ளது”, என்று ரசித்து",
+      "உள்ளது,” என்று ரசித்துச்"
+     ],
+     [
+      "ஒரே சீன செய்தித்தாள்",
+      "ஒரே சீனச் செய்தித்தாள்"
+     ],
+     [
+      "முடியும்.” என்றார்",
+      "முடியும்,” என்றார்"
+     ],
+     [
+      "நமது நினைவுகள் பாட்டி",
+      "நமது நினைவுகள், பாட்டி"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 425,
+    "w": 600,
+    "bg": "#FAE6D8",
+    "fg": "#A31C28",
+    "plain": true
+   },
+   "about": "It is Janice’s last day with her grandmother in Kolkata, and she has presents to find. Plum candies, a paper lantern, dumpling soup and a game of mahjong in the old Chinatown."
+  },
+  "ameena-up-to": {
+   "en": "What's Ameena Up To?",
+   "ta": "அமீனா என்ன செய்கிறாள்?",
+   "fix": {},
+   "cover": {
+    "x": 100,
+    "w": 620,
+    "bg": "#F0C98E",
+    "fg": "#4A2412",
+    "plain": true
+   },
+   "about": "The coconut shell has gone. So have the blue paint, the newspaper and the buttons. And the house is much too quiet."
+  },
+  "listen-to-my-body": {
+   "en": "Listen to My Body",
+   "ta": "என் உடல் பேசுவதைக் கேளுங்கள்",
+   "fix": {
+    "en": [
+     [
+      "my own body.",
+      "my own body.",
+      8
+     ],
+     [
+      "mothers kitchen",
+      "mother’s kitchen"
+     ],
+     [
+      "mothers wonderful",
+      "mother’s wonderful"
+     ],
+     [
+      "Hands Whistle",
+      "Hands · Lips · Feet"
+     ],
+     [
+      "Lips Clap-clap",
+      "Whistle · Clap-clap · Stomp-stomp"
+     ],
+     [
+      "Feet Stomp-stomp",
+      ""
+     ],
+     [
+      "most of all - I",
+      "most of all – I"
+     ]
+    ],
+    "ta": [
+     [
+      "‘டீவி’ யும்",
+      "‘டீவி’யும்"
+     ],
+     [
+      "கேட்க முடியும.",
+      "கேட்க முடியும்."
+     ],
+     [
+      "மூச்சு சத்த",
+      "மூச்சுச் சத்த"
+     ],
+     [
+      "சத்தத்தை குறைக்கவும்",
+      "சத்தத்தைக் குறைக்கவும்"
+     ],
+     [
+      "எனக்கு கேட்கிறது",
+      "எனக்குக் கேட்கிறது"
+     ],
+     [
+      "வேகமாக துடிக்கிறது",
+      "வேகமாகத் துடிக்கிறது"
+     ],
+     [
+      "பொறிப்பது என் மூக்குக்கு கேட்கிறது",
+      "பொரிப்பது என் மூக்குக்குக் கேட்கிறது"
+     ],
+     [
+      "பேசுவதை கவனிப்பதே",
+      "பேசுவதைக் கவனிப்பதே"
+     ],
+     [
+      "போடுவதை கேட்கப்போகிறேன்",
+      "போடுவதைக் கேட்கப்போகிறேன்"
+     ],
+     [
+      "கைகள் விசில்",
+      "கைகள் · உதடுகள் · பாதங்கள்"
+     ],
+     [
+      "உதடுகள் தோம் தோம்",
+      "விசில் · டப் டப் · தோம் தோம்"
+     ],
+     [
+      "பாதங்கள் டப் டப்",
+      ""
+     ]
+    ]
+   },
+   "cover": {
+    "x": 270,
+    "w": 570,
+    "bg": "#6C3F8F",
+    "fg": "#FFF2C6"
+   },
+   "about": "No school, no television, no electricity. A girl sits very still and listens: to her breath, her heart, and a stomach that has something to say about jalebis."
+  },
+  "my-tree-friend": {
+   "en": "My Tree-Friend",
+   "ta": "என் மர நண்பன்",
+   "fix": {
+    "ta": [
+     [
+      "நேசிக்கிறேன்.” என்றார்",
+      "நேசிக்கிறேன்,” என்றார்"
+     ],
+     [
+      "கைத்தட்டி",
+      "கைதட்டி"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 400,
+    "w": 640,
+    "bg": "#1B5A33",
+    "fg": "#F8E98A"
+   },
+   "about": "Mini’s grandmother has a mango tree, a tamarind tree and a guava tree. Mini has a friend who is a bit of all three. All in cut paper."
+  },
+  "spider-spider": {
+   "en": "Spider, Spider",
+   "ta": "சிலந்தி! சிலந்தி!",
+   "fix": {
+    "ta": [
+     [
+      "என் எட்டு கால்களின்",
+      "என் எட்டுக் கால்களின்"
+     ],
+     [
+      "பாருங்கள்- அதை",
+      "பாருங்கள் – அதை"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 150,
+    "w": 660,
+    "bg": "#3C7A28",
+    "fg": "#FFF0D6"
+   },
+   "about": "Eight eyes, eight hairy legs and a night of catching mosquitoes. A spider tells you about her evening, and you can watch one of your own at home."
+  },
+  "satya-watch-out": {
+   "en": "Satya, Watch Out!",
+   "ta": "சத்யா, கவனம்!",
+   "fix": {
+    "en": [
+     [
+      "crawl",
+      "crawls",
+      9
+     ],
+     [
+      "s like a centipede",
+      " like a centipede"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 560,
+    "w": 513,
+    "bg": "#1F5A24",
+    "fg": "#FFE79A"
+   },
+   "about": "Satya can’t sit still. On Sundays he goes with his mother to the farm, and hops like a rabbit, slithers like a snake and swings like a monkey all the way. With animal moves to try."
+  },
+  "magic-block": {
+   "en": "The Magic Block",
+   "ta": "மாயாஜாலக் கட்டி",
+   "fix": {
+    "ta": [
+     [
+      "சத்தமாக தும்மினாள்",
+      "சத்தமாகத் தும்மினாள்"
+     ],
+     [
+      "அந்த பேனா",
+      "அந்தப் பேனா"
+     ],
+     [
+      "உபயோகித்து பேனாவை",
+      "உபயோகித்துப் பேனாவை"
+     ],
+     [
+      "கட்டியில்என்ன",
+      "கட்டியில் என்ன"
+     ],
+     [
+      "மாயஜாலக்",
+      "மாயாஜாலக்"
+     ],
+     [
+      "வடிவம் என பல",
+      "வடிவம் எனப் பல"
+     ],
+     [
+      "ஒட்டிக்கொள்ளஅனுமதிக்கும்",
+      "ஒட்டிக்கொள்ள அனுமதிக்கும்"
+     ],
+     [
+      "தகரம்",
+      "எஃகு"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 100,
+    "w": 700,
+    "bg": "#7A2E32",
+    "fg": "#FFE1A8"
+   },
+   "about": "Rinky has borrowed her brother’s special pen, and now it is under the bed, out of reach. Lucky that a small black block sticks to some things and not to others."
+  },
+  "farida-feast": {
+   "en": "Farida Plans a Feast",
+   "ta": "ஃபரிதாவின் விருந்து",
+   "fix": {
+    "ta": [
+     [
+      "எனக்கு கொஞ்சம்",
+      "எனக்குக் கொஞ்சம்"
+     ],
+     [
+      "எடுத்து கொள்ளட்டும்",
+      "எடுத்துக் கொள்ளட்டும்"
+     ],
+     [
+      "உடைந்த பிஸ்கட் துண்டுகள்!",
+      "உடைந்த பிஸ்கட் துண்டுகள்!¶வாடை வீசும் மீன்!"
+     ],
+     [
+      "அவசியம். ●",
+      "அவசியம்.¶●"
+     ],
+     [
+      "உணவிடுவதற்கு தேர்வு",
+      "உணவிடுவதற்குத் தேர்வு"
+     ],
+     [
+      "கொடுக்க பழகி",
+      "கொடுக்கப் பழகி"
+     ],
+     [
+      "ஒருமுறையேனும்",
+      "ஒருமுறை மட்டும்"
+     ],
+     [
+      "ஆரோக்கியமாக பராமரிக்க",
+      "ஆரோக்கியமாகப் பராமரிக்க"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 150,
+    "w": 640,
+    "bg": "#B81F55",
+    "fg": "#FFF3DC"
+   },
+   "about": "Some rice from Mother, squashed tomatoes, broken biscuits, a smelly fish. Farida fills her tiffin box and won’t say what it’s for. With advice on feeding the animals near you."
+  },
+  "where-thoughts-go": {
+   "en": "Where Do My Thoughts Go?",
+   "ta": "எண்ணங்கள் எங்கே செல்லும்?",
+   "fix": {
+    "ta": [
+     [
+      "புடைக்க சாப்பிட்டு",
+      "புடைக்கச் சாப்பிட்டு"
+     ],
+     [
+      "போட்டு தின்பண்டம்",
+      "போட்டுத் தின்பண்டம்"
+     ],
+     [
+      "எட்டிபார்க்கும்",
+      "எட்டிப்பார்க்கும்"
+     ],
+     [
+      "இருட்டுக்கு பயந்து",
+      "இருட்டுக்குப் பயந்து"
+     ],
+     [
+      "விட்டு தூங்கு",
+      "விட்டுத் தூங்கு"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 265,
+    "w": 570,
+    "bg": "#17508A",
+    "fg": "#FFE94F"
+   },
+   "about": "What do thoughts do all day? Perhaps they fly about on paper planes, or hide in Mother’s bag and go to work. A girl wonders where hers have gone."
+  },
+  "gurru-and-peechu": {
+   "en": "Gurru and Peechu’s Day Out",
+   "ta": "குர்ரூவும்  பீச்சுவும்",
+   "fix": {
+    "ta": [
+     [
+      "ஏடாகோடமான",
+      "சிடுசிடுப்பான"
+     ],
+     [
+      "விளையாடுவது பீச்சு",
+      "விளையாடுவது, பீச்சு"
+     ],
+     [
+      "சோகமாக சொன்னான்",
+      "சோகமாகச் சொன்னான்"
+     ],
+     [
+      "நாக்கை தொங்கப்",
+      "நாக்கைத் தொங்கப்"
+     ],
+     [
+      "நேராக தண்ணீருக்குள்",
+      "நேராகத் தண்ணீருக்குள்"
+     ],
+     [
+      "“பௌ பௌ!” “பீச்சு",
+      "“பௌ பௌ!”\n“பீச்சு"
+     ],
+     [
+      "விளையாடுறார்கள்",
+      "விளையாடுகிறார்கள்"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 170,
+    "w": 760,
+    "bg": "#1E5F9C",
+    "fg": "#FFE34D"
+   },
+   "about": "Not in the house, not in the lane, not in the park: a boy and his puppy have nowhere to play. Then they think of the sea."
+  },
+  "my-city-my-dogs": {
+   "en": "My City, My Dogs",
+   "ta": "என் நகரம், என் நாய்கள்",
+   "fix": {
+    "ta": [
+     [
+      "குறுக்கு சந்துகளில்",
+      "குறுக்குச் சந்துகளில்"
+     ],
+     [
+      "தெருநாய்களை சந்திக்கலாம்",
+      "தெருநாய்களைச் சந்திக்கலாம்"
+     ],
+     [
+      "நாய்க்கு போக்குவரத்துக்",
+      "நாய்க்குப் போக்குவரத்துக்"
+     ],
+     [
+      "கரும்பு சாறு",
+      "கரும்புச் சாறு"
+     ],
+     [
+      "நிலையத்திற்கு செல்வான்",
+      "நிலையத்திற்குச் செல்வான்"
+     ],
+     [
+      "‘காளி’க்கு குழந்தை",
+      "‘காளி’க்குக் குழந்தை"
+     ],
+     [
+      "இந்த புத்தகத்தில்",
+      "இந்தப் புத்தகத்தில்"
+     ],
+     [
+      "டாக்ஸ்(WSD)",
+      "டாக்ஸ் (WSD)"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 230,
+    "w": 700,
+    "bg": "#565C46",
+    "fg": "#FBE6CF"
+   },
+   "about": "A dog who helps the traffic police, one who runs the marathon, one who rides the trains. The street dogs of Mumbai, in drawings and photographs together."
   }
  }
 }

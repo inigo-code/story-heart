@@ -282,6 +282,42 @@ def nasa_cover(n):
     return banded(im.convert('RGB'), x, y, w, 'First Woman', n)
 
 
+# The first funnies: books and pages from before 1931, free by their age, packed by pack_early.py (Krazy Kat's pages by fetch_krazy.py).
+# Each one's title and years, its pages, the cover's panel (x, y, w; from the page before, or the picture named), and the line under it.
+EARLY = [
+    ('Dreams of the Rarebit Fiend', '1905', 52, 1, 0, 0, 1500, 'Winsor McCay, before he drew Little Nemo. Everybody in this book has eaten melted cheese before bed, and every page is the nightmare that follows: a bed that falls out of the sky, a motor car that drives upside down, a lion who wants to be an actor. In the last picture they wake up and promise never to do it again.'),
+    ('Buster Brown, His Dog Tige and Their Troubles', '1904', 29, 27, 118, 45, 360, 'Richard F. Outcault\'s rich little boy means well, and every week the house ends in ruins. Tige the dog sees it coming and says so. Each story closes with Buster\'s resolution to be good. His mother\'s hairbrush comes out rather often, as it did in 1904.'),
+    ('Bringing Up Father', '1919', 44, 1, 217, 235, 1172, 'Jiggs laid bricks until he won a fortune. His wife Maggie wants to live like society people, and he wants to slip out to Dinty Moore\'s with his old friends. George McManus\'s first book of the two of them, with the rolling pins.'),
+    ('Krazy Kat', '1916–1922', 25, 'krazy/08.jpg', .1016, .7957, .163, 'Krazy the cat loves Ignatz the mouse. Ignatz throws bricks at Krazy, who takes each one for a sign of love, and Officer Pupp tries to keep the peace. George Herriman drew them under a desert sky that changes from one picture to the next. Twenty-five whole pages, one of them in colour.'),
+]
+
+
+def early():
+    issues = []
+    for n, (title, year, count, *_, line) in enumerate(EARLY, 1):
+        pack = WORK / 'packs' / f'funnies-{n}.cbz'
+        issues.append([n, title, year, {'count': count, 'cbz': pack.name, 'kb': pack.stat().st_size // 1024}, line])
+    return {
+        'id': 'funnies', 'name': 'The First Funnies', 'author': 'Winsor McCay, R. F. Outcault, George McManus and George Herriman',
+        'line': 'Rarebit Fiend, Buster Brown, Bringing Up Father and Krazy Kat',
+        'about': 'One of four from the first years of newspaper comics. A few pages whose jokes about other peoples have aged badly are left out.',
+        'source': 'the Internet Archive and Wikimedia Commons', 'licence': 'Public domain (published more than 95 years ago)', 'base': RELEASE, 'issues': issues,
+    }
+
+
+def early_cover(n):
+    import io
+    import zipfile
+    from PIL import Image
+    title, year, _, page, x, y, w, _ = EARLY[n - 1]
+    if isinstance(page, str):
+        im = Image.open(WORK / page).convert('RGB')
+        x, y, w = round(x * im.width), round(y * im.height), round(w * im.width)
+    else:
+        im = Image.open(io.BytesIO(zipfile.ZipFile(WORK / 'packs' / f'funnies-{n}.cbz').read(f'{page:03d}.webp'))).convert('RGB')
+    return banded(im, x, y, w, {1: 'Rarebit Fiend', 2: 'Buster Brown'}.get(n, title), year)
+
+
 # The old series: each issue's year, the line under it, and `w`, the width asked for when a scan is needlessly large.
 OLD = [
     {
@@ -363,6 +399,33 @@ OLD = [
             64: (1950, 'Something in the swamp is luring people in.'),
         },
     },
+    {
+        # Out of every issue: Rusty Ryan (his trips lean on caricatures), Roscoe, Lala Palooza (a newspaper strip); 118 and 135 (shrunken pages) and 122 whole. From 140 on Doll Man is gone.
+        'id': 'feature', 'key': 'FeatureComics', 'name': 'Feature Comics', 'author': 'Quality Comics\' artists',
+        'line': 'Doll Man, a hero who fights crime a foot high',
+        'about': 'Darrel Dane is a young scientist who can shrink by an effort of will until he stands about a foot tall, as strong as ever. As Doll Man he hides in baskets, rides on birds and knocks out men many times his size. Only Martha Roberts and her father know who he is. Swing Sisson and his dance band, Shenanigan the policeman and the clowns of Big Top fill the pages between. An American comic book of the 1940s, with its adverts and the strips that have aged badly left out.',
+        'issues': {
+            119: (1948, 'The Crimson Claw has taken a girl to get at a secret, and left Doll Man tied up among the crates.'),
+            120: (1948, 'A detective posts a letter to his friend Darrel Dane on the night he dies.'),
+            121: (1948, 'The Hag, the most dangerous woman in the underworld, has guns to sell.'),
+            123: (1948, 'Why would the Undertaker pay a million dollars for one dead man?'),
+            124: (1948, 'A soldier brings home a black box from a bombed factory, and finds out what it does.'),
+            125: (1948, 'The Undertaker is back, in a hearse that flies.'),
+            126: (1948, 'Doctor Pike has a tank full of sea monsters, and he drops Doll Man in.'),
+            127: (1948, 'Vibro can hear what people are thinking.'),
+            128: (1948, 'Tom Thumb, the smallest crook in the world, learns to grow six feet tall.'),
+            129: (1948, 'The Vulture thinks he can tip the scales of justice.'),
+            130: (1949, 'A man called the Barrel wants to steal a whole city, starting with the mayor.'),
+            131: (1949, 'Scientists meet to share a secret, and somebody among them is selling it.'),
+            132: (1949, 'A blow on the head, and Darrel can\'t remember how to be Doll Man.'),
+            133: (1949, 'Doll Man and Darrel Dane in the same room? One of them has a double.'),
+            134: (1949, 'Mr. Stringer\'s puppets do more than dance.'),
+            136: (1949, 'Big Boy Nast means to run every gang in town.'),
+            137: (1949, 'Tools Tanner builds a car that nothing can stop.'),
+            138: (1949, 'The Minstrel sings on the radio and robs wherever he goes.'),
+            139: (1949, 'Skeel grows a mandrake root that gets up and walks. Doll Man\'s last case here.'),
+        },
+    },
 ]
 
 
@@ -392,12 +455,17 @@ def old(s, picks):
     }
 
 
+FACE = {('feature', 125): 2}
+
+
 def old_cover(series, n):
     """The issue's own cover, cut to a book cover's shape (a comic is a little wider)."""
     from PIL import Image
     key = next(s['key'] for s in OLD if s['id'] == series)
     item = json.loads((WORK / 'ia-series.json').read_text(encoding='utf-8'))[key][str(n)]
-    im = Image.open(WORK / 'faces' / f'{item}_0.jpg').convert('RGB')
+    # An issue whose cover is torn or missing in the scan shows the first page of its first story.
+    page = FACE.get((series, n))
+    im = Image.open(WORK / 'full' / item / f'{page:03d}.jpg' if page else WORK / 'faces' / f'{item}_0.jpg').convert('RGB')
     w = min(im.width, im.height * 2 // 3)
     h = min(im.height, w * 3 // 2)
     x, y = (im.width - w) // 2, (im.height - h) // 2
@@ -406,13 +474,13 @@ def old_cover(series, n):
 
 def main():
     picks = json.loads((WORK / 'picks.json').read_text(encoding='utf-8'))
-    series = [mft(picks), nasa(), nemo(), mimi(), *(old(s, picks) for s in OLD)]
+    series = [mft(picks), nasa(), nemo(), early(), mimi(), *(old(s, picks) for s in OLD)]
     body = ',\n'.join(json.dumps(s, ensure_ascii=False, separators=(',', ':')).replace("'", '’') for s in series)
     (LIB / 'comics.json').write_text(f'{{"made":"{date.today()}","series":[\n{body}\n]}}\n', encoding='utf-8', newline='\n')
     tones = {}
     for s in series:
         for i in s['issues']:
-            im = mft_cover(i[0]) if s['id'] == 'mft' else nemo_cover(i[0]) if s['id'] == 'nemo' else mimi_cover(i[0]) if s['id'] == 'mimi' else nasa_cover(i[0]) if s['id'] == 'firstwoman' else old_cover(s['id'], i[0])
+            im = mft_cover(i[0]) if s['id'] == 'mft' else nemo_cover(i[0]) if s['id'] == 'nemo' else mimi_cover(i[0]) if s['id'] == 'mimi' else nasa_cover(i[0]) if s['id'] == 'firstwoman' else early_cover(i[0]) if s['id'] == 'funnies' else old_cover(s['id'], i[0])
             im.save(covers.SITE / f'cx-{s["id"]}-{i[0]}.webp', quality=82, method=6)
             tones[f'cx-{s["id"]}-{i[0]}'] = covers.tone(im)
     (LIB / 'comicCovers.json').write_text(json.dumps(tones, indent=0) + '\n', encoding='utf-8', newline='\n')
