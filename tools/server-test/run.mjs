@@ -12,10 +12,10 @@ const { PGlite } = await import(pathToFileURL(path.join(lite, 'index.js')));
 const { pgcrypto } = await import(pathToFileURL(path.join(lite, 'contrib', 'pgcrypto.js')));
 const db = new PGlite({ extensions: { pgcrypto } });
 await db.exec(`
-  create role anon; create role authenticated; create schema auth; create schema extensions; create schema storage;
+  create role anon; create role authenticated; create role service_role bypassrls; create schema auth; create schema extensions; create schema storage;
   create table auth.users (id uuid primary key);
   create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('app.uid', true), '')::uuid $$;
-  grant usage on schema auth, public, storage, extensions to anon, authenticated; grant execute on function auth.uid() to anon, authenticated;
+  grant usage on schema auth, public, storage, extensions to anon, authenticated; grant usage on schema public to service_role; grant execute on function auth.uid() to anon, authenticated;
   create schema net; create table net.sent (n serial, body jsonb); create function net.http_post(url text, body jsonb, headers jsonb) returns bigint language sql as $$ insert into net.sent (body) values (body) returning n::bigint $$;
   create table storage.buckets (id text primary key, name text, public boolean, file_size_limit int, allowed_mime_types text[]);
   create table storage.objects (bucket_id text, name text); alter table storage.objects enable row level security;
@@ -133,6 +133,10 @@ const mine = (await as('b', 'select * from public.entitlements')); assert.equal(
 await no(as('b', `update public.entitlements set premium = true`), 'permission'); await no(as('z', `insert into public.entitlements (user_id, premium) values ('${U.z}', true)`), 'permission'); await no(as('b', `delete from public.entitlements`), 'permission'); await no(db.query(`update public.entitlements set patron = 'king' where user_id = $1`, [U.b])); ok('premium: nobody gives it to themselves');
 const badges = (who, ...people) => fn(who, 'patron_badges', { people }); assert.deepEqual(await badges('a', U.b, U.z), [{ user_id: U.b, patron: 'patron' }]); assert.deepEqual(await badges('z', U.b), []); assert.equal((await badges('b', U.b)).length, 1); await no(badges(null, U.b), 'permission');
 await fn('b', 'set_show_badge', { shown: false }); assert.deepEqual(await badges('a', U.b), []); assert.equal((await as('b', 'select premium from public.entitlements'))[0].premium, true); await fn('z', 'set_show_badge', { shown: false }); assert.deepEqual((await as('z', 'select premium, show_badge from public.entitlements')), [{ premium: false, show_badge: false }]); await no(fn(null, 'set_show_badge', { shown: true }), 'permission'); ok('premium: friends see a badge only while it is shown, and hiding it takes nothing away');
+
+// the purchase function's own write, as the server's role, with only the rights our SQL gives it (Story Heart's project gives none by itself)
+const shop = async (until, premium) => { await db.exec('set role service_role'); try { await db.query(`insert into public.entitlements (user_id, premium, premium_until, until, patron, chais, updated_at) values ($1, $2, $3, $3, null, 0, now()) on conflict (user_id) do update set premium = excluded.premium, premium_until = excluded.premium_until, until = excluded.until, patron = excluded.patron, chais = excluded.chais, updated_at = excluded.updated_at`, [U.c, premium, until]); } finally { await db.exec('reset role'); } };
+await shop('2027-01-23T00:00:00Z', true); assert.equal((await as('c', 'select premium from public.entitlements'))[0].premium, true); await shop(null, false); assert.equal((await as('c', 'select premium from public.entitlements'))[0].premium, false); ok('the purchase function can write a sale, and its end');
 
 await db.exec(`delete from auth.users where id = '${U.b}'`); ok('an account deletes cleanly');
 console.log(n, 'checks passed'); process.exit(0);

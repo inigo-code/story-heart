@@ -25,6 +25,9 @@ alter table public.entitlements drop constraint if exists entitlements_chais_cou
 alter table public.entitlements add constraint entitlements_chais_counted check (chais >= 0);
 
 revoke insert, update, delete on public.entitlements from anon, authenticated;
+-- The purchase function's own role. This project gives new tables no rights by themselves, so without this every sale is
+-- refused with "permission denied" (found with the first test purchase, 2026-12-23).
+grant select, insert, update on public.entitlements to service_role;
 
 -- "Show my badge": on or off for your own row (made if nothing has been bought yet, so the choice is kept).
 create or replace function public.set_show_badge(shown boolean)
