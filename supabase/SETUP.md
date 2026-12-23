@@ -134,7 +134,7 @@ extension on). It also repairs reactions, which stopped with an error until it. 
    for builds on EAS give
    them the file: `npx eas-cli@latest env:set --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json
    --visibility secret --environment preview --environment production`.
-6. A new build, with its new runtime added to `..\Tools\expo\ota-apps.json`.
+6. A new build, with its new runtime added to `..\Tools\expo\ota-apps.json`. Done 2026-12-23: 1.0.4, runtime `cc65938e`.
 7. (The page is live since 2026-12-23.) Before that build goes out, the privacy page (its "Notes from friends" line says there is no push service) and Play's
    Data safety answers (device or other IDs, collected, for app functionality, not shared). The new line for the page:
 

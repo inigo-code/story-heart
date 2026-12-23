@@ -140,6 +140,11 @@ export default function BookPage() {
   const at = positionOf(b.id)?.fraction ?? 0;
   const readLabel = getting !== undefined ? `Getting it · ${Math.round(getting * 100)}%` : at > 0.005 && e?.shelf !== 'read' ? `Continue · ${Math.round(at * 100)}%` : b.mine ? 'Read' : 'Read free';
   // More: what can be done with the book besides reading and listening.
+  const takeOff = () => {
+    tick();
+    const undo = removeLater([b.id]);
+    toast('Removed from this phone. Your place and quotes stay', { label: 'Undo', run: undo }, 'delete-outline');
+  };
   const moreMenu = () => {
     tick();
     const items: MenuItem[] = [
@@ -150,7 +155,7 @@ export default function BookPage() {
     if ((b.epub || b.pages) && !b.mine)
       items.push(
         here
-          ? { icon: 'delete-outline', label: 'Remove from this phone', onPress: () => void removeLater([b.id]) }
+          ? { icon: 'delete-outline', label: 'Remove from this phone', onPress: takeOff }
           : { icon: 'download', label: 'Download to read offline', onPress: () => void download(b).then((ok) => toast(ok ? 'On this phone. It reads with no connection.' : 'It couldn’t download just now. Try again in a moment.', undefined, ok ? 'download-done' : 'cloud-off')) },
       );
     items.push(favItem(ref), ...friendItems(ref));
@@ -325,11 +330,7 @@ export default function BookPage() {
                   </T>
                   {k === 'On this phone' ? (
                     <Tap
-                      onPress={() => {
-                        tick();
-                        const undo = removeLater([b.id]);
-                        toast('Removed from this phone. Your place and quotes stay', { label: 'Undo', run: undo }, 'delete-outline');
-                      }}
+                      onPress={takeOff}
                       accessibilityRole="button"
                       accessibilityLabel="Remove the book from this phone"
                       hitSlop={10}>

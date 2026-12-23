@@ -14,14 +14,14 @@ one of Inigo's Heart Apps (Android, Expo). It belongs to Inigo's charity. Free, 
 
 ## Where it stands (2026-12-23)
 
-- **Version:** 1.0.3 (versionCode 12) is the latest native build: a Play bundle made on this PC on 2026-12-23 (Expo's
-  free builds ran out until 1 January), `dist\storyheart-1.0.3.aab`, runtime `38e6635c`. 1.0.2 (versionCode 11) is on GitHub
-  (`v1.0.2`) and its own F-Droid repo; Play's closed test (track `alpha`) has 1.0.3, versionCode 12, since 2026-12-23. Production access was
-  refused on 2026-12-22 (apply again from 2027-01-05, `store/play-console.md`); no 1.0.3 APK for GitHub or F-Droid yet.
+- **Version:** 1.0.4 (versionCode 13, What's new 35) is the latest native build, made on this PC in `C:\shp` from commit `7779dc5` on
+  2026-12-23, runtime `cc65938e`. Its APK is on GitHub (`v1.0.4`, latest) and in the F-Droid repo; its bundle, `dist\storyheart-1.0.4.aab`, goes to
+  Play's closed test (track `alpha`) around 30 December, with Inigo's yes, as the next weekly version. Play has 1.0.3 (versionCode 12) until then.
+  Production access was refused on 2026-12-22 (apply again from 2027-01-05 22:31, `store/play-console.md`).
 - **Over the air:** everything since 1.0.2 went out as `eas update`s.
-  Runtimes: 1.0.1 is `be5afcf2`, 1.0.2 is `b01c84d8`, 1.0.3 is `38e6635c` (the first 1.0.3, `f2c7115f`, was never given to anyone). All are listed in `..\Tools\expo\ota-apps.json`. What's new 25
+  Runtimes: 1.0.1 is `be5afcf2`, 1.0.2 is `b01c84d8`, 1.0.3 is `38e6635c`, 1.0.4 is `cc65938e` (the first 1.0.3, `f2c7115f`, was never given to anyone). All are listed in `..\Tools\expo\ota-apps.json`. What's new 25
   (commit `b8b23ea`) went out on 2026-12-20; What's new 26 (commit `7c4aea3`) the same night; What's new 27
-  (commit `e45abee`) on 2026-12-22, and What's new 28 (commit `5addcff`) the same evening, and What's new 29 (commit `46a8878`) after it, to all three; and What's new 30 (commit `56b9973`) the same day; and What's new 31 (the comics reader, commit `6ddfecb`) and What's new 32 (superhero comics, commit `3322f73`), then What's new 33 (Articles on Feeds, commit `d6a3ec7`), that night; What's new 34 (Little Nemo, Mimi & Eunice, picture books, summaries, the blank-app fix; commit `04a3fa4`) on 2026-12-23; the next update is What's new 35.
+  (commit `e45abee`) on 2026-12-22, and What's new 28 (commit `5addcff`) the same evening, and What's new 29 (commit `46a8878`) after it, to all three; and What's new 30 (commit `56b9973`) the same day; and What's new 31 (the comics reader, commit `6ddfecb`) and What's new 32 (superhero comics, commit `3322f73`), then What's new 33 (Articles on Feeds, commit `d6a3ec7`), that night; What's new 34 (Little Nemo, Mimi & Eunice, picture books, summaries, the blank-app fix; commit `04a3fa4`) on 2026-12-23; What's new 35 is inside 1.0.4 and hasn't gone over the air, so phones on 1.0.3 and older don't have it; the next update is What's new 36.
 - **Working tree:** branch `main` at `inigo-code/story-heart` (public, all rights reserved, no licence: never call it
   open source). Another session may push to it too: `git pull --ff-only` before work, push after (when Inigo says so).
 
