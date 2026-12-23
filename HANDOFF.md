@@ -73,14 +73,14 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
-- **Liked books among friends (Inigo: "Yes make it. Use chrome extension to run the queries", 2026-12-23; What's new 36, not sent).** "Your liked books" in Your profile, What friends see, off until turned on (`sharing.likes` in profile:me). A friend who shares them has a Liked chip beside their shelves
+- **Liked books among friends (Inigo: "Yes make it. Use chrome extension to run the queries", 2026-12-23; What's new 36, sent the same day with their yes, commit `3fbf35c`, all five runtimes, both channels, checked on the update server; the next update is 37).** "Your liked books" in Your profile, What friends see, off until turned on (`sharing.likes` in profile:me). A friend who shares them has a Liked chip beside their shelves
   (`friend/[id].tsx`, `LikedRow` in `ui/likes.tsx`, also Liked books' own shelf); one who doesn't shows nothing about it. Liked books says "Only you see them" or "Your friends see them". Server: `supabase/friends6.sql` (`friend_likes`), run on the real project through Inigo's Chrome the
   same day and refused signed out; tested on this computer (`tools/server-test`, 41 checks). Seen in the web preview with made-up friends, light and dark. Not tried: two real accounts.
-  - **Before it is sent, publish the privacy line** (ask), after the favourites line in `..\Sites\Story Heart\privacy.html`: "<li><b>Your liked books,</b> only if you turn them on in Your profile, What friends see. They're off until you do.</li>"
+  - The privacy line is published (Your friends see: liked books, only if turned on). The page's list of what an account keeps doesn't name liked books and lists yet: offered to Inigo.
   - Later kinds of record ride in `prefs` as `kind:id` on the server (`stored` in `sync.ts`): a query for likes looks for `like:%`, not a kind of its own.
 
 - **1.0.4 is on GitHub and F-Droid (2026-12-23, with Inigo's yes: "yes to all").** Release `v1.0.4` (`storyheart.apk`, `storyheart-1.0.4.apk`; versionCode 13, from `7779dc5`) and `..\Story Heart F-Droid`, published with `publish_heartapps.py`. To do: the bundle on Play's closed test
-  around 30 December (`play-notes/story-heart-1.0.4.txt`). Phones on older versions get none of What's new 35 until they install it, or an update over the air is sent (ask).
+  around 30 December (`play-notes/story-heart-1.0.4.txt`). Phones on older versions got What's new 35's changes with 36, over the air.
   Tried on the emulator as Play delivers it: over an older copy with the diary kept, reading with no internet from a cold start (an article with its picture, Thirukkural, First Woman), likes, the Recap in both looks. Not tried: a real phone, signing in.
   - **An ARM APK crashes on the x86 emulator, and that is the emulator:** SoLoader looks for x86_64 files the APK doesn't carry (1.0.2 does the same). Test the bundle there; the APK's native files, dex and app code were checked to be byte for byte the bundle's.
   - **An article read by swiping sideways doesn't move, on purpose:** articles scroll (`articleFlow`); books turn.
