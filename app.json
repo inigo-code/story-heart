@@ -186,6 +186,7 @@
       "expo-background-task",
       "./plugins/withHomeServers",
       "./plugins/withBackToBackground",
+      "./plugins/withKeptTaps",
       "./plugins/withAppearanceAtStart",
       "./plugins/withOptionalHardware"
     ],

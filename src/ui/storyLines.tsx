@@ -91,6 +91,9 @@ export function LineCard({ l, onPress }: { l: StoryLine; onPress: () => void }) 
 
 // ---------- The sheet a line opens in ----------
 
+/** Over the line that greets the reader as the app opens. */
+const BEGIN = 'A line to begin';
+
 type Open = { l: StoryLine; head?: string; close?: string; key: number };
 // The sheet's state: the line open, and whether it's sliding away (it stays mounted for SHEET_OUT, then goes).
 let state: { open: Open | null; leaving: boolean } = { open: null, leaving: false };
@@ -517,7 +520,11 @@ export function OpeningLine() {
     try {
       storage.setItemSync(SHOWN, JSON.stringify([...seen, l.id].slice(-400)));
     } catch {}
-    openLine(l, 'A line to begin', 'On to your books');
+    openLine(l, BEGIN, 'On to your books');
   }, [ready, s.openingLine, s.opened, s.seenWhatsNew, s.tamilLines, path]);
+  // A tapped note, the widget or a link opens its page under the line: the line makes way.
+  useEffect(() => {
+    if (path !== '/' && state.open?.head === BEGIN) closeLine();
+  }, [path]);
   return null;
 }

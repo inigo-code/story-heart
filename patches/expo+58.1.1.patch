@@ -1,0 +1,16 @@
+diff --git a/node_modules/expo/android/src/main/java/expo/modules/ReactActivityDelegateWrapper.kt b/node_modules/expo/android/src/main/java/expo/modules/ReactActivityDelegateWrapper.kt
+index aa8f2f5..eac60d1 100644
+--- a/node_modules/expo/android/src/main/java/expo/modules/ReactActivityDelegateWrapper.kt
++++ b/node_modules/expo/android/src/main/java/expo/modules/ReactActivityDelegateWrapper.kt
+@@ -307,6 +307,11 @@ class ReactActivityDelegateWrapper(
+ 
+   override fun onNewIntent(intent: Intent?): Boolean {
+     if (!loadAppReady.isCompleted) {
++      // Story Heart: a tap that comes while the app loads was lost. Its listeners hear it now, and the first link asked for is this one.
++      if (intent != null) {
++        activity.intent = intent
++        reactActivityLifecycleListeners.forEach { it.onNewIntent(intent) }
++      }
+       return false
+     }
+     val listenerResult = reactActivityLifecycleListeners
