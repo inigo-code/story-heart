@@ -73,6 +73,12 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **1.0.4 (versionCode 13): what's in it (2026-12-23, What's new 35).** Instant news from friends; a new You page (`ui/readerCard.tsx`); lists; writers' photos from Wikipedia and faster covers; the Clear typeface; 52 more picture books (92 stories, 184 books); the
+  first newspaper funnies, First Woman, Feature Comics; sign-in on a new phone much faster; and Premium's pages and extras, all hidden until it is on sale. New native parts since 1.0.3: `react-native-purchases`, `expo-print`, Firebase messaging.
+- **Premium is built and hidden (2026-12-23).** Without `EXPO_PUBLIC_REVENUECAT_KEY` in a Play build, nothing of it shows anywhere. Built: Premium's page and Support page, statistics in full, five more Recap pictures, Reader+ (six pages, four typefaces), the quotes as a book,
+  more than three lists. To put it on sale (`..\Premium set-up.md`): a build with billing on Play (1.0.4 is the first), Inigo makes the products in Play Console and the RevenueCat project, `supabase/premium.sql` is run and the webhook deployed (each with Inigo's
+  yes; tested only on this computer, `node tools/server-test/run.mjs`), then a build with the key. Not tried: a real purchase.
+
 - **Everything still open is being done, with Inigo's yes (2026-12-23: "yes to all, complete everything including later things").** 1.0.4 goes to Play's closed test around 30 December, as the next weekly version, with the new comics and
   picture books inside. Store pictures: Google refused the upload ("The caller does not have permission"): the key `play_listing_images.py` uses may upload versions but not change the store page. Inigo gives it "Manage store presence" in Play Console
   (Users and permissions), or puts the pictures up by hand (`store/graphics/screenshots`, `feature-graphic.png`).
