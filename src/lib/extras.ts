@@ -1,4 +1,5 @@
-import { Platform } from 'react-native';
+import * as Updates from 'expo-updates';
+import { NativeModules, Platform } from 'react-native';
 
 import { getPremiumState, usePremiumState, type PremiumState } from './premium';
 
@@ -9,6 +10,9 @@ import { getPremiumState, usePremiumState, type PremiumState } from './premium';
 //   hidden  Anywhere Premium can't be bought (GitHub, F-Droid, the preview, and Play too until it's on sale): not a word.
 
 export type ExtraAccess = 'open' | 'locked' | 'hidden';
+
+/** This copy sells Premium: from Play, with the shop's key and its native half. Known at once, for What's new. */
+export const sellsPremium = () => Updates.channel === 'production' && !!process.env.EXPO_PUBLIC_REVENUECAT_KEY && !!NativeModules.RNPurchases;
 
 /** The preview only: `localStorage.premiumPreview = 'open'` or `'locked'` shows the extras as they'd look. */
 function previewing(): ExtraAccess | null {

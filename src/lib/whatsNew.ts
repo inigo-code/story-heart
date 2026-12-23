@@ -2,11 +2,15 @@
 
 import { hasWidget } from '@/widget/widgets';
 
+import { sellsPremium } from './extras';
 import { canPush } from './push';
 
 export const WHATS_NEW = {
-  id: 39,
+  id: 40,
   lines: [
+    // Only a copy that can sell it hears of it.
+    ...(sellsPremium() ? ['Story Heart Premium, if you’d like a few extras: statistics in full, five more Recap looks, more typefaces and pages to read on, lists without a limit, and your quotes as a book. Everything you use today stays free, and no book is ever behind it. It’s in Settings.'] : []),
+    'Fixed: in Podcasts, the button on the No. 1 show no longer touches its maker’s name.',
     'More podcasts to find: under the usual results, search now lists shows it used to miss.',
     'Tamil stories to listen to, on two new shelves in Podcasts, under Discover: one for you and one for children.',
     '58 more picture books, each in English and Tamil: a lion who takes a day off from the zoo, a giant who won’t fight, a tour of the world’s toilets. Six new Little libraries help you find them.',

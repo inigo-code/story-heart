@@ -119,8 +119,8 @@ Category: **Reference, News, or Educational**.
   play; the app makes none of its own.
 - Can users interact or exchange content with other users in the app? **Yes** since Friends (reviews, replies, and
   comments that friends of friends can read). Play's form says so (read 2026-12-23).
-- Does the app share the user's location? **No**. Digital purchases: **No** for 1.0 (**Yes** once Premium is on
-  sale: change it then, and add Financial info → Purchase history to Data safety). Web browser or search engine: **No**.
+- Does the app share the user's location? **No**. Digital purchases: **Yes** once Premium is on
+  sale (change it with What's new 40, and add Financial info → Purchase history to Data safety, below). Web browser or search engine: **No**.
 
 Expected rating: Everyone or Teen, depending on how Play weighs the podcast catalogue.
 
@@ -155,8 +155,9 @@ they ask for something or as service providers, which Google doesn't count as sh
 | *With sign-in:* Personal info → Email address | Yes: to send the sign-in code and name the account | Optional | No | Account management |
 | *With sign-in:* App activity → Other user-generated content | Yes: reviews, quotes and notes, synced between the reader's phones | Optional | No | App functionality |
 | *With sign-in:* App activity → Other actions | Yes: the books on the reader's shelves, places in books and recordings, bookmarks, minutes a day and goals, synced | Optional | No | App functionality |
+| Financial info → Purchase history (with What's new 40, Premium: what was bought, when, whether it renews; checked by RevenueCat, kept with the account in Supabase) | Yes | Optional (only if you buy) | No | App functionality |
 
-Not collected: name, location, contacts, messages, financial info (none for 1.0), health, photos, audio, files and
+Not collected: name, location, contacts, messages, payment info (Google Play takes the payment), health, photos, audio, files and
 docs (the reader's own books never leave the phone), calendar, web history, crash logs, diagnostics. Report a
 problem opens the reader's own email app with a note they can read before sending; nothing is sent by the app.
 

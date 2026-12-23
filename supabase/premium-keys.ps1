@@ -8,6 +8,7 @@
 param([switch]$SwitchOn)
 
 $ErrorActionPreference = 'Stop'
+Set-Location (Split-Path $PSScriptRoot)   # eas works from the app's folder, wherever this is run from
 $ref = 'fnklfdbvxwcnfhulvezh'
 $fn = "https://$ref.supabase.co/functions/v1/revenuecat-webhook"
 $secretsPage = "https://supabase.com/dashboard/project/$ref/functions/secrets"
@@ -69,6 +70,8 @@ $key = (Get-Clipboard -Raw).Trim()
 Set-Clipboard -Value ' '
 if ($key -notmatch '^goog_[A-Za-z0-9]+$') { Write-Host "That isn't a goog_ key. Run this again with -SwitchOn, or run the eas command in Premium set-up.md yourself." -ForegroundColor Red; exit 1 }
 npx eas-cli@latest env:create --name EXPO_PUBLIC_REVENUECAT_KEY --value $key --environment production --visibility plaintext --force --non-interactive
+$ok = $LASTEXITCODE -eq 0
 $key = $null
 Write-Host ''
+if (-not $ok) { Write-Host "Expo didn't save the key, so nothing has changed. Tell Claude what it says above." -ForegroundColor Red; exit 1 }
 Write-Host 'Done. Tell Claude: the next update puts Premium on sale.' -ForegroundColor Green
