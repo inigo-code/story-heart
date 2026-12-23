@@ -147,6 +147,7 @@ Until all of this is done nothing breaks: a phone that can't get a push address 
 2. Done: `supabase/functions/revenuecat-webhook` deployed with JWT verification off. It checks its own password, and answers 503 until that is set.
 3. Done: in RevenueCat (project `2214b9e5`) > Integrations > Webhooks, "Supabase entitlements", production and sandbox, Authorization left empty.
 4. Done 2026-12-23 (the function answers 401 without the password): Inigo ran `powershell -ExecutionPolicy Bypass -File supabase\premium-keys.ps1`, which sets the password in both places. In RevenueCat press **Edit** beside the box before pasting; Send Test Event should give 200.
+   Afterwards (2026-12-23): `-Password` replaces only that password. The function also needs `grant select, insert, update on public.entitlements to service_role` (in `premium.sql`, run the same day): without it every sale answers 500.
 5. Only when Premium goes on sale: the same script with `-SwitchOn`. From then on every update shows Premium in copies from Play.
 
 ## How sync works

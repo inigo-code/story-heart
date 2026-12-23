@@ -154,7 +154,7 @@ GitHub release (`storyheart.apk`), update the F-Droid repo, then the sites.
    Not yet tried between two real accounts. Report and Block are built (What's new 28) and on since Inigo ran `supabase/friends4.sql` on 2026-12-22. They were needed before Play production (HANDOFF.md, top of Open work). `supabase/sync2.sql` was run by Inigo on 2026-12-22.
 3. **Play:** production access applied for 2026-12-21; on 2026-12-22 Google asked for 14 more days of testing (apply again from 2027-01-05, `store/play-console.md` section 6); when Google says yes, 1.0.3's bundle goes to production (ask Inigo first). The feature
    graphic and eight phone pictures (`store/graphics`) were sent to Play for review 2026-12-23.
-4. **Premium:** on sale since 2026-12-23 (What's new 40), in Play copies only; a test purchase is left (HANDOFF.md, top of Open work). Inigo's plan is in `..\Premium plan.md` (one-time, monthly and yearly, patron badges, RevenueCat,
+4. **Premium:** on sale since 2026-12-23 (What's new 40), in Play copies only; the first test purchases worked the same day and reach the account (HANDOFF.md, top of Open work); still to see: one while it's running. Inigo's plan is in `..\Premium plan.md` (one-time, monthly and yearly, patron badges, RevenueCat,
    Play only). It overrides PLAN.md's older Premium lines.
 5. **More free sources** (the list under "Free sources to add" below), and a way for NonCommercial books.
 6. **Instant notes from friends:** done 2026-12-23, in the 1.0.4 build (HANDOFF.md; `supabase/SETUP.md` section 8). `friendNotes.ts` stays for phones with no push address.
