@@ -2,7 +2,10 @@
 // they are, not by name alone, and looked over by eye. Nothing is asked of anyone for these but the picture itself, from
 // Wikimedia Commons or Open Library. Everyone else's is looked up by name (authorPhotos.ts).
 
-type List = { /** "robertgreene|…": every way the name is written, and where the picture is: "6/6b/…" on Commons, or Open Library's number for them. */ faces: ([string, string] | [string, string, string])[] };
+/** A line a writer: every way the name is written ("robertgreene|…"), where the picture is ("6/6b/…" on Commons, or Open
+ * Library's number for them), and the name to show for the ones people read. Lines with more than plain letters are in
+ * `other`, with their place in the list. */
+type List = { plain: string; other: string };
 type Known = { name: string; words: string };
 let faces: Map<string, string> | null = null;
 const ranks = new Map<string, number>();
@@ -12,7 +15,14 @@ function all() {
   if (faces) return faces;
   faces = new Map();
   // Read when the first face is wanted, so the app's start doesn't pay for it.
-  for (const [names, place, shown] of (require('./authorFaces.json') as List).faces) {
+  const list = require('./authorFaces.json') as List;
+  const lines = list.plain.split('\n');
+  for (const l of list.other.split('\n')) {
+    const t = l.indexOf('\t');
+    lines[Number(l.slice(0, t))] = l.slice(t + 1);
+  }
+  for (const line of lines) {
+    const [names, place, shown] = line.split('\t');
     if (shown) known.push({ name: shown, words: ` ${wordsOf(shown)}` });
     for (const n of names.split('|'))
       if (!faces.has(n)) {

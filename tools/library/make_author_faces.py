@@ -47,5 +47,8 @@ for p in people:  # the best read first, so theirs is the name when two share it
     # The name to show, for the ones people read: they come up as it's typed (searchKnown).
     faces.append(['|'.join(names), place(p), *([p['names'][0]] if p['r'] else [])])
 with open(os.path.join(LIB, 'authorFaces.json'), 'w', encoding='utf8', newline='\n') as f:
-    json.dump({'made': '2026-12-23', 'faces': faces}, f, ensure_ascii=False, separators=(',', ':'))
+    # One line a writer, in two long strings: thousands of small ones made the app 2 MB bigger. The plain-letter one
+    # takes a byte a letter in the app and the other two, so the few with Tamil or accents stand apart, by their place.
+    line = ['\t'.join(x) for x in faces]
+    json.dump({'made': '2026-12-23', 'plain': '\n'.join(l if l.isascii() else '' for l in line), 'other': '\n'.join(f'{i}\t{l}' for i, l in enumerate(line) if not l.isascii())}, f, ensure_ascii=False, separators=(',', ':'))
 print(len(faces), 'writers,', len(taken), 'names,', os.path.getsize(os.path.join(LIB, 'authorFaces.json')) // 1024, 'KB')
