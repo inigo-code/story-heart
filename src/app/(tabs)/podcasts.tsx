@@ -9,7 +9,7 @@ import Animated, { FadeIn, LayoutAnimationConfig, LinearTransition, ReduceMotion
 
 import { episodePlayable, heardOf, inProgress, useEpisodes } from '@/lib/episodes';
 import { usePlayerWith, warm } from '@/lib/player';
-import { COUNTRIES, GENRES, chart, checkFollowed, following, freshEpisodes, fromFollowed, homeCountry, knownShow, knownStore, languageShows, lookStore, onFollowing, onFresh, refreshPodcasts, showsReady } from '@/lib/podcasts';
+import { COUNTRIES, GENRES, chart, checkFollowed, following, freshEpisodes, fromFollowed, homeCountry, knownShow, knownStore, languageShows, lookStore, tamilStories, onFollowing, onFresh, refreshPodcasts, showsReady } from '@/lib/podcasts';
 import type { Episode, Show } from '@/lib/podcasts';
 import { exportShows, importShows } from '@/lib/opmlFile';
 import { useSettings } from '@/lib/settings';
@@ -581,7 +581,13 @@ function Discover({ place, onPlace }: { place: Place; onPlace: (p: Place) => voi
 
       {g === 'all' ? (
         <>
-          {tamil ? <Shelf title="Tamil shows" k={`ta:${cc}`} load={() => languageShows('tamil', 'in')} /> : null}
+          {tamil ? (
+            <>
+              <Shelf title="Tamil shows" k={`ta:${cc}`} load={() => languageShows('tamil', 'in')} />
+              <Shelf title="Tamil stories" k="ta:stories" load={() => tamilStories(false)} />
+              <Shelf title="Tamil stories for children" k="ta:kids" load={() => tamilStories(true)} />
+            </>
+          ) : null}
           {GENRES.filter((x) => ['books', 'self', 'history', 'science', 'crime', 'fiction', 'comedy', 'business'].includes(x.id)).map((x) => (
             <Shelf key={x.id} title={x.label} k={`shelf:${cc}:${x.id}`} load={() => chart(cc, x.genre, 12)} />
           ))}

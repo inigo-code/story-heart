@@ -160,8 +160,7 @@ GitHub release (`storyheart.apk`), update the F-Droid repo, then the sites.
 6. **Instant notes from friends:** done 2026-12-23, in the 1.0.4 build (HANDOFF.md; `supabase/SETUP.md` section 8). `friendNotes.ts` stays for phones with no push address.
 7. **Friends on Home: built and sent 2026-12-20 (What's new 26; HANDOFF.md, top of Open work).** Left out: Watch Heart's People you might know, which needs
    suggestions from the server; Story Heart's friends are by invite only. Ask Inigo first.
-8. Smaller: the diary moving to SQLite tables (PLAN.md section 6); Podcast Index trending (the edge function needs its
-   secret, set by Inigo); the `translate` icon glyph; the next design review compares itself with `design-baseline.json`.
+8. Smaller: the diary moving to SQLite tables (PLAN.md section 6); the `translate` icon glyph; the next design review compares itself with `design-baseline.json`.
 
 ## Suggested next (2026-12-20)
 

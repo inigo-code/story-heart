@@ -150,7 +150,7 @@ they ask for something or as service providers, which Google doesn't count as sh
 
 | Data type (Play's category) | Collected | Optional? | Processed ephemerally? | Purposes |
 |---|---|---|---|---|
-| App activity → In-app search history | Yes: the words the reader searches go to Open Library and Google Books (books), Apple (podcasts) and Wiktionary (a word to look up, when not found in the app's own dictionary). Nothing is kept by Story Heart | Optional | Yes | App functionality |
+| App activity → In-app search history | Yes: the words the reader searches go to Open Library and Google Books (books), Apple and, through Story Heart's own server, the Podcast Index (podcasts) and Wiktionary (a word to look up, when not found in the app's own dictionary). Nothing is kept by Story Heart | Optional | Yes | App functionality |
 | Device or other IDs | Yes: Expo's update service receives a random installation ID with each update check (You → Updates turns it off); from 1.0.4 also a push address, kept with the account, while Notes from friends is on | Optional | No | App functionality |
 | *With sign-in:* Personal info → Email address | Yes: to send the sign-in code and name the account | Optional | No | Account management |
 | *With sign-in:* App activity → Other user-generated content | Yes: reviews, quotes and notes, synced between the reader's phones | Optional | No | App functionality |

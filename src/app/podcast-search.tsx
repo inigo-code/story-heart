@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { GENRES, addFeed, searchShows } from '@/lib/podcasts';
+import { GENRES, addFeed, moreShows, searchShows } from '@/lib/podcasts';
 import type { Show } from '@/lib/podcasts';
 import { tick } from '@/ui/motion';
 import { Icon, RoundButton, T } from '@/ui/parts';
@@ -11,7 +11,8 @@ import { Artwork, FollowToggle } from '@/ui/podcast';
 import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
-// Search podcasts by name or topic (Apple's public podcast search), a moment after the reader stops typing.
+// Search podcasts by name or topic, a moment after the reader stops typing: Apple's public podcast search first, then,
+// beneath it as they come, the shows it left out (the Podcast Index, through the app's own server).
 
 export default function PodcastSearch() {
   const insets = useSafeAreaInsets();
@@ -19,16 +20,23 @@ export default function PodcastSearch() {
   // Opened from the main search with its words, it searches for them at once.
   const { q: asked } = useLocalSearchParams<{ q?: string }>();
   const [q, setQ] = useState(asked ?? '');
-  const [found, setFound] = useState<{ q: string; shows: Show[]; failed?: boolean } | null>(null);
+  const [found, setFound] = useState<{ q: string; shows: Show[]; more?: Show[]; failed?: boolean } | null>(null);
   useEffect(() => {
     const term = q.trim();
     if (!term || /^(https?:\/\/|feed:|podcast:)/i.test(term)) return;
-    const t = setTimeout(() => {
-      searchShows(term)
-        .then((shows) => setFound({ q: term, shows }))
-        .catch(() => setFound({ q: term, shows: [], failed: true }));
+    let left = false;
+    const t = setTimeout(async () => {
+      let failed = false;
+      const shows = await searchShows(term).catch(() => ((failed = true), [] as Show[]));
+      if (left) return;
+      setFound({ q: term, shows, failed });
+      const more = await moreShows(term, shows);
+      if (!left) setFound({ q: term, shows, more, failed: failed && !more.length });
     }, 350);
-    return () => clearTimeout(t);
+    return () => {
+      left = true;
+      clearTimeout(t);
+    };
   }, [q]);
   // A link pasted in: a show's own RSS feed (a private one too) is added and followed.
   const link = /^(https?:\/\/|feed:|podcast:|pcast:|itpc:)\S+$|^\S+\.\S+\/\S*(rss|feed|xml|podcast)\S*$/i.test(q.trim());
@@ -47,6 +55,21 @@ export default function PodcastSearch() {
   };
   const results = q.trim() && !link && found?.q === q.trim() ? found.shows : null;
   const failed = !!results && !!found?.failed;
+  const more = results ? found?.more : undefined;
+  const row = (s: Show) => (
+    <Pressable key={s.id} onPress={() => router.push(`/show/${s.id}`)} accessibilityRole="link" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, backgroundColor: pressed ? C.press : 'transparent' })}>
+      <Artwork show={s} size={56} />
+      <View style={{ flex: 1 }}>
+        <T v="label" numberOfLines={1}>
+          {s.title}
+        </T>
+        <T v="meta" color={C.ink2} numberOfLines={1}>
+          {s.author}
+        </T>
+      </View>
+      <FollowToggle id={s.id} />
+    </Pressable>
+  );
 
   return (
     <View style={{ flex: 1, backgroundColor: C.page, paddingTop: insets.top + 8 }}>
@@ -92,21 +115,20 @@ export default function PodcastSearch() {
             </T>
           </View>
         ) : results ? (
-          results.length ? (
-            results.map((s) => (
-              <Pressable key={s.id} onPress={() => router.push(`/show/${s.id}`)} accessibilityRole="link" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, backgroundColor: pressed ? C.press : 'transparent' })}>
-                <Artwork show={s} size={56} />
-                <View style={{ flex: 1 }}>
-                  <T v="label" numberOfLines={1}>
-                    {s.title}
-                  </T>
-                  <T v="meta" color={C.ink2} numberOfLines={1}>
-                    {s.author}
-                  </T>
-                </View>
-                <FollowToggle id={s.id} />
-              </Pressable>
-            ))
+          results.length || more?.length ? (
+            <>
+              {results.map(row)}
+              {more?.length ? (
+                <T v="section" accessibilityRole="header" style={{ marginTop: results.length ? 22 : 0, marginBottom: 6 }}>
+                  More shows
+                </T>
+              ) : null}
+              {more?.map(row)}
+            </>
+          ) : !more ? (
+            <T v="meta" color={C.ink2}>
+              Searching…
+            </T>
           ) : (
             <T v="body" color={C.ink2}>
               {failed ? 'No connection. Check your internet and try again; downloaded episodes still play.' : 'Nothing found. Try other words or the show’s name.'}

@@ -89,8 +89,9 @@ You → Sign in then emails a code, and the account page shows the sync.
 
 `functions/podcasts` holds the Podcast Index key and secret so they never ship in the app. Deployed 2026-12-23 from the
 dashboard's editor, JWT verification off (readers needn't sign in; it answers two narrow questions and nothing else).
-Inigo saves `PODCAST_INDEX_KEY` and `PODCAST_INDEX_SECRET` in Edge Functions > Secrets. Until then it answers 503.
-After a change to the file: paste it in the function's Code tab and deploy again. The app doesn't call it yet.
+Inigo saved `PODCAST_INDEX_KEY` and `PODCAST_INDEX_SECRET` in Edge Functions > Secrets the same day; without them it answers 503.
+After a change to the file: paste it in the function's Code tab and deploy again. The app asks it for
+search only (`moreShows` and `tamilStories` in `src/lib/podcasts.ts`, from What's new 39); its trending list is thin in Tamil and isn't used.
 
 ## 6. Keep the free project awake, and back it up
 
@@ -140,12 +141,12 @@ extension on). It also repairs reactions, which stopped with an error until it. 
 
 Until all of this is done nothing breaks: a phone that can't get a push address keeps asking every few hours.
 
-## 9. Premium (server side done 2026-12-23; the keys are left)
+## 9. Premium (server side and keys done 2026-12-23; hidden)
 
 1. Done: `supabase/premium.sql` run in the SQL editor (tested on this computer: `node tools/server-test/run.mjs`).
 2. Done: `supabase/functions/revenuecat-webhook` deployed with JWT verification off. It checks its own password, and answers 503 until that is set.
 3. Done: in RevenueCat (project `2214b9e5`) > Integrations > Webhooks, "Supabase entitlements", production and sandbox, Authorization left empty.
-4. Inigo runs `powershell -ExecutionPolicy Bypass -File supabase\premium-keys.ps1`, which sets the password in both places. In RevenueCat press **Edit** beside the box before pasting; Send Test Event should give 200.
+4. Done 2026-12-23 (the function answers 401 without the password): Inigo ran `powershell -ExecutionPolicy Bypass -File supabase\premium-keys.ps1`, which sets the password in both places. In RevenueCat press **Edit** beside the box before pasting; Send Test Event should give 200.
 5. Only when Premium goes on sale: the same script with `-SwitchOn`. From then on every update shows Premium in copies from Play.
 
 ## How sync works

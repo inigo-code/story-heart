@@ -5,8 +5,10 @@ import { hasWidget } from '@/widget/widgets';
 import { canPush } from './push';
 
 export const WHATS_NEW = {
-  id: 38,
+  id: 39,
   lines: [
+    'More podcasts to find: under the usual results, search now lists shows it used to miss.',
+    'Tamil stories to listen to, on two new shelves in Podcasts, under Discover: one for you and one for children.',
     '58 more picture books, each in English and Tamil: a lion who takes a day off from the zoo, a giant who won’t fight, a tour of the world’s toilets. Six new Little libraries help you find them.',
     'Three small corrections in the key ideas of the classics.',
     'Faces for over 5,000 writers, from Robert Greene and Colleen Hoover to Kalki and Jeyamohan, there as soon as you search for a favourite author.',

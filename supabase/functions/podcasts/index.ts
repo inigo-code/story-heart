@@ -29,6 +29,11 @@ type Feed = {
   language?: string;
   categories?: Record<string, string> | null;
   dead?: number;
+  explicit?: boolean;
+  episodeCount?: number;
+  newestItemPubdate?: number;
+  newestItemPublishTime?: number;
+  lastHttpStatus?: number;
 };
 
 async function index(path: string, key: string, secret: string): Promise<Feed[]> {
@@ -52,7 +57,13 @@ const show = (f: Feed) => ({
   categories: Object.values(f.categories ?? {}).slice(0, 4),
   lang: (f.language ?? '').slice(0, 2).toLowerCase(),
   feedUrl: f.url,
+  episodes: f.episodeCount,
+  newest: f.newestItemPubdate ?? f.newestItemPublishTime,
+  explicit: f.explicit || undefined,
 });
+
+/** A show that can be heard: its feed answers and has something in it. */
+const heard = (f: Feed) => !f.dead && f.episodeCount !== 0 && ![404, 410].includes(f.lastHttpStatus ?? 0) && !!f.title && /^https?:\/\//i.test(f.url ?? '');
 
 /** The question as a path of the Index, or null when it isn't one of the two. */
 function pathOf(p: URLSearchParams): string | null {
@@ -82,7 +93,7 @@ Deno.serve(async (req) => {
   const had = kept.get(path);
   if (had && Date.now() - had.at < KEEP) return new Response(had.body, { headers: HEADERS });
   try {
-    const shows = (await index(path, key, secret)).filter((f) => !f.dead && f.title && /^https?:\/\//i.test(f.url ?? '')).map(show);
+    const shows = (await index(path, key, secret)).filter(heard).map(show);
     const body = JSON.stringify(shows);
     if (kept.size >= 200) kept.delete(kept.keys().next().value!);
     kept.set(path, { at: Date.now(), body });

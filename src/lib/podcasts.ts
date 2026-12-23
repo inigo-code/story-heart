@@ -374,6 +374,73 @@ export function languageShows(word: string, cc = 'in'): Promise<Show[]> {
   return cached(`lang:${word}:${cc}`, 24 * HOUR, () => searchShows(word, cc));
 }
 
+// ---------- Shows Apple's search leaves out, from the Podcast Index ----------
+// Asked through the app's own server (supabase/functions/podcasts), which holds the Index's key. Its Tamil "trending"
+// list isn't used: looked at on 2026-12-23, it was 22 shows, mostly news and sermons.
+
+type IndexShow = { apple?: string; title: string; author: string; image?: string; description?: string; categories: string[]; lang: string; feedUrl: string; episodes?: number; newest?: number; explicit?: boolean };
+
+const INDEX = process.env.EXPO_PUBLIC_SUPABASE_URL ? `${process.env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/podcasts` : null;
+const plainName = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
+/** What tells two shows are one: Apple's number, the feed, and the name with its author (or a long name alone). */
+const marksOf = (s: Show) => [s.id, s.feedUrl ? sameFeed(s.feedUrl) : s.id, plainName(s.title).length > 12 ? plainName(s.title) : plainName(s.title + s.author)];
+
+async function indexSearch(term: string, wanted?: (f: IndexShow) => boolean): Promise<Show[]> {
+  if (!INDEX) return [];
+  const found = await json<IndexShow[]>(`${INDEX}?op=search&q=${encodeURIComponent(term)}`);
+  const seen = new Set<string>();
+  const shows: Show[] = [];
+  for (const f of found) {
+    if (wanted && !wanted(f)) continue;
+    const s: Show = {
+      // Apple's own number where it has one, so a show followed from a chart is the same show here.
+      id: f.apple ?? `rss-${hashOf(feedLink(f.feedUrl))}`,
+      title: f.title,
+      author: f.author,
+      image: f.image?.replace(/^http:/i, 'https:'),
+      categories: f.categories,
+      feedUrl: feedLink(f.feedUrl),
+    };
+    const marks = marksOf(s);
+    if (marks.some((m) => seen.has(m))) continue;
+    marks.forEach((m) => seen.add(m));
+    shows.push(s);
+  }
+  keepFeeds(shows);
+  return shows;
+}
+
+/** Shows by name or topic that aren't among `have` (Apple's answer). None when the Index can't be reached. */
+export async function moreShows(term: string, have: Show[]): Promise<Show[]> {
+  const known = new Set(have.flatMap(marksOf));
+  const found = await indexSearch(term).catch(() => [] as Show[]);
+  return found.filter((s) => !marksOf(s).some((m) => known.has(m)));
+}
+
+/** Tamil story shows, by the language and the kind each says it is: those for children, or all the others. Only shows
+ * with ten episodes or more and one in the last four years, those still being made first. Empty (and not drawn) without a connection. */
+export function tamilStories(children: boolean): Promise<Show[]> {
+  const words = children ? ['tamil kids stories', 'tamil stories', 'kadhai tamil'] : ['tamil short stories', 'kadhai tamil', 'tamil stories'];
+  return cached(`index:ta:${children ? 'kids' : 'stories'}`, 24 * HOUR, async () => {
+    const newest = new Map<string, number>();
+    const wanted = (f: IndexShow) => {
+      const ok = f.lang === 'ta' && Date.now() - (f.newest ?? 0) * 1000 < 4 * 365 * 24 * HOUR && !f.explicit && (f.episodes ?? 0) >= 10 && f.categories.includes('Kids') === children;
+      if (ok) newest.set(sameFeed(feedLink(f.feedUrl)), (f.newest ?? 0) * 1000);
+      return ok;
+    };
+    const found = (await Promise.all(words.map((w) => indexSearch(w, wanted)))).flat();
+    const seen = new Set<string>();
+    const shows = found.filter((s) => {
+      const marks = marksOf(s);
+      if (marks.some((m) => seen.has(m))) return false;
+      marks.forEach((m) => seen.add(m));
+      return true;
+    });
+    const alive = (s: Show) => Date.now() - (newest.get(sameFeed(s.feedUrl!)) ?? 0) < 270 * 24 * HOUR;
+    return [...shows.filter(alive), ...shows.filter((s) => !alive(s))];
+  }).catch(() => []);
+}
+
 // ---------- A show and its episodes, from its own RSS feed ----------
 
 const xml = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@', textNodeName: '#text', removeNSPrefix: false, processEntities: ENTITIES });
