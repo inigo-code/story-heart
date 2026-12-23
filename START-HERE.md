@@ -157,14 +157,7 @@ GitHub release (`storyheart.apk`), update the F-Droid repo, then the sites.
 4. **Premium in 1.1:** Inigo's plan is in `..\Premium plan.md` (one-time, monthly and yearly, patron badges, RevenueCat,
    Play only). It overrides PLAN.md's older Premium lines.
 5. **More free sources** (the list under "Free sources to add" below), and a way for NonCommercial books.
-6. **Instant notes from friends, as Watch Heart has them (Inigo, 2026-12-20; not started).** Today `friendNotes.ts` asks every four
-   hours or so and shows one note a day at most. Watch Heart's way: `src/friends/push.ts` (the phone gives the server an Expo push token) and
-   `supabase/social-push.sql` (the server sends the moment someone likes or comments; `SETUP.md` section 6). For Story Heart: reactions,
-   replies, books sent, reading together and goals together, each opening its own page; plain words on the lock screen when the reader keeps it plain
-   or App lock is on; `friendNotes.ts` stays for phones with no push address. Needs, from Inigo: a Firebase project for `com.inigocode.storyheart`
-   (its `google-services.json`, kept out of the public repo, and the key uploaded to Expo) and the SQL run on the server. It changes the native app, so it
-   needs a **new build** (and its runtime in `ota-apps.json`); if Firebase is in the production build, the rest can follow over the air. The privacy page,
-   Play's Data safety and the "no push server" lines (`friendNotes.ts`, the Friends page) change with it.
+6. **Instant notes from friends:** done 2026-12-23, in the 1.0.4 build (HANDOFF.md; `supabase/SETUP.md` section 8). `friendNotes.ts` stays for phones with no push address.
 7. **Friends on Home: built and sent 2026-12-20 (What's new 26; HANDOFF.md, top of Open work).** Left out: Watch Heart's People you might know, which needs
    suggestions from the server; Story Heart's friends are by invite only. Ask Inigo first.
 8. Smaller: the diary moving to SQLite tables (PLAN.md section 6); Podcast Index trending (the edge function needs its

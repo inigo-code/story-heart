@@ -116,7 +116,7 @@ Google Play needs a web page that explains how to delete an account, besides Del
 → Delete account). Add one to Story Heart's site: what is deleted (the account and every synced record), what stays (the
 diary on the phone), and that the reader can also email the support address to have it deleted.
 
-## 8. News from friends at once (push) - not done yet
+## 8. News from friends at once (push) - done but for the build
 
 [friends5.sql](friends5.sql) does the server's part: when a friend reacts, comments, replies, cheers, sends a book or asks
 for something, it sends the reader's phones a notification through Expo's push service, using `pg_net` (it turns that
@@ -129,13 +129,13 @@ extension on). It also repairs reactions, which stopped with an error until it. 
    (`.gitignore` keeps it out of this public repo). Skip the console's "Add Firebase SDK" step. Done 2026-12-23.
 4. **Project settings → Service accounts → Generate new private key**. That file is secret: never commit it. Run
    `npx eas-cli@latest credentials`, Android, production, **Google Service Account → Manage your Google Service Account Key
-   for Push Notifications (FCM V1)**, upload it, then delete the file.
+   for Push Notifications (FCM V1)**, upload it, then delete the file. Done 2026-12-23 (on expo.dev).
 5. `app.config.js` puts the file in the build when it's there (and lets the permission push needs back in);
    for builds on EAS give
    them the file: `npx eas-cli@latest env:set --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json
    --visibility secret --environment preview --environment production`.
 6. A new build, with its new runtime added to `..\Tools\expo\ota-apps.json`.
-7. Before that build goes out, the privacy page (its "Notes from friends" line says there is no push service) and Play's
+7. (The page is live since 2026-12-23.) Before that build goes out, the privacy page (its "Notes from friends" line says there is no push service) and Play's
    Data safety answers (device or other IDs, collected, for app functionality, not shared). The new line for the page:
 
    > **Notes from friends,** if you turn them on, arrive the moment a friend does something. For that your phone gets an

@@ -73,6 +73,10 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **Everything still open is being done, with Inigo's yes (2026-12-23: "yes to all, complete everything including later things").** 1.0.4 goes to Play's closed test around 30 December, as the next weekly version, with the new comics and
+  picture books inside. Store pictures: Google refused the upload ("The caller does not have permission"): the key `play_listing_images.py` uses may upload versions but not change the store page. Inigo gives it "Manage store presence" in Play Console
+  (Users and permissions), or puts the pictures up by hand (`store/graphics/screenshots`, `feature-graphic.png`).
+
 - **What's new 34 sent 2026-12-23** (commit `04a3fa4`, pushed; Inigo's yes; all three runtimes, both channels, checked on the update server): 34 comic packs and 44 picture-book files added to the GitHub release
   `picture-books` (146 in all, checked by SHA-256), 78 covers live on the site. The next update is What's new 35.
 - **1.0.3 is on Play's closed test (uploaded 2026-12-23, 07:03, with Inigo's yes; track `alpha`, completed; the next Play build needs versionCode 13).** `dist/storyheart-1.0.3.aab` (versionCode 12) and its mapping, from commit `04a3fa4`, made in `C:\shp` as in the
@@ -156,7 +160,10 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   issues in order (`kind/series:<id>`); an issue's page leads to the ones after it; Search shows a series once unless a number is typed. Pages download four at a time.
   First in: MiniFantasyTheater, 82 strips in 8 books (strip 35 left out). Next: superhero comics from the Internet Archive (`fetch_ia.py` brings each issue's pages to
   look through; every issue so far needed pages taken out, racist caricatures among them), Mimi & Eunice (picks in `picks.json`), and Little Nemo, cut into rows.
-- **News from friends at once: the server file and the phone's side are written, waiting for Firebase (2026-12-22).** `supabase/friends5.sql` was run by Inigo 2026-12-23 (checked: its functions are there and refuse anyone signed out); the Firebase project `story-heart`, its Android app and `google-services.json` are done too (2026-12-23; messaging API V1 is on). The push key is made and waits in `credentials/push-key.json` (secret, git-ignored): Inigo uploads it on expo.dev (Credentials, Android, FCM V1 service account key), then delete that copy. Next: a new build; the steps are in
+- **News from friends at once: done, waiting for the 1.0.4 build (2026-12-23).** `supabase/friends5.sql` is run, the Firebase project `story-heart` is made, Expo has the push key (the local copy is deleted), and the
+  privacy page that says so is live. **Tried with real notes on the emulator:** app in the background, closed by Android but still among the recent apps, swiped away, and reopened without a tap: Friends opens each time, Home on a plain
+  reopening. Two faults found that way and fixed, both native, so only in a new build: Expo dropped a tap that came while the app was loading (`patches/expo+58.1.1.patch`), and an old tap was answered again
+  when Android rebuilt the app (`plugins/withKeptTaps.js`). The opening line now closes by itself when a note takes the reader to another page. Not tried: two real accounts, a real phone. Steps:
   `supabase/SETUP.md` section 8. It also repairs reactions to a friend's book, which stopped with an error on the server until it (now repaired there; not seen with two real accounts).
 - **Library's featured books are gone (2026-12-22; What's new 30, sent the same day).** Inigo asked what the untitled open-book cards between Little libraries
   and Audiobooks were, and chose "Remove it" over a titled, daily-changing First lines. The six books are still in the library.
