@@ -73,12 +73,11 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
-- **What's new 34 is ready on this computer and NOT sent (2026-12-23).** Inigo: "complete all the pending works first, complete the app." To go out, in this order, each with Inigo's yes:
-  1. the new comic packs (`tools/library/comics-work/packs`, those `comics.json` names that the release lacks) and the 44 new picture-book files to the GitHub release `picture-books`;
-  2. their covers, from `..\Sites\Story Heart\covers` (publish_heartapps.py); 3. the code (push); 4. What's new 34 over the air;
-  5. a new build for Play's closed test, which alone brings the widget (it changes the fingerprint: add the new runtime to `..\Tools\expo\ota-apps.json`). `dist/storyheart-1.0.3.aab`
-  (versionCode 12) was never uploaded and is out of date: build again.
-- **Blank app, fixed (2026-12-23; in What's new 34; the fault is in every version out so far).** Opening a page that was already lower in the pile (book 1, book 2, book 1 again) made the router pull it out of the
+- **What's new 34 sent 2026-12-23** (commit `04a3fa4`, pushed; Inigo's yes; all three runtimes, both channels, checked on the update server): 34 comic packs and 44 picture-book files added to the GitHub release
+  `picture-books` (146 in all, checked by SHA-256), 78 covers live on the site. The next update is What's new 35.
+- **Next, with Inigo's yes: a new build on Play's closed test**, which alone brings the widget. It changes the fingerprint: add the new runtime to `..\Tools\expo\ota-apps.json`. The earlier
+  `dist/storyheart-1.0.3.aab` (versionCode 12) was never uploaded and is out of date.
+- **Blank app, fixed (2026-12-23; fixed over the air with What's new 34; the fault was in every version before it).** Opening a page that was already lower in the pile (book 1, book 2, book 1 again) made the router pull it out of the
   middle and put it on top. Android's side sometimes couldn't re-attach it ("addViewAt: cannot insert view"), and React Native shut down to a white page. `src/lib/pile.ts`, given to the root Stack as
   `UNSTABLE_router`, never lifts a page: a book, diary or shelf page opens as a new one, and the reader and the player go back down to the one already open. `node tools/pile-test.mts` checks it against the real
   router; check it again after every Expo Router update, since the prop's name says it may go.
