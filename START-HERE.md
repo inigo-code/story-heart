@@ -9,8 +9,8 @@ earlier account's memory, chats or connectors. Read it first, then `CLAUDE.md` (
 Story Heart is a diary for everything you read and listen to (books, audiobooks, podcasts, articles), with a free
 library of public-domain and openly licensed English and Tamil books, an in-app reader and player, a reading streak
 kept by Sudar the nine-tailed fire fox, badges, friends, and StoryLines (about a thousand lines from books). It is
-one of Inigo's Heart Apps (Android, Expo). It belongs to Inigo's charity. Free, with an optional Premium planned for
-1.1.
+one of Inigo's Heart Apps (Android, Expo). It belongs to Inigo's charity. Free, with an optional Premium, on
+sale in the Play copy since What's new 40.
 
 ## Where it stands (2026-12-23)
 
@@ -21,7 +21,7 @@ one of Inigo's Heart Apps (Android, Expo). It belongs to Inigo's charity. Free, 
 - **Over the air:** everything since 1.0.2 went out as `eas update`s.
   Runtimes: 1.0.1 is `be5afcf2`, 1.0.2 is `b01c84d8`, 1.0.3 is `38e6635c`, 1.0.4 is `cc65938e` (the first 1.0.3, `f2c7115f`, was never given to anyone). All are listed in `..\Tools\expo\ota-apps.json`. What's new 25
   (commit `b8b23ea`) went out on 2026-12-20; What's new 26 (commit `7c4aea3`) the same night; What's new 27
-  (commit `e45abee`) on 2026-12-22, and What's new 28 (commit `5addcff`) the same evening, and What's new 29 (commit `46a8878`) after it, to all three; and What's new 30 (commit `56b9973`) the same day; and What's new 31 (the comics reader, commit `6ddfecb`) and What's new 32 (superhero comics, commit `3322f73`), then What's new 33 (Articles on Feeds, commit `d6a3ec7`), that night; What's new 34 (Little Nemo, Mimi & Eunice, picture books, summaries, the blank-app fix; commit `04a3fa4`) on 2026-12-23; What's new 35 went out inside 1.0.4; What's new 36 (friends' liked books, and all of 35 for older versions; commit `3fbf35c`) on 2026-12-23, to all five runtimes; What's new 37 (faces for the famous writers; commit `485cb24`) the same day; What's new 38 (58 more picture books; commit `c6a6d5c`) that evening; the next update is What's new 39.
+  (commit `e45abee`) on 2026-12-22, and What's new 28 (commit `5addcff`) the same evening, and What's new 29 (commit `46a8878`) after it, to all three; and What's new 30 (commit `56b9973`) the same day; and What's new 31 (the comics reader, commit `6ddfecb`) and What's new 32 (superhero comics, commit `3322f73`), then What's new 33 (Articles on Feeds, commit `d6a3ec7`), that night; What's new 34 (Little Nemo, Mimi & Eunice, picture books, summaries, the blank-app fix; commit `04a3fa4`) on 2026-12-23; What's new 35 went out inside 1.0.4; What's new 36 (friends' liked books, and all of 35 for older versions; commit `3fbf35c`) on 2026-12-23, to all five runtimes; What's new 37 (faces for the famous writers; commit `485cb24`) the same day; What's new 38 (58 more picture books; commit `c6a6d5c`) that evening; What's new 39 (more podcasts; commit `e3f3e78`) and What's new 40 (Premium on sale; commit `3338d79`) the same night; the next update is What's new 41.
 - **Working tree:** branch `main` at `inigo-code/story-heart` (public, all rights reserved, no licence: never call it
   open source). Another session may push to it too: `git pull --ff-only` before work, push after (when Inigo says so).
 
@@ -154,7 +154,7 @@ GitHub release (`storyheart.apk`), update the F-Droid repo, then the sites.
    Not yet tried between two real accounts. Report and Block are built (What's new 28) and on since Inigo ran `supabase/friends4.sql` on 2026-12-22. They were needed before Play production (HANDOFF.md, top of Open work). `supabase/sync2.sql` was run by Inigo on 2026-12-22.
 3. **Play:** production access applied for 2026-12-21; on 2026-12-22 Google asked for 14 more days of testing (apply again from 2027-01-05, `store/play-console.md` section 6); when Google says yes, 1.0.3's bundle goes to production (ask Inigo first). The feature
    graphic and eight phone pictures (`store/graphics`) were sent to Play for review 2026-12-23.
-4. **Premium:** built, its products made in Play and RevenueCat 2026-12-23, hidden in the app; the server side is in, the keys are left (HANDOFF.md, top of Open work). Inigo's plan is in `..\Premium plan.md` (one-time, monthly and yearly, patron badges, RevenueCat,
+4. **Premium:** on sale since 2026-12-23 (What's new 40), in Play copies only; a test purchase is left (HANDOFF.md, top of Open work). Inigo's plan is in `..\Premium plan.md` (one-time, monthly and yearly, patron badges, RevenueCat,
    Play only). It overrides PLAN.md's older Premium lines.
 5. **More free sources** (the list under "Free sources to add" below), and a way for NonCommercial books.
 6. **Instant notes from friends:** done 2026-12-23, in the 1.0.4 build (HANDOFF.md; `supabase/SETUP.md` section 8). `friendNotes.ts` stays for phones with no push address.
