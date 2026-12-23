@@ -27,7 +27,7 @@ export function diaryAuthors(entries: Entry[]): { name: string; books: number }[
 /** An author by name alone (from the diary), before Open Library has been asked. */
 export const authorNamed = (name: string): FavAuthor => ({ key: `name:${norm(name)}`, name });
 
-type Doc = { key?: string; name?: string; alternate_names?: string[]; work_count?: number; top_work?: string };
+type Doc = { key?: string; name?: string; alternate_names?: string[]; work_count?: number; ratings_count?: number; top_work?: string };
 export type FoundAuthor = FavAuthor & { known?: string };
 
 const photoOf = (key: string) => `https://covers.openlibrary.org/a/olid/${key}-M.jpg?default=false`;
@@ -47,7 +47,11 @@ function nameIn(d: Doc, q: string): string {
 
 const answers = new Map<string, Promise<FoundAuthor[]>>();
 
-/** Authors by name, the most published first among those that match. An answer is kept while the app is open. */
+/** How well known: what readers have rated counts for more than what was printed, so of two Robert Greenes the one who
+ * wrote The 48 Laws of Power comes before the playwright of 1590, whose every old edition is listed. */
+const fameOf = (d: Doc) => (d.work_count ?? 0) + 3 * (d.ratings_count ?? 0);
+
+/** Authors by name, the best known first among those that match, one of each name. An answer is kept while the app is open. */
 export function findAuthors(q: string): Promise<FoundAuthor[]> {
   const k = norm(q);
   const had = answers.get(k);
@@ -66,7 +70,7 @@ async function askAuthors(q: string): Promise<FoundAuthor[]> {
   const seen = new Set<string>();
   const found = docs
     .filter((d) => d.key && d.name && (d.work_count ?? 0) > 0)
-    .sort((a, b) => (b.work_count ?? 0) - (a.work_count ?? 0))
+    .sort((a, b) => fameOf(b) - fameOf(a))
     .filter((d) => !seen.has(norm(d.name!)) && !!seen.add(norm(d.name!)));
   // A well-known name brings many slips of it with a single book each: left out when there are enough others.
   const known = found.filter((d) => (d.work_count ?? 0) > 2);

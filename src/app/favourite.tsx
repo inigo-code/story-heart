@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Platform, TextInput, View } from 'react-native';
 
+import { faceKey, readRank, searchKnown, whoIs } from '@/lib/authorFaces';
 import { photoFor, usePhotos, wantPhotos } from '@/lib/authorPhotos';
 import { authorNamed, diaryAuthors, findAuthors, norm, type FoundAuthor } from '@/lib/authors';
 import { findBooks } from '@/lib/booksearch';
@@ -111,19 +112,25 @@ export default function Favourite() {
   const now = found?.q === term && term.length >= 2 ? found : null;
   // The library's own answers, from the phone: here before a connection has been asked for anything.
   const freeBooks = useMemo(() => (isBook && settled.length >= 2 ? searchBooks(langs, settled).slice(0, 12).map(fromCatalog) : []), [isBook, settled, langs]);
-  const freeWriters = useMemo((): FoundAuthor[] => (kind === 'authors' && settled.length >= 2 ? searchWriters(settled).map((w) => authorNamed(w.name)) : []), [kind, settled]);
+  // The best-read writers and the library's own; Open Library's word on the same one, once it's here, says what they wrote.
+  const freeWriters = useMemo(
+    (): FoundAuthor[] => (kind === 'authors' && settled.length >= 2 ? onlyOnce([...searchKnown(settled), ...searchWriters(settled).map((w) => w.name)].map((n) => now?.authors?.find((a) => whoIs(a.name) === whoIs(n)) ?? authorNamed(n))) : []),
+    [kind, settled, now],
+  );
   const titled = (b: BookRef) => `${norm(b.title)}|${norm(b.authors.split(/[,(]/)[0] ?? '')}`;
   const here = new Set([...mineBooks.map((m) => titled(m.b)), ...freeBooks.map(titled)]);
-  const theirs = new Set([...mineAuthors, ...freeWriters].map((a) => norm(a.name)));
+  const theirs = new Set([...mineAuthors, ...freeWriters].map((a) => whoIs(a.name)));
   const others = {
     books: [...freeBooks.filter((b) => !mineBooks.some((m) => m.b.key === b.key)), ...(now?.books ?? []).filter((b) => !here.has(titled(b)))],
-    authors: [...freeWriters.filter((a) => !mineAuthors.some((m) => norm(m.name) === norm(a.name))), ...(now?.authors ?? []).filter((a) => !theirs.has(norm(a.name)))],
+    authors: byRead([...freeWriters.filter((a) => !mineAuthors.some((m) => whoIs(m.name) === whoIs(a.name))), ...(now?.authors ?? []).filter((a) => !theirs.has(whoIs(a.name)))], settled),
     shows: (now?.shows ?? []).filter((s) => !mineShows.some((m) => m.id === s.id)),
   };
   const faces = [...mineAuthors, ...others.authors].map((a) => a.name).join('|');
+  // What each is known to have written, so the right one of two people with a name is found.
+  const wrote = kind === 'authors' ? JSON.stringify(Object.fromEntries([...others.authors.map((a) => [a.name, a.known ? [a.known] : []]), ...mineAuthors.map((a) => [a.name, all.filter((e) => norm(e.book.authors.split(',')[0] ?? '') === norm(a.name)).map((e) => e.book.title)])])) : '{}';
   useEffect(() => {
-    if (faces) wantPhotos(faces.split('|'));
-  }, [faces]);
+    if (faces) wantPhotos(faces.split('|'), JSON.parse(wrote) as Record<string, string[]>);
+  }, [faces, wrote]);
   const mine = mineBooks.length + mineAuthors.length + mineShows.length + mineLines.length;
   const more = others.books.length + others.authors.length + others.shows.length;
   const looking = term.length >= 2 && kind !== 'line' && !now;
@@ -186,7 +193,7 @@ export default function Favourite() {
           <BookLine key={b.key} b={b} on={isOn(b)} list={!!list} onPress={() => chooseBook(b)} />
         ))}
         {others.authors.map((a) => (
-          <Line key={a.key} face={<Avatar uri={faceOf(a)} name={a.name} size={48} />} title={a.name} sub={a.known ? `Wrote ${a.known}` : 'Author'} on={f.authors.some((x) => x.key === a.key)} onPress={() => putAuthor(a)} />
+          <Line key={norm(a.name)} face={<Avatar portrait uri={faceOf(a)} name={a.name} size={48} />} title={a.name} sub={a.known ? `Wrote ${a.known}` : 'Author'} on={f.authors.some((x) => x.key === a.key || norm(x.name) === norm(a.name))} onPress={() => putAuthor(a)} />
         ))}
         {others.shows.map((s) => (
           <ShowLine key={s.id} s={s} on={f.shows.some((x) => x.id === s.id)} onPress={() => put('shows', { id: s.id, title: s.title, author: s.author, image: s.image })} />
@@ -208,6 +215,16 @@ export default function Favourite() {
       ) : null}
     </Page>
   );
+}
+
+const onlyOnce = (list: FoundAuthor[]) => list.filter((a, i) => list.findIndex((b) => whoIs(b.name) === whoIs(a.name)) === i);
+
+/** The very name typed first, then the best read, then the rest as they came. */
+function byRead(list: FoundAuthor[], q: string): FoundAuthor[] {
+  // One word is still being typed: "robert" isn't somebody called Robert.
+  const k = /\s/.test(q.trim()) ? faceKey(q) : '';
+  const at = new Map(list.map((a, i) => [a, faceKey(a.name) === k ? -1 : Math.min(readRank(a.name), 1e6 + i)]));
+  return [...list].sort((a, b) => at.get(a)! - at.get(b)!);
 }
 
 /** Wikipedia's photo, or Open Library's once Wikipedia is known to have none. */
