@@ -11,6 +11,10 @@ export const WHATS_NEW = {
     ...(canPush() ? ['News from friends the moment it happens: a comment, a reply, a cheer or a book they send you. Turn on Notes from friends, at the foot of Friends.'] : []),
     // An app from before the widget gets the rest over the air, and hears of it with its next version.
     ...(hasWidget() ? ['A widget for your home screen: the book you’re reading, how far you are, and Sudar keeping your streak warm. Tap it to read on. Add it from Settings.'] : []),
+    'A new You page: a card in the colours of the book you’re reading, with your year’s goal on it, and your statistics, Recap, lists and friends a tap away.',
+    'Lists: gather books under a name of your own, such as Rainy evenings or For Amma. They’re on You, and a book joins one from its own page.',
+    'Writers have their faces: choosing a favourite author shows their photo almost at once, and book covers in search come faster.',
+    'Clear, a typeface made to be easy to read by the Braille Institute, for tired eyes. It’s in the reader, under Type and page.',
     'Little Nemo in Slumberland: 60 Sunday pages from 1906 and 1907, a boy’s dreams painted as big as a newspaper. Go panel by panel to read the words.',
     'Mimi & Eunice: 156 short strips by Nina Paley about love, art, money and arguing, laid out for a phone.',
     '74 more picture books, each in English and Tamil: Miss Laya’s hungry motorbike, a crab’s first day at the beach, a year of seasons with Meenu. Twelve Little libraries help you find them.',

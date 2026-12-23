@@ -154,7 +154,7 @@ export default function Favourite() {
         {mineAuthors.map((a) => (
           <Line
             key={a.name}
-            face={<Avatar uri={photoFor(a.name)} name={a.name} size={48} />}
+            face={<Avatar portrait uri={photoFor(a.name)} name={a.name} size={48} />}
             title={a.name}
             sub={a.books === 1 ? 'One book on your shelves' : `${a.books} books on your shelves`}
             on={f.authors.some((x) => x.name.toLowerCase() === a.name.toLowerCase())}

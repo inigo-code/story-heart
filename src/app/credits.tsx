@@ -16,7 +16,7 @@ const CREDITS: [IconName, string, string][] = [
   ['person', 'Writers’ photos', 'From Wikimedia Commons, through Wikipedia, each under its own free licence, and from Open Library. Tap a favourite writer on your page to see who took theirs.'],
   ['format-quote', 'StoryLines', 'Lines from the English and Tamil Wikiquote (wikiquote.org), used under CC BY-SA 4.0. Lines from books still in copyright are short quotations, each with its book and writer. Covers of books outside the library from Open Library.'],
   ['translate', 'Look up', 'Open English WordNet, and Wiktionary (CC BY-SA).'],
-  ['auto-stories', 'Reading', 'foliate-js by John Factotum, MIT licence. Fonts under the SIL Open Font Licence. Icons: Solar by 480 Design, CC BY 4.0.'],
+  ['auto-stories', 'Reading', 'foliate-js by John Factotum, MIT licence. Fonts under the SIL Open Font Licence: Newsreader, Inter, Noto Tamil, Bricolage Grotesque, DM Sans, Atkinson Hyperlegible by the Braille Institute, EB Garamond, Literata, Bitter and Mukta Malar. Icons: Solar by 480 Design, CC BY 4.0.'],
   ['local-fire-department', 'Sudar', 'Painted for Story Heart with Canva’s AI, and made sharper with Real-ESRGAN (BSD licence).'],
   ['auto-awesome', 'The badges', 'Award shields drawn for Story Heart, numbers in Inter (OFL).'],
   ['lock', 'Your privacy', 'Your email is used only to sign in. Friends see only what you share. Stats, recaps and pictures to share are made on the phone. Nothing is sold, and there are no ads or tracking.'],

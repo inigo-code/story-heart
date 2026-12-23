@@ -28,7 +28,7 @@ export const PREMIUM_UI: PremiumUi = {
 
 /** What Premium adds, level with every place that asks `extraAccess`. Only new things: all that was free stays free. */
 export const PREMIUM_EXTRAS: PremiumExtra[] = [
-  { key: 'stats', title: 'Statistics in full', body: 'This year beside the last, your reading speed book by book, the kinds and writers you read most, your days of the week and how you rate.' },
+  { key: 'stats', title: 'Statistics in full', body: 'This year beside the last, how fast each book went, the kinds and writers you read most, your days of the week and how you rate.' },
   { key: 'recap', title: 'More Recap looks', body: 'Five more pictures for your month or year: Bookshelf, Calendar, Ticket, Poster and Night sky.' },
   { key: 'reader', title: 'Reader+', body: 'Four more typefaces, one of them drawn for Tamil, and six more pages to read on.' },
   { key: 'lists', title: 'As many lists as you like', body: 'Three are free, and yours to keep. Premium has no limit.' },

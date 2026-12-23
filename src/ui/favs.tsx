@@ -111,7 +111,7 @@ export function Favourites({ f, of, style }: { f: Favs; of?: string; style?: Sty
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 20, gap: 14 }}>
           {f.authors.map((a) => (
             <Tap key={a.key} onPress={() => manage('authors', a.key, a.name, () => router.push({ pathname: '/search', params: { q: a.name } }), 'See their books', a.credit && `Photo: ${a.credit}, Wikimedia Commons`)} accessibilityRole="button" accessibilityLabel={`${a.name}, author`} scale={0.95} style={{ width: LESS + 12, alignItems: 'center', gap: 6 }}>
-              <Avatar uri={a.photo} name={a.name} size={LESS} />
+              <Avatar portrait uri={a.photo} name={a.name} size={LESS} />
               <T v="small" color={C.ink2} numberOfLines={2} style={{ textAlign: 'center' }}>
                 {a.name}
               </T>

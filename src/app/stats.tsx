@@ -2,11 +2,15 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
+import { yearBeside } from '@/lib/deepStats';
 import { useDiary } from '@/lib/diary';
+import { useExtraAccess } from '@/lib/extras';
 import { useProgress } from '@/lib/progress';
 import { hoursLabel, longestRun, numbersFor, periodOf, type Span } from '@/lib/stats';
+import { BesideChart, DeepStats } from '@/ui/deepStats';
 import { Rise, Tap } from '@/ui/motion';
 import { Button, Chip, Icon, Page, SectionHead, T } from '@/ui/parts';
+import { PremiumPeek } from '@/ui/premium';
 import { RefCover } from '@/ui/refCover';
 import { BLOCKS, C, F, GUTTER, R } from '@/ui/theme';
 
@@ -35,6 +39,8 @@ export default function Stats() {
   const [offset, setOffset] = useState(0);
   const p = periodOf(span, offset);
   const n = numbersFor(p, days, kinds, all);
+  const access = useExtraAccess();
+  const beside = access === 'locked' ? yearBeside(all) : null;
   const top = Math.max(1, ...n.bars.map((b) => b.read + b.book + b.podcast));
   const choose = (s: Span) => {
     setSpan(s);
@@ -155,7 +161,20 @@ export default function Stats() {
         </Rise>
       ) : null}
 
-      <Rise i={5} style={{ paddingHorizontal: GUTTER, marginTop: 28, gap: 10 }}>
+      {access === 'open' ? (
+        <Rise i={5} style={{ marginTop: 30, gap: 14 }}>
+          <SectionHead title="In full" />
+          <DeepStats entries={all} minutes={days} />
+        </Rise>
+      ) : access === 'locked' ? (
+        <Rise i={5} style={{ marginTop: 28 }}>
+          <PremiumPeek title="Statistics in full" line="This year beside the last, how fast each book went, your kinds, writers and days of the week, and how you rate.">
+            {beside ? <BesideChart b={beside} height={86} /> : null}
+          </PremiumPeek>
+        </Rise>
+      ) : null}
+
+      <Rise i={6} style={{ paddingHorizontal: GUTTER, marginTop: 28, gap: 10 }}>
         <Button label="Your Recap" icon="auto-awesome" onPress={() => router.push({ pathname: '/recap', params: { span: span === 'year' ? 'year' : 'month' } })} />
         <T v="small" color={C.mute} style={{ textAlign: 'center' }}>
           {`Longest run ever: ${longestRun(days)} ${longestRun(days) === 1 ? 'day' : 'days'}.`}

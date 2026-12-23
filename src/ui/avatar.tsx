@@ -9,7 +9,7 @@ import { C, F, fontFor } from './theme';
 
 // A person's face: their photo, else the first letters of their name, else a quiet figure. Round, on the band.
 
-export function Avatar({ uri, name, size = 40, ring, solid }: { uri?: string | null; name?: string; size?: number; ring?: string; /** Initials on ink, to read over a cover. */ solid?: boolean }) {
+export function Avatar({ uri, name, size = 40, ring, solid, portrait }: { uri?: string | null; name?: string; size?: number; ring?: string; /** Initials on ink, to read over a cover. */ solid?: boolean; /** A writer's picture, often tall: kept to its upper part, where the face is. */ portrait?: boolean }) {
   const letters = initials(name ?? '');
   const border = ring ? { borderWidth: Math.max(2, size / 22), borderColor: ring } : null;
   // A photo that can't be had leaves the letters.
@@ -26,7 +26,7 @@ export function Avatar({ uri, name, size = 40, ring, solid }: { uri?: string | n
             </T>
           </View>
         ) : null}
-        <Image source={{ uri }} style={{ flex: 1 }} contentFit="cover" transition={160} recyclingKey={uri} onLoad={() => setHere(uri)} onError={() => setLost(uri)} accessibilityIgnoresInvertColors />
+        <Image source={{ uri }} style={{ flex: 1 }} contentFit="cover" contentPosition={portrait ? { top: '12%', left: '50%' } : 'center'} transition={160} recyclingKey={uri} onLoad={() => setHere(uri)} onError={() => setLost(uri)} accessibilityIgnoresInvertColors />
       </View>
     );
   return (

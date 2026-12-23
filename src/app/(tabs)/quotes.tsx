@@ -6,14 +6,20 @@ import { Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { book } from '@/lib/catalog';
 import { useDiary } from '@/lib/diary';
 import type { Quote } from '@/lib/diary';
+import { useExtraAccess } from '@/lib/extras';
+import { useProfile } from '@/lib/profile';
+import { canPdf, shareQuotes } from '@/lib/quotesBookFile';
 import { BookCover } from '@/ui/books';
+import { openMenu } from '@/ui/menu';
 import { Rise, tick } from '@/ui/motion';
 import { Button, Icon, Later, RoundButton, T, TabPage } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
+import { PremiumPeek } from '@/ui/premium';
 import { QuoteCard } from '@/ui/quote';
 import { RefCover } from '@/ui/refCover';
 import { StoryLinesDoor } from '@/ui/storyLines';
 import { C, F, GUTTER, R, inputFont, lift } from '@/ui/theme';
+import { toast } from '@/ui/toast';
 
 // Quotes: every kept line, newest first, searchable, and narrowed to one book by its cover along the top. Until the
 // first is kept, the page shows what one looks like, with a line from a public-domain book.
@@ -31,14 +37,42 @@ export default function Quotes() {
   const { quotes } = useDiary();
   const [find, setFind] = useState('');
   const [only, setOnly] = useState<string | null>(null);
+  const access = useExtraAccess();
+  const me = useProfile();
   const add = <RoundButton name="add" label="Keep a quote" onPress={() => router.push('/quote')} />;
   if (!quotes.length) return <FirstQuote action={add} />;
 
   const books = [...new Map(quotes.map((q) => [q.bookKey, q.book])).values()];
   const words = find.toLowerCase().split(/\s+/).filter(Boolean);
   const shown = quotes.filter((q) => (!only || q.bookKey === only) && matches(q, words));
+  // What's on the page is what goes: one book's lines, or a search's, when it's narrowed to them.
+  const send = (kind: 'pdf' | 'markdown') => {
+    if (kind === 'pdf') toast('Making your book…');
+    shareQuotes(kind, shown, me.name).then(
+      (ok) => ok || toast('Your phone can’t share files from here'),
+      () => toast('That didn’t work. Try again in a moment'),
+    );
+  };
+  const asBook = () =>
+    openMenu(
+      'Your quotes as a book',
+      [
+        ...(canPdf() ? [{ icon: 'auto-stories' as const, label: 'A PDF to read or print', onPress: () => send('pdf') }] : []),
+        { icon: 'description', label: 'A Markdown file for a notes app', onPress: () => send('markdown') },
+      ],
+      `${shown.length === quotes.length ? 'Every line you kept' : `The ${shown.length} ${shown.length === 1 ? 'line' : 'lines'} on this page`}, with its page and your note.`,
+    );
+  const actions =
+    access === 'open' && shown.length ? (
+      <>
+        <RoundButton name="ios-share" label="Your quotes as a book" onPress={asBook} />
+        {add}
+      </>
+    ) : (
+      add
+    );
   return (
-    <TabPage title="Quotes" headline={['Lines you', 'kept.']} actions={add}>
+    <TabPage title="Quotes" headline={['Lines you', 'kept.']} actions={actions}>
       <StoryLinesDoor style={{ marginBottom: 14 }} />
       <View style={{ marginHorizontal: GUTTER, minHeight: 48, borderRadius: R.md, backgroundColor: C.band, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 10 }}>
         <Icon name="search" size={21} color={C.ink2} />
@@ -109,6 +143,7 @@ export default function Quotes() {
           </T>
         ) : null}
       </View>
+      {access === 'locked' ? <PremiumPeek title="Your quotes as a book" line="Every line you kept, with its page and your note, as a PDF to print or a Markdown file for your notes app." style={{ marginTop: 22 }} /> : null}
     </TabPage>
   );
 }

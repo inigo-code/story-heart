@@ -1,16 +1,17 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
-import { Platform, Pressable, View, useWindowDimensions } from 'react-native';
+import { Platform, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 
 import { useDiary, type Entry } from '@/lib/diary';
+import { useExtraAccess } from '@/lib/extras';
 import { useProgress } from '@/lib/progress';
 import { shareView } from '@/lib/shareImage';
 import { hoursLabel, numbersFor, periodOf } from '@/lib/stats';
-import { Flame } from '@/ui/flame';
-import { Rise, tick } from '@/ui/motion';
+import { Rise, Tap, tick } from '@/ui/motion';
 import { Button, Chip, Icon, Page, T } from '@/ui/parts';
-import { RefCover, refTint } from '@/ui/refCover';
-import { C, F, GUTTER, R, fontFor, hasTamil } from '@/ui/theme';
+import { PremiumMark } from '@/ui/premium';
+import { RECAP_LOOKS, RecapPicture, type RecapLook } from '@/ui/recapLooks';
+import { C, GUTTER, R } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
 // The Recap: a month or a year as a story picture (9 by 16), coloured by the book that led it, to keep or share. A
@@ -24,6 +25,8 @@ export default function Recap() {
   const [span, setSpan] = useState<Span>(params.span === 'year' ? 'year' : 'month');
   const [offset, setOffset] = useState(0);
   const [sharing, setSharing] = useState(false);
+  const [look, setLook] = useState<RecapLook>('cover');
+  const router = useRouter();
   const card = useRef<ComponentRef<typeof View>>(null);
   const { width } = useWindowDimensions();
   const { days, kinds } = useProgress();
@@ -34,12 +37,9 @@ export default function Recap() {
   // The books of the period: those finished, else those read in it.
   const touched = all.filter((e) => e.updatedAt >= p.start.getTime() && e.updatedAt < p.end.getTime() && e.shelf !== 'want');
   const seen = new Set<string>();
-  const books: Entry[] = [...n.books.map((f) => f.entry).reverse(), ...touched].filter((e) => (seen.has(e.id) ? false : (seen.add(e.id), true))).slice(0, 4);
-  const lead = books[0];
-  const ground = lead ? refTint(lead.book) : C.ink;
+  const books: Entry[] = [...n.books.map((f) => f.entry).reverse(), ...touched].filter((e) => (seen.has(e.id) ? false : (seen.add(e.id), true))).slice(0, 12);
 
   const w = Math.min(width - GUTTER * 2, 360);
-  const u = w / 360;
   const quiet = n.minutes < 1 && !n.books.length;
   const listened = n.byKind.book + n.byKind.podcast;
   const facts = [
@@ -65,7 +65,10 @@ export default function Recap() {
     }
   };
 
-  const unit = (v: number) => v * u;
+  // The other five pictures, where Premium can be had: seen by everyone there, shared with it.
+  const access = useExtraAccess();
+  const picture = RECAP_LOOKS.find((l) => l.id === look)!;
+  const d = { p, n, days, books, facts, quiet, now: thisOne };
   return (
     <Page title="Recap">
       <Rise reveal i={0} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: GUTTER }}>
@@ -82,75 +85,41 @@ export default function Recap() {
 
       <Rise reveal i={1} style={{ alignItems: 'center', marginTop: 16 }}>
         {/* The card is what's shared: everything in it is drawn at the card's own scale, unmoved by the text size. */}
-        <View
-          ref={card}
-          collapsable={false}
-          accessible
-          accessibilityLabel={`Recap for ${p.label}. ${quiet ? `A quiet ${word}.` : `${hoursLabel(n.minutes)} with stories. ${facts.map((f) => `${f.n} ${f.label}`).join(', ')}.`}`}
-          style={{ width: w, height: (w * 16) / 9, borderRadius: R.hero, backgroundColor: ground, overflow: 'hidden', padding: unit(26), justifyContent: 'space-between' }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: unit(8) }}>
-            <Flame size={unit(22)} lit={!quiet} />
-            <T allowFontScaling={false} style={{ fontFamily: F.sansBold, fontSize: unit(14), lineHeight: unit(18), color: C.white }}>
-              Story Heart
-            </T>
-            <View style={{ flex: 1 }} />
-            <T allowFontScaling={false} style={{ fontFamily: F.sansSemi, fontSize: unit(12), lineHeight: unit(16), color: 'rgba(255,255,255,0.72)' }}>
-              {span === 'month' ? 'My month' : 'My year'}
-            </T>
-          </View>
-
-          <View>
-            <T allowFontScaling={false} style={{ fontFamily: F.sansSemi, fontSize: unit(14), lineHeight: unit(18), color: 'rgba(255,255,255,0.72)' }}>
-              {thisOne ? `${p.label}, so far` : p.label}
-            </T>
-            <T allowFontScaling={false} style={{ fontFamily: F.display, fontSize: unit(quiet ? 50 : 46), lineHeight: unit(quiet ? 54 : 50), letterSpacing: unit(-1), color: C.white, marginTop: unit(6) }}>
-              {quiet ? `A quiet ${word}` : `${hoursLabel(n.minutes)} with stories`}
-            </T>
-            {quiet ? (
-              <T allowFontScaling={false} style={{ fontFamily: F.serif, fontSize: unit(17), lineHeight: unit(25), color: 'rgba(255,255,255,0.8)', marginTop: unit(10) }}>
-                Every story waits for you. The next page can start any day.
-              </T>
-            ) : null}
-          </View>
-
-          {books.length ? (
-            <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-end', height: unit(150) }}>
-              {books.map((e, i) => {
-                const mid = (books.length - 1) / 2;
-                return (
-                  <View key={e.id} style={{ marginLeft: i ? unit(-22) : 0, transform: [{ rotate: `${(i - mid) * 7}deg` }, { translateY: Math.abs(i - mid) * unit(8) }], zIndex: 10 - Math.round(Math.abs(i - mid) * 2) }}>
-                    <RefCover b={e.book} width={unit(books.length > 2 ? 86 : 100)} />
-                  </View>
-                );
-              })}
-            </View>
-          ) : (
-            <View style={{ alignItems: 'center', height: unit(150), justifyContent: 'center' }}>
-              <Flame size={unit(110)} lit={false} />
-            </View>
-          )}
-
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: unit(16) }}>
-            {facts.map((f) => (
-              <View key={f.label} style={{ width: '50%' }}>
-                <T allowFontScaling={false} style={{ fontFamily: F.sansDisplay, fontSize: unit(26), lineHeight: unit(30), letterSpacing: unit(-0.4), color: C.white }}>
-                  {f.n}
-                </T>
-                <T allowFontScaling={false} style={{ fontFamily: F.sansSemi, fontSize: unit(12.5), lineHeight: unit(16), color: 'rgba(255,255,255,0.72)' }}>
-                  {f.label}
-                </T>
-              </View>
-            ))}
-          </View>
-
-          <T allowFontScaling={false} numberOfLines={1} style={{ fontFamily: fontFor(F.sans, lead?.book.title ?? ''), fontSize: unit(11.5), lineHeight: unit(lead && hasTamil(lead.book.title) ? 19 : 15), color: 'rgba(255,255,255,0.6)' }}>
-            {lead ? `Led by ${lead.book.title}` : 'A diary for everything you read and listen to'}
-          </T>
-        </View>
+        <RecapPicture ref={card} look={look} d={d} width={w} label={`Recap for ${p.label}. ${quiet ? `A quiet ${word}.` : `${hoursLabel(n.minutes)} with stories. ${facts.map((f) => `${f.n} ${f.label}`).join(', ')}.`}`} />
       </Rise>
 
+      {access === 'hidden' ? null : (
+        <Rise reveal i={2} style={{ marginTop: 18 }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: GUTTER }}>
+            {RECAP_LOOKS.map((l) => {
+              const on = l.id === look;
+              return (
+                <Tap key={l.id} onPress={() => (tick(), setLook(l.id))} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${l.name}${l.plus && access === 'locked' ? ', with Premium' : ''}`} scale={0.95} style={{ alignItems: 'center', gap: 7 }}>
+                  <View style={{ padding: 3, borderRadius: 12, borderWidth: 2, borderColor: on ? C.flame : 'transparent' }} importantForAccessibility="no-hide-descendants">
+                    <RecapPicture look={l.id} d={d} width={72} />
+                    {l.plus && access === 'locked' ? <View style={{ position: 'absolute', top: 9, right: 9, width: 10, height: 10, borderRadius: R.pill, backgroundColor: C.premium, borderWidth: 1.5, borderColor: C.white }} /> : null}
+                  </View>
+                  <T v="small" color={on ? C.ink : C.ink2}>
+                    {l.name}
+                  </T>
+                </Tap>
+              );
+            })}
+          </ScrollView>
+        </Rise>
+      )}
+
       <Rise reveal i={2} style={{ paddingHorizontal: GUTTER, marginTop: 20, gap: 10 }}>
-        <Button label={sharing ? 'Making the picture…' : 'Share'} icon="ios-share" onPress={share} disabled={sharing} />
+        {picture.plus && access === 'locked' ? (
+          <Tap onPress={() => (tick(), router.push('/premium'))} accessibilityRole="button" accessibilityLabel={`${picture.name} comes with Premium. See what it adds`} scale={0.98} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, paddingHorizontal: 18, borderRadius: R.pill, backgroundColor: C.premiumSoft }}>
+            <T v="label" style={{ flex: 1 }}>{`${picture.name} comes with Premium`}</T>
+            <View>
+              <PremiumMark still />
+            </View>
+          </Tap>
+        ) : (
+          <Button label={sharing ? 'Making the picture…' : 'Share'} icon="ios-share" onPress={share} disabled={sharing} />
+        )}
       </Rise>
     </Page>
   );

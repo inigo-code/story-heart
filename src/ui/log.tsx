@@ -20,7 +20,7 @@ import { toast } from './toast';
 // when a book is finished ("You finished it"), and from a book's page to change any of it.
 
 const RM = ReduceMotion.System;
-const STAR = 'M12 2.6c.4 0 .7.2.9.6l2.3 4.7 5.2.8c.8.1 1.1 1.1.5 1.7l-3.8 3.7.9 5.2c.1.8-.7 1.4-1.4 1l-4.6-2.5-4.6 2.5c-.7.4-1.5-.2-1.4-1l.9-5.2-3.8-3.7c-.6-.6-.3-1.6.5-1.7l5.2-.8 2.3-4.7c.2-.4.5-.6.9-.6z';
+export const STAR = 'M12 2.6c.4 0 .7.2.9.6l2.3 4.7 5.2.8c.8.1 1.1 1.1.5 1.7l-3.8 3.7.9 5.2c.1.8-.7 1.4-1.4 1l-4.6-2.5-4.6 2.5c-.7.4-1.5-.2-1.4-1l.9-5.2-3.8-3.7c-.6-.6-.3-1.6.5-1.7l5.2-.8 2.3-4.7c.2-.4.5-.6.9-.6z';
 
 export const RATING_WORDS = ['', 'Not for me', 'It was all right', 'I liked it', 'I really liked it', 'I loved it'];
 export const ratingWord = (r?: number) => (r ? RATING_WORDS[Math.ceil(r)] : '');
