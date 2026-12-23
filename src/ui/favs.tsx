@@ -1,8 +1,10 @@
 import { useRouter } from 'expo-router';
+import { useEffect } from 'react';
 import { ScrollView, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 
 import type { BookRef } from '@/lib/diary';
-import { MOST, addFav, anyFavs, favs, firstFav, removeFav, setFavLine, useFavs, type FavKind, type FavLine, type Favs } from '@/lib/favs';
+import { photoCredit, photoFor, usePhotos, wantPhotos } from '@/lib/authorPhotos';
+import { MOST, addFav, anyFavs, favs, firstFav, removeFav, setAuthorPhoto, setFavLine, useFavs, type FavKind, type FavLine, type Favs } from '@/lib/favs';
 
 import { Avatar } from './avatar';
 import { openMenu, type MenuItem } from './menu';
@@ -53,7 +55,7 @@ export function Favourites({ f, of, style }: { f: Favs; of?: string; style?: Sty
   if (!mine && !anyFavs(f)) return null;
   const cover = Math.floor((Math.min(width, 640) - GUTTER * 2 - GAP * 3) / 4);
   const pick = (kind: FavKind, at?: string) => router.push({ pathname: '/favourite', params: at ? { kind, at } : { kind } });
-  const manage = (kind: FavKind, id: string, name: string, open: () => void, openLabel: string) => {
+  const manage = (kind: FavKind, id: string, name: string, open: () => void, openLabel: string, sub?: string) => {
     if (!mine) return open();
     tick();
     const first = (kind === 'books' ? f.books[0]?.key : kind === 'authors' ? f.authors[0]?.key : f.shows[0]?.id) === id;
@@ -62,7 +64,7 @@ export function Favourites({ f, of, style }: { f: Favs; of?: string; style?: Sty
       ...(first ? [] : [{ icon: 'keyboard-arrow-up' as const, label: 'Put it first', onPress: () => firstFav(kind, id) }]),
       { icon: 'swap-horiz', label: 'Choose another', onPress: () => pick(kind, id) },
       { icon: 'favorite-border', label: 'Take it off', onPress: () => removeFav(kind, id) },
-    ]);
+    ], sub);
   };
   const missing: { kind: FavKind | 'line'; label: string }[] = mine
     ? [
@@ -108,7 +110,7 @@ export function Favourites({ f, of, style }: { f: Favs; of?: string; style?: Sty
       {f.authors.length ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 20, gap: 14 }}>
           {f.authors.map((a) => (
-            <Tap key={a.key} onPress={() => manage('authors', a.key, a.name, () => router.push({ pathname: '/search', params: { q: a.name } }), 'See their books')} accessibilityRole="button" accessibilityLabel={`${a.name}, author`} scale={0.95} style={{ width: LESS + 12, alignItems: 'center', gap: 6 }}>
+            <Tap key={a.key} onPress={() => manage('authors', a.key, a.name, () => router.push({ pathname: '/search', params: { q: a.name } }), 'See their books', a.credit && `Photo: ${a.credit}, Wikimedia Commons`)} accessibilityRole="button" accessibilityLabel={`${a.name}, author`} scale={0.95} style={{ width: LESS + 12, alignItems: 'center', gap: 6 }}>
               <Avatar uri={a.photo} name={a.name} size={LESS} />
               <T v="small" color={C.ink2} numberOfLines={2} style={{ textAlign: 'center' }}>
                 {a.name}
@@ -189,6 +191,23 @@ export function LineSlip({ line }: { line: FavLine }) {
 
 /** The reader's own favourites, on You. */
 export function MyFavourites({ style }: { style?: StyleProp<ViewStyle> }) {
-  return <Favourites f={useFavs()} style={style} />;
+  const f = useFavs();
+  const found = usePhotos();
+  const names = f.authors.map((a) => a.name).join('|');
+  // Photos for favourites chosen before they could be found, and who took each.
+  useEffect(() => {
+    if (names) wantPhotos(names.split('|'));
+  }, [names]);
+  useEffect(() => {
+    for (const a of favs().authors) {
+      const photo = photoFor(a.name);
+      if (!photo || (a.photo === photo && a.credit)) continue;
+      photoCredit(a.name).then(
+        (credit) => (a.photo !== photo || credit) && setAuthorPhoto(a.key, photo, credit),
+        () => {},
+      );
+    }
+  }, [found, names]);
+  return <Favourites f={f} style={style} />;
 }
 

@@ -12,6 +12,7 @@ import { book as findBook, canRead } from '@/lib/catalog';
 import { SHELVES, entry, percentOf, progressLine, putBack, remove, shelve, useDiary } from '@/lib/diary';
 import type { BookRef, Entry, Shelf } from '@/lib/diary';
 
+import { ListsLine, chooseList } from './lists';
 import { openLog } from './log';
 import { RefCover, artOf, refTint } from './refCover';
 import { EASE_OUT, SheetBackdrop, SheetModal, SheetPressable, Tap, tick } from './motion';
@@ -133,6 +134,15 @@ function Sheet({ b }: { b: BookRef }) {
         ))}
       </View>
       <View style={{ ...PLANK, marginHorizontal: GUTTER - 8 }} />
+      <ListsLine
+        b={b}
+        onPress={() => {
+          tick();
+          close();
+          // After this sheet has gone, so the lists' own isn't under it.
+          setTimeout(() => chooseList(router, b), 180);
+        }}
+      />
       {e ? (
         <Pressable
           onPress={() => {
@@ -142,7 +152,7 @@ function Sheet({ b }: { b: BookRef }) {
             toast('Taken off your shelves', { label: 'Undo', run: undo }, 'delete-outline' as IconName);
           }}
           accessibilityRole="button"
-          style={({ pressed }) => ({ marginTop: 18, marginHorizontal: GUTTER, minHeight: 48, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? C.press : 'transparent' })}>
+          style={({ pressed }) => ({ marginTop: 10, marginHorizontal: GUTTER, minHeight: 48, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? C.press : 'transparent' })}>
           <T v="label" color={C.ink2}>
             Take it off my shelves
           </T>

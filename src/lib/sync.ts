@@ -15,7 +15,7 @@ import { supabase } from './supabase';
 // followed, and where each Summary was left. The reader's Net Libraries too: each one's name, address and user name,
 // never its password. Book and audio files, the servers' passwords and the app's settings never leave the phone.
 
-export type Kind = 'entry' | 'quote' | 'position' | 'bookmarks' | 'place' | 'day' | 'prefs' | 'show' | 'episode' | 'queue' | 'profile' | 'article' | 'feed' | 'ideas' | 'server' | 'badges' | 'favs';
+export type Kind = 'entry' | 'quote' | 'position' | 'bookmarks' | 'place' | 'day' | 'prefs' | 'show' | 'episode' | 'queue' | 'profile' | 'article' | 'feed' | 'ideas' | 'server' | 'badges' | 'favs' | 'list';
 
 /** The kinds the server's table names (supabase/schema.sql checks them). Later kinds ride in 'prefs' as
  * `kind:id`, so a new kind needs no change on the server. */
@@ -53,7 +53,6 @@ type Meta = {
   /** This phone, for the rows only it writes (a day's minutes). */
   device: string;
   lastSyncedAt: number | null;
-  premium: boolean;
   /** The kinds whose records on this phone have joined the account (a kind added in an update joins at its first sync). */
   seeded?: Kind[];
 };
@@ -62,7 +61,7 @@ const KEY = 'sync';
 let meta: Meta = load();
 
 function load(): Meta {
-  const fresh: Meta = { pending: {}, lastPulledAt: null, user: null, device: Math.random().toString(36).slice(2, 10), lastSyncedAt: null, premium: false };
+  const fresh: Meta = { pending: {}, lastPulledAt: null, user: null, device: Math.random().toString(36).slice(2, 10), lastSyncedAt: null };
   try {
     const raw = storage.getItemSync(KEY);
     if (raw) return { ...fresh, ...(JSON.parse(raw) as Partial<Meta>) };
@@ -87,9 +86,9 @@ export const accountsOn = !!supabase;
 
 // ---------- Status, for the account page ----------
 
-export type SyncStatus = { state: 'off' | 'signed-out' | 'syncing' | 'synced' | 'error'; email: string | null; at: number | null; problem: string | null; premium: boolean };
+export type SyncStatus = { state: 'off' | 'signed-out' | 'syncing' | 'synced' | 'error'; email: string | null; at: number | null; problem: string | null };
 
-let status: SyncStatus = { state: supabase ? 'signed-out' : 'off', email: null, at: meta.lastSyncedAt, problem: null, premium: meta.premium };
+let status: SyncStatus = { state: supabase ? 'signed-out' : 'off', email: null, at: meta.lastSyncedAt, problem: null };
 const listeners = new Set<() => void>();
 function setStatus(p: Partial<SyncStatus>) {
   status = { ...status, ...p };
@@ -210,13 +209,6 @@ async function pull(user: string) {
   }
 }
 
-/** Premium, written only by the server (nothing is for sale in version 1; the flag is ready for 1.1). */
-async function entitlement(user: string) {
-  const { data } = await supabase!.from('entitlements').select('premium, until').eq('user_id', user).maybeSingle();
-  const row = data as { premium?: boolean; until?: string | null } | null;
-  meta.premium = !!row?.premium && (!row.until || Date.parse(row.until) > Date.now());
-}
-
 let session: Session | null = null;
 let running: Promise<void> | null = null;
 const synced = new Set<() => void>();
@@ -258,10 +250,9 @@ export function syncNow(): Promise<void> {
       saveMeta();
       await push(user);
       await pull(user);
-      await entitlement(user).catch(() => {});
       meta.lastSyncedAt = Date.now();
       saveMeta();
-      setStatus({ state: 'synced', at: meta.lastSyncedAt, premium: meta.premium });
+      setStatus({ state: 'synced', at: meta.lastSyncedAt });
       synced.forEach((f) => f());
     } catch (e) {
       setStatus({ state: 'error', problem: plainly(e) });
@@ -322,9 +313,9 @@ export async function signOut(remove = false): Promise<string | null> {
   // While the server still knows who's asking: friends' news stops coming to this phone.
   await (await import('./push')).dropPush();
   await supabase.auth.signOut().catch(() => {});
-  meta = { ...meta, pending: {}, lastPulledAt: null, user: null, premium: false };
+  meta = { ...meta, pending: {}, lastPulledAt: null, user: null };
   saveMeta();
-  setStatus({ state: 'signed-out', email: null, premium: false });
+  setStatus({ state: 'signed-out', email: null });
   // Asked for here, not imported above: the wipe reaches the player and the servers, which load this module themselves.
   if (remove) await (await import('./wipe')).wipePhone();
   return null;
@@ -363,5 +354,3 @@ export const userId = () => session?.user.id ?? null;
 let known = false;
 export const keptUserId = () => userId() ?? (known ? null : (meta.user ?? null));
 
-/** Premium, from the account (false when signed out). Nothing is sold in version 1. */
-export const usePremium = () => useSync().premium;

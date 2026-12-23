@@ -57,3 +57,17 @@ export function pictureTone(uri: string): string {
 export function bundledCover(uri: string): number | undefined {
   return BUNDLED[fileOf(uri) ?? ''];
 }
+
+/** Whether the colour of the picture at `uri` is known before it loads (the library's own covers). */
+export const toneKnown = (uri: string) => tones.has(fileOf(uri) ?? '');
+
+/** Open Library keeps its covers of these numbers at the Internet Archive, and sends every request on there: asked for
+ * where it is, a cover comes in two thirds of the time (measured 2026-12-23: 1.7 s for 2.6). Any other address, as it is. */
+export function quickCover(uri: string): string {
+  const m = /^https:\/\/covers\.openlibrary\.org\/b\/id\/(\d+)-([SML])\.jpg$/.exec(uri);
+  const n = Number(m?.[1]);
+  if (!m || !(n >= 8_000_000 && n < 14_550_000)) return uri;
+  const id = String(n).padStart(10, '0');
+  const item = `${m[2] === 'S' ? 's' : m[2] === 'M' ? 'm' : 'l'}_covers_${id.slice(0, 4)}`;
+  return `https://archive.org/download/${item}/${item}_${id.slice(4, 6)}.zip/${id}-${m[2]}.jpg`;
+}

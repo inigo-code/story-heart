@@ -43,6 +43,7 @@ import { BadgeHost } from '@/ui/badge3d';
 import { BadgeWatch } from '@/ui/badgeWatch';
 import { PageMini } from '@/ui/miniPlayer';
 import { ToastHost, toast } from '@/ui/toast';
+import { PremiumAccount } from '@/lib/premiumSetup';
 import { C, DARK } from '@/ui/theme';
 import { Welcome } from '@/ui/welcome';
 import { LineSheetHost, OpeningLine } from '@/ui/storyLines';
@@ -190,6 +191,7 @@ export default function RootLayout() {
               <Stack.Screen name="book/[id]" dangerouslySingular={once} options={{ animation: 'fade', animationDuration: 220 }} />
               <Stack.Screen name="entry/[id]" dangerouslySingular={once} />
               <Stack.Screen name="kind/[tag]" dangerouslySingular={once} />
+              <Stack.Screen name="list/[id]" dangerouslySingular={once} />
               <Stack.Screen name="player" dangerouslySingular options={{ animation: reduced ? 'fade' : 'slide_from_bottom', presentation: 'transparentModal', contentStyle: { backgroundColor: 'transparent' } }} />
             </Stack>
             <PageMini />
@@ -203,6 +205,7 @@ export default function RootLayout() {
             <BadgeWatch />
             <FriendNotesKeeper />
             <WidgetSync />
+            <PremiumAccount />
             <LogSheetHost />
             <WhatsNew />
             <UpdatePrompt />

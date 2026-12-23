@@ -24,6 +24,7 @@ import { openMenu } from '@/ui/menu';
 import { Rise, Tap, tick } from '@/ui/motion';
 import { Shimmer } from '@/ui/podcast';
 import { Button, Chip, Empty, Icon, Page, RoundButton, SectionHead, Settled, T } from '@/ui/parts';
+import { FriendBadge } from '@/ui/premium';
 import { safetyItems } from '@/ui/safety';
 import { C, F, GUTTER, R, fontFor, hasTamil } from '@/ui/theme';
 import { toast } from '@/ui/toast';
@@ -127,6 +128,7 @@ export default function FriendPage() {
         <T v="title" style={{ alignSelf: 'stretch', textAlign: 'center', marginTop: 6 }}>
           {f.name}
         </T>
+        <FriendBadge id={f.id} style={{ alignSelf: 'center' }} />
         {title ? (
           <T style={{ fontFamily: F.italic, fontSize: 20, lineHeight: 26, letterSpacing: 0, color: C.flame, alignSelf: 'stretch', textAlign: 'center', marginTop: -4 }}>{title}</T>
         ) : null}

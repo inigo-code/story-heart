@@ -77,6 +77,12 @@ const LIGHT = {
   /** Free, public domain: the one place green appears. */
   free: '#1F7A4D',
   freeSoft: '#E6F3EC',
+  /** Premium's gold, apart from the flame: its mark, and the choice and button on its own page. */
+  premium: '#FFC93C',
+  onPremium: '#1C1712',
+  premiumSoft: '#FFF2CC',
+  /** What went wrong and needs seeing to (a payment that didn't go through). */
+  danger: '#B3261E',
   /** White itself: type on a book's colour or a picture. The same at night. */
   white: '#FFFFFF',
   /** Paper: the ground of a kept quote, and the library's open-book spreads. */
@@ -112,6 +118,10 @@ const NIGHT: typeof LIGHT = {
   cream2: '#B3A595',
   free: '#5CC48D',
   freeSoft: '#12301F',
+  premium: '#FFC93C',
+  onPremium: '#1C1712',
+  premiumSoft: '#352A10',
+  danger: '#F2A097',
   white: '#FFFFFF',
   paper: '#1E1B16',
   paper2: '#17150F',

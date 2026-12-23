@@ -61,7 +61,21 @@ async function googleBooks(q: string): Promise<BookRef[]> {
 const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
 /** Books matching `q` from both sources, Open Library first, without repeats. Throws only if both fail. */
-export async function findBooks(q: string): Promise<BookRef[]> {
+export function findBooks(q: string): Promise<BookRef[]> {
+  const k = q.trim().toLowerCase();
+  const had = answers.get(k);
+  if (had) return had;
+  const now = askBooks(q);
+  if (answers.size > 60) answers.clear();
+  answers.set(k, now);
+  now.catch(() => answers.delete(k));
+  return now;
+}
+
+/** Answers kept while the app is open: letters typed and taken back, or a search come back to, show at once. */
+const answers = new Map<string, Promise<BookRef[]>>();
+
+async function askBooks(q: string): Promise<BookRef[]> {
   const term = q.trim();
   if (!term) return [];
   const tamil = /[஀-௿]/.test(term);

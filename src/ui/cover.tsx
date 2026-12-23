@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Image as Picture, Platform, StyleSheet, Text, View } from 'react-native';
 import Svg, { G, Path } from 'react-native-svg';
 
-import { bundledCover, pictureTone } from '../lib/covers';
+import { bundledCover, pictureTone, quickCover, toneKnown } from '../lib/covers';
 
 import { COVER_PICTURES } from './coverPictures';
 import { KINDS, PALETTE, shapePaths, tonesOf } from './coverShapes';
@@ -168,7 +168,13 @@ export function Cover({ width, title, author, uri, art, flat }: CoverProps) {
   const [failed, setFailed] = useState(false);
   const [wide, setWide] = useState(false);
   const local = uri ? bundledCover(uri) : undefined;
-  const source = local ?? (uri ? { uri } : undefined);
+  // The quick address first, then the one the cover was given with, then the design.
+  const quick = uri ? quickCover(uri) : undefined;
+  const [slow, setSlow] = useState(false);
+  const source = local ?? (uri ? { uri: slow ? uri : quick } : undefined);
+  // A cover from the web can take seconds: until it's here its place has the book's name on it, not a blank.
+  const [here, setHere] = useState(false);
+  const named = !!uri && !failed && !here && !local && !toneKnown(uri);
   const tamil = hasTamil(title);
   const fit = fitTitle(title, author, width, height);
   const picture = width <= PICTURE_UP_TO ? COVER_PICTURES[`${art.kind}|${art.bg}|${art.fg}`] : undefined;
@@ -180,8 +186,13 @@ export function Cover({ width, title, author, uri, art, flat }: CoverProps) {
     <>
         {uri && !failed ? (
           <>
+            {named ? (
+              <Text allowFontScaling={false} style={{ position: 'absolute', left: width * 0.09, right: width * 0.09, top: width * 0.1, fontFamily: fontFor(F.cover, title), fontSize: fs, lineHeight: fs * fit.lead, letterSpacing: tamil ? 0 : -0.02 * fs, color: 'rgba(246,239,230,0.82)' }}>
+                {title}
+              </Text>
+            ) : null}
             {/* Art wider than tall (a comic episode's picture) is shown whole, over a blur of itself, not cut to a strip. */}
-            <Image source={source} style={{ width, height }} contentFit="cover" cachePolicy="memory-disk" blurRadius={wide ? 18 : 0} transition={local ? 0 : 150} onLoad={(e) => setWide(e.source.width > e.source.height * 1.1)} onError={() => setFailed(true)} />
+            <Image source={source} style={{ width, height }} contentFit="cover" cachePolicy="memory-disk" blurRadius={wide ? 18 : 0} transition={local ? 0 : 150} onLoad={(e) => (setWide(e.source.width > e.source.height * 1.1), named && setHere(true))} onError={() => (!slow && quick !== uri ? setSlow(true) : setFailed(true))} />
             {wide ? <Image source={source} style={StyleSheet.absoluteFill} contentFit="contain" /> : null}
           </>
         ) : (

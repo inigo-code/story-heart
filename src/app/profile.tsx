@@ -7,17 +7,23 @@ import { sizeLabel, useDownloads } from '@/lib/downloads';
 import { useEpisodes } from '@/lib/episodes';
 import { unseen, useFriends } from '@/lib/friends';
 import { badgeId } from '@/lib/growth';
+import { useLists } from '@/lib/lists';
 import { useProfile } from '@/lib/profile';
-import { useProgress } from '@/lib/progress';
+import { dayKey, useProgress } from '@/lib/progress';
+import { useSettings } from '@/lib/settings';
+import { finishedIn, hoursLabel, periodOf } from '@/lib/stats';
 import { accountsOn, useSync } from '@/lib/sync';
-import { Avatar } from '@/ui/avatar';
 import { BadgeCase } from '@/ui/badges';
 import { MyFavourites } from '@/ui/favs';
-import { Rise, Tap } from '@/ui/motion';
-import { Group, Icon, Page, RoundButton, Row, SectionHead, T } from '@/ui/parts';
-import { C, GUTTER, R } from '@/ui/theme';
+import { Rise } from '@/ui/motion';
+import { DoorTile, ReaderCard, RecapMini, TileFan, WeekBars } from '@/ui/readerCard';
+import { FriendFace } from '@/ui/friends';
+import { Sudar } from '@/ui/sudar';
+import { Group, Icon, Page, RoundButton, Row, SectionHead } from '@/ui/parts';
+import { BLOCKS, C, GUTTER, R } from '@/ui/theme';
 
-// You: the reader's name, numbers, badges and favourites, then Statistics, Recap, Friends and their books. What can be
+// You: the reader's card (name, numbers and the year's goal), badges and favourites, then tiles for Statistics, Recap,
+// their lists and Friends, and their books. What can be
 // changed is on a page of its own, Settings, behind the gear (Inigo, 2026-12-22: it was all on this one long page).
 
 export default function Profile() {
@@ -25,19 +31,31 @@ export default function Profile() {
   const sync = useSync();
   const diary = useDiary();
   const downloads = useDownloads();
+  const lists = useLists();
   const me = useProfile();
   const friendState = useFriends();
   const fresh = sync.email ? unseen(friendState) : 0;
   const episodes = useEpisodes();
   // Books and episodes, as the Downloads page adds them up.
   const downloaded = downloads.total + episodes.total;
-  const { total, streak } = useProgress();
+  const { total, streak, days } = useProgress();
+  const { goal } = useSettings();
   const read = diary.on('read').length;
   const minutes = Math.round(total);
-  const stats = [
-    { n: read.toLocaleString('en-IN'), label: read === 1 ? 'book read' : 'books read' },
-    { n: minutes.toLocaleString('en-IN'), label: minutes === 1 ? 'minute' : 'minutes' },
-    { n: String(streak), label: 'day streak' },
+  const hours = Math.floor(minutes / 60);
+  const now = new Date();
+  const year = periodOf('year');
+  const done = finishedIn(diary.all, year.start, year.end).length;
+  const first = Math.min(...diary.all.map((e) => e.addedAt));
+  // The books at the card's corner: those being read, then the last ones finished.
+  const last = [...diary.on('reading'), ...diary.on('read')].sort((a, b) => Number(b.shelf === 'reading') - Number(a.shelf === 'reading') || b.updatedAt - a.updatedAt).map((e) => e.book);
+  const week = Array.from({ length: 7 }, (_, k) => days[dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6 + k))] ?? 0);
+  const month = periodOf('month');
+  const monthMinutes = Object.entries(days).reduce((sum, [d, m]) => sum + (d.startsWith(dayKey(now).slice(0, 7)) ? m : 0), 0);
+  const numbers = [
+    { n: read.toLocaleString('en-IN'), label: read === 1 ? 'book read' : 'books read', onPress: () => router.push({ pathname: '/shelf', params: { s: 'read' } }) },
+    hours >= 10 ? { n: hours.toLocaleString('en-IN'), label: 'hours', onPress: () => router.push('/stats') } : { n: minutes.toLocaleString('en-IN'), label: minutes === 1 ? 'minute' : 'minutes', onPress: () => router.push('/stats') },
+    { n: String(streak), label: 'day streak', onPress: () => router.push('/streak') },
   ];
   // The badges worn on the profile, then the latest ones; places still empty show, in clay, what's closest to being won.
   const badges = useBadges();
@@ -45,35 +63,17 @@ export default function Profile() {
   const worn = badges.worn.map((id) => standing.find((b) => badgeId(b.family, b.n) === id)).filter((b) => !!b);
   const showing = [...new Set([...worn, ...badges.latest, ...badges.next.slice(1)])].slice(0, 3);
   return (
-    <Page title="You" actions={<RoundButton name="settings" label="Settings" onPress={() => router.push('/settings')} />}>
-      <Rise i={0}>
-        <Tap
-          onPress={() => router.push('/profile-edit')}
-          accessibilityRole="button"
-          accessibilityLabel="Edit your profile"
-          scale={0.98}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: GUTTER, paddingVertical: 4, marginBottom: 16 }}>
-          <Avatar uri={me.photo} name={me.name} size={72} />
-          <View style={{ flex: 1, gap: 2 }}>
-            <T v="title" numberOfLines={2}>
-              {me.name || 'Add your name'}
-            </T>
-            <T v="meta" color={C.ink2} numberOfLines={2}>
-              {me.bio || (me.name ? 'Add a line about what you love to read' : 'And a photo, for Home and your friends')}
-            </T>
-          </View>
-          <Icon name="edit" size={20} color={C.mute} />
-        </Tap>
-      </Rise>
-      <Rise i={1} style={{ flexDirection: 'row', gap: 10, paddingHorizontal: GUTTER }}>
-        {stats.map((x) => (
-          <View key={x.label} style={{ flex: 1, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, borderRadius: R.card, paddingVertical: 16, alignItems: 'center' }}>
-            <T v="numeral">{x.n}</T>
-            <T v="small" color={C.ink2} style={{ textAlign: 'center', paddingHorizontal: 6 }}>
-              {x.label}
-            </T>
-          </View>
-        ))}
+    <Page barTitle="You" actions={<RoundButton name="settings" label="Settings" onPress={() => router.push('/settings')} />}>
+      <Rise i={0} style={{ marginTop: 4 }}>
+        <ReaderCard
+          name={me.name}
+          bio={me.bio}
+          photo={me.photo}
+          since={Number.isFinite(first) ? new Date(first).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) : undefined}
+          books={last}
+          numbers={numbers}
+          goal={goal ? { done, of: goal, year: now.getFullYear() } : undefined}
+        />
       </Rise>
 
       <Rise i={1} style={{ marginTop: 12 }}>
@@ -84,13 +84,31 @@ export default function Profile() {
         <MyFavourites />
       </Rise>
 
-      <Rise i={2} style={{ marginTop: 26 }}>
-        <SectionHead title="Reading" />
-        <Group style={{ marginTop: 12 }}>
-          <Row icon="bar-chart" title="Statistics" sub="Books, pages, minutes and streaks" onPress={() => router.push('/stats')} divider={false} />
-          <Row icon="auto-awesome" title="Recap" sub="Your month or year, as a picture to share" onPress={() => router.push('/recap')} />
-          {accountsOn ? <Row icon="group" title="Friends" sub={fresh ? `${fresh} new for you` : 'Read along with the people you add'} onPress={() => router.push('/friends')} /> : null}
-        </Group>
+      <Rise i={2} style={{ marginTop: 30, flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: GUTTER }}>
+        <DoorTile title="Statistics" line={week.some(Boolean) ? `${hoursLabel(week.reduce((a, b) => a + b, 0))} in seven days` : 'Books, pages, minutes and streaks'} onPress={() => router.push('/stats')}>
+          <WeekBars days={week} />
+        </DoorTile>
+        <DoorTile title="Recap" line="A picture of your month to share" block={0} onPress={() => router.push('/recap')}>
+          <RecapMini month={month.start.toLocaleDateString('en-IN', { month: 'long' })} hours={monthMinutes >= 90 ? `${Math.round(monthMinutes / 60)} hours` : monthMinutes >= 1 ? `${Math.round(monthMinutes)} min` : 'So far'} color={BLOCKS[0].fg} />
+        </DoorTile>
+        <DoorTile title="Your lists" line={lists.length ? lists.map((l) => l.name).join(', ') : 'Books that belong together'} block={3} onPress={() => router.push('/lists')}>
+          {lists[0]?.books.length ? <TileFan books={lists[0].books} /> : <Icon name="format-list-bulleted" size={40} color={BLOCKS[3].fg} />}
+        </DoorTile>
+        {accountsOn ? (
+          <DoorTile title="Friends" line={fresh ? `${fresh} new for you` : 'Read along with people you know'} onPress={() => router.push('/friends')}>
+            {friendState.friends.length ? (
+              <View style={{ flexDirection: 'row' }}>
+                {friendState.friends.slice(0, 4).map((f, k) => (
+                  <View key={f.id} style={{ marginLeft: k ? -14 : 0, borderRadius: R.pill, borderWidth: 2, borderColor: C.card }}>
+                    <FriendFace f={f} size={46} />
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <Sudar size={72} mood="glad" />
+            )}
+          </DoorTile>
+        ) : null}
       </Rise>
 
       <Rise i={3} style={{ marginTop: 26 }}>

@@ -21,6 +21,7 @@ import { Book3D } from '@/ui/book3d';
 import { tintOf, toneOf } from '@/ui/cover';
 import { SHELF_ICON, chooseShelf } from '@/ui/diary';
 import { listenTo } from '@/ui/listen';
+import { chooseList } from '@/ui/lists';
 import { openMenu, type MenuItem } from '@/ui/menu';
 import { Grow, Rise, Tap, tick } from '@/ui/motion';
 import { BookFriends, TogetherCard, friendItems } from '@/ui/friends';
@@ -143,6 +144,7 @@ export default function BookPage() {
     const items: MenuItem[] = [
       { icon: 'ios-share' as const, label: 'Share this book', onPress: () => void Share.share({ message: `${b.title}, by ${by}. Free to read in Story Heart.` }).catch(() => {}) },
       { icon: e ? SHELF_ICON[e.shelf] : ('bookmark-add' as const), label: e ? 'Change its shelf' : 'Add to a shelf', onPress: () => chooseShelf(ref) },
+      { icon: 'playlist-add' as const, label: 'Put it on a list', onPress: () => chooseList(router, ref) },
     ];
     if ((b.epub || b.pages) && !b.mine)
       items.push(

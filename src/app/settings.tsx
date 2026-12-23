@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 
+import { useExtraAccess } from '@/lib/extras';
 import { setSettings, useSettings } from '@/lib/settings';
 import { timeLabel } from '@/lib/stats';
 import { accountsOn, useSync } from '@/lib/sync';
@@ -25,6 +26,7 @@ export default function Settings() {
   const router = useRouter();
   const s = useSettings();
   const sync = useSync();
+  const access = useExtraAccess();
   // The day's reading goal, chosen here (it once sent the reader back through the welcome to change it).
   const chooseDaily = () =>
     openMenu('Daily reading', [
@@ -111,6 +113,16 @@ export default function Settings() {
           <Row icon="backup" title="Backup" sub="Save your diary to a file, or open one" onPress={() => router.push('/backup')} />
         </Group>
       </Rise>
+
+      {/* Only where it can be bought, or is already the reader's (lib/extras.ts). */}
+      {access !== 'hidden' ? (
+        <Rise i={3} style={{ marginTop: 26 }}>
+          <Group>
+            <Row icon="auto-awesome" title="Story Heart Premium" sub={access === 'open' ? 'Yours. Thank you.' : 'A few extras, and it keeps the app going'} onPress={() => router.push('/premium')} divider={false} />
+            <Row icon="favorite-border" title="Support Heart Apps" sub="A badge beside your name, or a chai" onPress={() => router.push('/support')} />
+          </Group>
+        </Rise>
+      ) : null}
 
       <Rise i={3} style={{ marginTop: 26 }}>
         <Group>

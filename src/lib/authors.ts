@@ -2,10 +2,11 @@ import type { Entry } from './diary';
 import type { FavAuthor } from './favs';
 import { fetchIn, UA } from './net';
 
-// Authors, for the reader's favourites: those of the books in the diary first, then any author from Open Library (open
-// data, no key; only the name searched is sent), with a photo when it has one.
+// Authors, for the reader's favourites: those of the books in the diary first, then the library's own writers
+// (freeSearch.ts), then any author from Open Library (open data, no key; only the name searched is sent). Their photos
+// come by name from Wikipedia (authorPhotos.ts), and from Open Library where it has none.
 
-const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
+export const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
 const NOBODY = /^(various|unknown|anonymous|anon|பல்வேறு|பலர்)/i;
 
 /** The authors of the diary's books, the best loved first: by stars, then by how many of theirs were read. */
@@ -26,28 +27,48 @@ export function diaryAuthors(entries: Entry[]): { name: string; books: number }[
 /** An author by name alone (from the diary), before Open Library has been asked. */
 export const authorNamed = (name: string): FavAuthor => ({ key: `name:${norm(name)}`, name });
 
-type Doc = { key?: string; name?: string; work_count?: number; top_work?: string };
+type Doc = { key?: string; name?: string; alternate_names?: string[]; work_count?: number; top_work?: string };
 export type FoundAuthor = FavAuthor & { known?: string };
 
 const photoOf = (key: string) => `https://covers.openlibrary.org/a/olid/${key}-M.jpg?default=false`;
 
-/** Authors by name, the most published first among those that match. */
-export async function findAuthors(q: string): Promise<FoundAuthor[]> {
-  const res = await fetchIn(`https://openlibrary.org/search/authors.json?q=${encodeURIComponent(q.trim())}&limit=20`, { headers: UA });
-  if (!res.ok) throw new Error(`authors ${res.status}`);
-  const docs = ((await res.json()) as { docs?: Doc[] }).docs ?? [];
-  const seen = new Set<string>();
-  return docs
-    .filter((d) => d.key && d.name && (d.work_count ?? 0) > 0)
-    .sort((a, b) => (b.work_count ?? 0) - (a.work_count ?? 0))
-    .filter((d) => !seen.has(norm(d.name!)) && !!seen.add(norm(d.name!)))
-    .map((d) => ({ key: d.key!, name: d.name!, photo: photoOf(d.key!), known: d.top_work }));
+/** "Murakami, Shigeyoshi" the way it's said. */
+const saidOf = (name: string) => name.trim().replace(/^([^,]+), ([^,]+)$/, '$2 $1').replace(/\s+/g, ' ');
+
+/** The name to show: Open Library keeps some in their own script (村上春樹), where the reader typed another. */
+function nameIn(d: Doc, q: string): string {
+  const own = saidOf(d.name!);
+  const latin = /^[\p{Script=Latin}\P{L}]+$/u;
+  if (!latin.test(q) || latin.test(own)) return own;
+  const words = norm(q).split(' ');
+  const said = (d.alternate_names ?? []).map(saidOf).filter((n) => latin.test(n) && !/\d/.test(n) && !/\p{Lu}{3}/u.test(n));
+  return said.find((n) => words.every((w) => norm(n).includes(w)) && n.includes(' ')) ?? said[0] ?? own;
 }
 
-/** The photo of an author known by name, when Open Library has exactly that author with one; else nothing. */
-export async function authorPhoto(name: string): Promise<string | undefined> {
-  const hit = (await findAuthors(name)).find((a) => norm(a.name) === norm(name));
-  if (!hit?.photo) return undefined;
-  const res = await fetchIn(hit.photo, { headers: UA });
-  return res.ok ? hit.photo : undefined;
+const answers = new Map<string, Promise<FoundAuthor[]>>();
+
+/** Authors by name, the most published first among those that match. An answer is kept while the app is open. */
+export function findAuthors(q: string): Promise<FoundAuthor[]> {
+  const k = norm(q);
+  const had = answers.get(k);
+  if (had) return had;
+  const now = askAuthors(q);
+  if (answers.size > 60) answers.clear();
+  answers.set(k, now);
+  now.catch(() => answers.delete(k));
+  return now;
+}
+
+async function askAuthors(q: string): Promise<FoundAuthor[]> {
+  const res = await fetchIn(`https://openlibrary.org/search/authors.json?q=${encodeURIComponent(q.trim())}&limit=20`, { headers: UA });
+  if (!res.ok) throw new Error(`authors ${res.status}`);
+  const docs = (((await res.json()) as { docs?: Doc[] }).docs ?? []).map((d) => (d.name ? { ...d, name: nameIn(d, q) } : d));
+  const seen = new Set<string>();
+  const found = docs
+    .filter((d) => d.key && d.name && (d.work_count ?? 0) > 0)
+    .sort((a, b) => (b.work_count ?? 0) - (a.work_count ?? 0))
+    .filter((d) => !seen.has(norm(d.name!)) && !!seen.add(norm(d.name!)));
+  // A well-known name brings many slips of it with a single book each: left out when there are enough others.
+  const known = found.filter((d) => (d.work_count ?? 0) > 2);
+  return (known.length >= 4 ? known : found).map((d) => ({ key: d.key!, name: d.name!, photo: photoOf(d.key!), known: d.top_work }));
 }

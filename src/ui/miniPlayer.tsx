@@ -13,7 +13,7 @@ import { book as findBook } from '@/lib/catalog';
 import { fractionOf, seekBy, stop, toggle, usePlayerQuiet, usePlayerWith } from '@/lib/player';
 import { sized } from '@/lib/podcasts';
 import { BookCover } from '@/ui/books';
-import { Tap, tick } from '@/ui/motion';
+import { Tap, TapCard, tick } from '@/ui/motion';
 import { Icon, T, useMiniRoom } from '@/ui/parts';
 import { C, R } from '@/ui/theme';
 
@@ -39,23 +39,25 @@ export function MiniPlayer({ ink, light }: { ink: string; light: string }) {
   const part = item.tracks.length > 1 ? item.tracks[s.index]?.title : item.by;
   return (
     <Animated.View entering={FadeInDown.duration(220).reduceMotion(ReduceMotion.System)} exiting={FadeOutDown.duration(160).reduceMotion(ReduceMotion.System)} style={{ marginBottom: 8 }}>
-      <Tap
+      <TapCard
         onPress={() => {
           tick();
           router.push('/player');
         }}
-        accessibilityRole="button"
         accessibilityLabel={`${item.title}, ${part ?? ''}. Open the player`}
         scale={0.98}
         style={{ minHeight: MINI_HEIGHT, borderRadius: R.card, backgroundColor: ink, flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 10, paddingRight: 6, overflow: 'hidden' }}>
-        {b ? <BookCover b={b} width={30} flat /> : item.art ? <Image source={{ uri: sized(item.art, 40) }} style={{ width: 40, height: 40, borderRadius: R.xs }} contentFit="cover" cachePolicy="memory-disk" /> : <View style={{ width: 30, height: 45, borderRadius: R.xs, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}><Icon name="podcasts" size={18} color={light} /></View>}
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <T v="control" color={light} numberOfLines={1} maxFontSizeMultiplier={1.5}>
-            {item.title}
-          </T>
-          <T v="small" color="rgba(251,243,226,0.62)" numberOfLines={1} maxFontSizeMultiplier={1.5}>
-            {part ?? ''}
-          </T>
+        {/* Seen through to the card's own tap area, which lies behind. */}
+        <View pointerEvents="none" style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          {b ? <BookCover b={b} width={30} flat /> : item.art ? <Image source={{ uri: sized(item.art, 40) }} style={{ width: 40, height: 40, borderRadius: R.xs }} contentFit="cover" cachePolicy="memory-disk" /> : <View style={{ width: 30, height: 45, borderRadius: R.xs, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}><Icon name="podcasts" size={18} color={light} /></View>}
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <T v="control" color={light} numberOfLines={1} maxFontSizeMultiplier={1.5}>
+              {item.title}
+            </T>
+            <T v="small" color="rgba(251,243,226,0.62)" numberOfLines={1} maxFontSizeMultiplier={1.5}>
+              {part ?? ''}
+            </T>
+          </View>
         </View>
         {big ? null : (
           <Tap onPress={() => seekBy(-10)} accessibilityRole="button" accessibilityLabel="Back 10 seconds" scale={0.88} style={{ width: 40, height: 46, alignItems: 'center', justifyContent: 'center' }}>
@@ -95,7 +97,7 @@ export function MiniPlayer({ ink, light }: { ink: string; light: string }) {
           </Animated.View>
         )}
         <Hairline />
-      </Tap>
+      </TapCard>
     </Animated.View>
   );
 }

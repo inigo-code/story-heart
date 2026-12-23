@@ -8,7 +8,7 @@ import { syncable, touch } from './sync';
 // and one line they love. Synced as `favs:me`; friends see them through the server's own function, as the reader shares
 // them (supabase/friends3.sql).
 
-export type FavAuthor = { key: string; name: string; photo?: string };
+export type FavAuthor = { key: string; name: string; photo?: string; /** Who took the photo, and its licence. */ credit?: string };
 export type FavShow = { id: string; title: string; author?: string; image?: string };
 export type FavLine = { id: string; text: string; title: string; authors?: string };
 export type Favs = { books: BookRef[]; authors: FavAuthor[]; shows: FavShow[]; line?: FavLine | null };
@@ -80,8 +80,8 @@ export function firstFav(kind: FavKind, id: string) {
 }
 
 /** The photo of a favourite author, once found. */
-export function setAuthorPhoto(key: string, photo: string) {
-  if (value.authors.some((a) => a.key === key && a.photo !== photo)) save({ ...value, authors: value.authors.map((a) => (a.key === key ? { ...a, photo } : a)) });
+export function setAuthorPhoto(key: string, photo: string, credit?: string) {
+  if (value.authors.some((a) => a.key === key && (a.photo !== photo || a.credit !== credit))) save({ ...value, authors: value.authors.map((a) => (a.key === key ? { ...a, photo, credit } : a)) });
 }
 
 export const setFavLine = (line: FavLine | null) => save({ ...value, line });

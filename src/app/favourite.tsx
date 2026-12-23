@@ -1,16 +1,21 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Platform, TextInput, View } from 'react-native';
 
-import { authorNamed, authorPhoto, diaryAuthors, findAuthors, type FoundAuthor } from '@/lib/authors';
+import { photoFor, usePhotos, wantPhotos } from '@/lib/authorPhotos';
+import { authorNamed, diaryAuthors, findAuthors, norm, type FoundAuthor } from '@/lib/authors';
 import { findBooks } from '@/lib/booksearch';
-import { useDiary, type BookRef } from '@/lib/diary';
-import { MOST, addFav, setAuthorPhoto, setFavLine, useFavs, type FavAuthor, type FavKind } from '@/lib/favs';
+import { fromCatalog, useDiary, type BookRef } from '@/lib/diary';
+import { searchBooks, searchWriters } from '@/lib/freeSearch';
+import { MOST, addFav, setFavLine, useFavs, type FavAuthor, type FavKind } from '@/lib/favs';
 import { friendById } from '@/lib/friends';
+import { LIST_BOOKS, putOnList, takeOffList, useLists } from '@/lib/lists';
 import { following, knownShow, searchShows, type Show } from '@/lib/podcasts';
+import { useSettings } from '@/lib/settings';
 import { Avatar } from '@/ui/avatar';
 import { LineSlip, slim } from '@/ui/favs';
 import { sendTo } from '@/ui/friends';
+import { countOf } from '@/ui/lists';
 import { Tap, tick } from '@/ui/motion';
 import { Button, Icon, Page, T } from '@/ui/parts';
 import { Artwork } from '@/ui/podcast';
@@ -19,15 +24,16 @@ import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
 // Choosing a favourite: the reader's own books, authors, podcasts or kept lines first, and any other by its name. The
-// same page chooses a book to send to a friend (`kind=send`, `to`). `at`: the favourite it takes the place of.
+// same page chooses a book to send to a friend (`kind=send`, `to`) and the books of a list (`kind=list`, `to`), many at a time. `at`: the favourite it takes the place of.
 
-type Kind = FavKind | 'line' | 'send';
+type Kind = FavKind | 'line' | 'send' | 'list';
 
 const WORDS: Record<Kind, { title: string; ask: string; mine: string; none: string }> = {
   books: { title: 'A favourite book', ask: 'Any book or author', mine: 'From your shelves', none: 'Search for a book you love. Your own books will be here too, once they’re on your shelves.' },
   authors: { title: 'A favourite author', ask: 'Any author', mine: 'From your shelves', none: 'Search for an author you love. The authors of your books will be here too.' },
   shows: { title: 'A favourite podcast', ask: 'Any podcast', mine: 'The ones you follow', none: 'Search for a podcast you love. The ones you follow will be here too.' },
   line: { title: 'A favourite line', ask: 'Search your quotes', mine: 'From your quotes', none: 'Keep a line in Quotes first, then choose it here.' },
+  list: { title: 'Add books', ask: 'Any book or author', mine: 'From your shelves', none: 'Search for any book by its name. Your own books will be here too, once they’re on your shelves.' },
   send: { title: 'Send a book', ask: 'Any book or author', mine: 'From your shelves', none: 'Search for the book you have in mind.' },
 };
 
@@ -40,12 +46,15 @@ export default function Favourite() {
   const router = useRouter();
   const { all, quotes } = useDiary();
   const f = useFavs();
-  const friend = p.to ? friendById(p.to) : undefined;
+  const list = useLists().find((l) => kind === 'list' && l.id === p.to);
+  const friend = p.to && !list ? friendById(p.to) : undefined;
   const [q, setQ] = useState('');
   const [found, setFound] = useState<{ q: string; books?: BookRef[]; authors?: FoundAuthor[]; shows?: Show[]; failed?: boolean } | null>(null);
   const term = q.trim();
   const low = term.toLowerCase();
-  const isBook = kind === 'books' || kind === 'send';
+  const settled = useDeferredValue(term);
+  const { langs } = useSettings();
+  const isBook = kind === 'books' || kind === 'send' || kind === 'list';
 
   useEffect(() => {
     if (term.length < 2 || kind === 'line') return;
@@ -78,32 +87,49 @@ export default function Favourite() {
     done();
   };
   const putAuthor = (a: FoundAuthor) => {
-    const { known: _, ...x } = a;
-    put('authors', x);
-    // From the diary only a name is known: the photo follows when there is one.
-    if (!x.photo) authorPhoto(x.name).then((photo) => photo && setAuthorPhoto(x.key, photo), () => {});
+    // The photo and its credit follow on the profile when they aren't here yet (MyFavourites).
+    put('authors', { key: a.key, name: a.name, photo: photoFor(a.name) ?? a.photo });
   };
   const chooseBook = (b: BookRef) => {
     if (kind === 'books') return put('books', slim(b));
+    if (list) {
+      tick();
+      // A second tap takes it off again: the page stays, so several can be chosen.
+      if (list.books.some((x) => x.key === b.key)) return void takeOffList(list.id, b.key);
+      if (!putOnList(list.id, b)) toast(`${list.name} is full, with ${LIST_BOOKS} books.`, undefined, 'info');
+      return;
+    }
     if (friend) sendTo(friend, b, done);
   };
 
+  const isOn = (b: BookRef) => (list ? list.books : kind === 'books' ? f.books : []).some((x) => x.key === b.key);
   const mineBooks = books.filter(({ b }) => !low || has(`${b.title} ${b.authors}`, low)).slice(0, low ? 8 : 60);
+  usePhotos();
   const mineAuthors = authors.filter((a) => !low || has(a.name, low)).slice(0, low ? 8 : 60);
   const mineShows = shows.filter((s) => !low || has(`${s.title} ${s.author}`, low)).slice(0, low ? 8 : 60);
   const mineLines = kind === 'line' ? quotes.filter((x) => !low || has(`${x.text} ${x.book.title}`, low)).slice(0, 60) : [];
   const now = found?.q === term && term.length >= 2 ? found : null;
+  // The library's own answers, from the phone: here before a connection has been asked for anything.
+  const freeBooks = useMemo(() => (isBook && settled.length >= 2 ? searchBooks(langs, settled).slice(0, 12).map(fromCatalog) : []), [isBook, settled, langs]);
+  const freeWriters = useMemo((): FoundAuthor[] => (kind === 'authors' && settled.length >= 2 ? searchWriters(settled).map((w) => authorNamed(w.name)) : []), [kind, settled]);
+  const titled = (b: BookRef) => `${norm(b.title)}|${norm(b.authors.split(/[,(]/)[0] ?? '')}`;
+  const here = new Set([...mineBooks.map((m) => titled(m.b)), ...freeBooks.map(titled)]);
+  const theirs = new Set([...mineAuthors, ...freeWriters].map((a) => norm(a.name)));
   const others = {
-    books: (now?.books ?? []).filter((b) => !mineBooks.some((m) => m.b.key === b.key)),
-    authors: (now?.authors ?? []).filter((a) => !mineAuthors.some((m) => m.name.toLowerCase() === a.name.toLowerCase())),
+    books: [...freeBooks.filter((b) => !mineBooks.some((m) => m.b.key === b.key)), ...(now?.books ?? []).filter((b) => !here.has(titled(b)))],
+    authors: [...freeWriters.filter((a) => !mineAuthors.some((m) => norm(m.name) === norm(a.name))), ...(now?.authors ?? []).filter((a) => !theirs.has(norm(a.name)))],
     shows: (now?.shows ?? []).filter((s) => !mineShows.some((m) => m.id === s.id)),
   };
+  const faces = [...mineAuthors, ...others.authors].map((a) => a.name).join('|');
+  useEffect(() => {
+    if (faces) wantPhotos(faces.split('|'));
+  }, [faces]);
   const mine = mineBooks.length + mineAuthors.length + mineShows.length + mineLines.length;
   const more = others.books.length + others.authors.length + others.shows.length;
   const looking = term.length >= 2 && kind !== 'line' && !now;
 
   return (
-    <Page title={friend ? `A book for ${friend.name.split(' ')[0]}` : w.title}>
+    <Page title={friend ? `A book for ${friend.name.split(' ')[0]}` : w.title} sub={list ? `${list.name} · ${countOf(list.books.length)}` : undefined}>
       <View style={{ marginHorizontal: GUTTER, minHeight: 52, borderRadius: R.pill, backgroundColor: C.band, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 10 }}>
         <Icon name="search" size={21} color={C.ink2} />
         <TextInput
@@ -123,12 +149,12 @@ export default function Favourite() {
       {mine ? <Head label={w.mine} /> : null}
       <View style={{ paddingHorizontal: GUTTER, gap: kind === 'line' ? 12 : 4 }}>
         {mineBooks.map(({ b, stars }) => (
-          <BookLine key={b.key} b={b} on={kind === 'books' && f.books.some((x) => x.key === b.key)} stars={stars} onPress={() => chooseBook(b)} />
+          <BookLine key={b.key} b={b} on={isOn(b)} list={!!list} stars={stars} onPress={() => chooseBook(b)} />
         ))}
         {mineAuthors.map((a) => (
           <Line
             key={a.name}
-            face={<Avatar name={a.name} size={48} />}
+            face={<Avatar uri={photoFor(a.name)} name={a.name} size={48} />}
             title={a.name}
             sub={a.books === 1 ? 'One book on your shelves' : `${a.books} books on your shelves`}
             on={f.authors.some((x) => x.name.toLowerCase() === a.name.toLowerCase())}
@@ -157,10 +183,10 @@ export default function Favourite() {
       {more ? <Head label={mine ? 'Everywhere else' : 'Found'} /> : null}
       <View style={{ paddingHorizontal: GUTTER, gap: 4 }}>
         {others.books.map((b) => (
-          <BookLine key={b.key} b={b} on={kind === 'books' && f.books.some((x) => x.key === b.key)} onPress={() => chooseBook(b)} />
+          <BookLine key={b.key} b={b} on={isOn(b)} list={!!list} onPress={() => chooseBook(b)} />
         ))}
         {others.authors.map((a) => (
-          <Line key={a.key} face={<Avatar uri={a.photo} name={a.name} size={48} />} title={a.name} sub={a.known ? `Wrote ${a.known}` : 'Author'} on={f.authors.some((x) => x.key === a.key)} onPress={() => putAuthor(a)} />
+          <Line key={a.key} face={<Avatar uri={faceOf(a)} name={a.name} size={48} />} title={a.name} sub={a.known ? `Wrote ${a.known}` : 'Author'} on={f.authors.some((x) => x.key === a.key)} onPress={() => putAuthor(a)} />
         ))}
         {others.shows.map((s) => (
           <ShowLine key={s.id} s={s} on={f.shows.some((x) => x.id === s.id)} onPress={() => put('shows', { id: s.id, title: s.title, author: s.author, image: s.image })} />
@@ -184,15 +210,19 @@ export default function Favourite() {
   );
 }
 
+/** Wikipedia's photo, or Open Library's once Wikipedia is known to have none. */
+const faceOf = (a: FoundAuthor) => photoFor(a.name) ?? (photoFor(a.name) === null ? a.photo : undefined);
+
 const Head = ({ label }: { label: string }) => (
   <T v="label" style={{ paddingHorizontal: GUTTER, marginTop: 24, marginBottom: 8 }}>
     {label}
   </T>
 );
 
-function Line({ face, title, sub, on, onPress }: { face: React.ReactNode; title: string; sub: string; on: boolean; onPress: () => void }) {
+/** `list`: a book of a list, ticked, and taken off by a second tap. */
+function Line({ face, title, sub, on, list, onPress }: { face: React.ReactNode; title: string; sub: string; on: boolean; list?: boolean; onPress: () => void }) {
   return (
-    <Tap onPress={onPress} disabled={on} accessibilityRole="button" accessibilityLabel={`${title}. ${sub}`} accessibilityState={{ selected: on, disabled: on }} scale={0.99} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 8, minHeight: 64 }}>
+    <Tap onPress={onPress} disabled={on && !list} accessibilityRole={list ? 'checkbox' : 'button'} accessibilityLabel={`${title}. ${sub}`} accessibilityState={list ? { checked: on } : { selected: on, disabled: on }} scale={0.99} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 8, minHeight: 64 }}>
       {face}
       <View style={{ flex: 1, gap: 2 }}>
         <T v="bodyM" numberOfLines={2}>
@@ -202,13 +232,13 @@ function Line({ face, title, sub, on, onPress }: { face: React.ReactNode; title:
           {sub}
         </T>
       </View>
-      {on ? <Icon name="favorite" size={22} color={C.flame} filled /> : null}
+      {list ? <Icon name={on ? 'check-circle' : 'add-circle-outline'} size={24} color={on ? C.flame : C.mute} filled={on} /> : on ? <Icon name="favorite" size={22} color={C.flame} filled /> : null}
     </Tap>
   );
 }
 
-const BookLine = ({ b, on, stars, onPress }: { b: BookRef; on: boolean; stars?: number; onPress: () => void }) => (
-  <Line face={<RefCover b={b} width={44} flat />} title={b.title} sub={[b.authors.split(',')[0], stars ? `${stars}★` : b.year].filter(Boolean).join(' · ')} on={on} onPress={onPress} />
+const BookLine = ({ b, on, list, stars, onPress }: { b: BookRef; on: boolean; list?: boolean; stars?: number; onPress: () => void }) => (
+  <Line face={<RefCover b={b} width={44} flat />} title={b.title} sub={[b.authors.split(',')[0], stars ? `${stars}★` : b.year].filter(Boolean).join(' · ')} on={on} list={list} onPress={onPress} />
 );
 
 const ShowLine = ({ s, on, onPress }: { s: Show; on: boolean; onPress: () => void }) => <Line face={<Artwork show={s} size={48} />} title={s.title} sub={s.author || 'Podcast'} on={on} onPress={onPress} />;

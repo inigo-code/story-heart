@@ -4,9 +4,10 @@ import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { INTEREST_GROUPS, allBooks, booksIn, hayOf, nearness, plainText, wordsAlone } from '@/lib/catalog';
+import { INTEREST_GROUPS, booksIn } from '@/lib/catalog';
+import { searchBooks } from '@/lib/freeSearch';
 import { useSettings } from '@/lib/settings';
-import type { Book, Lang } from '@/lib/catalog';
+import type { Book } from '@/lib/catalog';
 import { findBooks } from '@/lib/booksearch';
 import { fromCatalog, remember } from '@/lib/diary';
 import type { BookRef } from '@/lib/diary';
@@ -23,28 +24,6 @@ import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
 // kind of book); then the reader's own libraries (their catalogues and Audiobookshelf servers); then any book in
 // print, from Open Library and Google Books, to put on a shelf; and, for a book no one lists, Add by hand. Before
 // typing, the kinds of book to browse.
-
-/** The free books matching `q`. A story in both languages comes once: in English, or in Tamil when only that matches. */
-function searchBooks(langs: readonly Lang[], q: string) {
-  const words = plainText(q).split(/\s+/).filter(Boolean);
-  const found = allBooks().filter((b) => langs.includes(b.lang) && words.every((w) => hayOf(b).includes(w)));
-  // The nearest first, and among equals the most read, which is how the library stands.
-  const asked = wordsAlone(q);
-  const near: Book[][] = [];
-  for (const b of found) (near[nearness(b, asked, words)] ??= []).push(b);
-  const hits = near.flat();
-  const ids = new Set(hits.filter((b) => b.other && b.lang === 'en').map((b) => b.id));
-  // A comic of eighty issues comes as its first one, which leads to the rest, unless a number is asked for.
-  const comics = new Set<string>();
-  const numbered = words.some((w) => /^\d+$/.test(w));
-  return hits.filter((b) => {
-    if (b.lang === 'ta' && b.other && ids.has(b.other)) return false;
-    if (!b.series || numbered) return true;
-    if (comics.has(b.series)) return false;
-    comics.add(b.series);
-    return true;
-  });
-}
 
 /** Any book matching `q`, asked for once the reader pauses typing. */
 function useFound(q: string) {

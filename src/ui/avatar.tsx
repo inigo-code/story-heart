@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { initials } from '@/lib/profile';
 
@@ -14,10 +14,19 @@ export function Avatar({ uri, name, size = 40, ring, solid }: { uri?: string | n
   const border = ring ? { borderWidth: Math.max(2, size / 22), borderColor: ring } : null;
   // A photo that can't be had leaves the letters.
   const [lost, setLost] = useState<string | null>(null);
+  const [here, setHere] = useState<string | null>(null);
   if (uri && lost !== uri)
     return (
       <View style={[{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', backgroundColor: C.band }, border]}>
-        <Image source={{ uri }} style={{ flex: 1 }} contentFit="cover" transition={160} recyclingKey={uri} onError={() => setLost(uri)} accessibilityIgnoresInvertColors />
+        {/* The letters until the photo is here, so a slow one never leaves a blank. */}
+        {letters && here !== uri ? (
+          <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
+            <T style={{ fontFamily: fontFor(F.sansBold, letters), fontSize: size * 0.38, lineHeight: size * 0.5, color: C.ink2 }} maxFontSizeMultiplier={1.2}>
+              {letters}
+            </T>
+          </View>
+        ) : null}
+        <Image source={{ uri }} style={{ flex: 1 }} contentFit="cover" transition={160} recyclingKey={uri} onLoad={() => setHere(uri)} onError={() => setLost(uri)} accessibilityIgnoresInvertColors />
       </View>
     );
   return (

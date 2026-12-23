@@ -13,6 +13,7 @@ const CREDITS: [IconName, string, string][] = [
   ['headphones', 'Free audiobooks', 'Read by LibriVox volunteers, public domain.'],
   ['podcasts', 'Podcasts', 'Charts and search from Apple Podcasts. Episodes come from each show’s own feed.'],
   ['library-add', 'Books you add', 'Details and covers from Open Library and Google Books.'],
+  ['person', 'Writers’ photos', 'From Wikimedia Commons, through Wikipedia, each under its own free licence, and from Open Library. Tap a favourite writer on your page to see who took theirs.'],
   ['format-quote', 'StoryLines', 'Lines from the English and Tamil Wikiquote (wikiquote.org), used under CC BY-SA 4.0. Lines from books still in copyright are short quotations, each with its book and writer. Covers of books outside the library from Open Library.'],
   ['translate', 'Look up', 'Open English WordNet, and Wiktionary (CC BY-SA).'],
   ['auto-stories', 'Reading', 'foliate-js by John Factotum, MIT licence. Fonts under the SIL Open Font Licence. Icons: Solar by 480 Design, CC BY 4.0.'],
