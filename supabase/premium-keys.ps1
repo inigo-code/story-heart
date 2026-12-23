@@ -2,10 +2,11 @@
 # Run from the Story Heart folder:  powershell -ExecutionPolicy Bypass -File supabase\premium-keys.ps1
 # With -SwitchOn it does only the app's own key, which puts Premium on sale: every over-the-air update made after it
 # shows Premium in the Play copies (testers' too). So never before Inigo has said to switch it on.
+# With -Password it does only the webhook's password, new in both places (RevenueCat's deliveries answer 401).
 # Nothing secret is printed, written to a file or committed. Each value goes through the clipboard only,
 # and the clipboard is cleared at the end. The SQL, the function and RevenueCat's webhook must be in place first.
 
-param([switch]$SwitchOn)
+param([switch]$SwitchOn, [switch]$Password)
 
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot)   # eas works from the app's folder, wherever this is run from
@@ -31,14 +32,16 @@ $bytes = New-Object byte[] 32
 [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
 $auth = 'Bearer ' + (($bytes | ForEach-Object { $_.ToString('x2') }) -join '')
 Set-Clipboard -Value $auth
-Write-Host '1 of 2. A new webhook password is on the clipboard (not shown).' -ForegroundColor Cyan
+Write-Host 'A new webhook password is on the clipboard (not shown). It goes into two places; copy nothing else in between.' -ForegroundColor Cyan
 Start-Process $secretsPage
-Wait-Enter "In Supabase > Edge Function Secrets: Name REVENUECAT_WEBHOOK_AUTH, paste into Value, Save."
+Wait-Enter "In Supabase > Edge Function Secrets: sign in if asked. Name REVENUECAT_WEBHOOK_AUTH, paste into Value, Save (it replaces the old one)."
 Start-Process $webhookPage
-Wait-Enter "In RevenueCat > the Supabase entitlements webhook: press Edit beside the box, paste into 'Authorization header value', then Save (bottom right)."
+Wait-Enter "In RevenueCat > the Supabase entitlements webhook: press Edit beside the box, clear it, paste into 'Authorization header value', then Save (bottom right). Check that it says saved."
+if ((Get-Clipboard -Raw).Trim() -ne $auth) { Write-Host 'The clipboard changed on the way, so one of the two may hold something else. Run this again.' -ForegroundColor Red; Set-Clipboard -Value ' '; $auth = $null; exit 1 }
 
 # 2. RevenueCat's secret key, straight from RevenueCat into Supabase.
 Set-Clipboard -Value ' '
+if (-not $Password) {
 Write-Host ''
 Write-Host '2 of 2. RevenueCat secret key.' -ForegroundColor Cyan
 Start-Process $keysPage
@@ -46,18 +49,19 @@ Wait-Enter "In RevenueCat > API keys: 'New secret API key' (top right), name it 
 Start-Process $secretsPage
 Wait-Enter "In Supabase > Edge Function Secrets: Name REVENUECAT_SECRET_KEY, paste into Value, Save."
 Set-Clipboard -Value ' '
+}
 
 Write-Host 'Checking the function (secrets can take a few seconds to reach it)...'
 Start-Sleep -Seconds 10
 $a = Send-Test $auth 'not-an-account'
 $b = Send-Test $auth '00000000-0000-4000-8000-000000000000'
 $c = Send-Test 'Bearer wrong' 'not-an-account'
-if ($a -eq 200) { Write-Host '  Password matches: OK' -ForegroundColor Green } else { Write-Host "  Password check answered $a (503 = a secret is missing, 401 = the pasted password differs)" -ForegroundColor Red }
+if ($a -eq 200) { Write-Host '  Supabase has the new password: OK' -ForegroundColor Green } else { Write-Host "  Password check answered $a (503 = a secret is missing, 401 = the pasted password differs)" -ForegroundColor Red }
 if ($b -eq 200) { Write-Host '  RevenueCat key works: OK' -ForegroundColor Green } else { Write-Host "  RevenueCat key check answered $b (500 = RevenueCat refused the key: is it a V1 secret key of the Story Heart project?)" -ForegroundColor Red }
 if ($c -eq 401) { Write-Host '  A wrong password is refused: OK' -ForegroundColor Green } else { Write-Host "  A wrong password answered $c (expected 401)" -ForegroundColor Red }
 $auth = $null
 Write-Host ''
-Write-Host 'Done. Tell Claude. Premium stays hidden in the app until you ask for it to be switched on.' -ForegroundColor Green
+Write-Host 'Done. Tell Claude, who checks RevenueCat''s side by sending a real delivery again.' -ForegroundColor Green
 exit 0
 }
 
