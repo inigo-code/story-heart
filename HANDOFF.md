@@ -156,8 +156,8 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   issues in order (`kind/series:<id>`); an issue's page leads to the ones after it; Search shows a series once unless a number is typed. Pages download four at a time.
   First in: MiniFantasyTheater, 82 strips in 8 books (strip 35 left out). Next: superhero comics from the Internet Archive (`fetch_ia.py` brings each issue's pages to
   look through; every issue so far needed pages taken out, racist caricatures among them), Mimi & Eunice (picks in `picks.json`), and Little Nemo, cut into rows.
-- **News from friends at once: the server file and the phone's side are written, waiting for Firebase (2026-12-22).** `supabase/friends5.sql` isn't run; the steps are in
-  `supabase/SETUP.md` section 8. It also repairs reactions to a friend's book, which stopped with an error on the server until it.
+- **News from friends at once: the server file and the phone's side are written, waiting for Firebase (2026-12-22).** `supabase/friends5.sql` was run by Inigo 2026-12-23 (checked: its functions are there and refuse anyone signed out); next is Firebase, the steps are in
+  `supabase/SETUP.md` section 8. It also repairs reactions to a friend's book, which stopped with an error on the server until it (now repaired there; not seen with two real accounts).
 - **Library's featured books are gone (2026-12-22; What's new 30, sent the same day).** Inigo asked what the untitled open-book cards between Little libraries
   and Audiobooks were, and chose "Remove it" over a titled, daily-changing First lines. The six books are still in the library.
 - **Unglue.it is on by default (2026-12-22; What's new 29, sent the same day to all three runtimes, with Inigo's yes).** Inigo: "Turn on Unglue.it by default." Every Net Library starts with it, new

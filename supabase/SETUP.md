@@ -123,7 +123,7 @@ for something, it sends the reader's phones a notification through Expo's push s
 extension on). It also repairs reactions, which stopped with an error until it. Its checks are in
 `tools/server-test/run.mjs`. The phone's part needs Firebase Cloud Messaging, once (Inigo):
 
-1. **SQL Editor → New query**, paste all of `friends5.sql`, **Run**.
+1. **SQL Editor → New query**, paste all of `friends5.sql`, **Run**. Done 2026-12-23.
 2. [console.firebase.google.com](https://console.firebase.google.com) → **Add project** (`story-heart`, Analytics off).
 3. **Add app → Android**, package `com.inigocode.storyheart`. Download `google-services.json` into the Story Heart folder
    (`.gitignore` keeps it out of this public repo). Skip the console's "Add Firebase SDK" step.

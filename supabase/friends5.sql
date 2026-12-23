@@ -1,5 +1,5 @@
 -- Story Heart: news from friends the moment it happens, and reactions repaired. Paste into Supabase Dashboard -> SQL Editor -> New query, then
--- Run, after friends4.sql. Safe to run more than once. NOT RUN YET: ask Inigo first. Without it the app works as before:
+-- Run, after friends4.sql. Safe to run more than once. Run by Inigo 2026-12-23. Without it the app works as before:
 -- the phone asks its account every few hours (src/lib/friendNotes.ts).
 --
 --   * A phone with "Notes from friends" on gives the server its push address (an Expo push token, carried by Google's
