@@ -12,7 +12,7 @@ import { Tap, tick } from '@/ui/motion';
 import { Button, Icon, T, type IconName } from '@/ui/parts';
 import { GUTTER, R } from '@/ui/theme';
 
-import { COMIC_LOOK, THEMES, themeIdOf, type ComicLook, type ReaderLook, type ReaderTheme } from './look';
+import { COMIC_LOOK, THEMES, themeIdOf, themeOf, type ComicLook, type ReaderLook, type ReaderTheme } from './look';
 
 /** The page a comic's place names (`epubcfi(/6/2)` is the first), counted from 0. */
 export const comicPageOf = (cfi: string) => Math.max(0, Number(/^epubcfi\(\/6\/(\d+)/.exec(cfi)?.[1] ?? 2) / 2 - 1);
@@ -252,7 +252,8 @@ export function ComicSheet({
           Round the page
         </T>
         <View style={{ flexDirection: 'row', gap: 12, justifyContent: 'space-between' }}>
-          {THEMES.map((t) => {
+          {/* One of Reader+'s, when it's the reader's page, stands with the four. */}
+          {[...THEMES, ...[themeOf(themeIdOf(look))].filter((t) => t.plus)].map((t) => {
             const on = t.id === themeIdOf(look);
             return (
               <Tap key={t.id} onPress={() => setLook({ theme: t.id, themeSet: true })} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${t.name} page`} scale={0.94} style={{ alignItems: 'center', gap: 6, flex: 1 }}>

@@ -55,6 +55,11 @@ let aloudOn = false
 const FAMILIES = {
     serif: "'Story Serif', 'Story Tamil Serif', Georgia, serif",
     sans: "'Story Sans Tamil', system-ui, Roboto, sans-serif",
+    clear: "'Story Clear', 'Story Sans Tamil', system-ui, sans-serif",
+    classic: "'Story Classic', 'Story Tamil Serif', Georgia, serif",
+    novel: "'Story Novel', 'Story Tamil Serif', Georgia, serif",
+    slab: "'Story Slab', 'Story Tamil Serif', Georgia, serif",
+    malar: "'Story Malar', 'Story Sans Tamil', sans-serif",
 }
 
 // The page's own CSS, laid over the book's. Publisher's styles stay, except colours, the family and the size.

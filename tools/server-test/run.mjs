@@ -21,7 +21,7 @@ await db.exec(`
   create table storage.objects (bucket_id text, name text); alter table storage.objects enable row level security;
   create function storage.foldername(name text) returns text[] language sql immutable as $$ select string_to_array(name, '/') $$;`);
 // Twice: every file says it's safe to run again.
-for (let k = 0; k < 2; k++) for (const f of ['schema.sql', 'friends.sql', 'friends2.sql', 'sync2.sql', 'friends3.sql', 'friends4.sql', 'friends5.sql']) await db.exec(fs.readFileSync(path.join(root, 'supabase', f), 'utf8')).catch((e) => { console.error(f, e.message); process.exit(1); });
+for (let k = 0; k < 2; k++) for (const f of ['schema.sql', 'friends.sql', 'friends2.sql', 'sync2.sql', 'friends3.sql', 'friends4.sql', 'friends5.sql', 'premium.sql']) await db.exec(fs.readFileSync(path.join(root, 'supabase', f), 'utf8')).catch((e) => { console.error(f, e.message); process.exit(1); });
 
 const U = Object.fromEntries('abcdz'.split('').map((c, i) => [c, `0000000${i + 1}-0000-4000-8000-000000000000`]));
 for (const id of Object.values(U)) await db.query('insert into auth.users values ($1)', [id]);
@@ -118,5 +118,12 @@ for (const f of ['push_tokens', 'push_told']) await no(as('a', `select * from pu
 const far = Date.now() + 400 * 86400000; const row = async () => (await as('d', `select data ->> 'v' as v, modified_at from public.records where id = 'w'`))[0];
 await put('d', 'prefs', 'w', { v: 1 }, far); let r = await row(); assert.ok(Number(r.modified_at) <= Date.now() + 1000); await new Promise((x) => setTimeout(x, 5)); await put('d', 'prefs', 'w', { v: 2 }); assert.equal((await row()).v, '2');
 await put('d', 'prefs', 'w', { v: 3 }, 1000); assert.equal((await row()).v, '2'); await db.exec(`alter table public.records disable trigger all; update public.records set modified_at = ${far} where id = 'w'; alter table public.records enable trigger all`); await put('d', 'prefs', 'w', { v: 4 }); assert.equal((await row()).v, '4'); ok('sync2: a wrong date no longer blocks the other phones, and older writes still lose');
+// premium: the shop's row, read by its owner alone, and badges among friends (a and b are friends; z knows nobody)
+await db.query(`insert into public.entitlements (user_id, premium, premium_until, until, patron, chais) values ($1, true, null, null, 'patron', 2)`, [U.b]);
+const mine = (await as('b', 'select * from public.entitlements')); assert.equal(mine.length, 1); assert.deepEqual([mine[0].premium, mine[0].patron, mine[0].chais, mine[0].show_badge], [true, 'patron', 2, true]); assert.equal((await as('a', 'select * from public.entitlements')).length, 0); await no(as(null, 'select * from public.entitlements'), 'permission'); ok('premium: a reader sees their own row and no other');
+await no(as('b', `update public.entitlements set premium = true`), 'permission'); await no(as('z', `insert into public.entitlements (user_id, premium) values ('${U.z}', true)`), 'permission'); await no(as('b', `delete from public.entitlements`), 'permission'); await no(db.query(`update public.entitlements set patron = 'king' where user_id = $1`, [U.b])); ok('premium: nobody gives it to themselves');
+const badges = (who, ...people) => fn(who, 'patron_badges', { people }); assert.deepEqual(await badges('a', U.b, U.z), [{ user_id: U.b, patron: 'patron' }]); assert.deepEqual(await badges('z', U.b), []); assert.equal((await badges('b', U.b)).length, 1); await no(badges(null, U.b), 'permission');
+await fn('b', 'set_show_badge', { shown: false }); assert.deepEqual(await badges('a', U.b), []); assert.equal((await as('b', 'select premium from public.entitlements'))[0].premium, true); await fn('z', 'set_show_badge', { shown: false }); assert.deepEqual((await as('z', 'select premium, show_badge from public.entitlements')), [{ premium: false, show_badge: false }]); await no(fn(null, 'set_show_badge', { shown: true }), 'permission'); ok('premium: friends see a badge only while it is shown, and hiding it takes nothing away');
+
 await db.exec(`delete from auth.users where id = '${U.b}'`); ok('an account deletes cleanly');
 console.log(n, 'checks passed'); process.exit(0);

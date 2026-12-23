@@ -2,6 +2,7 @@
 // React Compiler would keep their first answers, so a shelf, a mark or a place would change and the page wouldn't.
 'use no memo';
 
+import { useFonts } from 'expo-font';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -17,6 +18,7 @@ import { book as findBook, canRead, comicSeries, type Book } from '@/lib/catalog
 import { entry, fromCatalog, removeQuote, saveQuote, setProgress, shelve, useDiary, type Quote } from '@/lib/diary';
 import { canLookUp, lookUp, SOURCES, type Answer } from '@/lib/dictionary';
 import { download, isDownloaded, removeDownload, useDownloads, whyFailed, type Failure } from '@/lib/downloads';
+import { useExtraAccess } from '@/lib/extras';
 import { mine, noteOpened, saveCover } from '@/lib/mybooks';
 import { reportPlace } from '@/lib/serverSync';
 import { notePage, readerMinutes } from '@/lib/pace';
@@ -30,9 +32,9 @@ import { cleanWord } from '@/lib/wiktionary';
 import { compareCfi, type Place, type ReaderHandle, type ReaderMessage, type TocItem } from '@/reader/bridge';
 import { AloudBar, useAloud } from '@/reader/aloud';
 import { ComicSheet, MarkPicture, NextIssue, PageGrid, ScrubPicture, comicPageOf, comicPlaceOf, makeThumbs, type Thumbs } from '@/reader/comic';
-import { readerFontCSS } from '@/reader/fonts';
+import { READER_FACES, readerFontCSS } from '@/reader/fonts';
 import { PdfReader } from '@/reader/pdf';
-import { COMIC_LOOK, HIGHLIGHTS, LEADINGS, SIZES, THEMES, chapterName, highlightColor, pageLook, themeIdOf, themeOf, type ComicLook, type HighlightId, type ReaderLook, type ReaderTheme } from '@/reader/look';
+import { ALL_THEMES, COMIC_LOOK, FAMILIES, HIGHLIGHTS, LEADINGS, SIZES, THEMES, chapterName, familyOf, highlightColor, pageLook, themeIdOf, themeOf, type ComicLook, type FamilyId, type HighlightId, type ReaderFace, type ThemeId, type ReaderLook, type ReaderTheme } from '@/reader/look';
 import { ReaderView } from '@/reader/ReaderView';
 import { SearchBar, SearchPanel, type BookSearch } from '@/reader/search';
 import { BookCover } from '@/ui/books';
@@ -40,6 +42,7 @@ import { openLog } from '@/ui/log';
 import { openMenu } from '@/ui/menu';
 import { SheetBackdrop, SheetModal, SheetPressable, Tap, tick } from '@/ui/motion';
 import { Button, Icon, RoundButton, T } from '@/ui/parts';
+import { PremiumMark } from '@/ui/premium';
 import { Track } from '@/ui/track';
 import { PageStatus } from '@/ui/statusBar';
 import { C, F, GUTTER, R, TAMIL_LEADING, fontFor, hasTamil } from '@/ui/theme';
@@ -207,13 +210,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
     const turn = ++run.current;
     const on = () => run.current === turn;
     (async () => {
-      const css = await readerFontCSS();
-      if (!on()) return;
-      if (Platform.OS === 'web') h.send({ cmd: 'fonts', css });
-      else {
-        for (let i = 0; i < css.length; i += 512 * 1024) h.part(css.slice(i, i + 512 * 1024));
-        h.send({ cmd: 'fonts' });
-      }
+      if (!(await sendFonts(h, familyOf(look), on))) return;
       h.send({ cmd: 'look', look: pageLook(look, MARGIN) });
       // A book read again ("Read it again" put it back at the start) opens at the beginning, and may ask again at the end.
       const e = entry(ref.key);
@@ -241,9 +238,27 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pageReady, fileReady, b.id]);
 
+  // A typeface's files go to the page the first time it's chosen, before the look that asks for it. `access`: Reader+'s
+  // pages and typefaces come and go with Premium.
+  const access = useExtraAccess();
+  const family = useRef(familyOf(look));
   useEffect(() => {
-    if (phase === 'reading') view.current?.send({ cmd: 'look', look: pageLook(look, MARGIN) });
-  }, [look, phase]);
+    const h = view.current;
+    if (phase !== 'reading' || !h) return;
+    let live = true;
+    const next = familyOf(look);
+    const show = () => h.send({ cmd: 'look', look: pageLook(look, MARGIN) });
+    if (next === family.current) show();
+    else
+      void sendFonts(h, next, () => live).then((sent) => {
+        if (!sent) return;
+        family.current = next;
+        show();
+      });
+    return () => {
+      live = false;
+    };
+  }, [look, phase, access]);
 
   // The page knows the book's bookmarks, to say whether the page in view holds one.
   useEffect(() => {
@@ -1109,10 +1124,20 @@ function LookSheet({ look, theme, setLook, turns }: { look: ReaderLook; theme: R
   const i = SIZES.indexOf(look.size);
   const at = i < 0 ? 4 : i;
   const step = (d: number) => setLook({ size: SIZES[Math.max(0, Math.min(SIZES.length - 1, at + d))] });
-  const now = themeOf(themeIdOf(look));
+  // Reader+'s pages and typefaces, for a reader who can have them: open with Premium, else tried on the page above.
+  const access = useExtraAccess();
+  const router = useRouter();
+  const [trying, setTrying] = useState<{ theme?: ThemeId; family?: FamilyId }>({});
+  useFonts(READER_FACES);
+  const now = trying.theme ? themeOf(trying.theme) : themeOf(themeIdOf(look));
+  const family = trying.family ?? familyOf(look);
+  const pageTo = (t: ReaderTheme) => (t.plus && access !== 'open' ? setTrying((was) => ({ ...was, theme: t.id })) : (setTrying((was) => ({ ...was, theme: undefined })), setLook({ theme: t.id, themeSet: true })));
+  const faceTo = (f: ReaderFace) => (f.plus && access !== 'open' ? setTrying((was) => ({ ...was, family: f.id })) : (setTrying((was) => ({ ...was, family: undefined })), setLook({ family: f.id })));
+  const tried = [trying.theme && themeOf(trying.theme).name, trying.family && FAMILIES.find((f) => f.id === trying.family)?.name].filter(Boolean).join(' and ');
   const card = { borderRadius: R.card, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: theme.line } as const;
   const choice = (on: boolean) => ({ flex: 1, minHeight: 64, borderRadius: R.md, alignItems: 'center' as const, justifyContent: 'center' as const, gap: 6, borderWidth: on ? 2 : StyleSheet.hairlineWidth * 2, borderColor: on ? theme.fg : theme.line, backgroundColor: on ? theme.bg : 'transparent' });
-  const face = look.family === 'serif' ? F.serif : F.sans;
+  const faceFont = (id: FamilyId) => FAMILIES.find((f) => f.id === id)?.face ?? (id === 'sans' ? F.sans : F.serif);
+  const face = faceFont(family);
   return (
     <ScrollView contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 22, paddingBottom: 8 }}>
       <T v="section" color={theme.fg} accessibilityRole="header">
@@ -1125,34 +1150,45 @@ function LookSheet({ look, theme, setLook, turns }: { look: ReaderLook; theme: R
           Chapter 1
         </T>
         <T color={now.fg} numberOfLines={3} style={{ fontFamily: face, fontSize: Math.min(look.size, 26), lineHeight: Math.min(look.size, 26) * look.leading, textAlign: look.justify ? 'justify' : 'left' }}>
-          It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.
+          {family === 'malar' ? 'யாதும் ஊரே யாவரும் கேளிர்; தீதும் நன்றும் பிறர்தர வாரா.' : 'It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.'}
         </T>
       </View>
+      {tried ? (
+        <Tap onPress={() => (tick(), router.push('/premium'))} accessibilityRole="button" accessibilityLabel={`${tried}: part of Premium. See what it adds`} scale={0.98} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: -10 }}>
+          <T v="metaM" color={theme.fg} style={{ flex: 1 }}>
+            {`${tried} ${trying.theme && trying.family ? 'come' : 'comes'} with Reader+`}
+          </T>
+          <PremiumMark still />
+        </Tap>
+      ) : null}
 
       <View>
         <LookLabel theme={theme}>Page</LookLabel>
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          {THEMES.map((t) => {
-            const on = t.id === now.id;
-            return (
-              <Tap key={t.id} onPress={() => setLook({ theme: t.id, themeSet: true })} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={t.name} scale={0.94} style={{ flex: 1 }}>
-                <View style={{ height: 72, borderRadius: R.md, backgroundColor: t.bg, borderWidth: on ? 2.5 : StyleSheet.hairlineWidth * 2, borderColor: on ? theme.fg : theme.line, alignItems: 'center', justifyContent: 'center', gap: 2 }}>
-                  <T color={t.fg} style={{ fontFamily: F.serif, fontSize: 23, lineHeight: 26 }}>
-                    Aa
-                  </T>
-                  <T color={t.mute} style={{ fontFamily: F.sans, fontSize: 11.5 }}>
-                    {t.name}
-                  </T>
-                  {on ? (
-                    <View style={{ position: 'absolute', top: 5, right: 5 }}>
-                      <Icon name="check-circle" size={16} color={t.fg} filled />
-                    </View>
-                  ) : null}
-                </View>
-              </Tap>
-            );
-          })}
-        </View>
+        {(access === 'hidden' ? [THEMES] : [ALL_THEMES.slice(0, 5), ALL_THEMES.slice(5)]).map((row, r) => (
+          <View key={r} style={{ flexDirection: 'row', gap: row.length > 4 ? 8 : 10, marginTop: r ? 8 : 0 }}>
+            {row.map((t) => {
+              const on = t.id === now.id;
+              return (
+                <Tap key={t.id} onPress={() => pageTo(t)} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${t.name}${t.plus && access !== 'open' ? ', with Premium' : ''}`} scale={0.94} style={{ flex: 1 }}>
+                  <View style={{ height: 72, borderRadius: R.md, backgroundColor: t.bg, borderWidth: on ? 2.5 : StyleSheet.hairlineWidth * 2, borderColor: on ? theme.fg : theme.line, alignItems: 'center', justifyContent: 'center', gap: 2 }}>
+                    <T color={t.fg} style={{ fontFamily: F.serif, fontSize: row.length > 4 ? 20 : 23, lineHeight: 26 }}>
+                      Aa
+                    </T>
+                    <T color={t.mute} style={{ fontFamily: F.sans, fontSize: 11.5 }}>
+                      {t.name}
+                    </T>
+                    {on ? (
+                      <View style={{ position: 'absolute', top: 4, right: 4 }}>
+                        <Icon name="check-circle" size={row.length > 4 ? 14 : 16} color={t.fg} filled />
+                      </View>
+                    ) : null}
+                    {t.plus && access !== 'open' && !on ? <View style={{ position: 'absolute', top: 7, right: 7, width: 8, height: 8, borderRadius: R.pill, backgroundColor: C.premium }} /> : null}
+                  </View>
+                </Tap>
+              );
+            })}
+          </View>
+        ))}
       </View>
 
       <View>
@@ -1179,18 +1215,26 @@ function LookSheet({ look, theme, setLook, turns }: { look: ReaderLook; theme: R
 
       <View>
         <LookLabel theme={theme}>Typeface</LookLabel>
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          {(['serif', 'sans'] as const).map((f) => (
-            <Tap key={f} onPress={() => setLook({ family: f })} accessibilityRole="radio" accessibilityState={{ checked: look.family === f }} accessibilityLabel={f === 'serif' ? 'Serif, like a printed book' : 'Sans, plain and open'} scale={0.97} style={choice(look.family === f)}>
-              <T color={theme.fg} style={{ fontFamily: f === 'serif' ? F.serif : F.sans, fontSize: 23, lineHeight: 28 }}>
-                Aa
-              </T>
-              <T v="small" color={look.family === f ? theme.fg : theme.mute}>
-                {f === 'serif' ? 'Book' : 'Plain'}
-              </T>
-            </Tap>
-          ))}
-        </View>
+        {[FAMILIES.filter((f) => !f.plus), ...(access === 'hidden' ? [] : [FAMILIES.filter((f) => f.plus)])].map((row, r) => (
+          <View key={r} style={{ flexDirection: 'row', gap: 8, marginTop: r ? 8 : 0 }}>
+            {row.map((f) => {
+              const on = f.id === family;
+              return (
+                <Tap key={f.id} onPress={() => faceTo(f)} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${f.name}. ${f.says}${f.plus && access !== 'open' ? '. With Premium' : ''}`} scale={0.97} style={choice(on)}>
+                  <View style={{ height: 28, justifyContent: 'center' }}>
+                    <T color={theme.fg} style={{ fontFamily: faceFont(f.id), fontSize: f.sample ? 20 : 23, lineHeight: 28 }}>
+                      {f.sample ?? 'Aa'}
+                    </T>
+                  </View>
+                  <T v="small" color={on ? theme.fg : theme.mute}>
+                    {f.name}
+                  </T>
+                  {f.plus && access !== 'open' && !on ? <View style={{ position: 'absolute', top: 7, right: 7, width: 8, height: 8, borderRadius: R.pill, backgroundColor: C.premium }} /> : null}
+                </Tap>
+              );
+            })}
+          </View>
+        ))}
       </View>
 
       <View style={{ flexDirection: 'row', gap: 18 }}>
@@ -1249,6 +1293,18 @@ function LookSheet({ look, theme, setLook, turns }: { look: ReaderLook; theme: R
       </View>
     </ScrollView>
   );
+}
+
+/** Hand the page a typeface's files. False when it's no longer wanted (`on`): the page has moved on. */
+async function sendFonts(h: ReaderHandle, family: FamilyId, on: () => boolean): Promise<boolean> {
+  const css = await readerFontCSS(family);
+  if (!on()) return false;
+  if (Platform.OS === 'web') h.send({ cmd: 'fonts', css });
+  else {
+    for (let i = 0; i < css.length; i += 512 * 1024) h.part(css.slice(i, i + 512 * 1024));
+    h.send({ cmd: 'fonts' });
+  }
+  return true;
 }
 
 const styles = StyleSheet.create({
