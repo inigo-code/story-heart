@@ -75,8 +75,10 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 - **What's new 34 sent 2026-12-23** (commit `04a3fa4`, pushed; Inigo's yes; all three runtimes, both channels, checked on the update server): 34 comic packs and 44 picture-book files added to the GitHub release
   `picture-books` (146 in all, checked by SHA-256), 78 covers live on the site. The next update is What's new 35.
-- **Next, with Inigo's yes: a new build on Play's closed test**, which alone brings the widget. It changes the fingerprint: add the new runtime to `..\Tools\expo\ota-apps.json`. The earlier
-  `dist/storyheart-1.0.3.aab` (versionCode 12) was never uploaded and is out of date.
+- **1.0.3 built again for Play's closed test (2026-12-23), NOT uploaded: ask Inigo first.** `dist/storyheart-1.0.3.aab` (versionCode 12, never used on Play) and its mapping, from commit `04a3fa4`, made in `C:\shp` as in the
+  1.0.3 notes below (src taken with `git archive`; 17 minutes), signed with the upload key. Runtime `38e6635c`, in `ota-apps.json` for both channels. Notes for testers: `..\Tools\expo\play-notes\story-heart-1.0.3.txt`.
+  Tried on the emulator as Play would deliver it: over an older copy with the diary kept, a first install, new comics and picture books from GitHub, the widget and its tap, the update server. Not tried: a real phone, signing in.
+  `python -I -X utf8 play_upload.py story-heart <aab> --track alpha --notes <notes> --mapping <mapping>`. bundletool: sign its test APKs with `C:\sh\android\app\debug.keystore`, or they won't go over a test build.
 - **Blank app, fixed (2026-12-23; fixed over the air with What's new 34; the fault was in every version before it).** Opening a page that was already lower in the pile (book 1, book 2, book 1 again) made the router pull it out of the
   middle and put it on top. Android's side sometimes couldn't re-attach it ("addViewAt: cannot insert view"), and React Native shut down to a white page. `src/lib/pile.ts`, given to the root Stack as
   `UNSTABLE_router`, never lifts a page: a book, diary or shelf page opens as a new one, and the reader and the player go back down to the one already open. `node tools/pile-test.mts` checks it against the real
