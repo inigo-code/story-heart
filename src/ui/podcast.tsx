@@ -398,7 +398,7 @@ export function OnAirHero({ show, where }: { show: Show; where: string }) {
       <View pointerEvents="none">
         <Artwork show={show} size={128} />
       </View>
-      <View pointerEvents="box-none" style={{ flex: 1, justifyContent: 'space-between' }}>
+      <View pointerEvents="box-none" style={{ flex: 1, justifyContent: 'space-between', gap: 12 }}>
         <View pointerEvents="none" style={{ gap: 4 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <Flame size={18} />
