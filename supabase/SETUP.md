@@ -124,9 +124,9 @@ extension on). It also repairs reactions, which stopped with an error until it. 
 `tools/server-test/run.mjs`. The phone's part needs Firebase Cloud Messaging, once (Inigo):
 
 1. **SQL Editor → New query**, paste all of `friends5.sql`, **Run**. Done 2026-12-23.
-2. [console.firebase.google.com](https://console.firebase.google.com) → **Add project** (`story-heart`, Analytics off).
+2. [console.firebase.google.com](https://console.firebase.google.com) → **Add project** (`story-heart`, Analytics off). Done 2026-12-23, in Inigo's inigo.tnlk Google account beside Watch Heart's and Mentor Heart's; free Spark plan, Gemini off too.
 3. **Add app → Android**, package `com.inigocode.storyheart`. Download `google-services.json` into the Story Heart folder
-   (`.gitignore` keeps it out of this public repo). Skip the console's "Add Firebase SDK" step.
+   (`.gitignore` keeps it out of this public repo). Skip the console's "Add Firebase SDK" step. Done 2026-12-23.
 4. **Project settings → Service accounts → Generate new private key**. That file is secret: never commit it. Run
    `npx eas-cli@latest credentials`, Android, production, **Google Service Account → Manage your Google Service Account Key
    for Push Notifications (FCM V1)**, upload it, then delete the file.
