@@ -23,6 +23,8 @@ export type Sharing = {
   listening: boolean;
   /** Friends see your favourites: books, authors, podcasts and your line. */
   favourites: boolean;
+  /** Friends see your liked books (off until turned on). */
+  likes: boolean;
   /** Friends see the badges you've won. */
   badges: boolean;
   /** Friends of your friends can find you by name and ask to be friends (off until turned on). */
@@ -40,7 +42,7 @@ export type Profile = {
   updatedAt: number;
 };
 
-const SHARING: Sharing = { shelves: true, reviews: true, minutes: true, listening: false, favourites: true, badges: true, findable: false };
+const SHARING: Sharing = { shelves: true, reviews: true, minutes: true, listening: false, favourites: true, likes: false, badges: true, findable: false };
 const EMPTY: Profile = { name: '', bio: '', photo: null, photoPath: null, sharing: SHARING, updatedAt: 0 };
 const KEY = 'profile';
 const BUCKET = 'avatars';

@@ -463,6 +463,16 @@ export async function friendQuotes(id: string): Promise<FriendQuote[]> {
   return list;
 }
 
+/** A friend's liked books, the latest first, when they share them (none otherwise; kept for this session). */
+const likesOf = new Map<string, BookRef[]>();
+export const keptLikes = (id: string) => likesOf.get(id);
+export async function friendLikes(id: string): Promise<BookRef[]> {
+  const rows = (await call('friend_likes', { friend: id, max_rows: 300 })) as { book: BookRef }[] | null;
+  const list = (rows ?? []).map((r) => r.book);
+  likesOf.set(id, list);
+  return list;
+}
+
 /** What a friend is listening to, when they share it. */
 export const listeningOf = (id: string) => extra().listening.find((l) => l.user === id);
 

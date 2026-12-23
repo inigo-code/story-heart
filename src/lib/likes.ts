@@ -5,8 +5,9 @@ import { saveNow } from './saveSoon';
 import { storage } from './storage';
 import { syncable, touch } from './sync';
 
-// Liked books: a heart on any book's page, as many as the reader likes, on a shelf or not. Theirs alone (friends see
-// Favourites, the four chosen for the profile, in favs.ts). Synced a book at a time, so hearts given on two phones join.
+// Liked books: a heart on any book's page, as many as the reader likes, on a shelf or not. Theirs alone until they switch
+// on Your liked books in What friends see (profile.ts, `likes`; supabase/friends6.sql). Favourites, the four chosen for
+// the profile, are favs.ts. Synced a book at a time, so hearts given on two phones join.
 
 export type Like = { book: BookRef; at: number };
 

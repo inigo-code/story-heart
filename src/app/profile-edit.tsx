@@ -22,6 +22,7 @@ const SHARES: { id: keyof Sharing; title: string; sub: string }[] = [
   { id: 'reviews', title: 'Your reviews', sub: 'What you wrote about a book' },
   { id: 'minutes', title: 'Minutes and streak', sub: 'How long you read and listen each day' },
   { id: 'favourites', title: 'Your favourites', sub: 'Books, authors, podcasts and your line' },
+  { id: 'likes', title: 'Your liked books', sub: 'Every book you’ve given a heart' },
   { id: 'badges', title: 'Your badges', sub: 'The ones you’ve won, and the ones you wear' },
   { id: 'listening', title: 'What you’re listening to', sub: 'The podcast episode you played last, for three days' },
   { id: 'findable', title: 'Friends of friends can find you', sub: 'They see your name and how many friends you share, and can ask to be friends' },

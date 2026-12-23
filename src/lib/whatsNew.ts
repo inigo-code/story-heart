@@ -5,8 +5,9 @@ import { hasWidget } from '@/widget/widgets';
 import { canPush } from './push';
 
 export const WHATS_NEW = {
-  id: 35,
+  id: 36,
   lines: [
+    'Let friends see your liked books, if you like: turn on Your liked books in Your profile, under What friends see. It’s off until you do.',
     // The same for news at once, which came with the build after it (push.ts).
     ...(canPush() ? ['News from friends the moment it happens: a comment, a reply, a cheer or a book they send you. Turn on Notes from friends, at the foot of Friends.'] : []),
     // An app from before the widget gets the rest over the air, and hears of it with its next version.
@@ -24,7 +25,7 @@ export const WHATS_NEW = {
     '19 issues of Feature Comics, with Doll Man, who can shrink to the size of a doll and still win.',
     'Key ideas of 13 classics you can go on to read here in full, free, from the Tao Te Ching and the Bhagavad Gita to Self-Help and Up from Slavery.',
     'Articles opens on your feeds, with Read later beside them.',
-    'Fixed: opening a book whose page was already open underneath could leave the app blank, the Recap of a quiet month couldn’t be read in the dark look, and some books’ picture captions ran off the page.',
+    'Fixed: opening a book whose page was already open underneath could leave the app blank, the Recap of a quiet month couldn’t be read in the dark look, removing a book from its ⋯ menu gave no Undo, and some books’ picture captions ran off the page.',
     'Superheroes are here: 55 American comic books from 1939 to 1950, free to read. A robot called Bozo, Captain Triumph, who is two brothers in one, and Kid Eternity, who can call up anybody from history. They’re in Library, under Comics.',
     'Comics have a reader of their own: pinch to zoom in, tap twice for a closer look, and pages that follow your finger.',
     'Panel by panel: each picture of a comic fills the screen in turn. It’s in the controls at the foot of the page.',

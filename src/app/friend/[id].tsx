@@ -7,8 +7,8 @@ import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { SHELVES, useDiary } from '@/lib/diary';
-import type { Shelf } from '@/lib/diary';
-import { canReport, friendById, friendQuotes, keptQuotes, listeningOf, percentOfFriend, profileOf, friendShelf, keptShelf, removeFriend, streakFor, useFriends, weekMinutes } from '@/lib/friends';
+import type { BookRef, Shelf } from '@/lib/diary';
+import { canReport, friendById, friendLikes, friendQuotes, keptLikes, keptQuotes, listeningOf, percentOfFriend, profileOf, friendShelf, keptShelf, removeFriend, streakFor, useFriends, weekMinutes } from '@/lib/friends';
 import type { Friend, FriendQuote, ShelfItem } from '@/lib/friends';
 import { badgeOf, titleFor } from '@/lib/growth';
 import { ago } from '@/ui/articles';
@@ -16,6 +16,7 @@ import { RefCover } from '@/ui/diary';
 import { Flame } from '@/ui/flame';
 import { BadgeCase } from '@/ui/badges';
 import { Favourites } from '@/ui/favs';
+import { LikedRow, likedRows } from '@/ui/likes';
 import { CheerButton, CommentButton, FriendFace, Reactions, openFriendBook } from '@/ui/friends';
 import { quotePlace } from '@/ui/quote';
 import { refTint } from '@/ui/refCover';
@@ -26,12 +27,16 @@ import { Shimmer } from '@/ui/podcast';
 import { Button, Chip, Empty, Icon, Page, RoundButton, SectionHead, Settled, T } from '@/ui/parts';
 import { FriendBadge } from '@/ui/premium';
 import { safetyItems } from '@/ui/safety';
+import { openRef } from '@/ui/together';
 import { C, F, GUTTER, R, fontFor, hasTamil } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
 // A friend: their face and line, what you can do for them, their streak, books this year and minutes this week, their
 // favourites and badges, the books you've both read, then their shelves (as they share them), each book with its rating,
-// review, reactions and comments.
+// review, reactions and comments, and beside them their shared quotes and liked books.
+
+/** How many liked books are drawn at first, and by each Show more: ten rows. */
+const LIKED_AT_ONCE = 30;
 
 export default function FriendPage() {
   const { id, show } = useLocalSearchParams<{ id: string; show?: string }>();
@@ -40,10 +45,13 @@ export default function FriendPage() {
   const f = friendById(id);
   const [items, setItems] = useState<ShelfItem[] | undefined>(() => keptShelf(id));
   const [failed, setFailed] = useState(false);
-  const [shelf, setShelf] = useState<Shelf | 'quotes'>(show === 'quotes' ? 'quotes' : 'reading');
+  const [shelf, setShelf] = useState<Shelf | 'quotes' | 'liked'>(show === 'quotes' ? 'quotes' : 'reading');
   const [chosen, setChosen] = useState(show === 'quotes');
   // Their shared quotes, asked for when that shelf is first opened.
   const [quotes, setQuotes] = useState<FriendQuote[] | undefined>(() => keptQuotes(id));
+  // Their liked books, when they share them. Nothing is said of them otherwise.
+  const [likes, setLikes] = useState<BookRef[]>(() => keptLikes(id) ?? []);
+  const [room, setRoom] = useState(LIKED_AT_ONCE);
   const wantQuotes = chosen && shelf === 'quotes';
   useEffect(() => {
     let live = true;
@@ -62,6 +70,10 @@ export default function FriendPage() {
     friendShelf(id)
       .then((r) => live && setItems(r))
       .catch(() => live && setFailed(true));
+    friendLikes(id).then(
+      (r) => live && setLikes(r),
+      () => {},
+    );
     return () => {
       live = false;
     };
@@ -79,7 +91,7 @@ export default function FriendPage() {
   const listening = listeningOf(f.id);
   const counts = Object.fromEntries(SHELVES.map((s) => [s.id, (items ?? []).filter((x) => x.entry.shelf === s.id).length])) as Record<Shelf, number>;
   // The first shelf with books on it, until one is chosen.
-  const open: Shelf | 'quotes' = chosen ? shelf : counts.reading ? 'reading' : counts.read ? 'read' : counts.want ? 'want' : 'reading';
+  const open: Shelf | 'quotes' | 'liked' = chosen && (shelf !== 'liked' || likes.length) ? shelf : counts.reading ? 'reading' : counts.read ? 'read' : counts.want ? 'want' : items && likes.length ? 'liked' : 'reading';
   const shown = (items ?? [])
     .filter((x) => x.entry.shelf === open)
     .sort((a, b) => (open === 'read' ? (b.entry.finishedAt ?? 0) - (a.entry.finishedAt ?? 0) : b.entry.updatedAt - a.entry.updatedAt));
@@ -121,7 +133,7 @@ export default function FriendPage() {
   ].filter((x): x is { n: string; label: string; flame?: boolean } => !!x);
 
   return (
-    <Page barTitle={f.name} actions={<RoundButton name="more-horiz" label="More" onPress={menu} />} onRefresh={() => friendShelf(id).then((r) => (setItems(r), setFailed(false)), () => setFailed(!items))}>
+    <Page barTitle={f.name} actions={<RoundButton name="more-horiz" label="More" onPress={menu} />} onRefresh={() => (friendLikes(id).then(setLikes, () => {}), friendShelf(id)).then((r) => (setItems(r), setFailed(false)), () => setFailed(!items))}>
       <Rise i={0} style={{ alignItems: 'center', gap: 8, paddingHorizontal: GUTTER }}>
         <FriendFace f={f} size={104} ring={streak ? C.flame : undefined} />
         {/* The full width, centred: fitted to its words, Android can drop the last of them. */}
@@ -192,9 +204,18 @@ export default function FriendPage() {
           <Chip key={s.id} label={items ? `${s.short} · ${counts[s.id]}` : s.short} on={open === s.id} onPress={() => (tick(), setShelf(s.id), setChosen(true))} />
         ))}
         <Chip label={quotes ? `Quotes · ${quotes.length}` : 'Quotes'} on={open === 'quotes'} onPress={() => (tick(), setShelf('quotes'), setChosen(true))} />
+        {likes.length ? <Chip label={`Liked · ${likes.length}`} on={open === 'liked'} onPress={() => (tick(), setShelf('liked'), setChosen(true))} /> : null}
       </Rise>
 
       <Settled height={400}>
+      {open === 'liked' ? (
+        <View key="liked">
+          {likedRows(likes.slice(0, room)).map((r, n) => (
+            <LikedRow key={r[0]!.key} books={r} n={n} onOpen={(b) => openRef(router, b)} />
+          ))}
+          {likes.length > room ? <Button kind="outline" label="Show more" onPress={() => (tick(), setRoom(room + LIKED_AT_ONCE))} style={{ marginHorizontal: GUTTER, marginTop: 26 }} /> : null}
+        </View>
+      ) : (
       <View style={{ paddingHorizontal: GUTTER, marginTop: 16, gap: 14 }}>
         {open === 'quotes' ? (
           !quotes ? (
@@ -274,6 +295,7 @@ export default function FriendPage() {
           ))
         )}
       </View>
+      )}
       </Settled>
     </Page>
   );

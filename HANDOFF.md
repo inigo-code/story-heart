@@ -73,6 +73,12 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **Liked books among friends (Inigo: "Yes make it. Use chrome extension to run the queries", 2026-12-23; What's new 36, not sent).** "Your liked books" in Your profile, What friends see, off until turned on (`sharing.likes` in profile:me). A friend who shares them has a Liked chip beside their shelves
+  (`friend/[id].tsx`, `LikedRow` in `ui/likes.tsx`, also Liked books' own shelf); one who doesn't shows nothing about it. Liked books says "Only you see them" or "Your friends see them". Server: `supabase/friends6.sql` (`friend_likes`), run on the real project through Inigo's Chrome the
+  same day and refused signed out; tested on this computer (`tools/server-test`, 41 checks). Seen in the web preview with made-up friends, light and dark. Not tried: two real accounts.
+  - **Before it is sent, publish the privacy line** (ask), after the favourites line in `..\Sites\Story Heart\privacy.html`: "<li><b>Your liked books,</b> only if you turn them on in Your profile, What friends see. They're off until you do.</li>"
+  - Later kinds of record ride in `prefs` as `kind:id` on the server (`stored` in `sync.ts`): a query for likes looks for `like:%`, not a kind of its own.
+
 - **1.0.4 is on GitHub and F-Droid (2026-12-23, with Inigo's yes: "yes to all").** Release `v1.0.4` (`storyheart.apk`, `storyheart-1.0.4.apk`; versionCode 13, from `7779dc5`) and `..\Story Heart F-Droid`, published with `publish_heartapps.py`. To do: the bundle on Play's closed test
   around 30 December (`play-notes/story-heart-1.0.4.txt`). Phones on older versions get none of What's new 35 until they install it, or an update over the air is sent (ask).
   Tried on the emulator as Play delivers it: over an older copy with the diary kept, reading with no internet from a cold start (an article with its picture, Thirukkural, First Woman), likes, the Recap in both looks. Not tried: a real phone, signing in.
@@ -81,7 +87,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   - **After 1.0.4, for the next update:** the book page's menu "Remove from this phone" now says so and offers Undo, like the line lower on the page and Downloads. Saved articles aren't in Downloads' total; they're removed in Articles.
 
 - **Like button and Liked books (Inigo asked, 2026-12-23; in 1.0.4).** A heart at the top of every book's page and diary page (`ui/likes.tsx`), `/liked` (from You, Library, and first on Your lists). Any number, private, synced a book at a time (`lib/likes.ts`, kind `like`), in
-  the backup. The heart now only ever means a like: Favourites, the four on the profile, wear the crown (`castle` in the icon set). Friends don't see likes, and likes don't yet steer the picks on Home.
+  the backup. The heart now only ever means a like: Favourites, the four on the profile, wear the crown (`castle` in the icon set). Friends see likes only from What's new 36, when switched on; likes don't yet steer the picks on Home.
 - **Recap, from Inigo's screenshots (2026-12-23; in 1.0.4).** A quiet month was white words on a cream card in the dark look: now a warm dark card with Sudar asleep, in every look. The old flame logo is gone: the app signs with `ui/mark.tsx` (Recap, lock screen, shared lines).
   "Admit one reader" is off the ticket.
 - **Building 1.0.4 (`C:\shp`).** APK first with `expo-channel-name` set to `preview` in the prebuilt manifest, ARM only (`:app:assembleRelease`), then `production` and `:app:bundleRelease`; both have runtime `cc65938e`. bundletool needs `--aapt2=<SDK build-tools>\aapt2.exe` now ("Could not extract aapt2").
