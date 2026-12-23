@@ -2,9 +2,13 @@
 
 import { hasWidget } from '@/widget/widgets';
 
+import { canPush } from './push';
+
 export const WHATS_NEW = {
-  id: 34,
+  id: 35,
   lines: [
+    // The same for news at once, which came with the build after it (push.ts).
+    ...(canPush() ? ['News from friends the moment it happens: a comment, a reply, a cheer or a book they send you. Turn on Notes from friends, at the foot of Friends.'] : []),
     // An app from before the widget gets the rest over the air, and hears of it with its next version.
     ...(hasWidget() ? ['A widget for your home screen: the book you’re reading, how far you are, and Sudar keeping your streak warm. Tap it to read on. Add it from Settings.'] : []),
     'Little Nemo in Slumberland: 60 Sunday pages from 1906 and 1907, a boy’s dreams painted as big as a newspaper. Go panel by panel to read the words.',

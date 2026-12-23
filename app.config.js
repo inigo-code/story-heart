@@ -16,5 +16,5 @@ module.exports = ({ config }) => {
   const file = process.env.GOOGLE_SERVICES_JSON || (fs.existsSync(path.join(__dirname, LOCAL)) ? LOCAL : null);
   if (!file) return config;
   const { blockedPermissions = [], ...android } = config.android;
-  return { ...config, android: { ...android, blockedPermissions: blockedPermissions.filter((p) => p !== RECEIVE), googleServicesFile: file } };
+  return { ...config, plugins: [...(config.plugins ?? []), './plugins/withQuietFirebase'], android: { ...android, blockedPermissions: blockedPermissions.filter((p) => p !== RECEIVE), googleServicesFile: file } };
 };

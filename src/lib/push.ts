@@ -1,3 +1,4 @@
+import { requireOptionalNativeModule } from 'expo';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
@@ -32,6 +33,10 @@ const keep = (k: Kept | null) => {
     // Asked for again next time.
   }
 };
+
+/** The first build that carries Firebase; older ones get this code over the air without it. */
+const FIRST = 13;
+export const canPush = () => Platform.OS === 'android' && Number(requireOptionalNativeModule<{ nativeBuildVersion?: string }>('ExpoApplication')?.nativeBuildVersion ?? 0) >= FIRST;
 
 /** Whether the server tells this phone at once, so it needn't ask. */
 export const pushed = () => !!kept();
