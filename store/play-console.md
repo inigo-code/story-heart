@@ -112,17 +112,21 @@ server and aren't part of the app's own content.
 
 ### Content rating
 
-Category: **Reference, News, or Educational**.
-- Violence, fear, sexuality, language, controlled substances, gambling: answer for the app's own content, **No**. The
-  free library is classic literature (Project Gutenberg, Tamil Wikisource, LibriVox); some classics have mature
-  themes, as any library does. Podcasts come from Apple's public charts and search, and the reader chooses what to
-  play; the app makes none of its own.
-- Can users interact or exchange content with other users in the app? **Yes** since Friends (reviews, replies, and
-  comments that friends of friends can read). Play's form says so (read 2026-12-23).
-- Does the app share the user's location? **No**. Digital purchases: **Yes** once Premium is on
-  sale (change it with What's new 40, and add Financial info → Purchase history to Data safety, below). Web browser or search engine: **No**.
+As sent 2026-12-23 (a change means the whole questionnaire again, IARC's terms included, so ask Inigo first).
+Category: **All other app types**.
 
-Expected rating: Everyone or Teen, depending on how Play weighs the podcast catalogue.
+- Ratings-relevant content in the app package: **No** (books, comics and podcasts come from online).
+- Users interact: **Yes**. Shared content the main content: No. Public nudity or real graphic violence: No. Block: **Yes**.
+  Report: **Yes**. Chat moderation: No. Only invited friends: **Yes**.
+- Online content: **Yes**. For each of the next, it isn't the app's purpose:
+  - Violence: **Yes**; in pictures **Yes** (the 1940s hero comics), gory No, strictly cartoony No; in words **Yes**.
+  - Sexual material: **Yes**; in pictures No; in words **Yes** (some classics, podcasts).
+  - Language: minor, moderate, discriminatory (old novels) and sexual expletives (podcasts): **Yes**.
+  - Drugs: **Yes**; in pictures No; in words **Yes**.
+- Age-restricted products: No. Location shared: No. **Digital goods: Yes**, random items No. Cash or crypto rewards: No.
+  Browser or search engine: No. Mainly news or educational: No.
+
+Ratings: Brazil 14+, ESRB Teen, PEGI Parental guidance, USK 12+, everywhere else 12+; "Users interact, In-app purchases".
 
 ### Target audience and content
 
