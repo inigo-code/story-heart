@@ -20,8 +20,8 @@ export const TONES = {
 
 export class Pages {
     /** `how`: { dir, fit: 'page' | 'width', trim, panels, two }. */
-    constructor({ loader, files, how, inset = 0, onPlace, onTap, onHold, onEnd, onCover }) {
-        Object.assign(this, { loader, files, how, bar: inset, onPlace, onTap, onHold, onEnd, onCover })
+    constructor({ loader, files, how, inset = 0, onPlace, onTap, onHold, onEnd, onCover, onComing }) {
+        Object.assign(this, { loader, files, how, bar: inset, onPlace, onTap, onHold, onEnd, onCover, onComing })
         this.pages = new Map()
         this.wide = new Set()
         this.slots = new Map()
@@ -145,11 +145,22 @@ export class Pages {
         this.slots.set(turn, s)
         this.place(s)
         this.track.append(el)
-        s.ready = Promise.all(this.turns[turn].map((i) => this.page(i))).then((pages) => {
+        const pages = Promise.all(this.turns[turn].map((i) => this.page(i))).then((pages) => {
             if (this.slots.get(turn) !== s) return
             s.pages = this.how.dir === 'rtl' ? [...pages].reverse() : pages
             this.draw(s)
         })
+        // A page still on its way stands empty and can be turned past; it's drawn, and read like any other, once it's here.
+        s.coming = this.turns[turn].some((i) => this.loader.coming?.(this.files[i]))
+        s.ready = s.coming ? Promise.resolve() : pages
+        if (s.coming) {
+            s.pages = this.turns[turn].map((i) => ({ i, url: '', w: 2, h: 3, trim: { x: 0, y: 0, w: 1, h: 1 }, panels: [] }))
+            this.draw(s)
+            void pages.then(() => {
+                s.coming = false
+                if (this.slots.get(turn) === s && turn === this.at && !this.finish) void this.show(0)
+            })
+        }
         return s
     }
 
@@ -228,6 +239,7 @@ export class Pages {
         const s = await this.slot(this.at, by < 0)
         for (const x of this.slots.values()) this.place(x)
         await s.ready
+        if (s.coming !== !!this.wasComing && s.turn === this.at) this.onComing?.((this.wasComing = s.coming))
         if (this.how.panels && s.panels?.length) this.toPanel(by < 0 ? s.panels.length - 1 : 0, 0)
         else this.panel = -1
         // A page found to be a spread of its own changes how the rest pair up.
@@ -243,6 +255,11 @@ export class Pages {
             }
         }
         this.covered(s)
+        await this.beside()
+    }
+
+    /** The turns beside the one in view, drawn and waiting; those further off let go. */
+    async beside() {
         const near = [this.at + 1, this.at - 1].filter((t) => t >= 0 && t < this.turns.length)
         for (const [t, x] of [...this.slots]) {
             if (t === this.at || near.includes(t)) continue
@@ -258,6 +275,18 @@ export class Pages {
         const keep = new Set()
         for (let t = this.at - 2; t <= this.at + 3; t++) for (const i of this.turns[t] ?? []) keep.add(i)
         this.tidy(keep)
+    }
+
+    /** What the pages' panels are came after the pages: those not in view are looked at again with it. */
+    studyAgain() {
+        if (!this.how.panels || !this.turns) return
+        this.tidy(new Set(this.turns[this.at]))
+        for (const [t, x] of [...this.slots]) {
+            if (t === this.at) continue
+            x.el.remove()
+            this.slots.delete(t)
+        }
+        void this.beside()
     }
 
     clear() {

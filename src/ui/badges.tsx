@@ -1,5 +1,5 @@
 import { StyleSheet, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
-import Svg, { Defs, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, G, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import type { Standing } from '@/lib/badges';
 import { BADGE_COUNT, titleFor, toGo } from '@/lib/growth';
@@ -138,8 +138,8 @@ const CASE_PLANK = plankOf(LOOKS.night);
 const CASE_EDGE = LOOKS.night.line;
 
 /**
- * The case's lamps: over each badge won, a cone of warm light from the top of the case down to the shelf, and its glow on
- * the wall behind the badge. Drawn from above the head, so nothing of it is cut.
+ * The case's lamps: over each badge won, warm light from the top of the case, widening down to the shelf, and its glow on
+ * the wall behind the badge. Each is one soft shape: thin ones laid over each other showed as steps on a phone.
  */
 function Lamps({ on }: { on: boolean[] }) {
   const { width } = useWindowDimensions();
@@ -149,11 +149,12 @@ function Lamps({ on }: { on: boolean[] }) {
   return (
     <Svg pointerEvents="none" width={wide} height={tall} style={{ position: 'absolute', left: 0, top: -LAMP_UP }}>
       <Defs>
-        <LinearGradient id="cone" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor="#FFD9A8" stopOpacity={0} />
-          <Stop offset="0.35" stopColor="#FFD9A8" stopOpacity={0.004} />
-          <Stop offset="1" stopColor="#FFD9A8" stopOpacity={0.026} />
-        </LinearGradient>
+        <RadialGradient id="beam" cx="50%" cy="100%" rx="50%" ry="100%">
+          <Stop offset="0" stopColor="#FFD9A8" stopOpacity={0.2} />
+          <Stop offset="0.35" stopColor="#FFD9A8" stopOpacity={0.13} />
+          <Stop offset="0.7" stopColor="#FFD9A8" stopOpacity={0.04} />
+          <Stop offset="1" stopColor="#FFD9A8" stopOpacity={0} />
+        </RadialGradient>
         <RadialGradient id="wall" cx="50%" cy="50%" rx="50%" ry="50%">
           <Stop offset="0" stopColor="#FFB870" stopOpacity={0.5} />
           <Stop offset="0.5" stopColor="#FFB870" stopOpacity={0.2} />
@@ -166,9 +167,7 @@ function Lamps({ on }: { on: boolean[] }) {
         const glow = place * 1.3;
         return (
           <G key={i}>
-            {FEATHER.map((w) => (
-              <Path key={w} d={`M${x - 16 * w} 0 L${x + 16 * w} 0 L${x + (place / 2) * w} ${tall} L${x - (place / 2) * w} ${tall} Z`} fill="url(#cone)" />
-            ))}
+            <Rect x={x - place * 0.62} y={0} width={place * 1.24} height={tall} fill="url(#beam)" />
             <Rect x={x - glow / 2} y={tall - 60 - glow / 2} width={glow} height={glow} fill="url(#wall)" />
           </G>
         );
@@ -176,9 +175,6 @@ function Lamps({ on }: { on: boolean[] }) {
     </Svg>
   );
 }
-
-// The cone laid over itself, each a little narrower, so its edge is soft.
-const FEATHER = [1.12, 1.04, 0.96, 0.88, 0.8, 0.72, 0.64];
 
 // From the case's top to the badges' row, and from there to the shelf's top.
 const LAMP_UP = 76;

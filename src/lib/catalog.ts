@@ -30,6 +30,8 @@ export type Book = {
   illustrator?: string;
   /** The comic it's an issue of (COMIC_SERIES in `comicSeries`): issues stand together behind one cover. */
   series?: string;
+  /** How many pages a comic's file holds. */
+  pageCount?: number;
   /** How much there is to read on a picture book's page, 1 (a few words) to 4. */
   level?: 1 | 2 | 3 | 4;
   /** A picture book told without words: nothing to read aloud. */
@@ -732,6 +734,7 @@ function moreComics() {
         lang: 'en',
         year: year || undefined,
         parts: `${count} ${count === 1 ? 'page' : 'pages'}`,
+        pageCount: count,
         about: about ? `${about} ${s.about}` : s.about,
         kind: 'Comic',
         source: s.source,

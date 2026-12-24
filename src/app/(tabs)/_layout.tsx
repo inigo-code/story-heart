@@ -7,13 +7,14 @@ import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring } 
 import type { SharedValue } from 'react-native-reanimated';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { LinearGradient, Stop } from 'react-native-svg';
 
 import { MiniPlayer } from '@/ui/miniPlayer';
 import { tick } from '@/ui/motion';
 import { Icon, T, useMiniRoom } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
 import { C, R, TAB_BAR, lift } from '@/ui/theme';
+import { Wash } from '@/ui/wash';
 
 // Story Heart's own tab bar: one solid ink pill with five equal places, each an icon with its name under it. The open
 // tab sits in an orange capsule, icon and name together, and the capsule slides to the tab you tap (the one thing that
@@ -68,16 +69,13 @@ function Fade({ height }: { height: number }) {
   const fade = Math.min(0.5, 36 / height);
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height }}>
-      <Svg width="100%" height="100%">
-        <Defs>
-          <LinearGradient id="foot" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={C.page} stopOpacity={0} />
-            <Stop offset={String(fade)} stopColor={C.page} stopOpacity={1} />
-            <Stop offset="1" stopColor={C.page} stopOpacity={1} />
-          </LinearGradient>
-        </Defs>
-        <Rect x="0" y="0" width="100%" height="100%" fill="url(#foot)" />
-      </Svg>
+      <Wash id="foot">
+        <LinearGradient id="foot" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor={C.page} stopOpacity={0} />
+          <Stop offset={String(fade)} stopColor={C.page} stopOpacity={1} />
+          <Stop offset="1" stopColor={C.page} stopOpacity={1} />
+        </LinearGradient>
+      </Wash>
     </View>
   );
 }

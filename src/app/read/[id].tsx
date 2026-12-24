@@ -12,7 +12,7 @@ import Animated, { FadeIn, FadeOut, ReduceMotion, SlideInDown, SlideInUp, SlideO
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { noteProgress } from '@/lib/articles';
-import { isZipBook, readBookBytes, readBookParts } from '@/lib/bookFiles';
+import { comicPageData, isZipBook, onComicPage, readBookBytes, readBookParts } from '@/lib/bookFiles';
 import { addBookmark, removeBookmark, useBookmarks, type Bookmark } from '@/lib/bookmarks';
 import { book as findBook, canRead, comicSeries, type Book } from '@/lib/catalog';
 import { entry, fromCatalog, removeQuote, saveQuote, setProgress, shelve, useDiary, type Quote } from '@/lib/diary';
@@ -63,6 +63,9 @@ const IDLE = 3 * 60_000;
 const AWAKE_FOR = 5 * 60_000;
 const AWAKE = 'reader';
 let carrySeconds = 0;
+
+/** A comic this large (in KB) is read while it comes: a small one is here before its first page could be shown. */
+const LARGE = 4000;
 
 type Phase = 'getting' | 'opening' | 'reading' | 'offline' | 'failed' | 'unavailable';
 
@@ -123,6 +126,9 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
   const comicLook: ComicLook = { ...COMIC_LOOK, ...look.comic };
   /** A comic's picture reaches over the lines at the top and the foot (it's zoomed in, or tall): they step aside. */
   const [covered, setCovered] = useState(false);
+  /** A comic is being read while the rest of it comes; and the page in view is one still on its way. */
+  const live = useRef(false);
+  const [waitingPage, setWaitingPage] = useState(false);
   const [thumbs] = useState<Thumbs>(makeThumbs);
   useEffect(() => thumbs.from((pages) => view.current?.send({ cmd: 'thumbs', pages })), [thumbs]);
   /** The issue after this one in its series. */
@@ -161,10 +167,24 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
   useEffect(() => () => leave(), []);
 
   // Get the book onto the phone first, if it isn't yet.
+  const askedAgain = useRef(false);
+  const gone = useRef(false);
+  useEffect(() => {
+    gone.current = false;
+    return () => void (gone.current = true);
+  }, []);
   const settle = (ok: boolean) => {
-    if (!ok) return setPhase('offline');
+    if (!ok) {
+      // Read this far already: the rest is asked for once more by itself before anything is said.
+      if (live.current && !askedAgain.current) {
+        askedAgain.current = true;
+        setTimeout(() => void (gone.current || download(b).then(settle)), 3000);
+        return;
+      }
+      return setPhase('offline');
+    }
     setFileReady(true);
-    setPhase('opening');
+    if (!live.current) setPhase('opening');
   };
   const settleLater = useEffectEvent(settle);
   useEffect(() => {
@@ -174,6 +194,8 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
   const reopen = () => {
     run.current++;
     started.current = false;
+    live.current = false;
+    setWaitingPage(false);
     setPageReady(false);
     setPhase('opening');
   };
@@ -198,9 +220,72 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
       reopen();
       view.current?.reload();
     }
-    setPhase('getting');
+    // Its first pages are here to go on with while the rest is asked for.
+    setPhase(live.current ? 'reading' : 'getting');
+    askedAgain.current = false;
     download(b).then(settle);
   };
+
+  /** Where to open: the place asked for, or the reader's own. A book read again ("Read it again" put it back at the start)
+   * opens at the beginning, and may ask again at the end. */
+  const startAt = () => {
+    const e = entry(ref.key);
+    const pos = positionOf(b.id);
+    const again = e?.shelf === 'reading' && e.percent === 0 && (pos?.fraction ?? 0) > 0.9;
+    if (again) savePosition(b.id, { cfi: '', fraction: 0, askedEnd: false });
+    return { cfi: at || (again ? '' : pos?.cfi || ''), how: pos?.comic };
+  };
+
+  // A large comic opens as soon as the page it opens at is here, with the one after it; the rest follow while it's read.
+  useEffect(() => {
+    const h = view.current;
+    const count = b.pageCount ?? 0;
+    if (!pageReady || fileReady || !h || started.current || !b.series || !count || (b.size ?? 0) < LARGE) return;
+    const turn = ++run.current;
+    const on = () => run.current === turn;
+    const { cfi, how } = startAt();
+    const first = Math.min(cfi ? comicPageOf(cfi) : 0, count - 1);
+    const here = new Set<number | 'panels'>();
+    const sent = new Set<number | 'panels'>();
+    let busySending = false;
+    const send = async () => {
+      if (busySending) return;
+      busySending = true;
+      try {
+        if (!started.current) {
+          if (!here.has(first) || !here.has(Math.min(first + 1, count - 1))) return;
+          started.current = true;
+          live.current = true;
+          h.send({ cmd: 'look', look: pageLook(look, MARGIN) });
+          h.send({ cmd: 'open', name: `${b.id}.cbz`, count, cfi, comic: how, comicLook });
+        }
+        // The page being read first, then the rest in order, with a breath between two so a turn stays smooth.
+        for (;;) {
+          const waiting = [...here].filter((p) => !sent.has(p));
+          const next = waiting.includes(first) ? first : waiting[0];
+          if (next === undefined || !on()) return;
+          sent.add(next);
+          const data = comicPageData(b.id, next);
+          // Not to be read just now: it lands again from its other home.
+          if (!data) {
+            sent.delete(next);
+            here.delete(next);
+          } else h.send(next === 'panels' ? { cmd: 'panels', data } : { cmd: 'page', page: next, data });
+          await new Promise((r) => setTimeout(r, 16));
+        }
+      } finally {
+        busySending = false;
+      }
+    };
+    const stop = onComicPage(b.id, (p) => {
+      here.add(p);
+      void send();
+    });
+    // Once the whole file is here this ends; what had landed and wasn't handed over yet still is.
+    return stop;
+    // Begun once a page is ready for it, like the opening below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pageReady, fileReady, b.id]);
 
   // Hand the page its fonts, look and the book, once both are ready.
   useEffect(() => {
@@ -212,12 +297,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
     (async () => {
       if (!(await sendFonts(h, familyOf(look), on))) return;
       h.send({ cmd: 'look', look: pageLook(look, MARGIN) });
-      // A book read again ("Read it again" put it back at the start) opens at the beginning, and may ask again at the end.
-      const e = entry(ref.key);
-      const pos = positionOf(b.id);
-      const again = e?.shelf === 'reading' && e.percent === 0 && (pos?.fraction ?? 0) > 0.9;
-      if (again) savePosition(b.id, { cfi: '', fraction: 0, askedEnd: false });
-      const cfi = at || (again ? '' : pos?.cfi || '');
+      const { cfi, how } = startAt();
       // A Tamil Wikisource book put together on the phone is a page of HTML, kept under the same name as an EPUB.
       const kind = (zip: boolean) => b.file ?? `${b.id}.${zip ? 'epub' : 'html'}`;
       const meta = !!b.mine && !article && !mine(b.id)?.known;
@@ -226,12 +306,12 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
         if (!bytes) return setPhase('failed');
         const head = new Uint8Array(bytes, 0, Math.min(2, bytes.byteLength));
         const name = kind(head[0] === 0x50 && head[1] === 0x4b);
-        h.send({ cmd: 'open', name, bytes, cfi, meta, comic: pos?.comic, comicLook });
+        h.send({ cmd: 'open', name, bytes, cfi, meta, comic: how, comicLook });
       } else {
         const name = kind(isZipBook(b.id));
         await readBookParts(b.id, (p) => on() && h.part(p));
         if (!on()) return;
-        h.send({ cmd: 'open', name, cfi, meta, comic: pos?.comic, comicLook });
+        h.send({ cmd: 'open', name, cfi, meta, comic: how, comicLook });
       }
     })().catch(() => on() && failed());
     // The look is sent again whenever it changes (below); this runs once.
@@ -439,6 +519,8 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
         return setComicHow({ dir: m.dir, strip: m.strip });
       case 'thumb':
         return thumbs.got(m.page, m);
+      case 'coming':
+        return setWaitingPage(m.on);
       case 'covered':
         return setCovered(m.on);
       case 'hold': {
@@ -628,6 +710,14 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
               </T>
             </View>
           </>
+        ) : null}
+        {reading && waitingPage ? (
+          <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', paddingHorizontal: GUTTER * 2 }]}>
+            <T v="body" color={theme.mute} style={{ textAlign: 'center', alignSelf: 'stretch' }} accessibilityLiveRegion="polite">
+              This page is on its way
+            </T>
+            <GettingBar part={busy} theme={theme} />
+          </View>
         ) : null}
       </View>
 
@@ -832,6 +922,15 @@ const FAILED: Record<Failure, string> = {
   room: 'There isn’t room on the phone for this book. Free some space and try again.',
 };
 
+/** How much of a book has come. */
+function GettingBar({ part, theme }: { part?: number; theme: ReaderTheme }) {
+  return (
+    <View style={{ marginTop: 18, width: 160, height: 4, borderRadius: R.pill, backgroundColor: theme.line, overflow: 'hidden' }}>
+      <View style={{ width: `${Math.round((part ?? 0.04) * 100)}%`, height: 4, backgroundColor: theme.fg }} />
+    </View>
+  );
+}
+
 /** While the book comes down or opens: its cover on the page, and a plain line about what's happening. */
 function Waiting({ b, theme, phase, part, onRetry, onClose }: { b: Book; theme: ReaderTheme; phase: Phase; part?: number; onRetry: () => void; onClose: () => void }) {
   const insets = useSafeAreaInsets();
@@ -859,11 +958,7 @@ function Waiting({ b, theme, phase, part, onRetry, onClose }: { b: Book; theme: 
       <T v="body" color={theme.mute} style={{ marginTop: 8, textAlign: 'center', alignSelf: 'stretch' }} accessibilityLiveRegion="polite">
         {line}
       </T>
-      {phase === 'getting' ? (
-        <View style={{ marginTop: 18, width: 160, height: 4, borderRadius: R.pill, backgroundColor: theme.line, overflow: 'hidden' }}>
-          <View style={{ width: `${Math.round((part ?? 0.04) * 100)}%`, height: 4, backgroundColor: theme.fg }} />
-        </View>
-      ) : null}
+      {phase === 'getting' ? <GettingBar part={part} theme={theme} /> : null}
       {phase === 'offline' || phase === 'failed' ? <Button label="Try again" style={{ marginTop: 22, paddingHorizontal: 28 }} onPress={onRetry} /> : null}
     </View>
   );

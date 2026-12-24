@@ -4,7 +4,8 @@ export type ReaderHandle = {
   /**
    * A command: fonts, look, open, go, fraction, next, prev, marks, highlights, search, clear-search, aloud (how:
    * 'here' or 'resume'), aloud-mark, aloud-next, aloud-stop, deselect; for a comic: comic (how it reads), thumbs (small
-   * pictures of `pages`), picture (`page`, to share).
+   * pictures of `pages`), picture (`page`, to share); one still coming is opened with its `count` of pages, and gets page
+   * (`page`, `data`) and panels (`data`) as they land.
    */
   send: (cmd: { cmd: string } & Record<string, unknown>) => void;
   /** A part of a large string (the book or the fonts), sent before the command that uses it. */
@@ -46,6 +47,8 @@ export type ReaderMessage =
   | { type: 'hold'; page: number }
   | { type: 'end' }
   | { type: 'covered'; on: boolean }
+  // The page of a comic come to hasn't arrived yet; or now it has.
+  | { type: 'coming'; on: boolean }
   | { type: 'marked'; cfi: string | null }
   | { type: 'tap' }
   /** Two fingers spreading or pinching on the page: how far, and whether they have lifted. */

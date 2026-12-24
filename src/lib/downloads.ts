@@ -85,8 +85,8 @@ export function download(b: Book): Promise<boolean> {
       const size = ws
         ? keepText(b.id, await wikisourceBook(ws, { title: b.title, author: b.author }, progress))
         : b.epub
-          ? b.pages?.length
-            ? await fetchComic(b.id, b.epub, b.pages, progress)
+          ? b.pages?.length || b.pageCount
+            ? await fetchComic(b.id, b.epub, b.pages ?? [], progress)
             : await fetchBook(b.id, b.epub, progress)
           : await fetchPages(b.id, b.pages!, progress);
       const busy = { ...state.busy };

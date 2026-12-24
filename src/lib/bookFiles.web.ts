@@ -35,6 +35,10 @@ export async function fetchPages(_id: string, _urls: string[], _onProgress?: (pa
 /** A comic kept in two places comes from the first here (the pages' home doesn't allow another site to ask). */
 export const fetchComic = (id: string, url: string, _urls: string[], onProgress?: (part: number) => void) => fetchBook(id, url, onProgress);
 
+/** The preview reads a comic once it's whole. */
+export const onComicPage = (_id: string, _hear: (page: number | 'panels') => void) => () => {};
+export const comicPageData = (_id: string, _page: number | 'panels'): string | null => null;
+
 /** The cache can't be asked synchronously; the downloads list is trusted, and a missing book reads as null. */
 export const hasBook = (_id: string) => true;
 

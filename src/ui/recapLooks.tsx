@@ -11,6 +11,7 @@ import { T } from './parts';
 import { RefCover, refTint } from './refCover';
 import { Sudar } from './sudar';
 import { BLOCKS, C, F, R, fontFor, hasTamil, shade } from './theme';
+import { Wash } from './wash';
 
 // The Recap's pictures: a month or a year as a story-sized card (360 by 640 units, drawn at any width, unmoved by the
 // phone's text size). The first is everyone's; the other five come with Premium, each a thing a reader knows: a shelf, a
@@ -155,16 +156,13 @@ function ShelfLook({ d, u }: Look) {
   const perch = rows.findIndex((r) => r.length < per);
   return (
     <View style={{ flex: 1, backgroundColor: '#3A5A50' }}>
-      <Svg width="100%" height="100%" style={{ position: 'absolute' }}>
-        <Defs>
-          <RadialGradient id="shelf-lamp" cx="50%" cy="0%" rx="90%" ry="80%">
-            <Stop offset="0" stopColor="#FFE2A8" stopOpacity={0.4} />
-            <Stop offset="0.6" stopColor="#FFE2A8" stopOpacity={0.06} />
-            <Stop offset="1" stopColor="#0E1B17" stopOpacity={0.45} />
-          </RadialGradient>
-        </Defs>
-        <Rect width="100%" height="100%" fill="url(#shelf-lamp)" />
-      </Svg>
+      <Wash id="shelf-lamp">
+        <RadialGradient id="shelf-lamp" cx="50%" cy="0%" rx="90%" ry="80%">
+          <Stop offset="0" stopColor="#FFE2A8" stopOpacity={0.4} />
+          <Stop offset="0.6" stopColor="#FFE2A8" stopOpacity={0.06} />
+          <Stop offset="1" stopColor="#0E1B17" stopOpacity={0.45} />
+        </RadialGradient>
+      </Wash>
       <View style={{ padding: u(26), paddingBottom: 0 }}>
         <Brand u={u} right={mineOf(d.p)} />
         <Say u={u} size={many ? 44 : 50} line={many ? 48 : 54} font={F.display} color={WHITE} track={-1} style={{ marginTop: u(many ? 12 : 20) }}>

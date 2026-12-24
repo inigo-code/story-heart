@@ -33,9 +33,11 @@ spec = importlib.util.spec_from_file_location('covers', Path(__file__).with_name
 covers = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(covers)
 
-# With --packed, the old comics come from the app's own files on GitHub (comics-work/pack.py makes them; upload them first),
-# one file an issue, with the Archive's pages for when GitHub crawls (src/lib/bookFiles.ts, fetchComic). Without it, from the Archive alone.
-PACKED = '--packed' in sys.argv
+# The old comics come from the app's own files on GitHub (comics-work/pack.py makes them; upload them first), one file an issue,
+# with the Archive's pages for when GitHub crawls (src/lib/bookFiles.ts, fetchComic). An issue without its file stops the build:
+# on 2026-12-23 a rebuild without the old --packed switch quietly sent every reader to the Archive, 5 to 12 seconds a page.
+# --archive leaves the files out on purpose.
+PACKED = '--archive' not in sys.argv
 RELEASE = 'https://github.com/inigo-code/story-heart/releases/download/picture-books/'
 MFT = 'https://www.peppercarrot.com/0_sources/miniFantasyTheater/low-res/panels/'
 # The panel on each MiniFantasyTheater book's cover, and the part of it: left edge, top, width, in its own 1280ths (the height
@@ -445,7 +447,8 @@ def old(s, picks):
         if n in s.get('w', {}):
             pages['w'] = s['w'][n]
         pack = WORK / 'packs' / f'{s["key"].lower()}-{n}.cbz'
-        if PACKED and pack.exists():
+        if PACKED:
+            assert pack.exists(), f'{pack.name} is missing: make it with comics-work/pack.py and upload it first (or --archive)'
             pages |= {'cbz': pack.name, 'kb': pack.stat().st_size // 1024}
         issues.append([n, f'{s["name"]} {n}', str(year), pages, about])
     return {

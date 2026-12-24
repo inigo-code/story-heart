@@ -56,6 +56,37 @@ const zipLoader = async (file) => {
     }
 }
 
+/**
+ * A comic still on its way: `count` pages, each handed over as it arrives (`put`), so the first can be read while the rest
+ * come. Asking for one that isn't here yet waits for it; `coming` says so beforehand.
+ */
+export const liveComic = (count, chosen) => {
+    const files = Array.from({ length: count }, (_, i) => `${String(i + 1).padStart(4, '0')}.jpg`)
+    const here = new Map()
+    const waiting = new Map()
+    const loader = {
+        entries: files.map((filename) => ({ filename })),
+        coming: (n) => !here.has(n),
+        loadBlob: (n) => here.get(n) ?? new Promise((r) => waiting.set(n, [...(waiting.get(n) ?? []), r])),
+        loadText: async () => null,
+        getSize: () => 0,
+    }
+    const put = (i, blob) => {
+        const n = files[i]
+        if (!n || here.has(n)) return
+        here.set(n, blob)
+        for (const r of waiting.get(n) ?? []) r(blob)
+        waiting.delete(n)
+    }
+    // Its panels are listed under the names the pages have in the file: their numbers.
+    const putPanels = (known) => {
+        loader.panels = Object.fromEntries(Object.entries(known).map(([name, boxes]) => [files[parseInt(name, 10) - 1], boxes]))
+    }
+    const comic = { loader, files, put, putPanels, dir: chosen?.dir === 'rtl' ? 'rtl' : 'ltr', strip: chosen?.strip === true }
+    comic.makeBook = (d) => ({ metadata: {}, dir: d, sections: [], toc: [] })
+    return comic
+}
+
 /** Whether the pages are a webtoon's slices, from a few pages in the middle (a cover is often a different shape): tall
  * for their width, or of uneven heights (a strip cut wherever the artist chose), where a comic's pages are all one shape. */
 const sliced = async (loader, files) => {

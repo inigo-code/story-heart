@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { ActivityIndicator, PanResponder, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { LinearGradient, RadialGradient, Stop } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { book as findBook } from '@/lib/catalog';
@@ -25,6 +25,7 @@ import { toast } from '@/ui/toast';
 import { Track } from '@/ui/track';
 import { PageStatus } from '@/ui/statusBar';
 import { C, GUTTER, R } from '@/ui/theme';
+import { Wash } from '@/ui/wash';
 
 // The player, as the audiobook and podcast apps have it: what's playing, large, on its book's own colour (the cover's
 // tint, as on its page). The part's place with a slider; back 10 seconds, play, on 30; the part before and after.
@@ -146,28 +147,22 @@ export default function PlayerPage() {
         <Backdrop uri={blur} bg={bg} />
       ) : (
         // The stage, lit from above in the book's colour (DESIGN.md: listening is on the stage).
-        <Svg pointerEvents="none" style={StyleSheet.absoluteFill}>
-          <Defs>
-            <RadialGradient id="lamp" cx="50%" cy="24%" rx="85%" ry="48%">
-              <Stop offset="0" stopColor={bg} stopOpacity={0.85} />
-              <Stop offset="0.55" stopColor={bg} stopOpacity={0.28} />
-              <Stop offset="1" stopColor={bg} stopOpacity={0} />
-            </RadialGradient>
-          </Defs>
-          <Rect width="100%" height="100%" fill="url(#lamp)" />
-        </Svg>
+        <Wash id="lamp">
+          <RadialGradient id="lamp" cx="50%" cy="24%" rx="85%" ry="48%">
+            <Stop offset="0" stopColor={bg} stopOpacity={0.85} />
+            <Stop offset="0.55" stopColor={bg} stopOpacity={0.28} />
+            <Stop offset="1" stopColor={bg} stopOpacity={0} />
+          </RadialGradient>
+        </Wash>
       )}
       {/* A shade deepening towards the controls, so white type reads on any picture, a white cover's too. */}
-      <Svg pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <Defs>
-          <LinearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#000" stopOpacity={blur ? 0.18 : 0} />
-            <Stop offset="0.45" stopColor="#000" stopOpacity={blur ? 0.3 : 0.06} />
-            <Stop offset="1" stopColor="#000" stopOpacity={blur ? 0.58 : 0.3} />
-          </LinearGradient>
-        </Defs>
-        <Rect width="100%" height="100%" fill="url(#shade)" />
-      </Svg>
+      <Wash id="shade">
+        <LinearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor="#000" stopOpacity={blur ? 0.18 : 0} />
+          <Stop offset="0.45" stopColor="#000" stopOpacity={blur ? 0.3 : 0.06} />
+          <Stop offset="1" stopColor="#000" stopOpacity={blur ? 0.58 : 0.3} />
+        </LinearGradient>
+      </Wash>
       <PageStatus look="light" />
       <ScrollView
         style={{ marginTop: insets.top, marginBottom: insets.bottom }}

@@ -5,7 +5,7 @@
 import '../vendor/foliate-js/view.js'
 import { compare } from '../vendor/foliate-js/epubcfi.js'
 import { Overlayer } from '../vendor/foliate-js/overlayer.js'
-import { isComicName, openComic, pageCFI, pageOfCFI, pictureOf, Strip } from './comic.js'
+import { isComicName, liveComic, openComic, pageCFI, pageOfCFI, pictureOf, Strip } from './comic.js'
 import { Pages, TONES } from './comicPages.js'
 import { isDocument, makeDocument } from './documents.js'
 
@@ -616,6 +616,7 @@ const showComic = async (index) => {
         onHold: (page) => post({ type: 'hold', page }),
         onEnd: () => post({ type: 'end' }),
         onCover: (on) => post({ type: 'covered', on }),
+        onComing: (on) => post({ type: 'coming', on }),
     }
     strip = comic.strip ? new Strip(told) : new Pages({ ...told, how: { ...comicLook, dir: comic.dir }, inset: look?.margin ?? 40 })
     strip.box.style.filter = TONES[comicLook.tone] ?? ''
@@ -629,6 +630,12 @@ const sendThumbs = async (list) => {
     thumbsBusy = true
     while (comic && thumbsWanted.length) {
         const page = thumbsWanted.shift()
+        // One still on its way is drawn when it's here, and holds up none of the others.
+        const { loader, files } = comic
+        if (loader.coming?.(files[page])) {
+            void loader.loadBlob(files[page]).then(() => comic?.loader === loader && sendThumbs([...thumbsWanted, page]))
+            continue
+        }
         try {
             post({ type: 'thumb', page, ...(await pictureOf(comic.loader, comic.files[page], 260, 0.72)) })
         } catch {
@@ -643,13 +650,24 @@ const sendThumbs = async (list) => {
 /** The page the comic is on now. */
 const comicPage = () => strip?.here().index ?? 0
 
-async function open({ name, bytes, cfi, meta, comic: chosen, comicLook: liked }) {
+/** Pages that came before the comic was opened. */
+const early = new Map()
+
+async function open({ name, bytes, cfi, meta, comic: chosen, comicLook: liked, count }) {
     try {
-        const file = new File([bytes ?? decode(parts.join(''))], name)
+        const file = count ? null : new File([bytes ?? decode(parts.join(''))], name)
         parts = []
         comic = null
         let book
-        if (isComicName(name)) {
+        if (count) {
+            // A comic whose pages are still coming (the commands 'page' and 'panels' bring them).
+            comicLook = liked ?? {}
+            comic = liveComic(count, chosen)
+            for (const [i, blob] of early) comic.put(i, blob)
+            early.clear()
+            await showComic(pageOfCFI(cfi) ?? 0)
+            book = comic.makeBook(comic.dir)
+        } else if (isComicName(name)) {
             comicLook = liked ?? {}
             comic = await openComic(file, name, chosen)
             await showComic(pageOfCFI(cfi) ?? 0)
@@ -698,6 +716,13 @@ const receive = async (cmd) => {
                 return applyLook()
             case 'open':
                 return await open(cmd)
+            case 'page': {
+                const blob = new Blob([decode(cmd.data)])
+                return void (comic?.put ? comic.put(cmd.page, blob) : early.set(cmd.page, blob))
+            }
+            case 'panels':
+                comic?.putPanels?.(JSON.parse(new TextDecoder().decode(decode(cmd.data))))
+                return void strip?.studyAgain?.()
             case 'go':
                 jumped = true
                 if (strip) return strip.goTo(pageOfCFI(cmd.target) ?? Math.max(0, comic.files.indexOf(cmd.target)))

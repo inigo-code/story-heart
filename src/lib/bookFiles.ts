@@ -1,4 +1,4 @@
-import { Directory, File, Paths } from 'expo-file-system';
+import { Directory, File, FileMode, Paths } from 'expo-file-system';
 
 import { UA } from './net';
 
@@ -15,14 +15,17 @@ const fileOf = (id: string) => new File(folder(), `${id}.epub`);
 
 /** Download a book to the phone. Resolves to its size in bytes; rejects when it can't (the caller says so plainly).
  * `anyFormat`: a book from the reader's own server may be MOBI or FB2, not only an EPUB (a ZIP). */
-export async function fetchBook(id: string, url: string, onProgress?: (part: number) => void, opts?: { headers?: Record<string, string>; anyFormat?: boolean; signal?: AbortSignal }): Promise<number> {
+export async function fetchBook(id: string, url: string, onProgress?: (part: number) => void, opts?: { headers?: Record<string, string>; anyFormat?: boolean; signal?: AbortSignal; watch?: (f: File, have: number) => void }): Promise<number> {
   const part = new File(folder(), `${id}.part`);
   if (part.exists) part.delete();
   const got = await File.downloadFileAsync(url, part, {
     headers: { ...UA, ...opts?.headers },
     idempotent: true,
     signal: opts?.signal,
-    onProgress: ({ bytesWritten, totalBytes }) => totalBytes > 0 && onProgress?.(bytesWritten / totalBytes),
+    onProgress: ({ bytesWritten, totalBytes }) => {
+      if (totalBytes > 0) onProgress?.(bytesWritten / totalBytes);
+      opts?.watch?.(new File(folder(), `${id}.part`), bytesWritten);
+    },
   });
   // An EPUB is a ZIP: anything else (a busy page, a sign-in wall) is not a book.
   const h = got.open();
@@ -34,10 +37,108 @@ export async function fetchBook(id: string, url: string, onProgress?: (part: num
     got.delete();
     throw new Error('not a book');
   }
+  // The last pages, which may have landed since it last said how far it was.
+  opts?.watch?.(new File(folder(), `${id}.part`), got.size ?? 0);
   const f = fileOf(id);
   if (f.exists) f.delete();
   got.moveSync(f);
+  if (coming.has(id)) landed(id).won = 'file';
   return f.size ?? 0;
+}
+
+// A comic read while it comes: where each page that has landed is, in the file still being written. A comic has two homes
+// (`fetchComic`), so each keeps its own list, and the one that wins has the whole book.
+
+type Home = 'file' | 'pages';
+type Piece = { at: number; size: number };
+type Coming = { home: Record<Home, Map<number | 'panels', Piece>>; won: Home | null; ears: Set<(page: number | 'panels') => void> };
+const coming = new Map<string, Coming>();
+
+function landed(id: string): Coming {
+  let c = coming.get(id);
+  if (!c) coming.set(id, (c = { home: { file: new Map(), pages: new Map() }, won: null, ears: new Set() }));
+  return c;
+}
+function land(id: string, home: Home, page: number | 'panels', piece: Piece) {
+  const c = landed(id);
+  c.home[home].set(page, piece);
+  c.ears.forEach((l) => l(page));
+}
+/** A download begun afresh writes its file from the start: what the last one left is no guide to it. */
+function beginAgain(id: string) {
+  const c = landed(id);
+  c.home = { file: new Map(), pages: new Map() };
+  c.won = null;
+}
+
+const partOf = (id: string, home: Home) => new File(folder(), home === 'file' ? `${id}.part` : `${id}.pages.part`);
+
+/** Hear of a comic's pages as they land, those already here first. Returns how to stop. */
+export function onComicPage(id: string, hear: (page: number | 'panels') => void): () => void {
+  const c = landed(id);
+  for (const k of new Set([...c.home.file.keys(), ...c.home.pages.keys()])) hear(k);
+  c.ears.add(hear);
+  return () => void c.ears.delete(hear);
+}
+
+/** A page that has landed, as base64; null when it can't be read (its download was given up for the other). */
+export function comicPageData(id: string, page: number | 'panels'): string | null {
+  const c = landed(id);
+  for (const home of c.won ? [c.won] : (['file', 'pages'] as const)) {
+    const piece = c.home[home].get(page);
+    const f = c.won ? fileOf(id) : partOf(id, home);
+    if (!piece || !f.exists) continue;
+    try {
+      const h = f.open(FileMode.ReadOnly);
+      try {
+        h.offset = piece.at;
+        const bytes = h.readBytesSync(piece.size);
+        if (bytes.length === piece.size) return toBase64(bytes);
+      } finally {
+        h.close();
+      }
+    } catch {
+      // The other home may have it.
+    }
+  }
+  return null;
+}
+
+/** Follows a comic's ZIP as it's written: its pages stand in it one after another, uncompressed (comics-work/pack.py), each
+ * after its own small header, so each can be found as soon as its last byte is down. */
+function zipWatcher(id: string) {
+  let at = 0;
+  let need = 30;
+  let page = 0;
+  return (f: File, have: number) => {
+    if (have < need) return;
+    try {
+      const h = f.open(FileMode.ReadOnly);
+      try {
+        for (;;) {
+          need = at + 30;
+          if (have < need) return;
+          h.offset = at;
+          const b = h.readBytesSync(30);
+          const n = (i: number, len: number) => Array.from({ length: len }, (_, k) => b[i + k]! * 256 ** k).reduce((x, y) => x + y, 0);
+          // Past the last page comes the list of them all; a page that is squeezed, or whose size comes after it, isn't ours.
+          if (n(0, 4) !== 0x04034b50 || n(6, 2) & 8 || n(8, 2) !== 0) return void (need = Infinity);
+          const size = n(18, 4);
+          const start = at + 30 + n(26, 2) + n(28, 2);
+          need = start + size;
+          if (have < need) return;
+          const name = String.fromCharCode(...h.readBytesSync(n(26, 2)));
+          if (/\.(webp|jpe?g|png)$/i.test(name)) land(id, 'file', page++, { at: start, size });
+          else if (name === 'panels.json') land(id, 'file', 'panels', { at: start, size });
+          at = need;
+        }
+      } finally {
+        h.close();
+      }
+    } catch {
+      // Not there to look at just now; looked at again as more comes.
+    }
+  };
 }
 
 /** A TAR header for one file (ustar, as the reader's comic opener reads it). */
@@ -76,6 +177,7 @@ export async function fetchPages(id: string, urls: string[], onProgress?: (part:
   if (part.exists) part.delete();
   part.create();
   const out = part.open();
+  let at = 0;
   const ask = async (i: number) => {
     const ext = /\.png($|\?)/i.test(urls[i]!) ? 'png' : /\.webp($|\?)/i.test(urls[i]!) ? 'webp' : 'jpg';
     const page = new File(tmp, `p${String(i + 1).padStart(3, '0')}.${ext}`);
@@ -108,6 +210,8 @@ export async function fetchPages(id: string, urls: string[], onProgress?: (part:
       out.writeBytesSync(tarHeader(got.name, size));
       out.writeBytesSync(data);
       if (size % 512) out.writeBytesSync(new Uint8Array(512 - (size % 512)));
+      land(id, 'pages', i, { at: at + 512, size });
+      at += 512 + Math.ceil(size / 512) * 512;
       onProgress?.((i + 1) / urls.length);
     }
     out.writeBytesSync(new Uint8Array(1024));
@@ -124,37 +228,55 @@ export async function fetchPages(id: string, urls: string[], onProgress?: (part:
   const f = fileOf(id);
   if (f.exists) f.delete();
   part.moveSync(f);
+  landed(id).won = 'pages';
   return f.size ?? 0;
 }
 
-/** A comic kept as one file is given this long to get going before its other home is asked too; then the one behind by this much is stopped. */
+/** A comic kept as one file is given this long to get going, and then this long between one page and the next, before its other home is
+ * asked too; then the one behind by this much is stopped. */
 const SLOW = 6000;
+const STALL = 10000;
 const LEAD = 0.15;
 
 /**
  * Download a comic kept in two places: as one file (`url`, quick on a good day and a crawl on a bad one), and page by page where it
- * came from (`urls`). The one file is asked first; when it crawls the pages are asked as well, and the two race. Resolves to its size
- * in bytes; rejects when neither can come.
+ * came from (`urls`). The one file is asked first, and stays alone while its pages keep coming: on a slow connection two at once would
+ * only halve each other. When it crawls the pages are asked as well, and the two race. Resolves to its size in bytes; rejects when
+ * neither can come.
  */
 export async function fetchComic(id: string, url: string, urls: string[], onProgress?: (part: number) => void): Promise<number> {
+  beginAgain(id);
   const at = { file: 0, pages: 0 };
   const stop = { file: new AbortController(), pages: new AbortController() };
   const said = (who: 'file' | 'pages') => (p: number) => {
     at[who] = p;
     onProgress?.(Math.max(at.file, at.pages));
   };
-  const askFile = (signal?: AbortSignal) => fetchBook(id, url, said('file'), { signal });
-  const askPages = (signal?: AbortSignal) => fetchPages(id, urls, said('pages'), signal);
+  const askFile = (signal?: AbortSignal) => {
+    landed(id).home.file.clear();
+    return fetchBook(id, url, said('file'), { signal, watch: zipWatcher(id) });
+  };
+  const askPages = (signal?: AbortSignal) => {
+    landed(id).home.pages.clear();
+    return fetchPages(id, urls, said('pages'), signal);
+  };
 
+  // Some have the one home only.
+  if (!urls.length) return askFile();
   const file = askFile(stop.file.signal);
   const fileEnd = file.catch(() => null);
-  let slow: ReturnType<typeof setTimeout> | undefined;
-  const early = await Promise.race([fileEnd, new Promise<'slow'>((r) => (slow = setTimeout(() => r('slow'), SLOW)))]);
-  clearTimeout(slow);
-  if (typeof early === 'number') return early;
-  if (early === null) return askPages();
-  // On its way, and soon here.
-  if (at.file >= 0.25) return file.catch(() => askPages());
+  for (let seen = 0, wait = SLOW; ; wait = STALL) {
+    let slow: ReturnType<typeof setTimeout> | undefined;
+    const early = await Promise.race([fileEnd, new Promise<'slow'>((r) => (slow = setTimeout(() => r('slow'), wait)))]);
+    clearTimeout(slow);
+    if (typeof early === 'number') return early;
+    if (early === null) return askPages();
+    const here = landed(id).home.file.size;
+    // On its way, and soon here.
+    if (at.file >= 0.25) return file.catch(() => askPages());
+    if (here <= seen) break;
+    seen = here;
+  }
 
   const pages = askPages(stop.pages.signal);
   const pagesEnd = pages.catch(() => null);

@@ -3,7 +3,7 @@ import { useEffect, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
-import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { RadialGradient, Stop } from 'react-native-svg';
 
 import type { BookRef } from '@/lib/diary';
 
@@ -14,6 +14,7 @@ import { MyBadge } from './premium';
 import { RefCover, refTint } from './refCover';
 import { Sudar } from './sudar';
 import { BLOCKS, C, F, GUTTER, R, shade } from './theme';
+import { Wash } from './wash';
 
 // The top of You: a reader's card, in the colour of the book they're reading, with the books they had open last leaning
 // at its corner, their numbers, and how the year's goal stands. Under it, tiles that show what they open.
@@ -36,16 +37,13 @@ export function ReaderCard({ name, bio, photo, since, books, numbers, goal }: { 
   return (
     <View style={{ marginHorizontal: GUTTER, borderRadius: R.hero, backgroundColor: ground, overflow: 'hidden' }}>
       {/* Lamplight from the corner where the books lean, falling away to the card's foot. */}
-      <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} pointerEvents="none">
-        <Defs>
-          <RadialGradient id="card-lamp" cx="82%" cy="6%" rx="95%" ry="75%">
-            <Stop offset="0" stopColor={lead ? shade(ground, 0.42) : C.flame} stopOpacity={lead ? 0.95 : 0.42} />
-            <Stop offset="0.45" stopColor={lead ? shade(ground, 0.16) : C.flame} stopOpacity={lead ? 0.6 : 0.12} />
-            <Stop offset="1" stopColor={lead ? shade(ground, -0.24) : C.flame} stopOpacity={lead ? 0.75 : 0} />
-          </RadialGradient>
-        </Defs>
-        <Rect width="100%" height="100%" fill="url(#card-lamp)" />
-      </Svg>
+      <Wash id="card-lamp">
+        <RadialGradient id="card-lamp" cx="82%" cy="6%" rx="95%" ry="75%">
+          <Stop offset="0" stopColor={lead ? shade(ground, 0.42) : C.flame} stopOpacity={lead ? 0.95 : 0.42} />
+          <Stop offset="0.45" stopColor={lead ? shade(ground, 0.16) : C.flame} stopOpacity={lead ? 0.6 : 0.12} />
+          <Stop offset="1" stopColor={lead ? shade(ground, -0.24) : C.flame} stopOpacity={lead ? 0.75 : 0} />
+        </RadialGradient>
+      </Wash>
       <Tap onPress={() => (tick(), router.push('/profile-edit'))} accessibilityRole="button" accessibilityLabel={`${name || 'Add your name'}. ${bio}. Edit your profile`} scale={0.985} style={{ padding: 20, paddingBottom: 18 }}>
         <View style={{ height: 116 }}>
           <Avatar uri={photo} name={name} size={88} ring={C.cream} />

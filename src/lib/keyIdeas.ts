@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 import calm from './keyideas/calm.json';
 import classics from './keyideas/classics.json';
+import growth from './keyideas/growth.json';
 import habits from './keyideas/habits.json';
 import learning from './keyideas/learning.json';
 import meaning from './keyideas/meaning.json';
@@ -9,6 +10,7 @@ import mind from './keyideas/mind.json';
 import money from './keyideas/money.json';
 import people from './keyideas/people.json';
 import work from './keyideas/work.json';
+import world from './keyideas/world.json';
 import { dayKey } from './progress';
 import { storage } from './storage';
 import { syncable, touch } from './sync';
@@ -23,6 +25,8 @@ export type Idea = { t: string; p: string[]; key?: string; try?: string };
 export type KeyIdeas = {
   id: string;
   title: string;
+  /** Other ways its title is written, so its page finds the summary. */
+  aka?: string[];
   author: string;
   year: number;
   cat: CatId;
@@ -48,7 +52,7 @@ export const CATS: { id: CatId; label: string; icon: string }[] = [
   { id: 'science', label: 'Science and health', icon: 'science' },
 ];
 
-export const KEY_IDEAS: KeyIdeas[] = [habits, mind, learning, work, money, people, meaning, calm, classics].flatMap((f) => f as KeyIdeas[]);
+export const KEY_IDEAS: KeyIdeas[] = [habits, mind, learning, work, money, people, meaning, calm, growth, world, classics].flatMap((f) => f as KeyIdeas[]);
 
 export const keyIdeas = (id: string) => KEY_IDEAS.find((k) => k.id === id);
 
@@ -75,7 +79,7 @@ const surname = (a: string) => norm(a.split(/[,;&]| and /)[0] ?? '').split(' ').
 export function findKeyIdeas(title: string, author: string): KeyIdeas | undefined {
   const t = norm(title);
   const who = surname(author);
-  return KEY_IDEAS.find((k) => norm(k.title) === t && (!who || norm(k.author).includes(who)));
+  return KEY_IDEAS.find((k) => [k.title, ...(k.aka ?? [])].some((x) => norm(x) === t) && (!who || norm(k.author).includes(who)));
 }
 
 /** The summary of the day: the same for everyone on a day, a new one each day, in the reader's languages. */

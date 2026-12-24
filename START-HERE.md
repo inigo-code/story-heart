@@ -170,7 +170,7 @@ shelves (both built 2026-12-20, see HANDOFF.md's Open work); the rest isn't deci
 
 Where the content stands: 15,000 English books (`gutenberg.json`, the classics with painted covers, the rest with designed
 ones: `covers.ts`), 506 Tamil Wikisource and 377 FreeTamilEbooks books, 5,711
-LibriVox audiobooks, Pepper&Carrot (47), MiniFantasyTheater, Little Nemo, Mimi & Eunice and 55 superhero comics, 60 key-idea summaries over 8 themes
+LibriVox audiobooks, Pepper&Carrot (47), MiniFantasyTheater, Little Nemo, Mimi & Eunice and 55 superhero comics, 80 key-idea summaries over 8 themes
 (`src/lib/keyideas/*.json`), 38 Little libraries of up to 9 books each (`COLLECTIONS` in `catalog.ts`).
 
 1. **Original covers: done 2026-12-20** (HANDOFF.md). Standard Ebooks' paintings on the classics, on our own site, the best

@@ -73,6 +73,20 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **What's new 41, ready but NOT sent (2026-12-24):** three things, all in the working tree and committed here only.
+  - **Twenty more key ideas (80 in all):** `keyideas/growth.json` and `world.json`, from The Compound Effect and The One Thing
+    to Wings of Fire, Cosmos and Being Mortal. Inigo reads them before they go out; a copy to read is made in
+    `dist/twenty-new-summaries.html` (not in git). Their order in the two files is chosen so that neighbouring designed covers differ
+    in colour and shape. A title people type another way has `aka` (The Five Love Languages, The Four Hour Work Week).
+  - **You's card and the lights over the badges.** The card's shading stopped short under the numbers once a supporter's badge arrived and made
+    the card taller: on Android react-native-svg keeps a shape at the size it was first drawn. `ui/wash.tsx` draws a gradient that stretches
+    with its view; the card, the fade behind the tab bar, the player and a Recap look use it. The badges' lights are one soft glow each, no steps.
+  - **Comics open while they come.** Superhero comics had lost their quick files (a `make_comics.py` run on 2026-12-23 without its old
+    `--packed`; packed is now the default and it stops if a file is missing). A comic over 4 MB now opens as soon as the page it opens at and
+    the next are down, read out of the growing file (`zipWatcher`, `onComicPage`, `comicPageData` in `bookFiles.ts`; `liveComic` in
+    `reader/comic.js`; the messages `page`, `panels` and `coming`). A page not here yet can be turned past and says it's on its way. The Archive
+    is asked only when the one file's pages stop coming (6 s to start, then 10 s a page): two at once halve a slow connection.
+    At 97 KB a second Crack Comics 3 shows its first page about 4 s after it's asked for (it was over two minutes for the whole file).
 - **Premium is on sale: What's new 40 sent 2026-12-23 with Inigo's yes (commit `3338d79`, pushed; all five runtimes, both channels, checked on the update server; next is 41).** Only Play copies show it (`EXPO_PUBLIC_REVENUECAT_KEY` is in EAS's `production` alone; GitHub and F-Droid copies are on `preview`), so every later update carries it. It needs 1.0.4's native half (`sellsPremium` in `lib/extras.ts`): the internal track has it, the closed test's 1.0.3 shows nothing until 1.0.4 gets there. The home and privacy pages say so.
   On Play the same day: Data safety (Purchase history) and a new content rating (digital goods, blocking, reporting, violence in pictures; the ages didn't change), both in Google's review. Every rating answer is in `store/play-console.md`.
   Checked 2026-12-23, after Inigo said the test was made: no customer or sale in RevenueCat (test or real), no call to the webhook, `entitlements` empty, no Story Heart order in Play. The key in the app is this project's own. Why: the internal track had no tester list ticked, so nobody could install 1.0.4 from Play. Fixed the same day with Inigo's yes: "Premium licence testers" (one account) ticked, the track is Active; the join link is https://play.google.com/apps/internaltest/4700521225476325151
@@ -176,7 +190,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
   issues), no racist strips (Floogy the Fiji, Dewey Drip, Black X's servant), no adverts, no Lady Luck (her stories may be a
   newspaper's), no Superman, Batman, Captain Marvel, Blue Beetle, Daredevil, Black Terror; no heroes in the store listing.
   `pack.py <series>` makes one .cbz an issue (1080 px WebP); upload them to the `picture-books` release, then
-  `make_comics.py --packed`. Without `--packed` an issue comes page by page from the Archive, in about 46 s.
+  `make_comics.py` (it stops if an issue has no file; `--archive` leaves the files out: page by page from the Archive, 46 s or far more).
   A GitHub website for them was made and tried the same evening (heartapps/story-heart-comics, Inigo's yes) and is NOT used: GitHub's
   websites crawl just as its releases do (25 KB/s, while Cloudflare gave 14 MB/s at the same moment). Each connection is held back on
   its own: 8 pieces at once were about ten times as fast with curl, but Android's HTTP/2 puts them all on one connection, so an
