@@ -13,7 +13,7 @@ import { Button, Group, Icon, Page, Row, SectionHead, T } from '@/ui/parts';
 import { C, DARK, followPhone, GUTTER, R } from '@/ui/theme';
 import { restartApp, updatesOn } from '@/ui/updates';
 
-// Settings, from the gear on You: the account, then what can be changed, the most used first. What there is to look at
+// Settings, from the gear on You: the account, Premium, then what can be changed, the most used first. What there is to look at
 // (numbers, badges, friends, the reader's books) stays on You.
 
 const APPEARANCES = [
@@ -71,6 +71,17 @@ export default function Settings() {
         {accountsOn ? <Button small kind="light" label={sync.email ? 'Account' : 'Sign in'} onPress={() => router.push('/account')} style={{ alignSelf: 'flex-start' }} /> : null}
       </Rise>
 
+      {/* Only where it can be bought, or is already the reader's (lib/extras.ts). At the top, where Inigo
+          asked for it (2026-12-24). */}
+      {access !== 'hidden' ? (
+        <Rise i={1} style={{ marginTop: 14 }}>
+          <Group>
+            <Row icon="auto-awesome" title="Story Heart Premium" sub={access === 'open' ? 'Yours. Thank you.' : 'A few extras, and it keeps the app going'} onPress={() => router.push('/premium')} divider={false} />
+            <Row icon="favorite-border" title="Support Heart Apps" sub="A badge beside your name, or a chai" onPress={() => router.push('/support')} />
+          </Group>
+        </Rise>
+      ) : null}
+
       <Rise i={1} style={{ marginTop: 26 }}>
         <SectionHead title="Reading" />
         <Group style={{ marginTop: 12 }}>
@@ -113,16 +124,6 @@ export default function Settings() {
           <Row icon="backup" title="Backup" sub="Save your diary to a file, or open one" onPress={() => router.push('/backup')} />
         </Group>
       </Rise>
-
-      {/* Only where it can be bought, or is already the reader's (lib/extras.ts). */}
-      {access !== 'hidden' ? (
-        <Rise i={3} style={{ marginTop: 26 }}>
-          <Group>
-            <Row icon="auto-awesome" title="Story Heart Premium" sub={access === 'open' ? 'Yours. Thank you.' : 'A few extras, and it keeps the app going'} onPress={() => router.push('/premium')} divider={false} />
-            <Row icon="favorite-border" title="Support Heart Apps" sub="A badge beside your name, or a chai" onPress={() => router.push('/support')} />
-          </Group>
-        </Rise>
-      ) : null}
 
       <Rise i={3} style={{ marginTop: 26 }}>
         <Group>

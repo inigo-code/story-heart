@@ -1,10 +1,12 @@
 import * as Updates from 'expo-updates';
 import { useEffect, useState } from 'react';
-import { AppState, DevSettings, Modal, Pressable, View } from 'react-native';
+import { AppState, DevSettings, View } from 'react-native';
 
 import { flushSaves } from '@/lib/saveSoon';
 import { useSettings } from '@/lib/settings';
+import { whatsNewWaits } from '@/lib/whatsNew';
 
+import { SheetBackdrop, SheetModal, SheetPressable } from './motion';
 import { Button, T } from './parts';
 import { C, R } from './theme';
 
@@ -48,9 +50,10 @@ export function UpdatePrompt() {
   if (!updatesOn) return null;
   const later = () => setDismissed(true);
   return (
-    <Modal visible={u.isUpdatePending && !dismissed} transparent animationType="fade" onRequestClose={later} statusBarTranslucent navigationBarTranslucent>
-      <Pressable onPress={later} accessibilityLabel="Later" style={{ flex: 1, backgroundColor: 'rgba(23,25,43,0.45)', justifyContent: 'flex-end' }}>
-        <Pressable style={{ backgroundColor: C.page, borderTopLeftRadius: R.hero, borderTopRightRadius: R.hero, padding: 24, paddingBottom: 40, gap: 14 }}>
+    // Never over What's new while it's being read.
+    <SheetModal visible={u.isUpdatePending && !dismissed && !whatsNewWaits(s)} onRequestClose={later}>
+      <SheetBackdrop onPress={later} accessibilityLabel="Later">
+        <SheetPressable style={{ backgroundColor: C.page, borderTopLeftRadius: R.hero, borderTopRightRadius: R.hero, padding: 24, paddingBottom: 40, gap: 14 }}>
           <View style={{ alignSelf: 'center', width: 36, height: 4, borderRadius: R.pill, backgroundColor: C.line, marginBottom: 6 }} />
           <T v="title" accessibilityRole="header">
             A new version is ready
@@ -69,8 +72,8 @@ export function UpdatePrompt() {
             style={{ marginTop: 6 }}
           />
           <Button label="Later" kind="quiet" onPress={later} />
-        </Pressable>
-      </Pressable>
-    </Modal>
+        </SheetPressable>
+      </SheetBackdrop>
+    </SheetModal>
   );
 }

@@ -73,6 +73,15 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **What's new 42, ready but NOT sent (2026-12-24):** three things Inigo asked for from their phone.
+  - **What's new couldn't be scrolled.** Every bottom sheet was a button (`Pressable`) inside a button; on Android the outer one takes the
+    finger as soon as JS hears of the touch, and a slow drag never reached the list (a quick flick did). In `ui/motion.tsx` the
+    backdrop's button now lies behind the sheet and the sheet is a plain view; What's new, the update prompt and Podcasts' country list
+    use the same three parts (`SheetModal`, `SheetBackdrop`, `SheetPressable`). The update prompt waits until What's new is closed.
+    Never put a `Pressable` around a list.
+  - **What friends see** moved from Your profile to its own page (`friends-see.tsx`), opened from the foot of Friends. The privacy page
+    says where it is: changed in `Sites\Story Heart\privacy.html`, to be published with the update.
+  - **Premium** stands at the top of Settings, right under the account.
 - **What's new 41, sent 2026-12-24 (both channels, all five runtimes; commit `eca5b04` pushed):** three things. Next is 42.
   - **Twenty more key ideas (80 in all):** `keyideas/growth.json` and `world.json`, from The Compound Effect and The One Thing
     to Wings of Fire, Cosmos and Being Mortal. Inigo said to send them; a copy to read is in

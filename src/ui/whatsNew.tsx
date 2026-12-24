@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
-import { Modal, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
+import { ScrollView, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { setSettings, useSettings } from '@/lib/settings';
-import { WHATS_NEW } from '@/lib/whatsNew';
+import { WHATS_NEW, whatsNewWaits } from '@/lib/whatsNew';
 
+import { SheetBackdrop, SheetModal, SheetPressable } from './motion';
 import { Button, T } from './parts';
 import { C, R } from './theme';
 
@@ -17,13 +18,12 @@ export function WhatsNew() {
   useEffect(() => {
     if (!s.opened) setSettings({ opened: true, seenWhatsNew: WHATS_NEW.id });
   }, [s.opened]);
-  const show = s.opened && s.seenWhatsNew < WHATS_NEW.id;
   const done = () => setSettings({ seenWhatsNew: WHATS_NEW.id });
   return (
-    <Modal visible={show} transparent animationType="fade" onRequestClose={done} statusBarTranslucent navigationBarTranslucent>
-      <Pressable onPress={done} accessibilityLabel="Close" style={{ flex: 1, backgroundColor: 'rgba(23,25,43,0.45)', justifyContent: 'flex-end' }}>
+    <SheetModal visible={whatsNewWaits(s)} onRequestClose={done}>
+      <SheetBackdrop onPress={done} accessibilityLabel="Close">
         {/* Below the status bar however long it is: the lines scroll and Got it stays in reach. */}
-        <Pressable
+        <SheetPressable
           style={{
             maxHeight: height - insets.top - 24,
             backgroundColor: C.page,
@@ -47,8 +47,8 @@ export function WhatsNew() {
             ))}
           </ScrollView>
           <Button label="Got it" onPress={done} style={{ marginTop: 20, marginHorizontal: 24 }} />
-        </Pressable>
-      </Pressable>
-    </Modal>
+        </SheetPressable>
+      </SheetBackdrop>
+    </SheetModal>
   );
 }

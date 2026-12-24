@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, Share, TextInput, View } from 'react-native';
 
 import { useDiary } from '@/lib/diary';
-import { addByCode, cleanCode, friendById, freshen, inviteLink, keepCode, lastSeen, listeningOf, markSeen, newsOf, takeCode, myCode, refreshFriends, streakFor, useFriends, weekMinutes } from '@/lib/friends';
+import { addByCode, cleanCode, friendById, freshen, inviteLink, keepCode, lastSeen, listeningOf, markSeen, newsOf, takeCode, myCode, refreshFriends, sharesOf, streakFor, useFriends, weekMinutes } from '@/lib/friends';
 import { useProfile } from '@/lib/profile';
 import { useProgress } from '@/lib/progress';
 import { accountsOn, useSync } from '@/lib/sync';
@@ -150,6 +150,9 @@ export default function Friends() {
   // Asks to read or aim together are answered where they're shown (the book's page, Goals together), so here only the rest.
   const news = newsOf(state).filter((n) => n.kind !== 'circle' && n.kind !== 'ask');
   const wins = friendsWins(more?.profiles, 6);
+  const shares = sharesOf(more);
+  const on = shares.filter((s) => me.sharing[s.id]).length;
+  const seen = on === shares.length ? 'Everything here is on' : on ? `${on} of ${shares.length} are on` : 'Only your name, photo and line about you';
 
   return (
     <Page
@@ -318,6 +321,15 @@ export default function Friends() {
 
       <Rise i={5} style={{ marginTop: 28 }}>
         <Group>
+          <Tap onPress={() => (tick(), router.push('/friends-see'))} accessibilityRole="button" accessibilityLabel={`What friends see. ${seen}`} scale={0.99} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: C.line }}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <T v="bodyM">What friends see</T>
+              <T v="meta" color={C.ink2}>
+                {seen}
+              </T>
+            </View>
+            <Icon name="chevron-right" size={20} color={C.mute} />
+          </Tap>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14 }}>
             <View style={{ flex: 1, gap: 2 }}>
               <T v="bodyM">Notes from friends</T>

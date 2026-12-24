@@ -4,7 +4,7 @@
 
 import { useFocusEffect, useRouter } from 'expo-router';
 import { memo, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeIn, LayoutAnimationConfig, LinearTransition, ReduceMotion } from 'react-native-reanimated';
 
 import { episodePlayable, heardOf, inProgress, useEpisodes } from '@/lib/episodes';
@@ -15,7 +15,7 @@ import { exportShows, importShows } from '@/lib/opmlFile';
 import { useSettings } from '@/lib/settings';
 import { openMenu } from '@/ui/menu';
 import { autoDownload } from '@/lib/autoDownload';
-import { Rise, Tap, tick } from '@/ui/motion';
+import { Rise, SheetBackdrop, SheetModal, SheetPressable, Tap, tick } from '@/ui/motion';
 import { Button, Icon, Later, SectionHead, T, TabPage } from '@/ui/parts';
 import type { IconName } from '@/ui/parts';
 import { Progress } from '@/ui/progress';
@@ -595,9 +595,9 @@ function Discover({ place, onPlace }: { place: Place; onPlace: (p: Place) => voi
       ) : null}
 
 
-      <Modal visible={picking} transparent animationType="fade" onRequestClose={() => setPicking(false)}>
-        <Pressable onPress={() => setPicking(false)} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }}>
-          <Pressable style={{ backgroundColor: C.page, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, paddingTop: 10, paddingBottom: 30 }}>
+      <SheetModal visible={picking} onRequestClose={() => setPicking(false)}>
+        <SheetBackdrop onPress={() => setPicking(false)} accessibilityLabel="Close">
+          <SheetPressable style={{ backgroundColor: C.page, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, paddingTop: 10, paddingBottom: 30 }}>
             <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: R.pill, backgroundColor: C.line, marginBottom: 10 }} />
             <T v="section" style={{ paddingHorizontal: GUTTER, marginBottom: 6 }}>
               Charts for
@@ -621,9 +621,9 @@ function Discover({ place, onPlace }: { place: Place; onPlace: (p: Place) => voi
                 </Pressable>
               ))}
             </ScrollView>
-          </Pressable>
-        </Pressable>
-      </Modal>
+          </SheetPressable>
+        </SheetBackdrop>
+      </SheetModal>
     </TabPage>
   );
 }

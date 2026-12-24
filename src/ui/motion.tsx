@@ -52,9 +52,11 @@ const PRESS_OUT = { duration: 160, easing: EASE_OUT, reduceMotion: ReduceMotion.
 
 /**
  * A bottom sheet's backdrop: the page behind dims as the sheet rises, and a tap on it closes the sheet. Its Modal has no
- * animation of its own (Android's window fade held the sheet back a few hundred ms after the tap).
+ * animation of its own (Android's window fade held the sheet back a few hundred ms after the tap). What's pressed lies
+ * behind the sheet, never around it: on Android a button around a list takes the finger from it, and a slow drag
+ * didn't scroll (What's new, 2026-12-24).
  */
-export function SheetBackdrop({ children, leaving, ...rest }: Omit<PressableProps, 'style'> & { children: ReactNode; leaving?: boolean }) {
+export function SheetBackdrop({ children, leaving, pointerEvents, ...rest }: Omit<PressableProps, 'style'> & { children: ReactNode; leaving?: boolean }) {
   const reduced = useReducedMotion();
   const shown = useContext(Shown) ?? true;
   const t = useSharedValue(0);
@@ -65,18 +67,20 @@ export function SheetBackdrop({ children, leaving, ...rest }: Omit<PressableProp
   }, [reduced, t, leaving, shown]);
   const a = useAnimatedStyle(() => ({ backgroundColor: `rgba(0,0,0,${(0.38 * t.get()).toFixed(3)})` }));
   return (
-    <AnimatedPressable {...rest} style={[{ flex: 1, justifyContent: 'flex-end' }, a]}>
+    <Animated.View pointerEvents={pointerEvents} style={[{ flex: 1, justifyContent: 'flex-end' }, a]}>
+      <Pressable {...rest} style={StyleSheet.absoluteFill} />
       {children}
-    </AnimatedPressable>
+    </Animated.View>
   );
 }
 
 /**
  * A bottom sheet's body: it slides up from the foot of the screen, by its own height, while its Modal fades the page
  * behind it. (A layout animation's `entering` doesn't run inside Android's Modal, so it's driven from its measured
- * height.) With reduce motion it is simply there, as the Modal fades in.
+ * height.) With reduce motion it is simply there, as the Modal fades in. A plain view: a tap on it does nothing, and its
+ * list has the finger to itself.
  */
-export function SheetPressable({ style, children, onLayout, leaving, ...rest }: Omit<PressableProps, 'style'> & { style?: StyleProp<ViewStyle>; children: ReactNode; leaving?: boolean }) {
+export function SheetPressable({ style, children, leaving }: { style?: StyleProp<ViewStyle>; children: ReactNode; leaving?: boolean }) {
   const reduced = useReducedMotion();
   const shown = useContext(Shown) ?? true;
   const [measured, setMeasured] = useState(false);
@@ -92,17 +96,15 @@ export function SheetPressable({ style, children, onLayout, leaving, ...rest }: 
   }, [leaving, reduced, y]);
   const a = useAnimatedStyle(() => ({ transform: [{ translateY: y.get() * (h.get() || 2000) }] }));
   return (
-    <AnimatedPressable
-      {...rest}
+    <Animated.View
       onLayout={(e) => {
-        onLayout?.(e);
         // Kept current (a sheet can grow, as a line's sheet does for Share), so sliding away clears its whole height.
         h.set(e.nativeEvent.layout.height);
         if (!measured) setMeasured(true);
       }}
       style={[style, a]}>
       {children}
-    </AnimatedPressable>
+    </Animated.View>
   );
 }
 

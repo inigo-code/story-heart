@@ -2,38 +2,20 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Platform, TextInput, View } from 'react-native';
 
-import { useFriends } from '@/lib/friends';
 import { setPhoto, setProfile, useProfile } from '@/lib/profile';
-import type { Sharing } from '@/lib/profile';
 import { pickProfilePhoto } from '@/lib/profilePhoto';
 import { accountsOn } from '@/lib/sync';
 import { Avatar } from '@/ui/avatar';
 import { openMenu } from '@/ui/menu';
 import { Rise, Tap, tick } from '@/ui/motion';
-import { Button, Group, Icon, Page, SectionHead, T, Toggle } from '@/ui/parts';
+import { Button, Icon, Page, T } from '@/ui/parts';
 import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
-// Your profile: a photo, the name Story Heart greets you by, a line about you, and (with an account) what friends see.
-// Kept as it's typed; nothing to save.
-
-const SHARES: { id: keyof Sharing; title: string; sub: string }[] = [
-  { id: 'shelves', title: 'Your shelves', sub: 'The books you’re reading, have read and want to read, and your ratings' },
-  { id: 'reviews', title: 'Your reviews', sub: 'What you wrote about a book' },
-  { id: 'minutes', title: 'Minutes and streak', sub: 'How long you read and listen each day' },
-  { id: 'favourites', title: 'Your favourites', sub: 'Books, authors, podcasts and your line' },
-  { id: 'likes', title: 'Your liked books', sub: 'Every book you’ve given a heart' },
-  { id: 'badges', title: 'Your badges', sub: 'The ones you’ve won, and the ones you wear' },
-  { id: 'listening', title: 'What you’re listening to', sub: 'The podcast episode you played last, for three days' },
-  { id: 'findable', title: 'Friends of friends can find you', sub: 'They see your name and how many friends you share, and can ask to be friends' },
-];
-
-/** What only friends3.sql can show: no switch for it before the server has it. */
-const LATER = ['favourites', 'badges', 'findable'];
+// Your profile: a photo, the name Story Heart greets you by and a line about you. Kept as it's typed; nothing to
+// save. What friends see is chosen from Friends (friends-see.tsx).
 
 export default function ProfileEdit() {
-  const { more } = useFriends();
-  const shares = more ? SHARES : SHARES.filter((s) => !LATER.includes(s.id));
   const router = useRouter();
   const p = useProfile();
   const [name, setName] = useState(p.name);
@@ -110,30 +92,11 @@ export default function ProfileEdit() {
           style={[...field, inputFont(F.sans, 16, bio, 22), { paddingTop: 15, paddingBottom: 15, textAlignVertical: 'top', minHeight: 88 }]}
         />
         <T v="small" color={C.mute}>
-          {accountsOn ? 'Your friends see your name, photo and this line. Without an account, they stay on this phone.' : 'Your name and photo stay on this phone.'}
+          {accountsOn ? 'Your friends see your name, photo and this line. Choose what else they see in Friends. Without an account, it all stays on this phone.' : 'Your name and photo stay on this phone.'}
         </T>
       </Rise>
 
-      {accountsOn ? (
-        <Rise i={2} style={{ marginTop: 26 }}>
-          <SectionHead title="What friends see" sub={more ? 'Each one only while it’s on. A quote goes only when you share it.' : 'Only the friends you add, never anyone else. A quote goes only when you share it.'} />
-          <Group style={{ marginTop: 12 }}>
-            {shares.map((s, i) => (
-              <View key={s.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }}>
-                <View style={{ flex: 1, gap: 2 }}>
-                  <T v="bodyM">{s.title}</T>
-                  <T v="meta" color={C.ink2}>
-                    {s.sub}
-                  </T>
-                </View>
-                <Toggle value={p.sharing[s.id]} onChange={(on) => (tick(), setProfile({ sharing: { ...p.sharing, [s.id]: on } }))} label={s.title} />
-              </View>
-            ))}
-          </Group>
-        </Rise>
-      ) : null}
-
-      <Rise i={3} style={{ paddingHorizontal: GUTTER, marginTop: 24 }}>
+      <Rise i={2} style={{ paddingHorizontal: GUTTER, marginTop: 24 }}>
         <Button label="Done" onPress={() => (tick(), router.back())} />
       </Rise>
     </Page>

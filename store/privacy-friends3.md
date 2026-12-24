@@ -4,7 +4,7 @@ The page is `..\Sites\Story Heart\privacy.html`, section Friends. Publish it wit
 
 Add to the list "Your friends see":
 
-- **Your favourites** (books, authors, podcasts and a line) **and your badges,** each unless you turn it off in Your profile, What friends see. A podcast from a private feed is never shown.
+- **Your favourites** (books, authors, podcasts and a line) **and your badges,** each unless you turn it off in Friends, What friends see. A podcast from a private feed is never shown.
 - **Comments:** a comment on a friend's book, with your name, can be read by everyone that friend is friends with, including people you don't know. Only friends see your photo. You can delete your comment at any time, and the book's owner can remove it.
 - **Cheers:** a tap that tells a friend you noticed a badge, a streak or their favourites.
 

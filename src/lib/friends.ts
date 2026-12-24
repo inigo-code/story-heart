@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 import type { BookRef, Shelf } from './diary';
 import { NO_FAVS, type Favs } from './favs';
+import type { Sharing } from './profile';
 import { dayKey } from './progress';
 import { storage } from './storage';
 import { supabase } from './supabase';
@@ -631,3 +632,21 @@ export const takeCode = () => {
   waitingCode = '';
   return c;
 };
+
+/** What friends may see, each with its switch (friends-see.tsx). */
+const SHARES: { id: keyof Sharing; title: string; sub: string }[] = [
+  { id: 'shelves', title: 'Your shelves', sub: 'The books you’re reading, have read and want to read, and your ratings' },
+  { id: 'reviews', title: 'Your reviews', sub: 'What you wrote about a book' },
+  { id: 'minutes', title: 'Minutes and streak', sub: 'How long you read and listen each day' },
+  { id: 'favourites', title: 'Your favourites', sub: 'Books, authors, podcasts and your line' },
+  { id: 'likes', title: 'Your liked books', sub: 'Every book you’ve given a heart' },
+  { id: 'badges', title: 'Your badges', sub: 'The ones you’ve won, and the ones you wear' },
+  { id: 'listening', title: 'What you’re listening to', sub: 'The podcast episode you played last, for three days' },
+  { id: 'findable', title: 'Friends of friends can find you', sub: 'They see your name and how many friends you share, and can ask to be friends' },
+];
+
+/** What only friends3.sql can show: no switch for it before the server has it. */
+const LATER = ['favourites', 'badges', 'findable'];
+
+/** The switches this server can honour. */
+export const sharesOf = (more: unknown) => (more ? SHARES : SHARES.filter((s) => !LATER.includes(s.id)));

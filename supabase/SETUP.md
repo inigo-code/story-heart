@@ -44,7 +44,7 @@ profile photos:
 - `invite_codes`, `friendships`, `invite_attempts` (ten wrong codes an hour at most) and `entry_reactions`;
 - the functions the app calls: `my_invite_code`, `redeem_invite`, `remove_friend`, `my_friends`, `friend_shelf`,
   `friends_feed`, `book_friends`, `react_entry` and `reactions_to_me`. They show a friend only what that friend shares
-  (You → your profile → What friends see), and never anyone else's records. Without this query the app works as
+  (Friends → What friends see), and never anyone else's records. Without this query the app works as
   before, and Friends says it can't be reached.
 
 ## 3. Sign-in by emailed code

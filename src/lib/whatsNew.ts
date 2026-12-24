@@ -6,21 +6,23 @@ import { sellsPremium } from './extras';
 import { canPush } from './push';
 
 export const WHATS_NEW = {
-  id: 41,
+  id: 42,
   lines: [
+    'Fixed: What’s new and other long sheets now scroll however slowly you drag them.',
+    'What friends see has a page of its own, at the foot of Friends. It was in Your profile.',
     '20 more books in key ideas, 80 in all: Wings of Fire, The 5 Love Languages, Flow, Cosmos, Think and Grow Rich, Why Nations Fail and more. They’re in Summaries, in Library.',
     'Comics open in seconds, even on a slow connection: start reading while the rest of the issue comes.',
     // Supporters’ badges are Premium’s, and only a copy that sells it hears of them.
     sellsPremium() ? 'Fixed: the card on You had a pale strip under its numbers when you wore a supporter’s badge. The lights over your badges are softer too.' : 'Softer lights over your badges on You.',
     // Only a copy that can sell it hears of it.
-    ...(sellsPremium() ? ['Story Heart Premium, if you’d like a few extras: statistics in full, five more Recap looks, more typefaces and pages to read on, lists without a limit, and your quotes as a book. Everything you use today stays free, and no book is ever behind it. It’s in Settings.'] : []),
+    ...(sellsPremium() ? ['Story Heart Premium, if you’d like a few extras: statistics in full, five more Recap looks, more typefaces and pages to read on, lists without a limit, and your quotes as a book. Everything you use today stays free, and no book is ever behind it. It’s at the top of Settings.'] : []),
     'Fixed: in Podcasts, the button on the No. 1 show no longer touches its maker’s name.',
     'More podcasts to find: under the usual results, search now lists shows it used to miss.',
     'Tamil stories to listen to, on two new shelves in Podcasts, under Discover: one for you and one for children.',
     '58 more picture books, each in English and Tamil: a lion who takes a day off from the zoo, a giant who won’t fight, a tour of the world’s toilets. Six new Little libraries help you find them.',
     'Three small corrections in the key ideas of the classics.',
     'Faces for over 5,000 writers, from Robert Greene and Colleen Hoover to Kalki and Jeyamohan, there as soon as you search for a favourite author.',
-    'Let friends see your liked books, if you like: turn on Your liked books in Your profile, under What friends see. It’s off until you do.',
+    'Let friends see your liked books, if you like: turn on Your liked books in Friends, under What friends see. It’s off until you do.',
     // The same for news at once, which came with the build after it (push.ts).
     ...(canPush() ? ['News from friends the moment it happens: a comment, a reply, a cheer or a book they send you. Turn on Notes from friends, at the foot of Friends.'] : []),
     // An app from before the widget gets the rest over the air, and hears of it with its next version.
@@ -71,3 +73,6 @@ export const WHATS_NEW = {
     'Reading aloud no longer stops at “Mrs.” or at an initial, and looking up a small word such as “he” or “thou” says what it means.',
   ],
 };
+
+/** Whether What's new is up, or about to be: after an update, never on a fresh install. */
+export const whatsNewWaits = (s: { opened: boolean; seenWhatsNew: number }) => s.opened && s.seenWhatsNew < WHATS_NEW.id;
