@@ -140,6 +140,8 @@ export default function PodcastSearch() {
           </T>
         )}
       </ScrollView>
+      {/* Solid under the phone's own buttons, so nothing scrolls beneath them (DESIGN.md: solid bars). */}
+      <View pointerEvents="none" style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: insets.bottom, backgroundColor: C.page }} />
     </View>
   );
 }

@@ -81,6 +81,27 @@ export function onComicPage(id: string, hear: (page: number | 'panels') => void)
   return () => void c.ears.delete(hear);
 }
 
+/**
+ * Finds the pages of a comic that is all here, so it opens at the reader's page at once instead of being handed over whole
+ * (a big issue took eight seconds). False for a file whose pages can't be lifted out as they stand, or aren't `count`.
+ */
+export function findComicPages(id: string, count: number): boolean {
+  const f = fileOf(id);
+  if (!f.exists) return false;
+  const c = landed(id);
+  if (!c.won) beginAgain(id);
+  // Its own download left them known.
+  const known = () => [...c.home[c.won ?? 'file'].keys()].filter((k) => k !== 'panels').length === count;
+  if (!c.won || !known()) {
+    c.home = { file: new Map(), pages: new Map() };
+    c.won = 'file';
+    zipWatcher(id)(f, f.size ?? 0);
+  }
+  if (known()) return true;
+  c.won = null;
+  return false;
+}
+
 /** A page that has landed, as base64; null when it can't be read (its download was given up for the other). */
 export function comicPageData(id: string, page: number | 'panels'): string | null {
   const c = landed(id);
@@ -347,6 +368,9 @@ const NATIVE_MAX = 12 * 1024 * 1024;
 const PART = 4 * 256 * 1024; // a multiple of 4: base64 cut there joins up again
 
 function toBase64(bytes: Uint8Array) {
+  // The engine's own, where it has one, is many times faster.
+  const own = (bytes as { toBase64?: () => string }).toBase64;
+  if (own) return own.call(bytes);
   let s = '';
   for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, Array.from(bytes.subarray(i, i + 0x8000)));
   return btoa(s);

@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useDeferredValue, useMemo, useState } from 'react';
-import { FlatList, ScrollView, View, useWindowDimensions } from 'react-native';
+import { ScrollView, View, useWindowDimensions } from 'react-native';
+import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { booksIn, comicSeries, inLang, picksFor } from '@/lib/catalog';
@@ -8,7 +9,7 @@ import type { Book, Series } from '@/lib/catalog';
 import { useSettings } from '@/lib/settings';
 import { BookTile, SeriesTile, atCapitals } from '@/ui/books';
 import { tick } from '@/ui/motion';
-import { Chip, RoundButton, Segmented, T, useMiniRoom, useSettled } from '@/ui/parts';
+import { Chip, RoundButton, Segmented, T, TitleBar, useMiniRoom, useSettled } from '@/ui/parts';
 import { C, GUTTER } from '@/ui/theme';
 
 // One shelf of the free library in full ("See all" from a Library shelf): every book of its kinds, the hand-picked
@@ -73,9 +74,18 @@ export default function KindPage() {
   ];
   const tile = Math.floor((width - GUTTER * 2 - GAP * (COLUMNS - 1)) / COLUMNS);
 
+  const y = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((e) => {
+    y.set(e.contentOffset.y);
+  });
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/library'));
+  const name = (title ? atCapitals(title) : one && atCapitals(one.name)) ?? tags.map((t) => NAMES[t] ?? t.charAt(0).toUpperCase() + t.slice(1)).join(', ');
+
   return (
     <View style={{ flex: 1, backgroundColor: C.page }}>
-      <FlatList
+      <Animated.FlatList
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         data={data}
         keyExtractor={(b) => b.id}
         numColumns={COLUMNS}
@@ -92,10 +102,10 @@ export default function KindPage() {
         ListHeaderComponent={
           <View style={{ marginBottom: 4 }}>
             <View style={{ paddingHorizontal: 16, alignItems: 'flex-start' }}>
-              <RoundButton name="arrow-back" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/library'))} />
+              <RoundButton name="arrow-back" label="Back" onPress={back} />
             </View>
             <T v="display" accessibilityRole="header" style={{ paddingHorizontal: GUTTER, marginTop: 14 }}>
-              {(title ? atCapitals(title) : one && atCapitals(one.name)) ?? tags.map((t) => NAMES[t] ?? t.charAt(0).toUpperCase() + t.slice(1)).join(', ')}
+              {name}
             </T>
             {one ? (
               <T v="body" color={C.ink2} style={{ paddingHorizontal: GUTTER, marginTop: 6 }}>
@@ -138,6 +148,8 @@ export default function KindPage() {
       />
       {/* The status bar's strip stays solid over the scrolling shelf (DESIGN.md). */}
       <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: C.page }} />
+      {/* Its name and Back stay at hand however far down the shelf goes. */}
+      <TitleBar y={y} title={name} onBack={back} />
       {/* Solid under the phone's own buttons, so nothing scrolls beneath them (DESIGN.md: solid bars). */}
       <View pointerEvents="none" style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: insets.bottom, backgroundColor: C.page }} />
     </View>

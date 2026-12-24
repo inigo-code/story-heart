@@ -52,7 +52,9 @@ export default function Home() {
   const mine = picksFor(s.langs, s.interests);
   const today = todaysPick(mine, s.interests) ?? BOOKS[0]!;
   const picks = mine.filter((b) => b.id !== today.id).slice(0, 10);
-  const listen = mine.filter((b) => b.audiobook && b.id !== today.id).slice(0, 10);
+  // Those not in the row just above come first: what a reader likes best is often both.
+  const heard = mine.filter((b) => b.audiobook && b.id !== today.id);
+  const listen = [...heard.filter((b) => !picks.includes(b)), ...heard.filter((b) => picks.includes(b))].slice(0, 10);
   const collections = todaysLibraries(s.langs, 1);
   const diary = useDiary();
   // The newest ten: a diary brought from Goodreads can have dozens on the go, and each card is a big cover to draw. The

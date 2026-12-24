@@ -7,7 +7,7 @@ import { nextNote } from '@/lib/reminderNotes';
 import { setSettings, useSettings } from '@/lib/settings';
 import { timeLabel } from '@/lib/stats';
 import { Rise, tick } from '@/ui/motion';
-import { Button, Chip, Group, Page, RoundButton, T, Toggle } from '@/ui/parts';
+import { Button, Chip, Group, Page, RoundButton, SwitchRow, T } from '@/ui/parts';
 import { Sudar } from '@/ui/sudar';
 import { C, F, GUTTER, R } from '@/ui/theme';
 
@@ -56,12 +56,11 @@ export default function Reminder() {
 
       <Rise i={1} style={{ marginTop: 20 }}>
         <Group>
-          <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 60, paddingHorizontal: 16, gap: 12 }}>
+          <SwitchRow value={s.reminderOn} onChange={turn} disabled={!phone} label="Remind me to read" style={{ minHeight: 60, paddingHorizontal: 16, gap: 12 }}>
             <T v="bodyM" style={{ flex: 1 }}>
               Remind me to read
             </T>
-            <Toggle value={s.reminderOn} onChange={turn} disabled={!phone} label="Remind me to read" />
-          </View>
+          </SwitchRow>
         </Group>
         {!phone ? (
           <T v="meta" color={C.ink2} style={{ paddingHorizontal: GUTTER, marginTop: 10 }}>
@@ -97,15 +96,14 @@ export default function Reminder() {
       <Rise i={2} style={{ marginTop: 16 }}>
         <View style={{ opacity: s.reminderOn ? 1 : 0.45 }} pointerEvents={s.reminderOn ? 'auto' : 'none'}>
           <Group>
-            <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 60, paddingHorizontal: 16, paddingVertical: 10, gap: 12 }}>
+            <SwitchRow value={s.reminderBook && !s.lockOn} onChange={naming} disabled={s.lockOn} label="Name the book" style={{ minHeight: 60, paddingHorizontal: 16, paddingVertical: 10, gap: 12 }}>
               <View style={{ flex: 1 }}>
                 <T v="bodyM">Name the book</T>
                 <T v="meta" color={C.ink2}>
                   {s.lockOn ? 'Not while App lock is on.' : 'Off, the note just says it’s time to read.'}
                 </T>
               </View>
-              <Toggle value={s.reminderBook && !s.lockOn} onChange={naming} disabled={s.lockOn} label="Name the book" />
-            </View>
+            </SwitchRow>
           </Group>
         </View>
       </Rise>

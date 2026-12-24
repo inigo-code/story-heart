@@ -37,6 +37,7 @@ export const fetchComic = (id: string, url: string, _urls: string[], onProgress?
 
 /** The preview reads a comic once it's whole. */
 export const onComicPage = (_id: string, _hear: (page: number | 'panels') => void) => () => {};
+export const findComicPages = (_id: string, _count: number) => false;
 export const comicPageData = (_id: string, _page: number | 'panels'): string | null => null;
 
 /** The cache can't be asked synchronously; the downloads list is trusted, and a missing book reads as null. */

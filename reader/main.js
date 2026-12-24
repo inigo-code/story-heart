@@ -212,9 +212,25 @@ const fitSoon = (doc) => {
 }
 window.addEventListener('resize', () => requestAnimationFrame(fitPages))
 
+// A story told in numbered parts ("I. A Scandal in Bohemia", with I, II and III under it): the page says which story's
+// part it is, and the contents "Part II" under the story's name. A bare number anywhere else is a chapter's (look.ts).
+const BARE = /^([IVXLCDM]+|\d+)\.?$/
+const NUMBERED = /^([IVXLCDM]+|\d+)\.\s+(?=\S)/
+const nameParts = (items, parent = '') => {
+    for (const item of items ?? []) {
+        const label = (item.label ?? '').trim()
+        if (BARE.test(label) && NUMBERED.test(parent)) {
+            const part = label.replace(/\.$/, '')
+            item.short = `Part ${part}`
+            item.label = `${parent.replace(NUMBERED, '')} · ${part}`
+        }
+        nameParts(item.subitems, label)
+    }
+}
+
 const flatten = (items, depth = 0, out = []) => {
     for (const item of items ?? []) {
-        out.push({ label: (item.label ?? '').trim(), href: item.href, depth })
+        out.push({ label: (item.short ?? item.label ?? '').trim(), full: item.short ? item.label : undefined, href: item.href, depth })
         if (item.subitems?.length) flatten(item.subitems, depth + 1, out)
     }
     return out
@@ -674,6 +690,7 @@ async function open({ name, bytes, cfi, meta, comic: chosen, comicLook: liked, c
             book = comic.makeBook(comic.dir)
         } else {
             await newView().open(isDocument(name) ? await makeDocument(file) : file)
+            nameParts(view.book.toc)
             pictureBook = String(view.book.metadata?.identifier ?? '').startsWith('story-heart:pb-')
             applyLook()
             await view.init({ lastLocation: cfi || null, showTextStart: !cfi })

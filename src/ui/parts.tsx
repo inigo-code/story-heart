@@ -487,6 +487,22 @@ export type PageList<Item> = { data: readonly Item[]; keyOf: (item: Item, i: num
 
 /** A pushed page: a round back button, then a big title, then the content. Scrolled, a solid bar with the back button
  * and the title comes over the content (DESIGN.md: solid bars over scrolling content). */
+/** The bar over a page once it has scrolled (`y`): its title and its Back, which sits over the page's own. */
+export function TitleBar({ y, title, onBack, line = true }: { y: SharedValue<number>; title: string; onBack: () => void; line?: boolean }) {
+  const insets = useSafeAreaInsets();
+  const shown = useAnimatedStyle(() => ({ opacity: interpolate(y.get(), [24, 56], [0, 1], 'clamp') }));
+  return (
+    <Animated.View pointerEvents="box-none" style={[styles.bar, { height: insets.top + 56, paddingTop: insets.top, zIndex: 3 }, line ? null : { borderBottomWidth: 0 }, shown]}>
+      <View style={{ position: 'absolute', left: 16, bottom: 8 }}>
+        <RoundButton name="arrow-back" label="Back" onPress={onBack} />
+      </View>
+      <T v="label" numberOfLines={1} style={{ fontSize: 16, maxWidth: '62%' }}>
+        {title}
+      </T>
+    </Animated.View>
+  );
+}
+
 /** The pinned part's place in a Page's list (its first row). */
 const PIN = { pinned: true };
 
@@ -506,7 +522,6 @@ export function Page<Item = never>({ title, barTitle, sub, children, actions, on
   const onScroll = useAnimatedScrollHandler((e) => {
     y.set(e.contentOffset.y);
   });
-  const bar = useAnimatedStyle(() => ({ opacity: interpolate(y.get(), [24, 56], [0, 1], 'clamp') }));
   const list = useRef<ComponentRef<typeof Animated.ScrollView>>(null);
   const long = useRef<FlatList<Item>>(null);
   const keyboard = useKeyboardReveal((to) => (long.current ? long.current.scrollToOffset({ offset: to, animated: true }) : list.current?.scrollTo({ y: to, animated: true })), () => y.get(), insets.top + 64);
@@ -560,14 +575,7 @@ export function Page<Item = never>({ title, barTitle, sub, children, actions, on
       <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: C.page, zIndex: 2 }} />
       {/* Solid under the phone's own buttons, so nothing scrolls beneath them (DESIGN.md: solid bars). */}
       <View pointerEvents="none" style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: insets.bottom, backgroundColor: C.page, zIndex: 2 }} />
-      <Animated.View pointerEvents="box-none" style={[styles.bar, { height: insets.top + 56, paddingTop: insets.top, zIndex: 3 }, pin ? { borderBottomWidth: 0 } : null, bar]}>
-        <View style={{ position: 'absolute', left: 16, bottom: 8 }}>
-          <RoundButton name="arrow-back" label="Back" onPress={back} />
-        </View>
-        <T v="label" numberOfLines={1} style={{ fontSize: 16, maxWidth: '62%' }}>
-          {title ?? barTitle ?? ''}
-        </T>
-      </Animated.View>
+      <TitleBar y={y} title={title ?? barTitle ?? ''} onBack={back} line={!pin} />
       {pin ? (
         <>
           <View style={{ height: barH, paddingTop: insets.top + 8 }}>{topRow}</View>
@@ -875,6 +883,24 @@ const styles = StyleSheet.create({
     marginBottom: 32,
   },
 });
+
+/** A row with a switch at its end: a tap anywhere on it turns the switch, as in Settings. */
+export function SwitchRow({ value, onChange, label, disabled, style, children }: { value: boolean; onChange: (on: boolean) => void; label: string; disabled?: boolean; style?: StyleProp<ViewStyle>; children: ReactNode }) {
+  return (
+    <Pressable
+      onPress={() => onChange(!value)}
+      disabled={disabled}
+      accessibilityRole="switch"
+      accessibilityLabel={label}
+      accessibilityState={{ checked: value, disabled: !!disabled }}
+      style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center' }, style, pressed ? { backgroundColor: C.press } : null]}>
+      {children}
+      <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        <Toggle value={value} onChange={onChange} label={label} disabled={disabled} />
+      </View>
+    </Pressable>
+  );
+}
 
 /** The one on/off switch: black with a white knob when on; in the dark look a grey track with a white knob, since
  *  Android's knob hangs over the track's ends and a dark one would vanish into a dark card. */

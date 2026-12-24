@@ -195,6 +195,8 @@ export default function Library() {
   const half = (useWindowDimensions().width - GUTTER * 2 - 10) / 2;
   // With Audiobooks chosen every shelf is audiobooks, so their own row steps aside.
   const listen = filter === 'audio' ? [] : shown.filter((b) => b.audiobook);
+  // A reader with libraries of their own finds them first; until then the free library comes first.
+  const ownNet = useServers().some(ownServer);
   // Six Little libraries a day, or those that hold most of the kind chosen; the page of all of them is behind the head.
   const collections = filter === 'all' ? todaysLibraries(langs, 0) : librariesWith(shown, langs);
   const addMenu = () => {
@@ -204,7 +206,6 @@ export default function Library() {
       { icon: 'dns', label: 'To your Net Library: a server or catalogue', onPress: () => router.push('/sources') },
     ]);
   };
-  // The page washed in the colour of the book being read, as Home is.
   // The shelves by kind are drawn a frame after the top of the page, so the page shows at once.
   const [rest, setRest] = useState(false);
   useEffect(() => {
@@ -226,7 +227,7 @@ export default function Library() {
       </Pressable>
 
       <YourShelf />
-      <NetLibrary />
+      {ownNet ? <NetLibrary /> : null}
 
       <SectionHead title="Free library" sub={`${total.toLocaleString('en-IN')} books, free to read, listen to and keep`} style={{ marginTop: 26 }} />
       {/* What's in it, by where it comes from: four cards, each with three of its covers standing at its foot, and each
@@ -266,6 +267,8 @@ export default function Library() {
           ))}
         </Rise>
       ) : null}
+
+      {ownNet ? null : <NetLibrary />}
 
       {listen.length ? (
         <Later height={320}>

@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { sharesOf, useFriends } from '@/lib/friends';
 import { setProfile, useProfile } from '@/lib/profile';
 import { tick } from '@/ui/motion';
-import { Group, Page, T, Toggle } from '@/ui/parts';
+import { Group, Page, SwitchRow, T } from '@/ui/parts';
 import { C, GUTTER } from '@/ui/theme';
 
 // What friends see: a switch for each thing friends can look at, from the foot of Friends (Inigo, 2026-12-24; it was in
@@ -19,15 +19,14 @@ export default function FriendsSee() {
       </T>
       <Group style={{ marginTop: 18 }}>
         {sharesOf(more).map((s, i) => (
-          <View key={s.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }}>
+          <SwitchRow key={s.id} value={sharing[s.id]} onChange={(on) => (tick(), setProfile({ sharing: { ...sharing, [s.id]: on } }))} label={s.title} style={{ gap: 14, paddingHorizontal: 16, paddingVertical: 14, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }}>
             <View style={{ flex: 1, gap: 2 }}>
               <T v="bodyM">{s.title}</T>
               <T v="meta" color={C.ink2}>
                 {s.sub}
               </T>
             </View>
-            <Toggle value={sharing[s.id]} onChange={(on) => (tick(), setProfile({ sharing: { ...sharing, [s.id]: on } }))} label={s.title} />
-          </View>
+          </SwitchRow>
         ))}
       </Group>
     </Page>

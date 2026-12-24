@@ -6,8 +6,11 @@ import { sellsPremium } from './extras';
 import { canPush } from './push';
 
 export const WHATS_NEW = {
-  id: 43,
+  id: 44,
   lines: [
+    'Downloaded comics open much faster, at the page you left.',
+    'A quote or a review you’ve typed is no longer lost if you go back before saving it.',
+    'Long shelves in Library keep their name and Back button at the top as you scroll.',
     'Your badges have painted rims now, in clay, paper, sunflower, flame and ink, instead of shiny metal. The same 40 pictures, easier to see.',
     'Fixed: What’s new and other long sheets now scroll however slowly you drag them.',
     'What friends see has a page of its own, at the foot of Friends. It was in Your profile.',

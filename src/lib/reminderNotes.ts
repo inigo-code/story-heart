@@ -71,13 +71,13 @@ export function noteFor(e: Entry, i: number, streak: number): Note {
     ]);
   else if (p >= 5)
     n = pick([
-      { title: `${t}, ${p}% done`, body: `${heard ? 'An hour of listening' : 'A chapter a day'} gets you to the end sooner than you think.` },
+      { title: `${t}, ${p}% done`, body: `${heard ? 'An hour of listening' : 'A few pages a day'} gets you to the end sooner than you think.` },
       { title: `Back to ${asks(t)}`, body: `Pick up where you stopped${keep}.` },
       { title: `${t} is waiting`, body: `${go} for ten minutes tonight. Every page brings the end nearer.` },
     ]);
   else
     n = pick([
-      { title: `You’ve started ${t}`, body: 'The first chapters are the hardest. Ten minutes tonight?' },
+      { title: `You’ve started ${t}`, body: 'The first pages are the hardest. Ten minutes tonight?' },
       { title: `${t} is waiting`, body: `${go} a little and let the story take hold${keep}.` },
     ]);
   return { ...n, book: e.id };

@@ -27,6 +27,9 @@ export function restartApp() {
   });
 }
 
+/** How long after an update that didn't all come it's asked for again. */
+const AGAIN = [5000, 20000, 60000];
+
 export function UpdatePrompt() {
   const s = useSettings();
   const u = Updates.useUpdates();
@@ -35,16 +38,30 @@ export function UpdatePrompt() {
 
   useEffect(() => {
     if (!updatesOn || !s.updateCheck) return;
-    const check = () =>
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    // A first update is some two hundred small files, and a slow connection drops a few. What came is kept, so asking
+    // again brings only the rest: it's asked for a few times more by itself, further apart each time.
+    const check = (again = 0) => {
+      clearTimeout(timer);
+      let found = false;
       Updates.checkForUpdateAsync()
-        .then((r) => (r.isAvailable ? Updates.fetchUpdateAsync() : undefined))
+        .then((r) => {
+          found = r.isAvailable;
+          return found ? Updates.fetchUpdateAsync() : undefined;
+        })
         .then(() => setDismissed(false))
-        .catch(() => {});
+        .catch(() => {
+          if (found && again < AGAIN.length && AppState.currentState === 'active') timer = setTimeout(() => check(again + 1), AGAIN[again]);
+        });
+    };
     check();
     const sub = AppState.addEventListener('change', (st) => {
       if (st === 'active') check();
     });
-    return () => sub.remove();
+    return () => {
+      clearTimeout(timer);
+      sub.remove();
+    };
   }, [s.updateCheck]);
 
   if (!updatesOn) return null;

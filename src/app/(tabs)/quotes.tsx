@@ -173,10 +173,10 @@ function FirstQuote({ action }: { action: ReactNode }) {
             <BookCover b={g} width={34} flat />
             <View style={{ flex: 1 }}>
               <T v="control">
-                Gitanjali
+                Gitanjali, poem 35
               </T>
               <T v="meta" color={C.ink2}>
-                Rabindranath Tagore · poem 35
+                Rabindranath Tagore
               </T>
             </View>
             <View style={{ minHeight: 24, paddingHorizontal: 10, borderRadius: R.pill, backgroundColor: 'rgba(0,0,0,0.06)', justifyContent: 'center' }}>

@@ -11,7 +11,7 @@ import { setSettings, useSettings } from '@/lib/settings';
 
 import { openMenu } from './menu';
 import { tick } from './motion';
-import { Group, Row, T, Toggle } from './parts';
+import { Group, Row, SwitchRow, T, Toggle } from './parts';
 import { C, GUTTER } from './theme';
 
 // New episodes (Downloads): the switch for episodes coming down by themselves, how many of each show, the room they
@@ -56,7 +56,7 @@ export function AutoEpisodes() {
         The newest of the shows you follow, on the phone before you want them. Each goes once you’ve heard it.
       </T>
       <Group style={{ marginTop: 12 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 60, paddingHorizontal: 16, gap: 12 }}>
+        <SwitchRow value={on} onChange={(v) => change({ autoEpisodes: v })} label="Download new episodes" style={{ minHeight: 60, paddingHorizontal: 16, gap: 12 }}>
           <View style={{ flex: 1 }}>
             <T v="bodyM">Download new episodes</T>
             {on ? (
@@ -65,8 +65,7 @@ export function AutoEpisodes() {
               </T>
             ) : null}
           </View>
-          <Toggle value={on} onChange={(v) => change({ autoEpisodes: v })} label="Download new episodes" />
-        </View>
+        </SwitchRow>
         {on ? (
           <>
             <Row

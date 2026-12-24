@@ -15,7 +15,7 @@ import { Avatar } from '@/ui/avatar';
 import { Flame } from '@/ui/flame';
 import { FriendFace, WinRow, friendsWins } from '@/ui/friends';
 import { Rise, Tap, tick } from '@/ui/motion';
-import { Button, Empty, Group, Icon, Later, Page, SectionHead, T, Toggle } from '@/ui/parts';
+import { Button, Empty, Group, Icon, Later, Page, SectionHead, SwitchRow, T } from '@/ui/parts';
 import { syncFriendNotes } from '@/lib/friendNotes';
 import { canPush, pushed } from '@/lib/push';
 import { allowReminders, openPhoneSettings } from '@/lib/reminder';
@@ -330,7 +330,7 @@ export default function Friends() {
             </View>
             <Icon name="chevron-right" size={20} color={C.mute} />
           </Tap>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14 }}>
+          <SwitchRow value={notes} onChange={turnNotes} label="Notes from friends" style={{ gap: 14, paddingHorizontal: 16, paddingVertical: 14 }}>
             <View style={{ flex: 1, gap: 2 }}>
               <T v="bodyM">Notes from friends</T>
               <T v="meta" color={C.ink2}>
@@ -341,8 +341,7 @@ export default function Friends() {
                     : 'At most one a day, when a friend sends you a book, replies, reacts or asks you to read with them. It may come a few hours later.'}
               </T>
             </View>
-            <Toggle value={notes} onChange={turnNotes} label="Notes from friends" />
-          </View>
+          </SwitchRow>
           {more?.blocks?.length ? (
             <Tap onPress={() => (tick(), openBlocked(more.blocks ?? []))} accessibilityRole="button" scale={0.99} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 16, borderTopWidth: 1, borderTopColor: C.line }}>
               <T v="bodyM" style={{ flex: 1 }}>

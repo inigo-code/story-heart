@@ -465,7 +465,15 @@ function minutesOf(d: unknown) {
   return Math.max(1, Math.round(secs / 60));
 }
 
-const strip = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+const strip = (html: string) =>
+  html
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    // The line a feed's host adds to its foot says nothing of the show.
+    .replace(/\s*(Hosted on Acast\. See acast\.com\/privacy for more information\.|See omnystudio\.com\/listener for privacy information\.|Learn more about your ad choices\. Visit (megaphone\.fm\/adchoices|podcastchoices\.com\/adchoices)\.?)/gi, '')
+    .trim();
 
 type RssItem = Record<string, unknown>;
 

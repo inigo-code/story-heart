@@ -12,7 +12,7 @@ import Animated, { FadeIn, FadeOut, ReduceMotion, SlideInDown, SlideInUp, SlideO
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { noteProgress } from '@/lib/articles';
-import { comicPageData, isZipBook, onComicPage, readBookBytes, readBookParts } from '@/lib/bookFiles';
+import { comicPageData, findComicPages, isZipBook, onComicPage, readBookBytes, readBookParts } from '@/lib/bookFiles';
 import { addBookmark, removeBookmark, useBookmarks, type Bookmark } from '@/lib/bookmarks';
 import { book as findBook, canRead, comicSeries, type Book } from '@/lib/catalog';
 import { entry, fromCatalog, removeQuote, saveQuote, setProgress, shelve, useDiary, type Quote } from '@/lib/diary';
@@ -128,6 +128,8 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
   const [covered, setCovered] = useState(false);
   /** A comic is being read while the rest of it comes; and the page in view is one still on its way. */
   const live = useRef(false);
+  /** The book's first page is on screen. */
+  const drawn = useRef(false);
   const [waitingPage, setWaitingPage] = useState(false);
   const [thumbs] = useState<Thumbs>(makeThumbs);
   useEffect(() => thumbs.from((pages) => view.current?.send({ cmd: 'thumbs', pages })), [thumbs]);
@@ -195,6 +197,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
     run.current++;
     started.current = false;
     live.current = false;
+    drawn.current = false;
     setWaitingPage(false);
     setPageReady(false);
     setPhase('opening');
@@ -237,10 +240,12 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
   };
 
   // A large comic opens as soon as the page it opens at is here, with the one after it; the rest follow while it's read.
+  // One already on the phone opens the same way (on its second try, whole).
   useEffect(() => {
     const h = view.current;
     const count = b.pageCount ?? 0;
-    if (!pageReady || fileReady || !h || started.current || !b.series || !count || (b.size ?? 0) < LARGE) return;
+    if (!pageReady || !h || started.current || !b.series || !count || (b.size ?? 0) < LARGE) return;
+    if (fileReady && (triedAgain.current || !findComicPages(b.id, count))) return;
     const turn = ++run.current;
     const on = () => run.current === turn;
     const { cfi, how } = startAt();
@@ -259,11 +264,16 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
           h.send({ cmd: 'look', look: pageLook(look, MARGIN) });
           h.send({ cmd: 'open', name: `${b.id}.cbz`, count, cfi, comic: how, comicLook });
         }
-        // The page being read first, then the rest in order, with a breath between two so a turn stays smooth.
+        // The page being read and the one after it, then the rest once that page is on screen (they'd hold it up): the
+        // pages ahead before those behind, with a breath between two so a turn stays smooth.
+        const turnOf = (p: number | 'panels') => (p === 'panels' ? 1.5 : p >= first ? p - first : p + count);
         for (;;) {
-          const waiting = [...here].filter((p) => !sent.has(p));
-          const next = waiting.includes(first) ? first : waiting[0];
+          const next = [...here].filter((p) => !sent.has(p)).sort((p, q) => turnOf(p) - turnOf(q))[0];
           if (next === undefined || !on()) return;
+          if (turnOf(next) > 1) {
+            for (let i = 0; i < 40 && !drawn.current && on(); i++) await new Promise((r) => setTimeout(r, 100));
+            if (!on()) return;
+          }
           sent.add(next);
           const data = comicPageData(b.id, next);
           // Not to be read just now: it lands again from its other home.
@@ -452,6 +462,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
         return;
       }
       case 'relocate': {
+        drawn.current = true;
         const p = { ...m, chapter: chapterName(m.chapter) };
         // A turned page closes an open highlight; Android's WebView also reports the same place again after a tap
         // (it nudges the scroll), which must not.
@@ -1067,7 +1078,7 @@ function Contents({
           toc.length ? (
             toc.map((t, i) => {
               const label = name(t.label);
-              const on = !!current && label === current;
+              const on = !!current && (t.full ?? label) === current;
               return (
                 <Tap key={`${t.href}#${i}`} onPress={() => onPick(t.href)} accessibilityRole="button" accessibilityState={{ selected: on }} scale={0.99} style={[row, { paddingLeft: GUTTER + t.depth * 16 }]}>
                   <T v={on ? 'label' : 'body'} color={theme.fg} style={{ flex: 1, fontSize: t.depth ? 15 : 16 }} numberOfLines={2}>

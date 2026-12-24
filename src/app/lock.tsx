@@ -10,7 +10,7 @@ import { syncReminder } from '@/lib/reminder';
 import { setSettings, useSettings } from '@/lib/settings';
 import { confirmLock } from '@/ui/lockGate';
 import { Rise, tick } from '@/ui/motion';
-import { Chip, Group, Page, T, Toggle } from '@/ui/parts';
+import { Chip, Group, Page, SwitchRow, T } from '@/ui/parts';
 import { C, GUTTER } from '@/ui/theme';
 
 // App lock: Story Heart opens behind the phone's own fingerprint, face or screen lock, and locks again after a while
@@ -54,12 +54,11 @@ export default function Lock() {
       </Rise>
       <Rise i={1} style={{ marginTop: 20 }}>
         <Group>
-          <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 60, paddingHorizontal: 16, gap: 12 }}>
+          <SwitchRow value={s.lockOn} onChange={turn} disabled={!phone} label="Lock Story Heart" style={{ minHeight: 60, paddingHorizontal: 16, gap: 12 }}>
             <T v="bodyM" style={{ flex: 1 }}>
               Lock Story Heart
             </T>
-            <Toggle value={s.lockOn} onChange={turn} disabled={!phone} label="Lock Story Heart" />
-          </View>
+          </SwitchRow>
         </Group>
         {problem ? (
           <T v="body" style={{ paddingHorizontal: GUTTER, marginTop: 12 }}>

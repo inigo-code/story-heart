@@ -2,9 +2,9 @@
 // React Compiler would keep their first answers, so a shelf, a mark or a place would change and the page wouldn't.
 'use no memo';
 
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useRef, useState, type ComponentRef } from 'react';
-import { Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useEffectEvent, useRef, useState, type ComponentRef } from 'react';
+import { BackHandler, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { book as findBook } from '@/lib/catalog';
@@ -13,8 +13,9 @@ import { shareView } from '@/lib/shareImage';
 import type { BookRef } from '@/lib/diary';
 import { HIGHLIGHTS, type HighlightId } from '@/reader/look';
 import { RefCover, progressLine, refTint } from '@/ui/diary';
+import { openMenu } from '@/ui/menu';
 import { tick } from '@/ui/motion';
-import { Button, Icon, KeyboardRoom, RoundButton, T, Toggle, useKeyboardReveal } from '@/ui/parts';
+import { Button, Icon, KeyboardRoom, RoundButton, SwitchRow, T, useKeyboardReveal } from '@/ui/parts';
 import { friendsNow } from '@/lib/friends';
 import { QuoteStory } from '@/ui/quote';
 import { C, F, GUTTER, R, fontFor, hasTamil, inputFont } from '@/ui/theme';
@@ -108,11 +109,32 @@ export default function QuotePage() {
     back();
   };
 
+  // Closed with words typed and not kept (the X, or the phone's Back), it asks first.
+  const typed = !!text.trim() && (text !== (old?.text ?? '') || page !== (old?.page ?? '') || note !== (old?.note ?? ''));
+  const leave = () => {
+    if (!typed || !book) return back();
+    openMenu(old ? 'Save your changes?' : 'Keep this quote?', [
+      { label: old ? 'Save them' : 'Keep it', onPress: save },
+      { label: old ? 'Leave it as it was' : 'Leave it out', onPress: back },
+    ]);
+  };
+  const onBack = useEffectEvent(() => {
+    if (!typed || !book) return false;
+    leave();
+    return true;
+  });
+  const focused = useIsFocused();
+  useEffect(() => {
+    if (!focused) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => onBack());
+    return () => sub.remove();
+  }, [focused]);
+
   return (
     <View style={{ flex: 1, backgroundColor: C.page }}>
       {old ? <QuoteStory q={old} view={story} /> : null}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: insets.top + 8, paddingBottom: 8 }}>
-        <RoundButton name="close" label="Close" onPress={back} />
+        <RoundButton name="close" label="Close" onPress={leave} />
         <View style={{ flexDirection: 'row', gap: 8 }}>
           {old ? <RoundButton name="ios-share" label="Share as a card" onPress={share} /> : null}
           {old ? (
@@ -205,7 +227,7 @@ export default function QuotePage() {
           </View>
 
           {withFriends || shared ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 18, padding: 14, borderRadius: R.md, backgroundColor: C.card, borderWidth: 1, borderColor: C.line }}>
+            <SwitchRow value={shared} onChange={(on) => (tick(), setShared(on))} label="Share with friends" style={{ gap: 12, marginTop: 18, padding: 14, borderRadius: R.md, backgroundColor: C.card, borderWidth: 1, borderColor: C.line }}>
               <Icon name="group" size={22} color={C.ink2} />
               <View style={{ flex: 1, gap: 2 }}>
                 <T v="bodyM">Share with friends</T>
@@ -213,8 +235,7 @@ export default function QuotePage() {
                   They see the line, its book and page. Your note stays yours.
                 </T>
               </View>
-              <Toggle value={shared} onChange={(on) => (tick(), setShared(on))} label="Share with friends" />
-            </View>
+            </SwitchRow>
           ) : null}
 
           {old?.cfi ? (

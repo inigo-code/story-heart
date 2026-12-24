@@ -73,6 +73,24 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **What's new 44, NOT SENT (ask Inigo first; the next id after it is 45):** 1.0.4 tested from start to finish as a new reader on the
+  emulator (a clean install of the Play bundle, its first update, welcome, reading, listening, comics, picture books, podcasts, diary,
+  settings, Premium's pages, dark and light, 200% text, no internet). No crash. What it found, fixed:
+  - **A downloaded comic took 7 to 8 seconds to open, every time**: it was handed to the page whole. `findComicPages` (`bookFiles.ts`)
+    finds the pages in the finished file, and it opens the way a comic still coming does. On a second try it's handed over whole.
+  - **An update that lost a few files gave up** until the app was opened again. `ui/updates.tsx` asks again after 5, 20 and 60 seconds.
+  - **A typed quote or review was lost** on Back or a tap outside. The quote page asks first; the review sheet keeps the words
+    (`drafts` in `ui/log.tsx`) and offers Save in the message.
+  - Library's long shelves keep their name and Back on scrolling (`TitleBar` in `ui/parts.tsx`, now `Page`'s bar too).
+  - Rows with a switch turn it wherever they're tapped (`SwitchRow`).
+  - A story's numbered parts say which story ("A Scandal in Bohemia · II"; `nameParts` in `reader/main.js`), not "Chapter II".
+  - Library shows Net Library under the free library until the reader has a library of their own.
+  - Home's Audiobooks opens with books not in Chosen for you just above; search pages are solid under the phone's own bar; hosts' privacy lines are cut
+    from podcast descriptions; StoryLines lost nine lines in modern translators' English (`story-lines/drop.json`) and The Aeneid's
+    wrong year.
+  - A link to a page the app doesn't have shows `+not-found.tsx`, not the router's developers' page.
+  - **For the next store build:** the handles for selecting text are Android's teal; `colorAccent` in the native styles would make
+    them the flame's orange. It changes the runtime, so not over the air.
 - **What's new 43, sent 2026-12-24 with Inigo's yes (both channels, all five runtimes; commit `af9f9b4` pushed; checked on the update server; next is 44):** the badges' rims are painted, not metal. Bosco found shiny 3D out of place in Watch Heart, and Inigo asked for "no clashes on any android app". Only the rims and the backs changed (`tools/badges/studio/badges.mjs`: clay, paper, sun, flame, ink); the 40 objects are the ones Inigo approved on 2026-12-22. All 66 pictures rendered again and packed. Seen in the web preview (Badges, an opened badge, the profile case in light); not on a phone. No new native code, so it can go over the air.
 - **What's new 42, sent 2026-12-24 (both channels, all five runtimes; commit `ae3e366` pushed; privacy page published; next is 43):** three things Inigo asked for from their phone.
   - **What's new couldn't be scrolled.** Every bottom sheet was a button (`Pressable`) inside a button; on Android the outer one takes the

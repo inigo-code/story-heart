@@ -176,7 +176,21 @@ export function openLog(key: string, finished = false) {
   asking = { key, finished };
   listeners.forEach((l) => l());
 }
+/** What's been typed in a review not saved: a sheet closed by a tap outside or Back keeps it, for Save in the message
+ * that follows, or for when the sheet opens again. */
+type Draft = { rating?: number; review: string; started?: number; finished?: number };
+const drafts = new Map<string, Draft>();
+function write(key: string, d: Draft) {
+  const e = entry(key);
+  drafts.delete(key);
+  if (!e) return;
+  logReading(e.id, { rating: d.rating, review: d.review, startedAt: d.started, finishedAt: e.shelf === 'read' ? d.finished : e.finishedAt });
+  toast(d.rating ? `Saved. ${ratingWord(d.rating)}` : 'Saved', undefined, 'edit-note');
+}
 function close() {
+  const key = asking?.key;
+  const left = key ? drafts.get(key) : undefined;
+  if (key && left) toast('Your review isn’t saved yet', { label: 'Save', run: () => write(key, left) }, 'edit-note');
   asking = null;
   listeners.forEach((l) => l());
 }
@@ -184,18 +198,25 @@ function close() {
 function Sheet({ ask }: { ask: NonNullable<Ask> }) {
   const insets = useSafeAreaInsets();
   const e = entry(ask.key);
-  const [rating, setRating] = useState(e?.rating);
-  const [review, setReview] = useState(e?.review ?? '');
-  const [started, setStarted] = useState(e?.startedAt);
-  const [finished, setFinished] = useState(e?.finishedAt);
+  const [was] = useState(() => drafts.get(ask.key) ?? { rating: e?.rating, review: e?.review ?? '', started: e?.startedAt, finished: e?.finishedAt });
+  const [rating, setRating] = useState(was.rating);
+  const [review, setReview] = useState(was.review);
+  const [started, setStarted] = useState(was.started);
+  const [finished, setFinished] = useState(was.finished);
   const [open, setOpen] = useState<'start' | 'finish' | null>(null);
+  const kept = e?.review ?? '';
+  useEffect(() => {
+    if (asking?.key !== ask.key) return;
+    if (review.trim() && review !== kept) drafts.set(ask.key, { rating, review, started, finished });
+    else drafts.delete(ask.key);
+  }, [ask.key, kept, rating, review, started, finished]);
   if (!e) return null;
   const done = e.shelf === 'read';
   const save = () => {
     tick();
-    logReading(e.id, { rating, review, startedAt: started, finishedAt: done ? finished : e.finishedAt });
+    drafts.delete(ask.key);
     close();
-    toast(rating ? `Saved. ${ratingWord(rating)}` : 'Saved', undefined, 'edit-note');
+    write(ask.key, { rating, review, started, finished });
   };
   return (
     <SheetPressable style={{ backgroundColor: C.page, borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, maxHeight: '92%' }}>

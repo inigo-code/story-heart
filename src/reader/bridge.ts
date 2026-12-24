@@ -14,7 +14,8 @@ export type ReaderHandle = {
   reload: () => void;
 };
 
-export type TocItem = { label: string; href: string; depth: number };
+/** `full`: the name the page gives a story's numbered part ("A Scandal in Bohemia · II"), where the contents say "Part II". */
+export type TocItem = { label: string; full?: string; href: string; depth: number };
 
 export type Place = {
   cfi: string;
