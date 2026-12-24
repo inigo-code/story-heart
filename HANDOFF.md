@@ -73,6 +73,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **What's new 43, made 2026-12-24, not committed or sent:** the badges' rims are painted, not metal. Bosco found shiny 3D out of place in Watch Heart, and Inigo asked for "no clashes on any android app". Only the rims and the backs changed (`tools/badges/studio/badges.mjs`: clay, paper, sun, flame, ink); the 40 objects are the ones Inigo approved on 2026-12-22. All 66 pictures rendered again and packed. Seen in the web preview (Badges, an opened badge, the profile case in light); not on a phone. No new native code, so it can go over the air.
 - **What's new 42, sent 2026-12-24 (both channels, all five runtimes; commit `ae3e366` pushed; privacy page published; next is 43):** three things Inigo asked for from their phone.
   - **What's new couldn't be scrolled.** Every bottom sheet was a button (`Pressable`) inside a button; on Android the outer one takes the
     finger as soon as JS hears of the touch, and a slow drag never reached the list (a quick flick did). In `ui/motion.tsx` the

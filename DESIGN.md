@@ -180,6 +180,9 @@ apps, build your own version of it and don't fail to be creative"). What is Stor
     Solid, glossy, softly lit from the top left on a coloured tile, in the app's own colours, path traced
     (`tools/badges/studio`). One not yet won is the same object in plain clay, so it's a thing to look forward to and
     never a grey ghost.
+    The rims are painted, never metal (2026-12-24, after Bosco on Watch Heart's 3D and Inigo's "Make everything fit, no
+    clashes"): clay, paper, sunflower, flame, then ink with sunflower studs. Polished chrome was the one thing on the app's
+    paper, wood and book cloth that shone, and it took the eye from the object. The objects are the ones Inigo approved.
   - *Where they are:* on planks, three to a shelf, like the books (`BadgeShelf`). The Badges page (`badges`) opens with the
     reader's title (New reader to Legend of the library, by how many are won), then "Closest to you", then every family.
     The streak page shows the latest three and the next one. On a profile (yours or a friend's) they stand in a case

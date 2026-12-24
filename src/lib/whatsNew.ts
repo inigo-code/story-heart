@@ -6,8 +6,9 @@ import { sellsPremium } from './extras';
 import { canPush } from './push';
 
 export const WHATS_NEW = {
-  id: 42,
+  id: 43,
   lines: [
+    'Your badges have painted rims now, in clay, paper, sunflower, flame and ink, instead of shiny metal. The same 40 pictures, easier to see.',
     'Fixed: What’s new and other long sheets now scroll however slowly you drag them.',
     'What friends see has a page of its own, at the foot of Friends. It was in Your profile.',
     '20 more books in key ideas, 80 in all: Wings of Fire, The 5 Love Languages, Flow, Cosmos, Think and Grow Rich, Why Nations Fail and more. They’re in Summaries, in Library.',

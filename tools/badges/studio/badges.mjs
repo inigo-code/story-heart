@@ -1,5 +1,5 @@
 // Story Heart's badges (2026-12-22): every badge is an object of its own, standing out of an enamelled plate with a
-// metal rim. A family's objects tell one story as it grows: the lights to read by, a garden, a library, things that
+// painted rim. A family's objects tell one story as it grows: the lights to read by, a garden, a library, things that
 // speak, a writer's desk; and the surprises. Signed distance functions (GLSL), drawn by render.mjs.
 //
 // An object is written in its own space, y up, facing +z, about -0.8..0.9; the plate's radius is 1.
@@ -10,6 +10,8 @@ export const MATS = {
   CLAY: ['#C4623A', 0.25], CLAYD: ['#9C4526', 0.25], LEAF: ['#3F9E62', 0.4], LEAFD: ['#2C7548', 0.4], LIME: ['#7CC46A', 0.4], CORAL: ['#FF5A3C', 0.5], RED: ['#D93A2B', 0.55], BLUE: ['#2F5BEA', 0.55], NAVY: ['#1E3A9C', 0.5],
   LILAC: ['#B79CFF', 0.5], PINK: ['#FF9DB8', 0.5], ROSE: ['#F0668C', 0.5], MINT: ['#7FDDAA', 0.5], BUTTER: ['#FFC93C', 0.5], SKY: ['#8FC4FF', 0.5], WHITE: ['#FFFFFF', 0.5], STONE: ['#CFC6BA', 0.2], STONED: ['#9C9287', 0.2], FUR: ['#C88A4E', 0.05], FURL: ['#EBC48E', 0.05], GREY: ['#8F8A86', 0.4], SUN2: ['#F0A21E', 0.5], FLAME2: ['#FF8A2B', 0.55], MINT2: ['#4FB98A', 0.5], WOODL: ['#F0CE9C', 0.2], CORAL2: ['#FF7A5E', 0.4], PINK2: ['#FFAB97', 0.4], PINKD: ['#F0507A', 0.55], STONEB: ['#6E8FC4', 0.25], STONEB2: ['#5A79AE', 0.25], FURO: ['#F09A4A', 0.08], FUROD: ['#C96F28', 0.08],
   GOLD: ['#F2BC4A', 0.86, 1], BRASS: ['#DDA23C', 0.7, 1], SILVER: ['#DDE1E8', 0.86, 1], COPPER: ['#E58E5E', 0.8, 1], STEEL: ['#AEB6C2', 0.7, 1], DARK: ['#4A3F39', 0.75, 1], LGOLD: ['#FFC94A', 0.6], LSILVER: ['#EEF0F4', 0.6], LCOPPER: ['#F09A66', 0.6], HOT: ['#FF7A3A', 0.85, 1],
+  // The rims, painted: fired clay, paper, sunflower, the flame, ink.
+  RCLAY: ['#C4623A', 0.22], RPAPER: ['#F1DFC0', 0.22], RSUN: ['#FFC93C', 0.25], RFLAME: ['#FF6B2C', 0.25], RINK: ['#2E251E', 0.25],
   // The plates' enamels: the field and its rays.
   EMBER: ['#431609', 0.7], EMBER2: ['#5C2110', 0.7], GARDEN: ['#7FD6A6', 0.7], GARDEN2: ['#95E2B8', 0.7], LIB: ['#B9A0FA', 0.7], LIB2: ['#C9B5FF', 0.7], SOUND: ['#FFA6BE', 0.7], SOUND2: ['#FFBACD', 0.7], DESK: ['#FFC02E', 0.7], DESK2: ['#FFCC52', 0.7], WONDER: ['#2B54DC', 0.7], WONDER2: ['#3D67EE', 0.7],
 };
@@ -22,11 +24,11 @@ export const PLATE = {
   quotes: { d: 'vec2 q=vec2(p.x+p.y,p.x-p.y)*.7071;return rbox2(q,vec2(.86),.30);', face: ['DESK', 'DESK2'], rays: 12 },
   special: { d: 'float a=atan(p.y,p.x);return (length(p)-.97-.06*(1.-2.*abs(fract(a*8./6.2831853)-.5)*2.))*.86;', face: ['WONDER', 'WONDER2'], rays: 16 },
 };
-// The step is the rim: its metal and how it is worked.
-export const STEP = { copper: ['COPPER', 0], silver: ['SILVER', 1], gold: ['GOLD', 2], flame: ['HOT', 3], night: ['DARK', 4] };
+// The step is the rim: its paint, how it is worked, and the paint of its line and studs. Painted, never metal: polished
+// rims were the one thing on the app's paper, wood and cloth that shone (2026-12-24).
+export const STEP = { copper: ['RCLAY', 0, 'RCLAY'], silver: ['RPAPER', 1, 'RCLAY'], gold: ['RSUN', 2, 'RPAPER'], flame: ['RFLAME', 3, 'RSUN'], night: ['RINK', 4, 'RSUN'] };
 export const plate = (fam, step) => {
-  const { d, face, rays } = PLATE[fam]; const [metal, work] = STEP[step];
-  const trim = work >= 3 ? 'GOLD' : metal;
+  const { d, face, rays } = PLATE[fam]; const [rim, work, trim] = STEP[step];
   return {
     pre: `float P2(vec2 p){${d}}`,
     map: `
@@ -34,7 +36,7 @@ export const plate = (fam, step) => {
       add(ext(e+.05,w.z,.07,.03),${face[0]});
       ${rays ? `{ vec3 k=roundZ(w,${rays}.); float ra=length(w.xy); float s=abs(k.y)-k.x*.13; add(max(max(s*.97,max(e+.13,.16-ra)),abs(w.z-.07)-.012)*.9,${face[1]}); }`
         : `{ float ra=length(w.xy-vec2(0,-.1)); float s=abs(mod(ra,.30)-.15)-.075; add(max(max(s,e+.13),abs(w.z-.07)-.012)*.9,${face[1]}); }`}
-      add((length(vec2(e,w.z*.8))-.085)*.9,${metal});
+      add((length(vec2(e,w.z*.8))-.085)*.9,${rim});
       ${work >= 1 ? `add((length(vec2(e+.115,w.z-.075))-.022)*.9,${trim});` : ''}
       ${work >= 2 ? `{ float a=atan(w.y,w.x); vec3 k=roundZ(w*mat3(cos(.131),-sin(.131),0,sin(.131),cos(.131),0,0,0,1),24.); add((length(vec3(e*1.,k.y,w.z-.085))-.040)*.7,${trim}); }` : ''}`,
   };
@@ -291,11 +293,11 @@ const ladder = { days: [3, 7, 14, 30, 50, 100, 200, 365, 500, 1000], weeks: [2, 
 const five = ['copper', 'silver', 'gold', 'flame', 'night'];
 const rank = { days: [0, 0, 1, 1, 2, 2, 3, 3, 4, 4], weeks: [0, 1, 1, 2, 3, 4], books: [0, 1, 1, 2, 3, 4], heard: [0, 1, 2, 3, 4], quotes: [0, 1, 2, 3, 4] };
 export const STEPS = { ...Object.fromEntries(Object.entries(ladder).map(([f, ns]) => [f, Object.fromEntries(ns.map((n, i) => [n, five[rank[f][i]]]))])), special: Object.fromEntries(['again', 'long', 'goal', 'young', 'thick', 'critic', 'friends', 'two'].map((k) => [k, 'gold'])) };
-// A badge's back, seen as it turns: its own metal, with the app's mark (an open book with sound rising from it).
+// A badge's back, seen as it turns: its own rim, with the app's mark (an open book with sound rising from it).
 const back = (fam, step) => {
-  const metal = STEP[step][0]; const trim = STEP[step][1] >= 3 ? 'GOLD' : metal; const mark = fam === 'quotes' ? 'PAPER' : 'L' + trim;
+  const [rim, work, trim] = STEP[step]; const mark = fam === 'quotes' || work < 2 ? 'PAPER' : 'RSUN';
   return { half: 1.24, lift: -1, pre: `float P2(vec2 p){${PLATE[fam].d}}`, map: `
-      vec3 w=p-vec3(0,0,-.36); vec3 v=vec3(-w.x,w.yz); float e=P2(v.xy); add(ext(e+.05,w.z,.07,.03),${PLATE[fam].face[0]}); add((length(vec2(e,w.z*.8))-.085)*.9,${metal}); add((length(vec2(e+.115,w.z-.075))-.022)*.9,${trim});
+      vec3 w=p-vec3(0,0,-.36); vec3 v=vec3(-w.x,w.yz); float e=P2(v.xy); add(ext(e+.05,w.z,.07,.03),${PLATE[fam].face[0]}); add((length(vec2(e,w.z*.8))-.085)*.9,${rim}); add((length(vec2(e+.115,w.z-.075))-.022)*.9,${trim});
       { vec3 k=w-vec3(0,-.14,.07); vec3 m=vec3(abs(k.x),k.yz); float c=m.y+.20-.10*sin(m.x*5.2)*step(m.x,.62); add(max(max(max(c-.20,-c-.20)*.8,m.x-.56),abs(k.z)-.055)*.7-.012,${mark}); add(max(abs(k.x)-.012,max(abs(k.y+.20)-.22,abs(k.z)-.075)),${PLATE[fam].face[0]});
         for(int i=0;i<9;i++){ float x=(float(i)-4.)*.105; float a=abs(float(i)-4.); float hi=a<.5?.50:a<1.5?.62:a<2.5?.64:a<3.5?.56:.40; float lo=.10+.0*a; add(cap(k,vec3(x,lo+.06*a*.4,0),vec3(x,hi,0),.034),${mark}); } }` };
 };

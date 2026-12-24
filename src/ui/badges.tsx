@@ -74,7 +74,7 @@ export function NextBadge({ s, style }: { s: Standing; style?: StyleProp<ViewSty
 type Shown = Pick<Standing, 'family' | 'n' | 'name'> & { at?: number };
 
 /**
- * The badges on a profile: a dark case with a lamp over each of its three places, so the metal and enamel shine, on a
+ * The badges on a profile: a dark case with a lamp over each of its three places, so the paint and enamel glow, on a
  * shelf of dark wood. The head opens them all; a badge is picked up with a tap. `next`: the closest to being won, on the
  * reader's own. `whose`: a friend's.
  */

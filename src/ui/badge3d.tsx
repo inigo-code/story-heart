@@ -27,7 +27,7 @@ import { BLOCKS, C, DARK, GUTTER, R } from './theme';
 import { toast } from './toast';
 
 // The badges (2026-12-22): each is an object of its own, modelled and lit in tools/badges/studio, standing out of an
-// enamelled plate whose shape is its family's and whose rim is its step's metal (copper, silver, gold, fire, night). A
+// enamelled plate whose shape is its family's and whose rim is its step's paint (clay, paper, sunflower, flame, ink). A
 // badge not yet won is the same object in clay. Held in the badge sheet or won in the celebration, a badge spins in
 // showing its back, a shine crosses it as it lands, it sways a little on its own, and it tilts under the finger with
 // the shine moving over it. With reduced motion it is simply there.
@@ -166,7 +166,7 @@ export function LiveBadge({ family, n, earned = true, size, fresh = false }: { f
             ) : null}
           </Animated.View>
         </Animated.View>
-        {/* As it tilts under the finger, the light moves across the metal. */}
+        {/* As it tilts under the finger, a soft light moves across it. */}
         {earned ? (
           <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, tilted]}>
             <Image source={BADGE_GLINT[family]} style={StyleSheet.absoluteFill} contentFit="contain" />
