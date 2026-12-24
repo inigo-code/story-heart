@@ -73,7 +73,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
-- **What's new 44, NOT SENT (ask Inigo first; the next id after it is 45):** 1.0.4 tested from start to finish as a new reader on the
+- **What's new 44, sent 2026-12-24 with Inigo's yes (both channels, all five runtimes; commit `95713c2` pushed; checked on the update server; next is 45):** 1.0.4 tested from start to finish as a new reader on the
   emulator (a clean install of the Play bundle, its first update, welcome, reading, listening, comics, picture books, podcasts, diary,
   settings, Premium's pages, dark and light, 200% text, no internet). No crash. What it found, fixed:
   - **A downloaded comic took 7 to 8 seconds to open, every time**: it was handed to the page whole. `findComicPages` (`bookFiles.ts`)
