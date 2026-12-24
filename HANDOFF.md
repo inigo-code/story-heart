@@ -73,9 +73,9 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
-- **What's new 41, ready but NOT sent (2026-12-24):** three things, all in the working tree and committed here only.
+- **What's new 41, sent 2026-12-24 (both channels, all five runtimes; commit `eca5b04` pushed):** three things. Next is 42.
   - **Twenty more key ideas (80 in all):** `keyideas/growth.json` and `world.json`, from The Compound Effect and The One Thing
-    to Wings of Fire, Cosmos and Being Mortal. Inigo reads them before they go out; a copy to read is made in
+    to Wings of Fire, Cosmos and Being Mortal. Inigo said to send them; a copy to read is in
     `dist/twenty-new-summaries.html` (not in git). Their order in the two files is chosen so that neighbouring designed covers differ
     in colour and shape. A title people type another way has `aka` (The Five Love Languages, The Four Hour Work Week).
   - **You's card and the lights over the badges.** The card's shading stopped short under the numbers once a supporter's badge arrived and made
