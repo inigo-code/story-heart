@@ -73,7 +73,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
-- **What's new 42, ready but NOT sent (2026-12-24):** three things Inigo asked for from their phone.
+- **What's new 42, sent 2026-12-24 (both channels, all five runtimes; commit `ae3e366` pushed; privacy page published; next is 43):** three things Inigo asked for from their phone.
   - **What's new couldn't be scrolled.** Every bottom sheet was a button (`Pressable`) inside a button; on Android the outer one takes the
     finger as soon as JS hears of the touch, and a slow drag never reached the list (a quick flick did). In `ui/motion.tsx` the
     backdrop's button now lies behind the sheet and the sheet is a plain view; What's new, the update prompt and Podcasts' country list
