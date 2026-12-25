@@ -14,13 +14,14 @@ sale in the Play copy since What's new 40.
 
 ## Where it stands (2026-12-25)
 
-- **Version, 2026-12-25:** 1.0.5 (versionCode 14, What's new 47, commit `f6a975b`, runtime `570cb695223942f396e4be631c2931edf56c24f5`) is the latest native build, made on this PC in `D:\shp` and put on Play's closed test (track `alpha`) that day with Inigo's yes. It isn't on GitHub or F-Droid. Over the air, all six runtimes in `ota-apps.json` have What's new 50 (`bef8dea`, sent the same day). Build notes: HANDOFF.md, top of Open work.
+- **Version, 2026-12-25 evening:** 1.0.6 (versionCode 15, What's new 50, commit `8a80b79`, the same runtime as 1.0.5) is the latest native build, on Play's closed test (track `alpha`) in 1.0.5's place. Not on GitHub or F-Droid.
+- **Before it:** 1.0.5 (versionCode 14, What's new 47, commit `f6a975b`, runtime `570cb695223942f396e4be631c2931edf56c24f5`), made on this PC in `D:\shp` and put on Play's closed test (track `alpha`) that day with Inigo's yes. It isn't on GitHub or F-Droid. Over the air, all six runtimes in `ota-apps.json` have What's new 50 (`bef8dea`, sent the same day). Build notes: HANDOFF.md, top of Open work.
 - **Before it:** 1.0.4 (versionCode 13, What's new 35), made on this PC in `C:\shp` from commit `7779dc5` on
   2026-12-23, runtime `cc65938e`. Its APK is on GitHub (`v1.0.4`, latest) and in the F-Droid repo; its bundle, `dist\storyheart-1.0.4.aab`, stayed on
   Play's internal test; 1.0.5 took its place on the closed test.
   Production access was refused on 2026-12-22 (apply again from 2027-01-05 22:31, `store/play-console.md`).
 - **Over the air:** everything since 1.0.2 went out as `eas update`s.
-  Runtimes: 1.0.1 is `be5afcf2`, 1.0.2 is `b01c84d8`, 1.0.3 is `38e6635c`, 1.0.4 is `cc65938e`, 1.0.5 is `570cb695` (the first 1.0.3, `f2c7115f`, was never given to anyone). All are listed in `..\Tools\expo\ota-apps.json`. What's new 25
+  Runtimes: 1.0.1 is `be5afcf2`, 1.0.2 is `b01c84d8`, 1.0.3 is `38e6635c`, 1.0.4 is `cc65938e`, 1.0.5 and 1.0.6 are `570cb695` (the first 1.0.3, `f2c7115f`, was never given to anyone). All are listed in `..\Tools\expo\ota-apps.json`. What's new 25
   (commit `b8b23ea`) went out on 2026-12-20; What's new 26 (commit `7c4aea3`) the same night; What's new 27
   (commit `e45abee`) on 2026-12-22, and What's new 28 (commit `5addcff`) the same evening, and What's new 29 (commit `46a8878`) after it, to all three; and What's new 30 (commit `56b9973`) the same day; and What's new 31 (the comics reader, commit `6ddfecb`) and What's new 32 (superhero comics, commit `3322f73`), then What's new 33 (Articles on Feeds, commit `d6a3ec7`), that night; What's new 34 (Little Nemo, Mimi & Eunice, picture books, summaries, the blank-app fix; commit `04a3fa4`) on 2026-12-23; What's new 35 went out inside 1.0.4; What's new 36 (friends' liked books, and all of 35 for older versions; commit `3fbf35c`) on 2026-12-23, to all five runtimes; What's new 37 (faces for the famous writers; commit `485cb24`) the same day; What's new 38 (58 more picture books; commit `c6a6d5c`) that evening; What's new 39 (more podcasts; commit `e3f3e78`) and What's new 40 (Premium on sale; commit `3338d79`) the same night; the next update is What's new 41.
 - **Working tree:** branch `main` at `inigo-code/story-heart` (public, all rights reserved, no licence: never call it

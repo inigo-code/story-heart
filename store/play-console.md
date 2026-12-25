@@ -74,7 +74,7 @@ installs in year one: 0 to 10K; changes: covers, picture books, Little libraries
 or feedback not gathered and acted on through updates. 14 more days with 12 testers from the review: apply again from 2027-01-05, 22:31, at the
 earliest. Weak spots of the first try: only two versions went through Play's test (7, then 10 on 2026-12-10), as everything since went over the
 air, which Play may not count; testers' use and feedback were written from our notes, not from testers; installs were 10 to 13 a day, on the edge of 12.
-Versions put on the closed test since the refusal: 1.0.3 (versionCode 12) on 2026-12-23 and 1.0.5 (versionCode 14) on 2026-12-25, the first there with Premium on sale (testers who aren't licence testers pay for real; Inigo knows). 1.0.4 (versionCode 13) stayed on the internal track.
+Versions put on the closed test since the refusal: 1.0.3 (versionCode 12) on 2026-12-23 and 1.0.5 (versionCode 14) on 2026-12-25, the first there with Premium on sale (testers who aren't licence testers pay for real; Inigo knows). 1.0.6 (versionCode 15) took its place the same evening. 1.0.4 (versionCode 13) stayed on the internal track.
 
 For the second try (Google's guidance, support answer 14151465): a new version through Play's closed test about weekly; testers use many parts of
 the app and send private feedback on its Play page (Monitor and improve > Ratings and reviews > Testing feedback) or by email; keep each
