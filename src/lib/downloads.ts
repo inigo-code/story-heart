@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-import { dropBook, fetchBook, fetchComic, fetchPages, freeSpace, hasBook, keepText } from './bookFiles';
+import { dropBook, fetchBook, fetchComic, freeSpace, hasBook, keepText } from './bookFiles';
 import { wsPageOf } from './catalog';
 import { wikisourceBook } from './wikisource';
 import type { Book } from './catalog';
@@ -88,7 +88,7 @@ export function download(b: Book): Promise<boolean> {
           ? b.pages?.length || b.pageCount
             ? await fetchComic(b.id, b.epub, b.pages ?? [], progress)
             : await fetchBook(b.id, b.epub, progress)
-          : await fetchPages(b.id, b.pages!, progress);
+          : await fetchComic(b.id, null, b.pages!, progress);
       const busy = { ...state.busy };
       delete busy[b.id];
       set({ done: { ...state.done, [b.id]: { id: b.id, size, at: Date.now() } }, busy }, true);

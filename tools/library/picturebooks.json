@@ -19,6 +19,25 @@
    },
    "about": "A child counts up friends of every kind, with tails, with wings, with no feet at all, and then names the very best one."
   },
+  "chintu": {
+   "en": "Chintu",
+   "ta": " Chintu",
+   "from": {
+    "en": "4eed58fce6",
+    "ta": "044c09540b"
+   },
+   "title": {
+    "ta": "சிண்ட்டு"
+   },
+   "cover": {
+    "x": 300,
+    "w": 600,
+    "bg": "#FEFBDF",
+    "fg": "#5A2A0C",
+    "plain": true
+   },
+   "about": "Small ears, big ears, a long face, a flat one: all kinds of dogs, and then the most special of them all."
+  },
   "wild-cat": {
    "en": "Wild Cat! Wild Cat!",
    "ta": "காட்டுப் பூனை! காட்டுப் பூனை!",
@@ -82,6 +101,52 @@
    },
    "about": "Stripes, spots, manes and hairy ears: meet the wild cats, from the tiger to the smallest wild cat in the world."
   },
+  "hide-and-seek": {
+   "en": "Hide and Seek",
+   "ta": "கண்ணாமூச்சி",
+   "from": {
+    "en": "e836e2c805",
+    "ta": "0e47636c03"
+   },
+   "title": {
+    "ta": "கண்ணாமூச்சி"
+   },
+   "cover": {
+    "x": 0,
+    "w": 1073,
+    "bg": "#5B2A86",
+    "fg": "#FFF4D6"
+   },
+   "about": "Jeetu has to count to a hundred while everyone hides. He does very well, as far as thirty-nine."
+  },
+  "fat-king-thin-dog": {
+   "en": "Fat King Thin Dog",
+   "ta": "குண்டு ராஜாவும் ஒல்லி நாயும்",
+   "from": {
+    "en": "b0c91a3d1d",
+    "ta": "068f795fc1"
+   },
+   "title": {
+    "ta": "குண்டு ராஜாவும் ஒல்லி நாயும்"
+   },
+   "fix": {
+    "ta": [
+     [
+      "குண்டு ராஜா",
+      "குண்டு ராஜா.",
+      2
+     ]
+    ]
+   },
+   "cover": {
+    "x": 0,
+    "w": 1073,
+    "bg": "#FBE3A5",
+    "fg": "#7A1F3D",
+    "plain": true
+   },
+   "about": "A thin dog sees a bird and runs. A fat king runs after the dog. They run for days, and one of them changes."
+  },
   "moon-and-cap": {
    "en": "The Moon and The Cap",
    "ta": "நிலாவும் தொப்பியும்",
@@ -102,6 +167,24 @@
    },
    "about": "A new blue cap blows away and lands in an old Pipal tree. That night the moon comes up and tries it on."
   },
+  "suma": {
+   "en": "Suma",
+   "ta": "சுமதி",
+   "from": {
+    "en": "cf719c0255",
+    "ta": "05486a1f45"
+   },
+   "title": {
+    "ta": "சுமா"
+   },
+   "cover": {
+    "x": 0,
+    "w": 1010,
+    "bg": "#C2185B",
+    "fg": "#FFF3E0"
+   },
+   "about": "There’s nobody to play with today, so Suma borrows a sari and slippers and becomes a teacher. All she needs now is Grandpa’s glasses."
+  },
   "kite": {
    "en": "The Kite",
    "ta": "காத்தாடி!",
@@ -115,6 +198,51 @@
     "support": "P.A.N.I. Foundation"
    },
    "about": "A red kite comes floating down, and the chase is on: through a house, past the hay and the market, and away."
+  },
+  "smile-please": {
+   "en": "Smile Please!",
+   "ta": "சிரி, மானே, சிரி!",
+   "from": {
+    "en": "9286726c76",
+    "ta": "d851f7f29c"
+   },
+   "title": {
+    "ta": "சிரி, மானே, சிரி!"
+   },
+   "fix": {
+    "ta": [
+     [
+      "அந்த க",
+      "அந்தக் க"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 20,
+    "w": 620,
+    "bg": "#2E7D3A",
+    "fg": "#FFF7D0"
+   },
+   "about": "A fawn is winning the forest race until he trips over a stone. Everyone tries to stop his tears."
+  },
+  "i-can-climb": {
+   "en": "I Can Climb!",
+   "ta": "என்னால் முடியும்!",
+   "from": {
+    "en": "5849a959a4",
+    "ta": "3aad26b884"
+   },
+   "title": {
+    "ta": "என்னால் ஏற முடியும்!"
+   },
+   "cover": {
+    "x": 300,
+    "w": 600,
+    "bg": "#B3E0E3",
+    "fg": "#1F5A33",
+    "plain": true
+   },
+   "about": "Up the steps, up the chair, up on the table! Sonu is a big boy now. Getting down is another matter."
   },
   "susheelas-kolams": {
    "en": "Susheela's Kolams",
@@ -162,6 +290,24 @@
    },
    "about": "Susheela draws her kolams on floors, on trains, even on kites. Then the Air Force asks her to draw one in the sky."
   },
+  "i-can-make-things": {
+   "en": "I Can Make Things!",
+   "ta": "நான் செய்யக்கூடிய விஷயங்கள்",
+   "from": {
+    "en": "e54bffe82f",
+    "ta": "f0dadc8bab"
+   },
+   "title": {
+    "ta": "எனக்குச் செய்யத் தெரியும்!"
+   },
+   "cover": {
+    "x": 220,
+    "w": 620,
+    "bg": "#B3246A",
+    "fg": "#FFF3C9"
+   },
+   "about": "A boy draws his mother, who sits still, and his sister, who doesn’t. Then come fish, boats, planes and trains."
+  },
   "not-afraid": {
    "en": "I Am Not Afraid!",
    "ta": "நான் பயப்படவில்லை!",
@@ -177,6 +323,46 @@
    },
    "about": "Out alone in the dark, a girl hears creaks and footsteps and finds out what each one is.",
    "ta_about": "Every line is in English and Tamil, one under the other."
+  },
+  "colours": {
+   "en": "Colours (Tell me now series)",
+   "ta": "நிறம் என்ன?",
+   "from": {
+    "en": "663f9cfb90",
+    "ta": "c4f33a018a"
+   },
+   "title": {
+    "ta": "நிறங்கள்",
+    "en": "Colours"
+   },
+   "cover": {
+    "x": 170,
+    "w": 720,
+    "bg": "#F6C05E",
+    "fg": "#5B1E0F",
+    "plain": true
+   },
+   "about": "Why is the sky blue, and why is salt white? A child asks about colours, and some of the answers are questions too."
+  },
+  "happy-and-sad": {
+   "en": "Happy and Sad (Tell me now series)",
+   "ta": "உணர்வுகள்",
+   "from": {
+    "en": "c92a2fa9b5",
+    "ta": "d92cf7fda3"
+   },
+   "title": {
+    "ta": "மகிழ்ச்சியும் சோகமும்",
+    "en": "Happy and Sad"
+   },
+   "cover": {
+    "x": 190,
+    "w": 720,
+    "bg": "#0794D9",
+    "fg": "#FFF6C9",
+    "plain": true
+   },
+   "about": "Why is the baby crying? Why is the old man laughing? A small book of faces, and guesses at how each one feels."
   },
   "ammachis-machines": {
    "en": "Ammachi's Amazing Machines",
@@ -232,6 +418,24 @@
     "plain": true
    },
    "about": "Once a year Sringeri Srinivas has his very long hair cut, and this year nobody has the time. Then he wakes a tiger."
+  },
+  "no-smiles-today": {
+   "en": "No Smiles Today",
+   "ta": "சாந்தி ஏன் சிரிக்கவில்லை?",
+   "from": {
+    "en": "26a1e26b3c",
+    "ta": "f59610d6a3"
+   },
+   "title": {
+    "ta": "சாந்தி ஏன் சிரிக்கவில்லை?"
+   },
+   "cover": {
+    "x": 440,
+    "w": 620,
+    "bg": "#2D6EA3",
+    "fg": "#FFF6DC"
+   },
+   "about": "Shanti, who is always cheerful, hasn’t smiled or said a word all day. Arun has a rubber frog and a plan."
   },
   "angry-akku": {
    "en": "Angry Akku",
@@ -351,6 +555,24 @@
     "art": "Somesh Kumar"
    },
    "about": "Dosas make good hankies and vadas make good rings. Uma will do anything with her breakfast but eat it, until the day of the upma."
+  },
+  "phanis-funny-chappals": {
+   "en": "Phani's Funny Chappals",
+   "ta": "பாணியின் வேடிக்கையான காலணிகள்",
+   "from": {
+    "en": "6412e1bc03",
+    "ta": "7e9b526783"
+   },
+   "title": {
+    "ta": "ஃபணியின் வேடிக்கையான செருப்புகள்"
+   },
+   "cover": {
+    "x": 420,
+    "w": 580,
+    "bg": "#14606A",
+    "fg": "#FFF1D0"
+   },
+   "about": "Phani is always late, and says it’s his chappals: they know a better way to school, past the mango tree."
   },
   "butterfly-smile": {
    "en": "A Butterfly Smile",
@@ -1553,6 +1775,40 @@
     "plain": true
    }
   },
+  "when-amma-went-to-school": {
+   "en": "When Amma Went to School",
+   "ta": "அம்மா பள்ளிக்குச்  சென்றபோது",
+   "from": {
+    "en": "daf3ab7de2",
+    "ta": "475d0ac2ad"
+   },
+   "title": {
+    "ta": "அம்மா பள்ளிக்குப் போனபோது"
+   },
+   "drop": {
+    "en": [
+     8
+    ],
+    "ta": [
+     8
+    ]
+   },
+   "cover": {
+    "x": 453,
+    "w": 620,
+    "bg": "#F5A623",
+    "fg": "#3E0F45"
+   },
+   "about": "Amma went to Meera’s school and found it empty, room after room. Rohan had brought something back from the zoo.",
+   "fix": {
+    "en": [
+     [
+      "Meera said.“Because",
+      "Meera said. “Because"
+     ]
+    ]
+   }
+  },
   "absent-minded-ajja": {
    "en": "Absent-minded Ajja",
    "ta": "அஜ்ஜாவின் ஞாபகமறதி",
@@ -1593,6 +1849,107 @@
     "fg": "#14284B"
    }
   },
+  "anayas-thumb": {
+   "en": "Anaya's Thumb",
+   "ta": "அநாயாவின் கட்டைவிரல்",
+   "from": {
+    "en": "098d4985f5",
+    "ta": "d9fed1a5ec"
+   },
+   "title": {
+    "ta": "அநாயாவின் கட்டைவிரல்"
+   },
+   "fix": {
+    "ta": [
+     [
+      " - ",
+      " – "
+     ],
+     [
+      "விரலை ச",
+      "விரலைச் ச"
+     ],
+     [
+      "துதிக்கையை ச",
+      "துதிக்கையைச் ச"
+     ],
+     [
+      "அடுத்து க",
+      "அடுத்துக் க"
+     ],
+     [
+      "உதடுகளை ச",
+      "உதடுகளைச் ச"
+     ],
+     [
+      "ஈக்களை த",
+      "ஈக்களைத் த"
+     ],
+     [
+      "போட்டு ச",
+      "போட்டுச் ச"
+     ],
+     [
+      "இந்த க",
+      "இந்தக் க"
+     ],
+     [
+      "ரொம்ப பிடித்த",
+      "ரொம்பப் பிடித்த"
+     ],
+     [
+      "தன்அப்பா",
+      "தன் அப்பா"
+     ],
+     [
+      "குளம்பை சூப்பி",
+      "குளம்பைச் சூப்பி"
+     ],
+     [
+      "கொண்டிருக்க வில்லை",
+      "கொண்டிருக்கவில்லை"
+     ],
+     [
+      "சூப்பிக் கொண்டிருந்தது.",
+      "சூப்பிக் கொண்டிருந்தது! ‘சக், சக்!’",
+      7
+     ],
+     [
+      "குனிந்துப் பார்த்தாள்",
+      "குனிந்து பார்த்தாள்"
+     ],
+     [
+      "பார்த்தக் கொண்டிருந்த",
+      "பார்த்துக் கொண்டிருந்த"
+     ],
+     [
+      "ரெண்டு –மூணு",
+      "ரெண்டு – மூணு"
+     ]
+    ],
+    "en": [
+     [
+      "his trunk!",
+      "his trunk! "
+     ],
+     [
+      "her lip!",
+      "her lip! "
+     ],
+     [
+      "in the air.",
+      "in the air. "
+     ]
+    ]
+   },
+   "cover": {
+    "x": 220,
+    "w": 640,
+    "bg": "#2F4B9A",
+    "fg": "#FFFFFF"
+   },
+   "about": "Anaya sucks her thumb in bed, in class and on the swing. At the zoo she looks at the baby animals, and then at herself."
+  },
   "little-red-string": {
    "en": "The Little Red String",
    "ta": "சின்ன சிவப்பு நூல்",
@@ -1606,6 +1963,34 @@
     "bg": "#B3121D",
     "fg": "#FFF1E0"
    }
+  },
+  "ting-tong": {
+   "en": "Ting Tong",
+   "ta": "TING TONG! டிங் டாங்!",
+   "from": {
+    "en": "e7572a6d1d",
+    "ta": "2ec33f8ab7"
+   },
+   "title": {
+    "ta": "டிங் டாங்!"
+   },
+   "fix": {
+    "ta": [
+     [
+      "முயற்சி செய்யும்போதெல்- லாம்",
+      "முயற்சி செய்யும்போதெல்லாம்"
+     ]
+    ]
+   },
+   "tamil_alone": true,
+   "cover": {
+    "x": 235,
+    "w": 600,
+    "bg": "#191814",
+    "fg": "#F5B93C",
+    "plain": true
+   },
+   "about": "The doorbell, the phone, the clock, a bicycle: a baby would very much like to sleep, and the whole house is ringing."
   },
   "ant-mung-bean": {
    "en": "The Ant and the Green Mung Bean",
@@ -1703,6 +2088,32 @@
     "fg": "#FFF2DC"
    }
   },
+  "going-home": {
+   "en": "Going Home",
+   "ta": "வீடு செல்கிறேன்",
+   "from": {
+    "en": "389babce4d",
+    "ta": "613997d1a9"
+   },
+   "title": {
+    "ta": "வீட்டுக்குப் போகிறேன்"
+   },
+   "drop": {
+    "en": [
+     9
+    ],
+    "ta": [
+     9
+    ]
+   },
+   "cover": {
+    "x": 200,
+    "w": 620,
+    "bg": "#A3324A",
+    "fg": "#FFF3E0"
+   },
+   "about": "School is over and a girl is in a great hurry: down the lane, over the big road, past the fish shops. Someone leaves at noon."
+  },
   "tiger-is-here": {
    "en": "Watch Out! The Tiger is Here!",
    "ta": "புலி வருகிறது! பார்!",
@@ -1729,6 +2140,42 @@
     "bg": "#20351A",
     "fg": "#F7E27A"
    }
+  },
+  "my-best-friend": {
+   "en": "My Best Friend",
+   "ta": "என் தோழி",
+   "from": {
+    "en": "6eb437c64c",
+    "ta": "bc1bf54382"
+   },
+   "title": {
+    "ta": "என் உயிர்த்தோழி"
+   },
+   "cover": {
+    "x": 210,
+    "w": 600,
+    "bg": "#5A2A82",
+    "fg": "#FFE88A"
+   },
+   "about": "She laughs when I laugh and cries when I cry, but she never makes a sound. A girl and the friend who lives in her mirror."
+  },
+  "colours-on-the-street": {
+   "en": "Colours on the Street",
+   "ta": "வீதியில் காணும் வண்ணங்கள் ",
+   "from": {
+    "en": "93e8f69ba0",
+    "ta": "2d59df7b92"
+   },
+   "title": {
+    "ta": "வீதியில் வண்ணங்கள்"
+   },
+   "cover": {
+    "x": 0,
+    "w": 1073,
+    "bg": "#D3202E",
+    "fg": "#FFF1DC"
+   },
+   "about": "Red chillies, purple brinjals, yellow lemons: Sonu, Monu and Rina go looking for colours, and end up eating a few."
   },
   "bounce": {
    "en": "Bounce!",
@@ -1816,6 +2263,33 @@
      1
     ]
    }
+  },
+  "going-to-a-wedding": {
+   "en": "Going to a Wedding",
+   "ta": "திருமணதிற்கு செல்கிறோம்",
+   "from": {
+    "en": "a42d35dca3",
+    "ta": "faf10c6c83"
+   },
+   "title": {
+    "ta": "கல்யாணத்துக்குப் போகிறோம்"
+   },
+   "drop": {
+    "en": [
+     13
+    ],
+    "ta": [
+     13,
+     14
+    ]
+   },
+   "cover": {
+    "x": 200,
+    "w": 650,
+    "bg": "#A81E5E",
+    "fg": "#FFE9A8"
+   },
+   "about": "The whole family is at the station, bags and all, and the train is coming. The bridegroom isn’t."
   },
   "bees-buzz": {
    "en": "Why Do Bees Buzz?",
@@ -1989,6 +2463,33 @@
    },
    "about": "Leopards leave scraps, elephants leave dung, trees drop leaves. A walk through the forest to meet everyone who cleans up, and one wild boar who is always hungry."
   },
+  "do-and-dont": {
+   "en": "Do and Don't",
+   "ta": "பள்ளி செல்ல விருப்பம்",
+   "from": {
+    "en": "3cde558290",
+    "ta": "089270c958"
+   },
+   "title": {
+    "ta": "மாட்டேன்! வேண்டும்!"
+   },
+   "drop": {
+    "en": [
+     9
+    ],
+    "ta": [
+     9
+    ]
+   },
+   "cover": {
+    "x": 145,
+    "w": 770,
+    "bg": "#C5E4E6",
+    "fg": "#12303A",
+    "plain": true
+   },
+   "about": "He won’t get up, he won’t brush, he won’t have a bath and he won’t go to school. Then someone mentions the zoo."
+  },
   "you-cant-find-me": {
    "en": "You Can't Find Me!",
    "ta": "கண்டுபிடி பார்ப்போம்!",
@@ -2079,6 +2580,27 @@
     "fg": "#FFF2D2"
    },
    "about": "A school day told by the school bag: the ride on the bus, the other bags, the long wait at lunch, and how heavy it gets as Aiman grows up."
+  },
+  "under-my-bed": {
+   "en": "Under My Bed",
+   "ta": "என் கட்டிலுக்கு அடியில்...",
+   "from": {
+    "en": "31934c9f7c",
+    "ta": "581712d4da"
+   },
+   "title": {
+    "ta": "என் கட்டிலுக்கு அடியில்"
+   },
+   "cover": {
+    "x": 60,
+    "w": 720,
+    "bg": "#F0A020",
+    "fg": "#2A1238"
+   },
+   "about": "A child wakes up thirsty, feels under the bed for slippers, and sees two shining eyes.",
+   "thanks": {
+    "support": "HDFC Asset Management Company Limited"
+   }
   },
   "keyas-day-at-the-beach": {
    "en": "Keya’s Day at the Beach",
@@ -2184,6 +2706,51 @@
    },
    "about": "Manu counts as she hops, and counts the itchy bumps when chickenpox comes. The hard part is not scratching. A counting story, up to ten and back again."
   },
+  "lost-and-found": {
+   "en": "Lost and Found",
+   "ta": "தேடினேன் வந்தது!",
+   "from": {
+    "en": "9a0e55f148",
+    "ta": "d0138d4c65"
+   },
+   "title": {
+    "ta": "தொலைந்ததும் கிடைத்ததும்"
+   },
+   "cover": {
+    "x": 230,
+    "w": 640,
+    "bg": "#3E3437",
+    "fg": "#D9EC7A"
+   },
+   "about": "It isn’t on the sofa and it isn’t under the bed. What has he lost, and why does Granny come home from the park giggling?"
+  },
+  "timmy-and-pepe": {
+   "en": "Timmy and Pepe",
+   "ta": "டிம்மியும் பிப்பியும்",
+   "from": {
+    "en": "e69b4aa07b",
+    "ta": "7847f6dfa8"
+   },
+   "title": {
+    "ta": "டிம்மியும் பெப்பேயும்"
+   },
+   "cover": {
+    "x": 240,
+    "w": 600,
+    "bg": "#ED3128",
+    "fg": "#FFF3E0",
+    "plain": true
+   },
+   "about": "Timmy has a nose, ears and eyes, and tells her puppy all about them. Pepe has an answer every time.",
+   "fix": {
+    "en": [
+     [
+      "Look I have hands",
+      "Look, I have hands"
+     ]
+    ]
+   }
+  },
   "cloud-of-trash": {
    "en": "A Cloud of Trash",
    "ta": "குப்பை மேகம்",
@@ -2240,6 +2807,40 @@
     "fg": "#F7E9B8"
    },
    "about": "Cheekoo never listened about the banana peels. Now a smelly cloud of rubbish hangs over her head, and it follows her everywhere. With ways to keep your own street clean."
+  },
+  "day-it-rained-fish": {
+   "en": "The Day It Rained Fish",
+   "ta": "மீன் மழை பெய்த நாள் ",
+   "from": {
+    "en": "d0bb289032",
+    "ta": "72da731a68"
+   },
+   "title": {
+    "ta": "மீன் மழை பெய்த நாள்"
+   },
+   "fix": {
+    "en": [
+     [
+      "there was was",
+      "there was"
+     ]
+    ]
+   },
+   "drop": {
+    "en": [
+     9
+    ],
+    "ta": [
+     9
+    ]
+   },
+   "cover": {
+    "x": 250,
+    "w": 740,
+    "bg": "#F2B632",
+    "fg": "#1D2340"
+   },
+   "about": "Ballu the bear blows out his birthday candles so hard that he knocks into the clouds. Fetch a basket!"
   },
   "look-up": {
    "en": "Look Up!",
@@ -2372,6 +2973,32 @@
     "author": "Sunando Chakraborty"
    }
   },
+  "where-is-gogo": {
+   "en": "Where is Gogo?",
+   "ta": "கோகோ எங்கே ?",
+   "from": {
+    "en": "a2dd532b6a",
+    "ta": "8c9f098cba"
+   },
+   "title": {
+    "ta": "கோகோ எங்கே?"
+   },
+   "drop": {
+    "en": [
+     9
+    ],
+    "ta": [
+     9
+    ]
+   },
+   "cover": {
+    "x": 400,
+    "w": 620,
+    "bg": "#5C2D7E",
+    "fg": "#FFE27A"
+   },
+   "about": "The gorilla’s cage is empty. Toto looks in the bushes, over the river and under the water, and a dog looks at the shop."
+  },
   "did-you-hear": {
    "en": "Did You Hear?",
    "ta": "பறவைகள் பேசும்",
@@ -2429,6 +3056,24 @@
     "plain": true
    },
    "about": "Six birds and the sounds they make, from a kite that wails like a baby to a drongo that copies all the others. Best read very loudly."
+  },
+  "busy-ants": {
+   "en": "Busy Ants",
+   "ta": "சுறுசுறுப்பான எறும்புகள் ",
+   "from": {
+    "en": "7554fbde0b",
+    "ta": "d0da00ab5a"
+   },
+   "title": {
+    "ta": "சுறுசுறுப்பான எறும்புகள்"
+   },
+   "cover": {
+    "x": 270,
+    "w": 540,
+    "bg": "#7A1F3D",
+    "fg": "#F3F7B0"
+   },
+   "about": "The fourth ant in the line tells you how ants talk in smells, lift great loads and slip through cracks."
   },
   "stick-your-tongue-out": {
    "en": "Stick Your Tongue Out!",
@@ -2574,6 +3219,40 @@
    },
    "about": "A lizard on bark, a spider in a flower, a grasshopper like a leaf. Real photographs of animals that hide in plain sight, and it takes a sharp eye to find them."
   },
+  "singing-in-the-rain": {
+   "en": "Singing in the Rain",
+   "ta": "மழையில் சேர்ந்து  பாடலாம்",
+   "from": {
+    "en": "9a433008f4",
+    "ta": "443a1ceb63"
+   },
+   "title": {
+    "ta": "மழையில் ஒரு பாட்டு"
+   },
+   "fix": {
+    "en": [
+     [
+      "dinosuar",
+      "dinosaur"
+     ]
+    ]
+   },
+   "drop": {
+    "en": [
+     9
+    ],
+    "ta": [
+     9
+    ]
+   },
+   "cover": {
+    "x": 190,
+    "w": 620,
+    "bg": "#F0A81F",
+    "fg": "#2B2416"
+   },
+   "about": "A singer with a big moustache walks along singing to the clouds, and a very large listener comes running. Thup thup thup!"
+  },
   "kheer-full-moon": {
    "en": "Kheer on a Full Moon Night",
    "ta": "பௌர்ணமியும் பாயசமும்",
@@ -2656,6 +3335,32 @@
     "plain": true
    },
    "about": "It is the first day of spring. Meenu and her grandfather plant a mango sapling, the garden fills with flowers, and then it is Holi."
+  },
+  "ammus-puppy": {
+   "en": "Ammu's Puppy",
+   "ta": "அம்முவின் நாய்க்குட்டி",
+   "from": {
+    "en": "2d05004c5e",
+    "ta": "2c32d7f7e3"
+   },
+   "title": {
+    "ta": "அம்முவின் நாய்க்குட்டி"
+   },
+   "fix": {
+    "ta": [
+     [
+      "குழந்தைக்கு க",
+      "குழந்தைக்குக் க"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 453,
+    "w": 620,
+    "bg": "#C62839",
+    "fg": "#FFF3E0"
+   },
+   "about": "Ammu tells everyone about her puppy Shankar, who eats bananas and plays ball. There is no puppy, and they’re all coming to meet him."
   },
   "lassi-ice-cream-falooda": {
    "en": "Lassi, Ice-cream or Falooda?",
@@ -2741,6 +3446,99 @@
    },
    "about": "A millipede has hurt her leg and everyone is too busy to help. A kind spider stops, but he can only count to eight. Which leg is it?"
   },
+  "didi-treasure": {
+   "en": "Didi and the Colourful Treasure",
+   "ta": "அக்காவும் வண்ணப் புதையலும்",
+   "from": {
+    "en": "34ec03e120",
+    "ta": "28adfd34fe"
+   },
+   "title": {
+    "ta": "அக்காவும் வண்ணப் புதையலும்"
+   },
+   "fix": {
+    "en": [
+     [
+      "lived on at the edge",
+      "lived at the edge"
+     ]
+    ],
+    "ta": [
+     [
+      "அந்த க",
+      "அந்தக் க"
+     ],
+     [
+      "பாட்டில்களை ச",
+      "பாட்டில்களைச் ச"
+     ],
+     [
+      "தூண்டப்பட்டு ச",
+      "தூண்டப்பட்டுச் ச"
+     ],
+     [
+      "பார்ப்பதற்கு ச",
+      "பார்ப்பதற்குச் ச"
+     ],
+     [
+      "அவர்களுக்கு ப",
+      "அவர்களுக்குப் ப"
+     ],
+     [
+      "உங்களுக்கு க",
+      "உங்களுக்குக் க"
+     ],
+     [
+      "ஒரு காலத்தில் சில சிறுவர்கள் ஒரு நகரின் எல்லையில் இருந்தனர்",
+      "ஒரு காலத்தில், ஒரு நகரின் எல்லையில் சில சிறுவர்கள் இருந்தனர்"
+     ],
+     [
+      "மிக மிகப்பெரியது. கண் எட்டும் தூரம் வரை பரந்து விரிந்தது",
+      "மிக மிகப் பெரியது. கண்ணுக்கு எட்டிய தூரம்வரை பரந்து விரிந்திருந்தது"
+     ],
+     [
+      "சிவப்பு நிற சால்வை அணிந்திருந்தாள்",
+      "சிவப்புத் துப்பட்டா அணிந்திருந்தாள்"
+     ],
+     [
+      "மெள்ள",
+      "மெல்ல"
+     ],
+     [
+      "படிக்க முடிந்தது.",
+      "படிக்க முடிந்தது.\nசீக்கிரமே அவர்கள் கதைகளையும் படிக்கத் தொடங்கினர்.",
+      6
+     ],
+     [
+      "பேருந்தில் பெயர்ப்பலகையை",
+      "பேருந்தின் பெயர்ப்பலகையை"
+     ],
+     [
+      "அவள் வீட்டு எண்ணையும்",
+      "அவள் தெருவின் எண்ணையும்"
+     ],
+     [
+      "யாரோ ஒரு சிகப்பு சால்வையைப் பார்த்தனர்",
+      "யாரோ ஒருவர் ஒரு சிவப்புத் துப்பட்டாவைப் பார்த்தார்"
+     ],
+     [
+      "ஒரு சன்னலின் அருகே",
+      "அது ஒரு ஜன்னலின் அருகே"
+     ],
+     [
+      "சோர்ந்து போய் திரும்பும்போது",
+      "சோர்ந்துபோய்த் திரும்பும்போது"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 60,
+    "w": 880,
+    "bg": "#8E1B1B",
+    "fg": "#FFF3E0"
+   },
+   "about": "Children who live beside a rubbish dump meet a young woman with a red dupatta and a bag of books. Then one day she doesn’t come."
+  },
   "what-if": {
    "en": "What If?",
    "ta": "ஒருவேளை…",
@@ -2770,6 +3568,24 @@
     "fg": "#F8F3C4"
    },
    "about": "Shyam brushes his teeth with his eyes shut, and his mind wanders. What if his neck were ten times as long, or his legs as tall as trees? A story in rhyme."
+  },
+  "clean-cat": {
+   "en": "Clean Cat",
+   "ta": "சுத்தமான பூணை",
+   "from": {
+    "en": "1ca0f981b0",
+    "ta": "efd4a5898e"
+   },
+   "title": {
+    "ta": "சுத்தமான பூனை"
+   },
+   "cover": {
+    "x": 265,
+    "w": 560,
+    "bg": "#F08A2A",
+    "fg": "#0C2F55"
+   },
+   "about": "A cat introduces her house, her best friend, her short cuts and the boy who teases her. No bath needed, thank you."
   },
   "mouse-in-the-house": {
    "en": "Mouse in the House",
@@ -2933,6 +3749,223 @@
    },
    "about": "Bala and Priya find an old wooden top. It starts to spin, and it won’t stop: over the clock, through the kitchen, past the hens and out on to the road."
   },
+  "scarecrows-on-parade": {
+   "en": "The Scarecrows on Parade",
+   "ta": "கௌரியும் சோளக்கொல்லை பொம்மைகளும் ",
+   "from": {
+    "en": "ec0cdaa410",
+    "ta": "024718d786"
+   },
+   "title": {
+    "ta": "கௌரியும் சோளக்கொல்லைப் பொம்மைகளும்"
+   },
+   "fix": {
+    "ta": [
+     [
+      "சோளக்கொல்லை ப",
+      "சோளக்கொல்லைப் ப"
+     ],
+     [
+      "பொம்மை ச",
+      "பொம்மைச் ச"
+     ],
+     [
+      "அந்த க",
+      "அந்தக் க"
+     ],
+     [
+      "அந்த ப",
+      "அந்தப் ப"
+     ],
+     [
+      "இந்த ப",
+      "இந்தப் ப"
+     ],
+     [
+      "முகத்தை க",
+      "முகத்தைக் க"
+     ],
+     [
+      "அவைகளை த",
+      "அவைகளைத் த"
+     ],
+     [
+      "பொம்மை த",
+      "பொம்மைத் த"
+     ],
+     [
+      "துணிகளை க",
+      "துணிகளைக் க"
+     ],
+     [
+      "பொம்மை ப",
+      "பொம்மைப் ப"
+     ],
+     [
+      "எல்லா ச",
+      "எல்லாச் ச"
+     ],
+     [
+      "பொம்மை க",
+      "பொம்மைக் க"
+     ],
+     [
+      "இந்த த",
+      "இந்தத் த"
+     ],
+     [
+      "ரிப்பனை க",
+      "ரிப்பனைக் க"
+     ],
+     [
+      "காண்பித்து ப",
+      "காண்பித்துப் ப"
+     ],
+     [
+      "எல்லா ப",
+      "எல்லாப் ப"
+     ],
+     [
+      "கீழுமாக ச",
+      "கீழுமாகச் ச"
+     ],
+     [
+      "குதூகலித்து க",
+      "குதூகலித்துக் க"
+     ],
+     [
+      "போட்டு ச",
+      "போட்டுச் ச"
+     ],
+     [
+      "வாயை த",
+      "வாயைத் த"
+     ],
+     [
+      "தானியங்களை ச",
+      "தானியங்களைச் ச"
+     ],
+     [
+      "எல்லா த",
+      "எல்லாத் த"
+     ],
+     [
+      "அவளைப்பார்த்து க",
+      "அவளைப்பார்த்துக் க"
+     ],
+     [
+      "பார்த்து க",
+      "பார்த்துக் க"
+     ],
+     [
+      "கெள",
+      "கௌ"
+     ],
+     [
+      "ப்ளீஸ் மா!",
+      "ப்ளீஸ் அம்மா!"
+     ],
+     [
+      "பொம்மைச் செய்",
+      "பொம்மை செய்"
+     ],
+     [
+      "சிவப்பு கவுனை",
+      "சிவப்புக் கவுனை"
+     ],
+     [
+      "ரொம்ப வேடிக்கையாய்",
+      "ரொம்ப வேடிக்கையாக"
+     ],
+     [
+      "அவைகளைத் தட்டி",
+      "அவற்றைத் தட்டி"
+     ],
+     [
+      "மூழ்க அடித்தது",
+      "மூழ்கடித்தது"
+     ],
+     [
+      "பொம்மைத் தன்",
+      "பொம்மை தன்"
+     ],
+     [
+      "பொம்மைப் பெரு",
+      "பொம்மை பெரு"
+     ],
+     [
+      "பொம்மைக் கூவிற்று",
+      "பொம்மை கூவியது"
+     ],
+     [
+      "நாம் அவைகளைப் போட்டுக்கலாமா",
+      "நாம் அவற்றைப் போட்டுக்கொள்ளலாமா"
+     ],
+     [
+      "போட்டுக்கலாம்!",
+      "போட்டுக்கொள்ளலாம்!"
+     ],
+     [
+      "பெருமைபட்டது",
+      "பெருமைப்பட்டது"
+     ],
+     [
+      "அவைகள் வரிசையாக",
+      "அவை வரிசையாக"
+     ],
+     [
+      "சாப்பிட முடியாது சோளக்",
+      "சாப்பிட முடியாது. சோளக்"
+     ],
+     [
+      "திகிலடந்தன",
+      "திகிலடைந்தன"
+     ],
+     [
+      "அவளைப்பார்த்துக்",
+      "அவளைப் பார்த்துக்"
+     ],
+     [
+      "கண்ணைக்கொட்டி பார்த்தாள்",
+      "கண்ணைக் கொட்டிப் பார்த்தாள்"
+     ],
+     [
+      "விடும் '",
+      "விடும்'"
+     ],
+     [
+      "..........",
+      "..."
+     ],
+     [
+      "ஷ்.......",
+      "ஷ்..."
+     ],
+     [
+      ".....",
+      "..."
+     ],
+     [
+      "....!",
+      "...!"
+     ]
+    ],
+    "en": [
+     [
+      "running.“Gauri",
+      "running. “Gauri"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 290,
+    "w": 740,
+    "bg": "#FFF6D9",
+    "fg": "#B3350F",
+    "plain": true
+   },
+   "about": "Gauri would like to give the scarecrow her new red frock. That night, in the moonlight, the scarecrows find the washing line."
+  },
   "gobys-best-friend": {
    "en": "Goby's Noisy Best Friend",
    "ta": "கோபியின் உயிர் காத்த டுப்பி",
@@ -3081,6 +4114,51 @@
     "fg": "#FFF6D8"
    },
    "about": "A big girl helps her brother, her mother, her father and her grandmother. Sometimes they would like her to help a little less."
+  },
+  "cats-fault": {
+   "en": "It's All the Cat's Fault!",
+   "ta": "எல்லாம் அந்தப் பூனையால்தான்...",
+   "from": {
+    "en": "664abd3ab1",
+    "ta": "2a5fa3617b"
+   },
+   "title": {
+    "ta": "எல்லாம் அந்தப் பூனையால்தான்!"
+   },
+   "fix": {
+    "en": [
+     [
+      "I wouldn't used",
+      "I wouldn't have used"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 230,
+    "w": 620,
+    "bg": "#14532D",
+    "fg": "#D7F58A"
+   },
+   "about": "No homework today, Miss, and there is a perfectly good reason. It begins with a cat up a tree."
+  },
+  "street-or-zoo": {
+   "en": "A Street, or a Zoo?",
+   "ta": "வீதியா இல்லை மிருகக்காட்சி சாலையா?",
+   "from": {
+    "en": "e4f090e8fe",
+    "ta": "7837de369a"
+   },
+   "title": {
+    "ta": "வீதியா, மிருகக்காட்சிசாலையா?"
+   },
+   "cover": {
+    "x": 0,
+    "w": 1000,
+    "bg": "#1F3F94",
+    "fg": "#FFF3E0"
+   },
+   "about": "A kitten, a rat, an ant and an eagle all meet in one long street. Three clever children know what to do.",
+   "level": 1
   },
   "eyads-pigeons": {
    "en": "Eyad's Pigeons",
@@ -3306,6 +4384,121 @@
    },
    "about": "Mangoes in summer, corn in the rains, custard apples in winter: Neema eats her way through the year. With a calendar of what is in season when."
   },
+  "big-big-matchbox": {
+   "en": "The Big, Big Matchbox",
+   "ta": "பெரிய பெரிய தீப்பெட்டி",
+   "from": {
+    "en": "e53e553689",
+    "ta": "622f37ab54"
+   },
+   "title": {
+    "ta": "பெரிய, பெரிய தீப்பெட்டி"
+   },
+   "fix": {
+    "en": [
+     [
+      "now kept looked for",
+      "now kept looking for"
+     ]
+    ],
+    "ta": [
+     [
+      "பென்சிலை ச",
+      "பென்சிலைச் ச"
+     ],
+     [
+      "பொருட்களை க",
+      "பொருட்களைக் க"
+     ],
+     [
+      "கோதுமையை த",
+      "கோதுமையைத் த"
+     ],
+     [
+      "கல்லை த",
+      "கல்லைத் த"
+     ],
+     [
+      "விதையை ச",
+      "விதையைச் ச"
+     ],
+     [
+      "எண்ணிக்கைக்கு ப",
+      "எண்ணிக்கைக்குப் ப"
+     ],
+     [
+      "பெட்டியை ப",
+      "பெட்டியைப் ப"
+     ],
+     [
+      "யுக்திகளை",
+      "உத்திகளை"
+     ],
+     [
+      "விதவிதமானப் ",
+      "விதவிதமான "
+     ],
+     [
+      "நிரப்பி வாங்க.",
+      "நிரப்பிக் கொண்டுவாருங்கள்."
+     ],
+     [
+      "அழிப்பானையும், பென்சில் கூர் கருவியையும்",
+      "அழிப்பானையும் பென்சில் சீவியையும்"
+     ],
+     [
+      "வைக்கமுடிந்தது. அவை பெரிதாக இருந்தன.",
+      "வைக்க முடிந்தது. அவை மிகவும் பெரிதாக இருந்தன.¶அவன் யோசித்தான். வேறு எதையெல்லாம் உள்ளே வைக்கலாம்?"
+     ],
+     [
+      "பென்சில் ஊக்கு",
+      "பென்சிலின் முனை"
+     ],
+     [
+      "கிடைத்த மரத்துகள்களையும்",
+      "கிடைத்த சின்ன மரச்சீவலையும்"
+     ],
+     [
+      "அதிலிருந்து ப்ரேம்",
+      "அப்போதிலிருந்து ப்ரேம்"
+     ],
+     [
+      "சர்க்கரைத் துகள், அரிசி, கோதுமையைத்",
+      "சர்க்கரை, அரிசி, கோதுமை ஆகியவற்றில் ஒவ்வொன்றைத்"
+     ],
+     [
+      "ஊசி, பாசி, ஆனி",
+      "ஊசி, மணி, ஆணி"
+     ],
+     [
+      "பூசனி",
+      "பூசணி"
+     ],
+     [
+      "எண்ணினார்கள்",
+      "எண்ணியது"
+     ],
+     [
+      "குலுக்கி காண்",
+      "குலுக்கிக் காண்"
+     ],
+     [
+      "கிடைக்கும். “",
+      "கிடைக்கும்.”"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 230,
+    "w": 700,
+    "bg": "#3B4A66",
+    "fg": "#FFE36E"
+   },
+   "about": "How many different things fit in one matchbox? Prem has a week to find out, and starts with the lead of his pencil. Try it at home.",
+   "thanks": {
+    "support": "Parag, an initiative of Tata Trusts"
+   }
+  },
   "gullis-box": {
    "en": "Gulli's Box of Things",
    "ta": "குல்லியின் சாமான் பெட்டி",
@@ -3451,6 +4644,32 @@
    },
    "about": "Tara is late home, and she has a good reason: a tree as high as the sky, squirrels that giggle, and a purple plane. Her mother doesn’t believe a word."
   },
+  "too-many-bananas": {
+   "en": "Too Many Bananas",
+   "ta": "ஸ்ரீங்கேரி ஸ்ரீநிவாசும் வாழைப்பழங்களும்",
+   "from": {
+    "en": "050e7850bf",
+    "ta": "236a20d946"
+   },
+   "title": {
+    "ta": "ஏராளமான வாழைப்பழங்கள்"
+   },
+   "fix": {
+    "en": [
+     [
+      " - ",
+      " – "
+     ]
+    ]
+   },
+   "cover": {
+    "x": 190,
+    "w": 620,
+    "bg": "#5B2C8C",
+    "fg": "#FFE14D"
+   },
+   "about": "Nobody wants any more of Sringeri Srinivas’s sweet bananas, not even his cows. Then he stops offering them, and everyone wonders why."
+  },
   "miss-laya-big-box": {
    "en": "Miss Laya's Fantastic Motorbike Carries a Big Box",
    "ta": "லயா டீச்சரின் அற்புத மோட்டர் பைக் கொண்டு சென்ற பெரிய பெட்டி",
@@ -3496,6 +4715,24 @@
    },
    "about": "Biddu has hurt his knee, so Miss Laya takes him for a ride and gives him a big box to hold. He is so busy wondering what is in it that he forgets to cry."
   },
+  "my-brother-and-me": {
+   "en": "My Brother and Me",
+   "ta": "என் சகோதரனும் நானும்",
+   "from": {
+    "en": "efbeb70ce6",
+    "ta": "12f8a72687"
+   },
+   "title": {
+    "ta": "என் அண்ணனும் நானும்"
+   },
+   "cover": {
+    "x": 280,
+    "w": 600,
+    "bg": "#2F4858",
+    "fg": "#F3F27A"
+   },
+   "about": "A day with a big brother, from shoes to ice cream. Some words are missing: look at the pictures and say them."
+  },
   "food-monster": {
    "en": "Food Monster",
    "ta": "உணவு அரக்கன்",
@@ -3509,6 +4746,55 @@
    "about": "A roti is a circle, a barfi is a square, a chakli is a spiral. Shapes made out of things to eat, until they all get together on one plate.",
    "who": {
     "illustrator": "Aindri Chakraborty"
+   }
+  },
+  "little-painters": {
+   "en": "Little Painters",
+   "ta": "குட்டி ஓவியர்கள்",
+   "from": {
+    "en": "09596c8895",
+    "ta": "1d7f6e26be"
+   },
+   "title": {
+    "ta": "குட்டி ஓவியர்கள்"
+   },
+   "cover": {
+    "x": 40,
+    "w": 1000,
+    "bg": "#F5C400",
+    "fg": "#1E5B2C"
+   },
+   "about": "Veena paints one side of the gate and Vinay the other. Nobody checked the colours."
+  },
+  "i-want-that-one": {
+   "en": "I Want That One!",
+   "ta": "எனக்கு அது வேண்டும்!",
+   "from": {
+    "en": "c8d08b10ff",
+    "ta": "9043244945"
+   },
+   "title": {
+    "ta": "எனக்கு அது வேண்டும்!"
+   },
+   "cover": {
+    "x": 170,
+    "w": 620,
+    "bg": "#A961A0",
+    "fg": "#FFE27A",
+    "plain": true
+   },
+   "about": "Anil wants the orange at the bottom of the pile, and the samosa, and the flower. “Not that one!” says everybody.",
+   "fix": {
+    "en": [
+     [
+      "to do.... ",
+      "to do... "
+     ],
+     [
+      "shopkeeper.“Take",
+      "shopkeeper. “Take"
+     ]
+    ]
    }
   },
   "best-foot-forward": {
@@ -3657,6 +4943,24 @@
    },
    "about": "Miss Laya’s motorbike will hardly start. It is hungry, but not for eggs or biscuits or petrol. So where does a fantastic motorbike go to eat?"
   },
+  "ranis-first-day": {
+   "en": "Rani's First Day at School",
+   "ta": "என் பள்ளியின் முதல் நாள்",
+   "from": {
+    "en": "cf79e6e21d",
+    "ta": "44012ccdd0"
+   },
+   "title": {
+    "ta": "ராணியின் முதல் பள்ளி நாள்"
+   },
+   "cover": {
+    "x": 180,
+    "w": 620,
+    "bg": "#1F5C85",
+    "fg": "#FFF3E0"
+   },
+   "about": "Rani is grown up now and doesn’t need her hand held. Then she looks back, and her mother is getting smaller."
+  },
   "miss-laya-fruits": {
    "en": "Miss Laya's Fantastic Motorbike Does Not Like Fruits!",
    "ta": "லயா டீச்சரின் அற்புத மோட்டர் பைக்கிற்கு பழங்களைப் பிடிக்கவில்லை!",
@@ -3717,6 +5021,96 @@
    },
    "about": "Miss Laya helps a farmer take her crop to the market. The motorbike likes the roses very much. The next sack has something in it that pokes."
   },
+  "greedy-mouse": {
+   "en": "The Greedy Mouse",
+   "ta": "சாப்பாட்டுராமன்",
+   "from": {
+    "en": "7fc9360b58",
+    "ta": "68d8d24f30"
+   },
+   "title": {
+    "ta": "பேராசைக்கார எலி"
+   },
+   "cover": {
+    "x": 310,
+    "w": 680,
+    "bg": "#CC736F",
+    "fg": "#FFF6E6"
+   },
+   "about": "A mouse finds a very big bun that won’t move, whichever side he pushes. So he eats it a little smaller.",
+   "who": {
+    "author": "Herminder Ohri"
+   }
+  },
+  "my-fish-no-my-fish": {
+   "en": "\"My fish!\"  \"No, my fish!\"",
+   "ta": "மீன்…மீன்...யார் மீன்?",
+   "from": {
+    "en": "3288ec3a48",
+    "ta": "7f57576c08"
+   },
+   "title": {
+    "ta": "மீன்... மீன்... யார் மீன்?",
+    "en": "“My Fish!” “No, My Fish!”"
+   },
+   "fix": {
+    "en": [
+     [
+      "morning.“It",
+      "morning. “It"
+     ],
+     [
+      "for sometime",
+      "for some time"
+     ]
+    ],
+    "ta": [
+     [
+      "எழுந்து விட்டான்",
+      "எழுந்துவிட்டான்"
+     ],
+     [
+      "கொட்டாவி விட்டுக் கொண்டே",
+      "கொட்டாவி விட்டுக்கொண்டே"
+     ],
+     [
+      "போய் விடும், அதனால்",
+      "போய்விடும். அதனால்"
+     ],
+     [
+      "தூக்கிக் கொண்டு",
+      "தூக்கிக்கொண்டு"
+     ],
+     [
+      "காலை விடப்",
+      "காலைவிடப்"
+     ],
+     [
+      "உடைந்து விட்டன",
+      "உடைந்துவிட்டன"
+     ],
+     [
+      "கயிறையும்",
+      "கயிற்றையும்"
+     ],
+     [
+      "வைத்து விட்டன",
+      "வைத்துவிட்டன"
+     ],
+     [
+      "“இன்று குளத்துக்கு",
+      "“இன்று குளத்துக்கு"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 0,
+    "w": 1073,
+    "bg": "#0B4F6C",
+    "fg": "#FFE9A8"
+   },
+   "about": "Two friends pull on their fishing rods as hard as they can. The fish have had an idea of their own."
+  },
   "miss-laya-starts": {
    "en": "Miss Laya Starts Her Fantastic Motorbike",
    "ta": "லயா டீச்சரின் அற்புத மோட்டர் பைக்கின் ஓட்டம்",
@@ -3766,6 +5160,32 @@
    },
    "about": "Three jumps, six claps, count back from nine, and Miss Laya’s motorbike roars off to help a farmer whose dog has stopped barking. The first of the Miss Laya stories."
   },
+  "red-raincoat": {
+   "en": "The Red Raincoat",
+   "ta": "மனுவின் மழை கோட்",
+   "from": {
+    "en": "9692b42b23",
+    "ta": "7f1b1f71b4"
+   },
+   "title": {
+    "ta": "சிவப்பு மழைக்கோட்டு"
+   },
+   "drop": {
+    "en": [
+     11
+    ],
+    "ta": [
+     11
+    ]
+   },
+   "cover": {
+    "x": 400,
+    "w": 620,
+    "bg": "#C8141C",
+    "fg": "#FFF3E0"
+   },
+   "about": "Manu has a new red raincoat and not a cloud in the sky. He asks about it every day of the week."
+  },
   "its-play-time": {
    "en": "It's Play Time",
    "ta": "இது நாடக நேரம்!",
@@ -3800,6 +5220,45 @@
    },
    "about": "The tails are being fixed, the lines are being learnt, a dancer has tripped on a spear, and the Rajah’s moustache is coming off. The play starts in a minute."
   },
+  "sams-christmas-present": {
+   "en": "Sam's Christmas Present",
+   "ta": "கிறிஸ்துமஸ் பரிசு",
+   "from": {
+    "en": "d1b2ff1364",
+    "ta": "0725d49ac0"
+   },
+   "title": {
+    "ta": "சாமின் கிறிஸ்துமஸ் பரிசு"
+   },
+   "cover": {
+    "x": 170,
+    "w": 620,
+    "bg": "#1F7A3F",
+    "fg": "#FFF6DC"
+   },
+   "about": "Sam’s present is hidden in a secret place, and Sam can’t wait. He finds one for his aunt, one for his uncle, one for his sister."
+  },
+  "too-big-too-small": {
+   "en": "Too Big! Too Small!",
+   "ta": "Too Big! Too Small!",
+   "from": {
+    "en": "5479f0e5f2",
+    "ta": "61b27a6764"
+   },
+   "title": {
+    "ta": "ரொம்பப் பெரியவள்! ரொம்பச் சின்னவள்!"
+   },
+   "cover": {
+    "x": 420,
+    "w": 653,
+    "bg": "#3F7D20",
+    "fg": "#FFF8D6"
+   },
+   "about": "Shanu is too big to be carried and too small to walk to school alone. How can she be both at once?",
+   "thanks": {
+    "support": "Parag, an initiative of Tata Trusts"
+   }
+  },
   "not-now": {
    "en": "Not Now, Not Now!",
    "ta": "இப்பொழுது இல்லை, இப்பொழுது இல்லை!",
@@ -3826,6 +5285,24 @@
     "fg": "#FFEAF2"
    },
    "about": "Not the laddoos, not the new clothes, not the box. Why do big people always say wait? In the morning there is an answer."
+  },
+  "aaloo-maaloo-kaaloo": {
+   "en": "Aaloo-Maaloo-Kaaloo",
+   "ta": "ஆலூ- பாலு- காலூ",
+   "from": {
+    "en": "f4e21809f1",
+    "ta": "6f8241a60b"
+   },
+   "title": {
+    "ta": "ஆலூ-மாலூ-காலூ"
+   },
+   "cover": {
+    "x": 250,
+    "w": 600,
+    "bg": "#7A4A20",
+    "fg": "#FFF1D0"
+   },
+   "about": "Maaloo looks for potatoes on every tree and creeper in Dadi’s garden. His dog Kaaloo looks somewhere else."
   },
   "brushing-is-no-fun": {
    "en": "Brushing is No Fun!",
@@ -3900,6 +5377,24 @@
     "plain": true
    },
    "about": "Rohan’s dog never brushes his teeth, so why should he? His sister knows about germs, and she knows a secret that makes washing go faster."
+  },
+  "too-much-noise": {
+   "en": "Too Much Noise",
+   "ta": "என்ன ஒரு சத்தம்",
+   "from": {
+    "en": "b027312a6d",
+    "ta": "d8d68ee268"
+   },
+   "title": {
+    "ta": "ஒரே சத்தம்!"
+   },
+   "cover": {
+    "x": 280,
+    "w": 680,
+    "bg": "#FFD23F",
+    "fg": "#3B1466"
+   },
+   "about": "The horns on the new highway get into Sringeri Srinivas’s head and won’t leave. Now even the frogs are too loud."
   },
   "janice-chinatown": {
    "en": "Janice Goes to Chinatown",
@@ -3979,6 +5474,54 @@
     "plain": true
    },
    "about": "The coconut shell has gone. So have the blue paint, the newspaper and the buttons. And the house is much too quiet."
+  },
+  "maaloo-kaaloo-and-who": {
+   "en": "Maaloo, Kaaloo ...and who?",
+   "ta": "யாரது? - துப்பறிந்தார்கள் மாறனும் வீரனும்.",
+   "from": {
+    "en": "6c37e7241c",
+    "ta": "95d89b8e3d"
+   },
+   "title": {
+    "ta": "மாலூ, காலூ... அப்புறம் யார்?",
+    "en": "Maaloo, Kaaloo... and Who?"
+   },
+   "cover": {
+    "x": 0,
+    "w": 525,
+    "bg": "#0B5A3C",
+    "fg": "#FFE45C"
+   },
+   "about": "Something makes heavy noises in Nani’s garden at night. A boy with binoculars and a dog with a good nose take the case.",
+   "thanks": {
+    "support": "P.A.N.I. Foundation"
+   }
+  },
+  "bheema-the-sleepyhead": {
+   "en": "Bheema, the Sleepyhead",
+   "ta": "தூங்குமூஞ்சி பீமா!",
+   "from": {
+    "en": "5ccbd75e12",
+    "ta": "f4687a1b08"
+   },
+   "title": {
+    "ta": "தூங்குமூஞ்சி பீமா"
+   },
+   "cover": {
+    "x": 60,
+    "w": 600,
+    "bg": "#5F4B8B",
+    "fg": "#FFE6A0"
+   },
+   "about": "A cow moos, a dog barks, a rooster crows, and Bheema sleeps on. It takes somebody very small to wake him.",
+   "fix": {
+    "en": [
+     [
+      "fly.“Will",
+      "fly. “Will"
+     ]
+    ]
+   }
   },
   "listen-to-my-body": {
    "en": "Listen to My Body",
@@ -4074,6 +5617,65 @@
    },
    "about": "No school, no television, no electricity. A girl sits very still and listens: to her breath, her heart, and a stomach that has something to say about jalebis."
   },
+  "pehelwaan-ji": {
+   "en": "Pehelwaan ji Plays Cricket",
+   "ta": "பயில்வானுக்கு விளையாட ஆசை",
+   "from": {
+    "en": "c176c9f4ad",
+    "ta": "6ab6433639"
+   },
+   "title": {
+    "ta": "பயில்வானுக்கு விளையாட ஆசை"
+   },
+   "fix": {
+    "ta": [
+     [
+      "மைதானத்திற்கு ச",
+      "மைதானத்திற்குச் ச"
+     ],
+     [
+      "எனக்கு ப",
+      "எனக்குப் ப"
+     ],
+     [
+      "அதற்கு ச",
+      "அதற்குச் ச"
+     ],
+     [
+      "மனநிலை ச",
+      "மனநிலைச் ச"
+     ],
+     [
+      "மனநிலைச் சரி",
+      "மனநிலை சரி"
+     ],
+     [
+      "வீசாதே.",
+      "வீசாதீர்கள்."
+     ],
+     [
+      "மூச்சு திணறியது",
+      "மூச்சுத் திணறியது"
+     ],
+     [
+      "வேண்டாம்” பயில்வான் சோர்ந்து விட்டார்",
+      "வேண்டாம்!” என்றார் பயில்வான். அவர் சோர்ந்துவிட்டார்"
+     ],
+     [
+      "விளையாட்டுவீரராகவேண்டும்",
+      "விளையாட்டு வீரராக வேண்டும்"
+     ]
+    ]
+   },
+   "cover": {
+    "x": 70,
+    "w": 940,
+    "bg": "#B9D37A",
+    "fg": "#1B3A12",
+    "plain": true
+   },
+   "about": "The strong man wants to play with the children, and nobody dares to say no. The ball bursts, so they try cricket."
+  },
   "my-tree-friend": {
    "en": "My Tree-Friend",
    "ta": "என் மர நண்பன்",
@@ -4119,6 +5721,32 @@
     "fg": "#FFF0D6"
    },
    "about": "Eight eyes, eight hairy legs and a night of catching mosquitoes. A spider tells you about her evening, and you can watch one of your own at home."
+  },
+  "chius-power": {
+   "en": "Chiu's Power",
+   "ta": "சியுவின் மாயசக்தி",
+   "from": {
+    "en": "88bc2dfed5",
+    "ta": "782f2f15b0"
+   },
+   "title": {
+    "ta": "சியுவின் மாயசக்தி"
+   },
+   "cover": {
+    "x": 300,
+    "w": 773,
+    "bg": "#2E7A38",
+    "fg": "#EFFFD0"
+   },
+   "about": "Chiu sees rockets, and fish on the blackboard, where others see nothing of the kind. The eye doctor would like a word. With shapes to find.",
+   "fix": {
+    "en": [
+     [
+      "asks,“Shall",
+      "asks, “Shall"
+     ]
+    ]
+   }
   },
   "satya-watch-out": {
    "en": "Satya, Watch Out!",
@@ -4190,6 +5818,66 @@
     "fg": "#FFE1A8"
    },
    "about": "Rinky has borrowed her brother’s special pen, and now it is under the bed, out of reach. Lucky that a small black block sticks to some things and not to others."
+  },
+  "fox-and-clay": {
+   "en": "The Fox and the Lump of Clay",
+   "ta": "The Fox and the Lump of Clay/நரியும் களிமண் கட்டியும்",
+   "from": {
+    "en": "8f5ee1fe06",
+    "ta": "5921a8cc06"
+   },
+   "title": {
+    "ta": "நரியும் களிமண் கட்டியும்"
+   },
+   "fix": {
+    "ta": [
+     [
+      "முழுவதையம்",
+      "முழுவதையும்"
+     ],
+     [
+      "டம டம டபுர்",
+      "டம் டம் டபுர்"
+     ]
+    ],
+    "en": [
+     [
+      "tupur The lump",
+      "tupur!\nThe lump"
+     ]
+    ]
+   },
+   "drop": {
+    "en": [
+     18,
+     19,
+     20
+    ],
+    "ta": [
+     18,
+     19,
+     20
+    ]
+   },
+   "tamil_alone": true,
+   "cover": {
+    "x": 90,
+    "w": 880,
+    "bg": "#1B1512",
+    "fg": "#F5C23B"
+   },
+   "about": "A fox loses his best friend in a pond, and swaps one thing for another looking for him. A story from the Kui people of Odisha.",
+   "who": {
+    "author": "Kui Writers' Group",
+    "illustrator": "Sugrib Kumar Juanga, Pradip Kumar Sahoo, Kabini Amin"
+   },
+   "facing": true,
+   "join": [
+    8
+   ],
+   "thanks": {
+    "support": "the Bernard van Leer Foundation, along with IgnusERG"
+   }
   },
   "farida-feast": {
    "en": "Farida Plans a Feast",
@@ -4315,6 +6003,53 @@
     "fg": "#FFE34D"
    },
    "about": "Not in the house, not in the lane, not in the park: a boy and his puppy have nowhere to play. Then they think of the sea."
+  },
+  "dancing-elephants": {
+   "en": "The Elephants Who Liked to Dance",
+   "ta": "The Elephants Who Liked to Dance/நடனமாட விரும்பிய யானைகள்!",
+   "from": {
+    "en": "eca4598fc3",
+    "ta": "fd04c2d4a0"
+   },
+   "title": {
+    "ta": "நடனமாட விரும்பிய யானைகள்"
+   },
+   "fix": {
+    "ta": [
+     [
+      "காட்டை த",
+      "காட்டைத் த"
+     ]
+    ]
+   },
+   "drop": {
+    "en": [
+     18,
+     19,
+     20
+    ],
+    "ta": [
+     18,
+     19,
+     20
+    ]
+   },
+   "tamil_alone": true,
+   "cover": {
+    "x": 225,
+    "w": 630,
+    "bg": "#FFC000",
+    "fg": "#1B1512",
+    "plain": true
+   },
+   "about": "Bapi meets a herd of elephants in the forest and beats his drum to frighten them off. A story from the Munda people of Odisha.",
+   "who": {
+    "illustrator": "Sugrib Kumar Juanga, Pradip Kumar Sahoo, Sou Kimsan"
+   },
+   "facing": true,
+   "thanks": {
+    "support": "the Bernard van Leer Foundation, along with IgnusERG"
+   }
   },
   "my-city-my-dogs": {
    "en": "My City, My Dogs",
@@ -6005,6 +7740,29 @@
     "ta"
    ]
   },
+  "fly-in-space": {
+   "en": "Fly in Space",
+   "ta": "விண்வெளியில் பழப்பூச்சி",
+   "from": {
+    "en": "226464687f",
+    "ta": "463c51d502"
+   },
+   "title": {
+    "ta": "விண்வெளியில் பழ ஈக்கள்"
+   },
+   "cover": {
+    "x": 230,
+    "w": 600,
+    "bg": "#BFD9F2",
+    "fg": "#2B2476",
+    "plain": true,
+    "tint": true
+   },
+   "about": "Droso and Phila are born on a rotten banana in an astronaut’s kitchen, and she is looking for someone small to take along. With true facts about animals in space.",
+   "thanks": {
+    "support": "Oracle"
+   }
+  },
   "seed-collecting": {
    "en": "Let's Go Seed Collecting!",
    "ta": "விதை சேர்க்கும் விளையாட்டு!",
@@ -6737,6 +8495,10 @@
      [
       "கண்டுப்பிடித்தீர்கள்",
       "கண்டுபிடித்தீர்கள்"
+     ],
+     [
+      "உத்தரவிட்டார். \" ஒரு",
+      "உத்தரவிட்டார். \"ஒரு"
      ]
     ]
    },
@@ -7258,6 +9020,10 @@
      [
       "தருகிறீர்களா?'’",
       "தருகிறீர்களா?”"
+     ],
+     [
+      "பார்த்தான்.‘அவர்கள்",
+      "பார்த்தான். ‘அவர்கள்"
      ]
     ]
    },
@@ -12068,7 +13834,10 @@
    "about": "Start with 0 and 1 and keep adding. The numbers you get turn up in petals, shells and storms, and you can draw them as a spiral.",
    "finished": [
     "ta"
-   ]
+   ],
+   "edge": {
+    "4": 0.04
+   }
   },
   "chipko-takes-root": {
    "en": "Chipko takes root",

@@ -53,7 +53,11 @@ def channel():
 packed = lambda s: re.sub(r"\s+", "", s)
 
 
-def find(title, lang):
+def find(title, lang, file=None):
+    """A book by its title among Pratham's own, or by its `file` (its first letters) where a volunteer translated it."""
+    if file:
+        (o,) = [o for o in channel() if o["f"].startswith(file)]
+        return o
     name = {"en": "English", "ta": "Tamil"}[lang]
     hits = [o for o in channel() if packed(o["t"]) == packed(title) and any(p[2] == "Pratham Books" and name in p[3].split("-")[-1] for p in o["paths"])]
     if not hits:
@@ -68,7 +72,7 @@ def books(only=()):
             continue
         for lang in ("en", "ta"):
             if p.get(lang):
-                yield f"pb-{lang}-{slug}", slug, lang, p, find(p[lang], lang)
+                yield f"pb-{lang}-{slug}", slug, lang, p, find(p[lang], lang, p.get("from", {}).get(lang))
 
 
 def get(only):
@@ -216,7 +220,7 @@ def tidy(runs):
 def credit_text(doc, first):
     """The credits pages' words, one after the other, without the notes around them."""
     out = []
-    for p in list(doc)[first:-1]:
+    for p in list(doc)[first:-1] or [doc[-1]]:  # (now and then the credits come last of all)
         ls = [ln for ln in lines(doc, p) if 125 < ln[0] < 450]
         out.append(" ".join(words(ln) for ln in ls))
     return re.sub(r"\s+", " ", " ".join(out))
@@ -365,10 +369,40 @@ def plain(para):
     return "".join(f"_{t}_" if i else f"*{t}*" if b else t for t, i, b in para).replace("\n", " / ")
 
 
+def ours():
+    """picturewords.txt: whole pages set in Story Heart's own corrected words, {(slug, language): {page: words}}."""
+    out, slug = {}, None
+    for ln in (HERE / "picturewords.txt").read_text("utf-8").splitlines():
+        if ln.startswith("#### "):
+            slug = ln[5:].strip()
+        elif slug and (m := re.fullmatch(r"(E?)(\d+)(?: (.*))?", ln)):
+            pages = out.setdefault((slug, "en" if m[1] else "ta"), {})
+            assert int(m[2]) not in pages, ln
+            pages[int(m[2])] = m[3] or ""
+        else:
+            assert not slug or not ln, ln
+    return out
+
+
+OURS = ours()
+
+
+def styled(words_):
+    """A line of picturewords.txt as paragraphs of runs."""
+    return [[[re.sub(r"\s*/\s*", "\n", t.strip("*_") if len(t) > 1 and t[0] == t[-1] and t[0] in "*_" else t), t[0] == "_", t[0] == "*"]
+             for t in re.split(r"(\*[^*]+\*|_[^_]+_)", para) if t] for para in words_.split("¶") if para]
+
+
 def loaded(id_):
     lang, slug = id_.split("-", 2)[1:]
     b = json.loads((WORK / "read" / f"{id_}.json").read_text("utf-8"))
     p = PICKS["books"][slug]
+    for n, words_ in OURS.get((slug, lang), {}).items():
+        b["pages"][n - 2]["paras"] = styled(words_)
+    # A book printed in both languages at once: its Tamil edition here is Tamil alone.
+    if lang == "ta" and p.get("tamil_alone"):
+        for q in b["pages"]:
+            q["paras"] = [para for para in q["paras"] if re.search(f"[{TA}]", "".join(t for t, _, _ in para))]
     b["title"] = re.sub(r"\s+", " ", p.get("title", {}).get(lang, b["title"]))
     b.update(p.get("who", {}))
     return mended(b, p.get("fix", {}).get(lang, []))
@@ -541,7 +575,12 @@ def xhtml(lang, title, cls, body):
 
 
 def level_of(slug):
-    return json.loads((WORK / "read" / f"pb-en-{slug}.json").read_text("utf-8"))["level"]
+    return PICKS["books"][slug].get("level") or json.loads((WORK / "read" / f"pb-en-{slug}.json").read_text("utf-8"))["level"]
+
+
+def theirs_of(b):
+    """Whose the translation is, when a volunteer made it and kept it: "name, year"."""
+    return [f"{esc(who)}, {year}" for who, year in re.findall(r"translation lies with ([^,]+?) ?, (\d{4})", b["credit"]) if who != "Pratham Books"]
 
 
 def year_of(b):
@@ -586,7 +625,15 @@ def laid(b, doc, p):
     drawing, with the picture on the page facing them: here they go under that picture. An empty panel with no picture
     after it is left out (`card`: its colour, kept as a tint behind the words when the panel was a note card)."""
     out, held = [], []
-    pages = b["pages"]
+    pages = [q for q in b["pages"] if q["pic"] is not None or q["paras"]]
+    if p.get("facing"):  # the words stand opposite the picture before them, not the next
+        met = []
+        for q in pages:
+            if met and q["paras"] and not met[-1]["paras"]:
+                met[-1] = {**met[-1], "paras": q["paras"]}
+            else:
+                met.append(q)
+        pages = met
     for n, q in enumerate(pages):
         if q["pic"] is None:
             out.append({**q, "im": None, "most": 1})
@@ -603,6 +650,12 @@ def laid(b, doc, p):
             continue
         # `crop`: a page that's mostly bare paper keeps only the strip with the drawing (by its number in the made book; top and bottom).
         cut = p.get("crop", {}).get(str(len(out) + 1))
+        # `edge`: slivers of other drawings left at a picture's rim are painted out, so much of its width all round.
+        rim = round(im.width * p.get("edge", {}).get(str(len(out) + 1), 0))
+        if rim:
+            clean = Image.new("RGB", im.size, "white")
+            clean.paste(im.crop((rim, rim, im.width - rim, im.height - rim)), (rim, rim))
+            im = clean
         im, most = (im.crop((0, round(im.height * cut[0]), im.width, round(im.height * cut[1]))), 1) if cut else trimmed(im)
         out.append({**q, "im": im, "most": most, "paras": held + q["paras"]})
         held = []
@@ -629,13 +682,18 @@ def ending(b, lang, slug, p):
         more.append(f"The printed book was made with the support of {esc(th['print'])}.")
     if th.get("note"):
         more.append(esc(th["note"]))
+    theirs = theirs_of(b)
+    if lang == "ta" and p.get("from") and not re.search("translation lies with Pratham", b["credit"]):
+        assert theirs, (slug, b["credit"][:300])
     changed = "Story Heart set it out again for the phone, with the words larger, the pictures smaller in size and a few misprints put right."
     if lang in p.get("finished", []):  # a sentence or more missing from the publisher's own file
         changed += " Where words were missing from this edition, Story Heart filled them in" + (" from the English." if lang == "ta" else ".")
+    if lang == "ta" and (slug, lang) in OURS:
+        changed += " Story Heart went over the Tamil line by line against the English, and set much of it in new words."
     return (
         f'<div class="words"><h2>{say["about"]}</h2><p>{"<br/>".join(rows)}</p>'
         f'<p lang="en">{" ".join(more)}</p>'
-        f'<p lang="en">© Pratham Books, {", ".join(years)}. Shared under the Creative Commons Attribution 4.0 licence (CC BY 4.0, creativecommons.org/licenses/by/4.0): anyone may read it, share it and build on it, with credit.</p>'
+        f'<p lang="en">© Pratham Books, {", ".join(years)}.{f" Tamil translation © {theirs[0]}." if lang == "ta" and theirs else ""} Shared under the Creative Commons Attribution 4.0 licence (CC BY 4.0, creativecommons.org/licenses/by/4.0): anyone may read it, share it and build on it, with credit.</p>'
         f'<p lang="en">{changed}</p></div>'
     )
 
@@ -686,7 +744,7 @@ def epub(only):
         files["book.opf"] = f"""<?xml version="1.0" encoding="utf-8"?>
 <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id" xml:lang="{lang}">
 <metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">story-heart:{id_}</dc:identifier><dc:title>{esc(b['title'])}</dc:title><dc:creator>{esc(b['author'])}</dc:creator><dc:contributor>{esc(b['illustrator'])}</dc:contributor>{tr}
-<dc:language>{lang}</dc:language><dc:publisher>Pratham Books</dc:publisher><dc:date>{year_of(b)}</dc:date><dc:source>https://storyweaver.org.in</dc:source><dc:rights>© Pratham Books. CC BY 4.0, https://creativecommons.org/licenses/by/4.0/</dc:rights>
+<dc:language>{lang}</dc:language><dc:publisher>Pratham Books</dc:publisher><dc:date>{year_of(b)}</dc:date><dc:source>https://storyweaver.org.in</dc:source><dc:rights>© Pratham Books.{f" Tamil translation © {theirs_of(b)[0]}." if lang == "ta" and theirs_of(b) else ""} CC BY 4.0, https://creativecommons.org/licenses/by/4.0/</dc:rights>
 <meta property="dcterms:modified">2026-12-20T00:00:00Z</meta></metadata>
 <manifest>{items}</manifest><spine>{''.join(f'<itemref idref="{n}-xhtml"/>' for n in spine)}</spine></package>"""
         out = WORK / "books" / f"{id_}.epub"

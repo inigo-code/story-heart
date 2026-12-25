@@ -64,7 +64,8 @@ const AWAKE_FOR = 5 * 60_000;
 const AWAKE = 'reader';
 let carrySeconds = 0;
 
-/** A comic this large (in KB) is read while it comes: a small one is here before its first page could be shown. */
+/** A comic this large (in KB) is read while it comes, and so is one that comes page by page (its size isn't known): a small file is
+ * here before its first page could be shown. */
 const LARGE = 4000;
 
 type Phase = 'getting' | 'opening' | 'reading' | 'offline' | 'failed' | 'unavailable';
@@ -244,7 +245,7 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
   useEffect(() => {
     const h = view.current;
     const count = b.pageCount ?? 0;
-    if (!pageReady || !h || started.current || !b.series || !count || (b.size ?? 0) < LARGE) return;
+    if (!pageReady || !h || started.current || !b.series || !count || (b.epub && (b.size ?? 0) < LARGE)) return;
     if (fileReady && (triedAgain.current || !findComicPages(b.id, count))) return;
     const turn = ++run.current;
     const on = () => run.current === turn;

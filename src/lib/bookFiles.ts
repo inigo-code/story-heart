@@ -95,7 +95,8 @@ export function findComicPages(id: string, count: number): boolean {
   if (!c.won || !known()) {
     c.home = { file: new Map(), pages: new Map() };
     c.won = 'file';
-    zipWatcher(id)(f, f.size ?? 0);
+    if (isZipBook(id)) zipWatcher(id)(f, f.size ?? 0);
+    else tarPages(id, f);
   }
   if (known()) return true;
   c.won = null;
@@ -162,6 +163,29 @@ function zipWatcher(id: string) {
   };
 }
 
+/** Finds the pages of a finished comic that came page by page (`fetchPages`): a TAR, each page after its own header. */
+function tarPages(id: string, f: File) {
+  try {
+    const h = f.open(FileMode.ReadOnly);
+    try {
+      const all = f.size ?? 0;
+      for (let at = 0, page = 0; at + 512 <= all; page++) {
+        h.offset = at;
+        const b = h.readBytesSync(512);
+        const size = parseInt(String.fromCharCode(...b.slice(124, 135)), 8);
+        // The empty blocks at the end, or no comic of ours.
+        if (!b[0] || !(size > 0) || at + 512 + size > all) return;
+        land(id, 'file', page, { at: at + 512, size });
+        at += 512 + Math.ceil(size / 512) * 512;
+      }
+    } finally {
+      h.close();
+    }
+  } catch {
+    // Opened whole instead.
+  }
+}
+
 /** A TAR header for one file (ustar, as the reader's comic opener reads it). */
 function tarHeader(name: string, size: number): Uint8Array {
   const h = new Uint8Array(512);
@@ -190,7 +214,7 @@ const PAGES_AT_ONCE = 4;
  * Download a comic's pages, a few at a time and written in order, into one comic file (a TAR of the images, which the reader opens as a
  * CBT). Resolves to its size in bytes; rejects when a page can't come or isn't a picture.
  */
-export async function fetchPages(id: string, urls: string[], onProgress?: (part: number) => void, signal?: AbortSignal): Promise<number> {
+async function fetchPages(id: string, urls: string[], onProgress?: (part: number) => void, signal?: AbortSignal): Promise<number> {
   const tmp = new Directory(folder(), `${id}.pages`);
   if (tmp.exists) tmp.delete();
   tmp.create({ intermediates: true, idempotent: true });
@@ -200,7 +224,7 @@ export async function fetchPages(id: string, urls: string[], onProgress?: (part:
   const out = part.open();
   let at = 0;
   const ask = async (i: number) => {
-    const ext = /\.png($|\?)/i.test(urls[i]!) ? 'png' : /\.webp($|\?)/i.test(urls[i]!) ? 'webp' : 'jpg';
+    const ext = /\.(png|webp|gif)($|\?)/i.exec(urls[i]!)?.[1]?.toLowerCase() ?? 'jpg';
     const page = new File(tmp, `p${String(i + 1).padStart(3, '0')}.${ext}`);
     // A busy source drops one now and then: asked for again once before the comic is given up.
     const get = () => File.downloadFileAsync(urls[i]!, page, { headers: UA, idempotent: true, signal });
@@ -226,8 +250,10 @@ export async function fetchPages(id: string, urls: string[], onProgress?: (part:
       const data = h.readBytesSync(size);
       h.close();
       got.delete();
-      // A picture starts JPEG's FF D8, PNG's 89 50 or WebP's RIFF: anything else (a busy page) is not a comic.
-      if (size < 512 || !((data[0] === 0xff && data[1] === 0xd8) || (data[0] === 0x89 && data[1] === 0x50) || (data[0] === 0x52 && data[1] === 0x49))) throw new Error('not a book');
+      // A picture starts JPEG's FF D8, PNG's 89 50, WebP's RI(FF) or GIF's GI(F) (a few of Pepper&Carrot's pages move): anything
+      // else (a busy page) is not a comic.
+      const starts = (a: number, b: number) => data[0] === a && data[1] === b;
+      if (size < 512 || !(starts(0xff, 0xd8) || starts(0x89, 0x50) || starts(0x52, 0x49) || starts(0x47, 0x49))) throw new Error('not a book');
       out.writeBytesSync(tarHeader(got.name, size));
       out.writeBytesSync(data);
       if (size % 512) out.writeBytesSync(new Uint8Array(512 - (size % 512)));
@@ -263,10 +289,11 @@ const LEAD = 0.15;
  * Download a comic kept in two places: as one file (`url`, quick on a good day and a crawl on a bad one), and page by page where it
  * came from (`urls`). The one file is asked first, and stays alone while its pages keep coming: on a slow connection two at once would
  * only halve each other. When it crawls the pages are asked as well, and the two race. Resolves to its size in bytes; rejects when
- * neither can come.
+ * neither can come. One with no file of its own (`url` null) comes page by page.
  */
-export async function fetchComic(id: string, url: string, urls: string[], onProgress?: (part: number) => void): Promise<number> {
+export async function fetchComic(id: string, url: string | null, urls: string[], onProgress?: (part: number) => void): Promise<number> {
   beginAgain(id);
+  if (!url) return fetchPages(id, urls, onProgress);
   const at = { file: 0, pages: 0 };
   const stop = { file: new AbortController(), pages: new AbortController() };
   const said = (who: 'file' | 'pages') => (p: number) => {

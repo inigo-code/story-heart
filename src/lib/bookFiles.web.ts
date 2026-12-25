@@ -27,13 +27,12 @@ export async function fetchBook(id: string, url: string, onProgress?: (part: num
   return blob.size;
 }
 
-/** The web preview can't build a comic from another site's pages (they don't allow it): it says the source failed. */
-export async function fetchPages(_id: string, _urls: string[], _onProgress?: (part: number) => void): Promise<number> {
-  throw new Error('not a book');
+/** A comic kept in two places comes from the first here. The web preview can't build one from another site's pages (they don't allow it):
+ * it says the source failed. */
+export async function fetchComic(id: string, url: string | null, _urls: string[], onProgress?: (part: number) => void): Promise<number> {
+  if (!url) throw new Error('not a book');
+  return fetchBook(id, url, onProgress);
 }
-
-/** A comic kept in two places comes from the first here (the pages' home doesn't allow another site to ask). */
-export const fetchComic = (id: string, url: string, _urls: string[], onProgress?: (part: number) => void) => fetchBook(id, url, onProgress);
 
 /** The preview reads a comic once it's whole. */
 export const onComicPage = (_id: string, _hear: (page: number | 'panels') => void) => () => {};

@@ -6,8 +6,10 @@ import { sellsPremium } from './extras';
 import { canPush } from './push';
 
 export const WHATS_NEW = {
-  id: 45,
+  id: 46,
   lines: [
+    '52 more children’s picture books, each in English and Tamil, 202 in all. Six new Little libraries bring them together: books about school, cats and dogs, tall tales and more.',
+    'More comics open while they come, among them MiniFantasyTheater and all of Pepper&Carrot.',
     'What friends say now appears while you have the conversation open, and Friends tells you when someone uses your code.',
     'Friends asks what to call you as you share your code, so your friends see a name.',
     'Tap any book on a friend’s shelves to open its page, even one that isn’t in the free library.',
