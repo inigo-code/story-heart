@@ -73,7 +73,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
-- **What's new 45, built 2026-12-25, waiting for Inigo's yes (nothing sent or pushed; `supabase/friends7.sql` not run):** every friends feature gone
+- **What's new 45, sent 2026-12-25 with Inigo's yes (both channels, all five runtimes; commit `1eb74f7` pushed; checked on the update server; next is 46; `supabase/friends7.sql` not run yet, ask first):** every friends feature gone
   through between two real accounts on two emulators with 1.0.4. All of it worked; what it found, fixed:
   - Tapping a friend's book that isn't in the free library did nothing (`openFriendBook`): it opens the diary's page for it.
   - Whoever shared a code never heard it was used: "Ravi is your friend now" in For you (`joined` in `newsOf`; `made` in the friends store holds the
