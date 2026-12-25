@@ -6,8 +6,9 @@ import { sellsPremium } from './extras';
 import { canPush } from './push';
 
 export const WHATS_NEW = {
-  id: 47,
+  id: 48,
   lines: [
+    'Big illustrated books open much faster, NASA’s among them, and so do large books of your own.',
     '19 picture books from Book Dash in South Africa, in English: a sloth who wants a branch of his own, a hen who means to fly, and the true stories of Wangari Maathai and Graça Machel. Two new Little libraries hold them.',
     'Seven of NASA’s own books, full of pictures: Earth as Art, Earth at Night, and five from the Hubble team on planets, stars, galaxies and the dark universe. Look for Earth and the universe among the Little libraries.',
     'Your diary is safer: if the phone can’t read it for a moment, Story Heart waits and tries again, and keeps a spare copy from the day before.',

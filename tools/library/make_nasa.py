@@ -88,6 +88,13 @@ def parts(slug):
                 yield "video", "", ""
 
 
+def row(r):
+    """One row of a table: a row with only its first cell filled heads the rows under it, and a satellite keeps its number beside it."""
+    if len(r) > 1 and r[0] and not any(r[1:]):
+        return f'<tr><td class="over" colspan="{len(r)}">{esc(r[0])}</td></tr>'
+    return "<tr>" + "".join(f"<td>{esc(re.sub(r'(?<=[a-z]) (?=[0-9]$)', chr(160), x))}</td>" for x in r) + "</tr>"
+
+
 def in_order(slug, p):
     """The parts, with a place's name before its picture, its words and then its map, where a book has a page a place (`plates`:
     the word its maps' files start with)."""
@@ -217,7 +224,7 @@ def chapters(slug, p):
         if c == "table":
             rows = [r for r in t if any(r)]
             if rows:
-                add('<table>' + "".join("<tr>" + "".join(f"<td>{esc(x)}</td>" for x in r) + "</tr>" for r in rows) + "</table>")
+                add('<table>' + "".join(row(r) for r in rows) + "</table>")
         elif c == "Heading-1-place":
             add(f'<p class="place">{t}</p>')
         elif is_(H2, c) or is_(H3, c):
@@ -237,7 +244,7 @@ p{margin:0 0 .8em}figure{margin:1.2em 0;break-inside:avoid}figure img{display:bl
 .map{margin:.6em 0 1em}.map img{width:auto;max-width:46%;max-height:7.5em;margin:0}
 .credit{font-size:.92em;opacity:.75}.note{font-size:.88em;opacity:.85}.place{opacity:.7;margin-top:-.8em}.who{font-size:.88em;opacity:.75;margin:0 0 .2em}.year{font-weight:bold;margin:1em 0 .1em}
 blockquote{margin:1.2em 0;padding-left:1em;border-left:3px solid currentColor}blockquote p{font-style:italic}blockquote .who{font-style:normal}
-table{font-size:.72em;border-collapse:collapse;width:100%;margin:1em 0}td{padding:.35em .4em;border-top:1px solid;vertical-align:top}
+table{font-size:.72em;border-collapse:collapse;width:100%;margin:1em 0}td{padding:.35em .4em;border-top:1px solid;vertical-align:top}td.over{font-weight:bold;padding-top:1.1em}
 """
 
 

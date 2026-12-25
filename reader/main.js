@@ -243,6 +243,13 @@ const decode = (b64) => {
     return bytes
 }
 
+// The book, from its parts. The browser unpacks each one itself, far faster than a loop here does for a book full of
+// photographs, and the parts are never joined into one long string.
+const bookOf = async (all, name) => {
+    const bytes = await Promise.all(all.map((b64) => fetch(`data:application/octet-stream;base64,${b64}`).then((r) => r.arrayBuffer()).catch(() => decode(b64))))
+    return new File(bytes, name)
+}
+
 // Taps on the left third turn back, the right third forward (the other way in a right-to-left book), the middle shows the controls. A tap that ends a
 // selection, or lands on a link, is left alone.
 const onTap = (doc, e) => {
@@ -671,8 +678,9 @@ const early = new Map()
 
 async function open({ name, bytes, cfi, meta, comic: chosen, comicLook: liked, count }) {
     try {
-        const file = count ? null : new File([bytes ?? decode(parts.join(''))], name)
+        const all = parts
         parts = []
+        const file = count ? null : bytes ? new File([bytes], name) : await bookOf(all, name)
         comic = null
         let book
         if (count) {

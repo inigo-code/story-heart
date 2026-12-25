@@ -1,4 +1,5 @@
 import { Directory, File, FileMode, Paths } from 'expo-file-system';
+import { readAsStringAsync } from 'expo-file-system/legacy';
 
 import { UA } from './net';
 
@@ -390,8 +391,7 @@ export function dropBook(id: string) {
   if (f.exists) f.delete();
 }
 
-const CHUNK = 3 * 256 * 1024; // a multiple of 3, so the base64 parts join into one
-const NATIVE_MAX = 12 * 1024 * 1024;
+const CHUNK = 3 * 1024 * 1024; // a multiple of 3, so the base64 parts join into one
 const PART = 4 * 256 * 1024; // a multiple of 4: base64 cut there joins up again
 
 function toBase64(bytes: Uint8Array) {
@@ -406,22 +406,12 @@ function toBase64(bytes: Uint8Array) {
 /** The book's bytes as base64, a part at a time, so a large book never sits in memory twice. */
 export async function readBookParts(id: string, each: (base64: string) => void) {
   const f = fileOf(id);
-  // Most books: the phone encodes the whole file natively (many times faster than encoding it here), then it goes over
-  // in parts. Only a very large file (a long comic) is read a part at a time, so it never sits in memory twice.
-  if ((f.size ?? Infinity) <= NATIVE_MAX) {
-    const all = await f.base64();
+  // The phone encodes the file natively, many times faster than encoding it here: most books whole, a larger one
+  // (full of photographs) a piece at a time, so it never sits in memory twice.
+  const size = f.size ?? 0;
+  for (let at = 0; at < size; at += CHUNK) {
+    const all = size <= CHUNK ? await f.base64() : await readAsStringAsync(f.uri, { encoding: 'base64', position: at, length: Math.min(CHUNK, size - at) });
     for (let i = 0; i < all.length; i += PART) each(all.slice(i, i + PART));
-    return;
-  }
-  const h = f.open();
-  try {
-    for (;;) {
-      const bytes = await h.readBytes(CHUNK);
-      if (!bytes.length) break;
-      each(toBase64(bytes));
-    }
-  } finally {
-    h.close();
   }
 }
 
