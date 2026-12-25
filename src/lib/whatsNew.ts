@@ -6,8 +6,9 @@ import { sellsPremium } from './extras';
 import { canPush } from './push';
 
 export const WHATS_NEW = {
-  id: 49,
+  id: 50,
   lines: [
+    'Tidier Recap pictures: the Poster’s sun no longer covers the month’s name, and long hours and long Tamil titles have room.',
     'Small fixes with friends: a time reads “just now” in full, and Read together shows once on a book’s page while a friend’s ask waits for your answer. The note that a new version is ready waits until you’ve read the line that opens the app.',
     'Big illustrated books open much faster, NASA’s among them, and so do large books of your own.',
     '19 picture books from Book Dash in South Africa, in English: a sloth who wants a branch of his own, a hen who means to fly, and the true stories of Wangari Maathai and Graça Machel. Two new Little libraries hold them.',

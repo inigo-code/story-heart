@@ -50,11 +50,12 @@ export function RecapPicture({ look, d, width, ref, label }: { look: RecapLook; 
   );
 }
 
-/** Words on a picture, in its own units. */
+/** Words on a picture, in its own units. A short line of a few words gets a hair of room after it: at some widths Android
+ * measures it a touch too narrow and drops the last word ("6 days with a"). */
 function Say({ u, size, line, font = F.sansSemi, color, track, lines, style, children }: { u: Look['u']; size: number; line?: number; font?: string; color: string; track?: number; lines?: number; style?: StyleProp<TextStyle>; children: string }) {
   return (
     <T allowFontScaling={false} numberOfLines={lines} style={[{ fontFamily: fontFor(font, children), fontSize: u(size), lineHeight: u((line ?? size * 1.28) * (hasTamil(children) ? 1.25 : 1)), letterSpacing: hasTamil(children) ? 0 : u(track ?? 0), color }, style]}>
-      {children}
+      {!lines && size < 30 && children.includes(' ') ? `${children}\u200a` : children}
     </T>
   );
 }
@@ -76,13 +77,16 @@ function Brand({ u, color = WHITE, soft = SOFT, right }: { u: Look['u']; color?:
   );
 }
 
+/** Ten hours and more go without their minutes: "385 h 12 min" would run into the number beside it. */
+const short = (n: string) => n.replace(/^(\d\d+) h \d+ min$/, '$1 h');
+
 function Facts({ u, facts, color, soft, style }: { u: Look['u']; facts: Fact[]; color: string; soft: string; style?: StyleProp<ViewStyle> }) {
   return (
     <View style={[{ flexDirection: 'row', flexWrap: 'wrap', rowGap: u(14) }, style]}>
       {facts.map((f) => (
         <View key={f.label} style={{ width: '50%' }}>
           <Say u={u} size={26} line={30} font={F.sansDisplay} color={color} track={-0.4}>
-            {f.n}
+            {short(f.n)}
           </Say>
           <Say u={u} size={12.5} line={16} color={soft}>
             {f.label}
@@ -295,7 +299,7 @@ function CalendarLook({ d, u }: Look) {
           {d.facts.slice(0, 3).map((f, k) => (
             <View key={f.label} style={{ flex: 1, paddingLeft: k ? u(10) : 0 }}>
               <Say u={u} size={20} line={25} font={F.sansDisplay} color={INK} track={-0.3} lines={1}>
-                {f.n.replace(/^(\d\d+) h \d+ min$/, '$1 h')}
+                {short(f.n)}
               </Say>
               <Say u={u} size={11.5} line={15} color={PAPER_INK2}>
                 {f.label}
@@ -323,6 +327,9 @@ function weeksOf(p: Period): (Date | null)[][] {
 const TICKET_GROUND = BLOCKS[3].bg;
 /** The bite a punch takes out of the ticket's side: the ground showing through. */
 const Notch = ({ u, side }: { u: Look['u']; side: 'left' | 'right' }) => <View style={{ position: 'absolute', [side]: u(-13), top: u(-13), width: u(26), height: u(26), borderRadius: u(13), backgroundColor: TICKET_GROUND }} />;
+
+/** A title beside its cover: smaller for a long Tamil word, which would break in the middle. */
+const titleSize = (title: string) => (hasTamil(title) ? Math.max(13, Math.min(18, (18 * 12) / Math.max(...title.split(/\s+/).map((w) => w.length)))) : 18);
 
 function TicketLook({ d, u }: Look) {
   const lead = d.books[0];
@@ -369,7 +376,7 @@ function TicketLook({ d, u }: Look) {
                   <Say u={u} size={11.5} line={15} color={PAPER_INK2}>
                     Now showing
                   </Say>
-                  <Say u={u} size={18} line={23} font={F.title} color={INK} lines={2} style={{ marginTop: u(3) }}>
+                  <Say u={u} size={titleSize(lead.book.title)} line={23} font={F.title} color={INK} lines={2} style={{ marginTop: u(3) }}>
                     {lead.book.title}
                   </Say>
                   <Say u={u} size={12.5} line={17} font={F.sans} color={PAPER_INK2} lines={1} style={{ marginTop: u(2) }}>
@@ -421,14 +428,16 @@ function PosterLook({ d, u }: Look) {
   const size = big.length > 3 ? 132 : big.length > 2 ? 176 : 236;
   return (
     <View style={{ flex: 1, backgroundColor: BLOCKS[2].bg }}>
-      <View style={{ position: 'absolute', left: u(-40), top: u(96), width: u(440), height: u(440), borderRadius: u(220), backgroundColor: BLOCKS[0].bg }} />
+      {/* The sun rises clear of the month's name (its letters end at 88, a y's tail at 95), and is wide enough at the great
+          number's shoulders to hold them. */}
+      <View style={{ position: 'absolute', left: u(-50), top: u(108), width: u(460), height: u(460), borderRadius: u(230), backgroundColor: BLOCKS[0].bg }} />
       <View style={{ padding: u(26), paddingBottom: 0 }}>
         <Brand u={u} right={mineOf(d.p)} />
-        <Say u={u} size={34} line={40} font={F.cover} color={WHITE} track={-0.6} style={{ marginTop: u(14) }}>
+        <Say u={u} size={30} line={34} font={F.cover} color={WHITE} track={-0.5} style={{ marginTop: u(12) }}>
           {d.p.label}
         </Say>
       </View>
-      <View style={{ position: 'absolute', left: 0, right: 0, top: u(size > 200 ? 112 : 142), alignItems: 'center' }}>
+      <View style={{ position: 'absolute', left: 0, right: 0, top: u(size > 200 ? 119 : 149), alignItems: 'center' }}>
         {d.quiet ? (
           <View style={{ height: u(236), justifyContent: 'center' }}>
             <Sudar still={u(1) < 0.4} size={u(190)} mood="asleep" />
@@ -473,6 +482,11 @@ function PosterLook({ d, u }: Look) {
               {`${f.n} ${f.label}`}
             </Say>
           ))}
+        {d.facts.length ? null : (
+          <Say u={u} size={12} line={16} color="rgba(251,244,230,0.72)">
+            A diary for everything you read and listen to
+          </Say>
+        )}
       </View>
     </View>
   );
