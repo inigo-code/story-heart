@@ -10,7 +10,7 @@ phone: this takes out its pictures, words and credits and makes an EPUB of it, o
     ... covers    # portrait covers from each book's own cover picture
     ... sheet     # all the covers on one picture
     ... epub      # the books, into picturebooks-work/books, checked
-    ... list      # src/lib/picturebooks.json, for the app
+    ... list      # src/lib/picturebooks.json, for the app (with Book Dash's, make_bookdash.py)
 
 picturebooks.json, beside this file, is written by hand: which books, the covers' cut and colours, and the corrections
 (`fix`: the printed words, then ours). Needs pymupdf, fonttools, pillow, numpy."""
@@ -792,6 +792,15 @@ def listed(_=()):
     at = {slug: i for i, slug in enumerate(PICKS["books"])}
     rows.sort(key=lambda r: (at[r[0]] * 2 if r[1] == "en" else ((at[r[0]] + 3) % n) * 2 + 1))
     about = {slug: [level_of(slug), p["about"], *([p["ta_about"]] if "ta_about" in p else [])] for slug, p in PICKS["books"].items()}
+    # Book Dash's (make_bookdash.py), spread among them, the easiest first too.
+    import make_bookdash
+
+    more = make_bookdash.rows()
+    step = len(rows) / (len(more) + 1)
+    for i, (row, story, bg) in reversed(list(enumerate(more))):
+        rows.insert(round((i + 1) * step), row)
+        about[row[0]] = story
+        tones[f"pb-en-{row[0]}"] = bg
     put = lambda name, d: (ROOT / "src" / "lib" / name).write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")) + "\n", "utf-8", newline="\n")
     put("picturebooks.json", {"made": time.strftime("%Y-%m-%d"), "base": BASE, "stories": about, "books": rows})
     put("pictureCovers.json", tones)

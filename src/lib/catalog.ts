@@ -778,9 +778,10 @@ export function comicSeries(langs: readonly Lang[]): Series[] {
 
 // The picture books: children's stories from Pratham Books' StoryWeaver in English and Tamil, CC BY 4.0, laid out again
 // for a phone by tools/library/make_picturebooks.py, which also makes picturebooks.json and their covers (covers.ts).
-// The easiest come first. Each story is in both languages: two books, each the other's `other`.
+// The easiest come first. Each story is in both languages: two books, each the other's `other`. Book Dash's (from South
+// Africa, make_bookdash.py), the rows that name it at the end, are in English only.
 
-type PbRow = [slug: string, lang: Lang, title: string, author: string, illustrator: string, translator: string | 0, year: string, pages: number, kb: number];
+type PbRow = [slug: string, lang: Lang, title: string, author: string, illustrator: string, translator: string | 0, year: string, pages: number, kb: number, publisher?: 'Book Dash'];
 type PbData = { made: string; base: string; stories: Record<string, [level: 1 | 2 | 3 | 4, about: string, inTamil?: string]>; books: PbRow[] };
 
 /** What a picture book's level says on its page. */
@@ -794,14 +795,14 @@ function pictureStories() {
   if (pbCache) return pbCache;
   const data = require('./picturebooks.json') as PbData;
   const english = new Map(data.books.filter((r) => r[1] === 'en').map((r) => [r[0], r[2]]));
-  const list = data.books.map(([slug, lang, title, author, illustrator, translator, year, pages, size]): Book => {
+  const list = data.books.map(([slug, lang, title, author, illustrator, translator, year, pages, size, publisher]): Book => {
     const id = `pb-${lang}-${slug}`;
     const [level, about, inTamil] = data.stories[slug]!;
     return {
       id,
       title,
       inEnglish: lang === 'ta' ? english.get(slug) : undefined,
-      other: `pb-${lang === 'ta' ? 'en' : 'ta'}-${slug}`,
+      other: publisher ? undefined : `pb-${lang === 'ta' ? 'en' : 'ta'}-${slug}`,
       author,
       illustrator,
       translator: translator || undefined,
@@ -812,8 +813,8 @@ function pictureStories() {
       wordless: WORDLESS.has(slug) || undefined,
       about: lang === 'ta' && inTamil ? `${about} ${inTamil}` : about,
       kind: 'Picture book',
-      source: 'Pratham Books’ StoryWeaver',
-      licence: 'CC BY 4.0, © Pratham Books',
+      source: publisher ?? 'Pratham Books’ StoryWeaver',
+      licence: publisher ? 'CC BY 4.0, first published by Book Dash' : 'CC BY 4.0, © Pratham Books',
       tags: ['Picture books', 'Children’s'],
       art: artFor(id),
       cover: realCover(id),
@@ -995,6 +996,7 @@ export type Collection = { id: string; lang: Lang; title: string; line: string; 
 // In an order that mixes them (picture books and the rest by turns, no two alike near each other), so any few in a row differ: Home and Library show six at a time (todaysLibraries). In
 // each, books whose designed covers share a colour stand apart, as two alike side by side read as one book twice.
 export const COLLECTIONS: Collection[] = [
+  { id: 'south-africa-pictures', lang: 'en', title: 'Picture books from South Africa', line: 'A picnic with a donkey, a sleepy sloth and a runaway cat', books: ['pb-en-bd-a-beautiful-day', 'pb-en-bd-sleepy-mr-sloth', 'pb-en-bd-come-back-cat', 'pb-en-bd-bathtub-safari', 'pb-en-bd-tortoise-finds-his-home', 'pb-en-bd-what-if', 'pb-en-bd-how-about-you', 'pb-en-bd-londi-the-dreaming-girl', 'pb-en-bd-i-will-help-you'] },
   { id: 'mysteries', lang: 'en', title: 'Mysteries and adventures', line: 'Baker Street, the moor and the high seas', books: ['sherlock-holmes', 'hound-of-the-baskervilles', 'treasure-island', 'pg-244', 'pg-2097', 'pg-155', 'pg-204', 'pg-558', 'pg-103'] },
   { id: 'laugh-pictures-2', lang: 'en', title: 'More picture books to laugh at', line: 'A lion on holiday and a king who can’t sleep', books: ['pb-en-lion-on-the-loose', 'pb-en-tok-tok', 'pb-en-kaakaasaurus', 'pb-en-vegetables-came-to-school', 'pb-en-boink-mystery', 'pb-en-grandpa-fish', 'pb-en-a-perfect-match', 'pb-en-lazy-mama', 'pb-en-whats-cooking'] },
   { id: 'short', lang: 'en', title: 'Short reads', line: 'Each done in under an hour', books: ['pg-7256', 'pg-11757', 'pg-1080', 'pg-1952', 'pg-1063', 'pg-41', 'pg-23218', 'pg-1065', 'pg-3174'] },
@@ -1010,6 +1012,7 @@ export const COLLECTIONS: Collection[] = [
   { id: 'tamil-pictures', lang: 'ta', title: 'Picture books in Tamil', line: 'For a lap, a bedtime and a first reader', books: ['pb-ta-laundry-day', 'pb-ta-umbrella-for-druvi', 'pb-ta-wiggly-tooth', 'pb-ta-bat-in-sambar', 'pb-ta-moon-and-cap', 'pb-ta-bounce', 'pb-ta-rainbow-sambar', 'pb-ta-absent-minded-ajja', 'pb-ta-kite'] },
   { id: 'school-pictures', lang: 'en', title: 'Picture books about school', line: 'A first day, an empty school and chappals that know the way', books: ['pb-en-ranis-first-day', 'pb-en-chius-power', 'pb-en-phanis-funny-chappals', 'pb-en-when-amma-went-to-school', 'pb-en-no-smiles-today', 'pb-en-big-big-matchbox', 'pb-en-do-and-dont', 'pb-en-going-home', 'pb-en-too-big-too-small'] },
   { id: 'ghosts', lang: 'en', title: 'Ghost stories', line: 'For a dark evening and a lamp', books: ['pg-209', 'pg-46', 'pg-175', 'pg-4366', 'pg-8486', 'pg-14522', 'pg-1289', 'pg-14471', 'pg-1210'] },
+  { id: 'own-way-pictures', lang: 'en', title: 'Picture books about going your own way', line: 'A hen who flies, a javelin and a tiny seed', books: ['pb-en-bd-amazing-daisy', 'pb-en-bd-a-tiny-seed', 'pb-en-bd-zanele-situ-my-story', 'pb-en-bd-lory-dory', 'pb-en-bd-rafikis-style', 'pb-en-bd-gracas-dream', 'pb-en-bd-is-there-anyone-like-me', 'pb-en-bd-sindiwe-and-the-fireflies', 'pb-en-bd-there-must-be-a-rainbow'] },
   { id: 'year-pictures', lang: 'en', title: 'A year in picture books', line: 'Mangoes, monsoon, a full moon and hot tea', books: ['pb-en-everything-looks-new', 'pb-en-lassi-ice-cream-falooda', 'pb-en-peacocks-and-pakodas', 'pb-en-kheer-full-moon', 'pb-en-hot-tea-warm-rugs', 'pb-en-neema-eating'] },
   { id: 'kalki', lang: 'ta', title: 'Kalki’s great novels', line: 'Cholas and Pallavas, and the years of freedom', books: ['ponniyin-selvan', 'sivagamiyin-sabatham', 'parthiban-kanavu', 'ft-7214', 'ft-13847', 'ft-13859', 'ft-8154', 'ft-7850', 'ft-7739'] },
   { id: 'tall-pictures', lang: 'en', title: 'Picture books with a tall tale', line: 'Raining fish, dancing elephants and a fly in space', books: ['pb-en-day-it-rained-fish', 'pb-en-dancing-elephants', 'pb-en-fly-in-space', 'pb-en-too-many-bananas', 'pb-en-scarecrows-on-parade', 'pb-en-fox-and-clay', 'pb-en-singing-in-the-rain', 'pb-en-too-much-noise', 'pb-en-where-is-gogo'] },
@@ -1075,6 +1078,12 @@ const FACES: Record<string, [string, string]> = {
   'pg-148': ['The Autobiography of Benjamin Franklin', 'Benjamin Franklin'],
   'pg-5199': ['South', 'Ernest Henry Shackleton'],
   'pg-23': ['Narrative of the Life of Frederick Douglass, an American Slave', 'Frederick Douglass'],
+  'pb-en-bd-a-beautiful-day': ['A Beautiful Day', 'Elana Bregin'],
+  'pb-en-bd-sleepy-mr-sloth': ['Sleepy Mr Sloth', 'Paul Kennedy'],
+  'pb-en-bd-come-back-cat': ['Come Back, Cat!', 'Nicola Rijsdijk'],
+  'pb-en-bd-amazing-daisy': ['Amazing Daisy!', 'Nozizwe Herero'],
+  'pb-en-bd-a-tiny-seed': ['A Tiny Seed', 'Nicola Rijsdijk'],
+  'pb-en-bd-zanele-situ-my-story': ['Zanele Situ: My Story', 'Liz Sparg'],
   'pb-en-moon-and-cap': ['The Moon and The Cap', 'Rohini Nilekani'],
   'pb-en-susheelas-kolams': ['Susheela’s Kolams', 'Sridala Swami'],
   'pb-en-wild-cat': ['Wild Cat! Wild Cat!', 'Sejal Mehta'],

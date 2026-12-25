@@ -78,6 +78,21 @@ function load(): Meta {
 
 const saveMeta = () => saveNow(KEY, JSON.stringify(meta));
 
+/** Something kept here was damaged and an older copy stands in for it (kept.ts): the next sync takes everything again.
+ * What was waiting to go is let go: a record the copy lacks would go up as one the reader had removed. */
+export function pullAgain() {
+  meta.lastPulledAt = null;
+  meta.pending = {};
+  saveMeta();
+}
+
+let held = false;
+
+/** Something kept here couldn't be read at this start (kept.ts): no sync until the next, for the same reason. */
+export function holdSync() {
+  held = true;
+}
+
 /** This phone's own id (random, made on first launch; it names nothing about the phone). */
 export const deviceId = () => meta.device;
 
@@ -228,7 +243,7 @@ export function onSynced(fn: () => void) {
 
 /** Send what changed here, then take what changed elsewhere. Never throws; the status says how it went. */
 export function syncNow(): Promise<void> {
-  if (!supabase || !session) return Promise.resolve();
+  if (!supabase || !session || held) return Promise.resolve();
   if (running) {
     later(1500);
     return running;

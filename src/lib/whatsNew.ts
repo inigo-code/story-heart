@@ -6,8 +6,10 @@ import { sellsPremium } from './extras';
 import { canPush } from './push';
 
 export const WHATS_NEW = {
-  id: 46,
+  id: 47,
   lines: [
+    '19 picture books from Book Dash in South Africa, in English: a sloth who wants a branch of his own, a hen who means to fly, and the true stories of Wangari Maathai and Graça Machel. Two new Little libraries hold them.',
+    'Your diary is safer: if the phone can’t read it for a moment, Story Heart waits and tries again, and keeps a spare copy from the day before.',
     '52 more children’s picture books, each in English and Tamil, 202 in all. Six new Little libraries bring them together: books about school, cats and dogs, tall tales and more.',
     'More comics open while they come, among them MiniFantasyTheater and all of Pepper&Carrot.',
     'Easier on the battery: the smoke over Sudar, when a streak has gone out, rests while another page is open.',

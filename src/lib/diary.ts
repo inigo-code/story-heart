@@ -1,14 +1,14 @@
 import { useSyncExternalStore } from 'react';
 
 import type { Book } from './catalog';
+import { openKept } from './kept';
 import { saveNow, saveSoon } from './saveSoon';
-import { storage } from './storage';
 import { syncable, touch, touchAll } from './sync';
 
 // The diary: every book the reader keeps, on one of three shelves (want to read, reading, read), with progress, dates,
 // a rating and review, earlier readings, and the quotes kept from it. It lives on the phone in one stored value (SQLite
-// underneath, through the kv store); milestone 9 moves it to tables that sync. A book comes from the free library, Open
-// Library, Google Books, or is added by hand.
+// underneath, through the kv store); tables were measured on 2026-12-23 and open no faster (PLAN.md section 6). A book comes from the free library, Open
+// Library, Google Books, or is added by hand. One value is kept with a copy from an earlier day (kept.ts).
 
 export type Shelf = 'want' | 'reading' | 'read';
 
@@ -82,12 +82,7 @@ let state: State = load();
 const listeners = new Set<() => void>();
 
 function load(): State {
-  try {
-    const raw = storage.getItemSync(KEY);
-    return raw ? { entries: {}, quotes: {}, ...(JSON.parse(raw) as Partial<State>) } : { entries: {}, quotes: {} };
-  } catch {
-    return { entries: {}, quotes: {} };
-  }
+  return { entries: {}, quotes: {}, ...openKept<State>(KEY) };
 }
 
 /** `soon`: a page turned or a minute heard, which can wait a moment for the next (saveSoon.ts). */

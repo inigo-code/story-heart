@@ -1,0 +1,362 @@
+{
+ "books": {
+  "bathtub-safari": {
+   "title": "Bathtub Safari",
+   "level": 1,
+   "author": "Tracy Chemaly",
+   "illustrator": "Robert McEwan",
+   "designer": "Sarah-Jane Williams",
+   "year": "2014",
+   "about": "Jack is only having a bath. Then something with a tail goes swish, and the bubbles fill up with animals.",
+   "cover": {
+    "pic": "03",
+    "x": 330,
+    "w": 1080,
+    "bg": "#5B4FA8",
+    "fg": "#FFD84D"
+   },
+   "fix": [
+    [
+     "There’s a twist and a turn..",
+     "There’s a twist and a turn..."
+    ]
+   ]
+  },
+  "come-back-cat": {
+   "title": "Come Back, Cat!",
+   "level": 1,
+   "author": "Nicola Rijsdijk",
+   "illustrator": "Karen Lilje",
+   "designer": "Sam Scarborough",
+   "year": "2014",
+   "about": "A ginger cat is told where to sit, and goes everywhere else. Look at the pictures to see what it’s up to.",
+   "cover": {
+    "pic": "09",
+    "x": 30,
+    "w": 520,
+    "bg": "#B94E1B",
+    "fg": "#FFF1D6"
+   }
+  },
+  "how-about-you": {
+   "title": "How About You?",
+   "level": 1,
+   "author": "Margot Bertelsmann",
+   "illustrator": "Renate van Rensburg",
+   "designer": "Ronell Botes-Kerr",
+   "year": "2015",
+   "about": "A blue child, a green child and a big orange somebody made of goo find out what they have in common.",
+   "cover": {
+    "pic": "12",
+    "x": 0,
+    "w": 570,
+    "bg": "#F58A3C",
+    "fg": "#2B1A0E"
+   },
+   "editor": "Sarah McGregor"
+  },
+  "i-will-help-you": {
+   "title": "I Will Help You",
+   "level": 2,
+   "author": "Andrea Abbott",
+   "illustrator": "Olivia Villet",
+   "designer": "Fathima Kathrada",
+   "year": "2015",
+   "about": "Lungile takes a hurt heron home to her children. The next day it’s Lungile who needs a friend with sharp eyes.",
+   "cover": {
+    "pic": "12",
+    "x": 600,
+    "w": 534,
+    "bg": "#1F7A3E",
+    "fg": "#FFE46B"
+   }
+  },
+  "a-beautiful-day": {
+   "title": "A Beautiful Day",
+   "level": 2,
+   "author": "Elana Bregin",
+   "illustrator": "Lindy Pelzl",
+   "designer": "Raeesah Vawda",
+   "year": "2015",
+   "about": "A picnic by the river, with a friend, a dog, and a donkey who loves picnics.",
+   "cover": {
+    "pic": "04",
+    "x": 440,
+    "w": 660,
+    "bg": "#7A3E1D",
+    "fg": "#FBE3B4"
+   },
+   "fix": [
+    [
+     "says Mom.“Say",
+     "says Mom. “Say"
+    ]
+   ]
+  },
+  "sleepy-mr-sloth": {
+   "title": "Sleepy Mr Sloth",
+   "level": 2,
+   "author": "Paul Kennedy",
+   "illustrator": "Graham Paterson",
+   "designer": "Nick Mulgrew",
+   "year": "2014",
+   "about": "Mr Sloth wants a branch to sleep on, and every one he tries is somebody else’s. A story in rhyme.",
+   "cover": {
+    "pic": "08",
+    "x": 0,
+    "w": 1024,
+    "bg": "#C3DE7C",
+    "fg": "#33200F"
+   },
+   "editor": "Arthur Attwell"
+  },
+  "grandpas-gold": {
+   "title": "Grandpa’s Gold",
+   "level": 2,
+   "author": "Kerry Saadien-Raad",
+   "illustrator": "Elsabé Milandri",
+   "designer": "Mathilde de Blois",
+   "year": "2014",
+   "about": "Giraffe’s grandpa builds towers and Elephant’s cooks feasts. Monkey’s grandpa keeps gold in his mouth.",
+   "cover": {
+    "pic": "12",
+    "x": 120,
+    "w": 840,
+    "bg": "#F2B705",
+    "fg": "#3A2A12"
+   }
+  },
+  "is-there-anyone-like-me": {
+   "title": "Is There Anyone Like Me?",
+   "level": 2,
+   "author": "Fred Strydom",
+   "illustrator": "Jess Jardim-Wedepohl",
+   "designer": "Stephen Wallace",
+   "year": "2015",
+   "about": "A little zebra-like someone with curls looks behind every tree for another one just the same.",
+   "cover": {
+    "pic": "12",
+    "x": 590,
+    "w": 530,
+    "bg": "#41588C",
+    "fg": "#FFE9C2"
+   },
+   "fix": [
+    [
+     "Someone with my eyes my ears.",
+     "Someone with my eyes, my ears."
+    ]
+   ]
+  },
+  "rafikis-style": {
+   "title": "Rafiki’s Style",
+   "level": 2,
+   "author": "Louis Greenberg",
+   "illustrator": "Audrey Anderson",
+   "designer": "Wesley Thompson",
+   "year": "2015",
+   "about": "The Cool Cat Crew has zebra hair, tattoos and bling. Rafiki has his own face, and a family who like it.",
+   "cover": {
+    "pic": "12",
+    "x": 170,
+    "w": 690,
+    "bg": "#B3261E",
+    "fg": "#FFD24A"
+   },
+   "fix": [
+    [
+     "some bling.”“Bling",
+     "some bling.”\n\n“Bling"
+    ]
+   ]
+  },
+  "what-if": {
+   "title": "What If...?",
+   "level": 2,
+   "author": "Cristy Zinn",
+   "illustrator": "Mary-Anne Hampton",
+   "designer": "Julie Smith-Belton",
+   "year": "2015",
+   "about": "Nandi sits on the steps and wonders: what if goats told jokes, and houses were rocket ships?",
+   "cover": {
+    "pic": "06",
+    "x": 50,
+    "w": 540,
+    "bg": "#E8276B",
+    "fg": "#FFF0CF"
+   }
+  },
+  "londi-the-dreaming-girl": {
+   "title": "Londi the Dreaming Girl",
+   "level": 2,
+   "author": "Nathalie Koenig",
+   "illustrator": "Lauren Holliday",
+   "designer": "Nick Mulgrew",
+   "year": "2015",
+   "about": "Londi is sent to fetch the water, and her feet know the way. The rest of her is up in the clouds.",
+   "cover": {
+    "pic": "12",
+    "x": 290,
+    "w": 840,
+    "bg": "#7A3F98",
+    "fg": "#FFD7EA"
+   }
+  },
+  "lory-dory": {
+   "title": "Lory Dory",
+   "level": 2,
+   "author": "Brendon O’Neill",
+   "illustrator": "Sonia Dearling",
+   "designer": "Arthur Attwell",
+   "year": "2015",
+   "about": "Lory Dory was born invisible, and nobody believed in her. Then she thought of a way to be seen. A story in rhyme.",
+   "cover": {
+    "pic": "10",
+    "x": 668,
+    "w": 450,
+    "bg": "#E32A2A",
+    "fg": "#FFE600",
+    "drop": 84
+   },
+   "editor": "Sarah McGregor",
+   "fix": [
+    [
+     "\nI know I’m invisible",
+     "\n‘I know I’m invisible"
+    ]
+   ]
+  },
+  "tortoise-finds-his-home": {
+   "title": "Tortoise Finds His Home",
+   "level": 3,
+   "author": "Maya Fowler",
+   "illustrator": "Katrin Coetzer",
+   "designer": "Damian Gibbs",
+   "year": "2014",
+   "about": "Tortoise is looking for his house, and so is everyone riding on his back. Then it starts to rain.",
+   "cover": {
+    "pic": "04",
+    "x": 50,
+    "w": 560,
+    "bg": "#4B5A2A",
+    "fg": "#F6E07A"
+   }
+  },
+  "amazing-daisy": {
+   "title": "Amazing Daisy!",
+   "level": 3,
+   "author": "Nozizwe Herero",
+   "illustrator": "Siya Masuku",
+   "designer": "Leona Ingram",
+   "year": "2015",
+   "about": "Chickens can’t fly, the others say. Daisy flaps her wings every day anyway, and climbs a little higher.",
+   "cover": {
+    "pic": "10",
+    "x": 600,
+    "w": 530,
+    "bg": "#2F78A8",
+    "fg": "#FFE36E"
+   },
+   "editor": "Ester Levinrad",
+   "fix": [
+    [
+     "laughed out loud.“Ha",
+     "laughed out loud.\n\n“Ha"
+    ]
+   ]
+  },
+  "there-must-be-a-rainbow": {
+   "title": "There Must Be a Rainbow",
+   "level": 3,
+   "author": "Nerissa Govender",
+   "illustrator": "Sinomonde Ngwane",
+   "designer": "Thulisizwe Mamba",
+   "year": "2015",
+   "about": "A storm takes the roofs off the Valley. Jabulile remembers something her father told her about storms.",
+   "cover": {
+    "pic": "02",
+    "x": 0,
+    "w": 567,
+    "bg": "#1E7A4A",
+    "fg": "#FFE15A"
+   }
+  },
+  "a-tiny-seed": {
+   "title": "A Tiny Seed",
+   "level": 3,
+   "author": "Nicola Rijsdijk",
+   "illustrator": "Maya Marshak",
+   "designer": "Tarryn-Anne Anderson",
+   "year": "2014",
+   "about": "The true story of Wangari Maathai, who planted trees with the women of Kenya until the rivers came back.",
+   "cover": {
+    "pic": "12",
+    "x": 10,
+    "w": 640,
+    "bg": "#0F6B5C",
+    "fg": "#F6E7B0"
+   }
+  },
+  "zanele-situ-my-story": {
+   "title": "Zanele Situ: My Story",
+   "level": 3,
+   "author": "Liz Sparg",
+   "illustrator": "Jesse Breytenbach",
+   "designer": "Andy Thesen",
+   "year": "2014",
+   "about": "The true story of a girl who couldn’t walk after an illness, and broke the world record with a javelin.",
+   "cover": {
+    "pic": "11",
+    "x": 0,
+    "w": 560,
+    "bg": "#14614A",
+    "fg": "#FFD447"
+   },
+   "fix": [
+    [
+     "shot putt",
+     "shot put"
+    ]
+   ],
+   "note": "Written in 2014, when Zanele Situ was still competing."
+  },
+  "sindiwe-and-the-fireflies": {
+   "title": "Sindiwe and the Fireflies",
+   "level": 3,
+   "author": "Cheréne Pienaar",
+   "illustrator": "Jano Strydom",
+   "designer": "Tess Gadd",
+   "year": "2014",
+   "about": "The true story of Sindiwe Magona, who grew up on her grandmother’s tales and went out into the world with her own.",
+   "cover": {
+    "pic": "12",
+    "x": 534,
+    "w": 600,
+    "bg": "#3B1A3F",
+    "fg": "#FFC46B"
+   },
+   "fix": [
+    [
+     "love for books and stories have helped",
+     "love for books and stories has helped"
+    ]
+   ]
+  },
+  "gracas-dream": {
+   "title": "Graça’s Dream",
+   "level": 4,
+   "author": "Melissa Fagan",
+   "illustrator": "Karlien de Villiers",
+   "designer": "Marike Le Roux",
+   "year": "2014",
+   "about": "The true story of Graça Machel, who was given the chance to learn and set out to give it to every child in Mozambique.",
+   "cover": {
+    "pic": "03",
+    "x": 540,
+    "w": 594,
+    "bg": "#A92F16",
+    "fg": "#FFE9A8"
+   }
+  }
+ }
+}

@@ -32,12 +32,30 @@ export function gather(work: () => void) {
   }
 }
 
+/** Values the phone wouldn't hand over at the start (kept.ts), each with how what's stored and what's new are joined. */
+const joins = new Map<string, { with: (stored: string, now: string) => string; stored?: string }>();
+export const joinOnSave = (key: string, how: (stored: string, now: string) => string) => void joins.set(key, { with: how });
+
+/** Forget those too: what's stored is about to be replaced or cleared. */
+const dropJoins = () => joins.clear();
+
+function write(key: string, value: string) {
+  const j = joins.get(key);
+  if (j) {
+    // Asking throws while the phone still won't give it: then nothing is written over it.
+    if (j.stored === undefined) j.stored = storage.getItemSync(key) ?? '';
+    if (j.stored) value = j.with(j.stored, value);
+    else joins.delete(key);
+  }
+  storage.setItemSync(key, value);
+}
+
 /** Write it now, in place of anything waiting for the same key. */
 export function saveNow(key: string, value: string | (() => string)) {
   if (gathering) return saveSoon(key, typeof value === 'string' ? () => value : value);
   waiting.delete(key);
   try {
-    storage.setItemSync(key, typeof value === 'string' ? value : value());
+    write(key, typeof value === 'string' ? value : value());
   } catch {
     // Kept for this session; the next change saves it again.
   }
@@ -54,6 +72,7 @@ export function flushSaves() {
 
 /** Forget everything that's waiting: the stored values are about to be replaced (a restored backup) or cleared. */
 export function dropSaves() {
+  dropJoins();
   if (timer) clearTimeout(timer);
   timer = null;
   waiting.clear();

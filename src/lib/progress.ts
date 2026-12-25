@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react';
 
+import { openKept } from './kept';
 import { onSettings, settings } from './settings';
 import { saveNow } from './saveSoon';
-import { storage } from './storage';
 import { deviceId, syncable, touch } from './sync';
 
 // Daily reading and the streak. The reader and the player report minutes here (milestones 3 and 5); a day counts
@@ -35,12 +35,7 @@ const listeners = new Set<() => void>();
 const celebrations = new Set<(streak: number, grew: number) => void>();
 
 function load(): Progress {
-  try {
-    const raw = storage.getItemSync(KEY);
-    return raw ? { days: {}, kinds: {}, celebrated: '', others: {}, ...(JSON.parse(raw) as Partial<Progress>) } : { days: {}, kinds: {}, celebrated: '', others: {} };
-  } catch {
-    return { days: {}, kinds: {}, celebrated: '', others: {} };
-  }
+  return { days: {}, kinds: {}, celebrated: '', others: {}, ...openKept<Progress>(KEY) };
 }
 
 function save(next: Progress) {
