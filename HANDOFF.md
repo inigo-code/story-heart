@@ -73,6 +73,21 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **What's new 45, built 2026-12-25, waiting for Inigo's yes (nothing sent or pushed; `supabase/friends7.sql` not run):** every friends feature gone
+  through between two real accounts on two emulators with 1.0.4. All of it worked; what it found, fixed:
+  - Tapping a friend's book that isn't in the free library did nothing (`openFriendBook`): it opens the diary's page for it.
+  - Whoever shared a code never heard it was used: "Ravi is your friend now" in For you (`joined` in `newsOf`; `made` in the friends store holds the
+    friendships made here or known before, by person and date). `friends7.sql` sends it at once too, and a yes to reading together.
+  - Nobody asked for a name: Share code and Add do, when there is none. `lib/names.ts` has the first names and initials ("A friend" stays whole).
+  - Conversations (`thread`, `comments`) and a friend's page keep themselves current while open (`ui/live.ts`), with pull to refresh.
+  - What friends see goes up at once, not with the next sync (`touchedNow` in `sync.ts`); hidden within about 2 seconds, was up to 30.
+  - A goal you're asked into stands at the top of Friends; one you're in shows without friends too, so it can be left.
+  - Remove friend and New code ask first; a reported private reply leaves the screen; the emoji row stays on one line; "just now"; "More by" leaves
+    out the book itself; an empty shelf no longer says its owner hides it; opening a backup keeps Notes from friends as they were.
+  - Not tested: a photo reaching a friend, People you may know (needs a third account), what a friend is listening to.
+  - Quick way to try new code on a phone that already has the app, with its sign-in kept: `expo export:embed`, hermesc, put the bundle and a newer
+    `commitTime` in `assets/app.manifest` into the installed APK, zipalign, sign with the debug key, `adb install -r`. New pictures are missing in it.
+    Type-check first: a missing import only shows as a white screen.
 - **What's new 44, sent 2026-12-24 with Inigo's yes (both channels, all five runtimes; commit `95713c2` pushed; checked on the update server; next is 45):** 1.0.4 tested from start to finish as a new reader on the
   emulator (a clean install of the Play bundle, its first update, welcome, reading, listening, comics, picture books, podcasts, diary,
   settings, Premium's pages, dark and light, 200% text, no internet). No crash. What it found, fixed:

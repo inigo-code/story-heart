@@ -133,6 +133,11 @@ export function touchAll(kind: Kind, ids: string[]) {
   if (session && !timer) later(2500);
 }
 
+/** What was just changed goes up now, not with the next burst: something the reader hid from friends, or shared. */
+export function touchedNow() {
+  if (session && !applying) later(400);
+}
+
 let lastRun = 0;
 
 function later(ms: number) {

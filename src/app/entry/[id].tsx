@@ -236,7 +236,7 @@ function Details({ b }: { b: BookRef }) {
       live = false;
     };
   }, [b]);
-  const free = freeByAuthor(b);
+  const free = freeByAuthor(b, b.freeId);
   const more = info?.more.slice(0, 12) ?? [];
   const by = info?.author?.name ?? b.authors.split(',')[0];
   if (info === null && !free.length) return null;

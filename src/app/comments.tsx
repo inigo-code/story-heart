@@ -3,17 +3,19 @@
 'use no memo';
 
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
 import { ActivityIndicator, Platform, TextInput, View } from 'react-native';
 
 import { useDiary } from '@/lib/diary';
 import { canReport, comment, commentsOn, deleteComment, friendById, keptShelf, useFriends } from '@/lib/friends';
 import type { Comment } from '@/lib/friends';
+import { firstOf } from '@/lib/names';
 import { useProfile } from '@/lib/profile';
 import { userId } from '@/lib/sync';
 import { ago } from '@/ui/articles';
 import { Avatar } from '@/ui/avatar';
 import { FriendFace, Reactions } from '@/ui/friends';
+import { useLive } from '@/ui/live';
 import { Stars } from '@/ui/log';
 import { openMenu } from '@/ui/menu';
 import { Tap, tick } from '@/ui/motion';
@@ -48,16 +50,20 @@ export default function Comments() {
   const seen = own ? undefined : (feed.find((x) => x.user === owner && x.entry.id === entry) ?? keptShelf(owner)?.find((x) => x.entry.id === entry));
   const e = mine ?? seen?.entry;
 
-  useEffect(() => {
-    let live = true;
-    commentsOn(owner, entry).then(
-      (r) => live && setList(r),
-      () => live && setFailed(true),
-    );
-    return () => {
-      live = false;
-    };
-  }, [owner, entry]);
+  // Theirs appear while the page is open. An answer asked for before something was sent or taken off is left aside.
+  const turn = useRef(0);
+  const load = async () => {
+    const at = ++turn.current;
+    try {
+      const r = await commentsOn(owner, entry);
+      if (at !== turn.current) return;
+      setList((l) => (l && l.length === r.length && l.every((x, i) => x.id === r[i]!.id) ? l : r));
+      setFailed(false);
+    } catch {
+      if (at === turn.current) setFailed(true);
+    }
+  };
+  useLive(load, `${owner}|${entry}`);
 
   if (!own && !f)
     return (
@@ -66,7 +72,7 @@ export default function Comments() {
       </Page>
     );
 
-  const name = f?.name.split(' ')[0] ?? '';
+  const name = f ? firstOf(f.name) : '';
   const send = async () => {
     const body = text.trim();
     if (!body || busy) return;
@@ -74,6 +80,7 @@ export default function Comments() {
     setBusy(true);
     try {
       const id = await comment(owner, entry, body);
+      turn.current += 1;
       setList((l) => [...(l ?? []), { id, author: uid ?? '', name: me.name || 'You', photoPath: null, body, at: new Date().toISOString() }]);
       setText('');
     } catch {
@@ -93,19 +100,20 @@ export default function Comments() {
               onPress: () => {
                 const was = list;
                 setList((l) => (l ?? []).filter((x) => x.id !== c.id));
+                turn.current += 1;
                 deleteComment(owner, entry, c.id).catch(() => (setList(was), offline()));
               },
             },
           ]
         : []),
       ...(c.author !== uid && safe
-        ? safetyItems({ person: c.author, kind: 'comment', ref: c.id }, c.name, { report: 'Report it', title: 'Report this comment' }, { reported: () => setList((l) => (l ?? []).filter((x) => x.id !== c.id)), blocked: () => setList((l) => (l ?? []).filter((x) => x.author !== c.author)) })
+        ? safetyItems({ person: c.author, kind: 'comment', ref: c.id }, c.name, { report: 'Report it', title: 'Report this comment' }, { reported: () => ((turn.current += 1), setList((l) => (l ?? []).filter((x) => x.id !== c.id))), blocked: () => ((turn.current += 1), setList((l) => (l ?? []).filter((x) => x.author !== c.author))) })
         : []),
     ]);
   const aboutReview = () => f && openMenu(`${f.name}’s review`, safetyItems({ person: f.id, kind: 'review', ref: entry }, f.name, { report: 'Report it', title: 'Report this review' }, { blocked: () => router.back() }));
 
   return (
-    <Page title="Comments" actions={f && e?.review && safe ? <RoundButton name="more-horiz" label={`More, ${f.name}’s review`} onPress={aboutReview} /> : undefined} sub={own ? 'Your friends can read these and answer.' : `Everyone ${name} is friends with can read these.`}>
+    <Page title="Comments" onRefresh={load} actions={f && e?.review && safe ? <RoundButton name="more-horiz" label={`More, ${f.name}’s review`} onPress={aboutReview} /> : undefined} sub={own ? 'Your friends can read these and answer.' : `Everyone ${name} is friends with can read these.`}>
       {e ? (
         <View style={{ marginHorizontal: GUTTER, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, padding: 14, gap: 12 }}>
           <Tap onPress={() => openRef(router, e.book)} accessibilityRole="button" accessibilityLabel={`${e.book.title}, by ${e.book.authors}`} scale={0.99} style={{ flexDirection: 'row', gap: 14 }}>

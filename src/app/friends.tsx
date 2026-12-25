@@ -8,9 +8,9 @@ import { ActivityIndicator, Platform, Share, TextInput, View } from 'react-nativ
 
 import { useDiary } from '@/lib/diary';
 import { addByCode, cleanCode, friendById, freshen, inviteLink, keepCode, lastSeen, listeningOf, markSeen, newsOf, takeCode, myCode, refreshFriends, sharesOf, streakFor, useFriends, weekMinutes } from '@/lib/friends';
-import { useProfile } from '@/lib/profile';
+import { setProfile, useProfile } from '@/lib/profile';
 import { useProgress } from '@/lib/progress';
-import { accountsOn, useSync } from '@/lib/sync';
+import { accountsOn, touchedNow, useSync } from '@/lib/sync';
 import { Avatar } from '@/ui/avatar';
 import { Flame } from '@/ui/flame';
 import { FriendFace, WinRow, friendsWins } from '@/ui/friends';
@@ -20,7 +20,8 @@ import { syncFriendNotes } from '@/lib/friendNotes';
 import { canPush, pushed } from '@/lib/push';
 import { allowReminders, openPhoneSettings } from '@/lib/reminder';
 import { setSettings, useSettings } from '@/lib/settings';
-import { AskCard, Circles, NewsRow, People, RecsRow, TogetherList } from '@/ui/together';
+import { AskCard, CircleCard, Circles, NewsRow, People, RecsRow, TogetherList } from '@/ui/together';
+import { askName, openMenu } from '@/ui/menu';
 import { openBlocked } from '@/ui/safety';
 import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
 import { toast } from '@/ui/toast';
@@ -98,10 +99,30 @@ export default function Friends() {
     setSettings({ friendNotes: on });
     void syncFriendNotes(on, setAtOnce);
   };
-  const add = async () => {
-    const c = cleanCode(typed);
-    if (c.length < 8 || busy) return;
+  // Friends know each other by name: without one yet, it's asked for as the first of them is made, never insisted on.
+  const named = (then: () => void) =>
+    me.name
+      ? then()
+      : askName(
+          'What should friends call you?',
+          '',
+          (name) => {
+            if (name) {
+              setProfile({ name });
+              touchedNow();
+            }
+            then();
+          },
+          'Your name',
+          { action: 'Go on', icon: 'arrow-forward', sub: 'They see it on your shelves and by what you say. Change it any time in You.' },
+        );
+  const add = () => {
+    if (cleanCode(typed).length < 8 || busy) return;
     tick();
+    named(() => void addThem());
+  };
+  const addThem = async () => {
+    const c = cleanCode(typed);
     setBusy(true);
     setProblem('');
     const r = await addByCode(c);
@@ -117,10 +138,23 @@ export default function Friends() {
   const share = () => {
     if (!code) return;
     tick();
+    named(() => sendCode(code));
+  };
+  const sendCode = (code: string) => {
     void Share.share({ message: `Read with me on Story Heart. Add me as a friend: ${inviteLink(code)}\nOr enter my code in Friends: ${spaced(code)}` }).catch(() => {});
   };
-  const newCode = async () => {
+  const askNewCode = () => {
     tick();
+    openMenu(
+      'Change your code?',
+      [
+        { icon: 'refresh', label: 'Get a new code', onPress: () => void newCode() },
+        { icon: 'close', label: 'Keep this one', onPress: () => {} },
+      ],
+      'The old one stops working, in links you’ve already sent too. Your friends stay your friends.',
+    );
+  };
+  const newCode = async () => {
     try {
       setCode(await myCode(true));
       toast('A new code. The old one no longer works.', undefined, 'refresh');
@@ -149,6 +183,7 @@ export default function Friends() {
   const bookTitle = (id: string) => diary.all.find((e) => e.id === id)?.book.title;
   // Asks to read or aim together are answered where they're shown (the book's page, Goals together), so here only the rest.
   const news = newsOf(state).filter((n) => n.kind !== 'circle' && n.kind !== 'ask');
+  const asked = extra.circles.filter((c) => c.status === 'asked');
   const wins = friendsWins(more?.profiles, 6);
   const shares = sharesOf(more);
   const on = shares.filter((s) => me.sharing[s.id]).length;
@@ -185,7 +220,7 @@ export default function Friends() {
         </T>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
           <Button small kind="light" label="Share code" icon="ios-share" onPress={share} disabled={!code} />
-          <Button small kind="glass" label="New code" icon="refresh" onPress={newCode} disabled={!code} />
+          <Button small kind="glass" label="New code" icon="refresh" onPress={askNewCode} disabled={!code} />
         </View>
       </Rise>
 
@@ -209,10 +244,13 @@ export default function Friends() {
         {problem ? <T v="meta">{problem}</T> : null}
       </Rise>
 
-      {more?.asks.length ? (
+      {more?.asks.length || asked.length ? (
         <Rise i={2} style={{ paddingHorizontal: GUTTER, marginTop: 24, gap: 12 }}>
-          {more.asks.map((a) => (
+          {more?.asks.map((a) => (
             <AskCard key={a.id} a={a} />
+          ))}
+          {asked.map((c) => (
+            <CircleCard key={c.id} c={c} />
           ))}
         </Rise>
       ) : null}
@@ -278,7 +316,7 @@ export default function Friends() {
 
       <Later height={friends.length ? 420 : 200}>
         <TogetherList list={extra.together} />
-        {friends.length ? <Circles list={extra.circles} /> : null}
+        {friends.length || extra.circles.some((c) => c.status === 'in') ? <Circles list={extra.circles} /> : null}
       </Later>
 
       <Rise i={3} style={{ marginTop: 28 }}>

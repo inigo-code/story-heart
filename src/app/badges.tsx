@@ -8,6 +8,7 @@ import { View } from 'react-native';
 import { useBadges } from '@/lib/badges';
 import { friendById, profileOf, useFriends } from '@/lib/friends';
 import { BADGE_COUNT, FAMILY_IDS, FAMILY_NAME, badgeOf, nextTitle, titleFor } from '@/lib/growth';
+import { NAMELESS, firstOf } from '@/lib/names';
 import { Badge, openBadge } from '@/ui/badge3d';
 import { BadgeShelf, NextBadge } from '@/ui/badges';
 import { Rise, Tap, tick } from '@/ui/motion';
@@ -26,7 +27,7 @@ export default function Badges() {
 function Theirs({ id }: { id: string }) {
   useFriends();
   const f = friendById(id);
-  const short = f?.name.split(' ')[0] ?? 'A friend';
+  const short = f ? firstOf(f.name) : NAMELESS;
   const won = Object.keys(profileOf(id).badges?.won ?? {}).map(badgeOf).filter((b) => !!b);
   return (
     <Page title={`${short}’s badges`} sub={`${won.length} of ${BADGE_COUNT}`}>

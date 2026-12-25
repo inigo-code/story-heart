@@ -1,5 +1,6 @@
 import { blockPerson, friendById, report, unblockPerson } from '@/lib/friends';
 import type { Blocked, Reported } from '@/lib/friends';
+import { firstOf } from '@/lib/names';
 import { openMenu } from '@/ui/menu';
 import type { MenuItem } from '@/ui/menu';
 import { toast } from '@/ui/toast';
@@ -7,7 +8,7 @@ import { toast } from '@/ui/toast';
 // Report and Block (supabase/friends4.sql), offered wherever someone else's words or name are: a comment, a reply, a
 // review, a friend's page, an ask to be friends. Both are quiet: the other person is never told.
 
-const first = (name: string) => name.split(' ')[0] || name;
+const first = firstOf;
 const failed = () => toast('That didn’t go through. Try again in a moment.', undefined, 'cloud-off');
 
 /** Ask before blocking, and say what it does. `then`: once it's done (leave a page that was about them). */

@@ -11,6 +11,7 @@ import { searchBooks, searchWriters } from '@/lib/freeSearch';
 import { MOST, addFav, setFavLine, useFavs, type FavAuthor, type FavKind } from '@/lib/favs';
 import { friendById } from '@/lib/friends';
 import { LIST_BOOKS, putOnList, takeOffList, useLists } from '@/lib/lists';
+import { firstOf } from '@/lib/names';
 import { following, knownShow, searchShows, type Show } from '@/lib/podcasts';
 import { useSettings } from '@/lib/settings';
 import { Avatar } from '@/ui/avatar';
@@ -136,7 +137,7 @@ export default function Favourite() {
   const looking = term.length >= 2 && kind !== 'line' && !now;
 
   return (
-    <Page title={friend ? `A book for ${friend.name.split(' ')[0]}` : w.title} sub={list ? `${list.name} · ${countOf(list.books.length)}` : undefined}>
+    <Page title={friend ? `A book for ${firstOf(friend.name)}` : w.title} sub={list ? `${list.name} · ${countOf(list.books.length)}` : undefined}>
       <View style={{ marginHorizontal: GUTTER, minHeight: 52, borderRadius: R.pill, backgroundColor: C.band, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 10 }}>
         <Icon name="search" size={21} color={C.ink2} />
         <TextInput

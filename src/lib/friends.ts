@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 import type { BookRef, Shelf } from './diary';
 import { NO_FAVS, type Favs } from './favs';
+import { NAMELESS } from './names';
 import type { Sharing } from './profile';
 import { dayKey } from './progress';
 import { storage } from './storage';
@@ -82,7 +83,7 @@ export type Reported = { person: string; kind: 'comment' | 'reply' | 'review' | 
 export type More = { profiles: Record<string, FriendProfile>; cheers: Cheer[]; sent: Cheer[]; comments: CommentNews[]; counts: { owner: string; entry: string; n: number }[]; asks: Ask[]; people: Person[]; blocks?: Blocked[] };
 
 /** `more`: null until the server has friends3.sql, and everything that needs it stays off the screen. */
-type State = { friends: Friend[]; feed: FeedItem[]; toMe: ReactionToMe[]; extra: Extra; more: More | null; at: number; user: string | null };
+type State = { friends: Friend[]; feed: FeedItem[]; toMe: ReactionToMe[]; extra: Extra; more: More | null; at: number; user: string | null; /** Friendships made on this phone (their code, or a yes), or known before (`bond`): not news here. */ made?: string[]; /** Replies you reported, off your screen. */ reported?: string[] };
 
 const KEY = 'friends';
 const NONE: Extra = { recs: [], together: [], circles: [], replies: [], quotes: [], listening: [] };
@@ -137,6 +138,9 @@ export const friendsNow = () => (state.user && state.user === userId() ? state.f
 
 type FriendRow = { user_id: string; name: string; bio: string; photo_path: string | null; since: string; reading: FriendEntry[] | null; read_year: number | string; daily: number | null; days: Record<string, number> | null };
 
+/** One friendship: the person and when it began, so someone who left and came back is news again. */
+const bond = (f: Friend) => `${f.id} ${f.since}`;
+
 let refreshing: Promise<void> | null = null;
 
 /** Ask again for friends, what they've read lately and their reactions to your books. Throws when it can't. */
@@ -157,7 +161,7 @@ export function refreshFriends(): Promise<void> {
     const friends = ((f.data ?? []) as FriendRow[]).map(
       (r): Friend => ({
         id: r.user_id,
-        name: r.name || 'A friend',
+        name: r.name || NAMELESS,
         bio: r.bio ?? '',
         photoPath: r.photo_path ?? null,
         since: r.since,
@@ -175,6 +179,9 @@ export function refreshFriends(): Promise<void> {
       extra: extra.error || !extra.data ? (state.user === user ? state.extra : NONE) : { ...NONE, ...(extra.data as Partial<Extra>) },
       // The same before friends3.sql.
       more: more.error || !more.data ? (state.user === user ? state.more : null) : (more.data as More),
+      // Whoever was a friend before this began, or before this phone knew the account, isn't news either.
+      made: state.user !== user ? friends.map(bond) : (state.made ?? state.friends.map(bond)),
+      reported: state.user === user ? state.reported : undefined,
       at: Date.now(),
       user,
     });
@@ -207,8 +214,18 @@ export async function addByCode(code: string): Promise<'added' | 'none' | 'own' 
   const { data, error } = await supabase.rpc('redeem_invite', { invite: cleanCode(code) });
   if (error) return /too many/i.test(error.message) ? 'many' : /own code/i.test(error.message) ? 'own' : /blocked/i.test(error.message) ? 'blocked' : 'error';
   if (!data) return 'none';
-  await refreshFriends().catch(() => {});
+  await befriended();
   return 'added';
+}
+
+/** Friends made by what was just done here: asked for again, and kept out of what's new on this phone. */
+async function befriended() {
+  const had = new Set(state.friends.map((f) => f.id));
+  // One already on its way may have left before this friendship was made.
+  await refreshing?.catch(() => {});
+  await refreshFriends().catch(() => {});
+  const made = state.friends.filter((f) => !had.has(f.id)).map(bond);
+  if (made.length) save({ ...state, made: [...(state.made ?? []).slice(-499), ...made] });
 }
 
 export async function removeFriend(id: string) {
@@ -444,7 +461,7 @@ export function weekSoFar(days: Record<string, number> | null, now = new Date())
 /** The thread on a book: all of its threads for its owner, your own for a friend. */
 export async function repliesOn(owner: string, entry: string): Promise<Reply[]> {
   const rows = (await call('replies_on', { owner, entry })) as { id: string; friend: string; author: string; body: string; at: string }[] | null;
-  return (rows ?? []).map((r) => ({ ...r, owner, entry }));
+  return (rows ?? []).filter((r) => !state.reported?.includes(r.id)).map((r) => ({ ...r, owner, entry }));
 }
 
 export async function reply(owner: string, entry: string, friend: string, body: string): Promise<Reply> {
@@ -531,14 +548,14 @@ export async function deleteComment(owner: string, entry: string, id: string) {
 export async function askFriend(id: string): Promise<'asked' | 'friends'> {
   const r = (await call('ask_friend', { person: id })) as 'asked' | 'friends';
   if (state.more) setMore({ people: r === 'friends' ? state.more.people.filter((p) => p.id !== id) : state.more.people.map((p) => (p.id === id ? { ...p, asked: true } : p)) });
-  if (r === 'friends') await refreshFriends().catch(() => {});
+  if (r === 'friends') await befriended();
   return r;
 }
 
 export async function answerAsk(id: string, accept: boolean) {
   await call('answer_ask', { person: id, accept });
   if (state.more) setMore({ asks: state.more.asks.filter((a) => a.id !== id) });
-  if (accept) await refreshFriends().catch(() => {});
+  if (accept) await befriended();
 }
 
 // ---------- Report and Block (supabase/friends4.sql) ----------
@@ -560,10 +577,11 @@ export async function unblockPerson(id: string) {
   refreshFriends().catch(() => {});
 }
 
-/** Report something: the server keeps its own copy of the words. A comment goes from what's new at once. */
+/** Report something: the server keeps its own copy of the words. A comment or a reply goes from your screen at once. */
 export async function report(what: Reported, reason: 'rude' | 'adult' | 'spam' | 'other') {
   await call('report_content', { person: what.person, kind: what.kind, ref: what.ref ?? '', reason });
   if (what.kind === 'comment' && state.more) setMore({ comments: state.more.comments.filter((c) => c.id !== what.ref) });
+  if (what.kind === 'reply' && what.ref) save({ ...state, reported: [...(state.reported ?? []).slice(-199), what.ref] });
 }
 
 // ---------- What's new for you ----------
@@ -576,20 +594,26 @@ export type News =
   | { kind: 'circle'; user: string; at: number; circle: Circle }
   | { kind: 'comment'; user: string; at: number; comment: CommentNews }
   | { kind: 'cheer'; user: string; at: number; about: string }
-  | { kind: 'ask'; user: string; at: number; ask: Ask };
+  | { kind: 'ask'; user: string; at: number; ask: Ask }
+  | { kind: 'joined'; user: string; at: number };
 
-/** Everything friends did for you, the latest first: reactions, replies, books sent, and asks to read or aim together. */
+/** How long a new friend is news. */
+const JOINED = 14 * 86_400_000;
+
+/** Everything friends did for you, the latest first: who joined you, reactions, replies, books sent, and asks to read or aim together. */
 export function newsOf(s: State): News[] {
   const t = (x: string) => Date.parse(x) || 0;
   const out: News[] = [
     ...s.toMe.map((r): News => ({ kind: 'react', user: r.user, at: t(r.at), entryId: r.entryId, emoji: r.emoji })),
-    ...s.extra.replies.map((r): News => ({ kind: 'reply', user: r.author, at: t(r.at), reply: r })),
+    ...s.extra.replies.filter((r) => !s.reported?.includes(r.id)).map((r): News => ({ kind: 'reply', user: r.author, at: t(r.at), reply: r })),
     ...s.extra.recs.map((r): News => ({ kind: 'rec', user: r.from, at: t(r.at), rec: r })),
     ...s.extra.together.filter((x) => x.status === 'asked' && !x.askedByMe).map((x): News => ({ kind: 'together', user: x.partner, at: t(x.at), together: x })),
     ...s.extra.circles.filter((c) => c.status === 'asked' && c.asker).map((c): News => ({ kind: 'circle', user: c.asker!, at: Date.now(), circle: c })),
     ...(s.more?.comments ?? []).map((c): News => ({ kind: 'comment', user: c.author, at: t(c.at), comment: c })),
     ...(s.more?.cheers ?? []).map((c): News => ({ kind: 'cheer', user: c.user, at: t(c.at), about: c.about })),
     ...(s.more?.asks ?? []).map((a): News => ({ kind: 'ask', user: a.id, at: t(a.at), ask: a })),
+    // They used your code, or said yes: nobody told you otherwise. The ones you added yourself aren't news.
+    ...s.friends.filter((f) => s.made && t(f.since) > Date.now() - JOINED && !s.made.includes(bond(f))).map((f): News => ({ kind: 'joined', user: f.id, at: t(f.since) })),
   ];
   // A comment can be a friend's friend's, and who asks to be friends isn't one yet: both come with their name.
   return out.filter((n) => n.kind === 'comment' || n.kind === 'ask' || s.friends.some((f) => f.id === n.user)).sort((a, b) => b.at - a.at);

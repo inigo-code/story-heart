@@ -8,9 +8,10 @@ import { ScrollView, View } from 'react-native';
 
 import { recall, remember, shelve, entry as diaryEntry, useDiary } from '@/lib/diary';
 import type { BookRef } from '@/lib/diary';
-import { answerAsk, answerCircle, askFriend, canReport, dismissRec, friendById, friendsNow, inviteToCircle, leaveCircle, percentOfFriend, setCircleGoal, weekSoFar } from '@/lib/friends';
+import { answerAsk, answerCircle, askFriend, canReport, dismissRec, friendById, friendsNow, inviteToCircle, leaveCircle, percentOfFriend, setCircleGoal, useFriends, weekSoFar } from '@/lib/friends';
 import type { Ask, Circle, News, Person, Rec, Together } from '@/lib/friends';
 import { cheerFor } from '@/lib/growth';
+import { firstOf } from '@/lib/names';
 import { useProfile } from '@/lib/profile';
 import { useProgress } from '@/lib/progress';
 import { userId } from '@/lib/sync';
@@ -29,7 +30,7 @@ import { toast } from './toast';
 // Friends' page, the parts that are about doing things together: books friends sent you, books you're reading with one,
 // goals a few friends share for the week, and what friends did for you lately.
 
-const first = (name: string) => name.split(' ')[0] || name;
+const first = firstOf;
 const failed = () => toast('That didn’t go through. Check your connection and try again.', undefined, 'cloud-off');
 
 /** Open a book on the diary's page (where it can be shelved), whether or not it's on a shelf yet. */
@@ -190,12 +191,14 @@ export function CircleCard({ c }: { c: Circle }) {
       { icon: 'logout', label: 'Leave this goal', onPress: () => leaveCircle(c.id).then(() => toast(`You left ${c.name}.`, undefined, 'logout'), failed) },
     ]);
 
+  // Who else is in it: the one who asks is already named.
+  const others = members.filter((m) => m.id !== c.asker);
   if (c.status === 'asked')
     return (
       <View style={{ borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, padding: 16, gap: 12 }}>
         <T v="label">{c.name}</T>
         <T v="meta" color={C.ink2}>
-          {`${asker ? first(asker.name) : 'A friend'} asks you into a goal together: ${goalLabel(c.weekly)}, with ${members.map((m) => first(m.face.name || 'a friend')).join(', ')}. Its members see your minutes in it.`}
+          {`${asker ? first(asker.name) : 'A friend'} asks you into a goal together: ${goalLabel(c.weekly)}${others.length ? `, with ${others.map((m) => first(m.face.name || 'a friend')).join(', ')}` : ''}. Its members see your minutes in it.`}
         </T>
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Button small label="Join" icon="check" onPress={() => (tick(), answerCircle(c.id, true).catch(failed))} />
@@ -243,8 +246,12 @@ export function CircleCard({ c }: { c: Circle }) {
   );
 }
 
-export function Circles({ list }: { list: Circle[] }) {
+/** The goals you're in, and the way to start one. One you're only asked into waits for its answer higher up (friends.tsx). */
+export function Circles({ list: all }: { list: Circle[] }) {
+  const list = all.filter((c) => c.status === 'in');
   const router = useRouter();
+  // A goal you're still in shows without friends too, so it can be left; a new one needs somebody to ask.
+  const { friends } = useFriends();
   return (
     <View style={{ marginTop: 28 }}>
       <SectionHead title="Goals together" sub="A few friends, one number of minutes a week" />
@@ -252,7 +259,7 @@ export function Circles({ list }: { list: Circle[] }) {
         {list.map((c) => (
           <CircleCard key={c.id} c={c} />
         ))}
-        <Button kind="outline" icon="flag" label={list.length ? 'Start another goal' : 'Start a goal together'} onPress={() => (tick(), router.push('/goal-together'))} />
+        {friends.length ? <Button kind="outline" icon="flag" label={list.length ? 'Start another goal' : 'Start a goal together'} onPress={() => (tick(), router.push('/goal-together'))} /> : null}
       </View>
     </View>
   );
@@ -353,7 +360,7 @@ export function NewsRow({ n, fresh, title }: { n: News; fresh: boolean; title: (
     case 'reply': {
       const mineBook = n.reply.owner === userId();
       const t = mineBook ? title(n.reply.entry) : undefined;
-      line = mineBook ? ` replied about ${t ?? 'your book'}: “${n.reply.body}”` : ` answered you: “${n.reply.body}”`;
+      line = mineBook ? ` wrote to you about ${t ?? 'your book'}: “${n.reply.body}”` : ` answered you: “${n.reply.body}”`;
       open = () => router.push({ pathname: '/thread', params: { owner: n.reply.owner, entry: n.reply.entry, friend: n.reply.friend } });
       break;
     }
@@ -378,6 +385,10 @@ export function NewsRow({ n, fresh, title }: { n: News; fresh: boolean; title: (
       line = n.about === 'hello' ? ' says hello' : ` cheered ${cheerFor(n.about)}`;
       badge = n.about === 'hello' ? '👋' : '👏';
       open = () => (n.about.startsWith('badge:') ? router.push('/badges') : router.push({ pathname: '/friend/[id]', params: { id: n.user } }));
+      break;
+    case 'joined':
+      line = ' is your friend now';
+      open = () => router.push({ pathname: '/friend/[id]', params: { id: n.user } });
       break;
     case 'ask':
       return null;

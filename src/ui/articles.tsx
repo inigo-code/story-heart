@@ -20,7 +20,8 @@ import { toast } from '@/ui/toast';
 export function ago(at: number) {
   if (!at) return '';
   const m = Math.round((Date.now() - at) / 60000);
-  if (m < 60) return `${Math.max(1, m)} min ago`;
+  if (m < 1) return 'just now';
+  if (m < 60) return `${m} min ago`;
   const h = Math.round(m / 60);
   if (h < 24) return `${h}h ago`;
   const d = Math.round(h / 24);

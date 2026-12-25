@@ -2,18 +2,20 @@
 'use no memo';
 
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
 import { ActivityIndicator, Platform, TextInput, View } from 'react-native';
 
 import { useDiary } from '@/lib/diary';
 import { canReport, deleteReply, friendById, keptShelf, refreshFriends, reply, repliesOn, useFriends } from '@/lib/friends';
 import type { Reply } from '@/lib/friends';
+import { firstOf } from '@/lib/names';
 import { useProfile } from '@/lib/profile';
 import { userId } from '@/lib/sync';
 import { ago } from '@/ui/articles';
 import { Avatar } from '@/ui/avatar';
 import { RefCover } from '@/ui/refCover';
 import { FriendFace } from '@/ui/friends';
+import { useLive } from '@/ui/live';
 import { Stars } from '@/ui/log';
 import { openMenu } from '@/ui/menu';
 import { Tap, tick } from '@/ui/motion';
@@ -48,17 +50,22 @@ export default function Thread() {
   const review = mine?.review ?? theirs?.review;
   const rating = mine?.rating ?? theirs?.rating;
 
-  useEffect(() => {
-    let live = true;
-    if (owner && entry)
-      repliesOn(owner, entry).then(
-        (r) => live && setList(r.filter((x) => x.friend === (owner === uid ? friend : uid))),
-        () => live && setFailed(true),
-      );
-    return () => {
-      live = false;
-    };
-  }, [owner, entry, friend, uid]);
+  // Theirs appear while the page is open. An answer asked for before something was sent or taken back is left aside.
+  const turn = useRef(0);
+  const load = async () => {
+    if (!owner || !entry) return;
+    const at = ++turn.current;
+    try {
+      const r = await repliesOn(owner, entry);
+      if (at !== turn.current) return;
+      const now = r.filter((x) => x.friend === (owner === uid ? friend : uid));
+      setList((l) => (l && l.length === now.length && l.every((x, i) => x.id === now[i]!.id) ? l : now));
+      setFailed(false);
+    } catch {
+      if (at === turn.current) setFailed(true);
+    }
+  };
+  useLive(load, `${owner}|${entry}|${friend}|${uid}`);
 
   if (!f || !owner || !entry || !friend) {
     return (
@@ -75,6 +82,7 @@ export default function Thread() {
     setBusy(true);
     try {
       const r = await reply(owner, entry, friend, body);
+      turn.current += 1;
       setList((l) => [...(l ?? []), r]);
       setText('');
       refreshFriends().catch(() => {});
@@ -90,17 +98,18 @@ export default function Thread() {
         label: 'Delete it',
         onPress: () => {
           setList((l) => (l ?? []).filter((x) => x.id !== r.id));
+          turn.current += 1;
           deleteReply(r.id).catch(() => toast('That didn’t go through. Try again in a moment.', undefined, 'cloud-off'));
         },
       },
     ]);
 
   const safe = canReport();
-  const aboutReply = (r: Reply) => openMenu(`${f.name}’s reply`, safetyItems({ person: f.id, kind: 'reply', ref: r.id }, f.name, { report: 'Report it', title: 'Report this reply' }, { blocked: () => router.back() }));
-  const aboutThem = () => openMenu(f.name, safetyItems({ person: f.id, kind: 'person' }, f.name, { report: `Report ${f.name.split(' ')[0]}`, title: `Report ${f.name}` }, { blocked: () => router.back() }));
+  const aboutReply = (r: Reply) => openMenu(`${f.name}’s reply`, safetyItems({ person: f.id, kind: 'reply', ref: r.id }, f.name, { report: 'Report it', title: 'Report this reply' }, { reported: () => ((turn.current += 1), setList((l) => (l ?? []).filter((x) => x.id !== r.id))), blocked: () => router.back() }));
+  const aboutThem = () => openMenu(f.name, safetyItems({ person: f.id, kind: 'person' }, f.name, { report: `Report ${firstOf(f.name)}`, title: `Report ${f.name}` }, { blocked: () => router.back() }));
 
   return (
-    <Page title={owner === uid ? `${f.name} on your book` : `With ${f.name}`} actions={safe ? <RoundButton name="more-horiz" label="More" onPress={aboutThem} /> : undefined}>
+    <Page title={owner === uid ? `${f.name} on your book` : `With ${f.name}`} onRefresh={load} actions={safe ? <RoundButton name="more-horiz" label="More" onPress={aboutThem} /> : undefined}>
       {book ? (
         <Tap onPress={() => openRef(router, book)} accessibilityRole="button" accessibilityLabel={book.title} scale={0.99} style={{ marginHorizontal: GUTTER, flexDirection: 'row', gap: 14, padding: 12, borderRadius: R.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line }}>
           <RefCover b={book} width={52} />
@@ -157,7 +166,7 @@ export default function Thread() {
           onChangeText={setText}
           maxLength={500}
           multiline
-          placeholder={owner === uid ? `Answer ${f.name.split(' ')[0]}` : 'A reply'}
+          placeholder={list?.length ? `Answer ${firstOf(f.name)}` : `Write to ${firstOf(f.name)}`}
           placeholderTextColor={C.mute}
           selectionColor={C.flame}
           accessibilityLabel="Your reply"

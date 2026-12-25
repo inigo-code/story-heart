@@ -6,8 +6,13 @@ import { sellsPremium } from './extras';
 import { canPush } from './push';
 
 export const WHATS_NEW = {
-  id: 44,
+  id: 45,
   lines: [
+    'What friends say now appears while you have the conversation open, and Friends tells you when someone uses your code.',
+    'Friends asks what to call you as you share your code, so your friends see a name.',
+    'Tap any book on a friend’s shelves to open its page, even one that isn’t in the free library.',
+    'A goal a friend asks you into waits at the top of Friends, and removing a friend or changing your code asks you first.',
+    'What you hide from friends is hidden within a second or two.',
     'Downloaded comics open much faster, at the page you left.',
     'A quote or a review you’ve typed is no longer lost if you go back before saving it.',
     'Long shelves in Library keep their name and Back button at the top as you scroll.',

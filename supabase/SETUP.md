@@ -118,6 +118,7 @@ extension on). It also repairs reactions, which stopped with an error until it. 
 `tools/server-test/run.mjs`. The phone's part needs Firebase Cloud Messaging, once (Inigo):
 
 1. **SQL Editor → New query**, paste all of `friends5.sql`, **Run**. Done 2026-12-23.
+   Later, the same with `friends7.sql` (a new friend, and a yes to reading together, told at once). **Not run yet**; the app works without it.
 2. [console.firebase.google.com](https://console.firebase.google.com) → **Add project** (`story-heart`, Analytics off). Done 2026-12-23, in Inigo's inigo.tnlk Google account beside Watch Heart's and Mentor Heart's; free Spark plan, Gemini off too.
 3. **Add app → Android**, package `com.inigocode.storyheart`. Download `google-services.json` into the Story Heart folder
    (`.gitignore` keeps it out of this public repo). Skip the console's "Add Firebase SDK" step. Done 2026-12-23.

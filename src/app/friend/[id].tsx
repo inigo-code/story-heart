@@ -11,6 +11,7 @@ import type { BookRef, Shelf } from '@/lib/diary';
 import { canReport, friendById, friendLikes, friendQuotes, keptLikes, keptQuotes, listeningOf, percentOfFriend, profileOf, friendShelf, keptShelf, removeFriend, streakFor, useFriends, weekMinutes } from '@/lib/friends';
 import type { Friend, FriendQuote, ShelfItem } from '@/lib/friends';
 import { badgeOf, titleFor } from '@/lib/growth';
+import { firstOf } from '@/lib/names';
 import { ago } from '@/ui/articles';
 import { RefCover } from '@/ui/diary';
 import { Flame } from '@/ui/flame';
@@ -20,6 +21,7 @@ import { LikedRow, likedRows } from '@/ui/likes';
 import { CheerButton, CommentButton, FriendFace, Reactions, openFriendBook } from '@/ui/friends';
 import { quotePlace } from '@/ui/quote';
 import { refTint } from '@/ui/refCover';
+import { useLive } from '@/ui/live';
 import { Stars } from '@/ui/log';
 import { openMenu } from '@/ui/menu';
 import { Rise, Tap, tick } from '@/ui/motion';
@@ -65,19 +67,18 @@ export default function FriendPage() {
     };
   }, [id, wantQuotes]);
 
-  useEffect(() => {
-    let live = true;
-    friendShelf(id)
-      .then((r) => live && setItems(r))
-      .catch(() => live && setFailed(true));
-    friendLikes(id).then(
-      (r) => live && setLikes(r),
-      () => {},
-    );
-    return () => {
-      live = false;
-    };
-  }, [id]);
+  // Asked again on coming back to the page: what they've since hidden goes, and what they've read comes.
+  useLive(
+    () => {
+      friendShelf(id).then(
+        (r) => (setItems(r), setFailed(false)),
+        () => setFailed(true),
+      );
+      friendLikes(id).then(setLikes, () => {});
+    },
+    id,
+    60_000,
+  );
 
   if (!f) {
     return (
@@ -97,7 +98,7 @@ export default function FriendPage() {
     .sort((a, b) => (open === 'read' ? (b.entry.finishedAt ?? 0) - (a.entry.finishedAt ?? 0) : b.entry.updatedAt - a.entry.updatedAt));
 
   const p = profileOf(f.id);
-  const short = f.name.split(' ')[0] || f.name;
+  const short = firstOf(f.name);
   // Their badges, the ones they wear first, then the latest.
   const won = Object.entries(p.badges?.won ?? {})
     .sort((a, b) => b[1] - a[1])
@@ -113,22 +114,35 @@ export default function FriendPage() {
       {
         icon: 'person-remove',
         label: 'Remove friend',
-        onPress: async () => {
-          try {
-            await removeFriend(f.id);
-            toast(`${f.name} is no longer a friend.`, undefined, 'person-remove');
-            router.back();
-          } catch {
-            toast('That didn’t go through. Try again in a moment.', undefined, 'cloud-off');
-          }
-        },
+        onPress: () =>
+          openMenu(
+            `Remove ${f.name}?`,
+            [
+              {
+                icon: 'person-remove',
+                label: `Remove ${short}`,
+                onPress: async () => {
+                  try {
+                    await removeFriend(f.id);
+                    toast(`${f.name} is no longer a friend.`, undefined, 'person-remove');
+                    router.back();
+                  } catch {
+                    toast('That didn’t go through. Try again in a moment.', undefined, 'cloud-off');
+                  }
+                },
+              },
+              { icon: 'close', label: 'Not now', onPress: () => {} },
+            ],
+            `Neither of you will see the other’s shelves, and what you’re reading together ends. ${short} isn’t told. To be friends again, one of you adds the other.`,
+          ),
       },
       ...(canReport() ? safetyItems({ person: f.id, kind: 'person' }, f.name, { report: `Report ${short}`, title: `Report ${f.name}` }, { blocked: () => router.back() }) : []),
     ]);
 
   const stats = [
     f.days ? { n: String(streak), label: 'day streak', flame: true } : null,
-    { n: String(f.readYear), label: f.readYear === 1 ? 'book this year' : 'books this year' },
+    // None may only mean they keep their shelves to themselves, so nothing is said of it.
+    f.readYear ? { n: String(f.readYear), label: f.readYear === 1 ? 'book this year' : 'books this year' } : null,
     f.days ? { n: String(weekMinutes(f.days)), label: 'min this week' } : null,
   ].filter((x): x is { n: string; label: string; flame?: boolean } => !!x);
 
@@ -168,7 +182,7 @@ export default function FriendPage() {
         </View>
       </Rise>
 
-      <Rise i={1} style={{ flexDirection: 'row', gap: 10, paddingHorizontal: GUTTER, marginTop: 20 }}>
+      <Rise i={1} style={{ flexDirection: 'row', gap: 10, paddingHorizontal: GUTTER, marginTop: stats.length ? 20 : 0 }}>
         {stats.map((x) => (
           <View key={x.label} style={{ flex: 1, backgroundColor: x.flame && streak ? C.flameSoft : C.card, borderWidth: 1, borderColor: C.line, borderRadius: R.card, paddingVertical: 14, alignItems: 'center', gap: 2 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
@@ -201,7 +215,7 @@ export default function FriendPage() {
       </Rise>
       <Rise i={2} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: GUTTER, marginTop: 12 }}>
         {SHELVES.map((s) => (
-          <Chip key={s.id} label={items ? `${s.short} · ${counts[s.id]}` : s.short} on={open === s.id} onPress={() => (tick(), setShelf(s.id), setChosen(true))} />
+          <Chip key={s.id} label={items?.length ? `${s.short} · ${counts[s.id]}` : s.short} on={open === s.id} onPress={() => (tick(), setShelf(s.id), setChosen(true))} />
         ))}
         <Chip label={quotes ? `Quotes · ${quotes.length}` : 'Quotes'} on={open === 'quotes'} onPress={() => (tick(), setShelf('quotes'), setChosen(true))} />
         {likes.length ? <Chip label={`Liked · ${likes.length}`} on={open === 'liked'} onPress={() => (tick(), setShelf('liked'), setChosen(true))} /> : null}
@@ -237,7 +251,7 @@ export default function FriendPage() {
           )
         ) : !items.length ? (
           <T v="body" color={C.ink2}>
-            {`${f.name} keeps their shelves to themselves.`}
+            {`Nothing to see on ${short}’s shelves yet.`}
           </T>
         ) : !shown.length ? (
           <T v="body" color={C.ink2}>

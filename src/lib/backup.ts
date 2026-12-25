@@ -15,7 +15,7 @@ import { deviceId } from './sync';
 const KEYS = ['diary', 'progress', 'positions', 'bookmarks', 'listening', 'pace', 'pod:following', 'pod:followedAt', 'pod:started', 'pod:known', 'articles', 'keyideas', 'profile', 'badges:seen', 'badges', 'favs', 'lists', 'likes', 'settings'];
 
 /** Settings that belong to this phone, not to the diary. */
-const PHONE_ONLY = ['lockOn', 'lockAfter', 'reminderOn', 'seenWhatsNew', 'opened', 'updateCheck'];
+const PHONE_ONLY = ['lockOn', 'lockAfter', 'reminderOn', 'friendNotes', 'seenWhatsNew', 'opened', 'updateCheck'];
 
 type Backup = { app: 'story-heart'; version: 1; at: number; /** The phone it was made on, whose minutes it holds. */ device?: string; data: Record<string, unknown> };
 
@@ -104,7 +104,7 @@ export async function restoreBackup(b: Backup) {
   for (const k of KEYS) {
     const v = b.data[k];
     if (v === undefined) continue;
-    // This phone's own settings (the lock, the reminder) stay as they are.
+    // This phone's own settings (the lock, the reminder, notes from friends) stay as they are.
     const value =
       k === 'settings'
         ? { ...(v as object), ...Object.fromEntries(PHONE_ONLY.filter((p) => p in keep).map((p) => [p, keep[p]])) }

@@ -14,6 +14,7 @@ import type { Friend, FriendEntry, FriendProfile, FriendQuote, Reaction, Rec, Re
 import { entry as diaryEntry, shelve, useDiary } from '@/lib/diary';
 import type { BookRef } from '@/lib/diary';
 import { badgeId, badgeOf, type Family } from '@/lib/growth';
+import { firstOf } from '@/lib/names';
 import { accountsOn, useSync, userId } from '@/lib/sync';
 
 import { ago } from './articles';
@@ -56,15 +57,22 @@ export function didLine(e: FriendEntry): string {
   return 'wants to read';
 }
 
-/** Where a friend's book leads: the free book's page when there is one, else nowhere new. */
+/** Where a friend's book leads: the free book's page when there is one, else the diary's page for it, where it can be shelved. */
 export function openFriendBook(router: ReturnType<typeof useRouter>, e: FriendEntry) {
   if (e.book.freeId && findBook(e.book.freeId)) router.push({ pathname: '/book/[id]', params: { id: e.book.freeId } });
+  else openRef(router, e.book);
 }
 
 /** The emoji on a friend's book, and a button to add yours. */
 export function Reactions({ owner, entryId, list, onLight = true }: { owner: string; entryId: string; list: Reaction[]; onLight?: boolean }) {
   const [shown, setShown] = useState(list);
   const [picking, setPicking] = useState(false);
+  // The five and the X stay on one line beside Comment: as tall as the rest of the row, and closer on a narrow phone.
+  // Where big text leaves too little for that, they take two lines at their full size.
+  const [room, setRoom] = useState(0);
+  const wraps = room > 0 && room < 30 + 5 * (26 + 2);
+  const gap = room && !wraps ? Math.max(2, Math.min(6, (room - 6 * 30) / 5)) : 6;
+  const size = room && !wraps ? Math.min(30, Math.floor((room - 30 - 5 * gap) / 5)) : 30;
   const [was, setWas] = useState(list);
   // A fresh list from the server replaces what's shown.
   if (was !== list) {
@@ -83,9 +91,9 @@ export function Reactions({ owner, entryId, list, onLight = true }: { owner: str
   };
   const ground = onLight ? C.band : C.card;
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
+    <View onLayout={(e) => setRoom(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', flexWrap: picking && !wraps ? 'nowrap' : 'wrap', alignItems: 'center', gap: picking ? gap : 6 }}>
       {picking
-        ? REACTIONS.map((e) => <PickEmoji key={e} emoji={e} on={shown.some((r) => r.mine && r.emoji === e)} onPress={() => pick(e)} />)
+        ? REACTIONS.map((e) => <PickEmoji key={e} emoji={e} size={size} on={shown.some((r) => r.mine && r.emoji === e)} onPress={() => pick(e)} />)
         : shown.map((r) => (
             <Tap
               key={r.emoji}
@@ -112,7 +120,7 @@ export function Reactions({ owner, entryId, list, onLight = true }: { owner: str
   );
 }
 
-function PickEmoji({ emoji, on, onPress }: { emoji: string; on: boolean; onPress: () => void }) {
+function PickEmoji({ emoji, size, on, onPress }: { emoji: string; size: number; on: boolean; onPress: () => void }) {
   const s = useSharedValue(0.4);
   useEffect(() => {
     s.set(withSpring(1, { damping: 11, stiffness: 260, reduceMotion: ReduceMotion.System }));
@@ -128,9 +136,12 @@ function PickEmoji({ emoji, on, onPress }: { emoji: string; on: boolean; onPress
         }}
         accessibilityRole="button"
         accessibilityLabel={`React ${emoji}`}
+        hitSlop={{ top: 8, bottom: 8 }}
         scale={0.85}
-        style={{ width: 36, height: 36, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.flameSoft : C.band }}>
-        <T style={{ fontSize: 20, lineHeight: 24 }}>{emoji}</T>
+        style={{ width: size, height: 30, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.flameSoft : C.band }}>
+        <T allowFontScaling={false} style={{ fontSize: 18, lineHeight: 23 }}>
+          {emoji}
+        </T>
       </Tap>
     </Animated.View>
   );
@@ -235,7 +246,7 @@ type Lately = { key: string; user: string; book: BookRef; at: number; entry?: Fr
 /** A badge a friend won, among them. */
 type Won = { key: string; user: string; at: number; badge: { family: Family; n: number; name: string } };
 
-const firstName = (f: Friend) => f.name.split(' ')[0] || f.name;
+const firstName = (f: Friend) => firstOf(f.name);
 
 /** What they did, in the two or three words that fit under a cover. */
 function shortDid(x: Lately): string {
@@ -553,7 +564,7 @@ export function BookFriends({ bookKey, flush }: { bookKey: string; flush?: boole
 
 // ---------- A book with friends: send it, read it together ----------
 
-const first = (name: string) => name.split(' ')[0] || name;
+const first = firstOf;
 const failed = () => toast('That didn’t go through. Check your connection and try again.', undefined, 'cloud-off');
 
 /** Choose one of your friends in a sheet. */
@@ -750,7 +761,7 @@ export function BookComments({ entryId }: { entryId: string }) {
         <T v="metaM">{n === 1 ? '1 comment' : `${n} comments`}</T>
         {last ? (
           <T v="meta" color={C.ink2} numberOfLines={2}>
-            {`${last.name.split(' ')[0]}: ${last.body}`}
+            {`${firstOf(last.name)}: ${last.body}`}
           </T>
         ) : null}
       </View>

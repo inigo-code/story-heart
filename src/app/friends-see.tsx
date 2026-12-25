@@ -2,6 +2,7 @@ import { View } from 'react-native';
 
 import { sharesOf, useFriends } from '@/lib/friends';
 import { setProfile, useProfile } from '@/lib/profile';
+import { touchedNow } from '@/lib/sync';
 import { tick } from '@/ui/motion';
 import { Group, Page, SwitchRow, T } from '@/ui/parts';
 import { C, GUTTER } from '@/ui/theme';
@@ -19,7 +20,7 @@ export default function FriendsSee() {
       </T>
       <Group style={{ marginTop: 18 }}>
         {sharesOf(more).map((s, i) => (
-          <SwitchRow key={s.id} value={sharing[s.id]} onChange={(on) => (tick(), setProfile({ sharing: { ...sharing, [s.id]: on } }))} label={s.title} style={{ gap: 14, paddingHorizontal: 16, paddingVertical: 14, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }}>
+          <SwitchRow key={s.id} value={sharing[s.id]} onChange={(on) => (tick(), setProfile({ sharing: { ...sharing, [s.id]: on } }), touchedNow())} label={s.title} style={{ gap: 14, paddingHorizontal: 16, paddingVertical: 14, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }}>
             <View style={{ flex: 1, gap: 2 }}>
               <T v="bodyM">{s.title}</T>
               <T v="meta" color={C.ink2}>

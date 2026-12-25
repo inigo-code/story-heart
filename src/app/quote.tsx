@@ -17,6 +17,7 @@ import { openMenu } from '@/ui/menu';
 import { tick } from '@/ui/motion';
 import { Button, Icon, KeyboardRoom, RoundButton, SwitchRow, T, useKeyboardReveal } from '@/ui/parts';
 import { friendsNow } from '@/lib/friends';
+import { touchedNow } from '@/lib/sync';
 import { QuoteStory } from '@/ui/quote';
 import { C, F, GUTTER, R, fontFor, hasTamil, inputFont } from '@/ui/theme';
 import { toast } from '@/ui/toast';
@@ -105,6 +106,8 @@ export default function QuotePage() {
     if (!book || !text.trim()) return;
     tick();
     saveQuote({ ...old, id: old?.id, bookKey: book.key, book, text, page, note, color: old?.cfi ? color : old?.color, shared: shared || undefined });
+    // Shared or taken back, friends see it so at once.
+    if (shared !== !!old?.shared) touchedNow();
     toast(old ? 'Quote saved' : 'Kept in Quotes', undefined, 'format-quote');
     back();
   };

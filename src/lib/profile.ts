@@ -167,9 +167,3 @@ onSynced(() => {
   sendPhoto().catch(() => {});
 });
 
-/** The first letters of a name, for a face with no photo. */
-export function initials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (!parts.length) return '';
-  return [...(parts[0] ?? '')][0]!.toUpperCase() + (parts.length > 1 ? [...(parts[parts.length - 1] ?? '')][0]!.toUpperCase() : '');
-}

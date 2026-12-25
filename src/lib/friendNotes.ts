@@ -3,6 +3,7 @@ import * as TaskManager from 'expo-task-manager';
 import { Platform } from 'react-native';
 
 import { cheerFor } from './growth';
+import { NAMELESS, firstOf } from './names';
 import { pushed, syncPush } from './push';
 import { settings } from './settings';
 import { storage } from './storage';
@@ -47,8 +48,8 @@ export async function checkFriends(): Promise<void> {
   const since = Math.max(t.at, lastSeen());
   const news = newsOf(friendsState()).filter((n) => (n.kind === 'circle' ? !t.asks?.includes(n.circle.id) : n.at > since));
   if (!news.length) return;
-  const name = (id: string) => friendsState().friends.find((f) => f.id === id)?.name.split(' ')[0] || 'A friend';
-  const who = (n: (typeof news)[number]) => (n.kind === 'comment' ? n.comment.name.split(' ')[0]! : n.kind === 'ask' ? n.ask.name : name(n.user));
+  const name = (id: string) => firstOf(friendsState().friends.find((f) => f.id === id)?.name || NAMELESS);
+  const who = (n: (typeof news)[number]) => (n.kind === 'comment' ? firstOf(n.comment.name) : n.kind === 'ask' ? n.ask.name : name(n.user));
   const line = (n: (typeof news)[number]): string => {
     switch (n.kind) {
       case 'react':
@@ -67,6 +68,8 @@ export async function checkFriends(): Promise<void> {
         return n.about === 'hello' ? `${name(n.user)} says hello` : `${name(n.user)} cheered ${cheerFor(n.about)}`;
       case 'ask':
         return `${n.ask.name} asks to be friends`;
+      case 'joined':
+        return `${name(n.user)} is your friend now`;
     }
   };
   // The lock screen stays plain when the reader keeps it so (the reminder's choice, and always under App lock).

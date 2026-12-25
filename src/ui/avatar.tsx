@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { initials } from '@/lib/profile';
+import { initials } from '@/lib/names';
 
 import { Icon, T } from './parts';
 import { C, F, fontFor } from './theme';

@@ -21,7 +21,7 @@ await db.exec(`
   create table storage.objects (bucket_id text, name text); alter table storage.objects enable row level security;
   create function storage.foldername(name text) returns text[] language sql immutable as $$ select string_to_array(name, '/') $$;`);
 // Twice: every file says it's safe to run again.
-for (let k = 0; k < 2; k++) for (const f of ['schema.sql', 'friends.sql', 'friends2.sql', 'sync2.sql', 'friends3.sql', 'friends4.sql', 'friends5.sql', 'friends6.sql', 'premium.sql']) await db.exec(fs.readFileSync(path.join(root, 'supabase', f), 'utf8')).catch((e) => { console.error(f, e.message); process.exit(1); });
+for (let k = 0; k < 2; k++) for (const f of ['schema.sql', 'friends.sql', 'friends2.sql', 'sync2.sql', 'friends3.sql', 'friends4.sql', 'friends5.sql', 'friends6.sql', 'friends7.sql', 'premium.sql']) await db.exec(fs.readFileSync(path.join(root, 'supabase', f), 'utf8')).catch((e) => { console.error(f, e.message); process.exit(1); });
 
 const U = Object.fromEntries('abcdz'.split('').map((c, i) => [c, `0000000${i + 1}-0000-4000-8000-000000000000`]));
 for (const id of Object.values(U)) await db.query('insert into auth.users values ($1)', [id]);
@@ -122,6 +122,13 @@ await share(true); let ls = await likesOf('a'); assert.deepEqual(ls.map((x) => x
 assert.deepEqual(await likesOf('z'), []); assert.deepEqual(await likesOf('b', 'a'), []); assert.deepEqual(await likesOf('a', 'z'), []); await no(as(null, `select * from public.friend_likes($1)`, [U.b]), 'permission'); assert.equal((await likesOf('a', 'b', { max_rows: 1 })).length, 1); assert.equal((await likesOf('a', 'b', { max_rows: -4 })).length, 0); ok('likes: nobody else does');
 for (const [i, junk] of [[], 'x', { book: 'x' }, { book: { key: 'q' } }, { book: null, at: 'soon' }].entries()) await put('b', 'prefs', `like:j${i}`, JSON.stringify(junk)); await put('b', 'prefs', 'like:odd', { book: book('odd'), at: 1.5e30 }); assert.equal((await likesOf('a')).length, 4); await as('b', `update public.records set removed = true, modified_at = ${Date.now() + 500} where user_id = $1 and kind = 'prefs' and id in ('like:k2', 'like:odd')`, [U.b]); assert.deepEqual((await likesOf('a')).map((x) => x.key), ['k1', 'k3']); ok('likes: a heart taken back goes, and odd records break nothing');
 await share(false); assert.deepEqual(await likesOf('a'), []); await share(true); await fn('a', 'block_person', { person: U.b }); assert.deepEqual([await likesOf('a'), await likesOf('b', 'a')], [[], []]); ok('likes: switched off or blocked, they are gone'); await fn('a', 'unblock_person', { person: U.b }); await fn('a', 'redeem_invite', { invite: await code('b') });
+
+// friends7: a new friend, and a yes to reading together (z has no friends yet)
+await db.exec('truncate public.push_told'); for (const c of 'abz') await fn(c, 'save_push_token', { token: T(c), plain: false }); await sent(); const zCode = await code('z');
+await fn('a', 'redeem_invite', { invite: zCode }); s = await sent(); assert.deepEqual(s.map((x) => [x.to, x.title, x.body, x.data]), [[T('z'), 'A', 'Is your friend now', { to: 'friends' }]]); await fn('a', 'redeem_invite', { invite: zCode }); assert.deepEqual(await sent(), []); ok('news: whose code was used hears of the new friend, once, and not the one who used it');
+await fn('a', 'ask_read_together', { friend: U.b, book: book('k7') }); await sent(); const pair = (await db.query(`select id from public.read_together where book_key = 'k7' and status = 'asked'`)).rows[0].id; await no(as('b', `select public.friend_yes()`), 'permission');
+await fn('b', 'answer_read_together', { pair, accept: true }); s = await sent(); assert.deepEqual(s.map((x) => [x.to, x.body]), [[T('a'), 'Is reading Book k7 with you']]); await fn('b', 'end_read_together', { pair }); assert.deepEqual(await sent(), []); ok('news: a yes to reading together reaches whoever asked, and an end says nothing');
+await fn('a', 'remove_friend', { friend: U.z }); for (const c of 'abz') await fn(c, 'drop_push_token', { token: T(c) }); await sent();
 
 // sync2: a phone with a wrong date
 const far = Date.now() + 400 * 86400000; const row = async () => (await as('d', `select data ->> 'v' as v, modified_at from public.records where id = 'w'`))[0];
