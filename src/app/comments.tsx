@@ -12,7 +12,7 @@ import type { Comment } from '@/lib/friends';
 import { firstOf } from '@/lib/names';
 import { useProfile } from '@/lib/profile';
 import { userId } from '@/lib/sync';
-import { ago } from '@/ui/articles';
+import { agoAlone } from '@/ui/articles';
 import { Avatar } from '@/ui/avatar';
 import { FriendFace, Reactions } from '@/ui/friends';
 import { useLive } from '@/ui/live';
@@ -174,7 +174,7 @@ export default function Comments() {
                       {you ? 'You' : c.name}
                     </T>
                     <T v="small" color={C.mute}>
-                      {ago(Date.parse(c.at))}
+                      {agoAlone(Date.parse(c.at))}
                     </T>
                   </View>
                   <T v="body" selectable>

@@ -610,12 +610,19 @@ export function readTogether(book: BookRef, skip: string[] = []) {
   );
 }
 
+/** Whether there's a friend left to ask to read this book with you. Not while a friend's own ask waits on the page: its
+ * answer says Read together too. */
+function canAskTogether(book: BookRef) {
+  const on = togetherOn(book.key);
+  return !on.some((t) => t.status === 'asked' && !t.askedByMe) && friendsNow().some((f) => !on.some((t) => t.partner === f.id));
+}
+
 /** The two lines for the book's More menu, when there are friends. */
 export function friendItems(book: BookRef) {
   if (!friendsNow().length) return [];
   return [
     { icon: 'send' as const, label: 'Send to a friend', onPress: () => sendToFriend(book) },
-    { icon: 'group-add' as const, label: 'Read it with a friend', onPress: () => readTogether(book, togetherOn(book.key).map((t) => t.partner)) },
+    ...(canAskTogether(book) ? [{ icon: 'group-add' as const, label: 'Read it with a friend', onPress: () => readTogether(book, togetherOn(book.key).map((t) => t.partner)) }] : []),
   ];
 }
 
@@ -691,7 +698,7 @@ export function FriendButtons({ book }: { book: BookRef }) {
   return (
     <View style={{ flexDirection: 'row', gap: 10, marginBottom: 22 }}>
       <Button small kind="outline" icon="send" label="Send to a friend" style={{ flex: 1 }} onPress={() => (tick(), sendToFriend(book))} />
-      <Button small kind="outline" icon="group-add" label="Read together" style={{ flex: 1 }} onPress={() => (tick(), readTogether(book, togetherOn(book.key).map((t) => t.partner)))} />
+      {canAskTogether(book) ? <Button small kind="outline" icon="group-add" label="Read together" style={{ flex: 1 }} onPress={() => (tick(), readTogether(book, togetherOn(book.key).map((t) => t.partner)))} /> : null}
     </View>
   );
 }

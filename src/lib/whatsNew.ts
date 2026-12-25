@@ -6,8 +6,9 @@ import { sellsPremium } from './extras';
 import { canPush } from './push';
 
 export const WHATS_NEW = {
-  id: 48,
+  id: 49,
   lines: [
+    'Small fixes with friends: a time reads “just now” in full, and Read together shows once on a book’s page while a friend’s ask waits for your answer. The note that a new version is ready waits until you’ve read the line that opens the app.',
     'Big illustrated books open much faster, NASA’s among them, and so do large books of your own.',
     '19 picture books from Book Dash in South Africa, in English: a sloth who wants a branch of his own, a hen who means to fly, and the true stories of Wangari Maathai and Graça Machel. Two new Little libraries hold them.',
     'Seven of NASA’s own books, full of pictures: Earth as Art, Earth at Night, and five from the Hubble team on planets, stars, galaxies and the dark universe. Look for Earth and the universe among the Little libraries.',

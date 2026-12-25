@@ -11,7 +11,7 @@ import type { Reply } from '@/lib/friends';
 import { firstOf } from '@/lib/names';
 import { useProfile } from '@/lib/profile';
 import { userId } from '@/lib/sync';
-import { ago } from '@/ui/articles';
+import { agoAlone } from '@/ui/articles';
 import { Avatar } from '@/ui/avatar';
 import { RefCover } from '@/ui/refCover';
 import { FriendFace } from '@/ui/friends';
@@ -151,7 +151,7 @@ export default function Thread() {
                     {r.body}
                   </T>
                   <T v="small" color={you ? C.onInk : C.mute} style={{ opacity: you ? 0.7 : 1 }}>
-                    {ago(Date.parse(r.at))}
+                    {agoAlone(Date.parse(r.at))}
                   </T>
                 </View>
               </Tap>

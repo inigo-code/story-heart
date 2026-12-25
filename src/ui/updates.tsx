@@ -8,6 +8,7 @@ import { whatsNewWaits } from '@/lib/whatsNew';
 
 import { SheetBackdrop, SheetModal, SheetPressable } from './motion';
 import { Button, T } from './parts';
+import { useLineOpen } from './storyLines';
 import { C, R } from './theme';
 
 // Over-the-air updates (eas update), as in the other Heart Apps. Only real builds receive them. expo-updates never
@@ -33,6 +34,7 @@ const AGAIN = [5000, 20000, 60000];
 export function UpdatePrompt() {
   const s = useSettings();
   const u = Updates.useUpdates();
+  const lineOpen = useLineOpen();
   const [dismissed, setDismissed] = useState(false);
   const [restarting, setRestarting] = useState(false);
 
@@ -67,8 +69,8 @@ export function UpdatePrompt() {
   if (!updatesOn) return null;
   const later = () => setDismissed(true);
   return (
-    // Never over What's new while it's being read.
-    <SheetModal visible={u.isUpdatePending && !dismissed && !whatsNewWaits(s)} onRequestClose={later}>
+    // Never over What's new or the opening line while it's being read.
+    <SheetModal visible={u.isUpdatePending && !dismissed && !lineOpen && !whatsNewWaits(s)} onRequestClose={later}>
       <SheetBackdrop onPress={later} accessibilityLabel="Later">
         <SheetPressable style={{ backgroundColor: C.page, borderTopLeftRadius: R.hero, borderTopRightRadius: R.hero, padding: 24, paddingBottom: 40, gap: 14 }}>
           <View style={{ alignSelf: 'center', width: 36, height: 4, borderRadius: R.pill, backgroundColor: C.line, marginBottom: 6 }} />

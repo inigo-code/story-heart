@@ -16,7 +16,7 @@ import { useProfile } from '@/lib/profile';
 import { useProgress } from '@/lib/progress';
 import { userId } from '@/lib/sync';
 
-import { ago } from './articles';
+import { ago, agoAlone } from './articles';
 import { Avatar } from './avatar';
 import { RefCover } from './refCover';
 import { FriendFace } from './friends';
@@ -405,7 +405,7 @@ export function NewsRow({ n, fresh, title }: { n: News; fresh: boolean; title: (
       </T>
       {fresh ? <View style={{ width: 8, height: 8, borderRadius: R.pill, backgroundColor: C.flame }} accessibilityLabel="New" /> : null}
       <T v="small" color={C.mute}>
-        {ago(n.at)}
+        {agoAlone(n.at)}
       </T>
     </Tap>
   );

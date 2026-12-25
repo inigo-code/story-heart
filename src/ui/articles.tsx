@@ -28,6 +28,10 @@ export function ago(at: number) {
   return d < 7 ? `${d}d ago` : new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: new Date(at).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
 }
 
+/** The same, standing by itself in a row: with a hair of room after it, or Android measures "just now" a touch too narrow
+ * and drops its last word. */
+export const agoAlone = (at: number) => (at ? `${ago(at)}\u200a` : '');
+
 /** Open an article in the reader, or, when its page hasn't come, try again and say so. */
 export async function openArticle(router: ReturnType<typeof useRouter>, a: Article) {
   tick();

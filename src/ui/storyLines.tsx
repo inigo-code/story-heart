@@ -118,8 +118,8 @@ function closeLine() {
 }
 
 /** Mounted once at the root, with the other sheets. */
-export function LineSheetHost() {
-  const { open: o, leaving } = useSyncExternalStore(
+const useLineSheet = () =>
+  useSyncExternalStore(
     (f) => {
       listeners.add(f);
       return () => listeners.delete(f);
@@ -127,6 +127,12 @@ export function LineSheetHost() {
     () => state,
     () => state,
   );
+
+/** Whether a line's sheet is up: another sheet waits for it. */
+export const useLineOpen = () => !!useLineSheet().open;
+
+export function LineSheetHost() {
+  const { open: o, leaving } = useLineSheet();
   return (
     <SheetModal visible={!!o} onRequestClose={closeLine}>
       <SheetBackdrop onPress={closeLine} accessibilityLabel="Close" leaving={leaving} pointerEvents={leaving ? 'none' : 'auto'}>
