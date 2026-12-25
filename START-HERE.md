@@ -14,7 +14,7 @@ sale in the Play copy since What's new 40.
 
 ## Where it stands (2026-12-25)
 
-- **Version, 2026-12-25:** 1.0.5 (versionCode 14, What's new 47, commit `f6a975b`, runtime `570cb695223942f396e4be631c2931edf56c24f5`) is the latest native build, made on this PC in `D:\shp` and put on Play's closed test (track `alpha`) that day with Inigo's yes. It isn't on GitHub or F-Droid. Build notes: HANDOFF.md, top of Open work.
+- **Version, 2026-12-25:** 1.0.5 (versionCode 14, What's new 47, commit `f6a975b`, runtime `570cb695223942f396e4be631c2931edf56c24f5`) is the latest native build, made on this PC in `D:\shp` and put on Play's closed test (track `alpha`) that day with Inigo's yes. It isn't on GitHub or F-Droid. Over the air, all six runtimes in `ota-apps.json` have What's new 48 (`555895c`, sent the same day). Build notes: HANDOFF.md, top of Open work.
 - **Before it:** 1.0.4 (versionCode 13, What's new 35), made on this PC in `C:\shp` from commit `7779dc5` on
   2026-12-23, runtime `cc65938e`. Its APK is on GitHub (`v1.0.4`, latest) and in the F-Droid repo; its bundle, `dist\storyheart-1.0.4.aab`, stayed on
   Play's internal test; 1.0.5 took its place on the closed test.
