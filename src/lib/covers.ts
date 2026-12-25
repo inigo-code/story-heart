@@ -1,5 +1,6 @@
 import { BUNDLED } from './coverFiles';
 import comicCovers from './comicCovers.json';
+import nasa from './nasaBooks.json';
 import pictureCovers from './pictureCovers.json';
 import data from './realCovers.json';
 import tamilCovers from './tamilCovers.json';
@@ -14,11 +15,11 @@ import tamilCovers from './tamilCovers.json';
 // The picture books (catalog.ts) have covers of their own, made from each book's cover picture and served from the same
 // folder; pictureCovers.json holds each one's ground colour. So are the modern Tamil books' own covers (tamilCovers.json,
 // make_covers.py tamil): small copies, as the Internet Archive takes many seconds to send one; and the comics'
-// (comicCovers.json, make_comics.py).
+// (comicCovers.json, make_comics.py), and NASA's books' (nasaBooks.json, make_nasa.py).
 
 type Row = [file: string, tone: string, painting: string, painter: string];
 const COVERS = data.covers as unknown as Record<string, Row>;
-const OWN = { ...pictureCovers, ...tamilCovers, ...comicCovers } as Record<string, string>;
+const OWN = { ...pictureCovers, ...tamilCovers, ...comicCovers, ...Object.fromEntries(nasa.books.map((b) => [b.id, b.tone])) } as Record<string, string>;
 
 /** The address covers had before they moved to the app's own site; diaries kept then still hold it. */
 const OLD = 'https://standardebooks.org/images/covers/';

@@ -9,6 +9,7 @@ export const WHATS_NEW = {
   id: 47,
   lines: [
     '19 picture books from Book Dash in South Africa, in English: a sloth who wants a branch of his own, a hen who means to fly, and the true stories of Wangari Maathai and Graça Machel. Two new Little libraries hold them.',
+    'Seven of NASA’s own books, full of pictures: Earth as Art, Earth at Night, and five from the Hubble team on planets, stars, galaxies and the dark universe. Look for Earth and the universe among the Little libraries.',
     'Your diary is safer: if the phone can’t read it for a moment, Story Heart waits and tries again, and keeps a spare copy from the day before.',
     '52 more children’s picture books, each in English and Tamil, 202 in all. Six new Little libraries bring them together: books about school, cats and dogs, tall tales and more.',
     'More comics open while they come, among them MiniFantasyTheater and all of Pepper&Carrot.',

@@ -1,0 +1,75 @@
+{
+ "base": "https://github.com/inigo-code/story-heart/releases/download/picture-books/",
+ "books": [
+  {
+   "id": "nasa-earth-as-art",
+   "title": "Earth as Art",
+   "author": "NASA",
+   "year": "2012",
+   "parts": "149 pictures",
+   "about": "Seventy-five views of Earth from satellites, chosen because they’re beautiful: dunes, glaciers, river deltas and clouds, each with a few lines on what you’re looking at.",
+   "size": 23845,
+   "tone": "#2E5A2B"
+  },
+  {
+   "id": "nasa-earth-at-night",
+   "title": "Earth at Night",
+   "author": "NASA",
+   "year": "2019",
+   "parts": "202 pictures",
+   "about": "Our planet after dark, seen from space: city lights, auroras, fires, storms and fishing boats, and what scientists learn from every glow.",
+   "size": 16073,
+   "tone": "#2B2A3F"
+  },
+  {
+   "id": "nasa-hubble-focus-our-amazing-solar-system",
+   "title": "Our Amazing Solar System",
+   "author": "NASA’s Hubble team",
+   "year": "2017",
+   "parts": "56 pictures",
+   "about": "What Hubble has seen close to home: storms on Jupiter, seas under the ice of far moons, and comets breaking apart.",
+   "size": 2265,
+   "tone": "#8A5A3A"
+  },
+  {
+   "id": "nasa-hubble-focus-galaxies-through-space-and-time",
+   "title": "Galaxies through Space and Time",
+   "author": "NASA’s Hubble team",
+   "year": "2019",
+   "parts": "33 pictures",
+   "about": "From the Milky Way next door to the first small galaxies in a young universe, and how Hubble looks so far back.",
+   "size": 4228,
+   "tone": "#4A3B3F"
+  },
+  {
+   "id": "nasa-hubble-focus-the-lives-of-stars",
+   "title": "The Lives of Stars",
+   "author": "NASA’s Hubble team",
+   "year": "2020",
+   "parts": "45 pictures",
+   "about": "How stars are born in clouds of dust, how they live, and the many ways they die, told through Hubble’s pictures.",
+   "size": 3827,
+   "tone": "#7A2B1E"
+  },
+  {
+   "id": "nasa-hubble-focus-strange-new-worlds",
+   "title": "Strange New Worlds",
+   "author": "NASA’s Hubble team",
+   "year": "2022",
+   "parts": "43 pictures",
+   "about": "Planets around other suns: one black as asphalt, some boiling away, and a few that might be a little like ours.",
+   "size": 1089,
+   "tone": "#7A4A30"
+  },
+  {
+   "id": "nasa-hubble-focus-dark-universe",
+   "title": "Dark Universe",
+   "author": "NASA’s Hubble team",
+   "year": "2024",
+   "parts": "27 pictures",
+   "about": "Most of the universe can’t be seen at all. How astronomers track dark matter and dark energy by what they do to everything else.",
+   "size": 1735,
+   "tone": "#1F3E63"
+  }
+ ]
+}

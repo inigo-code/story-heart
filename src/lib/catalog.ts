@@ -4,6 +4,7 @@ import { artFor } from '@/ui/cover';
 import { articleBook } from './articles';
 import { realCover } from './covers';
 import { mineBook } from './mybooks';
+import nasa from './nasaBooks.json';
 import { inQuiet } from './start';
 
 // A first, hand-picked shelf of the free library: real public-domain and nationalised books for every kind of reader,
@@ -84,6 +85,25 @@ const PG_PICTURES_MAX_KB = 2048;
 /** A hand-picked book: `plain` when its edition with pictures is over PG_PICTURES_MAX_KB (checked 2026-12-04). */
 const pg = (n: number, plain = false) => pgEpub(n, plain);
 /** Gutenberg's books are public domain where Story Heart offers them; the files carry the Project Gutenberg License. */
+/** NASA's own science books, set again for a phone (tools/library/make_nasa.py). */
+const NASA: Book[] = nasa.books.map((b) => ({
+  id: b.id,
+  title: b.title,
+  author: b.author,
+  lang: 'en',
+  year: b.year,
+  parts: b.parts,
+  about: b.about,
+  kind: 'Science, in pictures',
+  source: 'NASA',
+  licence: 'NASA’s own work, free of copyright. NASA hasn’t endorsed this app',
+  tags: ['Science & nature'],
+  art: { bg: b.tone, fg: '#FFFFFF', kind: 'dots' },
+  cover: realCover(b.id),
+  epub: `${nasa.base}${b.id}.epub`,
+  size: b.size,
+}));
+
 const PG_LICENCE = 'Public domain, with the Project Gutenberg License';
 // Tamil Wikisource's books download from Wikisource's own EPUB export, built from the proofread page with its credits
 // (ws-export.wmcloud.org, run by Wikimedia volunteers on Wikimedia Cloud).
@@ -440,6 +460,7 @@ export const BOOKS: Book[] = [
     epub: wsEpub('சிலப்பதிகாரம்'),
     art: { bg: '#B23A48', fg: '#FFE3C4', kind: 'petals' },
   },
+  ...NASA,
 ];
 
 // LibriVox's recordings of the library's books (tools/library/make_librivox.py): `pg:<number>` or `id:<hand-picked id>`.
@@ -996,6 +1017,7 @@ export type Collection = { id: string; lang: Lang; title: string; line: string; 
 // In an order that mixes them (picture books and the rest by turns, no two alike near each other), so any few in a row differ: Home and Library show six at a time (todaysLibraries). In
 // each, books whose designed covers share a colour stand apart, as two alike side by side read as one book twice.
 export const COLLECTIONS: Collection[] = [
+  { id: 'universe', lang: 'en', title: 'Earth and the universe', line: 'NASA’s own books, from city lights to black skies full of galaxies', books: ['nasa-earth-as-art', 'nasa-earth-at-night', 'nasa-hubble-focus-our-amazing-solar-system', 'nasa-hubble-focus-galaxies-through-space-and-time', 'nasa-hubble-focus-the-lives-of-stars', 'nasa-hubble-focus-strange-new-worlds', 'nasa-hubble-focus-dark-universe'] },
   { id: 'south-africa-pictures', lang: 'en', title: 'Picture books from South Africa', line: 'A picnic with a donkey, a sleepy sloth and a runaway cat', books: ['pb-en-bd-a-beautiful-day', 'pb-en-bd-sleepy-mr-sloth', 'pb-en-bd-come-back-cat', 'pb-en-bd-bathtub-safari', 'pb-en-bd-tortoise-finds-his-home', 'pb-en-bd-what-if', 'pb-en-bd-how-about-you', 'pb-en-bd-londi-the-dreaming-girl', 'pb-en-bd-i-will-help-you'] },
   { id: 'mysteries', lang: 'en', title: 'Mysteries and adventures', line: 'Baker Street, the moor and the high seas', books: ['sherlock-holmes', 'hound-of-the-baskervilles', 'treasure-island', 'pg-244', 'pg-2097', 'pg-155', 'pg-204', 'pg-558', 'pg-103'] },
   { id: 'laugh-pictures-2', lang: 'en', title: 'More picture books to laugh at', line: 'A lion on holiday and a king who can’t sleep', books: ['pb-en-lion-on-the-loose', 'pb-en-tok-tok', 'pb-en-kaakaasaurus', 'pb-en-vegetables-came-to-school', 'pb-en-boink-mystery', 'pb-en-grandpa-fish', 'pb-en-a-perfect-match', 'pb-en-lazy-mama', 'pb-en-whats-cooking'] },

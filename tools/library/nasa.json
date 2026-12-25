@@ -1,0 +1,142 @@
+{
+ "books": {
+  "earth-as-art": {
+   "title": "Earth as Art",
+   "by": "NASA",
+   "year": "2012",
+   "about": "Seventy-five views of Earth from satellites, chosen because they’re beautiful: dunes, glaciers, river deltas and clouds, each with a few lines on what you’re looking at.",
+   "from": "https://www.nasa.gov/ebooks/earth-as-art/",
+   "without": [
+    "Earth-as-Art-front-cover.png",
+    "1.jpg",
+    "Earth_as_ArtA1.png",
+    "Earth_as_ArtA1-1.png",
+    "2.jpg",
+    "3.jpg",
+    "4.jpg",
+    "7.jpg",
+    "85.jpg",
+    "87.jpg",
+    "89.jpg",
+    "90.jpg"
+   ],
+   "cover": {
+    "pic": "bombetoka.jpg",
+    "x": 0.2,
+    "fg": "#FFFFFF",
+    "tone": "#2E5A2B"
+   },
+   "plates": "map_",
+   "names": {
+    "Central Asia": "Tibetan Plateau"
+   }
+  },
+  "earth-at-night": {
+   "title": "Earth at Night",
+   "by": "NASA",
+   "year": "2019",
+   "about": "Our planet after dark, seen from space: city lights, auroras, fires, storms and fishing boats, and what scientists learn from every glow.",
+   "from": "https://www.nasa.gov/ebooks/earth-at-night/",
+   "cover": {
+    "pic": "Ireland-UK_ISS.jpg",
+    "x": 0.33,
+    "fg": "#FFD98A",
+    "tone": "#2B2A3F"
+   }
+  },
+  "hubble-focus-our-amazing-solar-system": {
+   "title": "Our Amazing Solar System",
+   "by": "NASA’s Hubble team",
+   "year": "2017",
+   "about": "What Hubble has seen close to home: storms on Jupiter, seas under the ice of far moons, and comets breaking apart.",
+   "from": "https://science.nasa.gov/mission/hubble/multimedia/e-books/hubble-focus-our-amazing-solar-system/",
+   "starts": {
+    "HubbleFocusOurAmazingSolarSystem-1.xhtml": "Introduction",
+    "HubbleFocusOurAmazingSolarSystem-2.xhtml": "Solar system exploration from antiquity to Hubble",
+    "HubbleFocusOurAmazingSolarSystem-3.xhtml": "Chapter 1: Weather on the Planets",
+    "HubbleFocusOurAmazingSolarSystem-5.xhtml": "Chapter 2: Potentially Habitable Moons",
+    "HubbleFocusOurAmazingSolarSystem-6.xhtml": "Chapter 3: Major Surprises Among the Minor Bodies",
+    "HubbleFocusOurAmazingSolarSystem-8.xhtml": "Summary",
+    "HubbleFocusOurAmazingSolarSystem-9.xhtml": "",
+    "HubbleFocusOurAmazingSolarSystem-10.xhtml": "",
+    "HubbleFocusOurAmazingSolarSystem-11.xhtml": "Credits"
+   },
+   "without": [
+    "Intro.jpg",
+    "BackgroundIntro.jpg",
+    "WeatherIntro.jpg",
+    "MoonsIntro.jpg",
+    "MinorBodies.jpg",
+    "HubbleenderBlue.png"
+   ],
+   "cover": {
+    "pic": "Jupiter2014.jpg",
+    "x": 0.15,
+    "h": 700,
+    "y": 300,
+    "fg": "#FFE2B8",
+    "tone": "#8A5A3A"
+   }
+  },
+  "hubble-focus-galaxies-through-space-and-time": {
+   "title": "Galaxies through Space and Time",
+   "by": "NASA’s Hubble team",
+   "year": "2019",
+   "about": "From the Milky Way next door to the first small galaxies in a young universe, and how Hubble looks so far back.",
+   "from": "https://science.nasa.gov/mission/hubble/multimedia/e-books/hubble-focus-galaxies-through-space-and-time/",
+   "names": {
+    "Our Galactic Neighborhood": "Chapter 1: Our Galactic Neighborhood",
+    "Intriguing Galaxies across the Universe": "Chapter 2: Intriguing Galaxies across the Universe",
+    "CHAPTER 3: The Farthest Galaxies": "Chapter 3: The Farthest Galaxies"
+   },
+   "cover": {
+    "pic": "NCG3344.jpg",
+    "x": 0.102,
+    "fg": "#FFFFFF",
+    "tone": "#4A3B3F"
+   }
+  },
+  "hubble-focus-the-lives-of-stars": {
+   "title": "The Lives of Stars",
+   "by": "NASA’s Hubble team",
+   "year": "2020",
+   "about": "How stars are born in clouds of dust, how they live, and the many ways they die, told through Hubble’s pictures.",
+   "from": "https://science.nasa.gov/mission/hubble/multimedia/e-books/hubble-focus-the-lives-of-stars/",
+   "cover": {
+    "pic": "image03.jpeg",
+    "x": 0.391,
+    "fg": "#FFFFFF",
+    "tone": "#7A2B1E"
+   }
+  },
+  "hubble-focus-strange-new-worlds": {
+   "title": "Strange New Worlds",
+   "by": "NASA’s Hubble team",
+   "year": "2022",
+   "about": "Planets around other suns: one black as asphalt, some boiling away, and a few that might be a little like ours.",
+   "from": "https://science.nasa.gov/mission/hubble/multimedia/e-books/hubble-focus-strange-new-worlds/",
+   "cover": {
+    "pic": "15.jpg",
+    "x": 0.259,
+    "fg": "#FFE9D2",
+    "tone": "#7A4A30"
+   }
+  },
+  "hubble-focus-dark-universe": {
+   "title": "Dark Universe",
+   "by": "NASA’s Hubble team",
+   "year": "2024",
+   "about": "Most of the universe can’t be seen at all. How astronomers track dark matter and dark energy by what they do to everything else.",
+   "from": "https://science.nasa.gov/mission/hubble/multimedia/e-books/hubble-focus-dark-universe/",
+   "cover": {
+    "pic": "23.jpg",
+    "x": 0.22,
+    "fg": "#DDEBFF",
+    "tone": "#1F3E63"
+   },
+   "without": [
+    "37.jpg"
+   ]
+  }
+ }
+}

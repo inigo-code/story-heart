@@ -20,6 +20,7 @@ const BUILT_IN: { icon: IconName; name: string; line: string }[] = [
   { icon: 'headphones', name: 'LibriVox', line: 'Free audiobooks read by volunteers' },
   { icon: 'image', name: 'StoryWeaver', line: 'Pratham Books’ children’s picture books, in English and Tamil, CC BY 4.0' },
   { icon: 'image', name: 'Book Dash', line: 'Children’s picture books made in South Africa, CC BY 4.0' },
+  { icon: 'image', name: 'NASA', line: 'Its own science books and comics, free of copyright' },
   { icon: 'view-day', name: 'Pepper&Carrot', line: 'David Revoy’s webcomic, in English and Tamil, CC BY 4.0' },
 ];
 

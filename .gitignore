@@ -34,3 +34,4 @@ tools/library/freetamil-cache.json
 !/tools/library/comics-work/*.py
 !/tools/library/comics-work/picks.json
 !/tools/library/comics-work/ia-series.json
+/tools/library/nasa-work/
