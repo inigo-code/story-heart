@@ -4,9 +4,9 @@
 
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { cancelAnimation, Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import Svg from 'react-native-svg';
 
 import { downloadEpisode, episodeKey, episodePlayable, heardOf, playEpisode, queueEpisode, removeEpisode, useEpisodes } from '@/lib/episodes';
@@ -15,6 +15,7 @@ import { following, setFollowing, sized, type Episode, type Show } from '@/lib/p
 
 import { Shapes, artFor, tintOf } from './cover';
 import { Flame } from './flame';
+import { useWhileSeen } from './live';
 import { openMenu } from './menu';
 import { Tap, TapCard, tick } from './motion';
 import { Icon, T } from './parts';
@@ -97,7 +98,7 @@ export function Artwork({ show, size }: { show: Pick<Show, 'title' | 'image'>; s
 /** A soft block that shimmers while a list loads; a step stronger `onCard`, whose ground is nearer its colour. */
 export function Shimmer({ width, height, radius = 12, onCard }: { width: number | `${number}%`; height: number; radius?: number; onCard?: boolean }) {
   const t = useSharedValue(0);
-  useEffect(() => {
+  const start = useCallback(() => {
     t.set(
       withRepeat(
         withTiming(1, {
@@ -109,7 +110,9 @@ export function Shimmer({ width, height, radius = 12, onCard }: { width: number 
         true,
       ),
     );
+    return () => cancelAnimation(t);
   }, [t]);
+  useWhileSeen(start);
   const a = useAnimatedStyle(() => ({ opacity: 0.55 + t.get() * 0.45 }));
   return <Animated.View style={[{ width, height, borderRadius: radius, backgroundColor: onCard ? C.outline : C.line }, a]} />;
 }

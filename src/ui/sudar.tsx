@@ -8,6 +8,7 @@ import { TAIL_AT, TAIL_WORD } from '@/lib/growth';
 import { useProgress } from '@/lib/progress';
 import { storage } from '@/lib/storage';
 
+import { useWhileSeen } from './live';
 import { tick } from './motion';
 import { FLAME_ART, POSE_ART, RIG, SMOKE_ART, TAIL_ART, type Flame, type Pose } from './sudarRig';
 import { BLOCKS, C, DARK } from './theme';
@@ -172,16 +173,18 @@ function Tail({ s, m, grow, sleepy }: { s: TailSpot; m: Motion; grow: boolean; s
 }
 
 /** The smoke of a streak gone out: the wisp sways where it leaves the tuft, and puffs of it drift up and thin away, one
- * after another, for as long as it's shown (only transforms, on the UI thread). Still, or with reduced motion, it
+ * after another, for as long as its page is on top (only transforms, on the UI thread). Still, or with reduced motion, it
  * simply stands. */
 function Smoke({ pose, s, still }: { pose: Pose; s: Spot; still: boolean }) {
   const reduced = useReducedMotion();
   const t = useSharedValue(0);
-  useEffect(() => {
-    if (still || reduced) return;
-    t.set(withRepeat(withTiming(1, { duration: 4200, easing: Easing.linear }), -1, false));
+  const rise = useCallback(() => {
+    // On from where it stopped, so coming back to its page never shows it jump.
+    const from = t.get() % 1;
+    t.set(withSequence(withTiming(1, { duration: 4200 * (1 - from), easing: Easing.linear }), withTiming(0, { duration: 0 }), withRepeat(withTiming(1, { duration: 4200, easing: Easing.linear }), -1, false)));
     return () => cancelAnimation(t);
-  }, [still, reduced, t]);
+  }, [t]);
+  useWhileSeen(still || reduced ? null : rise);
   const art = SMOKE_ART[pose];
   const stem = useAnimatedStyle(() => {
     const a = Math.sin(t.get() * 2 * Math.PI);

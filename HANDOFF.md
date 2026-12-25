@@ -74,8 +74,10 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 ## Open work
 
 - **52 more picture books (What's new 46): built, NOT online, not pushed, not sent (2026-12-25).** 202 stories, slugs new since c29cda5 in `tools/library/picturebooks.json`; Tamil rewritten line by line in `tools/library/picturewords.txt`; six new Little libraries. Every page proofread and looked at; shelves and book pages seen on the emulators in both looks.
-  - Still to check on a phone: reading a few of them in both languages (fox-and-clay, dancing-elephants, hide-and-seek), 200% text, and **the comics that now open as they come** (`fetchComic`, `tarPages`: MiniFantasyTheater, Pepper&Carrot 4, 12 and 28 with GIF pages, reopening a finished one). The comics line in What's new 46 stands only if that works.
-  - Then, each only after Inigo's yes: the 104 new EPUBs, and the rebuilt fascinating-fibonaccis, the-missing-bat and friend-for-little-goat (both languages), from `picturebooks-work/books` to GitHub release `picture-books`; the 104 covers to `..\Sites\Story Heart\covers`; check both by SHA-256; push; send 46.
+  - Checked on both test phones 2026-12-25: reading in both languages and looks, 200% text, comics opening as they come on a slow connection (MiniFantasyTheater, Pepper&Carrot 4, 12, 28 with their GIF pages, a page not here yet, a finished one reopened).
+  - Also in 46: Sudar's smoke and the loading shimmers rest while their page is covered (`useWhileSeen`, `ui/live.ts`): the smoke used to draw every frame for ever under other pages. Counted with `dumpsys gfxinfo`: 194 frames in 4 s on its page, 0 covered, 215 on coming back.
+  - A test copy made by swapping the bundle into an old APK shows none of the repainted badges (its asset list is older); the live updates hold all 112.
+  - Then, each only after Inigo's yes: the 104 new EPUBs, and the rebuilt fascinating-fibonaccis, the-missing-bat, friend-for-little-goat and eyads-pigeons (both languages), from `picturebooks-work/books` to GitHub release `picture-books`; the 104 covers to `..\Sites\Story Heart\covers`; check both by SHA-256; push; send 46.
   - `facing` in picturebooks.json: a book whose words stand opposite the picture before them. `thanks.support`: who paid for the book.
 
 - **What's new 45, sent 2026-12-25 with Inigo's yes (both channels, all five runtimes; commit `1eb74f7` pushed; checked on the update server; next is 46; `supabase/friends7.sql` not run yet, ask first):** every friends feature gone

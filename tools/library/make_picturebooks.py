@@ -393,6 +393,14 @@ def styled(words_):
              for t in re.split(r"(\*[^*]+\*|_[^_]+_)", para) if t] for para in words_.split("¶") if para]
 
 
+def named(who):
+    """A name typed all in small letters, or all in capitals, with its capitals as names have them."""
+    words_ = who.split(" ")
+    if not any(w[:1].islower() for w in words_) and not any(len(w) > 4 and w.isupper() for w in words_) or len(words_) > 3:
+        return who
+    return " ".join(w if len(w) == 1 and w.isupper() else w[:1].upper() + (w[1:].lower() if w.isupper() else w[1:]) for w in words_)
+
+
 def loaded(id_):
     lang, slug = id_.split("-", 2)[1:]
     b = json.loads((WORK / "read" / f"{id_}.json").read_text("utf-8"))
@@ -405,6 +413,8 @@ def loaded(id_):
             q["paras"] = [para for para in q["paras"] if re.search(f"[{TA}]", "".join(t for t, _, _ in para))]
     b["title"] = re.sub(r"\s+", " ", p.get("title", {}).get(lang, b["title"]))
     b.update(p.get("who", {}))
+    for k in ("author", "illustrator", "translator"):
+        b[k] = ", ".join(named(w) for w in b[k].split(", ")) if b[k] else b[k]
     return mended(b, p.get("fix", {}).get(lang, []))
 
 
@@ -580,7 +590,7 @@ def level_of(slug):
 
 def theirs_of(b):
     """Whose the translation is, when a volunteer made it and kept it: "name, year"."""
-    return [f"{esc(who)}, {year}" for who, year in re.findall(r"translation lies with ([^,]+?) ?, (\d{4})", b["credit"]) if who != "Pratham Books"]
+    return [f"{esc(named(who))}, {year}" for who, year in re.findall(r"translation lies with ([^,]+?) ?, (\d{4})", b["credit"]) if who != "Pratham Books"]
 
 
 def year_of(b):
