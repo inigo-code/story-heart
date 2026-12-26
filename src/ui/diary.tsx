@@ -41,6 +41,8 @@ export function chooseShelf(b: BookRef) {
   asking = b;
   listeners.forEach((l) => l());
 }
+/** Whether the sheet is open: nothing under it should change meanwhile (scan.tsx). */
+export const choosingShelf = () => asking !== null;
 function close() {
   asking = null;
   listeners.forEach((l) => l());

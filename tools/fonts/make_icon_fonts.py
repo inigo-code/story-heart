@@ -95,7 +95,14 @@ MAP = {
     "history-edu": "feather", "science": "test-tube", "school": "square-academic-cap", "self-improvement": "meditation-round",
     "business": "case", "account-balance": "bank", "gavel": "gavel", "rocket-launch": "rocket", "flight": "plane",
     "directions-bus": "bus", "coffee": "cup-hot", "weekend": "sofa", "backpack": "backpack", "bolt": "bolt",
+    # Scan a paper book
+    "barcode-scan": "scanner", "flashlight-on": "flashlight-on",
 }
+
+# Icons added after 1.0.6, in the order they came, at the end of the fonts. The places of the ones before them never move,
+# so an update over the air still finds them in the font an older build carries (which lacks these: use a new one only
+# where that build can't go, or give the fonts a new name).
+ADDED = ["barcode-scan", "flashlight-on"]
 
 # The fonts' names change whenever their drawings do: app.json builds them into the app, and Android always draws a
 # name with the built-in copy, so an over-the-air update can bring new icons only under a new name.
@@ -258,7 +265,7 @@ def build(family, suffix, names):
 def main():
     if "--fetch" in sys.argv:
         fetch()
-    names = sorted(MAP)
+    names = sorted(set(MAP) - set(ADDED)) + ADDED
     toned = {family: build(family, suffix, names) for family, suffix in VARIANTS.items()}
     # Each entry: the main glyph's code point, plus 1 when the line icon has a tone and 2 when the bold one has.
     lines = []

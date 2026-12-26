@@ -295,7 +295,7 @@ automatically, and Tamil books. The sources were checked the same day, and what 
 
 **Version 1.1:** Premium on sale; friends and the web version.
 
-**Later:** a "currently reading" widget (a Premium extra), barcode scanning, CHM and LIT, Jellyfin audiobooks, more
+**Later:** a "currently reading" widget (a Premium extra), CHM and LIT, Jellyfin audiobooks, more
 Indian languages, syncing downloaded files between phones (each phone downloads its own copy; positions and progress
 do sync).
 
@@ -440,8 +440,8 @@ motion. Details are settled in DESIGN.md.
 
 - Permissions: internet, notifications (the reminder, new episodes if the reader turns them on, and the player's
   controls), and the foreground service for media playback (Play asks for a declaration and a short video of the
-  player). No storage permission: files live in the app's own folder. No camera until barcode scanning arrives, and
-  then it's optional.
+  player). No storage permission: files live in the app's own folder. The camera (from 1.0.7) is optional: asked for
+  on Scan a book alone, to read a paper book's barcode on the phone; no picture is kept or sent.
 - No ads, analytics or tracking SDKs. RevenueCat (1.1) gets an anonymous app user id and purchase records only.
   Searching and downloading contact only that book's or show's source, and podcast search goes through our own edge
   function. A server the reader adds is contacted only by them, with their own sign-in.

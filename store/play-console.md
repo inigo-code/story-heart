@@ -181,7 +181,10 @@ From the merged manifest of the release build (check it again after adding any l
 - **Biometric** (`USE_BIOMETRIC`): the optional App lock; Android checks it and tells the app only whether it matched.
 - **Internet, network state:** the library, podcasts, search and downloads.
 - **Storage and media:** none. Files and folders are chosen with Android's own pickers; the broad storage, media,
-  camera, microphone, location and contacts permissions are blocked in `app.json`.
+  microphone, location and contacts permissions are blocked in `app.json`.
+- **Camera** (`CAMERA`, from 1.0.7): asked for on the Scan a book page only, to read a paper book's barcode. The pictures
+  are read on the phone (ZXing, no Google library) and never kept or sent, so Photos stays "not collected" in Data safety;
+  the book's number is looked up like a typed search. The app works without it, and no camera is required to install.
 - **Volume keys:** the reader listens to them only while a book is open (a key listener, no permission).
 - The whole list in the merged manifest (build 40): `INTERNET`, `ACCESS_NETWORK_STATE`, `FOREGROUND_SERVICE`,
   `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `MODIFY_AUDIO_SETTINGS`, `WAKE_LOCK` (the player), `POST_NOTIFICATIONS`,

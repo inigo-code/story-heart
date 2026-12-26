@@ -12,7 +12,7 @@ const CREDITS: [IconName, string, string][] = [
   ['image', 'Painted covers', 'Many classics wear a famous painting: covers made by Standard Ebooks and given to the public domain. Each book’s page names its painting and, where known, its painter. Every other cover is designed by Story Heart.'],
   ['headphones', 'Free audiobooks', 'Read by LibriVox volunteers, public domain.'],
   ['podcasts', 'Podcasts', 'Charts and search from Apple Podcasts, with more shows from the Podcast Index. Episodes come from each show’s own feed.'],
-  ['library-add', 'Books you add', 'Details and covers from Open Library and Google Books.'],
+  ['library-add', 'Books you add', 'Details and covers from Open Library and Google Books. Barcodes are read by ZXing (Apache licence), on the phone.'],
   ['person', 'Writers’ photos', 'From Wikimedia Commons, through Wikipedia, each under its own free licence, and from Open Library. Tap a favourite writer on your page to see who took theirs.'],
   ['format-quote', 'StoryLines', 'Lines from the English and Tamil Wikiquote (wikiquote.org), used under CC BY-SA 4.0. Lines from books still in copyright are short quotations, each with its book and writer. Covers of books outside the library from Open Library.'],
   ['translate', 'Look up', 'Open English WordNet, and Wiktionary (CC BY-SA).'],

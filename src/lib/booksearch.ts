@@ -10,16 +10,21 @@ const isbnOf = (q: string) => {
   return d.length === 10 || d.length === 13 ? d : null;
 };
 
-type OlDoc = { key?: string; title?: string; author_name?: string[]; first_publish_year?: number; cover_i?: number; number_of_pages_median?: number; language?: string[] };
+type OlDoc = { key?: string; title?: string; author_name?: string[]; first_publish_year?: number; cover_i?: number; number_of_pages_median?: number; language?: string[]; editions?: { docs?: { title?: string; cover_i?: number; language?: string[] }[] } };
 
 async function openLibrary(q: string): Promise<BookRef[]> {
   const isbn = isbnOf(q);
   const query = isbn ? `isbn=${isbn}` : `q=${encodeURIComponent(q)}`;
-  const res = await fetchIn(`https://openlibrary.org/search.json?${query}&fields=key,title,author_name,first_publish_year,cover_i,number_of_pages_median,language&limit=20`, { headers: UA });
+  const res = await fetchIn(`https://openlibrary.org/search.json?${query}&fields=key,title,author_name,first_publish_year,cover_i,number_of_pages_median,language${isbn ? ',editions,editions.title,editions.cover_i,editions.language' : ''}&limit=20`, { headers: UA });
   if (!res.ok) throw new Error(`openlibrary ${res.status}`);
   const data = (await res.json()) as { docs?: OlDoc[] };
   return (data.docs ?? [])
     .filter((d) => d.key && d.title)
+    .map((d) => {
+      // An ISBN is one edition: the book in the reader's hand, with its own title (a translation's) and cover.
+      const own = isbn ? d.editions?.docs?.[0] : undefined;
+      return own ? { ...d, title: own.title || d.title, cover_i: own.cover_i ?? d.cover_i, language: own.language ?? d.language } : d;
+    })
     .map((d) => ({
       key: `ol:${d.key}`,
       title: d.title!,
@@ -70,6 +75,26 @@ export function findBooks(q: string): Promise<BookRef[]> {
   answers.set(k, now);
   now.catch(() => answers.delete(k));
   return now;
+}
+
+/** The book with this ISBN (a scanned barcode's), or null when neither source has it. Google Books is asked only when
+ * Open Library has nothing, or doesn't say who wrote it. Throws when neither could be reached. */
+export async function findIsbn(isbn: string): Promise<BookRef | null> {
+  let reached = false;
+  let half: BookRef | null = null;
+  for (const ask of [openLibrary, googleBooks]) {
+    try {
+      const books = await ask(isbn);
+      reached = true;
+      const whole = books.find((b) => b.authors && b.cover) ?? books.find((b) => b.authors);
+      if (whole) return whole;
+      half ??= books[0] ?? null;
+    } catch {
+      // The other may answer.
+    }
+  }
+  if (!reached) throw new Error('no answer');
+  return half;
 }
 
 /** Answers kept while the app is open: letters typed and taken back, or a search come back to, show at once. */

@@ -1,10 +1,11 @@
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { ActivityIndicator, Keyboard, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { INTEREST_GROUPS, booksIn } from '@/lib/catalog';
+import { canScan } from '@/lib/canScan';
 import { searchBooks } from '@/lib/freeSearch';
 import { useSettings } from '@/lib/settings';
 import type { Book } from '@/lib/catalog';
@@ -23,7 +24,7 @@ import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
 // Search: one field for everything. The free library answers at once (title, author, its Tamil or Latin spelling, or
 // kind of book); then the reader's own libraries (their catalogues and Audiobookshelf servers); then any book in
 // print, from Open Library and Google Books, to put on a shelf; and, for a book no one lists, Add by hand. Before
-// typing, the kinds of book to browse.
+// typing, a paper book's barcode to scan and the kinds of book to browse.
 
 /** Any book matching `q`, asked for once the reader pauses typing. */
 function useFound(q: string) {
@@ -192,6 +193,26 @@ export default function Search() {
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}>
         {!q.trim() ? (
           <Rise i={0} style={{ paddingHorizontal: GUTTER, paddingTop: 24 }}>
+            {canScan ? (
+              <Pressable
+                onPress={() => {
+                  Keyboard.dismiss();
+                  router.push('/scan');
+                }}
+                accessibilityRole="button"
+                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 28, padding: 16, borderRadius: R.card, borderWidth: 1, borderColor: C.line, backgroundColor: pressed ? C.press : C.card })}>
+                <View style={{ width: 44, height: 44, borderRadius: R.pill, backgroundColor: C.band, alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name="barcode-scan" size={22} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <T v="label">Scan a paper book</T>
+                  <T v="meta" color={C.ink2}>
+                    With the barcode on its back
+                  </T>
+                </View>
+                <Icon name="chevron-right" color={C.mute} />
+              </Pressable>
+            ) : null}
             <T v="section" accessibilityRole="header">
               Browse by kind
             </T>

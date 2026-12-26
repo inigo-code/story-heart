@@ -73,6 +73,12 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **Scan a paper book, built 2026-12-27 with Inigo's yes, for 1.0.7. Committed here only: not pushed, not on Play, privacy line not published. Ask before each.** Search's first row opens `/scan`: the camera reads the ISBN on the back, `lib/bookScan.ts` finds the book (Open Library, then Google Books), and it goes on a shelf, or opens here if it's in the free library.
+  - Native: `modules/book-scan` (CameraX 1.6.0, ZXing core 3.5.3), so **1.0.7 has a new runtime: add it to `ota-apps.json`**. ML Kit and expo-camera were left out, as they report use to Google. `BarcodeReader.kt` finds the bars itself (five rows averaged, dark and light judged locally, edges to a third of a pixel): ZXing's own way read none of a white label on a dark cover, and 28 of 48 slightly blurred test pictures against 46 of 48.
+  - The camera is asked for on a tap, on that page only; `app.json` had to give expo-image-picker a `cameraPermission` text, as `false` takes the permission out of the whole app. The camera is optional, so tablets without one keep the app.
+  - What's new 51 is written: the scanner's line shows only where the scanner is (`canScan`), the ISBN line everywhere.
+  - Tested on the emulator with a film of five barcodes as its camera (`-camera-back videofile:<mp4>`; it shows the film's left part, so place things there): upright, sideways, slanted, upside down, a grocery barcode, an unknown number; no connection, camera refused twice and allowed in the phone's settings, 200% text, a small screen, both looks. **Not tested: a real phone's camera (focus, poor light) and the light button**, as the emulator has no light.
+  - Waiting: the privacy page's line is a draft in `..\Sites\Story Heart\privacy.html`, and Play's Data safety needs no change (`store/play-console.md`).
 - **1.0.6 (versionCode 15), 2026-12-25, on Play's closed test (track `alpha`) since that evening, asked for by Inigo.** Commit `8a80b79`, What's new 48 to 50 inside; nothing new natively, so the runtime is 1.0.5's (`570cb695`) and `ota-apps.json` needs no change. Not on GitHub or F-Droid. The bundle itself was installed over 1.0.4 on the emulator: diary kept, pages, a book and a comic open.
   - Built in `D:\shp` in 20 minutes: `git archive`, `.env.local` and `google-services.json`, `npm ci`, prebuild, the cmake lines in `settings.gradle` with staging in `D:/shc` and `CMAKE_OBJECT_PATH_MAX` 240 for `app`, 128 for the rest, the production channel in the manifest, `:app:bundleRelease`, then `resign_build.py` and `play_upload.py`.
 - **What's new 50, sent 2026-12-25 with Inigo's yes (commit `bef8dea` pushed, all six runtimes on both channels checked on the server; next is 51).** Inigo's screenshot: the Poster's sun covered the foot of "December 2026" (every month). In `ui/recapLooks.tsx`: the name is smaller and higher, the sun lower and a little wider; a quiet month's black strip has a line; ten hours and more drop their minutes on the Cover too (`short`); a long Tamil word on the Ticket is smaller, not broken (`titleSize`); `Say` gives short lines a hair space, as Android dropped the last word at some widths ("6 days with a"). All six pictures seen with eight sets of awkward numbers in the web preview, and on the emulator (Poster at four widths).
@@ -817,9 +823,8 @@ otification-icons.mjs`; the feature graphic's
   shelf, a draggable progress bar or page number, dates), My shelves (`shelf`), Continue and shelf counters on Home,
   the book page's Save and ribbon wired to the diary. Checked in the web preview only: this container blocks
   openlibrary.org and Google Books answers 429, so search showed the dev demo books. Check real search and covers on a
-  phone. Still to come: moving the diary to SQLite tables (PLAN.md section 6). Maybe later (Inigo kept it as an option,
-  2026-12-02): scanning a paper book's ISBN barcode to add it. Not needed now, since search takes ISBNs; it would need
-  expo-camera and the camera permission, so ask before adding it.
+  phone. Still to come: moving the diary to SQLite tables (PLAN.md section 6). Scanning a paper book's barcode, kept as an
+  option then, was built on 2026-12-27 (see Open work).
 
 - **In progress (2026-12-02): make it Story Heart's own.** Inigo: "Don't copy things as it is from the reference apps,
   build your own version of it and don't fail to be creative." The references stay as lessons, not templates. Plan, in

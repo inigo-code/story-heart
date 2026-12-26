@@ -47,7 +47,6 @@
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.ACCESS_BACKGROUND_LOCATION",
-        "android.permission.CAMERA",
         "android.permission.RECORD_AUDIO",
         "android.permission.SYSTEM_ALERT_WINDOW",
         "com.google.android.gms.permission.AD_ID",
@@ -74,7 +73,9 @@
         "me.everything.badger.permission.BADGE_COUNT_READ",
         "me.everything.badger.permission.BADGE_COUNT_WRITE"
       ],
-      "permissions": []
+      "permissions": [
+        "android.permission.CAMERA"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -170,7 +171,7 @@
         "expo-image-picker",
         {
           "photosPermission": "Story Heart uses a photo you choose for your profile picture.",
-          "cameraPermission": false,
+          "cameraPermission": "Story Heart uses the camera to read the barcode on a paper book.",
           "microphonePermission": false
         }
       ],

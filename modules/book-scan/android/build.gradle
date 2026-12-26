@@ -1,0 +1,24 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.bookscan'
+version = '0.1.0'
+
+android {
+  namespace "expo.modules.bookscan"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+  }
+}
+
+dependencies {
+  // The camera's picture (AndroidX), and ZXing (Apache 2.0) to read a barcode in it. Both work on the phone alone;
+  // Google's ML Kit would report its use to Google, so it isn't here.
+  implementation 'androidx.camera:camera-camera2:1.6.0'
+  implementation 'androidx.camera:camera-lifecycle:1.6.0'
+  implementation 'androidx.camera:camera-view:1.6.0'
+  implementation 'com.google.zxing:core:3.5.3'
+}

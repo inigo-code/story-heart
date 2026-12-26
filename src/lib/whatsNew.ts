@@ -2,12 +2,16 @@
 
 import { hasWidget } from '@/widget/widgets';
 
+import { canScan } from './canScan';
 import { sellsPremium } from './extras';
 import { canPush } from './push';
 
 export const WHATS_NEW = {
-  id: 50,
+  id: 51,
   lines: [
+    // Only a build with the scanner in it (1.0.7) hears of it.
+    ...(canScan ? ['Scan a paper book: hold the barcode on its back to the camera, and put the book on a shelf. It’s at the top of Search. The camera only reads the barcode; no picture is kept or sent.'] : []),
+    'Typing a book’s ISBN into Search now finds that very edition, with its own title and cover.',
     'Tidier Recap pictures: the Poster’s sun no longer covers the month’s name, and long hours and long Tamil titles have room.',
     'Small fixes with friends: a time reads “just now” in full, and Read together shows once on a book’s page while a friend’s ask waits for your answer. The note that a new version is ready waits until you’ve read the line that opens the app.',
     'Big illustrated books open much faster, NASA’s among them, and so do large books of your own.',

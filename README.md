@@ -90,7 +90,7 @@ It serves the same signed APK as the releases, so it also updates a copy install
 
 The APK is for ARM phones, which is nearly every Android phone. **Google Play** comes after its closed test.
 
-> Story Heart asks only for what it uses: **Internet**, for the library, podcasts and sync; **Notifications**, for the reading reminder and the player; **Fingerprint**, only if you turn on App lock. No location, camera, microphone or storage permission: your own files are opened through Android's file picker.
+> Story Heart asks only for what it uses: **Internet**, for the library, podcasts and sync; **Notifications**, for the reading reminder and the player; **Fingerprint**, only if you turn on App lock; **Camera**, only when you scan a paper book's barcode (read on the phone, no picture kept or sent). No location, microphone or storage permission: your own files are opened through Android's file picker.
 
 ## 🔒 Your data
 

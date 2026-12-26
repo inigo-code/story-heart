@@ -208,4 +208,6 @@ export const GLYPHS = {
   'weekend': [0xE196, 0],
   'wifi': [0xE198, 0],
   'wifi-off': [0xE19A, 0],
+  'barcode-scan': [0xE19C, 0],
+  'flashlight-on': [0xE19E, 0],
 } as const satisfies Record<string, readonly [number, number]>;
