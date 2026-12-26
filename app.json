@@ -3,7 +3,7 @@
     "name": "Story Heart",
     "slug": "story-heart",
     "owner": "inigojo",
-    "version": "1.0.6",
+    "version": "1.0.7",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "storyheart",
@@ -13,7 +13,7 @@
       "bundleIdentifier": "com.inigocode.storyheart"
     },
     "android": {
-      "versionCode": 15,
+      "versionCode": 16,
       "package": "com.inigocode.storyheart",
       "intentFilters": [
         {
