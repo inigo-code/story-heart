@@ -19,6 +19,7 @@ import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
 import { BADGES, TAIL_AT, TAIL_WORD, WEEK_DAYS, daysThisWeek, longestWeeks, milestoneOf, nextMilestone, weeksInRow } from '@/lib/growth';
 import { counts, dayKey, onCelebrate, useProgress } from '@/lib/progress';
+import { goodMoment, ratingDeed } from '@/lib/askRating';
 import { shareView } from '@/lib/shareImage';
 
 import { artFor } from './cover';
@@ -248,6 +249,7 @@ export function CelebrationHost() {
   useEffect(
     () =>
       onCelebrate((n, tail) => {
+        ratingDeed();
         setGrew(tail);
         if (!inBook.current) return setStreak(n);
         setHeld(n);
@@ -267,9 +269,14 @@ export function CelebrationHost() {
     }, 700);
     return () => clearTimeout(t);
   }, [reading, held]);
+  // Put away: a good moment to ask for a rating, if it's time to.
+  const done = () => {
+    setStreak(0);
+    goodMoment();
+  };
   return (
-    <Modal visible={streak > 0} animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setStreak(0)}>
-      {streak > 0 ? <Celebration streak={streak} grew={grew} onDone={() => setStreak(0)} /> : null}
+    <Modal visible={streak > 0} animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={done}>
+      {streak > 0 ? <Celebration streak={streak} grew={grew} onDone={done} /> : null}
     </Modal>
   );
 }

@@ -1,6 +1,8 @@
 import { Redirect } from 'expo-router';
+import { useEffect } from 'react';
 import { View } from 'react-native';
 
+import { quietRating } from '@/lib/askRating';
 import { useExtraAccess } from '@/lib/extras';
 import { PremiumScreen, usePremiumState } from '@/lib/premium';
 import { PREMIUM_EXTRAS, PREMIUM_UI } from '@/lib/premiumSetup';
@@ -13,6 +15,7 @@ import { celebratePurchase } from '@/ui/purchase';
 export default function Premium() {
   const { ready } = usePremiumState();
   const access = useExtraAccess();
+  useEffect(() => quietRating(), []);
   if (ready && access === 'hidden') return <Redirect href="/" />;
   return (
     <Page barTitle="Premium">

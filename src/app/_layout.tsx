@@ -23,6 +23,7 @@ import { onFinished } from '@/lib/player';
 // Podcasts' sync sources, registered before the first sync.
 import '@/lib/podSync';
 import { startFollowedCheck } from '@/lib/podcasts';
+import { startRating } from '@/lib/askRating';
 import { startProblemLog } from '@/lib/problemReport';
 import { retryWaiting } from '@/lib/articles';
 import { startShareIntake } from '@/lib/shareIntake';
@@ -53,6 +54,8 @@ import { WidgetSync } from '@/widget/WidgetSync';
 
 // Notes errors and crashes for "Report a problem" (About), from the first moment.
 startProblemLog();
+// Counts what decides if and when Google's rating card is asked for (lib/ratingPlan.ts).
+startRating({ deeds: 5 });
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 // A quick fade from the splash into Home: the default lingers.

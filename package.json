@@ -1,6 +1,6 @@
 {
   "name": "story-heart",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "main": "index.ts",
   "private": true,
   "scripts": {
@@ -41,6 +41,7 @@
     "expo-splash-screen": "~58.0.15",
     "expo-sqlite": "~58.0.18",
     "expo-status-bar": "~58.0.5",
+    "expo-store-review": "~58.0.3",
     "expo-system-ui": "~58.0.7",
     "expo-task-manager": "~58.0.15",
     "expo-updates": "~58.0.23",

@@ -2,9 +2,10 @@ import Constants from 'expo-constants';
 import { Image } from 'expo-image';
 import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 
 import { HEART_APPS_HOME, OTHER_HEART_APPS } from '@/lib/heartAppsList';
+import { openStorePage, ratingReported } from '@/lib/askRating';
 import { PROBLEM_EMAIL, reportProblem } from '@/lib/problemReport';
 import { WHATS_NEW } from '@/lib/whatsNew';
 import { Rise } from '@/ui/motion';
@@ -81,12 +82,16 @@ export default function About() {
 
       <Rise i={3} style={{ marginTop: 22 }}>
         <Group>
-          <Row icon="mail-outline" title={PROBLEM_EMAIL} sub="Write to Inigo" divider={false} external onPress={() => Linking.openURL(`mailto:${PROBLEM_EMAIL}?subject=Story%20Heart`)} />
+          {Platform.OS === 'android' ? <Row icon="reviews" title="Rate on Google Play" sub="Your rating helps other readers find Story Heart" divider={false} external onPress={() => void openStorePage()} /> : null}
+          <Row icon="mail-outline" title={PROBLEM_EMAIL} sub="Write to Inigo" divider={Platform.OS === 'android'} external onPress={() => Linking.openURL(`mailto:${PROBLEM_EMAIL}?subject=Story%20Heart`)} />
           <Row
             icon="flag"
             title="Report a problem"
             sub="Opens an email with the app version, phone model and recent errors. Nothing from your diary."
-            onPress={() => void reportProblem().then((opened) => opened || toast(`No email app found. Write to ${PROBLEM_EMAIL}`))}
+            onPress={() => {
+              ratingReported();
+              void reportProblem().then((opened) => opened || toast(`No email app found. Write to ${PROBLEM_EMAIL}`));
+            }}
           />
         </Group>
       </Rise>

@@ -16,6 +16,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { holdRating } from '@/lib/askRating';
 import { WEAR, useBadges, wear } from '@/lib/badges';
 import { badgeId, toGo, wonFor, type Family } from '@/lib/growth';
 
@@ -197,6 +198,7 @@ const notify = () => listeners.forEach((l) => l());
 
 export function openBadge(b: Omit<Shown, 'key'>) {
   shown = { ...b, key: ++keys };
+  holdRating(true);
   notify();
 }
 
@@ -205,6 +207,7 @@ export const badgeUp = () => !!shown;
 
 function close() {
   shown = null;
+  holdRating(false);
   notify();
 }
 

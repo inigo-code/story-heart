@@ -77,6 +77,8 @@ Story Heart is free, with an optional Premium later; no book is ever behind it. 
 
 ## Graphics (in `graphics/`)
 
+**Current pictures (2026-12-30):** eight screenshots and the feature graphic, made in `Heart Apps/Tools/store-pictures` (see its README), uploaded through Play Console, without the AI label (Inigo, 2026-12-30). What follows describes the earlier set.
+
 | Play Console field | File | Size | State |
 |---|---|---|---|
 | App icon | `icon-512.png` | 512 × 512 | Made (`scripts/make-icons.mjs`) |

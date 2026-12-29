@@ -8,8 +8,9 @@ import { GOOGLE_CLIENT_ID } from './google';
 import { canPush } from './push';
 
 export const WHATS_NEW = {
-  id: 52,
+  id: 53,
   lines: [
+    'Enjoying Story Heart? About has a “Rate on Google Play” row now.',
     ...(GOOGLE_CLIENT_ID ? ['Continue with Google: sign in with one tap, with no code to wait for.'] : []),
     'Two phones, one diary: what you change on each is joined. A favourite, a list, a review or a bookmark added on one is no longer lost when the other changes something else.',
     // Only a build with the scanner in it (1.0.7) hears of it.
