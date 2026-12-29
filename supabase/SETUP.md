@@ -71,7 +71,7 @@ Google's page answers with a signed note (an ID token) that Supabase checks. The
 **Where it stands (2026-12-29).** Steps 1 to 3 are done, with Inigo's yes: project `story-heart-519205` under
 inigo@tosstheworld.org, In production, client ID
 `878153310891-5s0mo9uu0hqcdneiitou020ilg59b8oj.apps.googleusercontent.com` (public), and Google on in Supabase. The site is live with `google.html`, and a real sign-in
-worked on the emulator the same day. The app went over the air the same day. Left: step 5.
+worked on the emulator the same day. The app went over the air the same day. Step 5 was sent for review the same day, so nothing is left.
 
 1. **Google Cloud → Google Auth Platform**, in a project of its own (its name is what people see), under
    inigo@tosstheworld.org beside Watch Heart's:

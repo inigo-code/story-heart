@@ -145,8 +145,11 @@ to the reader's own server on their home network, which they add themselves).
 **Do you provide a way for users to request that their data is deleted?** Yes: in the app (You → Account → Delete
 your account, *with sign-in*), on the web at https://heartapps.github.io/story-heart/delete-account.html, and
 everything on the phone goes with uninstalling.
-**Account creation:** *with sign-in*, "My app allows users to create an account" with **email and a one-time code**, and **OAuth** once Continue with Google is live;
+**Account creation:** *with sign-in*, "My app allows users to create an account" with **email and a one-time code**, and **OAuth** (Continue with Google; ticked and sent for review 29 December 2026);
 otherwise "My app does not allow users to create an account".
+
+The live form (seen 2026-12-29) also lists, for friends and profiles: Name, User IDs, Other info, Other in-app messages, Photos and
+App interactions. The table below is older; the form is right.
 
 For each type below: **Shared: no**. Open Library, Google Books, Apple, Wiktionary and Expo act for the user when
 they ask for something or as service providers, which Google doesn't count as sharing.
