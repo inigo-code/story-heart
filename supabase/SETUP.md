@@ -63,6 +63,30 @@ The app signs in with a six-digit code sent by email (no passwords).
    change to the file (the logo came in on 2026-12-05).
 4. **Authentication → Rate Limits**: leave the defaults.
 
+## 3b. Continue with Google
+
+Google's page answers with a signed note (an ID token) that Supabase checks. There is no redirect through Supabase and
+**no client secret** anywhere; `src/lib/googleAuth.ts` says how it works. Until step 3 the app doesn't show the button.
+
+**Where it stands (2026-12-29).** Steps 1 to 3 are done, with Inigo's yes: project `story-heart-519205` under
+inigo@tosstheworld.org, In production, client ID
+`878153310891-5s0mo9uu0hqcdneiitou020ilg59b8oj.apps.googleusercontent.com` (public), and Google on in Supabase. The site is live with `google.html`, and a real sign-in
+worked on the emulator the same day. The app went over the air the same day. Left: step 5.
+
+1. **Google Cloud → Google Auth Platform**, in a project of its own (its name is what people see), under
+   inigo@tosstheworld.org beside Watch Heart's:
+   - **Branding**: app name `Story Heart`, home page `https://heartapps.github.io/story-heart/`, privacy policy
+     `https://heartapps.github.io/story-heart/privacy.html`, authorised domain `heartapps.github.io`.
+   - **Audience**: External, then **Publish app** (in "Testing" only listed people can sign in).
+   - **Data access**: only `openid` and `.../auth/userinfo.email`.
+   - **Clients → Create client → Web application**: authorised redirect URI
+     `https://heartapps.github.io/story-heart/google.html` exactly, nothing else.
+2. **Supabase → Authentication → Sign In / Providers → Google**: turn it on and put the client ID under **Client IDs**.
+   Leave the secret empty and **Skip nonce check** off (the check is what makes a stolen answer useless).
+3. Put the client ID in `GOOGLE_CLIENT_ID` in `src/lib/google.ts`.
+4. Publish the site first (it has `google.html`, and the privacy and account deletion wording), then the app.
+5. Play Console → App content → Data safety: add **OAuth** to the ways an account is made.
+
 ## 4. Connect the app
 
 **Project Settings → API Keys**: copy the **Project URL** and the **publishable** key (`sb_publishable_…`). Both are

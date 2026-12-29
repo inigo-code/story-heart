@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 import type { BookRef } from './diary';
+import { earliest, joinFields, joinList, joinMap, latest } from './joins';
 import { saveNow } from './saveSoon';
 import { storage } from './storage';
 import { syncable, touch } from './sync';
@@ -43,11 +44,12 @@ function order() {
 }
 
 function save(next: Record<string, BookList>, changed?: string) {
+  const was = changed ? value[changed] : undefined;
   value = next;
   shown = order();
   saveNow(KEY, JSON.stringify(value));
   listeners.forEach((l) => l());
-  if (changed) touch('list', changed);
+  if (changed) touch('list', changed, was);
 }
 
 const change = (id: string, f: (l: BookList) => BookList) => {
@@ -133,4 +135,6 @@ syncable('list', {
     if (gone) save(rest);
   },
   all: (): Record<string, number> => Object.fromEntries(shown.map((l) => [l.id, l.changedAt])),
+  join: (base: BookList | undefined, mine: BookList, theirs: BookList, newer) =>
+    joinFields(base, mine, theirs, newer, { books: joinList((b) => b.key, LIST_BOOKS), notes: joinMap<string>(), madeAt: earliest, changedAt: latest }),
 });

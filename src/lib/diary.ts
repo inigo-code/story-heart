@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from 'react';
 
 import type { Book } from './catalog';
+import { earliest, joinFields, joinValue, latest } from './joins';
+import type { Join } from './joins';
 import { openKept } from './kept';
 import { saveNow, saveSoon } from './saveSoon';
 import { syncable, touch, touchAll } from './sync';
@@ -95,9 +97,22 @@ function save(next: State, soon = false) {
 }
 
 function put(e: Entry, soon = false) {
+  const was = state.entries[e.id];
   save({ ...state, entries: { ...state.entries, [e.id]: e } }, soon);
-  touch('entry', e.id);
+  touch('entry', e.id, was);
 }
+
+/** Where a book stands: these belong together, so they come from one phone or the other. */
+const STANDING = ['shelf', 'page', 'percent', 'heard', 'startedAt', 'finishedAt', 'was', 'past'] as const;
+const standing = (e: Entry) => Object.fromEntries(STANDING.map((k) => [k, e[k]])) as Pick<Entry, (typeof STANDING)[number]>;
+
+/** A book changed on two phones: a review written on one stays while the other turned pages. */
+export const joinEntries: Join<Entry> = (base, mine, theirs, newer) => {
+  // Finished on one and only read on the other: finished, whichever came last.
+  const ended = base && base.shelf !== 'read' && (mine.shelf === 'read') !== (theirs.shelf === 'read') ? (mine.shelf === 'read' ? mine : theirs) : null;
+  const at = ended ? standing(ended) : joinValue(base && standing(base), standing(mine), standing(theirs), newer, !!base);
+  return { ...joinFields(base, mine, theirs, newer, { addedAt: earliest, updatedAt: latest }), ...at };
+};
 
 // Shelves and quotes sync between the reader's phones once they sign in (src/lib/sync.ts).
 syncable('entry', {
@@ -109,6 +124,7 @@ syncable('entry', {
     save({ ...state, entries: rest });
   },
   all: () => Object.fromEntries(Object.values(state.entries).map((e) => [e.id, e.updatedAt])),
+  join: joinEntries,
 });
 syncable('quote', {
   read: (id) => state.quotes[id],
@@ -119,6 +135,7 @@ syncable('quote', {
     save({ ...state, quotes: rest });
   },
   all: () => Object.fromEntries(Object.values(state.quotes).map((q) => [q.id, q.updatedAt])),
+  join: (base: Quote | undefined, mine: Quote, theirs: Quote, newer) => joinFields(base, mine, theirs, newer, { createdAt: earliest, updatedAt: latest }),
 });
 
 export function fromCatalog(b: Book): BookRef {
@@ -234,7 +251,7 @@ export function remove(id: string): () => void {
   const rest = { ...state.entries };
   delete rest[id];
   save({ ...state, entries: rest });
-  touch('entry', id);
+  touch('entry', id, e);
   return () => put(e);
 }
 
@@ -265,7 +282,7 @@ export function saveQuote(q: Omit<Quote, 'id' | 'createdAt' | 'updatedAt'> & { i
   const id = q.id ?? `q${now.toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   const next: Quote = { ...q, id, text: q.text.trim(), page: q.page?.trim() || undefined, note: q.note?.trim() || undefined, createdAt: old?.createdAt ?? now, updatedAt: now };
   save({ ...state, quotes: { ...state.quotes, [id]: next } });
-  touch('quote', id);
+  touch('quote', id, old);
   return next;
 }
 
@@ -276,7 +293,7 @@ export function removeQuote(id: string): () => void {
   const rest = { ...state.quotes };
   delete rest[id];
   save({ ...state, quotes: rest });
-  touch('quote', id);
+  touch('quote', id, q);
   return () => {
     save({ ...state, quotes: { ...state.quotes, [id]: q } });
     touch('quote', id);

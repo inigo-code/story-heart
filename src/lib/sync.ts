@@ -2,6 +2,9 @@ import type { Session } from '@supabase/supabase-js';
 import { useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 
+import { GOOGLE_FAILED } from './googleAuth';
+import { same } from './joins';
+import type { Join } from './joins';
 import { flushSaves, gather, saveNow, saveSoon } from './saveSoon';
 import { storage } from './storage';
 import { supabase } from './supabase';
@@ -9,8 +12,9 @@ import { supabase } from './supabase';
 // Sync between the reader's phones, once they sign in (Watch Heart's model). Every record the diary keeps (a book on a
 // shelf, a quote, a place in a book or a recording, bookmarks, a day's minutes, the goal) is one JSON row in Supabase's
 // `records`, private to its owner by Row Level Security. A change here marks its record; a second or two later the
-// marked records go up, then whatever changed elsewhere comes down. The newer write wins (by the phone's own clock), and
-// a deletion goes up as a tombstone so the other phones learn of it. Podcasts too: the shows followed, the episodes
+// marked records go up, then whatever changed elsewhere comes down. A record both phones changed is joined part by part
+// when its store says how (`join`; joins.ts); of the others the newer write wins (by the phone's own clock). A deletion
+// goes up as a tombstone so the other phones learn of it. Podcasts too: the shows followed, the episodes
 // begun (for Continue listening) and Up next. Read later (each page fetched again on the other phone), the feeds
 // followed, and where each Summary was left. The reader's Net Libraries too: each one's name, address and user name,
 // never its password. Book and audio files, the servers' passwords and the app's settings never leave the phone.
@@ -34,6 +38,8 @@ type Source = {
   apply: (id: string, data: unknown) => void;
   /** Every record's id, with when it last changed, for the first sync of a phone that already holds a diary. */
   all: () => Record<string, number>;
+  /** How this phone's change and the account's become one record. Without it, the newer copy wins whole. */
+  join?: (base: never, mine: never, theirs: never, newer: boolean) => unknown;
 };
 
 const sources = new Map<Kind, Source>();
@@ -46,6 +52,8 @@ export function syncable(kind: Kind, source: Source) {
 type Meta = {
   /** Records changed here and not yet sent: `kind|id` to when. */
   pending: Record<string, number>;
+  /** Those that are joined, as they were before the change: what this phone and the account last agreed on. */
+  bases?: Record<string, unknown>;
   /** The server's time of the newest row taken, to pull only what's newer. */
   lastPulledAt: string | null;
   /** The account this phone last synced with. A different one starts over. */
@@ -83,6 +91,7 @@ const saveMeta = () => saveNow(KEY, JSON.stringify(meta));
 export function pullAgain() {
   meta.lastPulledAt = null;
   meta.pending = {};
+  meta.bases = {};
   saveMeta();
 }
 
@@ -126,10 +135,12 @@ export function useSync(): SyncStatus {
 let applying = false;
 let timer: ReturnType<typeof setTimeout> | null = null;
 
-/** A record changed on this phone: send it soon (when signed in). */
-export function touch(kind: Kind, id: string) {
+/** A record changed on this phone: send it soon (when signed in). `was`: as it was before, for a kind that's joined. */
+export function touch(kind: Kind, id: string, was?: unknown) {
   if (applying) return;
   const key = `${kind}|${id}`;
+  // Only what an account has seen: before a first sign-in there's nothing to agree with.
+  if (was !== undefined && meta.user && !(key in meta.pending)) (meta.bases ??= {})[key] = was;
   // A record already waiting only moves its time on, which can wait too; a newly changed one is noted at once.
   const waiting = key in meta.pending;
   meta.pending[key] = Date.now();
@@ -171,15 +182,139 @@ const PAGE = 1000;
 /** Pull a little before the last row taken: rows from slower transactions can carry slightly older times. */
 const OVERLAP = 10_000;
 
+type Joinable = { key: string; kind: Kind; id: string; at: number };
+
+const keyParts = (key: string): [Kind, string] => {
+  const [kind, ...rest] = key.split('|');
+  return [kind as Kind, rest.join('|')];
+};
+
+/** The work of `list`, a few at a time. */
+async function fewAtATime<T>(list: T[], work: (x: T) => Promise<void>, most = 5) {
+  const waiting = [...list];
+  await Promise.all(
+    Array.from({ length: Math.min(most, waiting.length) }, async () => {
+      for (let x = waiting.shift(); x !== undefined; x = waiting.shift()) await work(x);
+    }),
+  );
+}
+
+/**
+ * Records that are joined: each changed one is read from the account first, joined with this phone's, and written only
+ * over the very copy that was read. Another phone that got there in between is read and joined in the next round.
+ */
+async function pushJoined(user: string) {
+  const table = () => supabase!.from('records');
+  for (let round = 0; round < 4; round++) {
+    const todo: Joinable[] = Object.entries(meta.pending).flatMap(([key, at]) => {
+      const [kind, id] = keyParts(key);
+      return sources.get(kind)?.join ? [{ key, kind, id, at }] : [];
+    });
+    if (!todo.length) return;
+
+    const theirs = new Map<string, Row>();
+    const asks = new Map<Kind, string[]>();
+    for (const j of todo) {
+      const [k, i] = stored(j.kind, j.id);
+      asks.set(k, [...(asks.get(k) ?? []), i]);
+    }
+    const pages = [...asks].flatMap(([kind, ids]) => Array.from({ length: Math.ceil(ids.length / 100) }, (_, n) => ({ kind, ids: ids.slice(n * 100, n * 100 + 100) })));
+    await fewAtATime(pages, async ({ kind, ids }) => {
+      const { data, error } = await table().select('kind, id, data, modified_at, removed').eq('user_id', user).eq('kind', kind).in('id', ids);
+      if (error) throw error;
+      for (const r of data as Row[]) theirs.set(unstored(r.kind, r.id).join('|'), r);
+    });
+
+    /** On the server: settled, unless it changed here again meanwhile, when what was sent is the new agreement. */
+    const done = (j: Joinable, agreed: unknown) => {
+      if (meta.pending[j.key] === j.at) {
+        delete meta.pending[j.key];
+        delete meta.bases?.[j.key];
+      } else (meta.bases ??= {})[j.key] = agreed;
+    };
+    const fresh: { j: Joinable; row: Omit<Row, 'server_updated_at'> & { user_id: string } }[] = [];
+    const over: { j: Joinable; read: Row; data: unknown }[] = [];
+    gather(() => {
+      for (const j of todo) {
+        const src = sources.get(j.kind)!;
+        const mine = src.read(j.id);
+        const row = theirs.get(j.key);
+        // Changed while the account was being read: this change is in `mine` too.
+        j.at = meta.pending[j.key] ?? j.at;
+        if (!row) {
+          const [kind, id] = stored(j.kind, j.id);
+          if (mine === undefined) done(j, undefined);
+          else fresh.push({ j, row: { user_id: user, kind, id, data: mine, modified_at: j.at, removed: false } });
+          continue;
+        }
+        const base = meta.bases?.[j.key];
+        const newer = j.at > Number(row.modified_at);
+        const take = (data: unknown) => {
+          applying = true;
+          try {
+            src.apply(j.id, data);
+          } catch {
+            // One odd row never stops the rest.
+          } finally {
+            applying = false;
+          }
+        };
+        if (mine === undefined || row.removed) {
+          // Taken away on one of them: that stands against an older change, and against no change at all.
+          const mineWins = newer || (!row.removed && base !== undefined && same(base, row.data));
+          if (mine === undefined && row.removed) done(j, undefined);
+          else if (mineWins) over.push({ j, read: row, data: mine });
+          else {
+            take(row.removed ? null : row.data);
+            done(j, row.data);
+          }
+          continue;
+        }
+        const joined = (src.join as Join<unknown>)(base, mine, row.data, newer);
+        if (!same(joined, mine)) take(joined);
+        if (same(joined, row.data)) done(j, row.data);
+        else {
+          // Until it's written, the account's copy is what the next change is measured against.
+          (meta.bases ??= {})[j.key] = row.data;
+          over.push({ j, read: row, data: joined });
+        }
+      }
+    });
+    flushSaves();
+    saveMeta();
+
+    for (let i = 0; i < fresh.length; i += 500) {
+      const some = fresh.slice(i, i + 500);
+      const { data, error } = await table().upsert(some.map((f) => f.row), { onConflict: 'user_id,kind,id', ignoreDuplicates: true }).select('kind, id');
+      if (error) throw error;
+      const made = new Set((data as Row[]).map((r) => unstored(r.kind, r.id).join('|')));
+      for (const { j, row } of some) if (made.has(j.key)) done(j, row.data);
+    }
+    await fewAtATime(over, async ({ j, read, data }) => {
+      const at = Math.max(Date.now(), Number(read.modified_at) + 1);
+      const { data: wrote, error } = await table()
+        .update({ data: data ?? {}, modified_at: at, removed: data === undefined })
+        .eq('user_id', user)
+        .eq('kind', read.kind)
+        .eq('id', read.id)
+        .eq('modified_at', read.modified_at)
+        .select('id');
+      if (error) throw error;
+      if ((wrote as unknown[] | null)?.length) done(j, data);
+    });
+    saveMeta();
+  }
+}
+
 async function push(user: string) {
-  const sent = { ...meta.pending };
+  await pushJoined(user);
+  const sent = Object.fromEntries(Object.entries(meta.pending).filter(([key]) => !sources.get(keyParts(key)[0])?.join));
   const rows = Object.entries(sent).flatMap(([key, at]) => {
-    const [kind, ...rest] = key.split('|');
-    const id = rest.join('|');
-    const src = sources.get(kind as Kind);
+    const [kind, id] = keyParts(key);
+    const src = sources.get(kind);
     if (!src) return [];
     const data = src.read(id);
-    const [k, i] = stored(kind as Kind, id);
+    const [k, i] = stored(kind, id);
     return [{ user_id: user, kind: k, id: i, data: data ?? {}, modified_at: at, removed: data === undefined }];
   });
   for (let i = 0; i < rows.length; i += 500) {
@@ -214,9 +349,10 @@ async function pull(user: string) {
     const key = `${kind}|${id}`;
     const mine = meta.pending[key];
     // A newer change here wins; it goes up with the next push.
-    if (mine && mine >= Number(r.modified_at)) return;
-    delete meta.pending[key];
     const src = sources.get(kind);
+    // One that's joined, changed while this sync ran: the next one joins them.
+    if (mine && (src?.join || mine >= Number(r.modified_at))) return;
+    delete meta.pending[key];
     if (!src) return;
     applying = true;
     try {
@@ -258,6 +394,7 @@ export function syncNow(): Promise<void> {
         meta.user = user;
         meta.lastPulledAt = null;
         meta.seeded = [];
+        meta.bases = {};
       }
       // A phone that synced before kinds were counted has its first kinds there already.
       if (!meta.seeded) meta.seeded = [...TABLE];
@@ -285,15 +422,21 @@ export function syncNow(): Promise<void> {
 
 // ---------- Signing in ----------
 
+const NO_EMAILS = 'We can’t send emails right now. Try again in a few hours. Everything on this phone works without an account until then.';
+
 /** A plain line for what went wrong; never the server's own words. */
-function plainly(e: unknown, step: 'send' | 'check' | 'other' = 'other'): string {
+function plainly(e: unknown, step: 'send' | 'check' | 'google' | 'other' = 'other'): string {
   const m = e instanceof Error ? e.message : String((e as { message?: unknown })?.message ?? '');
   const status = (e as { status?: number })?.status;
   const code = String((e as { code?: unknown })?.code ?? '');
   if (/network|fetch|timed? ?out|connection/i.test(m)) return 'No connection. Check your internet and try again.';
+  // Every email the server may send for now has gone, or the mail service turned this one away. (One a minute to each
+  // address is the other limit, and that one does pass in a minute.)
+  if (!/for security purposes|only request this after/i.test(m) && /over_email_send_rate_limit|email rate limit|error sending/i.test(code + ' ' + m)) return NO_EMAILS;
   if (status === 429 || /rate|too many/i.test(code + ' ' + m)) return 'Too many tries. Wait a minute, then try again.';
   if (step === 'send' && /email|invalid|not.?authori[sz]ed/i.test(code + ' ' + m)) return 'We couldn’t send a code to that address. Check it and try again.';
   if (step === 'check' && /expired|invalid|token|otp/i.test(code + ' ' + m)) return 'That code isn’t right, or it has expired. Ask for a new one.';
+  if (step === 'google') return GOOGLE_FAILED;
   return 'Something went wrong. Try again in a moment.';
 }
 
@@ -322,6 +465,13 @@ export async function verifyCode(email: string, code: string): Promise<string | 
   return error ? plainly(error, 'check') : null;
 }
 
+/** Sign in with Google's signed note (google.ts); a new account is made the first time. */
+export async function signInGoogle(token: string, nonce: string): Promise<string | null> {
+  if (!supabase) return 'Accounts aren’t open yet.';
+  const { error } = await supabase.auth.signInWithIdToken({ provider: 'google', token, nonce });
+  return error ? plainly(error, 'google') : null;
+}
+
 /** Sign out, keeping the diary on this phone or (`remove`) taking everything off it; the account keeps its copy either
  * way. Before a removal every change goes up first, and a removal that can't send them stops with a plain reason. */
 export async function signOut(remove = false): Promise<string | null> {
@@ -333,7 +483,7 @@ export async function signOut(remove = false): Promise<string | null> {
   // While the server still knows who's asking: friends' news stops coming to this phone.
   await (await import('./push')).dropPush();
   await supabase.auth.signOut().catch(() => {});
-  meta = { ...meta, pending: {}, lastPulledAt: null, user: null };
+  meta = { ...meta, pending: {}, bases: {}, lastPulledAt: null, user: null };
   saveMeta();
   setStatus({ state: 'signed-out', email: null });
   // Asked for here, not imported above: the wipe reaches the player and the servers, which load this module themselves.

@@ -1,14 +1,16 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Linking, View } from 'react-native';
 
+import { GOOGLE_CLIENT_ID, clearGoogle, googleFailed, startGoogle, useGoogle } from '@/lib/google';
 import { removeMyPhotos } from '@/lib/profile';
 import { REVIEW_EMAIL, accountsOn, deleteAccount, sendCode, signInReview, signOut, syncNow, useSync, verifyCode } from '@/lib/sync';
+import { GoogleButton } from '@/ui/googleButton';
 import { Rise, tick } from '@/ui/motion';
 import { Button, Field, Group, Icon, Page, T } from '@/ui/parts';
 import { C, F, GUTTER, R, inputFont } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
-// The optional account: sign in with a code sent to an email address (no password to remember), and the diary, quotes,
+// The optional account: sign in with Google, or with a code sent to an email address (no password to remember), and the diary, quotes,
 // places, bookmarks, minutes and goals follow the reader to their other phones. Signing out keeps everything on this
 // phone, or (the reader's choice) takes it all off and starts the app afresh. Deleting the account removes every row
 // it holds from the server, and says so first.
@@ -30,6 +32,7 @@ export default function Account() {
   const [problem, setProblem] = useState('');
   const [deleting, setDeleting] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const google = useGoogle();
   const valid = /^\S+@\S+\.\S+$/.test(email.trim());
   // Play's reviewers sign in with a password (see REVIEW_EMAIL); everyone else gets a code.
   const review = email.trim().toLowerCase() === REVIEW_EMAIL;
@@ -40,6 +43,7 @@ export default function Account() {
     tick();
     setBusy(true);
     setProblem('');
+    clearGoogle();
     const p = await sendCode(email);
     setBusy(false);
     if (p) setProblem(p);
@@ -57,6 +61,16 @@ export default function Account() {
       setSent(false);
       setCode('');
       toast('Signed in. Your diary is syncing.', undefined, 'cloud-done');
+    }
+  };
+  /** Google's page opens in the browser, and its answer comes back through a link (app/+native-intent.ts). */
+  const withGoogle = async () => {
+    tick();
+    setProblem('');
+    try {
+      await Linking.openURL(startGoogle());
+    } catch {
+      googleFailed();
     }
   };
   const leave = async (removing: boolean) => {
@@ -168,9 +182,22 @@ export default function Account() {
     <Page title="Sign in">
       <Rise i={0}>
         <T v="body" color={C.ink2} style={{ paddingHorizontal: GUTTER }}>
-          Have your diary on all your phones. We email you a code to sign in.
+          {GOOGLE_CLIENT_ID ? 'Have your diary on all your phones. Sign in with Google, or with a code we email you.' : 'Have your diary on all your phones. We email you a code to sign in.'}
         </T>
       </Rise>
+      {GOOGLE_CLIENT_ID && !sent ? (
+        <Rise i={1} style={{ paddingHorizontal: GUTTER, marginTop: 20, gap: 12 }}>
+          <GoogleButton busy={google.busy} disabled={busy} onPress={withGoogle} />
+          {google.problem ? <T v="body">{google.problem}</T> : null}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8 }}>
+            <View style={{ flex: 1, height: 1, backgroundColor: C.line }} />
+            <T v="meta" color={C.ink2}>
+              or use your email
+            </T>
+            <View style={{ flex: 1, height: 1, backgroundColor: C.line }} />
+          </View>
+        </Rise>
+      ) : null}
       <Rise i={1} style={{ gap: 16, paddingHorizontal: GUTTER, marginTop: 20 }}>
         <Field
           label="Your email address"
@@ -216,7 +243,7 @@ export default function Account() {
             {review ? null : <Button small kind="quiet" label="Send a new code" onPress={send} disabled={busy} />}
           </>
         ) : (
-          <Button label={busy ? 'Sending…' : review ? 'Next' : 'Email me a code'} icon="mail-outline" disabled={!valid} busy={busy} onPress={send} />
+          <Button label={busy ? 'Sending…' : review ? 'Next' : 'Email me a code'} icon="mail-outline" disabled={!valid || google.busy} busy={busy} onPress={send} />
         )}
       </Rise>
     </Page>

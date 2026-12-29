@@ -3,6 +3,7 @@ import { useMemo, useSyncExternalStore } from 'react';
 import { useDiary, type Entry, type Quote } from './diary';
 import { useFriends } from './friends';
 import { BADGES, FAMILY_IDS, WEEK_DAYS, badgeId, badgeOf, longestWeeks, weekOf, weeksInRow, type Family } from './growth';
+import { earliest, joinFields } from './joins';
 import { counts, streakOf, useProgress, type MinuteKind } from './progress';
 import { useSettings } from './settings';
 import { finishedIn, longestRun } from './stats';
@@ -41,7 +42,10 @@ function load(): Kept {
   return { won: {}, worn: [] };
 }
 
+const told = () => ({ won: kept.won, worn: kept.worn, all: kept.all });
+
 function save(next: Kept, changed = true) {
+  const was = told();
   kept = next;
   try {
     storage.setItemSync(KEY, JSON.stringify(kept));
@@ -49,11 +53,11 @@ function save(next: Kept, changed = true) {
     // Kept for this session.
   }
   listeners.forEach((l) => l());
-  if (changed) touch('badges', 'me');
+  if (changed) touch('badges', 'me', was);
 }
 
 syncable('badges', {
-  read: (id) => (id === 'me' ? { won: kept.won, worn: kept.worn, all: kept.all } : undefined),
+  read: (id) => (id === 'me' ? told() : undefined),
   apply: (id, data) => {
     if (id !== 'me' || !data) return;
     const d = data as Partial<Kept>;
@@ -63,6 +67,9 @@ syncable('badges', {
     save({ ...kept, won, worn: (d.worn ?? kept.worn).filter((x) => badgeOf(x)).slice(0, WEAR), all: d.all ?? kept.all }, false);
   },
   all: (): Record<string, number> => (kept.worn.length || Object.keys(kept.won).length || kept.all ? { me: 1 } : {}),
+  join: (base: Kept | undefined, mine: Kept, theirs: Kept, newer) =>
+    // Surprises won on either stay won, from the earlier day.
+    joinFields(base, mine, theirs, newer, { won: (_b, a, b) => ({ ...a, ...b, ...Object.fromEntries(Object.keys(a).filter((k) => k in b).map((k) => [k, earliest(undefined, a[k], b[k], newer)])) }) }),
 });
 
 const useKept = () =>

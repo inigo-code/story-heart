@@ -11,6 +11,7 @@ import { Platform, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { GOOGLE_DONE, lateGoogle } from '@/lib/google';
 import { startAbsSync } from '@/lib/abs';
 import { pileRouter } from '@/lib/pile';
 import { startReminder } from '@/lib/reminder';
@@ -118,6 +119,18 @@ function ShareHost() {
   return null;
 }
 
+/** Google's answer, when Android had closed the app behind Google's page: on to Account, where it's told. */
+function LateGoogle() {
+  const router = useRouter();
+  useEffect(() => {
+    const answer = lateGoogle();
+    if (!answer) return;
+    void answer.then((ok) => ok && toast(GOOGLE_DONE, undefined, 'cloud-done'));
+    void settled().then(() => router.navigate('/account'));
+  }, [router]);
+  return null;
+}
+
 /** Tells settle.ts each time a page opens or closes. */
 function Moves() {
   const path = usePathname();
@@ -197,6 +210,7 @@ export default function RootLayout() {
             </Stack>
             <PageMini />
             <ShareHost />
+            <LateGoogle />
             <ShelfSheetHost />
             <MenuHost />
             <AskHost />

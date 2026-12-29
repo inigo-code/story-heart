@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 import type { BookRef } from './diary';
+import { joinFields, joinList } from './joins';
 import { storage } from './storage';
 import { syncable, touch } from './sync';
 
@@ -31,6 +32,7 @@ function load(): Favs {
 }
 
 function save(next: Favs, changed = true) {
+  const was = value;
   value = next;
   try {
     storage.setItemSync(KEY, JSON.stringify(value));
@@ -38,7 +40,7 @@ function save(next: Favs, changed = true) {
     // Kept for this session.
   }
   listeners.forEach((l) => l());
-  if (changed) touch('favs', 'me');
+  if (changed) touch('favs', 'me', was);
 }
 
 const idOf = (x: BookRef | FavAuthor | FavShow) => ('id' in x ? x.id : x.key);
@@ -92,4 +94,10 @@ syncable('favs', {
     if (id === 'me' && data) save({ ...NO_FAVS, ...(data as Partial<Favs>) }, false);
   },
   all: (): Record<string, number> => (anyFavs(value) ? { me: 1 } : {}),
+  join: (base: Favs | undefined, mine: Favs, theirs: Favs, newer) =>
+    joinFields(base, mine, { ...NO_FAVS, ...theirs }, newer, {
+      books: joinList<BookRef>(idOf, MOST.books),
+      authors: joinList<FavAuthor>(idOf, MOST.authors),
+      shows: joinList<FavShow>(idOf, MOST.shows),
+    }),
 });

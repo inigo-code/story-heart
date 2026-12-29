@@ -2,6 +2,8 @@ import { File, Paths } from 'expo-file-system';
 import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 
+import { joinFields, joinMap } from './joins';
+import type { Join } from './joins';
 import { removePhotoFile } from './profilePhoto';
 import { storage } from './storage';
 import { supabase } from './supabase';
@@ -63,6 +65,7 @@ function load(): Profile {
 }
 
 function save(next: Profile, changed = true) {
+  const was = shared();
   value = next;
   try {
     storage.setItemSync(KEY, JSON.stringify(value));
@@ -70,7 +73,7 @@ function save(next: Profile, changed = true) {
     // Kept for this session.
   }
   listeners.forEach((l) => l());
-  if (changed) touch('profile', 'me');
+  if (changed) touch('profile', 'me', was);
 }
 
 export const profile = () => value;
@@ -124,6 +127,7 @@ export async function removeMyPhotos(keep: string | null = null) {
 }
 
 type Shared = { name: string; bio: string; photoPath: string | null; sharing: Sharing };
+const shared = (): Shared => ({ name: value.name, bio: value.bio, photoPath: value.photoPath, sharing: value.sharing });
 
 /** A photo from the account (another phone's) brought to this one. */
 async function fetchPhoto(path: string) {
@@ -138,7 +142,7 @@ async function fetchPhoto(path: string) {
 }
 
 syncable('profile', {
-  read: (id) => (id === 'me' ? ({ name: value.name, bio: value.bio, photoPath: value.photoPath, sharing: value.sharing } satisfies Shared) : undefined),
+  read: (id) => (id === 'me' ? shared() : undefined),
   apply: (id, data) => {
     if (id !== 'me' || !data) return;
     const d = data as Partial<Shared>;
@@ -161,6 +165,8 @@ syncable('profile', {
   // A profile made before signing in counts as old, so an account's own profile wins on a new phone, unless this one
   // has been filled in (then it joins the account).
   all: (): Record<string, number> => (value.updatedAt ? { me: 1 } : {}),
+  // Each thing friends may see is its own choice, too.
+  join: (base: Shared | undefined, mine: Shared, theirs: Shared, newer) => joinFields(base, mine, theirs, newer, { sharing: joinMap<boolean>() as unknown as Join<Sharing> }),
 });
 
 onSynced(() => {

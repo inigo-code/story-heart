@@ -1,4 +1,4 @@
-// node tools/sync-test/run.mjs [test|kept <case>]; with no name, all of them. test.ts: a new phone signs in to a diary of 2,000 books, against a stand-in for the server (setup.ts).
+// node tools/sync-test/run.mjs [test|joins|kept <case>]; with no name, all of them. test.ts: a new phone signs in to a diary of 2,000 books, against a stand-in for the server (setup.ts). joins.ts: two phones that changed the same records.
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -20,7 +20,7 @@ const [which, ...rest] = process.argv.slice(2);
 if (!which) {
   // Each on a fresh start of the app, at the same time.
   const { spawn } = await import('node:child_process');
-  const runs = [['test'], ...['fine', 'locked', 'stuck', 'broken', 'broken-no-copy'].map((c) => ['kept', c])];
+  const runs = [['test'], ['joins'], ...['fine', 'locked', 'stuck', 'broken', 'broken-no-copy'].map((c) => ['kept', c])];
   const codes = await Promise.all(runs.map((a) => new Promise((done) => { let said = ''; const p = spawn(process.execPath, [fileURLToPath(import.meta.url), ...a]); p.stdout.on('data', (d) => (said += d)); p.stderr.on('data', (d) => (said += d)); p.on('close', (c) => { console.log(`== ${a.join(' ')}\n${said.trim()}`); done(c); }); })));
   process.exit(codes.some(Boolean) ? 1 : 0);
 }

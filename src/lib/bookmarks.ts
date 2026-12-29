@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
+import { joinList } from './joins';
 import { saveNow } from './saveSoon';
 import { storage } from './storage';
 import { syncable, touch } from './sync';
@@ -58,15 +59,18 @@ syncable('bookmarks', {
     save(rest);
   },
   all: () => Object.fromEntries(Object.entries(all).map(([id, list]) => [id, Math.max(1, ...list.map((b) => b.at))])),
+  join: (base: Bookmark[] | undefined, mine: Bookmark[], theirs: Bookmark[], newer) => joinList<Bookmark>((b) => b.cfi)(base, mine, theirs, newer).sort((a, b) => a.fraction - b.fraction),
 });
 
 export function addBookmark(id: string, m: Omit<Bookmark, 'at'>) {
   const list = bookmarksOf(id).filter((x) => x.cfi !== m.cfi);
+  const was = bookmarksOf(id);
   save({ ...all, [id]: [...list, { ...m, at: Date.now() }].sort((a, b) => a.fraction - b.fraction) });
-  touch('bookmarks', id);
+  touch('bookmarks', id, was);
 }
 
 export function removeBookmark(id: string, cfi: string) {
-  save({ ...all, [id]: bookmarksOf(id).filter((x) => x.cfi !== cfi) });
-  touch('bookmarks', id);
+  const was = bookmarksOf(id);
+  save({ ...all, [id]: was.filter((x) => x.cfi !== cfi) });
+  touch('bookmarks', id, was);
 }

@@ -32,6 +32,8 @@ mint `#8FE3B5`, pink `#FFB8CB`, each with near-black type unless noted. They gro
 kept quotes, never text panels or buttons.
 
 Rules:
+- **Continue with Google** (Account) is the one button in another's colours: Google's rules allow only its own, light and
+  dark. Its size, pill shape and type are `Button`'s, and "or use your email" follows between two hairlines.
 - **Orange means press.** A filled button, the play button, the open tab, the way on in a card: orange with
   near-black type. Chosen chips are ink. Progress and the streak are orange too.
 - **Covers carry their own colour.** A book's page still takes the cover's colour (`tintOf`); tab pages don't (the

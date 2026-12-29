@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react';
 import type { ReaderLook } from '@/reader/look';
 import { READER_LOOK } from '@/reader/look';
 
+import { joinFields } from './joins';
 import { storage } from './storage';
 import { syncable, touch } from './sync';
 
@@ -100,7 +101,10 @@ function load(): Settings {
 
 export const settings = () => value;
 
+const goals = () => ({ goal: value.goal, dailyMinutes: value.dailyMinutes });
+
 export function setSettings(patch: Partial<Settings>) {
+  const was = goals();
   value = { ...value, ...patch };
   try {
     storage.setItemSync(KEY, JSON.stringify(value));
@@ -108,18 +112,19 @@ export function setSettings(patch: Partial<Settings>) {
     // Settings that can't be saved still hold for this session.
   }
   listeners.forEach((l) => l());
-  if ('goal' in patch || 'dailyMinutes' in patch) touch('prefs', 'reading');
+  if ('goal' in patch || 'dailyMinutes' in patch) touch('prefs', 'reading', was);
 }
 
 // The reading goals follow the reader to their other phones; every other setting stays with this phone.
 syncable('prefs', {
-  read: (id) => (id === 'reading' ? { goal: value.goal, dailyMinutes: value.dailyMinutes } : undefined),
+  read: (id) => (id === 'reading' ? goals() : undefined),
   apply: (id, data) => {
     const d = data as { goal?: number; dailyMinutes?: number } | null;
     if (id === 'reading' && d) setSettings({ goal: d.goal ?? value.goal, dailyMinutes: d.dailyMinutes ?? value.dailyMinutes });
   },
   // Goals set before signing in count as old, so an account's own goals win on a new phone.
   all: () => ({ reading: 1 }),
+  join: joinFields,
 });
 
 /** Called after a setting changes. */

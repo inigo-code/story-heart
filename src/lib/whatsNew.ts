@@ -4,11 +4,14 @@ import { hasWidget } from '@/widget/widgets';
 
 import { canScan } from './canScan';
 import { sellsPremium } from './extras';
+import { GOOGLE_CLIENT_ID } from './google';
 import { canPush } from './push';
 
 export const WHATS_NEW = {
-  id: 51,
+  id: 52,
   lines: [
+    ...(GOOGLE_CLIENT_ID ? ['Continue with Google: sign in with one tap, with no code to wait for.'] : []),
+    'Two phones, one diary: what you change on each is joined. A favourite, a list, a review or a bookmark added on one is no longer lost when the other changes something else.',
     // Only a build with the scanner in it (1.0.7) hears of it.
     ...(canScan ? ['Scan a paper book: hold the barcode on its back to the camera, and put the book on a shelf. It’s at the top of Search. The camera only reads the barcode; no picture is kept or sent.'] : []),
     'Typing a book’s ISBN into Search now finds that very edition, with its own title and cover.',
