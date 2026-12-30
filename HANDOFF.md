@@ -73,8 +73,8 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
-- **1.0.8 (versionCode 17, commit `3b1a435`), What's new 53: on Play's internal test (track `internal`) since 2026-12-30.** Inigo: "build the other apps that has ota updates not in the updated build and send to play store as well." Carries 1.0.7's scanner and What's new 52 (Continue with Google, changes from two phones joined), and asks for a rating.
-  - **To the closed test, with Inigo's yes:** publish the barcode line in `..\Sites\Story Heart\privacy.html` first (written, not committed, not live on 2026-12-30), then in `..\Tools\expo` `play_upload.py story-heart --promote 17 --track alpha --notes play-notes/story-heart-1.0.8.txt`.
+- **1.0.8 (versionCode 17, commit `3b1a435`), What's new 53: on Play's closed test (track `alpha`) since 2026-12-30.** Inigo: "build the other apps that has ota updates not in the updated build and send to play store as well." Carries 1.0.7's scanner and What's new 52 (Continue with Google, changes from two phones joined), and asks for a rating.
+  - **The barcode line is live in the privacy policy** (Sites\Story Heart `3c7350e`, "Effective 30 December 2026"), published just before the build moved to `alpha` (Inigo: "do everything").
   - **Rating:** `src/lib/askRating.ts` and `ratingPlan.ts` are copies; the masters are in `..\Tools\expo\ask-rating`. Google's card after a celebration is closed (`deeds: 5`), three times at most, four months apart. "Rate on Google Play" row in About. `expo-store-review` is native.
   - Runtime `b727261a7c8baf8a2577ab1c4b751f795ab70b78`, in `ota-apps.json`. Next versionCode 18, next What's new 54.
   - Checked on the emulator, the bundle itself as an update over 1.0.7: a list kept, What's new, Library, the scanner's page, About, no crash; same signer and permissions. Not checked: a real phone, a signed-in account, Google's own rating card.
