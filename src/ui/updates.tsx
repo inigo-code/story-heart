@@ -3,8 +3,9 @@ import { useEffect, useState } from 'react';
 import { AppState, DevSettings, View } from 'react-native';
 
 import { flushSaves } from '@/lib/saveSoon';
+import { isQuietUpdate } from '@/lib/quietUpdate';
 import { useSettings } from '@/lib/settings';
-import { whatsNewWaits } from '@/lib/whatsNew';
+import { WHATS_NEW, whatsNewWaits } from '@/lib/whatsNew';
 
 import { SheetBackdrop, SheetModal, SheetPressable } from './motion';
 import { Button, T } from './parts';
@@ -34,6 +35,8 @@ const AGAIN = [5000, 20000, 60000];
 export function UpdatePrompt() {
   const s = useSettings();
   const u = Updates.useUpdates();
+  // A small correction with nothing to announce doesn't ask: it starts the next time the app is opened.
+  const asks = u.isUpdatePending && !isQuietUpdate(u.downloadedUpdate?.manifest, WHATS_NEW.id);
   const lineOpen = useLineOpen();
   const [dismissed, setDismissed] = useState(false);
   const [restarting, setRestarting] = useState(false);
@@ -70,7 +73,7 @@ export function UpdatePrompt() {
   const later = () => setDismissed(true);
   return (
     // Never over What's new or the opening line while it's being read.
-    <SheetModal visible={u.isUpdatePending && !dismissed && !lineOpen && !whatsNewWaits(s)} onRequestClose={later}>
+    <SheetModal visible={asks && !dismissed && !lineOpen && !whatsNewWaits(s)} onRequestClose={later}>
       <SheetBackdrop onPress={later} accessibilityLabel="Later">
         <SheetPressable style={{ backgroundColor: C.page, borderTopLeftRadius: R.hero, borderTopRightRadius: R.hero, padding: 24, paddingBottom: 40, gap: 14 }}>
           <View style={{ alignSelf: 'center', width: 36, height: 4, borderRadius: R.pill, backgroundColor: C.line, marginBottom: 6 }} />
