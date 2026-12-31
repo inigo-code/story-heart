@@ -486,7 +486,9 @@ type GutenbergData = { made: string; cutoff: number; tags: string[]; books: Gute
 const sameBook = (title: string, author: string) =>
   `${title.toLowerCase().replace(/^(the|a|an)\s+/, '').replace(/[^a-z0-9]/g, '')}|${(author.split(/\s+and\s+/)[0]!.trim().split(/\s+/).pop() ?? '').toLowerCase().replace(/[^a-z]/g, '')}`;
 
-let gutenbergCache: { list: Book[]; byId: Map<string, Book> } | null = null;
+/** `list` leaves out the hand-picked books, which stand in BOOKS; `ranked` has them too, each at its own place in the
+ * order of most read. */
+let gutenbergCache: { list: Book[]; ranked: Book[]; byId: Map<string, Book> } | null = null;
 
 function pgBook(data: GutenbergData, [n, title, author, translator, kind, tags, about, size, plain]: GutenbergRow): Book {
   const id = `pg-${n}`;
@@ -521,24 +523,29 @@ function lastName(author: string) {
 
 // Made a part at a time in quiet moments (warmLibrary); whoever needs it before then has the rest made at once.
 const PARTS = 6;
-let made: { next: number; list: Book[]; byId: Map<string, Book>; names: Set<string>; picked: Set<string> } | null = null;
+let made: { next: number; list: Book[]; ranked: Book[]; byId: Map<string, Book>; names: Set<string>; picked: Map<string, Book> } | null = null;
 
 function gutenbergPart(parts = 1) {
   if (gutenbergCache) return;
   const data = require('./gutenberg.json') as GutenbergData;
-  made ??= { next: 0, list: [], byId: new Map(), names: new Set(BOOKS.map((b) => lastName(b.author))), picked: new Set(BOOKS.map((b) => sameBook(b.title, b.author))) };
+  made ??= { next: 0, list: [], ranked: [], byId: new Map(), names: new Set(BOOKS.map((b) => lastName(b.author))), picked: new Map(BOOKS.map((b) => [sameBook(b.title, b.author), b])) };
   const from = made.next;
   const end = Math.min(data.books.length, from + Math.ceil(data.books.length / PARTS) * parts);
   for (let i = from; i < end; i++) {
     const row = data.books[i]!;
-    if (made.names.has(lastName(row[2])) && made.picked.has(sameBook(row[1], row[2]))) continue;
+    const picked = made.names.has(lastName(row[2])) ? made.picked.get(sameBook(row[1], row[2])) : undefined;
+    if (picked) {
+      made.ranked.push(picked);
+      continue;
+    }
     const b = pgBook(data, row);
     made.list.push(b);
+    made.ranked.push(b);
     made.byId.set(b.id, b);
   }
   made.next = end;
   if (end === data.books.length) {
-    gutenbergCache = { list: made.list, byId: made.byId };
+    gutenbergCache = { list: made.list, ranked: made.ranked, byId: made.byId };
     made = null;
   }
 }
@@ -959,6 +966,9 @@ export function freeArt(id: string): CoverArt | undefined {
 /** The English library from Project Gutenberg, most read first. */
 export const gutenbergBooks = (): Book[] => gutenberg().list;
 
+/** Every English classic, most read first, the hand-picked ones among them (Pride and Prejudice leads). */
+export const classics = (): Book[] => gutenberg().ranked;
+
 /** Every free book: the hand-picked ones, then the comics, the English library, the two Tamil ones and the picture books
  * (last, or they would fill every children's shelf before its classics). */
 // Every free book, made once: the lists are fixed for the app's life, and Library, Search and the shelves ask for it at
@@ -981,7 +991,7 @@ export function inLang(books: readonly Book[], lang: Lang): Book[] {
 }
 
 type Part = { n: number; ids: string[] };
-let counted: { total: number; tamilOnly: number; gutenberg: Part; audio: Part; tamil: Part; comics: Part } | null = null;
+let counted: { total: number; tamilOnly: number; tamilComics: number; gutenberg: Part; audio: Part; tamil: Part; comics: Part } | null = null;
 /** How many free books, in all and by where they come from or what they are, each with its first three books (the
  * hand-picked ones first) for the covers on Library's cards. */
 export function libraryCounts() {
@@ -1002,9 +1012,13 @@ export function libraryCounts() {
     if (b.lang === 'ta') add(tamil, b);
     if (b.tags.includes('Comics & graphic novels')) add(comics, b);
   }
-  // A story in both languages is one book in the total.
-  const twice = all.filter((b) => b.other && b.lang === 'ta').length;
-  counted = { total: all.length - twice, tamilOnly: tamil.n - twice, gutenberg, audio, tamil, comics };
+  // The card counts the hand-picked classics too (its covers stay the others', as Audiobooks shows the hand-picked).
+  gutenberg.n = classics().length;
+  // A story in both languages is one book in the total: a picture book, or a comic's Tamil issue (all of them are in
+  // English as well).
+  const tamilComics = comicBooks().filter((b) => b.lang === 'ta').length;
+  const twice = all.filter((b) => b.other && b.lang === 'ta').length + tamilComics;
+  counted = { total: all.length - twice, tamilOnly: tamil.n - twice, tamilComics, gutenberg, audio, tamil, comics };
   return counted;
 }
 

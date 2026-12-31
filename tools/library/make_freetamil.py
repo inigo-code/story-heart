@@ -37,6 +37,9 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'src' / 'lib' / 'freetamil.json'
 CACHE = Path(__file__).resolve().parent / 'freetamil-cache.json'
 SITE = 'https://freetamilebooks.com/wp-json/wp/v2'
+# A page that links to another book's Internet Archive item: the item its own download button goes to.
+# Other Japanese Stories linked to a Sherlock Holmes story (found 2026-12-31).
+RIGHT_ITEM = {14581: 'other_japanese_stories_202304'}
 UA = {'User-Agent': 'StoryHeart-catalogue/0.1 (Story Heart reading app; builds its Tamil book list; one request at a time)'}
 
 # The app's tags, in the order of catalog.ts INTERESTS (the same list as make_tamil.py).
@@ -312,7 +315,7 @@ def read_book(it, genres, authors):
     ia = re.findall(r'archive\.org/details/([^"/?#\s]+)', content) or ia_from_download(content)
     if not ia:
         return None, 'no Internet Archive copy'
-    ident = ia[0]
+    ident = RIGHT_ITEM.get(it['id'], ia[0])
     try:
         meta = json.load(fetch(f'https://archive.org/metadata/{ident}'))
     except Unreachable:

@@ -4,7 +4,7 @@ import { ScrollView, View, useWindowDimensions } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { booksIn, comicSeries, inLang, picksFor } from '@/lib/catalog';
+import { booksIn, classics, comicSeries, inLang, picksFor } from '@/lib/catalog';
 import type { Book, Series } from '@/lib/catalog';
 import { useSettings } from '@/lib/settings';
 import { BookTile, SeriesTile, atCapitals } from '@/ui/books';
@@ -42,7 +42,7 @@ export default function KindPage() {
   // Comics stand by their series, each opening on its own issues ("series:nemo").
   const series = useMemo(() => (tags.includes('Comics & graphic novels') ? comicSeries(langs) : null), [tags, langs]);
   const one = useMemo(() => (tag?.startsWith('series:') ? comicSeries(['en', 'ta']).find((s) => s.id === tag.slice(7)) : undefined), [tag]);
-  const shelf = useMemo(() => (one ? one.issues : tags.includes('picks') ? picksFor(langs, interests) : tags.includes('ta') ? inLang(booksIn(langs), 'ta') : booksIn(langs).filter((b) => (audio ? !!b.audiobook : tags.includes('*') ? b.lang === 'en' && b.id.startsWith('pg-') : b.tags.some((t) => tags.includes(t))))), [one, tags, audio, langs, interests]);
+  const shelf = useMemo(() => (one ? one.issues : tags.includes('picks') ? picksFor(langs, interests) : tags.includes('ta') ? inLang(booksIn(langs), 'ta') : tags.includes('*') ? classics().filter((b) => langs.includes(b.lang)) : booksIn(langs).filter((b) => (audio ? !!b.audiobook : b.tags.some((t) => tags.includes(t))))), [one, tags, audio, langs, interests]);
   // Narrowing a shelf, as the audiobook apps have it: by kind of book, language, and in order of most read, A to Z, or
   // (audiobooks) shortest first.
   const [genre, setGenre] = useState<string | null>(null);

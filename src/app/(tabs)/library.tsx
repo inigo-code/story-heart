@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
-import { book as findBook, booksIn, comicSeries, collectionsIn, inLang, librariesWith, libraryCounts, todaysLibraries } from '@/lib/catalog';
+import { book as findBook, booksIn, classics, comicSeries, collectionsIn, inLang, librariesWith, libraryCounts, todaysLibraries } from '@/lib/catalog';
 import { refreshCounts } from '@/lib/serverCount';
 import { useSettings } from '@/lib/settings';
 import { audioPlayable, bookOf, isComic, rescanAudio, useMyBooks, type MyAudio } from '@/lib/mybooks';
@@ -182,7 +182,7 @@ export default function Library() {
   const filter = filters.some((f) => f.id === picked) ? picked : 'all';
   const every = booksIn(langs);
   const shown = filter === 'all' ? every : filter === 'en' || filter === 'ta' ? inLang(every, filter) : every.filter((b) => (filter === 'audio' ? !!b.audiobook : b.tags.includes(filter)));
-  const mostRead = filter === 'all' || filter === 'en' || filter === 'audio' ? shown.filter((b) => b.id.startsWith('pg-')).slice(0, ON_SHELF) : [];
+  const mostRead = filter === 'all' || filter === 'en' || filter === 'audio' ? classics().filter((b) => langs.includes(b.lang) && (filter !== 'audio' || b.audiobook)).slice(0, ON_SHELF) : [];
   const seeAll = (tags: string[], title: string) => router.push({ pathname: '/kind/[tag]', params: { tag: tags.join(','), title } });
   const counts = libraryCounts();
   const total = counts.total - (tamil ? 0 : counts.tamilOnly);
@@ -190,7 +190,7 @@ export default function Library() {
     { n: counts.gutenberg.n, label: 'English classics', ids: counts.gutenberg.ids, tags: ['*'] },
     { n: counts.audio.n, label: 'Audiobooks', ids: counts.audio.ids, tags: ['audio'] },
     ...(tamil ? [{ n: counts.tamil.n, label: 'Tamil books', ids: counts.tamil.ids, tags: ['ta'] }] : []),
-    { n: counts.comics.n, label: 'Comics', ids: counts.comics.ids, tags: ['Comics & graphic novels'] },
+    { n: counts.comics.n - (tamil ? 0 : counts.tamilComics), label: 'Comics', ids: counts.comics.ids, tags: ['Comics & graphic novels'] },
   ];
   const half = (useWindowDimensions().width - GUTTER * 2 - 10) / 2;
   // With Audiobooks chosen every shelf is audiobooks, so their own row steps aside.
