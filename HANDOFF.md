@@ -73,7 +73,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
-- **Reading, listening and the diary tested as a new reader (2026-12-31, on the emulator, 1.0.8).** To go out with the New Year greeting in one `--silent` update that evening (id stays 53). Fixed: Later on
+- **Reading, listening and the diary tested as a new reader (2026-12-31, on the emulator, 1.0.8).** Sent 2026-12-31, 20:44, with the New Year greeting and free month (`src/lib/newYear.ts`, copied from `Tools\expo\new-year`; `ui/newYear.tsx`; `supabase/new-year.sql`, run on the live project) in one `--silent` update (05b70d7, id stays 53). Fixed: Later on
   the update message holds until a newer update (`ui/updates.tsx`; the other Heart Apps may ask again on every return: not checked); a place after a
   skip while playing is written 1.5 s later, not up to 30 s (`seekTo`); a picture's caption no longer names the chapter under it (`plainChapters` in
   `reader/main.js`, Pride and Prejudice); a badge won by finishing a book waits for its rating (`logUp`); a translated book found by the title typed
