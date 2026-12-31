@@ -25,6 +25,7 @@ import { FromYourFeeds } from '@/ui/articles';
 import { FriendsButton, FriendsLately } from '@/ui/friends';
 import { SummaryShelf } from '@/ui/summary';
 import { growUp, useCountUp } from '@/ui/streakFx';
+import { NewYearCard } from '@/ui/newYear';
 import { Button, Icon, Later, RoundButton, SectionHead, T, TabPage } from '@/ui/parts';
 import { C, DARK, F, GUTTER, PLANK, R, fontFor, hasTamil, lift } from '@/ui/theme';
 
@@ -38,8 +39,10 @@ import { C, DARK, F, GUTTER, PLANK, R, fontFor, hasTamil, lift } from '@/ui/them
 /** Good morning, afternoon or evening, by name when the reader has given one and the line has room for it (`room` in
  * letters): a greeting cut short ("Good evening, An…") is worse than one without the name, or none in very large text. */
 function greeting(name: string, room: number) {
-  const h = new Date().getHours();
-  const part = h < 5 ? 'Reading late' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  const now = new Date();
+  const h = now.getHours();
+  // The first week of the year is wished here too.
+  const part = now.getMonth() === 0 && now.getDate() <= 7 ? 'Happy New Year' : h < 5 ? 'Reading late' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
   const first = name.trim().split(/\s+/)[0];
   const full = first ? `${part}, ${first}` : part;
   return full.length <= room ? full : part.length <= room ? part : '';
@@ -103,6 +106,10 @@ export default function Home() {
           </ScrollView>
         </Rise>
       ) : null}
+
+      <View style={{ marginHorizontal: GUTTER, marginTop: reading.length ? 6 : 0 }}>
+        <NewYearCard />
+      </View>
 
       <StreakCard streak={streak} minutes={minutes} goal={s.dailyMinutes} done={done} name={me.name} days={days} book={reading[0]} minding={minding} />
 

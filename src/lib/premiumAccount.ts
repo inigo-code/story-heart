@@ -4,7 +4,7 @@
 import type { PatronLevel, ServerEntitlements } from './premium';
 import { supabase } from './supabase';
 
-type Row = { premium: boolean; until?: string | null; premium_until?: string | null; patron?: PatronLevel | null; chais?: number; show_badge?: boolean };
+type Row = { premium: boolean; until?: string | null; premium_until?: string | null; patron?: PatronLevel | null; chais?: number; show_badge?: boolean; gift_until?: string | null };
 
 /** The reader's own row; null when there is none (nothing bought); undefined when it can't be read now (offline). */
 export async function myEntitlements(user: string): Promise<ServerEntitlements | null | undefined> {
@@ -13,7 +13,16 @@ export async function myEntitlements(user: string): Promise<ServerEntitlements |
   if (error) return undefined;
   if (!data) return null;
   const until = data.premium_until ?? data.until;
-  return { premium: data.premium, premiumUntil: until ? Date.parse(until) : null, patron: data.patron ?? null, chais: data.chais ?? 0, showBadge: data.show_badge };
+  const row = { premium: data.premium, premiumUntil: until ? Date.parse(until) : null, patron: data.patron ?? null, chais: data.chais ?? 0, showBadge: data.show_badge };
+  return withGift(row, data.gift_until ? Date.parse(data.gift_until) : null);
+}
+
+/** The row with a given month counted in (supabase/new-year.sql): whichever of it and a paid plan runs longer. */
+export function withGift(row: ServerEntitlements, giftUntil: number | null, now = Date.now()): ServerEntitlements {
+  if (giftUntil === null || giftUntil <= now) return row;
+  const paid = row.premium && (row.premiumUntil === null || row.premiumUntil > now);
+  if (!paid) return { ...row, premium: true, premiumUntil: giftUntil };
+  return row.premiumUntil === null ? row : { ...row, premiumUntil: Math.max(row.premiumUntil, giftUntil) };
 }
 
 /** Keep "Show my badge" on the account, so friends' phones follow it. Quiet when offline. */

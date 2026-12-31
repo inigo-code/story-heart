@@ -12,6 +12,8 @@ import { whenShown } from '@/lib/start';
 import { storage } from '@/lib/storage';
 import { asQuote, keptId, lineBook, lineMood, lineOfTheDay, lineSource, pickLine, readerLines, storyLines } from '@/lib/storyLines';
 import type { LineMood, StoryLine } from '@/lib/storyLines';
+import { inSeason } from '@/lib/newYear';
+import { newYear } from '@/lib/newYearGift';
 import { WHATS_NEW } from '@/lib/whatsNew';
 
 import { Mark } from './mark';
@@ -519,6 +521,8 @@ export function OpeningLine() {
     if (decided || !ready) return;
     decided = true;
     const newsWaiting = s.opened && s.seenWhatsNew < WHATS_NEW.id;
+    // The New Year greeting has this opening to itself.
+    if (inSeason() && !newYear.get().seen) return;
     if (!s.openingLine || newsWaiting || path !== '/') return;
     const seen = shownIds();
     const l = pickLine(`open:${Date.now()}`, { langs: lineLangs({ tamilLines: s.tamilLines }), mine: reader.current.mine, mood: reader.current.mood, avoid: new Set(seen) });

@@ -46,9 +46,11 @@ import { BadgeHost } from '@/ui/badge3d';
 import { BadgeWatch } from '@/ui/badgeWatch';
 import { PageMini } from '@/ui/miniPlayer';
 import { ToastHost, toast } from '@/ui/toast';
+import { NewYearAccount } from '@/lib/newYearGift';
 import { PremiumAccount } from '@/lib/premiumSetup';
 import { C, DARK } from '@/ui/theme';
 import { Welcome } from '@/ui/welcome';
+import { NewYearGreeting } from '@/ui/newYear';
 import { LineSheetHost, OpeningLine } from '@/ui/storyLines';
 import { WidgetSync } from '@/widget/WidgetSync';
 
@@ -224,11 +226,13 @@ export default function RootLayout() {
             <FriendNotesKeeper />
             <WidgetSync />
             <PremiumAccount />
+            <NewYearAccount />
             <LogSheetHost />
             <WhatsNew />
             <UpdatePrompt />
             <CelebrationHost />
             <PurchaseHost />
+            <NewYearGreeting />
           </LockGate>
         )}
         <ToastHost />
