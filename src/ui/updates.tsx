@@ -38,7 +38,9 @@ export function UpdatePrompt() {
   // A small correction with nothing to announce doesn't ask: it starts the next time the app is opened.
   const asks = u.isUpdatePending && !isQuietUpdate(u.downloadedUpdate?.manifest, WHATS_NEW.id);
   const lineOpen = useLineOpen();
-  const [dismissed, setDismissed] = useState(false);
+  // Later is for this update: coming back to the app doesn't ask again, only a newer one does.
+  const ready = u.downloadedUpdate?.updateId ?? '';
+  const [later, setLater] = useState<string | null>(null);
   const [restarting, setRestarting] = useState(false);
 
   useEffect(() => {
@@ -54,7 +56,6 @@ export function UpdatePrompt() {
           found = r.isAvailable;
           return found ? Updates.fetchUpdateAsync() : undefined;
         })
-        .then(() => setDismissed(false))
         .catch(() => {
           if (found && again < AGAIN.length && AppState.currentState === 'active') timer = setTimeout(() => check(again + 1), AGAIN[again]);
         });
@@ -70,11 +71,11 @@ export function UpdatePrompt() {
   }, [s.updateCheck]);
 
   if (!updatesOn) return null;
-  const later = () => setDismissed(true);
+  const close = () => setLater(ready);
   return (
     // Never over What's new or the opening line while it's being read.
-    <SheetModal visible={asks && !dismissed && !lineOpen && !whatsNewWaits(s)} onRequestClose={later}>
-      <SheetBackdrop onPress={later} accessibilityLabel="Later">
+    <SheetModal visible={asks && later !== ready && !lineOpen && !whatsNewWaits(s)} onRequestClose={close}>
+      <SheetBackdrop onPress={close} accessibilityLabel="Later">
         <SheetPressable style={{ backgroundColor: C.page, borderTopLeftRadius: R.hero, borderTopRightRadius: R.hero, padding: 24, paddingBottom: 40, gap: 14 }}>
           <View style={{ alignSelf: 'center', width: 36, height: 4, borderRadius: R.pill, backgroundColor: C.line, marginBottom: 6 }} />
           <T v="title" accessibilityRole="header">
@@ -93,7 +94,7 @@ export function UpdatePrompt() {
             }}
             style={{ marginTop: 6 }}
           />
-          <Button label="Later" kind="quiet" onPress={later} />
+          <Button label="Later" kind="quiet" onPress={close} />
         </SheetPressable>
       </SheetBackdrop>
     </SheetModal>

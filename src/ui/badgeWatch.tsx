@@ -7,12 +7,13 @@ import { storage } from '@/lib/storage';
 
 import { badgeUp, openBadge } from './badge3d';
 import { isCelebrating } from './celebrate';
+import { logUp } from './log';
 import { toast } from './toast';
 
 // Badges won away from the streak (a book finished, an hour listened, a quote kept, a surprise) are shown as they're
 // won: the badge sheet comes up with the new badge spinning in, one after another when several come at once. The
 // streak's own badges (days, weeks) are the celebration's. Never over a book being read or the player: they wait until
-// the reader is back, and until any celebration has gone. The first run on a phone only remembers what's already won,
+// the reader is back, and until any celebration has gone and a book just finished has been rated. The first run on a phone only remembers what's already won,
 // and badges that arrive with a diary (from the account or from Goodreads) are told of in one line, not one by one.
 
 const KEY = 'badges:seen';
@@ -38,6 +39,7 @@ export function BadgeWatch() {
   // Still to be shown, kept outside React: it changes as counts change, and nothing here draws.
   const waiting = useRef<{ family: Family; n: number; name: string }[]>([]);
   const arrived = useRef(0);
+  const wonAt = useRef(0);
 
   useEffect(() => {
     keepWon(won);
@@ -54,8 +56,10 @@ export function BadgeWatch() {
       const b = badgeOf(id);
       if (!b || b.family === 'days' || b.family === 'weeks') continue;
       // No time told (a first friend) means now.
-      if (!won[id] || Date.now() - won[id]! < FRESH) waiting.current.push(b);
-      else arrived.current++;
+      if (!won[id] || Date.now() - won[id]! < FRESH) {
+        waiting.current.push(b);
+        wonAt.current = Date.now();
+      } else arrived.current++;
     }
     // A crowd of them came with a diary, whatever their dates.
     if (waiting.current.length > 3) {
@@ -68,7 +72,8 @@ export function BadgeWatch() {
     if (away) return;
     // A moment after the page is in place, and never over a celebration.
     const t = setInterval(() => {
-      if (isCelebrating() || badgeUp()) return;
+      // The rating sheet rises a moment after its book is finished: the badge gives it that moment.
+      if (isCelebrating() || badgeUp() || logUp() || Date.now() - wonAt.current < 900) return;
       const b = waiting.current.shift();
       if (b) return openBadge({ ...b, fresh: true });
       const n = arrived.current;

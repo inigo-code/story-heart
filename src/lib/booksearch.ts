@@ -10,19 +10,32 @@ const isbnOf = (q: string) => {
   return d.length === 10 || d.length === 13 ? d : null;
 };
 
+/** How many of the words typed a title has. */
+const says = (title: string, q: string) => {
+  const has = new Set(norm(title).split(' '));
+  return new Set(norm(q).split(' ').filter((w) => has.has(w))).size;
+};
+
 type OlDoc = { key?: string; title?: string; author_name?: string[]; first_publish_year?: number; cover_i?: number; number_of_pages_median?: number; language?: string[]; editions?: { docs?: { title?: string; cover_i?: number; language?: string[] }[] } };
 
 async function openLibrary(q: string): Promise<BookRef[]> {
   const isbn = isbnOf(q);
   const query = isbn ? `isbn=${isbn}` : `q=${encodeURIComponent(q)}`;
-  const res = await fetchIn(`https://openlibrary.org/search.json?${query}&fields=key,title,author_name,first_publish_year,cover_i,number_of_pages_median,language${isbn ? ',editions,editions.title,editions.cover_i,editions.language' : ''}&limit=20`, { headers: UA });
+  const res = await fetchIn(`https://openlibrary.org/search.json?${query}&fields=key,title,author_name,first_publish_year,cover_i,number_of_pages_median,language,editions,editions.title,editions.cover_i,editions.language&limit=20`, { headers: UA });
   if (!res.ok) throw new Error(`openlibrary ${res.status}`);
   const data = (await res.json()) as { docs?: OlDoc[] };
   return (data.docs ?? [])
     .filter((d) => d.key && d.title)
     .map((d) => {
       // An ISBN is one edition: the book in the reader's hand, with its own title (a translation's) and cover.
-      const own = isbn ? d.editions?.docs?.[0] : undefined;
+      // Words name a book as the reader knows it: Open Library calls a translated one by its first title (O Alquimista for
+      // The Alchemist), and sends the edition that matches. That one's title is used when it says more of what was typed.
+      const found = d.editions?.docs?.[0];
+      if (!isbn && found?.title) {
+        const title = found.title.split(' / ').sort((a, b) => says(b, q) - says(a, q))[0]!.trim();
+        return says(title, q) > says(d.title!, q) ? { ...d, title, cover_i: found.cover_i ?? d.cover_i, language: found.language ?? d.language } : d;
+      }
+      const own = isbn ? found : undefined;
       return own ? { ...d, title: own.title || d.title, cover_i: own.cover_i ?? d.cover_i, language: own.language ?? d.language } : d;
     })
     .map((d) => ({

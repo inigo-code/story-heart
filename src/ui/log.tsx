@@ -171,6 +171,8 @@ function DateField({ label, value, onChange, open, onOpen }: { label: string; va
 
 type Ask = { key: string; finished: boolean } | null;
 let asking: Ask = null;
+/** Whether a book is being rated now, so a badge won by finishing it waits. */
+export const logUp = () => !!asking;
 const listeners = new Set<() => void>();
 export function openLog(key: string, finished = false) {
   asking = { key, finished };

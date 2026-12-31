@@ -164,7 +164,8 @@ def display_name(name):
     parts = [p.strip() for p in name.split(',') if p.strip()]
     # 'Marcus Aurelius, Emperor of Rome' -> 'Marcus Aurelius': a rank after the comma is not a first name.
     # 'Augustine, of Hippo, Saint' -> 'Augustine of Hippo'
-    if len(parts) >= 2 and parts[1].startswith('of '):
+    # 'Leonardo, da Vinci', 'Pliny, the Elder', 'Thomas, Aquinas, Saint': what follows is part of the name, in that order.
+    if len(parts) >= 2 and (re.match(r'(of|the|da|de|von|à) \S', parts[1]) or parts[1] == 'Aquinas'):
         return f'{parts[0]} {parts[1]}'
     if len(parts) >= 2 and (' of ' in parts[1] or parts[1].split()[0] in RANKS):
         return parts[0]
@@ -176,7 +177,7 @@ def display_name(name):
         # 'Macaulay, Thomas Babington Macaulay, Baron' -> 'Thomas Babington Macaulay'
         if first.endswith(' ' + parts[0]):
             return first
-        return f'{first} {parts[0]}'
+        return re.sub(r'^abbé', 'Abbé', f'{first} {parts[0]}')
     return parts[0] if parts else name
 
 

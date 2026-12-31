@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LEVELS, allBooks, comicSeries, booksIn, canRead, book as findBook } from '@/lib/catalog';
 import { coverCredit } from '@/lib/covers';
 import { settings } from '@/lib/settings';
-import { SHELVES, fromCatalog, shelve, useDiary } from '@/lib/diary';
+import { SHELVES, fromCatalog, percentOf, shelve, useDiary } from '@/lib/diary';
 import { download, removeLater, sizeLabel, useDownloads } from '@/lib/downloads';
 import { lengthLabel, prepareAudiobook } from '@/lib/librivox';
 import { positionOf } from '@/lib/positions';
@@ -138,7 +138,7 @@ export default function BookPage() {
   const here = downloads.done[b.id];
   const getting = downloads.busy(b.id);
   const at = positionOf(b.id)?.fraction ?? 0;
-  const readLabel = getting !== undefined ? `Getting it · ${Math.round(getting * 100)}%` : at > 0.005 && e?.shelf !== 'read' ? `Continue · ${Math.round(at * 100)}%` : b.mine ? 'Read' : 'Read free';
+  const readLabel = getting !== undefined ? `Getting it · ${Math.round(getting * 100)}%` : at > 0.005 && e?.shelf !== 'read' ? `Continue · ${percentOf(at)}%` : b.mine ? 'Read' : 'Read free';
   // More: what can be done with the book besides reading and listening.
   const takeOff = () => {
     tick();
@@ -300,7 +300,7 @@ export default function BookPage() {
         <View style={{ marginTop: 22 }}>
           <BookFriends bookKey={`free:${b.id}`} />
           <View style={{ marginHorizontal: GUTTER }}>
-            <TogetherCard book={ref} mine={e ? Math.round(e.percent * 100) : 0} />
+            <TogetherCard book={ref} mine={e ? percentOf(e.percent) : 0} />
           </View>
           {b.about ? (
             <View style={{ paddingHorizontal: GUTTER }}>

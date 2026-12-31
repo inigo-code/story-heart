@@ -73,6 +73,14 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **Reading, listening and the diary tested as a new reader (2026-12-31, on the emulator, 1.0.8).** To go out with the New Year greeting in one `--silent` update that evening (id stays 53). Fixed: Later on
+  the update message holds until a newer update (`ui/updates.tsx`; the other Heart Apps may ask again on every return: not checked); a place after a
+  skip while playing is written 1.5 s later, not up to 30 s (`seekTo`); a picture's caption no longer names the chapter under it (`plainChapters` in
+  `reader/main.js`, Pride and Prejudice); a badge won by finishing a book waits for its rating (`logUp`); a translated book found by the title typed
+  shows that title (`says` in `booksearch.ts`), and Search hides an online book only when the free one is by the same writer (`sameWriter`: Coelho's The
+  Alchemist beside Ben Jonson's); 21 library books' writers' names in order (Leonardo da Vinci, Thomas Aquinas; `make_gutenberg.py` too); one
+  percentage everywhere, counted down; six speeds in one row; no "Longest run ever: 0 days". Not tried: downloads of episodes, Up next, a sleep timer
+  running out, listening with no connection, a real phone.
 - **Three small fixes from a new reader's first minutes, 2026-12-31, sent with `--silent` (no What's new; the id stays 53, next is 54), with Inigo's yes.**
   Found on the emulator with Play's 1.0.8 bundle, which took that day's library update over the air (pop-up, restart, diary
   kept, right counts, the Tamil book opens). Long Tamil text is never justified (`T` in `parts.tsx`: two or three long words a

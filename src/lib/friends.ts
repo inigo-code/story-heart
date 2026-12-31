@@ -29,7 +29,8 @@ export type FriendEntry = {
 /** How far a friend is, 0 to 100 (the diary keeps 0 to 1). */
 export const percentOfFriend = (e: Pick<FriendEntry, 'percent'> | null | undefined) => {
   const p = e?.percent ?? 0;
-  return Math.max(0, Math.min(100, Math.round(p <= 1 ? p * 100 : p)));
+  // Counted down, as everywhere (`percentOf`).
+  return Math.max(0, Math.min(100, Math.floor(p <= 1 ? p * 100 : p)));
 };
 export type Reaction = { emoji: string; count: number; mine: boolean };
 

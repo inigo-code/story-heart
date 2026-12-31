@@ -686,7 +686,9 @@ function Reader({ b, at, startAloud }: { b: Book; at?: string; startAloud?: bool
   /** The comic's page under the finger on the place bar. */
   const scrubPage = page && scrub != null ? Math.max(0, Math.min(page.total - 1, Math.ceil(scrub * page.total - 0.001) - 1)) : null;
   const toGo = page ? page.total - (scrubPage != null ? scrubPage + 1 : upTo) : 0;
-  const pct = page && scrub == null ? Math.round((upTo / Math.max(1, page.total)) * 100) : Math.round((scrub ?? place?.fraction ?? positionOf(b.id)?.fraction ?? 0) * 100);
+  // Counted down, as Home and the shelves do (`percentOf`), and whole on the last page.
+  const through = scrub ?? place?.fraction ?? positionOf(b.id)?.fraction ?? 0;
+  const pct = page && scrub == null ? Math.round((upTo / Math.max(1, page.total)) * 100) : through > 0.995 ? 100 : Math.floor(through * 100);
   const chapterShown = comic ? '' : place?.chapter;
   // Under half a minute left, the chapter is ending: say nothing rather than "1 min".
   const ahead = article ? place?.left?.total : place?.left?.section;
@@ -1100,7 +1102,7 @@ function Contents({
               <Tap onPress={() => onPick(m.cfi)} accessibilityRole="button" accessibilityLabel={`Go to the bookmark${m.chapter ? ` in ${m.chapter}` : ''}`} scale={0.99} style={comic ? { flex: 1, gap: 14, flexDirection: 'row', alignItems: 'center' } : { flex: 1, gap: 4 }}>
                 {comic ? <MarkPicture thumbs={comic.thumbs} page={comicPageOf(m.cfi)} theme={theme} /> : null}
                 <T v="label" color={theme.fg} numberOfLines={1}>
-                  {comic ? `Page ${comicPageOf(m.cfi) + 1}` : `${m.chapter ? `${m.chapter} · ` : ''}${Math.round(m.fraction * 100)}%`}
+                  {comic ? `Page ${comicPageOf(m.cfi) + 1}` : `${m.chapter ? `${m.chapter} · ` : ''}${Math.floor(m.fraction * 100)}%`}
                 </T>
                 {m.excerpt ? (
                   <T color={theme.mute} numberOfLines={2} style={{ fontFamily: fontFor(F.serif, m.excerpt), fontSize: 15, lineHeight: Math.round(21 * (hasTamil(m.excerpt) ? TAMIL_LEADING : 1)) }}>

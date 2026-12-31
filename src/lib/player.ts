@@ -535,7 +535,13 @@ export function seekTo(secs: number) {
   const t = Math.max(0, Math.min(secs, (state.duration || Infinity) - 1));
   set({ time: t });
   // A place moved while paused is kept at once, as if the app closes now it opens there.
+  // While it plays, a moment later: several taps on 30 seconds are one place, and closing the app then doesn't lose them.
   if (!state.playing) keep(true);
+  else {
+    keep();
+    if (writeLater) clearTimeout(writeLater);
+    writeLater = setTimeout(persist, 1500);
+  }
   // Before the part has loaded, a seek does nothing on Android: it waits for the load instead.
   if (pendingSeek != null || !player.isLoaded) pendingSeek = startOf() + t;
   else player.seekTo(startOf() + t).catch(() => {});

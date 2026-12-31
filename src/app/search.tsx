@@ -140,6 +140,14 @@ function Pill({ icon, label }: { icon: 'menu-book' | 'auto-stories' | 'headphone
   );
 }
 
+/** Whether two books of one title are by one writer (Coelho's The Alchemist isn't Ben Jonson's). A name's first letters are
+ * enough, as spellings differ (Dostoyevsky, Dostoevsky); a name missing or in other letters can't tell them apart. */
+function sameWriter(a: string, b: string) {
+  const starts = (names: string) => (names.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().match(/[a-z]{3,}/g) ?? []).map((w) => w.slice(0, 4));
+  const [x, y] = [starts(a), starts(b)];
+  return !x.length || !y.length || x.some((w) => y.includes(w));
+}
+
 export default function Search() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -158,8 +166,7 @@ export default function Search() {
   const mine = useInLibraries(q);
   const openLibrary = (f: LibraryFound) =>
     router.push({ pathname: '/server/[id]', params: f.server.kind === 'opds' ? { id: f.server.id, href: f.href, title: `“${q.trim()}”` } : { id: f.server.id, q: q.trim() } });
-  const freeTitles = new Set(found.map((b) => b.title.toLowerCase()));
-  const others = any.books.filter((b) => !freeTitles.has(b.title.toLowerCase()));
+  const others = any.books.filter((b) => !found.some((f) => f.title.toLowerCase() === b.title.toLowerCase() && sameWriter(f.author, b.authors)));
   const kinds = ['Audiobooks', ...INTEREST_GROUPS.flatMap((g) => g.items).filter((k) => booksIn(langs).some((b) => b.tags.includes(k)))];
 
   return (

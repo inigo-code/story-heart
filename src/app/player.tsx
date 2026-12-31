@@ -476,11 +476,11 @@ function SpeedPicker({ rate }: { rate: number }) {
           <Icon name="add" size={26} color={C.ink} />
         </Tap>
       </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center' }}>
         {SPEEDS.map((v) => {
           const on = Math.abs(v - rate) < 0.01;
           return (
-            <Tap key={v} onPress={() => to(v)} accessibilityRole="button" accessibilityState={{ selected: on }} scale={0.94} style={{ minHeight: 40, minWidth: 58, paddingHorizontal: 12, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.ink : C.band }}>
+            <Tap key={v} onPress={() => to(v)} accessibilityRole="button" accessibilityState={{ selected: on }} scale={0.94} style={{ minHeight: 40, minWidth: 46, paddingHorizontal: 7, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.ink : C.band }}>
               <T v="control" color={on ? C.onInk : C.ink}>
                 {speedLabel(v)}
               </T>

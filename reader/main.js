@@ -228,6 +228,28 @@ const nameParts = (items, parent = '') => {
     }
 }
 
+// Some illustrated books (Pride and Prejudice among them) name a chapter in the contents by the picture over it: "He rode
+// a black horse. CHAPTER III." among plain "CHAPTER IV."s. The picture's words go when most are plain and the number is
+// the next one, so a part's or a volume's name before a chapter stays.
+const CHAPTER = /^(.*?)\s*\b(chapter)\s*([ivxlcdm]+|\d+)(\.?)$/i
+const roman = (s) => /^\d+$/.test(s) ? +s : [...s.toLowerCase()].reduce((n, c, i, all) => {
+    const v = (x) => ({ i: 1, v: 5, x: 10, l: 50, c: 100, d: 500, m: 1000 })[x] ?? 0
+    return n + (v(c) < v(all[i + 1]) ? -v(c) : v(c))
+}, 0)
+const plainChapters = (toc) => {
+    const all = []
+    const walk = (items) => { for (const item of items ?? []) { all.push(item); walk(item.subitems) } }
+    walk(toc)
+    const found = all.map((item) => [item, CHAPTER.exec((item.label ?? '').replace(/\s+/g, ' ').trim())]).filter(([, m]) => m)
+    if (found.filter(([, m]) => !m[1]).length < Math.max(3, found.length / 4)) return
+    let last = 0
+    for (const [item, m] of found) {
+        const n = roman(m[3])
+        if (m[1] && n > 1 && n === last + 1 && !/\b(book|part|volume|vol|act)\b/i.test(m[1])) item.label = `${m[2]} ${m[3]}${m[4]}`
+        last = n
+    }
+}
+
 const flatten = (items, depth = 0, out = []) => {
     for (const item of items ?? []) {
         out.push({ label: (item.short ?? item.label ?? '').trim(), full: item.short ? item.label : undefined, href: item.href, depth })
@@ -698,6 +720,7 @@ async function open({ name, bytes, cfi, meta, comic: chosen, comicLook: liked, c
             book = comic.makeBook(comic.dir)
         } else {
             await newView().open(isDocument(name) ? await makeDocument(file) : file)
+            plainChapters(view.book.toc)
             nameParts(view.book.toc)
             pictureBook = String(view.book.metadata?.identifier ?? '').startsWith('story-heart:pb-')
             applyLook()
