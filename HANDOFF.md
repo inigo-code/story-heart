@@ -73,14 +73,14 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
-- **The Library's counts put right (2026-12-31): pushed, and the site's cover is published; not on phones yet.**
+- **The Library's counts put right, sent 2026-12-31 with Inigo's yes, over the air to every runtime on both channels (`865a973`, with What's new 53); next is 54.**
   English classics is 15,000 (was 14,985: the 15 hand-picked ones, Pride and Prejudice among them, were left out of the
   card, its page and Most read this month; `classics()` in `catalog.ts` has them all, each at its place in the order of
   most read). The total is 16,207 (was 16,215: the eight Tamil Pepper&Carrot issues were counted twice), and with Tamil
   off the Comics card says 138. "Other Japanese Stories" (`ft-14581`) opened a Sherlock Holmes story, as its source's page
   links to the wrong Internet Archive item: it has its own file and cover now (`RIGHT_ITEM` in `make_freetamil.py`).
-  It can't go out with `--silent`: no update over the air has carried What's new 53 yet (only the 1.0.8 build), and the
-  phones' code from before `91ac085` always asks for a restart. A phone that downloaded that book before keeps the wrong
+  It asks for a restart once, as the phones' code from before `91ac085` always does; it brings that code, so small
+  corrections can go with `--silent` from now on. The site's cover is published. A phone that downloaded that book before keeps the wrong
   file until it's removed and downloaded again, and may show the old cover for a while.
 - **1.0.8 (versionCode 17, commit `3b1a435`), What's new 53: on Play's closed test (track `alpha`) since 2026-12-30.** Inigo: "build the other apps that has ota updates not in the updated build and send to play store as well." Carries 1.0.7's scanner and What's new 52 (Continue with Google, changes from two phones joined), and asks for a rating.
   - **The barcode line is live in the privacy policy** (Sites\Story Heart `3c7350e`, "Effective 30 December 2026"), published just before the build moved to `alpha` (Inigo: "do everything").
