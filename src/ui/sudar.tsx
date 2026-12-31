@@ -221,10 +221,17 @@ function Puff({ t, phase, s, art }: { t: SharedValue<number>; phase: number; s: 
 const Fox = memo(function Fox({ pose, flame, tails, size, m, grow, sleepy, still, frame }: { pose: Pose; flame: Flame | null; tails: number; size: number; m: Motion; grow: number; sleepy: boolean; still: boolean; frame?: Frame }) {
   const L = layout(pose, flame, tails, size, frame);
   const feet = `${L.feet.x * 100}% ${L.feet.y * 100}%`;
+  // The body is the largest picture and comes last: until it's here nothing shows, or a tail and a flame hang in the air
+  // for a moment. A second at most, whatever happens to the picture.
+  const here = useSharedValue(0);
+  useEffect(() => {
+    const h = setTimeout(() => here.set(1), 1000);
+    return () => clearTimeout(h);
+  }, [here]);
   const body = useAnimatedStyle(() => {
     const s = m.squash.get();
     const b = m.breath.get() * 0.018;
-    return { transform: [{ rotate: `${m.lean.get() * 13}deg` }, { scaleX: 1 + s * 0.07 - b * 0.4 }, { scaleY: 1 - s * 0.1 + b }] };
+    return { opacity: here.get(), transform: [{ rotate: `${m.lean.get() * 13}deg` }, { scaleX: 1 + s * 0.07 - b * 0.4 }, { scaleY: 1 - s * 0.1 + b }] };
   });
   const fire = useAnimatedStyle(() => {
     const f = m.flicker.get();
@@ -237,7 +244,7 @@ const Fox = memo(function Fox({ pose, flame, tails, size, m, grow, sleepy, still
       {L.tails.map((s) => (
         <Tail key={`${pose}${s.n}`} s={s} m={m} grow={grow === s.n + 1} sleepy={sleepy} />
       ))}
-      <Image source={POSE_ART[pose]} style={{ position: 'absolute', ...L.pose }} contentFit="fill" transition={0} />
+      <Image source={POSE_ART[pose]} onLoad={() => here.set(1)} style={{ position: 'absolute', ...L.pose }} contentFit="fill" transition={0} />
       {L.head && flame ? (
         <Animated.View style={[{ position: 'absolute', left: L.head.left, top: L.head.top, width: L.head.width, height: L.head.height, transformOrigin: `50% ${(1 - RIG.sinkFlame) * 100}%` }, fire]}>
           <Image source={FLAME_ART[flame]} style={{ width: '100%', height: '100%' }} contentFit="fill" transition={0} />

@@ -261,7 +261,8 @@ function Building({ likes, onDone }: { likes: string[]; onDone: () => void }) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const books = picksFor(['en', 'ta'], likes).slice(0, 5);
-  const cw = Math.min(104, (width - GUTTER * 2) / 3.3);
+  // Five covers, each over a little of the one before (3.88 covers in all), with some of the shelf showing at both ends.
+  const cw = Math.min(104, (width - GUTTER * 2 - 32) / 3.88);
   const [done, setDone] = useState(0);
   const bar = useSharedValue(0);
   useEffect(() => {

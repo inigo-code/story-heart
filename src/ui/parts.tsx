@@ -38,7 +38,8 @@ type TProps = TextProps & { v?: TypeRole; color?: string; children?: ReactNode; 
 
 /** Long reading text set to both edges, as a printed page: a paragraph of a book's About, a summary, an episode's notes,
  * a review. Not a short line (its few words would stretch apart), and not with the phone's text very large, where a
- * line holds a few words and the gaps between them would open into rivers. */
+ * line holds a few words and the gaps between them would open into rivers. Never Tamil: its words are long, so even at the
+ * usual size a line holds two or three. */
 const JUSTIFY_FROM = 140;
 const justified = (text: string) => text.length >= JUSTIFY_FROM && PixelRatio.getFontScale() < 1.6;
 
@@ -83,7 +84,7 @@ export function T({ v = 'body', color = C.ink, style, children, justify, ...rest
         },
         // At its natural spacing: evened out with its letters drawn tighter, Android runs each line a little past the edge
         // and cuts its last letter.
-        (justify ?? v === 'read') && justified(text) ? { textAlign: 'justify', letterSpacing: 0 } : null,
+        (justify ?? v === 'read') && !tamil && justified(text) ? { textAlign: 'justify', letterSpacing: 0 } : null,
         style,
         tall ? { lineHeight: tall } : null,
         cut ? { fontSize: drawn * DOTS * PixelRatio.getFontScale() } : null,

@@ -73,6 +73,15 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **Three small fixes from a new reader's first minutes, 2026-12-31, sent with `--silent` (no What's new; the id stays 53, next is 54), with Inigo's yes.**
+  Found on the emulator with Play's 1.0.8 bundle, which took that day's library update over the air (pop-up, restart, diary
+  kept, right counts, the Tamil book opens). Long Tamil text is never justified (`T` in `parts.tsx`: two or three long words a
+  line left wide gaps); the welcome's five books fit on their shelf (`Building` in `welcome.tsx`); Sudar shows once its body
+  has loaded, a second at most (`Fox` in `sudar.tsx`: the tail and flame hung in the air for a moment). Checked on the
+  emulator in this code; not on a real phone.
+  - **Not explained:** once, on a very first start, Home didn't scroll for some seconds after the opening line was closed,
+    and the update sheet didn't show. Three more first starts were fine.
+  - Maybe: in late December, Home's goal card could offer the new year (on 31 December it still said "Set a goal for 2026").
 - **The Library's counts put right, sent 2026-12-31 with Inigo's yes, over the air to every runtime on both channels (`865a973`, with What's new 53); next is 54.**
   English classics is 15,000 (was 14,985: the 15 hand-picked ones, Pride and Prejudice among them, were left out of the
   card, its page and Most read this month; `classics()` in `catalog.ts` has them all, each at its place in the order of
