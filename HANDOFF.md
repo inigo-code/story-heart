@@ -73,7 +73,7 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
-- **Listening with the screen off, 2027-01-01 (on the emulator, 1.0.8). Not sent.** Android holds the app's timers while it is behind or the screen is
+- **Listening with the screen off, 2027-01-01 (on the emulator, 1.0.8). Sent the same day, 22:42, with `--silent` (66e707a, id stays 53, next is 54).** Android holds the app's timers while it is behind or the screen is
   off, and the player's clock was a timer: a 5-minute sleep timer never ran out, 1 of about 7 minutes was counted for the day, and the place stayed where
   the screen went off if the app was then closed. `beat()` in `player.ts` now runs from the player's own reports too (twice a second while it plays), so
   keep anything that must happen while listening in there, never in a `setTimeout` or `setInterval` alone. Also: a pause from the lock screen keeps its
