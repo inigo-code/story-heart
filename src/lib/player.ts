@@ -4,7 +4,9 @@ import { AppState, Platform } from 'react-native';
 
 import { entry, setProgress, shelve, type BookRef } from './diary';
 import { UA } from './net';
+import { connection } from './network';
 import { addMinutes } from './progress';
+import { flushSaves } from './saveSoon';
 import { syncable, touch } from './sync';
 import { whenShown } from './start';
 import { storage } from './storage';
@@ -243,6 +245,8 @@ function onStatus(s: AudioStatus) {
       loadedUrl = '';
       return set({ buffering: false });
     }
+    // Downloaded since it began to stream (or taken off the phone since): on from where it is now, without a stop.
+    if (state.item && renew(state.item) !== state.item) return load_(state.index, state.time, true);
     want(false);
     return set({ playing: false, buffering: false, failed: true });
   }
@@ -252,6 +256,8 @@ function onStatus(s: AudioStatus) {
     if (at > 1) player?.seekTo(at).catch(() => {});
   }
   if (s.didJustFinish) return void partEnded();
+  // Played again from the lock screen after the sleep timer's time went by while it was paused: the timer is over.
+  if (s.playing && !state.playing && typeof state.sleep === 'number' && Date.now() >= state.sleep) set({ sleep: null, sleepLeft: null });
   const item = state.item;
   const part = item?.tracks[state.index];
   // A chapter of the same file begins: on to it without loading anything.
@@ -277,26 +283,44 @@ function onStatus(s: AudioStatus) {
     playing: s.playing || coming,
     buffering: coming || (s.isBuffering && s.playing),
   });
+  if (s.playing) beat();
   // Told once when it stops playing (a server takes the place back), not at every report while it stays paused: the
   // player reports twice a second, and each told an Audiobookshelf server the place again.
   const still = !s.playing && !coming;
-  if (still && !pausedTold) tickers.forEach((t) => t(state));
+  if (still && !pausedTold) {
+    // Paused from the lock screen or by a call, its place is kept now too. (One just heard to its end stays heard.)
+    if (item && pendingSeek == null && !saved.places[item.key]?.done) keep(true);
+    tickers.forEach((t) => t(state));
+  }
   pausedTold = still;
 }
 let pausedTold = true;
 
+/** What plays after this one: the first in Up next or, with no connection, the first of them that's on the phone. */
+function nextUp(): Playable | undefined {
+  const here = connection() === 'none' ? state.queue.find((q) => /^file:/i.test(renew(q).tracks[0]?.url ?? '')) : undefined;
+  return here ?? state.queue[0];
+}
+
 function partEnded() {
   const item = state.item;
   if (!item) return;
-  if (state.sleep === 'part') {
-    want(false);
-    keep(true);
-    return set({ playing: false, sleep: null, sleepLeft: null });
-  }
+  // Stop here: asked to at the end of this part, or the sleep timer's time came in its last moments.
+  const sleeping = state.sleep === 'part' || (typeof state.sleep === 'number' && Date.now() >= state.sleep);
   // The file ended: on to the first part in another file.
   let i = state.index + 1;
   while (i < item.tracks.length && item.tracks[i]!.url === item.tracks[state.index]!.url) i++;
-  if (i < item.tracks.length) return load_(i, 0, true);
+  if (i < item.tracks.length) {
+    if (!sleeping) return load_(i, 0, true);
+    // The next part waits at its start: Play on a file standing at its end does nothing.
+    endFade();
+    player?.pause();
+    want(false);
+    set({ playing: false, buffering: false, sleep: null, sleepLeft: null });
+    load_(i, 0, false);
+    showOnLockScreen();
+    return persist();
+  }
   // The end: kept as heard, so it starts again from the top next time.
   saved.places[item.key] = withClips(item.key, { index: 0, time: 0, at: Date.now(), done: true });
   persist();
@@ -304,9 +328,11 @@ function partEnded() {
   want(false);
   set({ playing: false, buffering: false, index: 0, time: 0 });
   finishers.forEach((f) => f(item));
-  // Up next: on to the next one, unless a sleep timer is running out.
-  const next = state.queue[0];
-  if (next && state.sleep === null) play(next);
+  // Up next: on to the next one. A sleep timer with time left goes on through it; with nothing left to play, it's over.
+  const next = nextUp();
+  if (next && !sleeping) return play(next);
+  endFade();
+  if (state.sleep !== null) set({ sleep: null, sleepLeft: null });
 }
 
 function metadata() {
@@ -400,14 +426,14 @@ export function fractionOf(s: PlayerState = state) {
   return Math.min(1, (before + s.time) / total);
 }
 
-// Every five seconds of playing: minutes for the day, the place kept, the sleep timer, and the diary.
+// Every five seconds of playing (`beat`): minutes for the day, the place kept, the sleep timer, and the diary.
 let carry = 0;
 let sinceDiary = 0;
 
 /** The sleep timer's end: paused, its place kept, the timer off. */
 function sleepNow() {
-  endFade();
   player?.pause();
+  endFade();
   want(false);
   set({ sleep: null, sleepLeft: null, playing: false, buffering: false });
   keep(true);
@@ -417,33 +443,51 @@ function sleepNow() {
 // audiobook apps do; the volume comes back once it has paused, or if the timer is turned off.
 const FADE = 8000;
 let fading: ReturnType<typeof setInterval> | null = null;
-function fadeOut(until: number) {
-  if (fading || !player) return;
-  const span = Math.max(1000, until - Date.now());
-  fading = setInterval(() => {
-    if (!player || state.sleep !== until || !state.playing) return endFade();
-    const left = until - Date.now();
-    if (left <= 0) return sleepNow();
-    player.volume = Math.min(1, left / span);
-  }, 100);
+let faded = false;
+function fade() {
+  if (typeof state.sleep !== 'number' || !state.playing) return endFade();
+  const left = state.sleep - Date.now();
+  if (left <= 0) return sleepNow();
+  if (left > FADE || !player) return;
+  faded = true;
+  player.volume = left / FADE;
+  // Ten steps a second while the app is in front; behind, the player's own reports make the steps (twice a second).
+  fading ??= setInterval(fade, 100);
 }
 function endFade() {
-  if (!fading) return;
-  clearInterval(fading);
+  if (fading) clearInterval(fading);
   fading = null;
-  if (player) player.volume = 1;
+  if (faded && player) player.volume = 1;
+  faded = false;
 }
 
-setInterval(() => {
-  if (state.sleep && typeof state.sleep === 'number' && Date.now() >= state.sleep) return sleepNow();
-  if (typeof state.sleep === 'number' && state.playing && state.sleep - Date.now() <= FADE + 5000) fadeOut(state.sleep);
+// Android holds every timer of the app while it's behind another or the screen is off, which is how most listening
+// goes: then no sleep timer ran out, no minute counted for the day and no place was kept until the app was opened
+// again. The player's own reports still come, twice a second while it plays, so the clock runs from those too.
+const BEAT = 5000;
+let beatAt = Date.now();
+function beat() {
+  const now = Date.now();
   if (typeof state.sleep === 'number') {
-    const left = Math.max(1, Math.round((state.sleep - Date.now()) / 60_000));
+    if (now >= state.sleep) return sleepNow();
+    if (state.playing && state.sleep - now <= FADE) fade();
+    const left = Math.max(1, Math.round((state.sleep - now) / 60_000));
     if (left !== state.sleepLeft) set({ sleepLeft: left });
+  }
+  const since = now - beatAt;
+  // (A little early counts: two timers of five seconds never fall quite together.)
+  if (since < BEAT - 100) return;
+  beatAt = now;
+  // Written by a timer as a rule; with the timers held, from here.
+  if (writeLater && now - lastWrite >= SOON + 1000) {
+    persist();
+    flushSaves();
   }
   // Loading isn't listening.
   if (!state.playing || state.buffering || !state.item) return;
-  carry += 5;
+  // After a gap with no report (paused, or nothing playing) only one beat's worth was heard.
+  const heardFor = since > BEAT * 2 ? BEAT / 1000 : since / 1000;
+  carry += heardFor;
   if (carry >= 60) {
     const m = Math.floor(carry / 60);
     carry -= m * 60;
@@ -451,7 +495,7 @@ setInterval(() => {
   }
   keep();
   tickers.forEach((t) => t(state));
-  sinceDiary += 5;
+  sinceDiary += heardFor;
   const book = state.item.book;
   if (book && sinceDiary >= 30) {
     sinceDiary = 0;
@@ -459,7 +503,8 @@ setInterval(() => {
     const heard = fractionOf();
     if (e && e.shelf === 'reading') setProgress(book.key, { percent: Math.min(0.99, Math.max(e.percent ?? 0, heard)), heard });
   }
-}, 5000);
+}
+setInterval(beat, BEAT);
 
 /** Seconds to go back on picking up after a pause, as BookPlayer and Smart AudioBook Player do, so the thread of what was
  * being said comes back: none after a short pause, 5 after a minute, 15 after a quarter of an hour, 30 after an hour. */

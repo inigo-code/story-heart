@@ -246,7 +246,7 @@ export default function PlayerPage() {
         </View>
         {/* Always there, so the buttons under it don't jump when it comes and goes. */}
         <T v="small" color={dim} style={{ textAlign: 'center', marginTop: 6 }} accessibilityLiveRegion="polite">
-          {s.failed ? 'This part didn’t come. Tap play to try again.' : s.buffering ? 'Loading…' : ' '}
+          {s.failed ? `This ${item.kind === 'episode' ? 'episode' : 'part'} didn’t come. Tap play to try again.` : s.buffering ? 'Loading…' : ' '}
         </T>
 
         <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', marginTop: 18, paddingHorizontal: 10 }}>

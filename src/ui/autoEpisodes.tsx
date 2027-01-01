@@ -3,9 +3,10 @@
 
 import { StyleSheet, View } from 'react-native';
 
-import { autoDownload, autoRoomUsed, connection, useAutoStatus } from '@/lib/autoDownload';
+import { autoDownload, autoRoomUsed, useAutoStatus } from '@/lib/autoDownload';
 import { sizeLabel } from '@/lib/downloads';
 import { useEpisodes } from '@/lib/episodes';
+import { connection } from '@/lib/network';
 import { following } from '@/lib/podcasts';
 import { setSettings, useSettings } from '@/lib/settings';
 

@@ -73,6 +73,14 @@ put it back). From Git Bash, `C:\\sh` loses its backslashes: robocopy then copie
 
 ## Open work
 
+- **Listening with the screen off, 2027-01-01 (on the emulator, 1.0.8). Not sent.** Android holds the app's timers while it is behind or the screen is
+  off, and the player's clock was a timer: a 5-minute sleep timer never ran out, 1 of about 7 minutes was counted for the day, and the place stayed where
+  the screen went off if the app was then closed. `beat()` in `player.ts` now runs from the player's own reports too (twice a second while it plays), so
+  keep anything that must happen while listening in there, never in a `setTimeout` or `setInterval` alone. Also: a pause from the lock screen keeps its
+  exact place; Up next goes on under a running sleep timer (it used to stop at the first episode's end); "End of this episode" marks it heard, and "End of
+  this part" leaves the next part ready; a stream that loses its connection carries on from the download if there is one; with no connection Up next goes
+  on to the first episode that's on the phone (`nextUp`; `connection` moved to `network.ts`). Seen working on the emulator with the screen off: the timer,
+  minutes, places, downloads, Up next, airplane mode, Play and Pause from the lock screen. Not tried: a real phone.
 - **Reading, listening and the diary tested as a new reader (2026-12-31, on the emulator, 1.0.8).** Sent 2026-12-31, 20:44, with the New Year greeting and free month (`src/lib/newYear.ts`, copied from `Tools\expo\new-year`; `ui/newYear.tsx`; `supabase/new-year.sql`, run on the live project) in one `--silent` update (05b70d7, id stays 53). Fixed: Later on
   the update message holds until a newer update (`ui/updates.tsx`; the other Heart Apps may ask again on every return: not checked); a place after a
   skip while playing is written 1.5 s later, not up to 30 s (`seekTo`); a picture's caption no longer names the chapter under it (`plainChapters` in

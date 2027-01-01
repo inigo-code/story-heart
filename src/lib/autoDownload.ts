@@ -1,9 +1,9 @@
-import { requireOptionalNativeModule } from 'expo';
 import { Paths } from 'expo-file-system';
 import { AppState, Platform } from 'react-native';
 import { useSyncExternalStore } from 'react';
 
 import { downloadEpisode, episodeKey, episodesDone, heardOf, isEpisodeDown, removeEpisode, type EpisodeDownload } from './episodes';
+import { connection } from './network';
 import { isQueued, nowPlaying, placeOf } from './player';
 import { checkFollowed, following, onFollowing, showLater, type Episode } from './podcasts';
 import { settings } from './settings';
@@ -16,18 +16,6 @@ import { storage } from './storage';
 // it's begun or waiting in Up next); episodes the reader downloaded themselves are never touched.
 // It runs while the app is open: a while after it starts, when it comes back to the front, and after a pull to
 // refresh in Podcasts. (Android would let it run with the app closed only through a background-task library.)
-
-type NetworkKind = { kind(): 'none' | 'metered' | 'unmetered' };
-const net = requireOptionalNativeModule<NetworkKind>('NetworkKind');
-
-/** The connection: unknown in the web preview or an older build (then Wi-Fi only can't be told, so it waits). */
-export function connection(): 'none' | 'metered' | 'unmetered' | 'unknown' {
-  try {
-    return net?.kind() ?? 'unknown';
-  } catch {
-    return 'unknown';
-  }
-}
 
 const KEY = 'autoEpisodes';
 /** The episodes that came by themselves, by key, with when. */
